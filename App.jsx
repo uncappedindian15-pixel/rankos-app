@@ -76,7 +76,14 @@ import {
   Menu,
   Trophy,
   Compass,
-  Brain
+  Brain,
+  Share2,
+  Calendar,
+  Newspaper,
+  WifiOff,
+  Cpu,
+  Globe,
+  Scale
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -109,7 +116,68 @@ const APP_CONFIG = {
 
 const APP_NAME = APP_CONFIG.APP_NAME;
 const OWNER_EMAIL = APP_CONFIG.OWNER_EMAIL;
-const STORAGE_KEY = "rankos_prod_state_v3";
+const STORAGE_KEY = "rankos_prod_state_v4";
+const ACTIVE_TEST_KEY = "rankos_active_test_v1";
+const IS_LOCAL_DEV = typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname);
+
+const UI_I18N = {
+  en: {
+    home: 'Home', exams: 'Exams', revise: 'Revise', insights: 'Insights',
+    accuracy: 'Accuracy', solved: 'Questions Solved', bestScore: 'Score %',
+    scoreTrend: 'Score Trend (%)', quickLaunch: 'Quick Launch', dailySprint: 'Daily Sprint',
+    dailyGk: 'Daily GK & Current Affairs', blitz: '60s Blitz', rankers: 'Rankers', focus: 'Focus',
+    seeAll: 'See all', practice: 'Practice', start: 'Start', admin: 'Admin', student: 'Student'
+  },
+  hi: {
+    home: 'होम', exams: 'परीक्षाएँ', revise: 'रिवीजन', insights: 'विश्लेषण',
+    accuracy: 'सटीकता', solved: 'हल किए प्रश्न', bestScore: 'स्कोर %',
+    scoreTrend: 'स्कोर ट्रेंड (%)', quickLaunch: 'त्वरित अभ्यास', dailySprint: 'दैनिक लक्ष्य',
+    dailyGk: 'दैनिक जीके व करंट अफेयर्स', blitz: '60s ब्लिट्ज़', rankers: 'रैंकर्स', focus: 'फोकस',
+    seeAll: 'सभी देखें', practice: 'अभ्यास', start: 'शुरू करें', admin: 'एडमिन', student: 'छात्र'
+  }
+};
+
+const INITIAL_GK_CAPSULES = [
+  { id: 'gk1', tag: 'Polity', title: 'Article 324 — Election Commission of India', summary: 'Establishes an independent Election Commission to conduct Parliament, State Legislature, President & VP elections.' },
+  { id: 'gk2', tag: 'Economy', title: 'Repo Rate vs Reverse Repo Rate (RBI)', summary: 'Repo = rate at which RBI lends to commercial banks; Reverse Repo = rate at which RBI borrows from banks to absorb liquidity.' },
+  { id: 'gk3', tag: 'Science', title: 'ISRO Aditya-L1 Solar Mission', summary: 'India’s first space-based solar observatory placed in a halo orbit around Sun-Earth Lagrange Point L1 (~1.5 million km).' },
+  { id: 'gk4', tag: 'Geography', title: 'Tropic of Cancer Passes Through 8 Indian States', summary: 'Shortcut "MiTra Par GamCha JhaR": Mizoram, Tripura, WB, Rajasthan, Gujarat, MP, Chhattisgarh, Jharkhand.' },
+  { id: 'gk5', tag: 'Defence', title: 'Exercise Yudh Abhyas & Shakti', summary: 'Yudh Abhyas = India–USA Army exercise; Shakti = India–France Army exercise; Varuna = India–France Navy.' }
+];
+
+function getISOWeekKey(date = new Date()) {
+  const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const dayNum = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+  return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+}
+
+function RichMathText({ text, className = '' }) {
+  const html = useMemo(() => {
+    if (!text || typeof text !== 'string') return '';
+    const hasMath = text.includes('$');
+    const katexApi = typeof window !== 'undefined' ? window.katex : null;
+    if (!hasMath || !katexApi) return null;
+    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const tokens = text.split(/(\$\$[\s\S]+?\$\$|\$[^$
+]+?\$)/g);
+    return tokens.map((tok) => {
+      if (tok.startsWith('$$') && tok.endsWith('$$') && tok.length > 4) {
+        try { return katexApi.renderToString(tok.slice(2, -2), { displayMode: true, throwOnError: false }); }
+        catch { return esc(tok); }
+      }
+      if (tok.startsWith('$') && tok.endsWith('$') && tok.length > 2) {
+        try { return katexApi.renderToString(tok.slice(1, -1), { displayMode: false, throwOnError: false }); }
+        catch { return esc(tok); }
+      }
+      return esc(tok);
+    }).join('');
+  }, [text]);
+  if (html === null) return <span className={className}>{text}</span>;
+  return <span className={className} dangerouslySetInnerHTML={{ __html: html }} />;
+}
 const CATALOG_CACHE_KEY = "rankos_firestore_catalog_cache_v1";
 const CATALOG_CACHE_TTL_MS = 15 * 60 * 1000; // 15-minute localStorage cache to protect Free Tier
 
@@ -138,6 +206,8 @@ const authService = {
   isOwner(user) {
     return Boolean(
       user &&
+      !user.isDemo &&
+      user.provider === 'firebase_google' &&
       typeof user.email === 'string' &&
       user.email.trim().toLowerCase() === OWNER_EMAIL.toLowerCase()
     );
@@ -250,7 +320,29 @@ const dbService = {
   },
   saveLocal(state) {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      // Scalability fix: never dump full tests/notes catalog into STORAGE_KEY (prevents 5MB quota overflow)
+      const light = {
+        theme: state.theme,
+        uiLang: state.uiLang,
+        liteMode: state.liteMode,
+        targetExamId: state.targetExamId,
+        hasSelectedExam: state.hasSelectedExam,
+        examDates: state.examDates || {},
+        attempts: (state.attempts || []).slice(0, 50),
+        mistakes: (state.mistakes || []).slice(0, 100),
+        masteredMistakeKeys: (state.masteredMistakeKeys || []).slice(0, 500),
+        mistakesClearedToday: state.mistakesClearedToday || 0,
+        mistakesClearedDate: state.mistakesClearedDate || null,
+        bookmarkedNotes: state.bookmarkedNotes || [],
+        dailyGoals: state.dailyGoals || [],
+        streakDays: state.streakDays || 0,
+        lastActiveDate: state.lastActiveDate || null,
+        xp: state.xp || 0,
+        weeklyXp: state.weeklyXp || 0,
+        weekKey: state.weekKey || getISOWeekKey(),
+        focusSessionsCompleted: state.focusSessionsCompleted || 0
+      };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(light));
       return true;
     } catch {
       return false;
@@ -334,15 +426,16 @@ const dbService = {
     }
   },
 
-  // Student Profile Sync: users/{uid}
+  // Student Profile Sync: users/{uid} (Distinguishes 'not_found' vs network 'error' to prevent progress overwrite!)
   async fetchUserProfile(uid) {
-    if (!firestoreDb || !uid || uid.startsWith('demo_')) return null;
+    if (!firestoreDb || !uid || uid.startsWith('demo_')) return { status: 'not_found', data: null };
     try {
       const snap = await getDoc(doc(firestoreDb, 'users', uid));
-      return snap.exists() ? snap.data() : null;
+      if (snap.exists()) return { status: 'found', data: snap.data() };
+      return { status: 'not_found', data: null };
     } catch (err) {
-      console.warn('[RANKOS] fetchUserProfile fallback:', err);
-      return null;
+      console.warn('[RANKOS] fetchUserProfile network error:', err);
+      return { status: 'error', data: null, error: err };
     }
   },
   async saveUserProfile(uid, profileData) {
@@ -354,13 +447,21 @@ const dbService = {
           targetExam: profileData.targetExamId || null,
           hasSelectedExam: Boolean(profileData.hasSelectedExam),
           xp: profileData.xp || 0,
+          weeklyXp: profileData.weeklyXp || 0,
+          weekKey: profileData.weekKey || getISOWeekKey(),
           streak: profileData.streakDays || 0,
           lastActiveDate: profileData.lastActiveDate || null,
           focusSessionsCompleted: profileData.focusSessionsCompleted || 0,
           completedAttempts: (profileData.attempts || []).slice(0, 50),
           savedMistakes: (profileData.mistakes || []).slice(0, 100),
+          masteredMistakeKeys: (profileData.masteredMistakeKeys || []).slice(0, 500),
+          mistakesClearedToday: profileData.mistakesClearedToday || 0,
+          mistakesClearedDate: profileData.mistakesClearedDate || null,
           bookmarkedNotes: profileData.bookmarkedNotes || [],
           dailyGoals: profileData.dailyGoals || [],
+          examDates: profileData.examDates || {},
+          uiLang: profileData.uiLang || 'en',
+          liteMode: Boolean(profileData.liteMode),
           cleanProfileV2: true,
           updatedAt: serverTimestamp()
         },
@@ -372,9 +473,35 @@ const dbService = {
       return false;
     }
   },
+  async deleteUserAccountData(uid) {
+    if (!firestoreDb || !uid || uid.startsWith('demo_')) return true;
+    await Promise.all([
+      deleteDoc(doc(firestoreDb, 'users', uid)).catch(() => {}),
+      deleteDoc(doc(firestoreDb, 'leaderboard', uid)).catch(() => {})
+    ]);
+    return true;
+  },
 
-  // Public Leaderboard Sync: leaderboard/{uid}
-  async syncLeaderboardEntry(user, { xp, accuracy, targetExam }) {
+  // Lazy-load full questions for split tests (supports >100Q mocks without 1MB doc bloat)
+  async fetchTestQuestions(testId) {
+    if (!firestoreDb) return null;
+    try {
+      const qSnap = await getDoc(doc(firestoreDb, 'test_questions', testId));
+      if (qSnap.exists() && Array.isArray(qSnap.data().questions)) {
+        return qSnap.data().questions;
+      }
+      const legacySnap = await getDoc(doc(firestoreDb, 'tests', testId));
+      if (legacySnap.exists() && Array.isArray(legacySnap.data().questions)) {
+        return legacySnap.data().questions;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  },
+
+  // Public Leaderboard Sync: leaderboard/{uid} (tracks both Weekly XP & All-Time XP)
+  async syncLeaderboardEntry(user, { xp, weeklyXp, weekKey, accuracy, targetExam }) {
     if (!firestoreDb || !user?.uid || user.isDemo) return false;
     try {
       await setDoc(
@@ -383,8 +510,10 @@ const dbService = {
           uid: user.uid,
           name: user.displayName || user.firstName || 'Aspirant',
           photoURL: user.photoURL || '',
-          xp: xp || 0,
-          accuracy: accuracy || 0,
+          xp: Math.max(0, Number(xp) || 0),
+          weeklyXp: Math.max(0, Number(weeklyXp) || 0),
+          weekKey: weekKey || getISOWeekKey(),
+          accuracy: Math.max(0, Math.min(100, Number(accuracy) || 0)),
           targetExam: targetExam || 'SSC CGL',
           updatedAt: serverTimestamp()
         },
@@ -428,12 +557,24 @@ const dbService = {
   // Owner Admin Writes (immediately invalidate 15-min catalog cache)
   async saveTest(testObj) {
     if (!firestoreDb) throw new Error('Firestore not connected');
-    await setDoc(doc(firestoreDb, 'tests', testObj.id), { ...testObj, updatedAt: serverTimestamp() });
+    const { questions, ...meta } = testObj;
+    await Promise.all([
+      setDoc(doc(firestoreDb, 'test_meta', testObj.id), { ...meta, questionCount: (questions || []).length, updatedAt: serverTimestamp() }),
+      setDoc(doc(firestoreDb, 'test_questions', testObj.id), { id: testObj.id, questions: questions || [], updatedAt: serverTimestamp() }),
+      // Backward compatibility for small tests (<40 questions)
+      (questions || []).length <= 40
+        ? setDoc(doc(firestoreDb, 'tests', testObj.id), { ...testObj, updatedAt: serverTimestamp() })
+        : Promise.resolve()
+    ]);
     this.clearCatalogCache();
   },
   async deleteTest(testId) {
     if (!firestoreDb) throw new Error('Firestore not connected');
-    await deleteDoc(doc(firestoreDb, 'tests', testId));
+    await Promise.all([
+      deleteDoc(doc(firestoreDb, 'tests', testId)).catch(() => {}),
+      deleteDoc(doc(firestoreDb, 'test_meta', testId)).catch(() => {}),
+      deleteDoc(doc(firestoreDb, 'test_questions', testId)).catch(() => {})
+    ]);
     this.clearCatalogCache();
   },
   async saveNote(noteObj) {
@@ -1756,7 +1897,17 @@ function validateTestJson(rawStr, validExamIds) {
   } catch (e) {
     return { valid: false, error: `JSON Syntax Error: ${e.message}`, data: null };
   }
-  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return { valid: false, error: 'Root must be a JSON object.', data: null };
+  if (Array.isArray(obj)) {
+    if (obj.length === 0) return { valid: false, error: 'Bulk array cannot be empty.', data: null };
+    const validated = [];
+    for (let idx = 0; idx < obj.length; idx++) {
+      const res = validateTestJson(JSON.stringify(obj[idx]), validExamIds);
+      if (!res.valid) return { valid: false, error: `Test #${idx + 1} -> ${res.error}`, data: null };
+      validated.push(res.data);
+    }
+    return { valid: true, error: null, data: validated };
+  }
+  if (!obj || typeof obj !== 'object') return { valid: false, error: 'Root must be a JSON object or array of tests.', data: null };
   for (const field of ['id', 'exam_id', 'category', 'title', 'subject', 'topic']) {
     if (typeof obj[field] !== 'string' || !obj[field].trim()) return { valid: false, error: `Missing or invalid "${field}".`, data: null };
   }
@@ -1843,15 +1994,21 @@ function createFreshUserProgress() {
     hasSelectedExam: false,
     attempts: [],
     mistakes: [],
+    masteredMistakeKeys: [],
+    mistakesClearedToday: 0,
+    mistakesClearedDate: null,
     bookmarkedNotes: [],
+    examDates: {},
     dailyGoals: [
       { id: 'g1', title: 'Solve 1 PYQ Set', subtitle: 'Build speed & pattern recall', done: false },
       { id: 'g2', title: 'Review 1 Short Note', subtitle: 'Lock in formulas & traps', done: false },
-      { id: 'g3', title: 'Clear 2 Mistakes', subtitle: 'Turn traps into strengths', done: false }
+      { id: 'g3', title: 'Clear 2 Mistakes', subtitle: 'Master 2 items in Mistake Vault', done: false }
     ],
     streakDays: 0,
     lastActiveDate: null,
     xp: 0,
+    weeklyXp: 0,
+    weekKey: getISOWeekKey(),
     focusSessionsCompleted: 0,
     baseSolvedOffset: 0
   };
@@ -1860,10 +2017,13 @@ function createFreshUserProgress() {
 function createDefaultState() {
   return {
     theme: 'light',
+    uiLang: 'en',
+    liteMode: false,
     user: null,
     exams: INITIAL_EXAMS,
     tests: INITIAL_TESTS,
     notes: INITIAL_NOTES,
+    gkCapsules: INITIAL_GK_CAPSULES,
     userVotes: {},
     ...createFreshUserProgress()
   };
@@ -2007,7 +2167,7 @@ const NAV_TABS = [
 export default function App() {
   const [appState, setAppState] = useState(() => {
     const saved = dbService.loadLocal();
-    if (saved && Array.isArray(saved.exams) && Array.isArray(saved.tests) && Array.isArray(saved.notes)) {
+    if (saved && typeof saved === 'object') {
       return { ...createDefaultState(), ...saved };
     }
     return createDefaultState();
@@ -2020,6 +2180,17 @@ export default function App() {
   const [cloudStatus, setCloudStatus] = useState('checking'); // 'checking' | 'live' | 'fallback'
   const [cloudLeaderboard, setCloudLeaderboard] = useState([]);
   const [profileReadyUid, setProfileReadyUid] = useState(null);
+  const [profileLoadError, setProfileLoadError] = useState(false);
+  const [legalModal, setLegalModal] = useState(null); // null | 'privacy' | 'terms'
+  const [unfinishedTest, setUnfinishedTest] = useState(() => {
+    try {
+      const raw = window.localStorage.getItem(ACTIVE_TEST_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.testId && (!parsed.endTimeMs || parsed.endTimeMs > Date.now())) return parsed;
+      return null;
+    } catch { return null; }
+  });
 
   // Navigation & Drawer State
   const [activeTab, setActiveTab] = useState('home'); // 'home' | 'exams' | 'revise' | 'insights'
@@ -2055,7 +2226,11 @@ export default function App() {
 
   const awardXp = useCallback((amount, reason) => {
     if (!amount || amount <= 0) return;
-    setAppState((prev) => ({ ...prev, xp: (prev.xp || 0) + amount }));
+    const curWeek = getISOWeekKey();
+    setAppState((prev) => {
+      const baseWeekly = prev.weekKey === curWeek ? (prev.weeklyXp || 0) : 0;
+      return { ...prev, xp: (prev.xp || 0) + amount, weeklyXp: baseWeekly + amount, weekKey: curWeek };
+    });
     if (reason) showToast(`+${amount} XP • ${reason}`, 'success');
   }, [showToast]);
 
@@ -2115,16 +2290,25 @@ export default function App() {
           user: fbUser
         }));
         setSandboxAuthFallback(false);
-        const remoteProfile = await dbService.fetchUserProfile(fbUser.uid);
+        setProfileLoadError(false);
+        const profileRes = await dbService.fetchUserProfile(fbUser.uid);
         if (mounted) {
+          if (profileRes.status === 'error') {
+            // CRITICAL SAFETY FIX: Do NOT set profileReadyUid and do NOT overwrite cloud progress on network error!
+            setProfileLoadError(true);
+            setAuthChecking(false);
+            return;
+          }
+          const remoteProfile = profileRes.status === 'found' ? profileRes.data : null;
           if (remoteProfile) {
             const rawAttempts = Array.isArray(remoteProfile.completedAttempts) ? remoteProfile.completedAttempts : [];
             const realAttempts = rawAttempts.filter((a) => !String(a?.id || '').startsWith('demo_att_'));
             const hadLeakedDemo = !remoteProfile.cleanProfileV2 && rawAttempts.length > realAttempts.length;
-
             const chosenExamFlag = Boolean(remoteProfile.hasSelectedExam && remoteProfile.targetExam);
+            const curWeek = getISOWeekKey();
+            const todayKey = getLocalDateKey();
+
             if (hadLeakedDemo && realAttempts.length === 0) {
-              // Auto-clean previously leaked Phase-1 demo data for this account
               const cleanFresh = createFreshUserProgress();
               setAppState((prev) => ({
                 ...prev,
@@ -2148,15 +2332,20 @@ export default function App() {
                 targetExamId: chosenExamFlag ? remoteProfile.targetExam : null,
                 hasSelectedExam: chosenExamFlag,
                 xp: typeof remoteProfile.xp === 'number' ? remoteProfile.xp : 0,
+                weeklyXp: remoteProfile.weekKey === curWeek && typeof remoteProfile.weeklyXp === 'number' ? remoteProfile.weeklyXp : 0,
+                weekKey: curWeek,
                 streakDays: typeof remoteProfile.streak === 'number' ? remoteProfile.streak : 0,
                 lastActiveDate: remoteProfile.lastActiveDate || null,
-                focusSessionsCompleted:
-                  typeof remoteProfile.focusSessionsCompleted === 'number'
-                    ? remoteProfile.focusSessionsCompleted
-                    : 0,
+                focusSessionsCompleted: typeof remoteProfile.focusSessionsCompleted === 'number' ? remoteProfile.focusSessionsCompleted : 0,
                 attempts: realAttempts,
                 mistakes: cleanMistakes,
+                masteredMistakeKeys: Array.isArray(remoteProfile.masteredMistakeKeys) ? remoteProfile.masteredMistakeKeys : [],
+                mistakesClearedToday: remoteProfile.mistakesClearedDate === todayKey ? (remoteProfile.mistakesClearedToday || 0) : 0,
+                mistakesClearedDate: remoteProfile.mistakesClearedDate || null,
                 bookmarkedNotes: Array.isArray(remoteProfile.bookmarkedNotes) ? remoteProfile.bookmarkedNotes : [],
+                examDates: remoteProfile.examDates && typeof remoteProfile.examDates === 'object' ? remoteProfile.examDates : {},
+                uiLang: remoteProfile.uiLang === 'hi' ? 'hi' : prev.uiLang,
+                liteMode: typeof remoteProfile.liteMode === 'boolean' ? remoteProfile.liteMode : prev.liteMode,
                 dailyGoals: Array.isArray(remoteProfile.dailyGoals) && remoteProfile.dailyGoals.length > 0
                   ? remoteProfile.dailyGoals
                   : createFreshUserProgress().dailyGoals
@@ -2182,7 +2371,7 @@ export default function App() {
   // Debounced Student Profile Sync to Firestore users/{uid} (only after profile load finishes)
   const profileSyncTimerRef = useRef(null);
   useEffect(() => {
-    if (!appState.user || appState.user.isDemo || cloudStatus !== 'live' || profileReadyUid !== appState.user.uid) return;
+    if (!appState.user || appState.user.isDemo || cloudStatus !== 'live' || profileLoadError || profileReadyUid !== appState.user.uid) return;
     if (profileSyncTimerRef.current) clearTimeout(profileSyncTimerRef.current);
     profileSyncTimerRef.current = setTimeout(() => {
       dbService.saveUserProfile(appState.user.uid, appState);
@@ -2195,14 +2384,22 @@ export default function App() {
     appState.targetExamId,
     appState.hasSelectedExam,
     appState.xp,
+    appState.weeklyXp,
+    appState.weekKey,
     appState.streakDays,
     appState.lastActiveDate,
     appState.focusSessionsCompleted,
     appState.attempts,
     appState.mistakes,
+    appState.masteredMistakeKeys,
+    appState.mistakesClearedToday,
+    appState.examDates,
+    appState.uiLang,
+    appState.liteMode,
     appState.bookmarkedNotes,
     appState.dailyGoals,
     cloudStatus,
+    profileLoadError,
     profileReadyUid
   ]);
 
@@ -2220,7 +2417,11 @@ export default function App() {
   }, [isOwner, isAdminMode]);
 
   const isDark = appState.theme === 'dark';
+  const uiLang = appState.uiLang === 'hi' ? 'hi' : 'en';
+  const tUi = UI_I18N[uiLang];
   const toggleTheme = () => setAppState((prev) => ({ ...prev, theme: prev.theme === 'light' ? 'dark' : 'light' }));
+  const toggleUiLang = () => setAppState((prev) => ({ ...prev, uiLang: prev.uiLang === 'hi' ? 'en' : 'hi' }));
+  const toggleLiteMode = () => setAppState((prev) => ({ ...prev, liteMode: !prev.liteMode }));
 
   const clearOverlayViews = () => {
     setIsAdminMode(false);
@@ -2245,14 +2446,13 @@ export default function App() {
       }
     } catch (err) {
       const code = err?.code || '';
-      if (code === 'auth/unauthorized-domain' || code === 'auth/operation-not-supported-in-this-environment') {
-        setSandboxAuthFallback(true);
-        showToast('Preview domain not authorized in Firebase — use Demo Preview Mode below.', 'info');
-      } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
         showToast('Google Sign-In cancelled', 'info');
-      } else {
+      } else if (IS_LOCAL_DEV && (code === 'auth/unauthorized-domain' || code === 'auth/operation-not-supported-in-this-environment')) {
         setSandboxAuthFallback(true);
-        showToast(err?.message || 'Google Sign-In failed. Demo Preview Mode enabled.', 'error');
+        showToast('Localhost dev preview — Demo mode enabled locally.', 'info');
+      } else {
+        showToast(err?.message || 'Google Sign-In failed. Please retry.', 'error');
       }
     } finally {
       setGoogleSigningIn(false);
@@ -2332,13 +2532,49 @@ export default function App() {
 
   const handleCompleteTest = (attemptObj) => {
     const earnedXp = 50 + (attemptObj.correct || 0) * 10;
+    const curWeek = getISOWeekKey();
+    const matchedTest = appState.tests.find((t) => t.id === attemptObj.testId) || activeSession?.test;
+    let autoSavedWrong = 0;
+
+    try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
+    setUnfinishedTest(null);
+
     setAppState((prev) => {
       const nextStreak = computeNextStreak(prev.streakDays, prev.lastActiveDate);
+      const baseWeekly = prev.weekKey === curWeek ? (prev.weeklyXp || 0) : 0;
+      const existingKeys = new Set(prev.mistakes.map((m) => m.key));
+      const addedMistakes = [];
+      if (matchedTest && Array.isArray(matchedTest.questions)) {
+        matchedTest.questions.forEach((q) => {
+          const sel = attemptObj.answers?.[q.id];
+          if (sel !== undefined && sel !== null && sel !== q.correct_index) {
+            const key = `${matchedTest.id}__${q.id}`;
+            if (!existingKeys.has(key)) {
+              existingKeys.add(key);
+              addedMistakes.push({
+                key,
+                testId: matchedTest.id,
+                examId: matchedTest.exam_id,
+                subject: matchedTest.subject || 'General',
+                topic: matchedTest.topic || matchedTest.subject || 'General',
+                question: q,
+                savedAt: Date.now(),
+                intervalDays: 1,
+                nextReviewAt: Date.now() + 86400000
+              });
+            }
+          }
+        });
+      }
+      autoSavedWrong = addedMistakes.length;
       return {
         ...prev,
         ...nextStreak,
         xp: (prev.xp || 0) + earnedXp,
+        weeklyXp: baseWeekly + earnedXp,
+        weekKey: curWeek,
         attempts: [attemptObj, ...prev.attempts],
+        mistakes: [...addedMistakes, ...prev.mistakes],
         dailyGoals: prev.dailyGoals.map((g) => (g.id === 'g1' ? { ...g, done: true } : g))
       };
     });
@@ -2346,25 +2582,39 @@ export default function App() {
     setScorecardAttempt({ ...attemptObj, earnedXp });
     if (appState.user && !appState.user.isDemo) {
       const nextXp = (appState.xp || 0) + earnedXp;
+      const nextWeekly = (appState.weekKey === curWeek ? (appState.weeklyXp || 0) : 0) + earnedXp;
       dbService.syncLeaderboardEntry(appState.user, {
         xp: nextXp,
+        weeklyXp: nextWeekly,
+        weekKey: curWeek,
         accuracy: attemptObj.accuracy,
         targetExam: targetExam?.name || 'SSC CGL'
       });
     }
     const scorePct = Math.round((attemptObj.score / Math.max(1, attemptObj.maxScore)) * 100);
+    const wrongSuffix = autoSavedWrong > 0 ? ` • ${autoSavedWrong} wrong auto-saved to Vault` : '';
     if (scorePct >= 75) {
       triggerConfetti();
-      showToast(`Awesome ${scorePct}%! +${earnedXp} XP earned`, 'success');
+      showToast(`Awesome ${scorePct}%! +${earnedXp} XP${wrongSuffix}`, 'success');
     } else {
-      showToast(`Test submitted • +${earnedXp} XP earned`, 'success');
+      showToast(`Submitted • +${earnedXp} XP${wrongSuffix}`, 'success');
     }
   };
 
-  const startTestSession = (test, mode = 'timed', returnTo = 'exam') => {
+  const startTestSession = async (test, mode = 'timed', returnTo = 'exam', resumeData = null) => {
+    let readyTest = test;
+    if (!Array.isArray(test.questions) || test.questions.length === 0) {
+      showToast('Loading test questions...', 'info');
+      const loadedQs = await dbService.fetchTestQuestions(test.id);
+      if (!loadedQs || loadedQs.length === 0) {
+        showToast('Could not load questions. Check internet connection.', 'error');
+        return;
+      }
+      readyTest = { ...test, questions: loadedQs };
+    }
     setScorecardAttempt(null);
     setSpecialView(null);
-    setActiveSession({ test, mode, returnTo });
+    setActiveSession({ test: readyTest, mode, returnTo, resumeData });
   };
 
   const handleSelectOnboardingExam = (examId) => {
@@ -2425,439 +2675,29 @@ export default function App() {
   // RENDER ROOT
   // ================================================================
   return (
-    <div data-theme={appState.theme} className={`rankos-root min-h-screen w-full transition-colors duration-300 ${isDark ? 'text-slate-100' : 'text-slate-800'}`}>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
-
-        .rankos-root {
-          font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-          background: linear-gradient(155deg, #EAF1FA 0%, #EFF5FC 48%, #F5F8FD 100%);
-          min-height: 100vh;
-          position: relative;
-          overflow-x: hidden;
-        }
-        .rankos-root[data-theme="dark"] {
-          background: radial-gradient(circle at 18% 12%, #13223D 0%, #090F1C 55%, #060912 100%);
-        }
-
-        .dot-mesh {
-          background-image: radial-gradient(rgba(37, 99, 235, 0.10) 1px, transparent 1px);
-          background-size: 22px 22px;
-        }
-        [data-theme="dark"] .dot-mesh {
-          background-image: radial-gradient(rgba(148, 163, 184, 0.09) 1px, transparent 1px);
-        }
-
-        /* V4 Login Pearlescent Mesh Canvas & Dark Obsidian Parity */
-        .login-canvas {
-          background:
-            radial-gradient(ellipse 68% 52% at 50% 48%, rgba(255, 255, 255, 0.92) 0%, rgba(226, 238, 255, 0.25) 58%, transparent 100%),
-            linear-gradient(150deg, #E2EEFF 0%, #F4F8FF 52%, #E6F0FD 100%);
-        }
-        [data-theme="dark"] .login-canvas {
-          background:
-            radial-gradient(ellipse 65% 50% at 50% 46%, rgba(37, 99, 235, 0.24) 0%, rgba(11, 19, 43, 0.35) 60%, transparent 100%),
-            linear-gradient(155deg, #050914 0%, #0B132B 54%, #060C1D 100%);
-        }
-
-        /* V4 True Frosted Translucent Glass Login Card */
-        .login-glass-card {
-          background: rgba(255, 255, 255, 0.58);
-          backdrop-filter: blur(28px) saturate(180%);
-          -webkit-backdrop-filter: blur(28px) saturate(180%);
-          border: 1.5px solid rgba(255, 255, 255, 0.88);
-          border-top-color: rgba(255, 255, 255, 0.98);
-          border-left-color: rgba(255, 255, 255, 0.95);
-          box-shadow: 0 24px 60px -12px rgba(37, 99, 235, 0.16), inset 0 1px 2px rgba(255, 255, 255, 0.95);
-          border-radius: 32px;
-        }
-        [data-theme="dark"] .login-glass-card {
-          background: rgba(13, 22, 42, 0.62);
-          backdrop-filter: blur(28px) saturate(180%);
-          -webkit-backdrop-filter: blur(28px) saturate(180%);
-          border: 1.5px solid rgba(148, 163, 184, 0.20);
-          border-top-color: rgba(125, 211, 252, 0.36);
-          border-left-color: rgba(148, 163, 184, 0.28);
-          box-shadow: 0 28px 68px -12px rgba(0, 0, 0, 0.72), inset 0 1px 2px rgba(255, 255, 255, 0.14);
-        }
-
-        /* V4 Sculptural 3D Liquid-Glass Water Spheres */
-        @keyframes sphereFloatA {
-          0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-          50% { transform: translate3d(10px, -14px, 0) scale(1.03); }
-        }
-        @keyframes sphereFloatB {
-          0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-          50% { transform: translate3d(-12px, 12px, 0) scale(0.97); }
-        }
-        @keyframes sphereFloatC {
-          0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-          50% { transform: translate3d(8px, 14px, 0) scale(1.04); }
-        }
-        .glass-orb-3d {
-          border-radius: 9999px;
-          position: absolute;
-          pointer-events: none;
-          background:
-            radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.55) 14%, transparent 32%),
-            radial-gradient(circle at 72% 78%, rgba(29, 78, 216, 0.58) 0%, rgba(37, 99, 235, 0.28) 45%, transparent 72%),
-            radial-gradient(circle at 46% 42%, rgba(125, 211, 252, 0.85) 0%, rgba(56, 189, 248, 0.52) 48%, rgba(37, 99, 235, 0.65) 100%);
-          border: 1.5px solid rgba(255, 255, 255, 0.82);
-          box-shadow:
-            0 22px 42px -10px rgba(37, 99, 235, 0.34),
-            inset 0 -10px 22px rgba(29, 78, 216, 0.34),
-            inset 4px 6px 14px rgba(255, 255, 255, 0.85);
-        }
-        [data-theme="dark"] .glass-orb-3d {
-          background:
-            radial-gradient(circle at 28% 24%, rgba(224, 242, 254, 0.92) 0%, rgba(125, 211, 252, 0.45) 16%, transparent 34%),
-            radial-gradient(circle at 72% 78%, rgba(15, 23, 42, 0.88) 0%, rgba(30, 58, 138, 0.65) 48%, transparent 76%),
-            radial-gradient(circle at 46% 42%, rgba(56, 189, 248, 0.72) 0%, rgba(37, 99, 235, 0.58) 52%, rgba(29, 78, 216, 0.82) 100%);
-          border: 1.5px solid rgba(125, 211, 252, 0.42);
-          box-shadow:
-            0 24px 48px -8px rgba(14, 165, 233, 0.38),
-            inset 0 -12px 24px rgba(2, 6, 23, 0.65),
-            inset 4px 6px 14px rgba(186, 230, 253, 0.42);
-        }
-        .glass-orb-cyan {
-          background:
-            radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.58) 15%, transparent 32%),
-            radial-gradient(circle at 75% 76%, rgba(14, 165, 233, 0.55) 0%, rgba(56, 189, 248, 0.22) 50%, transparent 75%),
-            radial-gradient(circle at 45% 45%, rgba(186, 230, 253, 0.92) 0%, rgba(56, 189, 248, 0.62) 54%, rgba(2, 132, 199, 0.52) 100%);
-        }
-        [data-theme="dark"] .glass-orb-cyan {
-          background:
-            radial-gradient(circle at 30% 24%, rgba(240, 249, 255, 0.92) 0%, rgba(125, 211, 252, 0.42) 16%, transparent 34%),
-            radial-gradient(circle at 75% 76%, rgba(7, 89, 133, 0.85) 0%, rgba(14, 165, 233, 0.45) 52%, transparent 76%),
-            radial-gradient(circle at 45% 45%, rgba(56, 189, 248, 0.78) 0%, rgba(14, 165, 233, 0.56) 56%, rgba(15, 23, 42, 0.82) 100%);
-        }
-        .orb-float-1 { animation: sphereFloatA 9s ease-in-out infinite; }
-        .orb-float-2 { animation: sphereFloatB 11s ease-in-out infinite; }
-        .orb-float-3 { animation: sphereFloatC 10s ease-in-out infinite; }
-        .orb-float-4 { animation: sphereFloatA 12s ease-in-out infinite reverse; }
-
-        /* Specular Animated Sheen on Logo Squircle & Google CTA */
-        @keyframes sheenSweep {
-          0% { transform: translateX(-140%) skewX(-24deg); }
-          42%, 100% { transform: translateX(240%) skewX(-24deg); }
-        }
-        @keyframes btnSheenSweep {
-          0%, 62% { transform: translateX(-160%) skewX(-22deg); opacity: 0; }
-          70% { opacity: 1; }
-          92% { transform: translateX(280%) skewX(-22deg); opacity: 0.9; }
-          100% { transform: translateX(280%) skewX(-22deg); opacity: 0; }
-        }
-        .sheen-bar {
-          position: absolute;
-          inset: 0;
-          width: 48%;
-          background: linear-gradient(90deg, transparent, rgba(255,255,255,0.68), transparent);
-          animation: sheenSweep 4.4s ease-in-out infinite;
-          pointer-events: none;
-        }
-        .btn-sheen-bar {
-          position: absolute;
-          top: 0;
-          bottom: 0;
-          left: 0;
-          width: 36%;
-          background: linear-gradient(90deg, transparent, rgba(255,255,255,0.34), transparent);
-          animation: btnSheenSweep 5s ease-in-out infinite;
-          pointer-events: none;
-        }
-
-        /* V4 Translucent Frosted Modals & Micro-Chips */
-        .frosted-modal {
-          background: rgba(255, 255, 255, 0.78);
-          backdrop-filter: blur(28px) saturate(180%);
-          -webkit-backdrop-filter: blur(28px) saturate(180%);
-          border: 1.5px solid rgba(255, 255, 255, 0.92);
-          box-shadow: 0 28px 64px -14px rgba(37, 99, 235, 0.22), inset 0 1px 2px rgba(255, 255, 255, 0.96);
-          border-radius: 28px;
-        }
-        [data-theme="dark"] .frosted-modal {
-          background: rgba(15, 23, 42, 0.80);
-          backdrop-filter: blur(28px) saturate(180%);
-          -webkit-backdrop-filter: blur(28px) saturate(180%);
-          border: 1.5px solid rgba(148, 163, 184, 0.20);
-          border-top-color: rgba(125, 211, 252, 0.32);
-          box-shadow: 0 30px 70px -12px rgba(0, 0, 0, 0.78), inset 0 1px 2px rgba(255, 255, 255, 0.12);
-        }
-        .micro-glass-chip {
-          background: rgba(255, 255, 255, 0.62);
-          backdrop-filter: blur(12px);
-          -webkit-backdrop-filter: blur(12px);
-          border: 1px solid rgba(255, 255, 255, 0.90);
-          box-shadow: 0 6px 14px -4px rgba(37, 99, 235, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.95);
-        }
-        [data-theme="dark"] .micro-glass-chip {
-          background: rgba(30, 41, 59, 0.58);
-          border: 1px solid rgba(148, 163, 184, 0.20);
-          box-shadow: 0 6px 14px -4px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.08);
-        }
-
-        /* Smooth Spring / Fade Transitions for Views & Modals */
-        @keyframes pageFadeSpring {
-          from { opacity: 0; transform: translateY(10px) scale(0.992); }
-          to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .page-enter {
-          animation: pageFadeSpring 0.30s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-        @keyframes modalPopIn {
-          from { opacity: 0; transform: scale(0.94) translateY(8px); }
-          to { opacity: 1; transform: scale(1) translateY(0); }
-        }
-        .modal-pop {
-          animation: modalPopIn 0.26s cubic-bezier(0.34, 1.4, 0.64, 1) forwards;
-        }
-
-        /* Confetti Celebration Burst */
-        @keyframes confettiFall {
-          0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
-          100% { transform: translateY(100vh) rotate(620deg); opacity: 0; }
-        }
-        .confetti-piece {
-          position: absolute;
-          top: -12px;
-          width: 9px;
-          height: 14px;
-          border-radius: 3px;
-          animation: confettiFall 2.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-        }
-
-        /* Tactile Raised Glass Cards (.glass-card) */
-        .glass-card {
-          background: linear-gradient(145deg, rgba(255,255,255,0.92), rgba(240,246,255,0.74));
-          backdrop-filter: blur(20px);
-          -webkit-backdrop-filter: blur(20px);
-          border: 1.5px solid rgba(255,255,255,0.88);
-          border-top-color: rgba(255,255,255,0.98);
-          box-shadow: 10px 14px 28px rgba(154,176,209,0.28), -6px -6px 16px rgba(255,255,255,0.94);
-          border-radius: 24px;
-          transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-        [data-theme="dark"] .glass-card {
-          background: linear-gradient(145deg, rgba(26,37,58,0.82), rgba(13,20,36,0.76));
-          border: 1.5px solid rgba(148,163,184,0.14);
-          border-top-color: rgba(255,255,255,0.16);
-          box-shadow: 10px 16px 34px rgba(2,6,23,0.62), inset 0 1px 1px rgba(255,255,255,0.08);
-        }
-
-        /* Deep Navy Contrast Analytics Cards (.navy-card) */
-        .navy-card {
-          background: linear-gradient(135deg, #0D1628 0%, #1B2842 58%, #14223B 100%);
-          border: 1.5px solid rgba(56,189,248,0.24);
-          border-top-color: rgba(125,211,252,0.36);
-          box-shadow: 0 20px 40px -12px rgba(15,23,42,0.52), inset 0 1px 22px rgba(56,189,248,0.16);
-          border-radius: 26px;
-          color: #FFFFFF;
-        }
-        [data-theme="dark"] .navy-card {
-          background: linear-gradient(135deg, #091122 0%, #14223D 100%);
-          border: 1.5px solid rgba(56,189,248,0.30);
-          border-top-color: rgba(125,211,252,0.40);
-          box-shadow: 0 20px 42px -10px rgba(0,0,0,0.72), inset 0 1px 24px rgba(56,189,248,0.20);
-        }
-
-        /* Inset Recessed Inputs (.tactile-input) */
-        .tactile-input {
-          background: #EDF2F8;
-          box-shadow: inset 4px 4px 8px rgba(163,182,208,0.38), inset -4px -4px 8px rgba(255,255,255,0.95);
-          border: 1px solid rgba(255,255,255,0.75);
-          color: #1E293B;
-          outline: none;
-          transition: box-shadow 0.2s ease, border-color 0.2s ease;
-        }
-        .tactile-input:focus {
-          border-color: rgba(37,99,235,0.45);
-          box-shadow: inset 4px 4px 8px rgba(163,182,208,0.32), inset -4px -4px 8px rgba(255,255,255,0.95), 0 0 0 3px rgba(56,189,248,0.22);
-        }
-        [data-theme="dark"] .tactile-input {
-          background: #0B1324;
-          box-shadow: inset 4px 4px 9px rgba(2,6,23,0.78), inset -2px -2px 6px rgba(51,65,85,0.24);
-          border: 1px solid rgba(148,163,184,0.14);
-          color: #F1F5F9;
-        }
-
-        /* Glossy 3D Electric Blue CTA Buttons */
-        .btn-liquid-blue {
-          background: linear-gradient(180deg, #38BDF8 0%, #2563EB 55%, #1D4ED8 100%);
-          box-shadow: 0 12px 24px -6px rgba(37,99,235,0.52), inset 0 2px 3px rgba(255,255,255,0.55);
-          border-radius: 9999px;
-          color: #FFFFFF;
-          font-weight: 700;
-          transition: transform 0.14s ease, box-shadow 0.2s ease, filter 0.2s ease;
-        }
-        .btn-liquid-blue:hover {
-          filter: brightness(1.05);
-          box-shadow: 0 14px 28px -5px rgba(37,99,235,0.6), inset 0 2px 4px rgba(255,255,255,0.65);
-        }
-        .btn-liquid-blue:active { transform: scale(0.97); }
-
-        /* Raised Tactile Secondary Buttons */
-        .tactile-btn {
-          background: linear-gradient(145deg, #FFFFFF, #EBF2FA);
-          border: 1.5px solid rgba(255,255,255,0.95);
-          box-shadow: 6px 8px 16px rgba(154,176,209,0.28), -4px -4px 12px rgba(255,255,255,0.92);
-          transition: transform 0.14s ease, box-shadow 0.18s ease;
-        }
-        .tactile-btn:active {
-          transform: scale(0.96);
-          box-shadow: inset 3px 3px 6px rgba(154,176,209,0.32), inset -3px -3px 6px rgba(255,255,255,0.9);
-        }
-        [data-theme="dark"] .tactile-btn {
-          background: linear-gradient(145deg, #1E293B, #111A2E);
-          border: 1.5px solid rgba(148,163,184,0.16);
-          border-top-color: rgba(255,255,255,0.14);
-          box-shadow: 6px 8px 18px rgba(2,6,23,0.55), inset 0 1px 1px rgba(255,255,255,0.08);
-          color: #E2E8F0;
-        }
-
-        .app-squircle {
-          background: linear-gradient(145deg, #FFFFFF, #EDF4FC);
-          border: 2px solid rgba(255,255,255,0.98);
-          box-shadow: 12px 16px 30px rgba(140,166,204,0.34), -8px -8px 20px rgba(255,255,255,0.95);
-          border-radius: 26px;
-        }
-        [data-theme="dark"] .app-squircle {
-          background: linear-gradient(145deg, #1E293B, #0F172A);
-          border: 2px solid rgba(56,189,248,0.30);
-          box-shadow: 0 16px 32px rgba(0,0,0,0.62), inset 0 2px 4px rgba(255,255,255,0.10);
-        }
-
-        /* Pastel Status Pills */
-        .pill-mint {
-          background: linear-gradient(145deg, #D1FAE5, #A7F3D0);
-          color: #065F46;
-          border: 1px solid rgba(255,255,255,0.85);
-          box-shadow: 4px 6px 14px rgba(16,185,129,0.18), -2px -2px 8px rgba(255,255,255,0.75);
-        }
-        [data-theme="dark"] .pill-mint {
-          background: linear-gradient(145deg, rgba(16,185,129,0.22), rgba(6,95,70,0.34));
-          color: #6EE7B7;
-          border: 1px solid rgba(52,211,153,0.30);
-          box-shadow: 0 6px 16px rgba(0,0,0,0.35);
-        }
-
-        .pill-butter {
-          background: linear-gradient(145deg, #FEF3C7, #FDE68A);
-          color: #92400E;
-          border: 1px solid rgba(255,255,255,0.85);
-          box-shadow: 4px 6px 14px rgba(245,158,11,0.18), -2px -2px 8px rgba(255,255,255,0.75);
-        }
-        [data-theme="dark"] .pill-butter {
-          background: linear-gradient(145deg, rgba(245,158,11,0.20), rgba(146,64,14,0.34));
-          color: #FCD34D;
-          border: 1px solid rgba(251,191,36,0.30);
-          box-shadow: 0 6px 16px rgba(0,0,0,0.35);
-        }
-
-        .pill-coral {
-          background: linear-gradient(145deg, #FFE4E6, #FECDD3);
-          color: #9F1239;
-          border: 1px solid rgba(255,255,255,0.85);
-          box-shadow: 4px 6px 14px rgba(244,63,94,0.18), -2px -2px 8px rgba(255,255,255,0.75);
-        }
-        [data-theme="dark"] .pill-coral {
-          background: linear-gradient(145deg, rgba(244,63,94,0.22), rgba(159,18,57,0.34));
-          color: #FDA4AF;
-          border: 1px solid rgba(251,113,133,0.30);
-          box-shadow: 0 6px 16px rgba(0,0,0,0.35);
-        }
-
-        .pill-ice {
-          background: linear-gradient(145deg, #E0F2FE, #BAE6FD);
-          color: #075985;
-          border: 1px solid rgba(255,255,255,0.85);
-          box-shadow: 4px 6px 14px rgba(14,165,233,0.18), -2px -2px 8px rgba(255,255,255,0.75);
-        }
-        [data-theme="dark"] .pill-ice {
-          background: linear-gradient(145deg, rgba(14,165,233,0.22), rgba(7,89,133,0.36));
-          color: #7DD3FC;
-          border: 1px solid rgba(56,189,248,0.30);
-          box-shadow: 0 6px 16px rgba(0,0,0,0.35);
-        }
-
-        .pill-violet {
-          background: linear-gradient(145deg, #EDE9FE, #DDD6FE);
-          color: #5B21B6;
-          border: 1px solid rgba(255,255,255,0.85);
-          box-shadow: 4px 6px 14px rgba(139,92,246,0.18), -2px -2px 8px rgba(255,255,255,0.75);
-        }
-        [data-theme="dark"] .pill-violet {
-          background: linear-gradient(145deg, rgba(139,92,246,0.24), rgba(91,33,182,0.36));
-          color: #C4B5FD;
-          border: 1px solid rgba(167,139,250,0.32);
-          box-shadow: 0 6px 16px rgba(0,0,0,0.35);
-        }
-
-        .glass-dock {
-          background: linear-gradient(145deg, rgba(255,255,255,0.90), rgba(240,246,255,0.78));
-          backdrop-filter: blur(24px);
-          -webkit-backdrop-filter: blur(24px);
-          border: 1px solid rgba(255,255,255,0.82);
-          border-top: 1px solid rgba(255,255,255,0.98);
-          box-shadow: 0 18px 38px rgba(120,148,190,0.34), -4px -4px 14px rgba(255,255,255,0.85);
-        }
-        [data-theme="dark"] .glass-dock {
-          background: linear-gradient(145deg, rgba(20,31,52,0.90), rgba(10,17,32,0.86));
-          border: 1px solid rgba(148,163,184,0.14);
-          border-top: 1px solid rgba(255,255,255,0.16);
-          box-shadow: 0 20px 40px rgba(0,0,0,0.72);
-        }
-
-        .dock-active-pill {
-          transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
-          background: linear-gradient(180deg, rgba(56,189,248,0.22) 0%, rgba(37,99,235,0.16) 100%);
-          border: 1px solid rgba(56,189,248,0.45);
-          box-shadow: 0 6px 18px -4px rgba(37,99,235,0.36), inset 0 1px 2px rgba(255,255,255,0.65);
-        }
-        [data-theme="dark"] .dock-active-pill {
-          background: linear-gradient(180deg, rgba(56,189,248,0.26) 0%, rgba(37,99,235,0.22) 100%);
-          border: 1px solid rgba(56,189,248,0.42);
-          box-shadow: 0 8px 20px -4px rgba(56,189,248,0.34), inset 0 1px 1px rgba(255,255,255,0.18);
-        }
-
-        /* 3D Perspective Flip Flashcard */
-        .flip-scene { perspective: 1200px; }
-        .flip-card {
-          position: relative;
-          width: 100%;
-          min-height: 330px;
-          transform-style: preserve-3d;
-          transition: transform 0.62s cubic-bezier(0.34, 1.4, 0.64, 1);
-        }
-        .flip-card.is-flipped { transform: rotateY(180deg); }
-        .flip-face {
-          position: absolute;
-          inset: 0;
-          backface-visibility: hidden;
-          -webkit-backface-visibility: hidden;
-        }
-        .flip-back { transform: rotateY(180deg); }
-
-        @keyframes celebrateGlow {
-          0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.45); }
-          50% { box-shadow: 0 0 0 10px rgba(16,185,129,0); }
-        }
-        .sprint-complete-glow { animation: celebrateGlow 1.8s ease-in-out infinite; }
-
-        /* Slide-out Drawer Transition */
-        @keyframes drawerSlideIn {
-          from { transform: translateX(-100%); opacity: 0.7; }
-          to { transform: translateX(0); opacity: 1; }
-        }
-        .drawer-slide { animation: drawerSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-      `}</style>
+    <div data-theme={appState.theme} data-lite={appState.liteMode ? "true" : "false"} className={`rankos-root min-h-screen w-full transition-colors duration-300 ${isDark ? 'text-slate-100' : 'text-slate-800'}`}>
+      
 
       <ConfettiBurst active={showConfetti} />
 
       {/* AUTH SESSION CHECKING OR PROFILE LOADING: MINIMAL LIQUID-GLASS SPLASH LOADER */}
-      {authChecking || (appState.user && !appState.user.isDemo && profileReadyUid !== appState.user.uid) ? (
+      {profileLoadError && appState.user ? (
+        <div className="login-canvas min-h-[100dvh] flex flex-col items-center justify-center p-6">
+          <div className="login-glass-card max-w-sm w-full p-7 text-center space-y-4">
+            <div className="w-12 h-12 rounded-2xl pill-coral mx-auto flex items-center justify-center">
+              <WifiOff size={22} />
+            </div>
+            <h2 className="text-lg font-extrabold">Could not load your profile</h2>
+            <p className="text-xs opacity-75 leading-relaxed">
+              Network error while reading your cloud progress. RANKOS paused sync so your existing XP, streak &amp; tests stay 100% safe.
+            </p>
+            <div className="flex justify-center gap-2.5 pt-1">
+              <button type="button" onClick={handleSignOut} className="tactile-btn px-4 py-2.5 rounded-full text-xs font-bold">Sign Out</button>
+              <button type="button" onClick={() => window.location.reload()} className="btn-liquid-blue px-5 py-2.5 text-xs">Retry Connection</button>
+            </div>
+          </div>
+        </div>
+      ) : authChecking || (appState.user && !appState.user.isDemo && profileReadyUid !== appState.user.uid) ? (
         <div className="login-canvas min-h-[100dvh] flex flex-col items-center justify-center p-6">
           <motion.div
             initial={{ opacity: 0, scale: 0.92 }}
@@ -2881,8 +2721,9 @@ export default function App() {
           onToggleTheme={toggleTheme}
           onGoogleSignIn={handleGoogleSignIn}
           signingIn={googleSigningIn}
-          showDemoFallback={sandboxAuthFallback}
+          showDemoFallback={IS_LOCAL_DEV && sandboxAuthFallback}
           onOpenDemoPicker={() => setShowGoogleModal(true)}
+          onOpenLegal={(which) => setLegalModal(which)}
         />
       ) : !appState.hasSelectedExam && !(isOwner && isAdminMode) ? (
         <ExamOnboardingScreen
@@ -2978,7 +2819,7 @@ export default function App() {
                         }`}
                       >
                         <Icon size={14} />
-                        <span>{item.label}</span>
+                        <span>{tUi[item.id] || item.label}</span>
                       </button>
                     );
                   })}
@@ -3019,6 +2860,15 @@ export default function App() {
 
                 <button
                   type="button"
+                  onClick={toggleUiLang}
+                  aria-label="Switch App Language English or Hindi"
+                  className="h-8 sm:h-9 px-2.5 rounded-full tactile-btn flex items-center justify-center text-[11px] font-extrabold"
+                  title="Switch UI Language (EN / हिंदी)"
+                >
+                  {uiLang === 'en' ? 'EN' : 'हिं'}
+                </button>
+                <button
+                  type="button"
                   onClick={toggleTheme}
                   aria-label="Toggle Light or Dark Theme"
                   className="w-8 h-8 sm:w-9 sm:h-9 rounded-full tactile-btn flex items-center justify-center"
@@ -3056,18 +2906,27 @@ export default function App() {
                 isDark={isDark}
                 onBack={() => setSpecialView(null)}
                 onAwardXp={(xpWon) => {
+                  const curWeek = getISOWeekKey();
                   if (xpWon > 0) {
-                    setAppState((prev) => ({
-                      ...prev,
-                      ...computeNextStreak(prev.streakDays, prev.lastActiveDate),
-                      xp: (prev.xp || 0) + xpWon
-                    }));
+                    setAppState((prev) => {
+                      const baseWeekly = prev.weekKey === curWeek ? (prev.weeklyXp || 0) : 0;
+                      return {
+                        ...prev,
+                        ...computeNextStreak(prev.streakDays, prev.lastActiveDate),
+                        xp: (prev.xp || 0) + xpWon,
+                        weeklyXp: baseWeekly + xpWon,
+                        weekKey: curWeek
+                      };
+                    });
                     showToast(`+${xpWon} XP • 60-Sec Speed Blitz`, 'success');
                   }
                   if (xpWon >= 60) triggerConfetti();
                   if (appState.user && !appState.user.isDemo && xpWon > 0) {
+                    const nextWeekly = (appState.weekKey === curWeek ? (appState.weeklyXp || 0) : 0) + xpWon;
                     dbService.syncLeaderboardEntry(appState.user, {
                       xp: (appState.xp || 0) + xpWon,
+                      weeklyXp: nextWeekly,
+                      weekKey: curWeek,
                       accuracy: appState.attempts[0]?.accuracy || 0,
                       targetExam: targetExam?.name || 'SSC CGL'
                     });
@@ -3145,6 +3004,21 @@ export default function App() {
                 onLaunchBlitz={() => setSpecialView('blitz')}
                 onOpenLeaderboard={() => setSpecialView('leaderboard')}
                 onOpenFocus={() => setSpecialView('focus')}
+                tUi={tUi}
+                unfinishedTest={unfinishedTest}
+                onResumeUnfinished={() => {
+                  if (!unfinishedTest) return;
+                  const t = appState.tests.find((x) => x.id === unfinishedTest.testId);
+                  if (t) startTestSession(t, unfinishedTest.mode || 'timed', 'home', unfinishedTest);
+                  else {
+                    try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
+                    setUnfinishedTest(null);
+                  }
+                }}
+                onDiscardUnfinished={() => {
+                  try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
+                  setUnfinishedTest(null);
+                }}
                 onAllGoalsCelebration={() => {
                   triggerConfetti();
                   awardXp(40, 'Daily Sprint Complete');
@@ -3171,7 +3045,28 @@ export default function App() {
                 setSegment={setReviseSegment}
                 isDark={isDark}
                 showToast={showToast}
-                onMasterMistakeXp={() => awardXp(15, 'Mistake Mastered')}
+                onMasterMistake={(itemKey) => {
+                  const todayKey = getLocalDateKey();
+                  const alreadyRewarded = (appState.masteredMistakeKeys || []).includes(itemKey);
+                  const curWeek = getISOWeekKey();
+                  setAppState((prev) => {
+                    const prevToday = prev.mistakesClearedDate === todayKey ? (prev.mistakesClearedToday || 0) : 0;
+                    const nextCleared = prevToday + 1;
+                    const baseWeekly = prev.weekKey === curWeek ? (prev.weeklyXp || 0) : 0;
+                    return {
+                      ...prev,
+                      mistakes: prev.mistakes.filter((m) => m.key !== itemKey),
+                      masteredMistakeKeys: alreadyRewarded ? (prev.masteredMistakeKeys || []) : [...(prev.masteredMistakeKeys || []), itemKey],
+                      mistakesClearedToday: nextCleared,
+                      mistakesClearedDate: todayKey,
+                      xp: alreadyRewarded ? (prev.xp || 0) : (prev.xp || 0) + 15,
+                      weeklyXp: alreadyRewarded ? baseWeekly : baseWeekly + 15,
+                      weekKey: curWeek,
+                      dailyGoals: prev.dailyGoals.map((g) => (g.id === 'g3' ? { ...g, done: nextCleared >= 2 } : g))
+                    };
+                  });
+                  showToast(alreadyRewarded ? 'Mistake cleared!' : '+15 XP • Mistake Mastered (1-time reward)', 'success');
+                }}
                 onOpenNote={(examId, noteId) => {
                   setSelectedExamId(examId);
                   setExamInnerTab('notes');
@@ -3202,9 +3097,71 @@ export default function App() {
                 rankTier={rankTier}
                 targetExam={targetExam}
                 isDark={isDark}
+                uiLang={uiLang}
                 onToggleTheme={toggleTheme}
+                onToggleUiLang={toggleUiLang}
+                onToggleLiteMode={toggleLiteMode}
                 onOpenTargetPicker={() => setShowTargetPicker(true)}
                 onOpenLeaderboard={() => setSpecialView('leaderboard')}
+                onOpenLegal={(which) => setLegalModal(which)}
+                onLaunchWeakDrill={(weakTopic) => {
+                  const qs = appState.tests
+                    .filter((t) => (t.topic || t.subject || 'General') === weakTopic || t.subject === weakTopic)
+                    .flatMap((t) => t.questions || [])
+                    .slice(0, 10);
+                  if (qs.length === 0) {
+                    showToast('No questions found for this topic yet', 'info');
+                    return;
+                  }
+                  startTestSession({
+                    id: `weak-drill-${Date.now()}`,
+                    exam_id: targetExam.id,
+                    category: 'PYQ',
+                    title: `Weak Focus Drill: ${weakTopic}`,
+                    subject: weakTopic,
+                    topic: weakTopic,
+                    year: new Date().getFullYear(),
+                    duration_minutes: Math.max(5, qs.length * 2),
+                    marks_positive: 2,
+                    marks_negative: 0,
+                    questions: qs
+                  }, 'practice', 'insights');
+                }}
+                onExportMyData={() => {
+                  downloadJsonFile(`rankos-my-data-${getLocalDateKey()}.json`, {
+                    user: { email: appState.user?.email, name: appState.user?.displayName },
+                    exportedAt: new Date().toISOString(),
+                    xp: appState.xp,
+                    weeklyXp: appState.weeklyXp,
+                    streakDays: appState.streakDays,
+                    attempts: appState.attempts,
+                    mistakes: appState.mistakes,
+                    bookmarkedNotes: appState.bookmarkedNotes
+                  });
+                  showToast('Your personal data exported (.json)', 'success');
+                }}
+                onDeleteAccount={() => {
+                  setConfirmDialog({
+                    title: 'Delete My Account & Data?',
+                    message: 'This permanently deletes your RANKOS cloud profile, attempts, mistakes, XP, and leaderboard entry (DPDP Act right to erasure).',
+                    confirmLabel: 'Delete Permanently',
+                    danger: true,
+                    onConfirm: async () => {
+                      try {
+                        if (appState.user?.uid) await dbService.deleteUserAccountData(appState.user.uid);
+                        try {
+                          window.localStorage.removeItem(STORAGE_KEY);
+                          window.localStorage.removeItem(ACTIVE_TEST_KEY);
+                        } catch {}
+                        setConfirmDialog(null);
+                        await handleSignOut();
+                        showToast('Account data deleted cleanly', 'info');
+                      } catch (err) {
+                        showToast(`Could not delete cloud data: ${err?.message || 'Error'}`, 'error');
+                      }
+                    }
+                  });
+                }}
                 onSignOut={handleSignOut}
                 onResetProgress={handleResetDemoConfirm}
               />
@@ -3249,8 +3206,8 @@ export default function App() {
                             <span className="w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-900 absolute -top-0.5 -right-1" />
                           )}
                         </div>
-                        <span className="text-[10px] font-semibold mt-1 leading-none tracking-tight whitespace-nowrap">
-                          {item.label}
+                        <span className="text-[11px] font-semibold mt-1 leading-none tracking-tight whitespace-nowrap">
+                          {tUi[item.id] || item.label}
                         </span>
                       </button>
                     );
@@ -3587,6 +3544,40 @@ export default function App() {
         </div>
       )}
 
+      {/* DPDP COMPLIANCE: PRIVACY POLICY & TERMS MODAL */}
+      {legalModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-md">
+          <div className="modal-pop frosted-modal w-full max-w-lg max-h-[82vh] flex flex-col p-6">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-base font-extrabold flex items-center gap-2">
+                <Scale size={16} className="text-blue-600" />
+                <span>{legalModal === 'privacy' ? 'Privacy Policy (DPDP Compliant)' : 'Terms of Service'}</span>
+              </h3>
+              <button type="button" onClick={() => setLegalModal(null)} aria-label="Close" className="w-8 h-8 rounded-full tactile-btn flex items-center justify-center"><X size={15} /></button>
+            </div>
+            <div className={`overflow-y-auto text-xs leading-relaxed space-y-3 pr-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+              {legalModal === 'privacy' ? (
+                <>
+                  <p><strong>1. Data We Collect:</strong> When you sign in with Google, RANKOS stores your name, email, profile photo URL, selected target exam, test attempts, XP, saved mistakes, and bookmarks in Google Firebase (Mumbai region — asia-south1).</p>
+                  <p><strong>2. Purpose:</strong> Your data is used solely to sync your exam preparation progress across devices and power the optional Weekly Rankers leaderboard. We never sell or share your personal data with third-party advertisers.</p>
+                  <p><strong>3. Your Rights (India DPDP Act):</strong> You can export a complete copy of your data (.json) or permanently erase your entire account &amp; cloud profile anytime from <strong>Insights → Account &amp; Privacy</strong>.</p>
+                  <p><strong>4. Contact:</strong> For data requests, email <strong>pushpendrasinghnitharwal@gmail.com</strong>.</p>
+                </>
+              ) : (
+                <>
+                  <p><strong>1. Educational Purpose:</strong> RANKOS is an independent exam preparation platform for Indian Government Exams, NEET, and JEE. It is not affiliated with SSC, IBPS, RRB, NTA, UPSC, or AAI.</p>
+                  <p><strong>2. Fair Use:</strong> Automated scraping, attempting to manipulate leaderboard scores, or abusing database APIs may result in account suspension.</p>
+                  <p><strong>3. Content Accuracy:</strong> While every PYQ and short trick is curated carefully, always verify official exam notifications and answer keys on respective government portals.</p>
+                </>
+              )}
+            </div>
+            <div className="pt-4 mt-2 flex justify-end">
+              <button type="button" onClick={() => setLegalModal(null)} className="btn-liquid-blue px-5 py-2 text-xs">Close</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* TOAST NOTIFICATION */}
       {toast && (
         <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full glass-dock flex items-center gap-2 text-xs font-bold shadow-xl">
@@ -3607,7 +3598,8 @@ function CleanLoginScreen({
   onGoogleSignIn,
   signingIn = false,
   showDemoFallback = false,
-  onOpenDemoPicker
+  onOpenDemoPicker,
+  onOpenLegal
 }) {
   return (
     <div className="login-canvas min-h-[100dvh] flex flex-col justify-between relative overflow-hidden px-4 pt-5 pb-12">
@@ -3750,12 +3742,19 @@ function CleanLoginScreen({
       {/* Ultra-Subtle Wide-Tracked Micro-Footer with Safe Bottom Clearance */}
       <footer className="relative z-10 text-center pt-2">
         <p
-          className={`text-[10px] font-bold tracking-[0.26em] uppercase opacity-60 ${
+          className={`text-[11px] font-bold tracking-[0.22em] uppercase opacity-60 ${
             isDark ? 'text-slate-300' : 'text-slate-600'
           }`}
         >
           PRACTICE &nbsp;•&nbsp; COMPETE &nbsp;•&nbsp; RANK UP
         </p>
+        {onOpenLegal && (
+          <div className="mt-2 flex items-center justify-center gap-3 text-[11px] font-semibold opacity-70">
+            <button type="button" onClick={() => onOpenLegal('privacy')} className="hover:underline">Privacy Policy</button>
+            <span>•</span>
+            <button type="button" onClick={() => onOpenLegal('terms')} className="hover:underline">Terms</button>
+          </div>
+        )}
       </footer>
     </div>
   );
@@ -4045,9 +4044,23 @@ function HomeScreen({
   onLaunchBlitz,
   onOpenLeaderboard,
   onOpenFocus,
+  tUi,
+  unfinishedTest,
+  onResumeUnfinished,
+  onDiscardUnfinished,
   onAllGoalsCelebration
 }) {
-  const { user, attempts, tests, notes, dailyGoals, streakDays } = appState;
+  const { user, attempts, tests, notes, dailyGoals, streakDays, gkCapsules = INITIAL_GK_CAPSULES, examDates = {} } = appState;
+  const [gkIndex, setGkIndex] = useState(0);
+  const [editingDate, setEditingDate] = useState(false);
+  const [dateDraft, setDateDraft] = useState(examDates[targetExam.id] || '');
+
+  const daysLeft = useMemo(() => {
+    const raw = examDates[targetExam.id];
+    if (!raw) return null;
+    const diff = Math.ceil((new Date(raw).getTime() - Date.now()) / 86400000);
+    return diff >= 0 ? diff : 0;
+  }, [examDates, targetExam.id]);
 
   const stats = useMemo(() => {
     const latest = attempts[0];
@@ -4057,16 +4070,18 @@ function HomeScreen({
       .filter((a) => a.date && getLocalDateKey(new Date(a.date)) === todayKey)
       .reduce((acc, a) => acc + (a.correct || 0) + (a.wrong || 0), 0);
     const accuracy = latest ? latest.accuracy : 0;
-    const percentile = latest ? latest.percentile : null;
-    const topPct = percentile !== null ? Math.max(1, Math.round(100 - percentile)) : null;
+    const latestScorePct = latest ? Math.max(0, Math.round((latest.score / Math.max(1, latest.maxScore)) * 100)) : null;
+    const bestScorePct = attempts.length > 0
+      ? Math.max(...attempts.map((a) => Math.max(0, Math.round((a.score / Math.max(1, a.maxScore)) * 100))))
+      : null;
     const trend = [...attempts]
       .slice(0, 7)
       .reverse()
       .map((a, idx) => ({
         name: `M${idx + 1}`,
-        score: Math.round((a.score / Math.max(1, a.maxScore)) * 100)
+        score: Math.max(0, Math.round((a.score / Math.max(1, a.maxScore)) * 100))
       }));
-    return { accuracy, totalSolved, solvedToday, percentile, topPct, trend };
+    return { accuracy, totalSolved, solvedToday, latestScorePct, bestScorePct, trend };
   }, [attempts]);
 
   const examTests = tests.filter((t) => t.exam_id === targetExam.id);
@@ -4128,6 +4143,58 @@ function HomeScreen({
         </span>
       </div>
 
+      {/* Unfinished Test Auto-Resume Banner */}
+      {unfinishedTest && (
+        <div className="glass-card p-4 border-l-4 border-amber-500 flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-300">Unfinished Test Saved</p>
+            <p className="text-xs sm:text-sm font-extrabold truncate">{unfinishedTest.testTitle || 'Active CBT Session'}</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={onDiscardUnfinished} className="tactile-btn px-3 py-1.5 rounded-full text-xs font-bold">Discard</button>
+            <button type="button" onClick={onResumeUnfinished} className="btn-liquid-blue px-4 py-1.5 text-xs">Resume</button>
+          </div>
+        </div>
+      )}
+
+      {/* Exam Target Date Countdown Pill */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {editingDate ? (
+          <div className="flex items-center gap-2 flex-wrap">
+            <input
+              type="date"
+              value={dateDraft}
+              onChange={(e) => setDateDraft(e.target.value)}
+              className="tactile-input rounded-full px-3 py-1.5 text-xs font-bold"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                setAppState((prev) => ({ ...prev, examDates: { ...(prev.examDates || {}), [targetExam.id]: dateDraft } }));
+                setEditingDate(false);
+              }}
+              className="btn-liquid-blue px-3.5 py-1.5 text-xs"
+            >
+              Save Date
+            </button>
+            <button type="button" onClick={() => setEditingDate(false)} className="tactile-btn px-3 py-1.5 rounded-full text-xs font-bold">Cancel</button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => { setDateDraft(examDates[targetExam.id] || ''); setEditingDate(true); }}
+            className="tactile-btn px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5"
+          >
+            <Calendar size={13} className="text-blue-600 dark:text-sky-400" />
+            <span>
+              {daysLeft !== null
+                ? `${targetExam.name}: ${daysLeft} day${daysLeft === 1 ? '' : 's'} left`
+                : `Set ${targetExam.name} Exam Date`}
+            </span>
+          </button>
+        )}
+      </div>
+
       {/* Deep Navy Hero Bento Card */}
       <section className="navy-card p-5 space-y-5">
         <div className="grid grid-cols-3 gap-2 sm:gap-4 items-center">
@@ -4149,11 +4216,11 @@ function HomeScreen({
 
           <div className="text-center sm:text-left pl-1 sm:pl-2">
             <p className="text-2xl sm:text-3xl font-extrabold text-white tabular-nums leading-none">
-              {stats.percentile !== null ? `${stats.percentile}%` : '--'}
+              {stats.latestScorePct !== null ? `${stats.latestScorePct}%` : '--'}
             </p>
-            <p className="text-[11px] text-slate-300 font-semibold mt-1">Est. Percentile</p>
+            <p className="text-[11px] text-slate-300 font-semibold mt-1">{tUi.bestScore}</p>
             <span className="inline-block mt-1 text-[10px] font-extrabold text-sky-300 bg-sky-500/15 px-2 py-0.5 rounded-full">
-              {stats.topPct !== null ? `Top ${stats.topPct}%` : 'Take 1st test'}
+              {stats.bestScorePct !== null ? `Best ${stats.bestScorePct}%` : 'Take 1st test'}
             </span>
           </div>
         </div>
@@ -4397,6 +4464,48 @@ function HomeScreen({
           </div>
         </section>
       </div>
+
+      {/* Daily GK & Current Affairs Capsule */}
+      {gkCapsules.length > 0 && (
+        <section className="glass-card p-5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-xl pill-ice flex items-center justify-center shrink-0">
+                <Newspaper size={15} />
+              </div>
+              <h2 className="text-sm sm:text-base font-extrabold">{tUi.dailyGk}</h2>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                aria-label="Previous GK Capsule"
+                onClick={() => setGkIndex((i) => (i - 1 + gkCapsules.length) % gkCapsules.length)}
+                className="w-7 h-7 rounded-full tactile-btn flex items-center justify-center"
+              >
+                <ChevronLeft size={14} />
+              </button>
+              <span className="text-[11px] font-bold opacity-70 tabular-nums">{gkIndex + 1}/{gkCapsules.length}</span>
+              <button
+                type="button"
+                aria-label="Next GK Capsule"
+                onClick={() => setGkIndex((i) => (i + 1) % gkCapsules.length)}
+                className="w-7 h-7 rounded-full tactile-btn flex items-center justify-center"
+              >
+                <ChevronRight size={14} />
+              </button>
+            </div>
+          </div>
+          <div className={`rounded-2xl p-4 space-y-1.5 ${isDark ? 'bg-slate-900/50' : 'bg-white/70'}`}>
+            <span className="pill-butter text-[10px] font-extrabold px-2.5 py-0.5 rounded-full inline-block">
+              {gkCapsules[gkIndex].tag}
+            </span>
+            <h3 className="text-sm font-extrabold">{gkCapsules[gkIndex].title}</h3>
+            <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+              {gkCapsules[gkIndex].summary}
+            </p>
+          </div>
+        </section>
+      )}
     </div>
   );
 }
@@ -4609,31 +4718,37 @@ function SpeedBlitzScreen({ tests, targetExam, isDark, onBack, onAwardXp }) {
 // ENGAGEMENT C: WEEKLY RANKERS LEADERBOARD
 // ================================================================
 function LeaderboardScreen({ appState, cloudLeaderboard = [], cloudStatus, rankTier, targetExam, isDark, onBack, onLaunchBlitz }) {
+  const [boardScope, setBoardScope] = useState('weekly');
+  const curWeek = getISOWeekKey();
   const latestAcc = appState.attempts[0]?.accuracy || 0;
+  const myWeeklyXp = appState.weekKey === curWeek ? (appState.weeklyXp || 0) : 0;
+
   const rows = useMemo(() => {
     const me = {
       id: appState.user.uid || 'me',
       name: `${appState.user.firstName} (You)`,
       exam: targetExam.name,
-      xp: appState.xp || 0,
+      xp: boardScope === 'weekly' ? myWeeklyXp : (appState.xp || 0),
       accuracy: latestAcc,
       initial: appState.user.photoInitial,
       isMe: true
     };
+    // STRICT NO-FAKE-DATA RULE: Only real Firestore learners appear on Leaderboard!
     const livePeers = (cloudLeaderboard || [])
       .filter((r) => r.uid !== appState.user.uid)
       .map((r) => ({
         id: r.uid || r.id,
         name: r.name || 'Aspirant',
         exam: r.targetExam || 'SSC CGL',
-        xp: r.xp || 0,
+        xp: boardScope === 'weekly'
+          ? (r.weekKey === curWeek ? (r.weeklyXp || 0) : 0)
+          : (r.xp || 0),
         accuracy: r.accuracy || 0,
         initial: (r.name || 'A').charAt(0).toUpperCase(),
         isMe: false
       }));
-    const pool = cloudStatus === 'live' ? livePeers : [...livePeers, ...WEEKLY_PEERS];
-    return [...pool, me].sort((a, b) => b.xp - a.xp);
-  }, [appState.user, appState.xp, latestAcc, targetExam.name, cloudLeaderboard, cloudStatus]);
+    return [...livePeers, me].sort((a, b) => b.xp - a.xp);
+  }, [appState.user, appState.xp, myWeeklyXp, latestAcc, targetExam.name, cloudLeaderboard, boardScope, curWeek]);
 
   const myRank = rows.findIndex((r) => r.isMe) + 1;
   const top3 = rows.slice(0, 3);
@@ -4652,10 +4767,22 @@ function LeaderboardScreen({ appState, cloudLeaderboard = [], cloudStatus, rankT
         </button>
       </div>
 
+      {/* Weekly vs All-Time Switcher */}
+      <div className="tactile-input p-1.5 rounded-full grid grid-cols-2 gap-1 max-w-xs mx-auto">
+        <button type="button" onClick={() => setBoardScope('weekly')} className={`py-1.5 rounded-full text-xs font-extrabold ${boardScope === 'weekly' ? 'btn-liquid-blue text-white' : ''}`}>
+          This Week ({curWeek})
+        </button>
+        <button type="button" onClick={() => setBoardScope('alltime')} className={`py-1.5 rounded-full text-xs font-extrabold ${boardScope === 'alltime' ? 'btn-liquid-blue text-white' : ''}`}>
+          All Time
+        </button>
+      </div>
+
       {/* Hero Summary */}
       <div className="navy-card p-5 flex items-center justify-between gap-4">
         <div>
-          <p className="text-[11px] font-extrabold text-sky-300 uppercase tracking-wider">Weekly Rankers</p>
+          <p className="text-[11px] font-extrabold text-sky-300 uppercase tracking-wider">
+            {boardScope === 'weekly' ? `Weekly Rankers (${curWeek})` : 'All-Time Rankers'}
+          </p>
           <h1 className="text-xl sm:text-2xl font-extrabold mt-0.5">You are Rank #{myRank}</h1>
           <p className="text-xs text-slate-300 mt-0.5">
             Level {rankTier.level} • {rankTier.name} • {(appState.xp || 0).toLocaleString()} XP
@@ -5267,7 +5394,7 @@ function ExamDetailScreen({
 // ================================================================
 // REVISE SUPER-HUB (MISTAKE VAULT | 3D FLASHCARDS | SAVED NOTES)
 // ================================================================
-function ReviseSuperHub({ appState, setAppState, segment, setSegment, isDark, showToast, onMasterMistakeXp, onOpenNote, onPracticeMistakes }) {
+function ReviseSuperHub({ appState, setAppState, segment, setSegment, isDark, showToast, onMasterMistake, onOpenNote, onPracticeMistakes }) {
   const { mistakes, exams, notes, bookmarkedNotes } = appState;
   const [examFilter, setExamFilter] = useState('All');
   const [subjectFilter, setSubjectFilter] = useState('All');
@@ -5402,22 +5529,37 @@ function ReviseSuperHub({ appState, setAppState, segment, setSegment, isDark, sh
                         <span className="pill-ice text-[11px] font-bold px-2.5 py-0.5 rounded-full">{ex ? ex.name : item.examId}</span>
                         <span className="pill-butter text-[11px] font-bold px-2.5 py-0.5 rounded-full">{item.subject}</span>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setAppState((prev) => ({
-                            ...prev,
-                            mistakes: prev.mistakes.filter((m) => m.key !== item.key),
-                            dailyGoals: prev.dailyGoals.map((g) => (g.id === 'g3' ? { ...g, done: true } : g))
-                          }));
-                          setMasteredCountSession((c) => c + 1);
-                          onMasterMistakeXp();
-                        }}
-                        className="pill-mint px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1"
-                      >
-                        <Check size={13} />
-                        <span>Mark Mastered</span>
-                      </button>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextInterval = (item.intervalDays || 1) === 1 ? 3 : item.intervalDays === 3 ? 7 : 14;
+                            setAppState((prev) => ({
+                              ...prev,
+                              mistakes: prev.mistakes.map((m) =>
+                                m.key === item.key
+                                  ? { ...m, intervalDays: nextInterval, nextReviewAt: Date.now() + nextInterval * 86400000 }
+                                  : m
+                              )
+                            }));
+                            showToast(`Scheduled next review in ${nextInterval} days`, 'info');
+                          }}
+                          className="tactile-btn px-3 py-1.5 rounded-full text-[11px] font-bold"
+                        >
+                          Snooze ({(item.intervalDays || 1) === 1 ? '3d' : item.intervalDays === 3 ? '7d' : '14d'})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMasteredCountSession((c) => c + 1);
+                            onMasterMistake(item.key);
+                          }}
+                          className="pill-mint px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1"
+                        >
+                          <Check size={13} />
+                          <span>Mark Mastered</span>
+                        </button>
+                      </div>
                     </div>
                     <p className="text-sm font-bold leading-relaxed">{item.question.question.en}</p>
                     <div className="pill-coral rounded-2xl p-3 text-xs font-semibold flex items-start gap-2">
@@ -5599,9 +5741,16 @@ function InsightsProfileScreen({
   rankTier,
   targetExam,
   isDark,
+  uiLang,
   onToggleTheme,
+  onToggleUiLang,
+  onToggleLiteMode,
   onOpenTargetPicker,
   onOpenLeaderboard,
+  onOpenLegal,
+  onLaunchWeakDrill,
+  onExportMyData,
+  onDeleteAccount,
   onSignOut,
   onResetProgress
 }) {
@@ -5687,9 +5836,18 @@ function InsightsProfileScreen({
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-base font-extrabold">Subject Strength</h2>
           {weakestSubject && (
-            <span className="pill-coral text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
-              Weakest Focus: {weakestSubject.name}
-            </span>
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="pill-coral text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
+                Weakest: {weakestSubject.name}
+              </span>
+              <button
+                type="button"
+                onClick={() => onLaunchWeakDrill(weakestSubject.name)}
+                className="btn-liquid-blue px-3 py-1 text-[11px]"
+              >
+                Auto-Drill Weak Topic
+              </button>
+            </div>
           )}
         </div>
         {subjectBars.length > 0 ? (
@@ -5784,15 +5942,58 @@ function InsightsProfileScreen({
           </button>
         </div>
 
-        <div className={`pt-4 border-t flex flex-wrap items-center justify-between gap-3 ${isDark ? 'border-slate-700/60' : 'border-slate-200/80'}`}>
-          <button type="button" onClick={onResetProgress} className="tactile-btn px-4 py-2.5 rounded-full text-xs font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
-            <RotateCcw size={14} />
-            <span>Reset Progress</span>
+        <div className={`pt-4 border-t flex items-center justify-between gap-2 ${isDark ? 'border-slate-700/60' : 'border-slate-200/80'}`}>
+          <div>
+            <p className="text-sm font-bold">App Language</p>
+            <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+              {uiLang === 'hi' ? 'हिन्दी (Hindi UI)' : 'English UI'}
+            </p>
+          </div>
+          <button type="button" onClick={onToggleUiLang} className="tactile-btn px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
+            <Globe size={14} className="text-blue-500" />
+            <span>{uiLang === 'hi' ? 'Switch to EN' : 'हिंदी में बदलें'}</span>
           </button>
-          <button type="button" onClick={onSignOut} className="btn-liquid-blue px-5 py-2.5 text-xs flex items-center gap-1.5">
-            <LogOut size={14} />
-            <span>Sign Out</span>
+        </div>
+
+        <div className={`pt-4 border-t flex items-center justify-between gap-2 ${isDark ? 'border-slate-700/60' : 'border-slate-200/80'}`}>
+          <div>
+            <p className="text-sm font-bold">Lite Performance Mode</p>
+            <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+              Disables heavy blur &amp; animations for 60fps on budget phones
+            </p>
+          </div>
+          <button type="button" onClick={onToggleLiteMode} className={`px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 ${appState.liteMode ? 'pill-mint' : 'tactile-btn'}`}>
+            <Cpu size={14} />
+            <span>{appState.liteMode ? 'Lite ON' : 'Standard'}</span>
           </button>
+        </div>
+
+        <div className={`pt-4 border-t space-y-3 ${isDark ? 'border-slate-700/60' : 'border-slate-200/80'}`}>
+          <p className="text-[11px] font-extrabold uppercase tracking-wider opacity-60">Privacy &amp; Data Controls (DPDP)</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={onExportMyData} className="tactile-btn px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
+              <Download size={13} />
+              <span>Export My Data</span>
+            </button>
+            <button type="button" onClick={() => onOpenLegal('privacy')} className="tactile-btn px-3.5 py-2 rounded-full text-xs font-bold">Privacy Policy</button>
+            <button type="button" onClick={() => onOpenLegal('terms')} className="tactile-btn px-3.5 py-2 rounded-full text-xs font-bold">Terms</button>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={onResetProgress} className="tactile-btn px-3.5 py-2 rounded-full text-xs font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+                <RotateCcw size={13} />
+                <span>Reset Stats</span>
+              </button>
+              <button type="button" onClick={onDeleteAccount} className="tactile-btn px-3.5 py-2 rounded-full text-xs font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+                <Trash2 size={13} />
+                <span>Delete Account</span>
+              </button>
+            </div>
+            <button type="button" onClick={onSignOut} className="btn-liquid-blue px-5 py-2.5 text-xs flex items-center gap-1.5">
+              <LogOut size={14} />
+              <span>Sign Out</span>
+            </button>
+          </div>
         </div>
       </section>
     </div>
@@ -5803,27 +6004,72 @@ function InsightsProfileScreen({
 // CBT TEST ENGINE & PRACTICE MODE
 // ================================================================
 function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMistake, onExit, onSubmit, showToast }) {
-  const { test, mode } = session;
+  const { test, mode, resumeData } = session;
   const questions = test.questions || [];
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [answers, setAnswers] = useState({});
-  const [visited, setVisited] = useState({ [questions[0]?.id]: true });
-  const [marked, setMarked] = useState({});
+  const [currentIndex, setCurrentIndex] = useState(resumeData?.currentIndex || 0);
+  const [answers, setAnswers] = useState(resumeData?.answers || {});
+  const [visited, setVisited] = useState(resumeData?.visited || { [questions[0]?.id]: true });
+  const [marked, setMarked] = useState(resumeData?.marked || {});
+  const [questionTimes, setQuestionTimes] = useState(resumeData?.questionTimes || {});
   const [lang, setLang] = useState('en');
   const [fontScale, setFontScale] = useState(1);
-  const [secondsLeft, setSecondsLeft] = useState(test.duration_minutes * 60);
+
+  const endTimeRef = useRef(
+    resumeData?.endTimeMs && resumeData.endTimeMs > Date.now()
+      ? resumeData.endTimeMs
+      : Date.now() + test.duration_minutes * 60 * 1000
+  );
+  const [secondsLeft, setSecondsLeft] = useState(() =>
+    mode === 'timed' ? Math.max(0, Math.ceil((endTimeRef.current - Date.now()) / 1000)) : test.duration_minutes * 60
+  );
   const [showPaletteMobile, setShowPaletteMobile] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [showExitModal, setShowExitModal] = useState(false);
 
-  const startTimeRef = useRef(Date.now());
+  const startTimeRef = useRef(resumeData?.startedAt || Date.now());
+  const qEnteredAtRef = useRef(Date.now());
+  const lastQIdRef = useRef(questions[resumeData?.currentIndex || 0]?.id);
   const submittedRef = useRef(false);
   const currentQ = questions[currentIndex];
+
+  useEffect(() => {
+    const prevId = lastQIdRef.current;
+    const now = Date.now();
+    if (prevId && currentQ && prevId !== currentQ.id) {
+      const deltaSec = Math.max(0, Math.round((now - qEnteredAtRef.current) / 1000));
+      setQuestionTimes((prev) => ({ ...prev, [prevId]: (prev[prevId] || 0) + deltaSec }));
+      qEnteredAtRef.current = now;
+      lastQIdRef.current = currentQ.id;
+    }
+  }, [currentQ]);
+
+  useEffect(() => {
+    if (submittedRef.current) return;
+    try {
+      window.localStorage.setItem(ACTIVE_TEST_KEY, JSON.stringify({
+        testId: test.id,
+        testTitle: test.title,
+        mode,
+        currentIndex,
+        answers,
+        visited,
+        marked,
+        questionTimes,
+        endTimeMs: mode === 'timed' ? endTimeRef.current : null,
+        startedAt: startTimeRef.current
+      }));
+    } catch {}
+  }, [test.id, test.title, mode, currentIndex, answers, visited, marked, questionTimes]);
 
   const finalizeSubmit = useCallback(() => {
     if (submittedRef.current) return;
     submittedRef.current = true;
-    const elapsedSec = Math.max(1, Math.round((Date.now() - startTimeRef.current) / 1000));
+    const now = Date.now();
+    const finalQTimes = { ...questionTimes };
+    if (currentQ) {
+      finalQTimes[currentQ.id] = (finalQTimes[currentQ.id] || 0) + Math.max(1, Math.round((now - qEnteredAtRef.current) / 1000));
+    }
+    const elapsedSec = Math.max(1, Math.round((now - startTimeRef.current) / 1000));
     let correct = 0;
     let wrong = 0;
     let skipped = 0;
@@ -5840,40 +6086,42 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
     const attemptedCount = correct + wrong;
     const accuracy = attemptedCount > 0 ? Math.round((correct / attemptedCount) * 100) : 0;
     const avgTimeSec = Math.round(elapsedSec / Math.max(1, questions.length));
-    const pctRatio = maxScore > 0 ? Math.max(0, rawScore / maxScore) : 0;
-    const percentile = Number(Math.min(99.8, Math.max(18.5, 22 + pctRatio * 77.2)).toFixed(1));
+    const scorePct = maxScore > 0 ? Math.max(0, Math.round((rawScore / maxScore) * 100)) : 0;
 
     onSubmit({
       id: `att_${Date.now()}`,
       testId: test.id,
       examId: test.exam_id,
+      subject: test.subject || 'General',
+      topic: test.topic || test.subject || 'General',
       testTitle: test.title,
       date: new Date().toISOString(),
       score: rawScore,
       maxScore,
+      scorePct,
       correct,
       wrong,
       skipped,
       accuracy,
       avgTimeSec,
-      percentile,
+      questionTimes: finalQTimes,
       answers
     });
-  }, [answers, onSubmit, questions, test]);
+  }, [answers, currentQ, onSubmit, questionTimes, questions, test]);
 
   useEffect(() => {
     if (mode !== 'timed') return;
-    const interval = setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          finalizeSubmit();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(interval);
+    const syncTimer = () => {
+      const rem = Math.max(0, Math.ceil((endTimeRef.current - Date.now()) / 1000));
+      setSecondsLeft(rem);
+      if (rem <= 0) finalizeSubmit();
+    };
+    const interval = setInterval(syncTimer, 500);
+    document.addEventListener('visibilitychange', syncTimer);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', syncTimer);
+    };
   }, [mode, finalizeSubmit]);
 
   useEffect(() => {
@@ -5973,9 +6221,16 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
               </button>
             </div>
 
-            <p className="font-bold leading-relaxed" style={{ fontSize: `${1.05 * fontScale}rem` }}>
-              {currentQ.question[lang] || currentQ.question.en}
-            </p>
+            <div className="font-bold leading-relaxed space-y-3" style={{ fontSize: `${1.05 * fontScale}rem` }}>
+              <RichMathText text={currentQ.question[lang] || currentQ.question.en} />
+              {currentQ.image_url && (
+                <img
+                  src={currentQ.image_url}
+                  alt="Question diagram"
+                  className="max-h-60 rounded-2xl border border-white/60 shadow-sm object-contain bg-white/80 p-2"
+                />
+              )}
+            </div>
 
             <div className="space-y-3 pt-1">
               {(currentQ.options[lang] || currentQ.options.en).map((opt, idx) => {
@@ -5999,7 +6254,7 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
                     <span className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 ${isSelected ? 'btn-liquid-blue text-white' : isDark ? 'bg-slate-800 text-slate-300' : 'bg-white text-slate-700 shadow-sm'}`}>
                       {String.fromCharCode(65 + idx)}
                     </span>
-                    <span className="font-semibold flex-1">{opt}</span>
+                    <span className="font-semibold flex-1"><RichMathText text={opt} /></span>
                     {isPracticeAnswered && isCorrect && <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />}
                     {isPracticeAnswered && isSelected && !isCorrect && <XCircle size={18} className="text-rose-600 shrink-0" />}
                   </button>
@@ -6117,7 +6372,7 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
             <p className={`text-sm ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>Your current timed attempt will not be saved if you exit now.</p>
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setShowExitModal(false)} className="tactile-btn px-4 py-2 rounded-full text-xs font-bold">Stay</button>
-              <button type="button" onClick={onExit} className="px-4 py-2 rounded-full text-xs font-bold text-white bg-rose-500 shadow">Exit Test</button>
+              <button type="button" onClick={() => { try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {} onExit(); }} className="px-4 py-2 rounded-full text-xs font-bold text-white bg-rose-500 shadow">Exit Test</button>
             </div>
           </div>
         </div>
@@ -6132,6 +6387,57 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
 function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMistake, onBack, onRetake }) {
   const [filter, setFilter] = useState('All');
   const [lang, setLang] = useState('en');
+  const scorePct = typeof attempt.scorePct === 'number'
+    ? attempt.scorePct
+    : Math.max(0, Math.round((attempt.score / Math.max(1, attempt.maxScore)) * 100));
+
+  const handleShareScorecard = () => {
+    try {
+      const c = document.createElement('canvas');
+      c.width = 900;
+      c.height = 500;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 900, 500);
+      grad.addColorStop(0, '#0D1628');
+      grad.addColorStop(1, '#1E3A8A');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 900, 500);
+      ctx.fillStyle = '#38BDF8';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.fillText('RANKOS • PERFORMANCE SCORECARD', 54, 72);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.fillText((attempt.testTitle || 'Mock Test').slice(0, 44), 54, 130);
+      const cards = [
+        { label: 'SCORE', val: `${attempt.score} / ${attempt.maxScore}` },
+        { label: 'SCORE %', val: `${scorePct}%` },
+        { label: 'ACCURACY', val: `${attempt.accuracy}%` },
+        { label: 'AVG SPEED', val: `${attempt.avgTimeSec}s / Q` }
+      ];
+      cards.forEach((item, i) => {
+        const x = 54 + i * 204;
+        ctx.fillStyle = 'rgba(255,255,255,0.10)';
+        ctx.fillRect(x, 185, 184, 145);
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillText(item.label, x + 20, 225);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 32px sans-serif';
+        ctx.fillText(item.val, x + 20, 285);
+      });
+      ctx.fillStyle = '#CBD5E1';
+      ctx.font = '20px sans-serif';
+      ctx.fillText(`Correct: ${attempt.correct}   •   Wrong: ${attempt.wrong}   •   Skipped: ${attempt.skipped}`, 54, 390);
+      ctx.fillStyle = '#7DD3FC';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.fillText('Practice free at rankos-app-gamma.vercel.app', 54, 446);
+      const url = c.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rankos-scorecard-${Date.now()}.png`;
+      a.click();
+    } catch {}
+  };
 
   const chartData = [
     { name: 'Correct', value: attempt.correct, color: '#10B981' },
@@ -6158,6 +6464,10 @@ function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMistake, onB
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => setLang((l) => (l === 'en' ? 'hi' : 'en'))} className="tactile-btn px-3.5 py-2 rounded-full text-xs font-extrabold">
             {lang === 'en' ? 'EN / HI' : 'हिन्दी / EN'}
+          </button>
+          <button type="button" onClick={handleShareScorecard} className="tactile-btn px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
+            <Share2 size={13} />
+            <span>Share PNG</span>
           </button>
           {test && <button type="button" onClick={onRetake} className="btn-liquid-blue px-4 py-2 text-xs">Retake</button>}
         </div>
@@ -6190,8 +6500,8 @@ function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMistake, onB
             <p className="text-2xl font-extrabold text-white mt-1 tabular-nums">{attempt.avgTimeSec}s</p>
           </div>
           <div className="bg-white/5 rounded-2xl p-3.5 border border-white/10">
-            <p className="text-xs text-slate-300">Est. Percentile</p>
-            <p className="text-2xl font-extrabold text-emerald-300 mt-1 tabular-nums">{attempt.percentile}%</p>
+            <p className="text-xs text-slate-300">Score %</p>
+            <p className="text-2xl font-extrabold text-emerald-300 mt-1 tabular-nums">{scorePct}%</p>
           </div>
         </div>
       </section>
@@ -6238,6 +6548,16 @@ function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMistake, onB
                       <span className={isSkipped ? 'pill-butter text-xs font-bold px-2.5 py-0.5 rounded-full' : isCorrect ? 'pill-mint text-xs font-bold px-2.5 py-0.5 rounded-full' : 'pill-coral text-xs font-bold px-2.5 py-0.5 rounded-full'}>
                         {isSkipped ? 'Skipped' : isCorrect ? 'Correct' : 'Wrong'}
                       </span>
+                      {attempt.questionTimes?.[q.id] !== undefined && (
+                        <span className="pill-ice text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums">
+                          {attempt.questionTimes[q.id]}s
+                        </span>
+                      )}
+                      {!isSkipped && !isCorrect && attempt.questionTimes?.[q.id] !== undefined && (
+                        <span className="pill-butter text-[10px] font-extrabold px-2 py-0.5 rounded-full">
+                          {attempt.questionTimes[q.id] < 15 ? 'Silly / Rushed' : attempt.questionTimes[q.id] > 60 ? 'Concept Gap' : 'Review Needed'}
+                        </span>
+                      )}
                       {q.pyq_tag && <span className="text-xs font-semibold opacity-70">{q.pyq_tag}</span>}
                     </div>
                     <button type="button" onClick={() => onToggleMistake(test.id, test.exam_id, test.subject, q)} className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 ${isSaved ? 'pill-coral' : 'tactile-btn'}`}>
@@ -6310,20 +6630,25 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, onRefreshCloud, 
 
   const publishTest = async () => {
     if (!testValidation.valid || !testValidation.data) return;
-    const newTest = testValidation.data;
+    if (cloudStatus !== 'live') {
+      showToast('Cloud Firestore offline — cannot publish live! Check connection/rules.', 'error');
+      return;
+    }
+    const items = Array.isArray(testValidation.data) ? testValidation.data : [testValidation.data];
     setCloudBusy('publish-test');
     try {
-      if (cloudStatus === 'live') {
-        await dbService.saveTest(newTest);
+      for (const item of items) {
+        await dbService.saveTest(item);
       }
       setAppState((prev) => {
-        const exists = prev.tests.some((t) => t.id === newTest.id);
-        return {
-          ...prev,
-          tests: exists ? prev.tests.map((t) => (t.id === newTest.id ? newTest : t)) : [newTest, ...prev.tests]
-        };
+        let next = [...prev.tests];
+        items.forEach((newTest) => {
+          const exists = next.some((t) => t.id === newTest.id);
+          next = exists ? next.map((t) => (t.id === newTest.id ? newTest : t)) : [newTest, ...next];
+        });
+        return { ...prev, tests: next };
       });
-      showToast(`Published "${newTest.title}" ${cloudStatus === 'live' ? 'to Firestore!' : 'locally!'}`, 'success');
+      showToast(`Published ${items.length} test${items.length > 1 ? 's' : ''} live to Firestore!`, 'success');
       setTestJsonText('');
     } catch (err) {
       showToast(`Firestore publish failed: ${err?.message || 'Check rules'}`, 'error');
@@ -6334,12 +6659,14 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, onRefreshCloud, 
 
   const publishNote = async () => {
     if (!noteValidation.valid || !noteValidation.data) return;
+    if (cloudStatus !== 'live') {
+      showToast('Cloud Firestore offline — cannot publish live! Check connection/rules.', 'error');
+      return;
+    }
     const newNote = noteValidation.data;
     setCloudBusy('publish-note');
     try {
-      if (cloudStatus === 'live') {
-        await dbService.saveNote(newNote);
-      }
+      await dbService.saveNote(newNote);
       setAppState((prev) => {
         const exists = prev.notes.some((n) => n.id === newNote.id);
         return {
@@ -6347,7 +6674,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, onRefreshCloud, 
           notes: exists ? prev.notes.map((n) => (n.id === newNote.id ? newNote : n)) : [newNote, ...prev.notes]
         };
       });
-      showToast(`Published "${newNote.chapter}" ${cloudStatus === 'live' ? 'to Firestore!' : 'locally!'}`, 'success');
+      showToast(`Published "${newNote.chapter}" live to Firestore!`, 'success');
       setNoteJsonText('');
     } catch (err) {
       showToast(`Firestore publish failed: ${err?.message || 'Check rules'}`, 'error');
@@ -6478,7 +6805,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, onRefreshCloud, 
             {testJsonText.trim() && (
               <div className={`rounded-2xl p-3.5 text-xs font-bold flex items-center gap-2 ${testValidation.valid ? 'pill-mint' : 'pill-coral'}`}>
                 {testValidation.valid ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
-                <span>{testValidation.valid ? `Valid — ${testValidation.data.questions.length} Question${testValidation.data.questions.length > 1 ? 's' : ''} Ready` : testValidation.error}</span>
+                <span>{testValidation.valid ? (Array.isArray(testValidation.data) ? `Valid Bulk Pack — ${testValidation.data.length} Tests Ready` : `Valid — ${testValidation.data.questions.length} Question${testValidation.data.questions.length > 1 ? 's' : ''} Ready`) : testValidation.error}</span>
               </div>
             )}
 
@@ -6495,11 +6822,15 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, onRefreshCloud, 
             </div>
             {testValidation.valid ? (
               <div className="space-y-3 max-h-[520px] overflow-y-auto pr-1">
-                <div className="p-3 rounded-2xl pill-ice">
-                  <p className="text-xs font-extrabold">{testValidation.data.title}</p>
-                  <p className="text-[11px] font-semibold opacity-80">{testValidation.data.exam_id} • {testValidation.data.category} • {testValidation.data.duration_minutes} mins</p>
-                </div>
-                {testValidation.data.questions.map((q, idx) => (
+                {(() => {
+                  const previewTest = Array.isArray(testValidation.data) ? testValidation.data[0] : testValidation.data;
+                  return (
+                    <>
+                      <div className="p-3 rounded-2xl pill-ice">
+                        <p className="text-xs font-extrabold">{previewTest.title}{Array.isArray(testValidation.data) ? ` (+${testValidation.data.length - 1} more)` : ''}</p>
+                        <p className="text-[11px] font-semibold opacity-80">{previewTest.exam_id} • {previewTest.category} • {previewTest.duration_minutes} mins</p>
+                      </div>
+                      {previewTest.questions.map((q, idx) => (
                   <div key={q.id} className={`p-3.5 rounded-2xl border space-y-2 ${isDark ? 'bg-slate-900/50 border-slate-700' : 'bg-white/75 border-white'}`}>
                     <p className="text-xs font-bold">Q{idx + 1}. {q.question[previewLang]}</p>
                     <div className="grid grid-cols-2 gap-1.5">
@@ -6513,6 +6844,9 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, onRefreshCloud, 
                     <div className="pill-coral rounded-xl p-2 text-[11px] font-semibold"><strong>Trap:</strong> {q.solution.exam_trap}</div>
                   </div>
                 ))}
+                    </>
+                  );
+                })()}
               </div>
             ) : (
               <div className="h-64 flex flex-col items-center justify-center text-center opacity-60 text-xs font-semibold px-4">

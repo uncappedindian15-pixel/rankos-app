@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" fill="none">
+  <rect width="192" height="192" rx="44" fill="#EAF1FA"/>
+  <defs>
+    <linearGradient id="c1" x1="24" y1="18" x2="162" y2="174" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E40AF"/>
+      <stop offset="55%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="c2" x1="48" y1="24" x2="162" y2="144" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7DD3FC"/>
+      <stop offset="55%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="c3" x1="66" y1="30" x2="132" y2="138" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#BAE6FD"/>
+    </linearGradient>
+  </defs>
+  <path d="M96 22C64 48 36 80 30 110C56 100 76 110 96 172C88 124 93 78 96 22Z" fill="url(#c1)"/>
+  <path d="M96 22C128 48 156 80 162 110C136 100 116 110 96 172C104 124 99 78 96 22Z" fill="url(#c2)"/>
+  <path d="M96 36L130 84L96 126L62 84L96 36Z" fill="url(#c3)"/>
+  <path d="M96 56L112 84L96 106L80 84L96 56Z" fill="url(#c1)"/>
+</svg>

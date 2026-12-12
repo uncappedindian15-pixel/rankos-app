@@ -1,6 +1,36 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import fs from 'fs';
+import path from 'path';
+
+function copyPwaAssets() {
+  return {
+    name: 'copy-pwa-assets',
+    closeBundle() {
+      const assets = ['manifest.json', 'sw.js', 'rankos-icon.svg'];
+      for (const file of assets) {
+        const src = path.resolve(process.cwd(), file);
+        const dest = path.resolve(process.cwd(), 'dist', file);
+        if (fs.existsSync(src)) {
+          fs.copyFileSync(src, dest);
+        }
+      }
+    }
+  };
+}
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), copyPwaAssets()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore'],
+          charts: ['recharts'],
+          motion: ['framer-motion'],
+          icons: ['lucide-react']
+        }
+      }
+    }
+  }
 });
