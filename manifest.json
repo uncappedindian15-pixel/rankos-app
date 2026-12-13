@@ -1,18 +1,67 @@
 {
-  "name": "RANKOS \u2014 Govt Exams, NEET & JEE Prep",
+  "id": "/",
+  "name": "RANKOS — Govt Exams, NEET & JEE Prep",
   "short_name": "RANKOS",
   "description": "India's cleanest bilingual mock tests, PYQs, flashcards & revision notes for Govt Exams, NEET & JEE.",
-  "start_url": "/",
+  "start_url": "/?source=pwa",
+  "scope": "/",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "background_color": "#EAF1FA",
   "theme_color": "#2563EB",
-  "orientation": "portrait-primary",
+  "orientation": "portrait",
+  "lang": "en-IN",
+  "categories": [
+    "education",
+    "productivity"
+  ],
   "icons": [
     {
-      "src": "/rankos-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Start Mock & PYQs",
+      "short_name": "Exams",
+      "url": "/?tab=exams",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Revise Mistake Vault",
+      "short_name": "Revise",
+      "url": "/?tab=revise",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

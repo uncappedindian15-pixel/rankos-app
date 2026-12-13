@@ -1,5 +1,14 @@
-const CACHE_NAME = 'rankos-shell-v4';
-const SHELL_URLS = ['/', '/index.html', '/manifest.json', '/rankos-icon.svg'];
+const CACHE_NAME = 'rankos-shell-v5';
+const SHELL_URLS = [
+  '/',
+  '/index.html',
+  '/manifest.json',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/icon-maskable-512.png',
+  '/apple-touch-icon.png',
+  '/rankos-icon.svg'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -21,8 +30,25 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  // Never intercept Firebase/Google API calls
-  if (url.hostname.includes('googleapis.com') || url.hostname.includes('firebaseio.com') || url.hostname.includes('gstatic.com')) {
+  // Never intercept Firebase / Google APIs
+  if (
+    url.hostname.includes('googleapis.com') ||
+    url.hostname.includes('firebaseio.com') ||
+    url.hostname.includes('gstatic.com') ||
+    url.hostname.includes('google.com')
+  ) {
+    return;
+  }
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', clone)).catch(() => {});
+          return res;
+        })
+        .catch(() => caches.match('/index.html'))
+    );
     return;
   }
   event.respondWith(
@@ -34,6 +60,6 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(req).then((cached) => cached || caches.match('/index.html')))
+      .catch(() => caches.match(req))
   );
 });

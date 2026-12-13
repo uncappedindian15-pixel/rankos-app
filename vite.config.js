@@ -7,7 +7,15 @@ function copyPwaAssets() {
   return {
     name: 'copy-pwa-assets',
     closeBundle() {
-      const assets = ['manifest.json', 'sw.js', 'rankos-icon.svg'];
+      const assets = [
+        'manifest.json',
+        'sw.js',
+        'rankos-icon.svg',
+        'icon-192.png',
+        'icon-512.png',
+        'icon-maskable-512.png',
+        'apple-touch-icon.png'
+      ];
       for (const file of assets) {
         const src = path.resolve(process.cwd(), file);
         const dest = path.resolve(process.cwd(), 'dist', file);

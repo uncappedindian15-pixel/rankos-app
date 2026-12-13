@@ -83,7 +83,8 @@ import {
   WifiOff,
   Cpu,
   Globe,
-  Scale
+  Scale,
+  Smartphone
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -161,8 +162,7 @@ function RichMathText({ text, className = '' }) {
     const katexApi = typeof window !== 'undefined' ? window.katex : null;
     if (!hasMath || !katexApi) return null;
     const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const tokens = text.split(/(\$\$[\s\S]+?\$\$|\$[^$
-]+?\$)/g);
+    const tokens = text.split(/(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$)/g);
     return tokens.map((tok) => {
       if (tok.startsWith('$$') && tok.endsWith('$$') && tok.length > 4) {
         try { return katexApi.renderToString(tok.slice(2, -2), { displayMode: true, throwOnError: false }); }
@@ -2182,6 +2182,17 @@ export default function App() {
   const [profileReadyUid, setProfileReadyUid] = useState(null);
   const [profileLoadError, setProfileLoadError] = useState(false);
   const [legalModal, setLegalModal] = useState(null); // null | 'privacy' | 'terms'
+  const [installPrompt, setInstallPrompt] = useState(null);
+  const [isInstalledPwa, setIsInstalledPwa] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  });
+  const [showIosInstallModal, setShowIosInstallModal] = useState(false);
+  const [installBannerDismissed, setInstallBannerDismissed] = useState(false);
+  const isIosDevice = useMemo(() => {
+    if (typeof navigator === 'undefined') return false;
+    return /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+  }, []);
   const [unfinishedTest, setUnfinishedTest] = useState(() => {
     try {
       const raw = window.localStorage.getItem(ACTIVE_TEST_KEY);
@@ -2243,6 +2254,43 @@ export default function App() {
   useEffect(() => {
     dbService.saveLocal(appState);
   }, [appState]);
+
+  useEffect(() => {
+    const onBeforeInstall = (e) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+    const onAppInstalled = () => {
+      setInstallPrompt(null);
+      setIsInstalledPwa(true);
+      showToast('RANKOS installed on your device!', 'success');
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onAppInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onAppInstalled);
+    };
+  }, [showToast]);
+
+  const canPromptInstall = !isInstalledPwa && (Boolean(installPrompt) || isIosDevice);
+
+  const handleInstallApp = async () => {
+    if (installPrompt) {
+      installPrompt.prompt();
+      const choice = await installPrompt.userChoice.catch(() => null);
+      if (choice?.outcome === 'accepted') {
+        setInstallPrompt(null);
+        showToast('Installing RANKOS...', 'success');
+      }
+      return;
+    }
+    if (isIosDevice) {
+      setShowIosInstallModal(true);
+      return;
+    }
+    showToast('Open Chrome menu (⋮) -> tap "Install app" or "Add to Home screen"', 'info');
+  };
 
   const isOwner = authService.isOwner(appState.user);
 
@@ -3019,6 +3067,9 @@ export default function App() {
                   try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
                   setUnfinishedTest(null);
                 }}
+                showInstallBanner={canPromptInstall && !installBannerDismissed}
+                onInstallApp={handleInstallApp}
+                onDismissInstallBanner={() => setInstallBannerDismissed(true)}
                 onAllGoalsCelebration={() => {
                   triggerConfetti();
                   awardXp(40, 'Daily Sprint Complete');
@@ -3101,6 +3152,8 @@ export default function App() {
                 onToggleTheme={toggleTheme}
                 onToggleUiLang={toggleUiLang}
                 onToggleLiteMode={toggleLiteMode}
+                isInstalledPwa={isInstalledPwa}
+                onInstallApp={handleInstallApp}
                 onOpenTargetPicker={() => setShowTargetPicker(true)}
                 onOpenLeaderboard={() => setSpecialView('leaderboard')}
                 onOpenLegal={(which) => setLegalModal(which)}
@@ -3362,6 +3415,16 @@ export default function App() {
 
                 {/* Drawer Bottom Footer */}
                 <div className={`p-3.5 border-t space-y-2 shrink-0 ${isDark ? 'border-slate-700/60' : 'border-slate-200/80'}`}>
+                  {!isInstalledPwa && (
+                    <button
+                      type="button"
+                      onClick={() => { setIsDrawerOpen(false); handleInstallApp(); }}
+                      className="btn-liquid-blue w-full py-2.5 px-4 text-xs flex items-center justify-center gap-2"
+                    >
+                      <Smartphone size={14} />
+                      <span>Install RANKOS App</span>
+                    </button>
+                  )}
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
@@ -3573,6 +3636,29 @@ export default function App() {
             </div>
             <div className="pt-4 mt-2 flex justify-end">
               <button type="button" onClick={() => setLegalModal(null)} className="btn-liquid-blue px-5 py-2 text-xs">Close</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* iOS SAFARI INSTALL GUIDE MODAL */}
+      {showIosInstallModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-md">
+          <div className="modal-pop frosted-modal w-full max-w-sm p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-extrabold flex items-center gap-2">
+                <Smartphone size={16} className="text-blue-600" />
+                <span>Install RANKOS on iPhone</span>
+              </h3>
+              <button type="button" onClick={() => setShowIosInstallModal(false)} aria-label="Close" className="w-8 h-8 rounded-full tactile-btn flex items-center justify-center"><X size={15} /></button>
+            </div>
+            <ol className={`text-xs space-y-2.5 list-decimal pl-4 leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+              <li>Open this site in <strong>Safari</strong> browser.</li>
+              <li>Tap the <strong>Share</strong> icon (square with upward arrow) at the bottom bar.</li>
+              <li>Scroll down and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</li>
+            </ol>
+            <div className="flex justify-end pt-1">
+              <button type="button" onClick={() => setShowIosInstallModal(false)} className="btn-liquid-blue px-5 py-2 text-xs">Got it</button>
             </div>
           </div>
         </div>
@@ -4048,6 +4134,9 @@ function HomeScreen({
   unfinishedTest,
   onResumeUnfinished,
   onDiscardUnfinished,
+  showInstallBanner,
+  onInstallApp,
+  onDismissInstallBanner,
   onAllGoalsCelebration
 }) {
   const { user, attempts, tests, notes, dailyGoals, streakDays, gkCapsules = INITIAL_GK_CAPSULES, examDates = {} } = appState;
@@ -4142,6 +4231,25 @@ function HomeScreen({
           <span>{streakDays}d streak</span>
         </span>
       </div>
+
+      {/* Installable App Banner (Android/Desktop native prompt or iOS Safari guide) */}
+      {showInstallBanner && (
+        <div className="glass-card p-3.5 sm:p-4 flex items-center justify-between gap-3 border border-blue-400/40">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-2xl btn-liquid-blue flex items-center justify-center shrink-0">
+              <Smartphone size={18} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs sm:text-sm font-extrabold truncate">Install RANKOS App</p>
+              <p className={`text-[11px] truncate ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>Full-screen, fast launch &amp; offline ready</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button type="button" onClick={onInstallApp} className="btn-liquid-blue px-3.5 py-1.5 text-xs">Install</button>
+            <button type="button" onClick={onDismissInstallBanner} aria-label="Dismiss" className="w-7 h-7 rounded-full tactile-btn flex items-center justify-center"><X size={13} /></button>
+          </div>
+        </div>
+      )}
 
       {/* Unfinished Test Auto-Resume Banner */}
       {unfinishedTest && (
@@ -5745,6 +5853,8 @@ function InsightsProfileScreen({
   onToggleTheme,
   onToggleUiLang,
   onToggleLiteMode,
+  isInstalledPwa,
+  onInstallApp,
   onOpenTargetPicker,
   onOpenLeaderboard,
   onOpenLegal,
@@ -5953,6 +6063,23 @@ function InsightsProfileScreen({
             <Globe size={14} className="text-blue-500" />
             <span>{uiLang === 'hi' ? 'Switch to EN' : 'हिंदी में बदलें'}</span>
           </button>
+        </div>
+
+        <div className={`pt-4 border-t flex items-center justify-between gap-2 ${isDark ? 'border-slate-700/60' : 'border-slate-200/80'}`}>
+          <div>
+            <p className="text-sm font-bold">Install App (PWA)</p>
+            <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+              {isInstalledPwa ? 'Installed on this device' : 'Add RANKOS to your home screen like a native app'}
+            </p>
+          </div>
+          {isInstalledPwa ? (
+            <span className="pill-mint px-3.5 py-1.5 rounded-full text-xs font-extrabold">Installed</span>
+          ) : (
+            <button type="button" onClick={onInstallApp} className="btn-liquid-blue px-4 py-2 text-xs flex items-center gap-1.5">
+              <Smartphone size={13} />
+              <span>Install</span>
+            </button>
+          )}
         </div>
 
         <div className={`pt-4 border-t flex items-center justify-between gap-2 ${isDark ? 'border-slate-700/60' : 'border-slate-200/80'}`}>
