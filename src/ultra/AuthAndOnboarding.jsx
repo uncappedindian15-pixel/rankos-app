@@ -8,6 +8,7 @@ import {
   ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, EclipseHalo,
   UltraRankEmblem, MissionRoadmap, ExamAdmitPass, WeeklyCurveSpark
 } from './motion';
+import { TiltSpotlightCard } from './WarPrimitives';
 
 // ================================================================
 // ULTRA PRO MAX LOGIN SCREEN (Image 1 NOVA Eclipse <-> Image 2/3 Alabaster)
@@ -66,31 +67,33 @@ export function UltraLoginScreen({
           animate="show"
           className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center"
         >
-          {/* LEFT: Iconic Atmospheric Visual Card (Image 1 Eclipse Hero OR Image 3 Summit Pass) */}
+          {/* LEFT: Iconic 3D Tilting Atmospheric Warrior Eclipse Stage (Image 1!) */}
           <motion.div variants={BENTO_ITEM} className="lg:col-span-7">
-            <div
-              className="relative rounded-[32px] overflow-hidden border p-6 sm:p-10 min-h-[420px] sm:min-h-[500px] flex flex-col justify-between"
+            <TiltSpotlightCard
+              maxTilt={4}
+              spotlightColor="rgba(229, 186, 105, 0.18)"
+              className="rounded-[32px] border p-6 sm:p-10 min-h-[440px] sm:min-h-[520px] flex flex-col justify-between"
               style={{
-                backgroundColor: isDark ? '#07080D' : '#0F1E30',
-                borderColor: isDark ? 'rgba(229,186,105,0.28)' : 'rgba(15,30,48,0.18)',
+                backgroundColor: isDark ? '#06070B' : '#0F1E30',
+                borderColor: isDark ? 'rgba(229,186,105,0.34)' : 'rgba(15,30,48,0.22)',
                 boxShadow: 'var(--rk-elev-2)'
               }}
             >
-              {/* Bespoke Atmospheric Artwork */}
+              {/* Bespoke Atmospheric Warrior + Eclipse Artwork */}
               <motion.img
-                src="/art/nova-hero-eclipse.jpg"
+                src="/art/nova-warrior-stage.jpg"
                 alt=""
                 aria-hidden="true"
-                initial={{ scale: 1.06, opacity: 0.65 }}
-                animate={{ scale: 1, opacity: isDark ? 0.92 : 0.85 }}
-                transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute inset-0 w-full h-full object-cover object-right pointer-events-none"
+                initial={{ scale: 1.07, opacity: 0.7 }}
+                animate={{ scale: 1, opacity: 0.92 }}
+                transition={{ duration: 1.25, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
               />
               <div
                 aria-hidden="true"
                 className="absolute inset-0 pointer-events-none"
                 style={{
-                  background: 'linear-gradient(100deg, rgba(5,6,10,0.94) 0%, rgba(5,6,10,0.72) 52%, rgba(5,6,10,0.24) 100%)'
+                  background: 'linear-gradient(104deg, rgba(5,6,10,0.95) 0%, rgba(5,6,10,0.68) 48%, rgba(5,6,10,0.20) 100%)'
                 }}
               />
 
@@ -132,7 +135,7 @@ export function UltraLoginScreen({
                   <span>NEET · JEE · ATC · SSC</span>
                 </div>
               </div>
-            </div>
+            </TiltSpotlightCard>
           </motion.div>
 
           {/* RIGHT: Sculpted Sign-In Command Panel */}

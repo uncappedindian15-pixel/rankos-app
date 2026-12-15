@@ -325,6 +325,103 @@ html, body {
   border-color: var(--rk-gold);
 }
 
+/* ================================================================
+   WAR-LEVEL BESPOKE MATERIALS (Crystal Acrylic, Brushed Titanium, Clay)
+   ================================================================ */
+
+/* Image 2: Thick Chamfered Crystal-Bevel Acrylic Glass Tile */
+.rk-crystal-block {
+  position: relative;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(246, 242, 235, 0.90) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  border-radius: 22px;
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 1),
+    inset 0 -3px 6px rgba(14, 27, 43, 0.06),
+    0 0 0 1px rgba(14, 27, 43, 0.12),
+    0 14px 32px -12px rgba(14, 27, 43, 0.18),
+    0 4px 10px -4px rgba(14, 27, 43, 0.08);
+  transition: transform 0.2s var(--rk-ease), box-shadow 0.25s var(--rk-ease);
+}
+
+.rk-crystal-block:hover {
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 1),
+    inset 0 -3px 8px rgba(14, 27, 43, 0.08),
+    0 0 0 1.5px rgba(200, 106, 52, 0.45),
+    0 20px 42px -14px rgba(14, 27, 43, 0.24);
+}
+
+[data-theme="dark"] .rk-crystal-block {
+  background: linear-gradient(145deg, rgba(22, 26, 38, 0.94) 0%, rgba(10, 12, 18, 0.98) 100%);
+  border: 1px solid rgba(229, 186, 105, 0.26);
+  box-shadow:
+    inset 0 1px 0 rgba(248, 225, 166, 0.24),
+    inset 0 -2px 8px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(0, 0, 0, 0.7),
+    0 18px 40px -14px rgba(0, 0, 0, 0.92);
+}
+
+[data-theme="dark"] .rk-crystal-block:hover {
+  border-color: rgba(229, 186, 105, 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(248, 225, 166, 0.35),
+    0 0 28px -10px rgba(229, 186, 105, 0.36),
+    0 22px 46px -14px rgba(0, 0, 0, 0.96);
+}
+
+/* Image 1: Brushed Black-Titanium & Champagne Gold "RANKOS PRIME" Physical Metal Card */
+.rk-titanium-card {
+  position: relative;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 82% 18%, rgba(229, 186, 105, 0.20) 0%, transparent 45%),
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 1px, transparent 1px, transparent 4px),
+    linear-gradient(135deg, #161820 0%, #0A0B0F 52%, #13151D 100%);
+  border: 1px solid rgba(229, 186, 105, 0.40);
+  box-shadow:
+    inset 0 1px 0 rgba(248, 225, 166, 0.32),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.8),
+    0 24px 52px -16px rgba(0, 0, 0, 0.85);
+  color: #F6F2E9;
+  overflow: hidden;
+}
+
+/* Image 3: Sculpted Tactile Left OS Rail (Desktop) */
+.rk-os-rail {
+  background: var(--rk-surface-1);
+  border: 1px solid var(--rk-border-strong);
+  box-shadow: var(--rk-elev-2);
+}
+
+[data-theme="dark"] .rk-os-rail {
+  background: rgba(10, 12, 18, 0.92);
+  border-color: rgba(229, 186, 105, 0.20);
+}
+
+/* Image 2: Animated Circuit Pipe Energy Flow */
+@keyframes circuitFlow {
+  from { stroke-dashoffset: 48; }
+  to { stroke-dashoffset: 0; }
+}
+
+.rk-circuit-pulse {
+  stroke-dasharray: 8 16;
+  animation: circuitFlow 1.6s linear infinite;
+}
+
+/* Subtle Ambient Gold Micro-Embers (Dark mode only, Lite-safe) */
+@keyframes emberFloat {
+  0% { transform: translateY(0) scale(0.9); opacity: 0; }
+  30% { opacity: 0.75; }
+  70% { opacity: 0.45; }
+  100% { transform: translateY(-44px) scale(1.1); opacity: 0; }
+}
+
+.rk-ember-dot {
+  animation: emberFloat 5.5s ease-in-out infinite;
+}
+
 /* Midnight Navy / Obsidian Hardware Squircle Icon Tile (Image 2) */
 .rk-hardware-squircle {
   background-color: #0F1E30;

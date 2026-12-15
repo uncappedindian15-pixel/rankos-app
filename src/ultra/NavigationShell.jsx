@@ -7,7 +7,156 @@ import {
 import { ULTRA_SPRINGS, UltraRankEmblem, AnimatedNumber, computeRoadmapState } from './motion';
 
 // ================================================================
-// ULTRA PRO MAX DESKTOP / TABLET TOP BAR
+// DESKTOP FLOATING LEFT OS ICON RAIL (Directly inspired by Image 3!)
+// ================================================================
+export function UltraLeftOsRail({
+  navTabs,
+  activeTab,
+  selectedExamId,
+  specialView,
+  mistakesCount = 0,
+  isDark,
+  tUi,
+  onSelectTab,
+  onLaunchBlitz,
+  onOpenFocus,
+  onOpenLeaderboard,
+  onOpenDrawer
+}) {
+  const railItems = [
+    ...navTabs.map((item) => ({
+      id: item.id,
+      label: tUi[item.id] || item.label,
+      icon: item.icon,
+      active: activeTab === item.id && !selectedExamId && !specialView,
+      badge: item.id === 'revise' && mistakesCount > 0 ? mistakesCount : null,
+      onClick: () => onSelectTab(item.id)
+    })),
+    {
+      id: 'blitz',
+      label: 'Blitz',
+      icon: Zap,
+      active: specialView === 'blitz',
+      onClick: onLaunchBlitz
+    },
+    {
+      id: 'focus',
+      label: 'Focus',
+      icon: Timer,
+      active: specialView === 'focus',
+      onClick: onOpenFocus
+    }
+  ];
+
+  return (
+    <aside
+      aria-label="Primary desktop navigation"
+      className="hidden lg:flex flex-col items-center justify-between fixed left-4 top-4 bottom-4 z-40 w-[76px] py-3.5 rounded-[28px] rk-os-rail"
+    >
+      {/* Top Signature Emblem Medallion */}
+      <motion.button
+        type="button"
+        whileHover={{ scale: 1.07, rotate: 6 }}
+        whileTap={{ scale: 0.92 }}
+        transition={ULTRA_SPRINGS.bounce}
+        onClick={() => onSelectTab('home')}
+        title="RANKOS Command Center"
+        className="w-12 h-12 rounded-[16px] flex items-center justify-center shrink-0 border"
+        style={{
+          backgroundColor: isDark ? '#0D1017' : '#C86A34',
+          borderColor: isDark ? 'rgba(229,186,105,0.65)' : 'rgba(200,106,52,0.2)',
+          boxShadow: isDark ? '0 0 22px -4px rgba(229,186,105,0.5)' : '0 10px 22px -8px rgba(200,106,52,0.55)'
+        }}
+      >
+        <UltraRankEmblem size={26} isDark={true} />
+      </motion.button>
+
+      {/* Center Tactile Squircles */}
+      <nav className="flex flex-col items-center gap-2 w-full px-2">
+        {railItems.map((item) => {
+          const Icon = item.icon;
+          return (
+            <motion.button
+              key={item.id}
+              type="button"
+              whileHover={{ scale: 1.06 }}
+              whileTap={{ scale: 0.92 }}
+              transition={ULTRA_SPRINGS.tap}
+              onClick={item.onClick}
+              aria-current={item.active ? 'page' : undefined}
+              title={item.label}
+              className={`relative w-full py-2 rounded-[16px] flex flex-col items-center justify-center gap-1 transition-colors ${
+                item.active ? 'text-[var(--rk-ink)]' : 'text-[var(--rk-muted)] hover:text-[var(--rk-ink)]'
+              }`}
+            >
+              {item.active && (
+                <motion.span
+                  layoutId="ultraOsRailActive"
+                  transition={ULTRA_SPRINGS.fluid}
+                  className="absolute inset-0 rounded-[16px] border"
+                  style={{
+                    backgroundColor: isDark ? 'rgba(229,186,105,0.14)' : '#F8EFE8',
+                    borderColor: isDark ? 'rgba(229,186,105,0.45)' : 'rgba(200,106,52,0.34)',
+                    boxShadow: isDark ? '0 0 16px -6px rgba(229,186,105,0.55)' : 'var(--rk-elev-1)'
+                  }}
+                />
+              )}
+              <span className="relative z-10 flex flex-col items-center">
+                <span className="relative">
+                  <Icon
+                    size={19}
+                    strokeWidth={item.active ? 2.3 : 1.8}
+                    style={{ color: item.active ? 'var(--rk-terracotta)' : undefined }}
+                  />
+                  {item.badge && (
+                    <span className="w-2 h-2 rounded-full bg-[var(--rk-danger)] ring-2 ring-[var(--rk-surface-1)] absolute -top-0.5 -right-1" />
+                  )}
+                </span>
+                <span className="text-[9px] font-bold tracking-wide mt-1 leading-none">
+                  {item.label}
+                </span>
+              </span>
+            </motion.button>
+          );
+        })}
+      </nav>
+
+      {/* Bottom Trophy + Menu Drawer Squircles */}
+      <div className="flex flex-col items-center gap-2">
+        <motion.button
+          type="button"
+          whileHover={{ scale: 1.06 }}
+          whileTap={{ scale: 0.92 }}
+          onClick={onOpenLeaderboard}
+          title="Weekly League"
+          className={`w-11 h-11 rounded-[14px] flex items-center justify-center border transition-colors ${
+            specialView === 'leaderboard' ? 'rk-pill-gold' : 'rk-btn-secondary'
+          }`}
+        >
+          <Trophy size={16} />
+        </motion.button>
+        <motion.button
+          type="button"
+          whileTap={{ scale: 0.92 }}
+          onClick={onOpenDrawer}
+          title="Full Menu"
+          aria-label="Open full navigation drawer"
+          className="w-11 h-11 rounded-[14px] flex items-center justify-center border"
+          style={{
+            backgroundColor: isDark ? '#141822' : '#0F1E30',
+            borderColor: isDark ? 'rgba(229,186,105,0.28)' : '#0F1E30',
+            color: '#FAF6EE'
+          }}
+        >
+          <Menu size={16} />
+        </motion.button>
+      </div>
+    </aside>
+  );
+}
+
+// ================================================================
+// ULTRA PRO MAX MINIMAL HUD HEADER (Pairs with Left OS Rail on lg+)
 // ================================================================
 export function UltraTopBar({
   appState,
@@ -38,7 +187,7 @@ export function UltraTopBar({
     <header
       className="sticky top-0 z-30 border-b backdrop-blur-xl transition-colors"
       style={{
-        backgroundColor: isDark ? 'rgba(6, 7, 11, 0.88)' : 'rgba(243, 239, 232, 0.90)',
+        backgroundColor: isDark ? 'rgba(5, 6, 8, 0.86)' : 'rgba(243, 239, 232, 0.88)',
         borderColor: 'var(--rk-border)'
       }}
     >
@@ -62,7 +211,7 @@ export function UltraTopBar({
       </div>
 
       <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
-        {/* Left: Menu + Brand + Target Exam Switcher */}
+        {/* Left: Mobile Menu + Brand (hidden on lg+ where Left OS Rail lives) / Desktop Editorial Greeting */}
         <div className="flex items-center gap-2.5 min-w-0">
           <motion.button
             type="button"
@@ -70,7 +219,7 @@ export function UltraTopBar({
             transition={ULTRA_SPRINGS.tap}
             onClick={onOpenDrawer}
             aria-label="Open navigation menu"
-            className="rk-btn-secondary w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0"
+            className="lg:hidden rk-btn-secondary w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0"
           >
             <Menu size={17} />
           </motion.button>
@@ -78,40 +227,67 @@ export function UltraTopBar({
           <button
             type="button"
             onClick={() => onSelectTab('home')}
-            className="flex items-center gap-2 text-left shrink-0 group"
+            className="flex items-center gap-2.5 text-left shrink-0"
           >
-            <motion.div
-              whileHover={{ rotate: 6, scale: 1.05 }}
-              transition={ULTRA_SPRINGS.bounce}
-              className="w-9 h-9 rounded-[12px] flex items-center justify-center border"
+            <div
+              className="lg:hidden w-9 h-9 rounded-[12px] flex items-center justify-center border"
               style={{
                 backgroundColor: isDark ? '#0D1017' : '#0F1E30',
                 borderColor: isDark ? 'rgba(229,186,105,0.45)' : 'rgba(15,30,48,0.2)'
               }}
             >
-              <UltraRankEmblem size={22} isDark={true} />
-            </motion.div>
+              <UltraRankEmblem size={21} isDark={true} />
+            </div>
             <div className="leading-none">
-              <div className="flex items-center gap-1.5">
-                <span className="font-display text-[17px] font-bold tracking-tight text-[var(--rk-ink)]">
-                  RANKOS
+              <div className="flex items-center gap-2">
+                <span className="font-display text-[17px] sm:text-[19px] font-extrabold tracking-tight text-[var(--rk-ink)]">
+                  <span className="lg:hidden">RANKOS</span>
+                  <span className="hidden lg:inline">
+                    Hello, {appState.user?.firstName || 'Aspirant'}
+                  </span>
                 </span>
-                <span className="hidden lg:inline-flex px-1.5 py-0.5 rounded-md text-[9px] font-mono-num font-bold uppercase tracking-widest rk-pill-gold">
-                  PRO
+                <span className="px-1.5 py-0.5 rounded-md text-[9px] font-mono-num font-extrabold uppercase tracking-widest rk-pill-gold">
+                  {isDark ? 'NOVA' : 'ALABASTER'}
                 </span>
               </div>
-              <span className="hidden sm:block text-[9px] font-bold uppercase tracking-[0.18em] text-[var(--rk-muted)] mt-0.5">
-                {isDark ? 'NOVA ECLIPSE' : 'ALABASTER'}
+              <span className="hidden sm:block text-[10px] font-medium text-[var(--rk-muted)] mt-0.5">
+                {targetExam ? `Active Mission · ${targetExam.name}` : 'Ready for your next sprint'}
               </span>
             </div>
           </button>
+        </div>
 
+        {/* Tablet Center Nav (md only; lg+ uses sculpted Left OS Rail!) */}
+        {!isAdminMode && (
+          <nav aria-label="Tablet navigation" className="hidden md:flex lg:hidden items-center gap-1">
+            {navTabs.map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.id && !selectedExamId && !specialView;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onSelectTab(item.id)}
+                  className={`relative px-3.5 h-9 rounded-[12px] text-xs font-bold flex items-center gap-1.5 ${
+                    active ? 'text-[var(--rk-ink)] rk-pill-gold' : 'text-[var(--rk-muted)]'
+                  }`}
+                >
+                  <Icon size={14} />
+                  <span>{tUi[item.id] || item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        )}
+
+        {/* Right HUD Controls */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {targetExam && (
             <motion.button
               type="button"
               whileTap={{ scale: 0.96 }}
               onClick={onOpenTargetPicker}
-              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-[12px] text-xs font-bold border border-[var(--rk-border-strong)] bg-[var(--rk-surface-1)] text-[var(--rk-ink)] hover:border-[var(--rk-gold)] transition-colors max-w-[165px]"
+              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-full text-xs font-bold border border-[var(--rk-border-strong)] bg-[var(--rk-surface-1)] text-[var(--rk-ink)] hover:border-[var(--rk-gold)] transition-colors max-w-[168px]"
               title="Change Target Exam"
             >
               <Target size={13} className="text-[var(--rk-terracotta)] shrink-0" />
@@ -119,59 +295,14 @@ export function UltraTopBar({
               <ChevronDown size={13} className="text-[var(--rk-muted)] shrink-0" />
             </motion.button>
           )}
-        </div>
 
-        {/* Center: Primary Navigation Tabs (md+) with Framer Motion layoutId */}
-        {!isAdminMode && (
-          <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-1">
-            {navTabs.map((item) => {
-              const Icon = item.icon;
-              const active = activeTab === item.id && !selectedExamId && !specialView;
-              return (
-                <motion.button
-                  key={item.id}
-                  type="button"
-                  whileTap={{ scale: 0.96 }}
-                  transition={ULTRA_SPRINGS.tap}
-                  onClick={() => onSelectTab(item.id)}
-                  aria-current={active ? 'page' : undefined}
-                  className={`relative px-4 h-10 rounded-[12px] text-[13px] font-bold flex items-center gap-2 transition-colors ${
-                    active ? 'text-[var(--rk-ink)]' : 'text-[var(--rk-muted)] hover:text-[var(--rk-ink)]'
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="ultraDesktopTabPill"
-                      transition={ULTRA_SPRINGS.fluid}
-                      className="absolute inset-0 rounded-[12px]"
-                      style={{
-                        backgroundColor: isDark ? 'rgba(229,186,105,0.14)' : 'rgba(15,30,48,0.08)',
-                        border: isDark ? '1px solid rgba(229,186,105,0.34)' : '1px solid rgba(15,30,48,0.16)'
-                      }}
-                    />
-                  )}
-                  <span className="relative z-10 flex items-center gap-2">
-                    <Icon size={15} strokeWidth={active ? 2.3 : 1.9} style={{ color: active ? 'var(--rk-terracotta)' : undefined }} />
-                    <span>{tUi[item.id] || item.label}</span>
-                    {item.id === 'revise' && appState.mistakes.length > 0 && (
-                      <span className="w-2 h-2 rounded-full bg-[var(--rk-danger)]" />
-                    )}
-                  </span>
-                </motion.button>
-              );
-            })}
-          </nav>
-        )}
-
-        {/* Right Utility Actions */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Live XP Pill */}
           <motion.button
             type="button"
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.95 }}
             onClick={onOpenLeaderboard}
-            className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-[12px] rk-pill-gold text-xs font-extrabold"
+            className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full rk-pill-gold text-xs font-extrabold"
             title="Open Weekly Leaderboard"
           >
             <Trophy size={13} />
@@ -184,7 +315,7 @@ export function UltraTopBar({
             whileTap={{ scale: 0.92 }}
             onClick={onOpenSearch}
             aria-label="Search tests and notes"
-            className="rk-btn-secondary w-9 h-9 rounded-[12px] flex items-center justify-center"
+            className="rk-btn-secondary w-9 h-9 rounded-full flex items-center justify-center"
             title="Search (Ctrl+K)"
           >
             <Search size={15} />
@@ -195,21 +326,21 @@ export function UltraTopBar({
             type="button"
             whileTap={{ scale: 0.92 }}
             onClick={onToggleUiLang}
-            className="rk-btn-secondary h-9 w-[46px] rounded-[12px] text-[11px] font-extrabold flex items-center justify-center"
+            className="rk-btn-secondary h-9 w-[44px] rounded-full text-[11px] font-extrabold flex items-center justify-center"
             title="Switch Interface Language"
           >
             {uiLang === 'hi' ? 'EN' : 'हिं'}
           </motion.button>
 
-          {/* Theme Switcher: NOVA Eclipse <-> Alabaster Architect */}
+          {/* Theme Switcher */}
           <motion.button
             type="button"
             whileTap={{ scale: 0.90, rotate: 18 }}
             transition={ULTRA_SPRINGS.bounce}
             onClick={onToggleTheme}
             aria-label={isDark ? 'Switch to Alabaster Light theme' : 'Switch to NOVA Eclipse Dark theme'}
-            className="rk-btn-secondary w-9 h-9 rounded-[12px] flex items-center justify-center"
-            title={isDark ? 'Switch to Alabaster Light' : 'Switch to NOVA Dark'}
+            className="rk-btn-secondary w-9 h-9 rounded-full flex items-center justify-center"
+            title={isDark ? 'Switch to Alabaster Light' : 'Switch to NOVA Eclipse Dark'}
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
@@ -220,18 +351,18 @@ export function UltraTopBar({
                 transition={{ duration: 0.18 }}
                 className="flex items-center justify-center"
               >
-                {isDark ? <Sun size={16} className="text-[#E5BA69]" /> : <Moon size={16} className="text-[#0F1E30]" />}
+                {isDark ? <Sun size={15} className="text-[#E5BA69]" /> : <Moon size={15} className="text-[#0F1E30]" />}
               </motion.span>
             </AnimatePresence>
           </motion.button>
 
-          {/* Owner Admin Studio Toggle */}
+          {/* Owner Admin Studio */}
           {isOwner && (
             <motion.button
               type="button"
               whileTap={{ scale: 0.94 }}
               onClick={onToggleAdmin}
-              className={`h-9 px-2.5 rounded-[12px] text-[11px] font-bold flex items-center gap-1.5 ${
+              className={`h-9 px-3 rounded-full text-[11px] font-bold flex items-center gap-1.5 ${
                 isAdminMode ? 'rk-btn-terracotta' : 'rk-btn-secondary'
               }`}
               title="Owner Admin Studio"
@@ -241,7 +372,7 @@ export function UltraTopBar({
             </motion.button>
           )}
 
-          {/* Avatar Quick Trigger */}
+          {/* Avatar Trigger */}
           {CharacterAvatarComponent && (
             <motion.button
               type="button"
@@ -281,8 +412,8 @@ export function UltraMobileDock({
   onToggleQuickMenu,
   onSelectTab
 }) {
-  const leftTabs = navTabs.slice(0, 2);   // Home, Exams
-  const rightTabs = navTabs.slice(2, 4);  // Revise, Insights
+  const leftTabs = navTabs.slice(0, 2);
+  const rightTabs = navTabs.slice(2, 4);
 
   const renderDockTab = (item) => {
     const Icon = item.icon;
@@ -327,13 +458,13 @@ export function UltraMobileDock({
   return (
     <nav
       aria-label="Bottom navigation"
-      className="md:hidden fixed bottom-3 inset-x-3 z-40 max-w-md mx-auto"
+      className="lg:hidden fixed bottom-3 inset-x-3 z-40 max-w-md mx-auto"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       <div className="rk-glass-dock rounded-[32px] px-2 py-1.5 grid grid-cols-5 items-center relative">
         {leftTabs.map(renderDockTab)}
 
-        {/* SIGNATURE CENTER ELEVATED EMBLEM ORB (Image 1 & Image 3!) */}
+        {/* CENTER ELEVATED EMBLEM ORB */}
         <div className="flex items-center justify-center -mt-6">
           <motion.button
             type="button"
@@ -361,7 +492,7 @@ export function UltraMobileDock({
 }
 
 // ================================================================
-// QUICK LAUNCH COMMAND SHEET (Triggered by Center Dock Orb)
+// QUICK LAUNCH COMMAND SHEET
 // ================================================================
 export function UltraQuickLaunchSheet({
   open,
@@ -454,7 +585,7 @@ export function UltraQuickLaunchSheet({
                     whileTap={{ scale: 0.96 }}
                     transition={ULTRA_SPRINGS.tap}
                     onClick={() => { onClose(); action.onClick(); }}
-                    className="rk-acrylic-block p-3.5 text-left flex flex-col gap-2.5"
+                    className="rk-crystal-block p-3.5 text-left flex flex-col gap-2.5"
                   >
                     <span className="rk-hardware-squircle w-9 h-9 flex items-center justify-center">
                       <Icon size={16} />
