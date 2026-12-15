@@ -3,14 +3,14 @@
 @tailwind utilities;
 
 /* ================================================================
-   RANKOS — VISUAL DESIGN SYSTEM (ZENITH LIGHT / NOVA DARK)
-   North Star: "Kitna upar gaya main?" (The Rising Rank Conduit)
-   Rules:
-   - Violet ONLY for actions | Gold ONLY for achievement
-   - 3 Radii ONLY: 12px (--rk-r-sm), 20px (--rk-r-md), 32px (--rk-r-lg)
-   - Glass (backdrop-filter) ONLY on Dock, Modals, and Hero
-   - Solid layered surfaces everywhere else for 60fps mid-range Android
-   - Two moods: Calm (Test / Revise / Focus) & Reward (Scorecard / Badges)
+   RANKOS ULTRA PRO MAX — DUAL SIGNATURE DESIGN SYSTEM
+   - DARK:  "NOVA ECLIPSE"       (Jet Obsidian + Champagne Gold Eclipse)
+   - LIGHT: "ALABASTER ARCHITECT" (Warm Ivory + Beveled Acrylic + Midnight Navy + Terracotta)
+   Engineering:
+   - 60fps mid-range Android (solid sculpted surfaces; blur ONLY on Dock/Modals/Hero)
+   - 3 Radii: 12px (--rk-r-sm), 20px (--rk-r-md), 32px (--rk-r-lg)
+   - Calm Mode (CBT Test Engine / Revise / Focus) vs Reward Mode (Scorecard / Badges)
+   - Full Hindi Devanagari (+10% line-height), KaTeX overflow-safe, Lite & Reduced Motion
    ================================================================ */
 
 :root {
@@ -34,121 +34,139 @@
   --rk-r-md: 20px;
   --rk-r-lg: 32px;
 
-  /* Motion Durations (transform & opacity only) */
+  /* Motion */
   --rk-dur-tap: 150ms;
   --rk-dur-layout: 350ms;
   --rk-dur-reward: 600ms;
   --rk-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* ZENITH Light Palette (Warm Architectural Porcelain + Crisp White Layers + Electric Violet + Achievement Gold) */
-  --rk-bg-0: #EEECF4;
-  --rk-bg-1: #E5E1F0;
-  --rk-surface-1: #FFFFFF;
-  --rk-surface-2: #F4F2FA;
-  --rk-surface-3: #E6E2F3;
+  /* ==============================================================
+     LIGHT THEME — ALABASTER ARCHITECT (Warm Ivory + Midnight Navy + Terracotta)
+     ============================================================== */
+  --rk-bg-0: #F3EFE8;
+  --rk-bg-1: #E9E3D8;
+  --rk-surface-1: #FCFBF8;
+  --rk-surface-2: #F0EBE2;
+  --rk-surface-3: #E4DDD0;
 
-  --rk-ink: #131126;
-  --rk-ink-2: #2C2847;
-  --rk-muted: #555070;
+  --rk-ink: #0E1B2B;
+  --rk-ink-2: #243447;
+  --rk-muted: #5C626C;
 
-  /* Violet ONLY for Actions */
-  --rk-action: #6352F5;
-  --rk-action-hover: #5240E8;
-  --rk-action-ink: #4635CE;
-  --rk-action-soft: #EDEAFE;
-  --rk-action-border: rgba(99, 82, 245, 0.28);
+  /* Primary Action: Authoritative Midnight Navy (#0F1E30) */
+  --rk-action: #0F1E30;
+  --rk-action-hover: #1B314C;
+  --rk-action-text: #FCFBF8;
+  --rk-action-ink: #0F1E30;
+  --rk-action-soft: rgba(15, 30, 48, 0.08);
+  --rk-action-border: rgba(15, 30, 48, 0.22);
 
-  /* Gold ONLY for Achievement */
-  --rk-gold: #B8862D;
-  --rk-gold-bright: #D4A54A;
-  --rk-gold-ink: #78520E;
-  --rk-gold-soft: #FBF3E0;
-  --rk-gold-border: rgba(184, 134, 45, 0.32);
+  /* Tactile Terracotta Accent (Exam Pass & Dock Orb) */
+  --rk-terracotta: #C86A34;
+  --rk-terracotta-deep: #A95221;
+  --rk-terracotta-soft: #F9E9DF;
+  --rk-terracotta-border: rgba(200, 106, 52, 0.34);
 
-  /* Semantic CBT & Progress Status (WCAG AA) */
-  --rk-success: #0D8A61;
+  /* Achievement Gold */
+  --rk-gold: #B6822A;
+  --rk-gold-bright: #D6A144;
+  --rk-gold-ink: #7A530D;
+  --rk-gold-soft: #F8EED8;
+  --rk-gold-border: rgba(182, 130, 42, 0.34);
+
+  /* Semantic Status (WCAG AA) */
+  --rk-success: #0F8A5F;
   --rk-success-ink: #065F46;
   --rk-success-soft: #DCFCE7;
-  --rk-success-border: rgba(13, 138, 97, 0.28);
+  --rk-success-border: rgba(15, 138, 95, 0.28);
 
-  --rk-danger: #D12C4E;
-  --rk-danger-ink: #9F1239;
-  --rk-danger-soft: #FFE4E9;
-  --rk-danger-border: rgba(209, 44, 78, 0.28);
+  --rk-danger: #C92A49;
+  --rk-danger-ink: #9B1633;
+  --rk-danger-soft: #FFE4E8;
+  --rk-danger-border: rgba(201, 42, 73, 0.28);
 
-  --rk-border: rgba(19, 17, 38, 0.11);
-  --rk-border-strong: rgba(19, 17, 38, 0.22);
+  --rk-border: rgba(14, 27, 43, 0.10);
+  --rk-border-strong: rgba(14, 27, 43, 0.20);
 
-  /* Glass Surfaces (strictly Dock, Modals, Hero) */
-  --rk-glass-bg: rgba(255, 255, 255, 0.86);
-  --rk-glass-hero-bg: rgba(19, 17, 38, 0.94);
-  --rk-glass-border: rgba(19, 17, 38, 0.11);
+  /* Beveled Acrylic Glass (strictly Dock, Modals, Hero) */
+  --rk-glass-bg: rgba(252, 251, 248, 0.88);
+  --rk-glass-hero-bg: rgba(14, 27, 43, 0.95);
+  --rk-glass-border: rgba(14, 27, 43, 0.12);
 
-  /* Single Consistent Elevation Scheme (ZENITH) */
-  --rk-elev-1: 0 1px 2px rgba(19, 17, 38, 0.06), 0 8px 20px -10px rgba(19, 17, 38, 0.10);
-  --rk-elev-2: 0 4px 12px rgba(19, 17, 38, 0.09), 0 22px 44px -14px rgba(19, 17, 38, 0.22);
+  /* Tactile Architectural Elevation (Light) */
+  --rk-elev-1: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 2px rgba(14, 27, 43, 0.06), 0 10px 24px -12px rgba(14, 27, 43, 0.14);
+  --rk-elev-2: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 4px 12px rgba(14, 27, 43, 0.08), 0 22px 44px -16px rgba(14, 27, 43, 0.22);
 
-  /* Contrast Architectural Hero Stage */
-  --rk-hero-dark-bg: #131126;
-  --rk-hero-dark-ink: #F8F7FC;
-  --rk-hero-dark-muted: #B6B1D1;
-  --rk-hero-dark-border: rgba(223, 185, 110, 0.24);
+  /* Dark Contrast Architectural Stage */
+  --rk-hero-dark-bg: #0D1724;
+  --rk-hero-dark-ink: #F8F5EE;
+  --rk-hero-dark-muted: #A9B4C2;
+  --rk-hero-dark-border: rgba(229, 186, 105, 0.26);
 }
 
 [data-theme="dark"] {
-  /* NOVA Dark Palette (Obsidian + Ivory Ink + Action Violet + Champagne Achievement Gold) */
-  --rk-bg-0: #06070B;
-  --rk-bg-1: #0B0D14;
-  --rk-surface-1: #10131D;
-  --rk-surface-2: #171B28;
-  --rk-surface-3: #202536;
+  /* ==============================================================
+     DARK THEME — NOVA ECLIPSE (Jet Obsidian + Champagne Gold)
+     ============================================================== */
+  --rk-bg-0: #050608;
+  --rk-bg-1: #090B10;
+  --rk-surface-1: #0D1017;
+  --rk-surface-2: #141822;
+  --rk-surface-3: #1C2230;
 
-  --rk-ink: #F5F0E6;
-  --rk-ink-2: #DDD6C9;
-  --rk-muted: #A49E93;
+  --rk-ink: #F6F2E9;
+  --rk-ink-2: #DDD5C6;
+  --rk-muted: #989184;
 
-  /* Violet ONLY for Actions (WCAG AA on Obsidian) */
-  --rk-action: #6352F5;
-  --rk-action-hover: #7666FF;
-  --rk-action-ink: #B3A9FF;
-  --rk-action-soft: rgba(99, 82, 245, 0.18);
-  --rk-action-border: rgba(131, 117, 255, 0.36);
+  /* Primary Action: Luminous Champagne Gold (#E5BA69) with Jet Obsidian text */
+  --rk-action: #E5BA69;
+  --rk-action-hover: #F2CE85;
+  --rk-action-text: #090A0D;
+  --rk-action-ink: #F3D592;
+  --rk-action-soft: rgba(229, 186, 105, 0.14);
+  --rk-action-border: rgba(229, 186, 105, 0.34);
 
-  /* Gold ONLY for Achievement (Champagne Gold #DFB96E) */
-  --rk-gold: #DFB96E;
-  --rk-gold-bright: #F3D999;
-  --rk-gold-ink: #F3D999;
-  --rk-gold-soft: rgba(223, 185, 110, 0.14);
-  --rk-gold-border: rgba(223, 185, 110, 0.34);
+  /* Accent harmonizes to warm amber-gold in NOVA */
+  --rk-terracotta: #E5BA69;
+  --rk-terracotta-deep: #C49642;
+  --rk-terracotta-soft: rgba(229, 186, 105, 0.14);
+  --rk-terracotta-border: rgba(229, 186, 105, 0.36);
 
-  /* Semantic CBT & Progress Status (WCAG AA on Obsidian) */
+  /* Achievement Gold */
+  --rk-gold: #E5BA69;
+  --rk-gold-bright: #F8E1A6;
+  --rk-gold-ink: #F8E1A6;
+  --rk-gold-soft: rgba(229, 186, 105, 0.14);
+  --rk-gold-border: rgba(229, 186, 105, 0.36);
+
+  /* Semantic Status (WCAG AA on Jet Black) */
   --rk-success: #22C58B;
   --rk-success-ink: #6EE7B7;
   --rk-success-soft: rgba(34, 197, 139, 0.14);
   --rk-success-border: rgba(52, 211, 153, 0.30);
 
-  --rk-danger: #F45572;
+  --rk-danger: #F25570;
   --rk-danger-ink: #FDA4AF;
-  --rk-danger-soft: rgba(244, 85, 114, 0.15);
-  --rk-danger-border: rgba(251, 113, 133, 0.30);
+  --rk-danger-soft: rgba(242, 85, 112, 0.15);
+  --rk-danger-border: rgba(251, 113, 133, 0.32);
 
-  --rk-border: rgba(245, 240, 230, 0.09);
-  --rk-border-strong: rgba(245, 240, 230, 0.18);
+  --rk-border: rgba(229, 186, 105, 0.13);
+  --rk-border-strong: rgba(229, 186, 105, 0.28);
 
-  /* Glass Surfaces (strictly Dock, Modals, Hero) */
-  --rk-glass-bg: rgba(14, 17, 27, 0.88);
-  --rk-glass-hero-bg: rgba(18, 22, 37, 0.94);
-  --rk-glass-border: rgba(245, 240, 230, 0.13);
+  /* Glass (strictly Dock, Modals, Hero) */
+  --rk-glass-bg: rgba(11, 13, 19, 0.90);
+  --rk-glass-hero-bg: rgba(11, 13, 19, 0.94);
+  --rk-glass-border: rgba(229, 186, 105, 0.22);
 
-  /* Single Consistent Elevation Scheme (NOVA) */
-  --rk-elev-1: inset 0 1px 0 rgba(245, 240, 230, 0.06), 0 10px 24px -10px rgba(0, 0, 0, 0.78);
-  --rk-elev-2: inset 0 1px 0 rgba(245, 240, 230, 0.10), 0 24px 48px -12px rgba(0, 0, 0, 0.90);
+  /* Obsidian Hairline Elevation (Dark) */
+  --rk-elev-1: inset 0 1px 0 rgba(248, 225, 166, 0.07), 0 12px 28px -14px rgba(0, 0, 0, 0.88);
+  --rk-elev-2: inset 0 1px 0 rgba(248, 225, 166, 0.12), 0 24px 54px -14px rgba(0, 0, 0, 0.96);
 
-  /* Contrast Architectural Hero Stage */
-  --rk-hero-dark-bg: #121626;
-  --rk-hero-dark-ink: #F5F0E6;
-  --rk-hero-dark-muted: #A49E93;
-  --rk-hero-dark-border: rgba(223, 185, 110, 0.26);
+  /* Contrast Stage */
+  --rk-hero-dark-bg: #0A0C12;
+  --rk-hero-dark-ink: #F6F2E9;
+  --rk-hero-dark-muted: #9F988B;
+  --rk-hero-dark-border: rgba(229, 186, 105, 0.30);
 }
 
 /* ================================================================
@@ -180,7 +198,7 @@ html, body {
 .rk-display-lg {
   font-family: var(--rk-font-display);
   font-size: 32px;
-  line-height: 1.12;
+  line-height: 1.1;
   letter-spacing: -0.03em;
   font-weight: 700;
 }
@@ -216,7 +234,7 @@ html, body {
   line-height: 1.4;
 }
 
-/* Hindi Devanagari Typography (+10% line-height for clean matras & shirorekha) */
+/* Hindi Devanagari Typography (+10% line-height) */
 [data-lang="hi"],
 .rk-lang-hi {
   font-family: var(--rk-font-hi);
@@ -234,19 +252,11 @@ html, body {
 }
 
 [data-lang="hi"] .rk-body-lg,
-.rk-lang-hi.rk-body-lg {
-  line-height: 1.68;
-}
-
+.rk-lang-hi.rk-body-lg { line-height: 1.68; }
 [data-lang="hi"] .rk-body,
-.rk-lang-hi.rk-body {
-  line-height: 1.65;
-}
-
+.rk-lang-hi.rk-body { line-height: 1.65; }
 [data-lang="hi"] .rk-caption,
-.rk-lang-hi.rk-caption {
-  line-height: 1.54;
-}
+.rk-lang-hi.rk-caption { line-height: 1.54; }
 
 /* ================================================================
    ROOT CANVAS & TWO MOODS (CALM vs REWARD)
@@ -261,12 +271,11 @@ html, body {
   isolation: isolate;
 }
 
-.rankos-root[data-theme="dark"] {
+.login-canvas {
   background-color: var(--rk-bg-0);
-  color: var(--rk-ink);
 }
 
-/* Calm Mode: Test Engine, Revise, Focus — high contrast, zero ornament */
+/* Calm Mode: Test Engine, Revise, Focus — high contrast, zero shadow clutter */
 .rankos-root[data-mood="calm"],
 [data-mood="calm"] {
   --rk-elev-1: none;
@@ -278,22 +287,15 @@ html, body {
   border-color: var(--rk-border-strong);
 }
 
-/* Reward Mode: Scorecard, Rank-Ups, Badges — subtle achievement warmth */
+/* Reward Mode: Scorecard, Badges, Rank-Ups */
 [data-mood="reward"] .rk-reward-stage {
   border-color: var(--rk-gold-border);
   box-shadow: var(--rk-elev-2), 0 0 0 1px var(--rk-gold-border);
 }
 
-/* Login & Onboarding Canvas — clean solid tinted surface, no decorative washes */
-.login-canvas {
-  background-color: var(--rk-bg-0);
-}
-
 /* ================================================================
-   SURFACES: SOLID LAYERED (DEFAULT) vs GLASS (DOCK / MODALS / HERO)
+   SCULPTED SOLID SURFACES (60FPS) + SIGNATURE ARCHITECTURAL PRIMITIVES
    ================================================================ */
-
-/* 1. Solid Layered Card Surface (NO backdrop-filter -> 60fps Android) */
 .rk-surface,
 .glass-card,
 .rk-acrylic-tile {
@@ -310,25 +312,90 @@ html, body {
   border-color: var(--rk-border-strong);
 }
 
+/* Sculpted Acrylic Hardware Block (Light Mode Image 2 + Dark Mode Carbon Frame) */
+.rk-acrylic-block {
+  background-color: var(--rk-surface-1);
+  border: 1.5px solid var(--rk-border-strong);
+  border-radius: var(--rk-r-md);
+  box-shadow: var(--rk-elev-1);
+  transition: transform var(--rk-dur-tap) var(--rk-ease), border-color var(--rk-dur-tap) var(--rk-ease);
+}
+
+.rk-acrylic-block:hover {
+  border-color: var(--rk-gold);
+}
+
+/* Midnight Navy / Obsidian Hardware Squircle Icon Tile (Image 2) */
+.rk-hardware-squircle {
+  background-color: #0F1E30;
+  color: #FCFBF8;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--rk-r-sm);
+  box-shadow: 0 6px 14px -6px rgba(15, 30, 48, 0.55);
+}
+
+[data-theme="dark"] .rk-hardware-squircle {
+  background-color: #151A26;
+  color: #E5BA69;
+  border-color: rgba(229, 186, 105, 0.30);
+  box-shadow: inset 0 1px 0 rgba(248, 225, 166, 0.14), 0 8px 18px -8px rgba(0, 0, 0, 0.9);
+}
+
 .rk-surface-sunken {
   background-color: var(--rk-surface-2);
   border: 1px solid var(--rk-border);
   border-radius: var(--rk-r-sm);
 }
 
-/* 2. Glass Architectural Hero Stage (Allowed glass surface #1 — Home Hero & Login Stage) */
+/* Physical Notched Exam Admit-Pass Ticket (Image 3 Namibia Pass) */
+.rk-pass-ticket {
+  position: relative;
+  background-color: var(--rk-surface-1);
+  border: 1px solid var(--rk-border-strong);
+  border-radius: var(--rk-r-md);
+  box-shadow: var(--rk-elev-2);
+  overflow: hidden;
+}
+
+.rk-pass-notch-left,
+.rk-pass-notch-right {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background-color: var(--rk-bg-0);
+  border: 1px solid var(--rk-border-strong);
+  transform: translateY(-50%);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.rk-pass-notch-left { left: -10px; }
+.rk-pass-notch-right { right: -10px; }
+
+/* Luminous Golden Eclipse Halo (Image 1 Profile & Hero Emblem) */
+.rk-eclipse-halo {
+  position: relative;
+  border-radius: 9999px;
+  box-shadow:
+    0 0 0 2px rgba(229, 186, 105, 0.85),
+    0 0 26px -2px rgba(229, 186, 105, 0.55),
+    inset 0 0 18px rgba(229, 186, 105, 0.20);
+}
+
+/* Allowed Glass Surfaces ONLY: Hero, Dock, Modals */
 .rk-glass-hero,
 .login-glass-card {
   background: var(--rk-glass-hero-bg);
-  backdrop-filter: blur(20px) saturate(140%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(130%);
+  -webkit-backdrop-filter: blur(20px) saturate(130%);
   border: 1px solid var(--rk-hero-dark-border);
   border-radius: var(--rk-r-lg);
   box-shadow: var(--rk-elev-2);
   color: var(--rk-hero-dark-ink);
 }
 
-/* Contrast Dark Stage Card (Scorecard / Chapter Mastery / Drawer Header) */
 .navy-card {
   background-color: var(--rk-hero-dark-bg);
   border: 1px solid var(--rk-hero-dark-border);
@@ -337,22 +404,20 @@ html, body {
   color: var(--rk-hero-dark-ink);
 }
 
-/* 3. Glass Dock & Header (Allowed glass surface #2) */
 .rk-glass-dock,
 .glass-dock {
   background: var(--rk-glass-bg);
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
   border: 1px solid var(--rk-glass-border);
   box-shadow: var(--rk-elev-2);
 }
 
-/* 4. Glass Modals & Drawer (Allowed glass surface #3) */
 .rk-glass-modal,
 .frosted-modal {
   background: var(--rk-glass-bg);
-  backdrop-filter: blur(22px) saturate(150%);
-  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
   border: 1px solid var(--rk-glass-border);
   border-radius: var(--rk-r-lg);
   box-shadow: var(--rk-elev-2);
@@ -372,14 +437,14 @@ html, body {
 }
 
 /* ================================================================
-   BUTTONS & INPUTS (VIOLET ONLY FOR PRIMARY ACTIONS)
+   BUTTONS & INPUTS (MIDNIGHT NAVY IN LIGHT | CHAMPAGNE GOLD IN DARK)
    ================================================================ */
 .rk-btn-primary,
 .btn-liquid-blue {
   background-color: var(--rk-action);
   border: 1px solid transparent;
   border-radius: var(--rk-r-sm);
-  color: #FFFFFF !important;
+  color: var(--rk-action-text) !important;
   font-weight: 700;
   transition: transform var(--rk-dur-tap) var(--rk-ease), background-color var(--rk-dur-tap) var(--rk-ease), opacity var(--rk-dur-tap) var(--rk-ease);
   -webkit-tap-highlight-color: transparent;
@@ -389,7 +454,7 @@ html, body {
 .rk-btn-primary svg,
 .btn-liquid-blue span,
 .btn-liquid-blue svg {
-  color: #FFFFFF !important;
+  color: var(--rk-action-text) !important;
 }
 
 .rk-btn-primary:hover,
@@ -399,6 +464,47 @@ html, body {
 
 .rk-btn-primary:active,
 .btn-liquid-blue:active {
+  transform: scale(0.97);
+}
+
+/* NOVA Gold-Rimmed Obsidian Pill CTA (Image 1 "ENTER FOCUS MODE") */
+.rk-btn-eclipse {
+  background-color: rgba(10, 12, 18, 0.84);
+  border: 1.5px solid rgba(229, 186, 105, 0.72);
+  border-radius: 9999px;
+  color: #F8E1A6 !important;
+  font-weight: 700;
+  box-shadow: 0 0 24px -6px rgba(229, 186, 105, 0.45);
+  transition: transform var(--rk-dur-tap) var(--rk-ease), background-color var(--rk-dur-tap) var(--rk-ease);
+}
+
+.rk-btn-eclipse:hover {
+  background-color: rgba(229, 186, 105, 0.16);
+}
+
+.rk-btn-eclipse:active {
+  transform: scale(0.97);
+}
+
+/* Warm Terracotta Accent CTA (Image 3 Light Mode) */
+.rk-btn-terracotta {
+  background-color: var(--rk-terracotta);
+  border: 1px solid transparent;
+  border-radius: var(--rk-r-sm);
+  color: #FFFFFF !important;
+  font-weight: 700;
+  transition: transform var(--rk-dur-tap) var(--rk-ease), background-color var(--rk-dur-tap) var(--rk-ease);
+}
+
+[data-theme="dark"] .rk-btn-terracotta {
+  color: #090A0D !important;
+}
+
+.rk-btn-terracotta:hover {
+  background-color: var(--rk-terracotta-deep);
+}
+
+.rk-btn-terracotta:active {
   transform: scale(0.97);
 }
 
@@ -415,7 +521,7 @@ html, body {
 .rk-btn-secondary:hover,
 .tactile-btn:hover {
   background-color: var(--rk-surface-2);
-  border-color: var(--rk-action-border);
+  border-color: var(--rk-gold-border);
 }
 
 .rk-btn-secondary:active,
@@ -435,12 +541,12 @@ html, body {
 
 .rk-input:focus,
 .tactile-input:focus {
-  border-color: var(--rk-action);
+  border-color: var(--rk-gold);
   background-color: var(--rk-surface-1);
 }
 
 /* ================================================================
-   SEMANTIC PILLS (DISCIPLINED: ACTION VIOLET / ACHIEVEMENT GOLD / STATUS)
+   SEMANTIC PILLS & DOCK MEDALLION
    ================================================================ */
 .pill-ice,
 .pill-violet {
@@ -454,6 +560,16 @@ html, body {
   background-color: var(--rk-gold-soft);
   color: var(--rk-gold-ink);
   border: 1px solid var(--rk-gold-border);
+}
+
+.rk-pill-terracotta {
+  background-color: var(--rk-terracotta-soft);
+  color: var(--rk-terracotta-deep);
+  border: 1px solid var(--rk-terracotta-border);
+}
+
+[data-theme="dark"] .rk-pill-terracotta {
+  color: #F8E1A6;
 }
 
 .pill-mint {
@@ -474,21 +590,30 @@ html, body {
   border: 1px solid var(--rk-border);
 }
 
-/* ================================================================
-   DOCK ACTIVE STATE & RANK CONDUIT SPINE
-   ================================================================ */
 .dock-active-pill {
-  background-color: var(--rk-action-soft);
-  color: var(--rk-action-ink);
+  background-color: var(--rk-terracotta-soft);
+  color: var(--rk-terracotta);
+}
+
+/* Center Elevated Dock Emblem Orb (Image 1 Gold Eclipse / Image 3 Terracotta Disc) */
+.rk-dock-center-orb {
+  background-color: var(--rk-terracotta);
+  color: #FFFFFF;
+  border: 2px solid var(--rk-surface-1);
+  box-shadow: 0 10px 24px -6px rgba(200, 106, 52, 0.55);
+}
+
+[data-theme="dark"] .rk-dock-center-orb {
+  background-color: #0D1017;
+  color: #E5BA69;
+  border: 1.5px solid #E5BA69;
+  box-shadow: 0 0 22px -2px rgba(229, 186, 105, 0.55), inset 0 0 12px rgba(229, 186, 105, 0.18);
 }
 
 /* ================================================================
-   3D FLASHCARD FLIP (TRANSFORM ONLY — 60FPS GPU)
+   3D FLASHCARD FLIP (GPU TRANSFORM ONLY)
    ================================================================ */
-.flip-scene {
-  perspective: 1200px;
-}
-
+.flip-scene { perspective: 1200px; }
 .flip-card {
   position: relative;
   width: 100%;
@@ -497,24 +622,17 @@ html, body {
   transition: transform 0.35s var(--rk-ease);
   will-change: transform;
 }
-
-.flip-card.is-flipped {
-  transform: rotateY(180deg);
-}
-
+.flip-card.is-flipped { transform: rotateY(180deg); }
 .flip-face {
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
-
-.flip-back {
-  transform: rotateY(180deg);
-}
+.flip-back { transform: rotateY(180deg); }
 
 /* ================================================================
-   ESSENTIAL TRANSITIONS ONLY (NO AMBIENT LOOPS OR DECORATIVE ORBS)
+   ESSENTIAL TRANSITIONS ONLY
    ================================================================ */
 @keyframes modalPopIn {
   from { opacity: 0; transform: scale(0.96) translateY(8px); }
@@ -531,74 +649,35 @@ html, body {
   100% { transform: translateY(100vh) rotate(540deg); opacity: 0; }
 }
 
-.modal-pop {
-  animation: modalPopIn 0.2s var(--rk-ease) forwards;
-}
-
-.drawer-slide {
-  animation: drawerSlideIn 0.24s var(--rk-ease) forwards;
-}
-
+.modal-pop { animation: modalPopIn 0.2s var(--rk-ease) forwards; }
+.drawer-slide { animation: drawerSlideIn 0.24s var(--rk-ease) forwards; }
 .confetti-piece {
-  position: absolute;
-  top: -12px;
-  width: 8px;
-  height: 12px;
-  border-radius: 2px;
+  position: absolute; top: -12px; width: 8px; height: 12px; border-radius: 2px;
   animation: confettiFall 1.9s var(--rk-ease) forwards;
 }
 
-/* Keep legacy decorative classes inert so no ambient GPU waste leaks in */
-.glass-orb-3d,
-.sheen-bar,
-.btn-sheen-bar {
-  display: none !important;
-}
-
+.glass-orb-3d, .sheen-bar, .btn-sheen-bar { display: none !important; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
 /* ================================================================
-   KATEX OVERFLOW SAFETY (ZERO HORIZONTAL BREAK ON 360px PHONES)
+   KATEX OVERFLOW SAFETY & 120-Q PALETTE VIRTUALIZATION
    ================================================================ */
-.rk-math-safe {
-  max-width: 100%;
-  overflow-wrap: break-word;
-  word-break: break-word;
-}
-
+.rk-math-safe { max-width: 100%; overflow-wrap: break-word; word-break: break-word; }
 .katex-display {
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding: 6px 2px;
-  margin: 8px 0;
-  max-width: 100%;
-  -webkit-overflow-scrolling: touch;
+  overflow-x: auto; overflow-y: hidden; padding: 6px 2px; margin: 8px 0;
+  max-width: 100%; -webkit-overflow-scrolling: touch;
 }
+.katex { font-size: 1.02em; max-width: 100%; }
+.rk-palette-cell { content-visibility: auto; contain-intrinsic-size: 44px 44px; }
 
-.katex {
-  font-size: 1.02em;
-  max-width: 100%;
-}
-
-/* Fast scrolling for 120-question CBT palettes on low-end Android */
-.rk-palette-cell {
-  content-visibility: auto;
-  contain-intrinsic-size: 44px 44px;
-}
-
-/* Safe-Area Mobile Padding */
 @media (max-width: 639px) {
-  .rankos-root {
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-  .rankos-root header.sticky {
-    padding-top: max(8px, env(safe-area-inset-top));
-  }
+  .rankos-root { padding-bottom: env(safe-area-inset-bottom); }
+  .rankos-root header.sticky { padding-top: max(8px, env(safe-area-inset-top)); }
 }
 
 /* ================================================================
-   LITE MODE (data-lite="true") — ZERO BLUR, ZERO CONFETTI, INSTANT PAINT
+   LITE MODE (data-lite="true") — ZERO BLUR, ZERO CONFETTI
    ================================================================ */
 .rankos-root[data-lite="true"] .rk-glass-dock,
 .rankos-root[data-lite="true"] .glass-dock,
@@ -616,10 +695,7 @@ html, body {
   background: var(--rk-hero-dark-bg) !important;
 }
 
-.rankos-root[data-lite="true"] .confetti-piece {
-  display: none !important;
-}
-
+.rankos-root[data-lite="true"] .confetti-piece { display: none !important; }
 .rankos-root[data-lite="true"] *,
 .rankos-root[data-lite="true"] *::before,
 .rankos-root[data-lite="true"] *::after {
@@ -631,13 +707,9 @@ html, body {
 /* ================================================================
    ACCESSIBILITY: VISIBLE FOCUS & REDUCED MOTION
    ================================================================ */
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-[tabindex]:focus-visible {
-  outline: 2px solid var(--rk-action);
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--rk-gold);
   outline-offset: 2px;
 }
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rankos-shell-v5';
+const CACHE_NAME = 'rankos-shell-v6';
 const SHELL_URLS = [
   '/',
   '/index.html',
@@ -7,7 +7,10 @@ const SHELL_URLS = [
   '/icon-512.png',
   '/icon-maskable-512.png',
   '/apple-touch-icon.png',
-  '/rankos-icon.svg'
+  '/rankos-icon.svg',
+  '/art/nova-hero-eclipse.jpg',
+  '/art/nova-streak-ember.jpg',
+  '/art/zenith-summit-pass.jpg'
 ];
 
 self.addEventListener('install', (event) => {

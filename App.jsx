@@ -1,5 +1,11 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { motion, AnimatePresence, MotionConfig, useReducedMotion, useMotionValue, useTransform } from 'framer-motion';
+import { UltraTopBar, UltraMobileDock, UltraQuickLaunchSheet } from './src/ultra/NavigationShell';
+import { UltraLoginScreen, UltraOnboardingScreen } from './src/ultra/AuthAndOnboarding';
+import { UltraHomeDashboard } from './src/ultra/HomeDashboard';
+import { UltraExamsDirectory } from './src/ultra/ExamsExperience';
+import { UltraFocusTimerScreen, UltraSpeedBlitzScreen, UltraLeaderboardScreen } from './src/ultra/ArcadeAndFocus';
+import { UltraProfileScreen } from './src/ultra/ProfileAndRevise';
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import {
   getAuth,
@@ -3354,7 +3360,7 @@ function createFreshUserProgress() {
 
 function createDefaultState() {
   return {
-    theme: 'light',
+    theme: 'dark',
     uiLang: 'en',
     liteMode: false,
     user: null,
@@ -3961,6 +3967,7 @@ export default function App() {
   const [specialView, setSpecialView] = useState(null); // null | 'blitz' | 'leaderboard' | 'focus'
   const [isAdminMode, setIsAdminMode] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [quickLaunchOpen, setQuickLaunchOpen] = useState(false);
   const [selectedExamId, setSelectedExamId] = useState(null);
   const [examInnerTab, setExamInnerTab] = useState('mock');
   const [examInitialFolder, setExamInitialFolder] = useState(null);
@@ -4963,7 +4970,7 @@ export default function App() {
           </motion.div>
         </div>
       ) : !appState.user ? (
-        <CleanLoginScreen
+        <UltraLoginScreen
           isDark={isDark}
           onToggleTheme={toggleTheme}
           onGoogleSignIn={handleGoogleSignIn}
@@ -4971,9 +4978,10 @@ export default function App() {
           showDemoFallback={IS_PREVIEW_HOST || (IS_LOCAL_DEV && sandboxAuthFallback)}
           onOpenDemoPicker={() => setShowGoogleModal(true)}
           onOpenLegal={(which) => setLegalModal(which)}
+          GoogleGIconComponent={GoogleGIcon}
         />
       ) : !appState.hasSelectedExam && !(isOwner && isAdminMode) ? (
-        <ExamOnboardingScreen
+        <UltraOnboardingScreen
           user={appState.user}
           exams={appState.exams}
           tests={appState.tests}
@@ -5018,160 +5026,52 @@ export default function App() {
       ) : (
         /* AUTHENTICATED SHELL */
         <div className="min-h-screen flex flex-col">
-          {/* Top Architectural Edge-to-Edge Glass Header */}
-          <header className="sticky top-0 z-30 rk-glass-dock border-x-0 border-t-0 rounded-none">
-            <div className="max-w-5xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
-              {/* Left: Menu Trigger + Brand Mark */}
-              <div className="flex items-center gap-2.5 min-w-0">
-                <button
-                  type="button"
-                  onClick={() => setIsDrawerOpen(true)}
-                  aria-label="Open Navigation Menu"
-                  className="w-10 h-10 rounded-[12px] tactile-btn flex items-center justify-center shrink-0"
-                >
-                  <Menu size={18} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    clearOverlayViews();
-                    setActiveTab('home');
-                  }}
-                  aria-label="Go to RANKOS Home"
-                  className="flex items-center gap-2 shrink-0 focus:outline-none"
-                >
-                  <div className="w-8 h-8 rounded-[12px] app-squircle flex items-center justify-center">
-                    <RankosEmblem size={18} uid="hdr" isDark={isDark} />
-                  </div>
-                  <span className="font-display text-[15px] font-bold tracking-[-0.02em] text-[var(--rk-ink)]">
-                    RANK<span className="text-[var(--rk-action-ink)]">OS</span>
-                  </span>
-                </button>
-              </div>
+          {/* Ultra Pro Max Top Architectural Header */}
+          <UltraTopBar
+            appState={appState}
+            targetExam={targetExam}
+            navTabs={NAV_TABS}
+            activeTab={activeTab}
+            selectedExamId={selectedExamId}
+            specialView={specialView}
+            isAdminMode={isAdminMode}
+            isOwner={isOwner}
+            isDark={isDark}
+            uiLang={uiLang}
+            tUi={tUi}
+            onOpenDrawer={() => setIsDrawerOpen(true)}
+            onSelectTab={(tabId) => {
+              clearOverlayViews();
+              setQuickLaunchOpen(false);
+              setActiveTab(tabId);
+            }}
+            onOpenTargetPicker={() => setShowTargetPicker(true)}
+            onOpenSearch={() => setShowQuickSearch(true)}
+            onToggleUiLang={toggleUiLang}
+            onToggleTheme={toggleTheme}
+            onToggleAdmin={() => {
+              setIsAdminMode((prev) => !prev);
+              setSpecialView(null);
+              setSelectedExamId(null);
+              setActiveNoteId(null);
+            }}
+            onOpenLeaderboard={() => {
+              clearOverlayViews();
+              setSpecialView('leaderboard');
+            }}
+            onOpenAvatarPicker={() => setShowAvatarPicker(true)}
+            CharacterAvatarComponent={CharacterAvatar}
+          />
 
-              {/* Desktop / Tablet Architectural Tab Strip */}
-              {!isAdminMode && (
-                <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-1 h-full">
-                  {NAV_TABS.map((item) => {
-                    const Icon = item.icon;
-                    const active = activeTab === item.id && !selectedExamId && !specialView;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => {
-                          clearOverlayViews();
-                          setActiveTab(item.id);
-                        }}
-                        className={`relative h-full px-3.5 flex items-center gap-1.5 rk-caption font-bold transition-colors ${
-                          active ? 'text-[var(--rk-ink)]' : 'text-[var(--rk-muted)] hover:text-[var(--rk-ink)]'
-                        }`}
-                      >
-                        <Icon size={14} className={active ? 'text-[var(--rk-action-ink)]' : ''} />
-                        <span>{tUi[item.id] || item.label}</span>
-                        {active && (
-                          <motion.span
-                            layoutId="desktopNavUnderline"
-                            transition={RK_SPRINGS.layout}
-                            className="absolute bottom-0 left-2 right-2 h-[2.5px] rounded-full bg-[var(--rk-action)]"
-                          />
-                        )}
-                      </button>
-                    );
-                  })}
-                </nav>
-              )}
-
-              {/* Right: Live Gold XP + Target Exam Switcher + Utilities */}
-              <div className="flex items-center gap-1.5 shrink-0">
-                {!isAdminMode && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      clearOverlayViews();
-                      setActiveTab('insights');
-                    }}
-                    aria-label={`Rank progress ${appState.xp || 0} XP`}
-                    className="hidden lg:inline-flex rk-pill-gold h-9 px-2.5 rounded-[12px] font-mono-num rk-caption font-bold items-center gap-1.5"
-                  >
-                    <Trophy size={12} />
-                    <span>{(appState.xp || 0).toLocaleString()} XP</span>
-                  </button>
-                )}
-
-                {!isAdminMode && (
-                  <button
-                    type="button"
-                    onClick={() => setShowTargetPicker(true)}
-                    aria-label={`Change target exam. Current: ${targetExam.name}`}
-                    className="tactile-btn h-10 px-2.5 sm:px-3 rounded-[12px] flex items-center gap-1.5 rk-caption font-bold max-w-[136px] sm:max-w-[172px]"
-                  >
-                    <span className="w-2 h-2 rounded-full bg-[var(--rk-success)] shrink-0" />
-                    <span className="truncate">{targetExam.name}</span>
-                    <ChevronDown size={13} className="text-[var(--rk-muted)] shrink-0" />
-                  </button>
-                )}
-
-                {isOwner && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsAdminMode((prev) => !prev);
-                      setSpecialView(null);
-                      setSelectedExamId(null);
-                      setActiveNoteId(null);
-                    }}
-                    aria-label={isAdminMode ? 'Switch to Student View' : 'Open Admin Studio'}
-                    className={`flex items-center gap-1 h-10 px-2.5 sm:px-3 rounded-[12px] rk-caption font-bold transition-colors ${
-                      isAdminMode ? 'rk-btn-primary' : 'pill-ice'
-                    }`}
-                  >
-                    <Shield size={14} />
-                    <span className="hidden sm:inline">{isAdminMode ? 'Student' : 'Admin'}</span>
-                  </button>
-                )}
-
-                {!isAdminMode && (
-                  <button
-                    type="button"
-                    onClick={() => setShowQuickSearch(true)}
-                    aria-label="Quick Search"
-                    title="Quick Search (Ctrl+K)"
-                    className="w-10 h-10 rounded-[12px] tactile-btn flex items-center justify-center"
-                  >
-                    <Search size={15} />
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={toggleUiLang}
-                  aria-label="Switch App Language English or Hindi"
-                  className="hidden sm:flex h-10 w-10 rounded-[12px] tactile-btn items-center justify-center rk-caption font-bold"
-                  title="Switch UI Language (EN / हिंदी)"
-                >
-                  {uiLang === 'en' ? 'EN' : 'हिं'}
-                </button>
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-label="Toggle Light or Dark Theme"
-                  className="w-10 h-10 rounded-[12px] tactile-btn flex items-center justify-center"
-                >
-                  {isDark ? <Sun size={16} className="text-[var(--rk-gold)]" /> : <Moon size={16} className="text-[var(--rk-action-ink)]" />}
-                </button>
-              </div>
-            </div>
-          </header>
-
-          {/* Main Content Area — clean transform+opacity transition */}
+          {/* Main Content Area — smooth spring choreography */}
           <AnimatePresence mode="wait">
           <motion.main
             key={`${activeTab}_${specialView || ''}_${selectedExamId || ''}_${isAdminMode ? 'admin' : 'user'}`}
-            initial={{ opacity: 0, y: 8 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="flex-1 w-full max-w-5xl mx-auto px-4 pt-3 pb-28"
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 pt-5 pb-32"
           >
             {isOwner && isAdminMode ? (
               <OwnerAdminStudio
@@ -5188,11 +5088,13 @@ export default function App() {
                 setConfirmDialog={setConfirmDialog}
               />
             ) : specialView === 'blitz' ? (
-              <SpeedBlitzScreen
+              <UltraSpeedBlitzScreen
                 tests={appState.tests}
                 targetExam={targetExam}
                 isDark={isDark}
                 onBack={() => setSpecialView(null)}
+                RichMathTextComponent={RichMathText}
+                getBilingualText={getBilingualText}
                 onAwardXp={(xpWon) => {
                   const curWeek = getISOWeekKey();
                   if (xpWon > 0) {
@@ -5225,7 +5127,7 @@ export default function App() {
                 }}
               />
             ) : specialView === 'leaderboard' ? (
-              <LeaderboardScreen
+              <UltraLeaderboardScreen
                 appState={appState}
                 cloudLeaderboard={cloudLeaderboard}
                 cloudStatus={cloudStatus}
@@ -5234,9 +5136,11 @@ export default function App() {
                 isDark={isDark}
                 onBack={() => setSpecialView(null)}
                 onLaunchBlitz={() => setSpecialView('blitz')}
+                helpers={{ getISOWeekKey, getWeeklyResetCountdown }}
+                CharacterAvatarComponent={CharacterAvatar}
               />
             ) : specialView === 'focus' ? (
-              <FocusTimerScreen
+              <UltraFocusTimerScreen
                 sessionsCompleted={appState.focusSessionsCompleted || 0}
                 isDark={isDark}
                 onBack={() => setSpecialView(null)}
@@ -5287,7 +5191,7 @@ export default function App() {
                 }}
               />
             ) : activeTab === 'home' ? (
-              <HomeScreen
+              <UltraHomeDashboard
                 appState={appState}
                 setAppState={setAppState}
                 targetExam={targetExam}
@@ -5304,10 +5208,9 @@ export default function App() {
                 onLaunchBlitz={() => setSpecialView('blitz')}
                 onOpenLeaderboard={() => setSpecialView('leaderboard')}
                 onOpenFocus={() => setSpecialView('focus')}
-                onOpenAvatarPicker={() => setShowAvatarPicker(true)}
+                onOpenTargetPicker={() => setShowTargetPicker(true)}
                 globalAnnouncement={globalAnnouncement && globalAnnouncement.active && globalAnnouncement.id !== dismissedAnnouncementId ? globalAnnouncement : null}
                 onDismissAnnouncement={() => globalAnnouncement?.id && setDismissedAnnouncementId(globalAnnouncement.id)}
-                tUi={tUi}
                 unfinishedTest={unfinishedTest}
                 onResumeUnfinished={() => {
                   if (!unfinishedTest) return;
@@ -5329,9 +5232,21 @@ export default function App() {
                   triggerConfetti();
                   awardXp(40, 'Daily Sprint Complete');
                 }}
+                helpers={{
+                  INITIAL_GK_CAPSULES,
+                  getLocalDateKey,
+                  isSubjectWisePyq,
+                  compareFullPyqs,
+                  compareSubjectWisePyqs,
+                  getTestAttemptSummary,
+                  getEffectiveMarking,
+                  formatCleanTestTitle,
+                  getTestQuestionCount,
+                  extractQuestionSubject
+                }}
               />
             ) : activeTab === 'exams' ? (
-              <ExamsDirectoryScreen
+              <UltraExamsDirectory
                 exams={appState.exams}
                 tests={appState.tests}
                 notes={appState.notes}
@@ -5398,7 +5313,7 @@ export default function App() {
                 }}
               />
             ) : (
-              <InsightsProfileScreen
+              <UltraProfileScreen
                 appState={appState}
                 isOwner={isOwner}
                 rankTier={rankTier}
@@ -5418,6 +5333,9 @@ export default function App() {
                 onEquipBadge={handleEquipBadge}
                 onOpenLeaderboard={() => setSpecialView('leaderboard')}
                 onOpenLegal={(which) => setLegalModal(which)}
+                helpers={{ computeUserBadges, CHARACTER_AVATARS }}
+                CharacterAvatarComponent={CharacterAvatar}
+                BadgeGlyphComponent={BadgeGlyph}
                 onLaunchWeakDrill={(weakTopic) => {
                   const qs = appState.tests
                     .filter((t) => (t.topic || t.subject || 'General') === weakTopic || t.subject === weakTopic)
@@ -5483,63 +5401,43 @@ export default function App() {
           </motion.main>
           </AnimatePresence>
 
-          {/* 4-TAB GLASS MOBILE DOCK WITH RISING RANK JOURNEY CONDUIT SPINE */}
+          {/* 5-SLOT FLOATING MOBILE DOCK WITH ELEVATED CENTER RANKOS ORB + QUICK LAUNCH SHEET */}
           {!isAdminMode && (
-            <nav
-              aria-label="Bottom navigation"
-              className="md:hidden fixed bottom-3 inset-x-3 z-30 max-w-md mx-auto"
-              style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
-            >
-              <div className="rk-glass-dock rounded-[32px] overflow-hidden">
-                {/* Product Spine: Rising Rank Conduit Hairline */}
-                <RankConduit xp={appState.xp || 0} rankTier={rankTier} variant="dock" isDark={isDark} />
-
-                <div className="grid grid-cols-4 items-center px-2 py-1.5 gap-1">
-                  {NAV_TABS.map((item) => {
-                    const Icon = item.icon;
-                    const active = activeTab === item.id && !selectedExamId && !specialView;
-                    return (
-                      <motion.button
-                        key={item.id}
-                        type="button"
-                        whileTap={{ scale: 0.95 }}
-                        transition={RK_SPRINGS.tap}
-                        onClick={() => {
-                          clearOverlayViews();
-                          setActiveTab(item.id);
-                        }}
-                        aria-current={active ? 'page' : undefined}
-                        className={`relative flex flex-col items-center justify-center min-h-[48px] px-1 py-1.5 rounded-[20px] transition-colors ${
-                          active ? 'text-[var(--rk-action-ink)]' : 'text-[var(--rk-muted)]'
-                        }`}
-                      >
-                        {active && (
-                          <motion.span
-                            layoutId="mobileDockPill"
-                            transition={RK_SPRINGS.layout}
-                            className="absolute inset-0 rounded-[20px] dock-active-pill"
-                          />
-                        )}
-                        <span className="relative z-10 flex flex-col items-center">
-                          <span className="relative">
-                            <Icon size={20} strokeWidth={active ? 2.3 : 1.8} />
-                            {item.id === 'revise' && appState.mistakes.length > 0 && (
-                              <span
-                                aria-label={`${appState.mistakes.length} mistakes to review`}
-                                className="w-2 h-2 rounded-full bg-[var(--rk-danger)] ring-2 ring-[var(--rk-surface-1)] absolute -top-0.5 -right-1"
-                              />
-                            )}
-                          </span>
-                          <span className="text-[11px] font-bold mt-1 leading-none whitespace-nowrap">
-                            {tUi[item.id] || item.label}
-                          </span>
-                        </span>
-                      </motion.button>
-                    );
-                  })}
-                </div>
-              </div>
-            </nav>
+            <>
+              <UltraMobileDock
+                navTabs={NAV_TABS}
+                activeTab={activeTab}
+                selectedExamId={selectedExamId}
+                specialView={specialView}
+                mistakesCount={appState.mistakes.length}
+                isDark={isDark}
+                tUi={tUi}
+                quickMenuOpen={quickLaunchOpen}
+                onToggleQuickMenu={() => setQuickLaunchOpen((v) => !v)}
+                onSelectTab={(tabId) => {
+                  clearOverlayViews();
+                  setQuickLaunchOpen(false);
+                  setActiveTab(tabId);
+                }}
+              />
+              <UltraQuickLaunchSheet
+                open={quickLaunchOpen}
+                onClose={() => setQuickLaunchOpen(false)}
+                isDark={isDark}
+                unfinishedTest={unfinishedTest}
+                mistakesCount={appState.mistakes.length}
+                onResumeUnfinished={() => {
+                  if (!unfinishedTest) return;
+                  const t = appState.tests.find((x) => x.id === unfinishedTest.testId);
+                  if (t) startTestSession(t, unfinishedTest.mode || 'timed', 'home', unfinishedTest);
+                }}
+                onLaunchBlitz={() => { clearOverlayViews(); setSpecialView('blitz'); }}
+                onOpenFocus={() => { clearOverlayViews(); setSpecialView('focus'); }}
+                onGoRevise={() => { clearOverlayViews(); setActiveTab('revise'); }}
+                onOpenLeaderboard={() => { clearOverlayViews(); setSpecialView('leaderboard'); }}
+                onOpenTargetPicker={() => setShowTargetPicker(true)}
+              />
+            </>
           )}
 
           {/* UPPER-LEFT FULL SLIDE-OUT LIQUID-GLASS NAVIGATION DRAWER */}
@@ -5563,13 +5461,13 @@ export default function App() {
                     >
                       <div className="relative shrink-0">
                         <CharacterAvatar avatarId={appState.avatarId} size={46} fallbackInitial={appState.user.photoInitial} />
-                        <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-blue-500 border border-slate-900 flex items-center justify-center text-white">
+                        <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#E5BA69] border border-[#07080D] flex items-center justify-center text-[#090A0D]">
                           <Edit3 size={9} />
                         </span>
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm font-extrabold text-white truncate group-hover:text-sky-300 transition-colors">{appState.user.displayName}</p>
-                        <p className="text-[11px] text-slate-300 truncate">{appState.user.email}</p>
+                        <p className="text-sm font-extrabold text-white truncate group-hover:text-[#F8E1A6] transition-colors">{appState.user.displayName}</p>
+                        <p className="text-[11px] text-[#B6AFA3] truncate">{appState.user.email}</p>
                       </div>
                     </button>
                     <button
@@ -5582,17 +5480,20 @@ export default function App() {
                   </div>
 
                   <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
-                    <span className="text-sky-300">
-                      Level {rankTier.level} • {rankTier.name} • {(appState.xp || 0).toLocaleString()} XP
+                    <span className="text-[#E5BA69] font-mono-num">
+                      LVL {rankTier.level} • {rankTier.name} • {(appState.xp || 0).toLocaleString()} XP
                     </span>
-                    <span className="bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0">
+                    <span className="bg-[#E5BA69]/20 text-[#F8E1A6] px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0 font-mono-num">
                       <Flame size={11} /> {appState.streakDays}d
                     </span>
                   </div>
                   <div className="w-full h-1.5 rounded-full bg-white/15 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400"
-                      style={{ width: `${Math.max(8, rankTier.progress)}%` }}
+                      className="h-full rounded-full"
+                      style={{
+                        width: `${Math.max(8, rankTier.progress)}%`,
+                        background: 'linear-gradient(90deg, #B6822A, #E5BA69, #FFF0C2)'
+                      }}
                     />
                   </div>
                 </div>
@@ -5601,7 +5502,7 @@ export default function App() {
                 <div className="flex-1 overflow-y-auto p-4 space-y-5">
                   {/* Section 1: Study Hub */}
                   <div className="space-y-1">
-                    <p className="px-3 text-[10px] font-extrabold uppercase tracking-wider opacity-55">Study Hub</p>
+                    <p className="px-3 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--rk-muted)]">Study Hub</p>
                     {[
                       { label: 'Home Dashboard', icon: Home, onClick: () => { clearOverlayViews(); setActiveTab('home'); } },
                       { label: `All Exams (${appState.exams.length} Govt, NEET & JEE)`, icon: Compass, onClick: () => { clearOverlayViews(); setActiveTab('exams'); } },
@@ -5615,9 +5516,9 @@ export default function App() {
                           key={row.label}
                           type="button"
                           onClick={row.onClick}
-                          className={`w-full px-3 py-2.5 rounded-2xl flex items-center gap-3 text-xs font-bold transition-colors ${isDark ? 'hover:bg-white/10 text-slate-200' : 'hover:bg-blue-50/90 text-slate-700'}`}
+                          className="w-full px-3 py-2.5 rounded-[14px] flex items-center gap-3 text-xs font-bold text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)] transition-colors"
                         >
-                          <Icon size={16} className="text-blue-500 shrink-0" />
+                          <Icon size={16} className="text-[var(--rk-terracotta)] shrink-0" />
                           <span className="truncate">{row.label}</span>
                         </button>
                       );
@@ -11788,8 +11689,21 @@ function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMistake, onB
       </div>
 
       {/* REWARD STAGE HERO: PHASE 1 (SCORE COUNT-UP) + PHASE 2 (RANK ESTIMATE & CONDUIT) */}
-      <section className="navy-card rk-reward-stage p-5 sm:p-7 space-y-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+      <section className="navy-card rk-reward-stage p-5 sm:p-7 space-y-6 relative overflow-hidden">
+        <img
+          src="/art/nova-hero-eclipse.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover object-right opacity-35 pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background: 'linear-gradient(100deg, rgba(6,7,11,0.95) 0%, rgba(6,7,11,0.78) 58%, rgba(6,7,11,0.42) 100%)'
+          }}
+        />
+        <div className="relative z-10 flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1 min-w-0">
             <p className="rk-caption font-semibold text-white/65">Test Result</p>
             <h1 className="rk-display-sm text-white leading-snug">{attempt.testTitle}</h1>
@@ -11807,7 +11721,7 @@ function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMistake, onB
         </div>
 
         {/* PHASE 1: Score Count-Up */}
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+        <div className="relative z-10 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
           <div className="sm:col-span-6 space-y-1">
             <p className="rk-caption text-white/60">Final Score</p>
             <div className="flex items-baseline gap-2.5 flex-wrap">
@@ -11848,7 +11762,7 @@ function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMistake, onB
               initial={reducedMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={RK_SPRINGS.reward}
-              className="pt-5 border-t border-white/12 space-y-4"
+              className="relative z-10 pt-5 border-t border-white/12 space-y-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
