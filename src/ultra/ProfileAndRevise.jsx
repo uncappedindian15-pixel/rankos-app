@@ -158,10 +158,10 @@ export function UltraProfileScreen({
         }}
       >
         <img
-          src="/art/nova-hero-eclipse.jpg"
+          src="/art/nova-avatar-halo.jpg"
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-28 pointer-events-none"
         />
         <div
           aria-hidden="true"

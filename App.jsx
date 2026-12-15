@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { motion, AnimatePresence, MotionConfig, useReducedMotion, useMotionValue, useTransform } from 'framer-motion';
-import { UltraTopBar, UltraMobileDock, UltraQuickLaunchSheet } from './src/ultra/NavigationShell';
+import { UltraLeftOsRail, UltraTopBar, UltraMobileDock, UltraQuickLaunchSheet } from './src/ultra/NavigationShell';
 import { UltraLoginScreen, UltraOnboardingScreen } from './src/ultra/AuthAndOnboarding';
 import { UltraHomeDashboard } from './src/ultra/HomeDashboard';
 import { UltraExamsDirectory } from './src/ultra/ExamsExperience';
@@ -5025,7 +5025,29 @@ export default function App() {
         />
       ) : (
         /* AUTHENTICATED SHELL */
-        <div className="min-h-screen flex flex-col">
+        <div className={`min-h-screen flex flex-col ${!isAdminMode ? 'lg:pl-[96px]' : ''}`}>
+          {/* Desktop Floating Left OS Icon Rail (Image 3 Signature Architecture!) */}
+          {!isAdminMode && (
+            <UltraLeftOsRail
+              navTabs={NAV_TABS}
+              activeTab={activeTab}
+              selectedExamId={selectedExamId}
+              specialView={specialView}
+              mistakesCount={appState.mistakes.length}
+              isDark={isDark}
+              tUi={tUi}
+              onSelectTab={(tabId) => {
+                clearOverlayViews();
+                setQuickLaunchOpen(false);
+                setActiveTab(tabId);
+              }}
+              onLaunchBlitz={() => { clearOverlayViews(); setSpecialView('blitz'); }}
+              onOpenFocus={() => { clearOverlayViews(); setSpecialView('focus'); }}
+              onOpenLeaderboard={() => { clearOverlayViews(); setSpecialView('leaderboard'); }}
+              onOpenDrawer={() => setIsDrawerOpen(true)}
+            />
+          )}
+
           {/* Ultra Pro Max Top Architectural Header */}
           <UltraTopBar
             appState={appState}
@@ -8427,9 +8449,12 @@ function ExamDetailScreen({
             const pct = liveCount > 0 ? Math.round((doneCount / Math.max(1, liveCount)) * 100) : 0;
 
             return (
-              <button
+              <motion.button
                 key={s.name}
                 type="button"
+                whileHover={{ y: -3 }}
+                whileTap={{ scale: 0.98 }}
+                transition={RK_SPRINGS.tap}
                 onClick={() => {
                   if (isMockMode) {
                     setMockSubject(s.name);
@@ -8442,37 +8467,42 @@ function ExamDetailScreen({
                     setNoteSearch('');
                   }
                 }}
-                className="glass-card p-4 text-left flex flex-col justify-between gap-3 hover:scale-[1.01] transition-transform relative overflow-hidden"
+                className="rk-crystal-block p-4 sm:p-5 text-left flex flex-col justify-between gap-3 relative overflow-hidden"
               >
-                <div className={`absolute top-0 inset-x-0 h-1 bg-gradient-to-r ${st.bar}`} />
-                <div className="flex items-center justify-between gap-1 pt-0.5">
-                  <span className={`${st.pill} text-[10px] font-extrabold px-2.5 py-0.5 rounded-full`}>
+                <div className="flex items-center justify-between gap-1">
+                  <span className="rk-pill-terracotta font-mono-num text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
                     {s.marks}
                   </span>
-                  <ChevronRight size={14} className="text-slate-400 shrink-0" />
+                  <ChevronRight size={14} className="text-[var(--rk-muted)] shrink-0" />
                 </div>
                 <div>
-                  <h3 className="text-sm sm:text-base font-extrabold truncate">{s.name}</h3>
-                  <p className={`text-[10px] font-semibold mt-0.5 truncate ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                    {s.chapters.length} Chapters • {highCount} High-Priority
+                  <h3 className="font-display text-sm sm:text-base font-extrabold text-[var(--rk-ink)] truncate">{s.name}</h3>
+                  <p className="text-[11px] font-semibold mt-0.5 truncate text-[var(--rk-muted)]">
+                    {s.chapters.length} Chapters · {highCount} High-Yield
                   </p>
                 </div>
-                <div className="space-y-1">
-                  <div className="w-full h-1.5 rounded-full tactile-input overflow-hidden">
-                    <div className={`h-full rounded-full bg-gradient-to-r ${st.bar}`} style={{ width: `${Math.max(liveCount > 0 ? 8 : 3, pct)}%` }} />
+                <div className="space-y-1.5">
+                  <div className="w-full h-1.5 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
+                    <div
+                      className="h-full rounded-full"
+                      style={{
+                        width: `${Math.max(liveCount > 0 ? 8 : 3, pct)}%`,
+                        background: isDark ? 'linear-gradient(90deg, #B6822A, #E5BA69)' : 'linear-gradient(90deg, #0F1E30, #C86A34)'
+                      }}
+                    />
                   </div>
-                  <div className="flex items-center justify-between text-[10px] font-bold">
-                    <span className={liveCount > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'opacity-65'}>
+                  <div className="flex items-center justify-between text-[10px] font-mono-num font-bold">
+                    <span className={liveCount > 0 ? 'text-[var(--rk-success)]' : 'text-[var(--rk-muted)]'}>
                       {isMockMode
                         ? (liveCount > 0 ? `${liveCount} Sets Live` : `${s.chapters.length * 5} Sets Planned`)
                         : (liveCount > 0 ? `${liveCount}/${s.chapters.length} Notes Live` : `${s.chapters.length} Chapters`)}
                     </span>
                     {isMockMode && liveCount > 0 && (
-                      <span className="opacity-70">{doneCount}/{liveCount} Done</span>
+                      <span className="text-[var(--rk-muted)]">{doneCount}/{liveCount} Done</span>
                     )}
                   </div>
                 </div>
-              </button>
+              </motion.button>
             );
           })}
         </div>
@@ -9553,26 +9583,34 @@ function ReviseSuperHub({ appState, setAppState, segment, setSegment, isDark, sh
         </p>
       </div>
 
-      {/* Calm Segmented Control */}
-      <div className="rk-surface-sunken p-1 grid grid-cols-3 gap-1 max-w-lg">
+      {/* Animated Segmented Control */}
+      <div className="rk-surface-sunken p-1.5 rounded-[16px] grid grid-cols-3 gap-1 max-w-lg">
         {[
           { id: 'mistakes', label: `Mistakes (${mistakes.length})` },
           { id: 'flashcards', label: 'Flashcards' },
           { id: 'saved', label: `Saved (${savedNotesList.length})` }
-        ].map((seg) => (
-          <button
-            key={seg.id}
-            type="button"
-            onClick={() => setSegment(seg.id)}
-            className={`min-h-[44px] px-2 rounded-[12px] rk-caption font-bold transition-colors truncate ${
-              segment === seg.id
-                ? 'rk-btn-primary'
-                : 'text-[var(--rk-muted)] hover:text-[var(--rk-ink)]'
-            }`}
-          >
-            {seg.label}
-          </button>
-        ))}
+        ].map((seg) => {
+          const active = segment === seg.id;
+          return (
+            <button
+              key={seg.id}
+              type="button"
+              onClick={() => setSegment(seg.id)}
+              className={`relative min-h-[44px] px-2 rounded-[12px] rk-caption font-bold transition-colors truncate ${
+                active ? 'text-[var(--rk-action-text)]' : 'text-[var(--rk-muted)] hover:text-[var(--rk-ink)]'
+              }`}
+            >
+              {active && (
+                <motion.span
+                  layoutId="ultraReviseSegPill"
+                  transition={RK_SPRINGS.layout}
+                  className="absolute inset-0 rounded-[12px] bg-[var(--rk-action)]"
+                />
+              )}
+              <span className="relative z-10">{seg.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* SEGMENT 1: MISTAKE VAULT — CLEAR-THE-QUEUE LOOP */}
@@ -10964,7 +11002,15 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
       {/* MAIN CBT STAGE */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 pt-4 pb-28 grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-8 space-y-4 min-w-0">
-          <div className={`rk-surface p-4 sm:p-6 space-y-4 min-w-0 ${lang === 'hi' ? 'rk-lang-hi' : ''}`}>
+          <AnimatePresence mode="wait">
+          <motion.div
+            key={currentIndex}
+            initial={{ opacity: 0, x: 14 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -14 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className={`rk-surface p-4 sm:p-6 space-y-4 min-w-0 ${lang === 'hi' ? 'rk-lang-hi' : ''}`}
+          >
             {/* Question Metadata Bar */}
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--rk-border)]">
               <div className="flex items-center gap-1.5 flex-wrap">
@@ -11042,19 +11088,21 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
                   stateClass = 'bg-[var(--rk-action-soft)] border-[var(--rk-action)] text-[var(--rk-ink)]';
                 }
                 return (
-                  <button
+                  <motion.button
                     key={idx}
                     type="button"
                     role="radio"
                     aria-checked={isSelected}
+                    whileTap={{ scale: 0.985 }}
+                    transition={RK_SPRINGS.tap}
                     onClick={() => handleToggleOption(idx)}
-                    className={`w-full min-h-[52px] px-3.5 py-3 rounded-[12px] border text-left flex items-center gap-3 transition-colors ${stateClass}`}
+                    className={`w-full min-h-[54px] px-3.5 py-3 rounded-[14px] border text-left flex items-center gap-3 transition-colors ${stateClass}`}
                     style={{ fontSize: `${14.5 * fontScale}px`, lineHeight: lang === 'hi' ? 1.68 : 1.5 }}
                   >
                     <span
-                      className={`w-8 h-8 rounded-[12px] font-mono-num rk-caption font-bold flex items-center justify-center shrink-0 border ${
+                      className={`w-8 h-8 rounded-[10px] font-mono-num rk-caption font-bold flex items-center justify-center shrink-0 border ${
                         isSelected
-                          ? 'bg-[var(--rk-action)] text-white border-[var(--rk-action)]'
+                          ? 'bg-[var(--rk-action)] text-[var(--rk-action-text)] border-[var(--rk-action)]'
                           : 'bg-[var(--rk-surface-2)] text-[var(--rk-ink)] border-[var(--rk-border-strong)]'
                       }`}
                     >
@@ -11065,11 +11113,12 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
                     </span>
                     {isPracticeAnswered && isCorrect && <CheckCircle2 size={18} className="text-[var(--rk-success)] shrink-0" />}
                     {isPracticeAnswered && isSelected && !isCorrect && <XCircle size={18} className="text-[var(--rk-danger)] shrink-0" />}
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
-          </div>
+          </motion.div>
+          </AnimatePresence>
 
           {/* Instant Solution Cards (Practice Mode) */}
           {isPracticeAnswered && (
