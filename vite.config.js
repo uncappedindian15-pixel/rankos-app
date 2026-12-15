@@ -29,6 +29,10 @@ function copyPwaAssets() {
 
 export default defineConfig({
   plugins: [react(), copyPwaAssets()],
+  server: {
+    host: '0.0.0.0',
+    allowedHosts: true
+  },
   build: {
     rollupOptions: {
       output: {
