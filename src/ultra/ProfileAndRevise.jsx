@@ -1,0 +1,505 @@
+import React, { useMemo, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Edit3, Trophy, Target, Sun, Moon, Globe, Zap, Bell, Download,
+  ChevronRight, Shield, LogOut, Trash2, RotateCcw, Award, AlertTriangle,
+  Sparkles, Check, ArrowRight, FileText
+} from 'lucide-react';
+import {
+  ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, AnimatedNumber,
+  EclipseHalo, MissionRoadmap
+} from './motion';
+
+// ================================================================
+// ULTRA PRO MAX PROFILE & INSIGHTS (Image 1 Top-Left "MY PROFILE"!)
+// ================================================================
+export function UltraProfileScreen({
+  appState,
+  isOwner,
+  rankTier,
+  targetExam,
+  isDark,
+  uiLang,
+  onToggleTheme,
+  onToggleUiLang,
+  onToggleLiteMode,
+  isInstalledPwa,
+  onInstallApp,
+  pushStatus,
+  pushBusy,
+  onTogglePush,
+  onOpenTargetPicker,
+  onOpenAvatarPicker,
+  onEquipBadge,
+  onOpenLeaderboard,
+  onOpenLegal,
+  onLaunchWeakDrill,
+  onExportMyData,
+  onDeleteAccount,
+  onSignOut,
+  onResetProgress,
+  helpers,
+  CharacterAvatarComponent,
+  BadgeGlyphComponent
+}) {
+  const { computeUserBadges, CHARACTER_AVATARS } = helpers;
+  const { user, attempts = [], tests = [] } = appState;
+  const [showDangerZone, setShowDangerZone] = useState(false);
+
+  const badges = useMemo(() => computeUserBadges(appState), [appState, computeUserBadges]);
+  const unlockedCount = badges.filter((b) => b.unlocked).length;
+  const currentAvatar = CHARACTER_AVATARS.find((a) => a.id === (appState.avatarId || 'sky_fox')) || CHARACTER_AVATARS[0];
+  const levelNum = Math.max(1, Math.floor((appState.xp || 0) / 150) + 1);
+
+  const subjectBars = useMemo(() => {
+    const map = {};
+    attempts.forEach((a) => {
+      const matchedTest = tests.find((t) => t.id === a.testId);
+      const sub = matchedTest?.subject || a.subject || 'General';
+      if (!map[sub]) map[sub] = { correct: 0, attempted: 0 };
+      map[sub].correct += a.correct || 0;
+      map[sub].attempted += (a.correct || 0) + (a.wrong || 0);
+    });
+    return Object.entries(map)
+      .map(([name, val]) => ({
+        name,
+        accuracy: val.attempted > 0 ? Math.round((val.correct / val.attempted) * 100) : 0,
+        attempted: val.attempted
+      }))
+      .sort((a, b) => a.accuracy - b.accuracy);
+  }, [attempts, tests]);
+
+  const getBadgeProgressPct = (b) => {
+    if (b.unlocked) return 100;
+    const match = String(b.progress || '').match(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);
+    if (!match) return 10;
+    const cur = parseFloat(match[1]);
+    const goal = Math.max(1, parseFloat(match[2]));
+    return Math.min(99, Math.max(8, Math.round((cur / goal) * 100)));
+  };
+
+  const settingsRows = [
+    {
+      icon: Target,
+      label: 'Target Exam Pass',
+      value: targetExam?.name || 'Select Exam',
+      onClick: onOpenTargetPicker
+    },
+    {
+      icon: isDark ? Sun : Moon,
+      label: 'Appearance Theme',
+      value: isDark ? 'NOVA Eclipse' : 'Alabaster Light',
+      onClick: onToggleTheme
+    },
+    {
+      icon: Globe,
+      label: 'Interface Language',
+      value: uiLang === 'hi' ? 'हिंदी (Hindi)' : 'English',
+      onClick: onToggleUiLang
+    },
+    {
+      icon: Zap,
+      label: 'Android Lite Mode',
+      value: appState.liteMode ? 'Active' : 'Full Motion',
+      onClick: onToggleLiteMode
+    },
+    {
+      icon: Trophy,
+      label: 'Weekly Aspirant League',
+      value: 'View Standings',
+      onClick: onOpenLeaderboard
+    },
+    {
+      icon: Bell,
+      label: 'Study Reminders',
+      value: pushBusy ? 'Updating...' : pushStatus === 'enabled' ? 'Enabled' : 'Off',
+      onClick: onTogglePush
+    },
+    ...(!isInstalledPwa
+      ? [{
+          icon: Download,
+          label: 'Install RANKOS PWA',
+          value: 'Full Screen',
+          onClick: onInstallApp
+        }]
+      : []),
+    {
+      icon: FileText,
+      label: 'Export Personal Data (DPDP)',
+      value: '.JSON',
+      onClick: onExportMyData
+    },
+    {
+      icon: Shield,
+      label: 'Privacy & Terms',
+      value: 'DPDP Act',
+      onClick: () => onOpenLegal?.('privacy')
+    }
+  ];
+
+  return (
+    <motion.div
+      variants={BENTO_CONTAINER}
+      initial="hidden"
+      animate="show"
+      className="max-w-4xl mx-auto space-y-6 pb-8"
+    >
+      {/* ================================================================
+          ROW 1: NOVA ECLIPSE PROFILE STAGE (Directly inspired by Image 1 Top-Left!)
+         ================================================================ */}
+      <motion.section
+        variants={BENTO_ITEM}
+        className="relative rounded-[32px] overflow-hidden border p-6 sm:p-8 text-center"
+        style={{
+          backgroundColor: isDark ? '#07080D' : '#0F1E30',
+          borderColor: 'rgba(229,186,105,0.32)',
+          color: '#FAF6EE',
+          boxShadow: 'var(--rk-elev-2)'
+        }}
+      >
+        <img
+          src="/art/nova-hero-eclipse.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background: 'radial-gradient(circle at 50% 24%, rgba(229,186,105,0.16) 0%, rgba(6,7,11,0.94) 68%)'
+          }}
+        />
+
+        <div className="relative z-10 flex flex-col items-center">
+          <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-[#A8A194] mb-4">
+            My Profile
+          </p>
+
+          {/* Character Avatar framed inside Rotating Golden Eclipse Halo! */}
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.04 }}
+            whileTap={{ scale: 0.96 }}
+            onClick={onOpenAvatarPicker}
+            className="relative group"
+            title="Change Character Avatar"
+          >
+            <EclipseHalo size={120} isDark={true}>
+              {CharacterAvatarComponent && (
+                <CharacterAvatarComponent
+                  avatarId={appState.avatarId}
+                  size={102}
+                  fallbackInitial={user?.photoInitial || 'A'}
+                />
+              )}
+            </EclipseHalo>
+            <span className="absolute bottom-1 right-1 w-8 h-8 rounded-full bg-[#E5BA69] text-[#090A0D] border-2 border-[#07080D] flex items-center justify-center shadow-lg">
+              <Edit3 size={13} />
+            </span>
+          </motion.button>
+
+          {/* Display Name + Motto + Level Plaque (Image 1!) */}
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-[0.06em] uppercase text-[#FAF6EE] mt-4">
+            {user?.displayName || user?.name || user?.firstName || 'Aspirant'}
+          </h1>
+          <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#E5BA69] mt-1">
+            Focus · Discipline · {currentAvatar?.name || 'Rank'}
+          </p>
+
+          <div className="mt-3.5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#E5BA69]/55 bg-[#E5BA69]/12 text-[#F8E1A6] text-xs font-mono-num font-extrabold tracking-widest uppercase">
+            <span>Level {levelNum}</span>
+            <span className="opacity-45">·</span>
+            <span>{rankTier?.name || 'Starter'}</span>
+          </div>
+
+          {/* 3-Column Mono KPI Row (Matching Image 1's 746 | 24 | 2,145!) */}
+          <div className="w-full max-w-md grid grid-cols-3 gap-3 mt-6 pt-5 border-t border-white/10">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.16em] text-[#9E978B]">Streak Days</p>
+              <AnimatedNumber value={appState.streakDays || 0} className="text-2xl font-extrabold text-white mt-1 block" />
+            </div>
+            <div className="border-x border-white/10">
+              <p className="text-[10px] uppercase tracking-[0.16em] text-[#9E978B]">Mocks Done</p>
+              <AnimatedNumber value={attempts.length} className="text-2xl font-extrabold text-white mt-1 block" />
+            </div>
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.16em] text-[#9E978B]">Total XP</p>
+              <AnimatedNumber value={appState.xp || 0} className="text-2xl font-extrabold text-[#E5BA69] mt-1 block" />
+            </div>
+          </div>
+        </div>
+      </motion.section>
+
+      {/* ================================================================
+          ROW 2: MISSION ROADMAP
+         ================================================================ */}
+      <motion.div variants={BENTO_ITEM}>
+        <MissionRoadmap xp={appState.xp || 0} isDark={isDark} onAction={onOpenLeaderboard} />
+      </motion.div>
+
+      {/* ================================================================
+          ROW 3: HONEST SUBJECT STRENGTH BARS (Weakest-First + Fix Next!)
+         ================================================================ */}
+      <motion.section variants={BENTO_ITEM} className="rk-surface p-5 sm:p-6 space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-terracotta)]">
+              Weakest-First Diagnostic
+            </p>
+            <h2 className="font-display text-lg font-bold text-[var(--rk-ink)] mt-0.5">
+              Subject Strength Matrix
+            </h2>
+          </div>
+          {isOwner && (
+            <span className="rk-pill-gold px-2.5 py-1 rounded-full text-[10px] font-bold uppercase">
+              Owner Account
+            </span>
+          )}
+        </div>
+
+        {subjectBars.length === 0 ? (
+          <div className="rk-surface-sunken p-5 text-center text-xs text-[var(--rk-muted)]">
+            Complete your first timed mock or PYQ to generate honest per-subject strength bars.
+          </div>
+        ) : (
+          <div className="space-y-3.5">
+            {subjectBars.map((s) => {
+              const tone = s.accuracy >= 75
+                ? 'var(--rk-success)'
+                : s.accuracy >= 50
+                ? 'var(--rk-gold)'
+                : 'var(--rk-danger)';
+              return (
+                <div key={s.name} className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="text-sm font-bold text-[var(--rk-ink)] truncate">{s.name}</span>
+                      <span className="text-[11px] font-mono-num text-[var(--rk-muted)]">
+                        ({s.attempted} Qs)
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2.5 shrink-0">
+                      <span className="font-mono-num text-xs font-extrabold" style={{ color: tone }}>
+                        {s.accuracy}%
+                      </span>
+                      {onLaunchWeakDrill && s.accuracy < 75 && (
+                        <motion.button
+                          type="button"
+                          whileTap={{ scale: 0.94 }}
+                          onClick={() => onLaunchWeakDrill(s.name)}
+                          className="text-[11px] font-bold text-[var(--rk-terracotta)] hover:underline flex items-center gap-0.5"
+                        >
+                          <span>Fix next</span>
+                          <ArrowRight size={11} />
+                        </motion.button>
+                      )}
+                    </div>
+                  </div>
+                  <div className="h-2 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${Math.max(4, s.accuracy)}%` }}
+                      transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+                      className="h-full rounded-full"
+                      style={{ backgroundColor: tone }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </motion.section>
+
+      {/* ================================================================
+          ROW 4: COLLECTIBLE ACHIEVEMENT MEDALLIONS
+         ================================================================ */}
+      <motion.section variants={BENTO_ITEM} className="rk-surface p-5 sm:p-6 space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-gold-ink)] flex items-center gap-1">
+              <Sparkles size={11} />
+              <span>Achievements</span>
+            </p>
+            <h2 className="font-display text-lg font-bold text-[var(--rk-ink)] mt-0.5">
+              Collectible Badges
+            </h2>
+          </div>
+          <span className="rk-pill-gold px-3 py-1 rounded-full text-xs font-mono-num font-bold">
+            {unlockedCount}/{badges.length} Unlocked
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {badges.map((b) => {
+            const pct = getBadgeProgressPct(b);
+            const equipped = appState.equippedBadgeId === b.id;
+            return (
+              <motion.div
+                key={b.id}
+                whileHover={{ y: -2, transition: ULTRA_SPRINGS.tap }}
+                className="p-4 rounded-[16px] border flex flex-col justify-between gap-3 transition-colors"
+                style={{
+                  backgroundColor: b.unlocked ? 'var(--rk-surface-1)' : 'var(--rk-surface-2)',
+                  borderColor: equipped
+                    ? 'var(--rk-gold)'
+                    : b.unlocked
+                    ? 'var(--rk-gold-border)'
+                    : 'var(--rk-border)'
+                }}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <span
+                    className={`w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0 ${
+                      b.unlocked ? 'rk-pill-gold' : 'rk-pill-neutral opacity-65'
+                    }`}
+                  >
+                    {BadgeGlyphComponent ? <BadgeGlyphComponent icon={b.icon} size={18} /> : <Award size={18} />}
+                  </span>
+
+                  {b.unlocked && (
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.92 }}
+                      onClick={() => onEquipBadge(equipped ? null : b.id)}
+                      className={`px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1 ${
+                        equipped ? 'rk-btn-primary' : 'rk-btn-secondary'
+                      }`}
+                    >
+                      {equipped && <Check size={10} />}
+                      <span>{equipped ? 'Equipped' : 'Equip'}</span>
+                    </motion.button>
+                  )}
+                </div>
+
+                <div>
+                  <h3 className={`text-sm font-bold ${b.unlocked ? 'text-[var(--rk-ink)]' : 'text-[var(--rk-muted)]'}`}>
+                    {b.name}
+                  </h3>
+                  <p className="text-[11px] text-[var(--rk-muted)] mt-0.5 leading-snug">
+                    {b.desc}
+                  </p>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between text-[10px] font-mono-num text-[var(--rk-muted)] mb-1">
+                    <span>{b.unlocked ? 'Earned' : (b.progress || 'In progress')}</span>
+                    <span>{pct}%</span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
+                    <div
+                      className="h-full rounded-full"
+                      style={{
+                        width: `${pct}%`,
+                        backgroundColor: b.unlocked ? 'var(--rk-gold)' : 'var(--rk-muted)'
+                      }}
+                    />
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+      </motion.section>
+
+      {/* ================================================================
+          ROW 5: NOVA COMMAND SETTINGS MENU (Image 1 Left Navigation Style!)
+         ================================================================ */}
+      <motion.section variants={BENTO_ITEM} className="rk-surface overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-[var(--rk-border)]">
+          <p className="text-[10px] font-bold uppercase tracking-[0.20em] text-[var(--rk-muted)]">
+            Command Controls & Account
+          </p>
+        </div>
+
+        <div className="divide-y divide-[var(--rk-border)]">
+          {settingsRows.map((row) => {
+            const Icon = row.icon;
+            return (
+              <motion.button
+                key={row.label}
+                type="button"
+                whileHover={{ x: 2 }}
+                whileTap={{ scale: 0.99 }}
+                onClick={row.onClick}
+                className="w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--rk-surface-2)]/70 transition-colors"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="w-8 h-8 rounded-[10px] bg-[var(--rk-surface-2)] border border-[var(--rk-border)] flex items-center justify-center text-[var(--rk-terracotta)] shrink-0">
+                    <Icon size={15} />
+                  </span>
+                  <span className="text-sm font-semibold text-[var(--rk-ink)] truncate">
+                    {row.label}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="text-xs font-mono-num text-[var(--rk-muted)]">{row.value}</span>
+                  <ChevronRight size={15} className="text-[var(--rk-muted)]" />
+                </div>
+              </motion.button>
+            );
+          })}
+
+          {/* Sign Out */}
+          <button
+            type="button"
+            onClick={onSignOut}
+            className="w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--rk-danger-soft)]/50 transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              <span className="w-8 h-8 rounded-[10px] pill-coral flex items-center justify-center">
+                <LogOut size={15} />
+              </span>
+              <span className="text-sm font-bold text-[var(--rk-danger-ink)]">Sign Out</span>
+            </div>
+            <ChevronRight size={15} className="text-[var(--rk-danger-ink)]" />
+          </button>
+        </div>
+      </motion.section>
+
+      {/* Collapsible Danger Zone */}
+      <motion.div variants={BENTO_ITEM} className="rk-surface p-4">
+        <button
+          type="button"
+          onClick={() => setShowDangerZone((v) => !v)}
+          className="w-full flex items-center justify-between text-xs font-bold text-[var(--rk-muted)] hover:text-[var(--rk-danger-ink)]"
+        >
+          <span className="flex items-center gap-2">
+            <AlertTriangle size={14} />
+            <span>Danger Zone (Reset Progress / Delete Account)</span>
+          </span>
+          <ChevronRight size={14} className={`transition-transform ${showDangerZone ? 'rotate-90' : ''}`} />
+        </button>
+
+        <AnimatePresence>
+          {showDangerZone && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              className="pt-4 mt-3 border-t border-[var(--rk-border)] flex flex-wrap gap-2.5 overflow-hidden"
+            >
+              <button
+                type="button"
+                onClick={onResetProgress}
+                className="rk-btn-secondary h-10 px-4 text-xs font-bold flex items-center gap-1.5"
+              >
+                <RotateCcw size={13} />
+                <span>Reset Local Progress</span>
+              </button>
+              <button
+                type="button"
+                onClick={onDeleteAccount}
+                className="pill-coral h-10 px-4 rounded-[12px] text-xs font-bold flex items-center gap-1.5"
+              >
+                <Trash2 size={13} />
+                <span>Delete Account & Cloud Data</span>
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.div>
+    </motion.div>
+  );
+}
