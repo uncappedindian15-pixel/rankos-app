@@ -6005,7 +6005,7 @@ function ExamOnboardingScreen({
                           {exam.category}
                         </span>
                         {isSelected ? (
-                          <span className="w-6 h-6 rounded-full bg-[var(--rk-action)] text-white flex items-center justify-center shrink-0">
+                          <span className="w-6 h-6 rounded-full bg-[var(--rk-action)] text-[var(--rk-action-text)] flex items-center justify-center shrink-0">
                             <Check size={13} strokeWidth={3} />
                           </span>
                         ) : (
@@ -8252,14 +8252,17 @@ function ExamDetailScreen({
             }
             const pct = liveCount > 0 ? Math.round((doneCount / Math.max(1, liveCount)) * 100) : 0;
 
+            const isLive = liveCount > 0;
+            const plannedTotal = s.chapters.length * 5;
             return (
               <motion.button
                 key={s.name}
                 type="button"
-                whileHover={{ y: -3 }}
-                whileTap={{ scale: 0.98 }}
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.985 }}
                 transition={RK_SPRINGS.tap}
                 onClick={() => {
+                  playTick();
                   if (isMockMode) {
                     setMockSubject(s.name);
                     setMockChapterSlug(null);
@@ -8271,39 +8274,59 @@ function ExamDetailScreen({
                     setNoteSearch('');
                   }
                 }}
-                className="rk-crystal-block p-4 sm:p-5 text-left flex flex-col justify-between gap-3 relative overflow-hidden"
+                className={`rk-crystal-block p-4 sm:p-5 text-left flex flex-col justify-between gap-3 relative overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rk-terracotta)] ${
+                  isLive ? '' : 'opacity-80'
+                }`}
               >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="rk-pill-terracotta font-mono-num text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={`font-mono-num text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${
+                      isLive ? 'pill-mint' : 'rk-pill-neutral'
+                    }`}
+                  >
+                    {isLive
+                      ? isMockMode
+                        ? `LIVE · ${liveCount} Sets`
+                        : `LIVE · ${liveCount}/${s.chapters.length}`
+                      : 'Coming Soon'}
+                  </span>
+                  <span className="font-mono-num text-[10px] font-bold text-[var(--rk-muted)] shrink-0">
                     {s.marks}
                   </span>
-                  <ChevronRight size={14} className="text-[var(--rk-muted)] shrink-0" />
                 </div>
                 <div>
-                  <h3 className="font-display text-sm sm:text-base font-extrabold text-[var(--rk-ink)] truncate">{s.name}</h3>
-                  <p className="text-[11px] font-semibold mt-0.5 truncate text-[var(--rk-muted)]">
+                  <h3 className="font-display text-[15px] sm:text-base font-extrabold text-[var(--rk-ink)] truncate">
+                    {s.name}
+                  </h3>
+                  <p className="text-[11px] font-medium mt-0.5 truncate text-[var(--rk-muted)]">
                     {s.chapters.length} Chapters · {highCount} High-Yield
                   </p>
                 </div>
                 <div className="space-y-1.5">
                   <div className="w-full h-1.5 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
-                    <div
-                      className="h-full rounded-full"
-                      style={{
-                        width: `${Math.max(liveCount > 0 ? 8 : 3, pct)}%`,
-                        background: isDark ? 'linear-gradient(90deg, #B88830, #E6BE73)' : 'linear-gradient(90deg, #0B1221, #2557F5)'
-                      }}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between text-[10px] font-mono-num font-bold">
-                    <span className={liveCount > 0 ? 'text-[var(--rk-success)]' : 'text-[var(--rk-muted)]'}>
-                      {isMockMode
-                        ? (liveCount > 0 ? `${liveCount} Sets Live` : `${s.chapters.length * 5} Sets Planned`)
-                        : (liveCount > 0 ? `${liveCount}/${s.chapters.length} Notes Live` : `${s.chapters.length} Chapters`)}
-                    </span>
-                    {isMockMode && liveCount > 0 && (
-                      <span className="text-[var(--rk-muted)]">{doneCount}/{liveCount} Done</span>
+                    {pct > 0 && (
+                      <div
+                        className="h-full rounded-full transition-all duration-300"
+                        style={{
+                          width: `${Math.max(6, pct)}%`,
+                          background: isDark
+                            ? 'linear-gradient(90deg, #B88830, #E6BE73)'
+                            : 'linear-gradient(90deg, #0B1221, #2557F5)'
+                        }}
+                      />
                     )}
+                  </div>
+                  <div className="flex items-center justify-between gap-1 text-[10px] font-mono-num font-bold">
+                    <span className={isLive ? 'text-[var(--rk-ink-soft)]' : 'text-[var(--rk-muted)]'}>
+                      {isMockMode
+                        ? isLive
+                          ? `${doneCount}/${liveCount} Done`
+                          : `${plannedTotal} Sets Syllabus`
+                        : isLive
+                          ? `${liveCount} Notes Ready`
+                          : `${s.chapters.length} Chapters Syllabus`}
+                    </span>
+                    <ChevronRight size={13} className="text-[var(--rk-muted)] shrink-0" />
                   </div>
                 </div>
               </motion.button>
@@ -8337,40 +8360,46 @@ function ExamDetailScreen({
   const examCompletionPct = Math.round((completedExamTestsCount / totalExamTestsCount) * 100);
 
   return (
-    <div className="space-y-5">
-      {/* Ultra Pro Max Exam Cockpit Header */}
-      <div className="rk-surface p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3 min-w-0">
+    <div className="space-y-4 sm:space-y-5">
+      {/* Ultra Pro Max Exam Cockpit Header — Single Clean Non-Wrapping Row on Mobile */}
+      <div className="rk-surface p-3.5 sm:p-5 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
           <button
             type="button"
             onClick={() => { playTick(); onBack(); }}
-            className="rk-btn-secondary w-10 h-10 rounded-full flex items-center justify-center shrink-0"
+            aria-label="Back to exams"
+            className="rk-btn-secondary w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shrink-0"
           >
             <ChevronLeft size={18} />
           </button>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--rk-ink)] truncate">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <h1 className="font-display text-[17px] sm:text-2xl font-extrabold tracking-tight text-[var(--rk-ink)] truncate">
                 {exam.name}
               </h1>
-              <span className="pill-mint text-[10px] font-mono-num font-extrabold uppercase px-2.5 py-0.5 rounded-full shrink-0">
+              <span className="pill-mint text-[9px] sm:text-[10px] font-mono-num font-extrabold uppercase px-2 py-0.5 rounded-full shrink-0">
                 {exam.status}
               </span>
             </div>
-            <p className="text-xs font-medium text-[var(--rk-muted)] truncate mt-0.5">
+            <p className="text-[11px] sm:text-xs font-medium text-[var(--rk-muted)] truncate mt-0.5">
               {chapterRegistry?.patternTag || exam.fullName}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
           <div className="text-right hidden sm:block">
             <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)]">Paper Mastery</p>
             <p className="font-mono-num text-xs font-extrabold text-[var(--rk-ink)] mt-0.5">
               {completedExamTestsCount} / {tests.length} Completed
             </p>
           </div>
-          <AnimatedProgressRing percentage={examCompletionPct} size={56} strokeWidth={5} isDark={isDark} />
+          <div className="flex flex-col items-center">
+            <AnimatedProgressRing percentage={examCompletionPct} size={52} strokeWidth={4.5} isDark={isDark} label="" />
+            <span className="sm:hidden font-mono-num text-[9px] font-bold text-[var(--rk-muted)] mt-0.5">
+              {completedExamTestsCount}/{tests.length}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -8458,27 +8487,37 @@ function ExamDetailScreen({
                   whileHover={{ y: -2 }}
                   whileTap={{ scale: 0.985 }}
                   onClick={() => { playTick(); setMockFolder('full'); }}
-                  className="rk-crystal-block p-5 text-left flex flex-col justify-between gap-4"
+                  className={`rk-crystal-block p-5 text-left flex flex-col justify-between gap-4 focus:outline-none ${
+                    fullMocks.length === 0 ? 'opacity-85' : ''
+                  }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="w-12 h-12 rounded-2xl pill-ice flex items-center justify-center shrink-0">
                       <Target size={22} />
                     </div>
-                    <span className="pill-ice text-[11px] font-extrabold px-2.5 py-1 rounded-full">
-                      {fullMocks.length} {fullMocks.length === 1 ? 'Mock' : 'Mocks'}
+                    <span
+                      className={`text-[11px] font-mono-num font-extrabold px-2.5 py-1 rounded-full ${
+                        fullMocks.length > 0 ? 'pill-mint' : 'rk-pill-neutral'
+                      }`}
+                    >
+                      {fullMocks.length > 0
+                        ? `${fullMocks.length} ${fullMocks.length === 1 ? 'Mock Live' : 'Mocks Live'}`
+                        : 'Coming Soon'}
                     </span>
                   </div>
                   <div>
-                    <h3 className="text-base font-extrabold">Full-Length Mocks</h3>
-                    <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                    <h3 className="font-display text-base font-extrabold text-[var(--rk-ink)]">Full-Length Mocks</h3>
+                    <p className="text-xs text-[var(--rk-muted)] mt-0.5">
                       Complete 120-Q exam simulation on latest pattern
                     </p>
                   </div>
-                  <div className="flex items-center justify-between text-xs font-bold pt-2 border-t border-[var(--rk-border)]">
-                    <span className={fullMocks.length > 0 ? 'text-[var(--rk-success-ink)]' : 'opacity-60'}>
-                      {fullMocks.length > 0 ? `${countAttemptedIn(fullMocks)}/${fullMocks.length} Attempted` : 'Uploading Soon'}
+                  <div className="flex items-center justify-between text-xs font-bold pt-2.5 border-t border-[var(--rk-border)]">
+                    <span className={fullMocks.length > 0 ? 'text-[var(--rk-success-ink)]' : 'text-[var(--rk-muted)]'}>
+                      {fullMocks.length > 0
+                        ? `${countAttemptedIn(fullMocks)}/${fullMocks.length} Attempted`
+                        : 'In Production · Chapter Mocks Live'}
                     </span>
-                    <ChevronRight size={15} className="text-[var(--rk-terracotta)]" />
+                    <ChevronRight size={15} className="text-[var(--rk-muted)]" />
                   </div>
                 </motion.button>
 
@@ -8510,14 +8549,14 @@ function ExamDetailScreen({
               </div>
 
               {mockOnlyTests.length === 0 && pyqTests.length > 0 && (
-                <div className="glass-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+                <div className="rk-surface p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-xs sm:text-sm font-extrabold">Explore Chapter Syllabus or Practice Official PYQs</p>
-                    <p className={`text-[11px] mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                    <p className="text-xs sm:text-sm font-extrabold text-[var(--rk-ink)]">Explore Chapter Syllabus or Practice Official PYQs</p>
+                    <p className="text-[11px] text-[var(--rk-muted)] mt-0.5">
                       {pyqTests.length} official PYQs are already live in the PYQs tab.
                     </p>
                   </div>
-                  <button type="button" onClick={() => setInnerTab('pyq')} className="btn-liquid-blue px-4 py-2 text-xs shrink-0">
+                  <button type="button" onClick={() => { playTick(); setInnerTab('pyq'); }} className="rk-btn-primary px-4 py-2 rounded-full text-xs shrink-0">
                     Open PYQs →
                   </button>
                 </div>
@@ -8528,16 +8567,38 @@ function ExamDetailScreen({
           {/* Inside Full-Length Mocks */}
           {mockFolder === 'full' && (
             <div className="space-y-3.5">
-              <button type="button" onClick={() => setMockFolder(null)} className="tactile-btn px-3.5 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5">
-                <ChevronLeft size={14} />
-                <span>Full-Length Mocks ({fullMocks.length})</span>
-              </button>
+              <div className="flex items-center justify-between gap-2">
+                <button type="button" onClick={() => { playTick(); setMockFolder(null); }} className="rk-btn-secondary px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
+                  <ChevronLeft size={14} />
+                  <span>Mock Folders</span>
+                </button>
+                <span className={`font-mono-num text-[11px] font-extrabold px-2.5 py-1 rounded-full ${fullMocks.length > 0 ? 'pill-mint' : 'rk-pill-neutral'}`}>
+                  {fullMocks.length > 0 ? `${fullMocks.length} Live` : 'Coming Soon'}
+                </span>
+              </div>
               {fullMocks.length > 0 ? (
                 <div className="space-y-3">{fullMocks.map((t) => renderTestCard(t, true))}</div>
               ) : (
-                <div className="glass-card p-8 text-center space-y-2">
-                  <p className="text-sm font-extrabold">No Full-Length Mocks published yet</p>
-                  <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Upload a Mock JSON with category: &ldquo;Mock&rdquo; &amp; mock_type: &ldquo;full&rdquo; from Admin Studio.</p>
+                <div className="rk-surface p-7 sm:p-8 text-center space-y-3">
+                  <div className="w-12 h-12 mx-auto rounded-2xl rk-surface-sunken flex items-center justify-center text-[var(--rk-muted)]">
+                    <Target size={22} />
+                  </div>
+                  <div className="space-y-1">
+                    <p className="font-display text-base font-extrabold text-[var(--rk-ink)]">Full-Length Mocks Arriving Soon</p>
+                    <p className="text-xs text-[var(--rk-muted)] max-w-sm mx-auto">
+                      Practice live Chapter-wise Mocks or Official Past Papers while full 120-Q simulations are being finalized.
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-center gap-2 pt-1">
+                    <button type="button" onClick={() => { playTick(); setMockFolder('chapter'); }} className="rk-btn-primary px-4 py-2 rounded-full text-xs">
+                      Open Chapter Mocks
+                    </button>
+                    {pyqTests.length > 0 && (
+                      <button type="button" onClick={() => { playTick(); setMockFolder(null); setInnerTab('pyq'); }} className="rk-btn-secondary px-4 py-2 rounded-full text-xs">
+                        Official PYQs ({pyqTests.length})
+                      </button>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
@@ -8546,14 +8607,18 @@ function ExamDetailScreen({
           {/* LEVEL 1: CHAPTER-WISE MOCKS -> SUBJECT GRID */}
           {mockFolder === 'chapter' && !mockSubject && (
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <button type="button" onClick={() => setMockFolder(null)} className="tactile-btn px-3.5 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => { playTick(); setMockFolder(null); }}
+                  className="rk-btn-secondary px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 shrink-0"
+                >
                   <ChevronLeft size={14} />
-                  <span>Chapter-wise Mocks • Select Subject</span>
+                  <span>Mock Folders</span>
                 </button>
                 {chapterMocks.length > 0 && (
-                  <span className="pill-mint text-[11px] font-extrabold px-2.5 py-1 rounded-full">
-                    {countAttemptedIn(chapterMocks)}/{chapterMocks.length} Live Sets Done
+                  <span className="pill-mint font-mono-num text-[11px] font-extrabold px-3 py-1 rounded-full shrink-0">
+                    {countAttemptedIn(chapterMocks)}/{chapterMocks.length} Done
                   </span>
                 )}
               </div>
@@ -8569,21 +8634,23 @@ function ExamDetailScreen({
                       <button
                         key={g.subject}
                         type="button"
-                        onClick={() => setMockSubject(g.subject)}
-                        className="glass-card p-4 text-left space-y-2.5 hover:scale-[1.01] transition-transform"
+                        onClick={() => { playTick(); setMockSubject(g.subject); }}
+                        className="rk-crystal-block p-4 text-left space-y-2.5 focus:outline-none"
                       >
                         <div className="flex items-center justify-between gap-1">
-                          <span className={`${st.pill} text-[10px] font-extrabold px-2.5 py-0.5 rounded-full`}>
+                          <span className="pill-mint font-mono-num text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
                             {g.items.length} {g.items.length === 1 ? 'Set' : 'Sets'}
                           </span>
-                          <ChevronRight size={14} className="text-slate-400" />
+                          <ChevronRight size={14} className="text-[var(--rk-muted)]" />
                         </div>
-                        <h3 className="text-sm sm:text-base font-extrabold truncate">{g.subject}</h3>
+                        <h3 className="font-display text-sm sm:text-base font-extrabold text-[var(--rk-ink)] truncate">{g.subject}</h3>
                         <div className="space-y-1">
-                          <div className="w-full h-1.5 rounded-full tactile-input overflow-hidden">
-                            <div className={`h-full rounded-full bg-gradient-to-r ${st.bar}`} style={{ width: `${Math.max(4, pct)}%` }} />
+                          <div className="w-full h-1.5 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
+                            {pct > 0 && (
+                              <div className={`h-full rounded-full bg-gradient-to-r ${st.bar}`} style={{ width: `${Math.max(6, pct)}%` }} />
+                            )}
                           </div>
-                          <p className={`text-[10px] font-bold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                          <p className="font-mono-num text-[10px] font-bold text-[var(--rk-muted)]">
                             {g.doneCount}/{g.items.length} Done
                           </p>
                         </div>
@@ -8592,9 +8659,9 @@ function ExamDetailScreen({
                   })}
                 </div>
               ) : (
-                <div className="glass-card p-8 text-center space-y-2">
-                  <p className="text-sm font-extrabold">No Chapter-wise Tests published yet</p>
-                  <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Upload a 5-Set Chapter JSON bundle from Admin Studio.</p>
+                <div className="rk-surface p-8 text-center space-y-2">
+                  <p className="font-display text-sm font-extrabold text-[var(--rk-ink)]">No Chapter-wise Tests published yet</p>
+                  <p className="text-xs text-[var(--rk-muted)]">Upload a 5-Set Chapter JSON bundle from Admin Studio.</p>
                 </div>
               )}
             </div>
@@ -8605,6 +8672,7 @@ function ExamDetailScreen({
             const st = getSubjectAccent(activeMockSubjObj.name);
             const subjTests = chapterMocks.filter((t) => normalizeChapterKey(t.subject) === normalizeChapterKey(activeMockSubjObj.name));
             const subjDone = countAttemptedIn(subjTests);
+            const subjPct = Math.round((subjDone / Math.max(1, subjTests.length || activeMockSubjObj.chapters.length * 5)) * 100);
             const q = chapterSearch.trim().toLowerCase();
             const filteredChapters = activeMockSubjObj.chapters
               .map((ch, idx) => ({ ...ch, num: idx + 1 }))
@@ -8619,38 +8687,42 @@ function ExamDetailScreen({
                 <div className="flex items-center justify-between gap-2">
                   <button
                     type="button"
-                    onClick={() => { setMockSubject(null); setChapterPriorityFilter('All'); setChapterSearch(''); }}
-                    className="tactile-btn px-3.5 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5"
+                    onClick={() => { playTick(); setMockSubject(null); setChapterPriorityFilter('All'); setChapterSearch(''); }}
+                    className="rk-btn-secondary px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5"
                   >
                     <ChevronLeft size={14} />
                     <span>Subjects</span>
                   </button>
-                  <span className={`${st.pill} text-[11px] font-extrabold px-3 py-1 rounded-full`}>
-                    {activeMockSubjObj.name} • {activeMockSubjObj.marks}
+                  <span className="rk-pill-gold font-mono-num text-[11px] font-extrabold px-3 py-1 rounded-full">
+                    {activeMockSubjObj.name} · {activeMockSubjObj.marks}
                   </span>
                 </div>
 
                 {/* Subject Overview Banner */}
                 <div className="navy-card p-4 sm:p-5 space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <p className="text-[10px] font-extrabold text-sky-300 uppercase tracking-wider">
-                        {activeMockSubjObj.part} • {activeMockSubjObj.level}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-extrabold text-sky-300 uppercase tracking-wider truncate">
+                        {activeMockSubjObj.part} · {activeMockSubjObj.level}
                       </p>
-                      <h2 className="text-lg sm:text-xl font-extrabold text-white mt-0.5">
-                        {activeMockSubjObj.name} ({activeMockSubjObj.chapters.length} Chapters)
+                      <h2 className="font-display text-lg sm:text-xl font-extrabold text-white mt-0.5 truncate">
+                        {activeMockSubjObj.name} ({activeMockSubjObj.chapters.length} Ch)
                       </h2>
                     </div>
-                    <div className="text-right">
-                      <p className="text-sm font-extrabold text-emerald-300 tabular-nums">{subjTests.length} Sets Live</p>
-                      <p className="text-[10px] text-slate-300">{subjDone} Completed • 5 Sets/Ch</p>
+                    <div className="text-right shrink-0">
+                      <p className="font-mono-num text-sm font-extrabold text-emerald-300">
+                        {subjTests.length > 0 ? `${subjTests.length} Sets Live` : 'Syllabus Ready'}
+                      </p>
+                      <p className="font-mono-num text-[10px] text-slate-300">{subjDone} Done · 5 Sets/Ch</p>
                     </div>
                   </div>
                   <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-                    <div
-                      className={`h-full rounded-full bg-gradient-to-r ${st.bar}`}
-                      style={{ width: `${Math.max(4, Math.round((subjDone / Math.max(1, subjTests.length || activeMockSubjObj.chapters.length * 5)) * 100))}%` }}
-                    />
+                    {subjPct > 0 && (
+                      <div
+                        className={`h-full rounded-full bg-gradient-to-r ${st.bar}`}
+                        style={{ width: `${Math.max(4, subjPct)}%` }}
+                      />
+                    )}
                   </div>
                 </div>
 
@@ -8757,7 +8829,7 @@ function ExamDetailScreen({
                                       isDone
                                         ? 'rk-pill-gold border-[var(--rk-gold)]'
                                         : isLive
-                                          ? 'bg-[var(--rk-action)] text-white border-[var(--rk-action)]'
+                                          ? 'bg-[var(--rk-action)] text-[var(--rk-action-text)] border-[var(--rk-action)]'
                                           : 'bg-[var(--rk-surface-2)] text-[var(--rk-muted)] border-[var(--rk-border-strong)]'
                                     }`}
                                   >
@@ -8919,7 +8991,7 @@ function ExamDetailScreen({
                             isCompleted
                               ? 'rk-pill-gold border-[var(--rk-gold)]'
                               : isNextActive
-                                ? 'bg-[var(--rk-action)] text-white border-[var(--rk-action)]'
+                                ? 'bg-[var(--rk-action)] text-[var(--rk-action-text)] border-[var(--rk-action)]'
                                 : matchedTest
                                   ? 'bg-[var(--rk-surface-1)] text-[var(--rk-ink)] border-[var(--rk-action-border)]'
                                   : 'bg-[var(--rk-surface-2)] text-[var(--rk-muted)] border-[var(--rk-border-strong)]'
@@ -8960,10 +9032,15 @@ function ExamDetailScreen({
           {/* Inside Sectional Boosters */}
           {mockFolder === 'sectional' && (
             <div className="space-y-3.5">
-              <button type="button" onClick={() => setMockFolder(null)} className="tactile-btn px-3.5 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5">
-                <ChevronLeft size={14} />
-                <span>Sectional Boosters ({sectionalMocks.length})</span>
-              </button>
+              <div className="flex items-center justify-between gap-2">
+                <button type="button" onClick={() => { playTick(); setMockFolder(null); }} className="rk-btn-secondary px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
+                  <ChevronLeft size={14} />
+                  <span>Mock Folders</span>
+                </button>
+                <span className="pill-mint font-mono-num text-[11px] font-extrabold px-2.5 py-1 rounded-full">
+                  {sectionalMocks.length} Sets
+                </span>
+              </div>
               <div className="space-y-3">{sectionalMocks.map((t) => renderTestCard(t, true))}</div>
             </div>
           )}
@@ -8977,100 +9054,114 @@ function ExamDetailScreen({
         <div className="space-y-4">
           {pyqFolder === null && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <motion.button
-                type="button"
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.985 }}
-                onClick={() => { playTick(); setPyqFolder('full'); }}
-                className="rk-crystal-block p-5 text-left flex flex-col justify-between gap-4"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="w-12 h-12 rounded-[16px] rk-btn-primary flex items-center justify-center shrink-0">
-                    <FolderOpen size={22} />
-                  </div>
-                  <span className="pill-mint text-[11px] font-mono-num font-extrabold px-2.5 py-1 rounded-full">
-                    {fullPyqTests.length} {fullPyqTests.length === 1 ? 'Paper' : 'Papers'}
-                  </span>
-                </div>
-                <div>
-                  <h3 className="font-display text-lg font-extrabold text-[var(--rk-ink)]">Full PYQ Papers</h3>
-                  <p className="text-xs text-[var(--rk-muted)] mt-0.5">
-                    Complete official shift papers ({fullPyqYears.length > 2 ? `${fullPyqYears[fullPyqYears.length - 1]}–${fullPyqYears[1]}` : 'Official PYQs'})
-                  </p>
-                </div>
-                <div className="space-y-1.5 pt-2.5 border-t border-[var(--rk-border)]">
-                  <div className="flex items-center justify-between text-xs font-bold">
-                    <span className="text-[var(--rk-success-ink)] font-mono-num">
-                      {countAttemptedIn(fullPyqTests)}/{fullPyqTests.length} Completed
-                    </span>
-                    <ChevronRight size={15} className="text-[var(--rk-terracotta)]" />
-                  </div>
-                  <div className="w-full h-1.5 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
-                    <div
-                      className="h-full rounded-full"
-                      style={{
-                        width: `${Math.max(4, Math.round((countAttemptedIn(fullPyqTests) / Math.max(1, fullPyqTests.length)) * 100))}%`,
-                        background: isDark ? 'linear-gradient(90deg, #B88830, #E6BE73)' : 'linear-gradient(90deg, #0B1221, #2557F5)'
-                      }}
-                    />
-                  </div>
-                </div>
-              </motion.button>
+              {(() => {
+                const fullDone = countAttemptedIn(fullPyqTests);
+                const fullPct = fullPyqTests.length > 0 ? Math.round((fullDone / fullPyqTests.length) * 100) : 0;
+                const subjDone = countAttemptedIn(subjectWisePyqTests);
+                const subjPct = subjectWisePyqTests.length > 0 ? Math.round((subjDone / subjectWisePyqTests.length) * 100) : 0;
+                return (
+                  <>
+                    <motion.button
+                      type="button"
+                      whileHover={{ y: -2 }}
+                      whileTap={{ scale: 0.985 }}
+                      onClick={() => { playTick(); setPyqFolder('full'); }}
+                      className={`rk-crystal-block p-5 text-left flex flex-col justify-between gap-4 focus:outline-none ${fullPyqTests.length === 0 ? 'opacity-80' : ''}`}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="w-12 h-12 rounded-[16px] rk-btn-primary flex items-center justify-center shrink-0">
+                          <FolderOpen size={22} />
+                        </div>
+                        <span className={`text-[11px] font-mono-num font-extrabold px-2.5 py-1 rounded-full ${fullPyqTests.length > 0 ? 'pill-mint' : 'rk-pill-neutral'}`}>
+                          {fullPyqTests.length > 0 ? `${fullPyqTests.length} ${fullPyqTests.length === 1 ? 'Paper' : 'Papers'}` : 'Coming Soon'}
+                        </span>
+                      </div>
+                      <div>
+                        <h3 className="font-display text-lg font-extrabold text-[var(--rk-ink)]">Full PYQ Papers</h3>
+                        <p className="text-xs text-[var(--rk-muted)] mt-0.5">
+                          Complete official shift papers ({fullPyqYears.length > 2 ? `${fullPyqYears[fullPyqYears.length - 1]}–${fullPyqYears[1]}` : 'Official PYQs'})
+                        </p>
+                      </div>
+                      <div className="space-y-1.5 pt-2.5 border-t border-[var(--rk-border)]">
+                        <div className="flex items-center justify-between text-xs font-bold">
+                          <span className={fullPyqTests.length > 0 ? 'text-[var(--rk-success-ink)] font-mono-num' : 'text-[var(--rk-muted)]'}>
+                            {fullPyqTests.length > 0 ? `${fullDone}/${fullPyqTests.length} Completed` : 'Uploading Soon'}
+                          </span>
+                          <ChevronRight size={15} className="text-[var(--rk-muted)]" />
+                        </div>
+                        <div className="w-full h-1.5 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
+                          {fullPct > 0 && (
+                            <div
+                              className="h-full rounded-full"
+                              style={{
+                                width: `${Math.max(6, fullPct)}%`,
+                                background: isDark ? 'linear-gradient(90deg, #B88830, #E6BE73)' : 'linear-gradient(90deg, #0B1221, #2557F5)'
+                              }}
+                            />
+                          )}
+                        </div>
+                      </div>
+                    </motion.button>
 
-              <motion.button
-                type="button"
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.985 }}
-                onClick={() => { playTick(); setPyqFolder('subject'); }}
-                className="rk-crystal-block p-5 text-left flex flex-col justify-between gap-4"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="w-12 h-12 rounded-[16px] rk-pill-terracotta flex items-center justify-center shrink-0">
-                    <Folder size={22} />
-                  </div>
-                  <span className="rk-pill-terracotta text-[11px] font-mono-num font-extrabold px-2.5 py-1 rounded-full">
-                    {subjectWisePyqTests.length} {subjectWisePyqTests.length === 1 ? 'Set' : 'Sets'}
-                  </span>
-                </div>
-                <div>
-                  <h3 className="font-display text-lg font-extrabold text-[var(--rk-ink)]">Subject-wise PYQs</h3>
-                  <p className="text-xs text-[var(--rk-muted)] mt-0.5">
-                    {pyqSubjectGroups.length > 0 ? `${pyqSubjectGroups.length} Subjects · Focused sectional sets` : 'Focused sectional sets by subject'}
-                  </p>
-                </div>
-                <div className="space-y-1.5 pt-2.5 border-t border-[var(--rk-border)]">
-                  <div className="flex items-center justify-between text-xs font-bold">
-                    <span className="text-[var(--rk-success-ink)] font-mono-num">
-                      {countAttemptedIn(subjectWisePyqTests)}/{subjectWisePyqTests.length} Completed
-                    </span>
-                    <ChevronRight size={15} className="text-[var(--rk-terracotta)]" />
-                  </div>
-                  <div className="w-full h-1.5 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
-                    <div
-                      className="h-full rounded-full"
-                      style={{
-                        width: `${Math.max(4, Math.round((countAttemptedIn(subjectWisePyqTests) / Math.max(1, subjectWisePyqTests.length)) * 100))}%`,
-                        background: isDark ? 'linear-gradient(90deg, #B88830, #E6BE73)' : 'linear-gradient(90deg, #0B1221, #2557F5)'
-                      }}
-                    />
-                  </div>
-                </div>
-              </motion.button>
+                    <motion.button
+                      type="button"
+                      whileHover={{ y: -2 }}
+                      whileTap={{ scale: 0.985 }}
+                      onClick={() => { playTick(); setPyqFolder('subject'); }}
+                      className={`rk-crystal-block p-5 text-left flex flex-col justify-between gap-4 focus:outline-none ${subjectWisePyqTests.length === 0 ? 'opacity-80' : ''}`}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="w-12 h-12 rounded-[16px] rk-pill-terracotta flex items-center justify-center shrink-0">
+                          <Folder size={22} />
+                        </div>
+                        <span className={`text-[11px] font-mono-num font-extrabold px-2.5 py-1 rounded-full ${subjectWisePyqTests.length > 0 ? 'rk-pill-terracotta' : 'rk-pill-neutral'}`}>
+                          {subjectWisePyqTests.length > 0 ? `${subjectWisePyqTests.length} ${subjectWisePyqTests.length === 1 ? 'Set' : 'Sets'}` : 'Coming Soon'}
+                        </span>
+                      </div>
+                      <div>
+                        <h3 className="font-display text-lg font-extrabold text-[var(--rk-ink)]">Subject-wise PYQs</h3>
+                        <p className="text-xs text-[var(--rk-muted)] mt-0.5">
+                          {pyqSubjectGroups.length > 0 ? `${pyqSubjectGroups.length} Subjects · Focused sectional sets` : 'Focused sectional sets by subject'}
+                        </p>
+                      </div>
+                      <div className="space-y-1.5 pt-2.5 border-t border-[var(--rk-border)]">
+                        <div className="flex items-center justify-between text-xs font-bold">
+                          <span className={subjectWisePyqTests.length > 0 ? 'text-[var(--rk-success-ink)] font-mono-num' : 'text-[var(--rk-muted)]'}>
+                            {subjectWisePyqTests.length > 0 ? `${subjDone}/${subjectWisePyqTests.length} Completed` : 'Uploading Soon'}
+                          </span>
+                          <ChevronRight size={15} className="text-[var(--rk-muted)]" />
+                        </div>
+                        <div className="w-full h-1.5 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
+                          {subjPct > 0 && (
+                            <div
+                              className="h-full rounded-full"
+                              style={{
+                                width: `${Math.max(6, subjPct)}%`,
+                                background: isDark ? 'linear-gradient(90deg, #B88830, #E6BE73)' : 'linear-gradient(90deg, #0B1221, #2557F5)'
+                              }}
+                            />
+                          )}
+                        </div>
+                      </div>
+                    </motion.button>
+                  </>
+                );
+              })()}
             </div>
           )}
 
           {pyqFolder === 'full' && (
             <div className="space-y-3.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2">
                 <button
                   type="button"
-                  onClick={() => { setPyqFolder(null); setPyqYear('All'); }}
-                  className="tactile-btn px-3.5 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5"
+                  onClick={() => { playTick(); setPyqFolder(null); setPyqYear('All'); }}
+                  className="rk-btn-secondary px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5"
                 >
                   <ChevronLeft size={14} />
-                  <span>Full PYQ Papers ({fullPyqTests.length})</span>
+                  <span>PYQ Folders</span>
                 </button>
-                <span className="pill-mint text-[11px] font-extrabold px-2.5 py-1 rounded-full">
+                <span className="pill-mint font-mono-num text-[11px] font-extrabold px-2.5 py-1 rounded-full">
                   {countAttemptedIn(fullPyqTests)}/{fullPyqTests.length} Done
                 </span>
               </div>
@@ -9081,9 +9172,9 @@ function ExamDetailScreen({
                     <button
                       key={y}
                       type="button"
-                      onClick={() => setPyqYear(y)}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap shrink-0 transition-all ${
-                        pyqYear === y ? 'btn-liquid-blue text-white' : 'tactile-btn'
+                      onClick={() => { playTick(); setPyqYear(y); }}
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-all ${
+                        pyqYear === y ? 'rk-btn-primary' : 'rk-btn-secondary'
                       }`}
                     >
                       {y === 'All' ? `All (${fullPyqTests.length})` : y}
@@ -10027,7 +10118,7 @@ function InsightsProfileScreen({
               className="relative shrink-0 rounded-[20px] p-1 border border-[var(--rk-gold-border)] bg-[var(--rk-surface-2)] focus-visible:outline-none"
             >
               <CharacterAvatar avatarId={appState.avatarId || 'sky_fox'} size={68} />
-              <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[var(--rk-action)] text-white flex items-center justify-center border-2 border-[var(--rk-surface-1)]">
+              <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[var(--rk-action)] text-[var(--rk-action-text)] flex items-center justify-center border-2 border-[var(--rk-surface-1)]">
                 <Sparkles size={11} />
               </span>
             </button>
@@ -10764,7 +10855,7 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
     const isMrk = Boolean(marked[q.id]);
     const isVis = Boolean(visited[q.id]);
     let base = 'bg-[var(--rk-surface-2)] text-[var(--rk-muted)] border-[var(--rk-border-strong)]';
-    if (isMrk) base = 'bg-[var(--rk-action)] text-white border-[var(--rk-action)]';
+    if (isMrk) base = 'bg-[var(--rk-action)] text-[var(--rk-action-text)] border-[var(--rk-action)]';
     else if (isAns) base = 'bg-[var(--rk-success)] text-white border-[var(--rk-success)]';
     else if (isVis) base = 'bg-[var(--rk-danger)] text-white border-[var(--rk-danger)]';
     return `${base} ${isCurrent ? 'ring-2 ring-[var(--rk-ink)] ring-offset-2 ring-offset-[var(--rk-surface-1)]' : ''}`;
