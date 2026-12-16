@@ -215,16 +215,16 @@ export function UltraTopBar({
         />
       </div>
 
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
         {/* Left: Mobile Menu + Brand (hidden on lg+ where Left OS Rail lives) / Desktop Editorial Greeting */}
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
           <motion.button
             type="button"
             whileTap={{ scale: 0.92 }}
             transition={ULTRA_SPRINGS.tap}
             onClick={onOpenDrawer}
             aria-label="Open navigation menu"
-            className="lg:hidden rk-btn-secondary w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0"
+            className="lg:hidden rk-btn-secondary w-9 h-9 sm:w-10 sm:h-10 rounded-[12px] flex items-center justify-center shrink-0"
           >
             <Menu size={17} />
           </motion.button>
@@ -232,30 +232,30 @@ export function UltraTopBar({
           <button
             type="button"
             onClick={() => onSelectTab('home')}
-            className="flex items-center gap-2.5 text-left shrink-0"
+            className="flex items-center gap-2 sm:gap-2.5 text-left min-w-0"
           >
             <div
-              className="lg:hidden w-9 h-9 rounded-[12px] flex items-center justify-center border"
+              className="lg:hidden w-9 h-9 rounded-[12px] flex items-center justify-center border shrink-0"
               style={{
-                backgroundColor: isDark ? '#0D1017' : '#0F1E30',
-                borderColor: isDark ? 'rgba(229,186,105,0.45)' : 'rgba(15,30,48,0.2)'
+                backgroundColor: isDark ? '#0B0E15' : '#0B1221',
+                borderColor: isDark ? 'rgba(230,190,115,0.45)' : 'rgba(11,18,33,0.2)'
               }}
             >
               <UltraRankEmblem size={21} isDark={true} />
             </div>
-            <div className="leading-none">
+            <div className="leading-none min-w-0">
               <div className="flex items-center gap-2">
-                <span className="font-display text-[17px] sm:text-[19px] font-extrabold tracking-tight text-[var(--rk-ink)]">
+                <span className="font-display text-[16px] sm:text-[19px] font-extrabold tracking-tight text-[var(--rk-ink)] truncate">
                   <span className="lg:hidden">RANKOS</span>
                   <span className="hidden lg:inline">
                     Hello, {appState.user?.firstName || 'Aspirant'}
                   </span>
                 </span>
-                <span className="px-1.5 py-0.5 rounded-md text-[9px] font-mono-num font-extrabold uppercase tracking-widest rk-pill-gold">
+                <span className="hidden sm:inline-flex px-1.5 py-0.5 rounded-md text-[9px] font-mono-num font-extrabold uppercase tracking-widest rk-pill-gold shrink-0">
                   {isDark ? 'NOVA' : 'PLATINUM'}
                 </span>
               </div>
-              <span className="hidden sm:block text-[10px] font-medium text-[var(--rk-muted)] mt-0.5">
+              <span className="hidden sm:block text-[10px] font-medium text-[var(--rk-muted)] mt-0.5 truncate">
                 {targetExam ? `Active Mission · ${targetExam.name}` : 'Ready for your next sprint'}
               </span>
             </div>
@@ -337,14 +337,14 @@ export function UltraTopBar({
             {uiLang === 'hi' ? 'EN' : 'हिं'}
           </motion.button>
 
-          {/* Tactile Micro-Sound Toggle */}
+          {/* Tactile Micro-Sound Toggle (Desktop/Tablet header; also accessible in Profile Settings) */}
           <motion.button
             type="button"
             whileTap={{ scale: 0.92 }}
             onClick={handleToggleSound}
             aria-label={soundOn ? 'Mute tactile UI sounds' : 'Enable tactile UI sounds'}
             title={soundOn ? 'Tactile Sounds: On' : 'Tactile Sounds: Muted'}
-            className="rk-btn-secondary w-9 h-9 rounded-full flex items-center justify-center shrink-0"
+            className="hidden sm:flex rk-btn-secondary w-9 h-9 rounded-full items-center justify-center shrink-0"
           >
             {soundOn ? (
               <Volume2 size={14} className={isDark ? 'text-[#E6BE73]' : 'text-[#2557F5]'} />

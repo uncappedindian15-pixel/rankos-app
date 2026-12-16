@@ -260,15 +260,23 @@ export function AnimatedProgressRing({
           transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
         />
       </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
         <AnimatedNumber
           value={safe}
           suffix="%"
-          className="text-[22px] font-extrabold leading-none text-[var(--rk-ink)]"
+          className={`${
+            size <= 64
+              ? 'text-[13px]'
+              : size <= 92
+              ? 'text-[18px]'
+              : 'text-[22px]'
+          } font-extrabold leading-none text-[var(--rk-ink)]`}
         />
-        <span className="text-[9px] font-bold tracking-[0.14em] uppercase mt-1 text-[var(--rk-muted)]">
-          {label}
-        </span>
+        {label && size > 68 && (
+          <span className="text-[9px] font-bold tracking-[0.14em] uppercase mt-1 text-[var(--rk-muted)]">
+            {label}
+          </span>
+        )}
       </div>
     </div>
   );

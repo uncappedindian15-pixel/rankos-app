@@ -1,23 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" fill="none">
-  <rect width="192" height="192" rx="44" fill="#EAF1FA"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
   <defs>
-    <linearGradient id="c1" x1="24" y1="18" x2="162" y2="174" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#1E40AF"/>
-      <stop offset="55%" stop-color="#2563EB"/>
-      <stop offset="100%" stop-color="#0284C7"/>
+    <radialGradient id="bg" cx="50%" cy="46%" r="60%">
+      <stop offset="0%" stop-color="#142342" />
+      <stop offset="65%" stop-color="#090F1E" />
+      <stop offset="100%" stop-color="#05070D" />
+    </radialGradient>
+    <linearGradient id="gold" x1="88" y1="120" x2="424" y2="410" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF2C6" />
+      <stop offset="48%" stop-color="#E6BE73" />
+      <stop offset="100%" stop-color="#B07D2B" />
     </linearGradient>
-    <linearGradient id="c2" x1="48" y1="24" x2="162" y2="144" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#7DD3FC"/>
-      <stop offset="55%" stop-color="#38BDF8"/>
-      <stop offset="100%" stop-color="#2563EB"/>
-    </linearGradient>
-    <linearGradient id="c3" x1="66" y1="30" x2="132" y2="138" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="100%" stop-color="#BAE6FD"/>
+    <linearGradient id="sapphire" x1="176" y1="176" x2="336" y2="336" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA" />
+      <stop offset="45%" stop-color="#2557F5" />
+      <stop offset="100%" stop-color="#0B1E66" />
     </linearGradient>
   </defs>
-  <path d="M96 22C64 48 36 80 30 110C56 100 76 110 96 172C88 124 93 78 96 22Z" fill="url(#c1)"/>
-  <path d="M96 22C128 48 156 80 162 110C136 100 116 110 96 172C104 124 99 78 96 22Z" fill="url(#c2)"/>
-  <path d="M96 36L130 84L96 126L62 84L96 36Z" fill="url(#c3)"/>
-  <path d="M96 56L112 84L96 106L80 84L96 56Z" fill="url(#c1)"/>
+  <rect width="512" height="512" rx="116" fill="url(#bg)" />
+  <path d="M256 426L78 128H434L256 426Z" fill="url(#gold)" />
+  <path d="M256 364L134 162H378L256 364Z" fill="#091020" />
+  <path d="M256 336L164 184H348L256 336Z" fill="url(#sapphire)" />
+  <path d="M256 336L256 184L348 184L256 336Z" fill="#FFFFFF" fill-opacity="0.16" />
+  <circle cx="256" cy="232" r="14" fill="#FFF7DA" fill-opacity="0.88" />
 </svg>
