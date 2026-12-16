@@ -5,6 +5,7 @@ import {
   FileText, Target, Layers, BookOpen, Compass, Check
 } from 'lucide-react';
 import { ULTRA_SPRINGS, AnimatedNumber, computeRoadmapState, RANK_ROADMAP_TIERS } from './motion';
+import { playTick } from './sound';
 
 // ================================================================
 // 1. REAL 3D TILT + CURSOR SPOTLIGHT CARD (Zero-Generic Tactile Physics)
@@ -192,10 +193,10 @@ export function RankosPrimeMetalCard({
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.92 }}
                 transition={ULTRA_SPRINGS.tap}
-                onClick={act.onClick}
+                onClick={() => { playTick(); act.onClick?.(); }}
                 className="flex flex-col items-center gap-1.5 group"
               >
-                <span className="w-11 h-11 rounded-full border border-[var(--rk-border-strong)] bg-[var(--rk-surface-2)] group-hover:border-[var(--rk-gold)] flex items-center justify-center text-[var(--rk-ink)] group-hover:text-[var(--rk-terracotta)] transition-colors">
+                <span className="w-11 h-11 rounded-full border border-[var(--rk-border-strong)] bg-[var(--rk-surface-2)] group-hover:border-[var(--rk-gold)] flex items-center justify-center text-[var(--rk-ink)] group-hover:text-[var(--rk-terracotta)] transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]">
                   <Icon size={16} />
                 </span>
                 <span className="text-[10px] font-bold text-[var(--rk-muted)] group-hover:text-[var(--rk-ink)] truncate max-w-full">

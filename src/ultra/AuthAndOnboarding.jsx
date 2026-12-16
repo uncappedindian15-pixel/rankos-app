@@ -59,20 +59,20 @@ export function UltraLoginScreen({
         </motion.button>
       </header>
 
-      {/* Main Split Stage */}
-      <main className="relative z-10 flex-1 flex items-center max-w-7xl w-full mx-auto px-4 sm:px-8 py-8 sm:py-12">
+      {/* Main Split Stage (Above-the-Fold on Mobile!) */}
+      <main className="relative z-10 flex-1 flex items-center max-w-7xl w-full mx-auto px-4 sm:px-8 py-4 sm:py-10">
         <motion.div
           variants={BENTO_CONTAINER}
           initial="hidden"
           animate="show"
-          className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center"
+          className="w-full grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-10 items-center"
         >
-          {/* LEFT: Iconic 3D Tilting Atmospheric Warrior Eclipse Stage (Image 1!) */}
+          {/* LEFT: Iconic 3D Tilting Atmospheric Warrior Eclipse Stage (Compact on Mobile so CTA stays Above-the-Fold) */}
           <motion.div variants={BENTO_ITEM} className="lg:col-span-7">
             <TiltSpotlightCard
               maxTilt={4}
               spotlightColor="rgba(229, 186, 105, 0.18)"
-              className="rounded-[32px] border p-6 sm:p-10 min-h-[440px] sm:min-h-[520px] flex flex-col justify-between"
+              className="rounded-[24px] sm:rounded-[32px] border p-5 sm:p-8 lg:p-10 min-h-[214px] sm:min-h-[360px] lg:min-h-[520px] flex flex-col justify-between"
               style={{
                 backgroundColor: isDark ? '#06070B' : '#0F1E30',
                 borderColor: isDark ? 'rgba(229,186,105,0.34)' : 'rgba(15,30,48,0.22)',
@@ -93,37 +93,39 @@ export function UltraLoginScreen({
                 aria-hidden="true"
                 className="absolute inset-0 pointer-events-none"
                 style={{
-                  background: 'linear-gradient(104deg, rgba(5,6,10,0.95) 0%, rgba(5,6,10,0.68) 48%, rgba(5,6,10,0.20) 100%)'
+                  background: 'linear-gradient(104deg, rgba(5,6,10,0.95) 0%, rgba(5,6,10,0.72) 52%, rgba(5,6,10,0.22) 100%)'
                 }}
               />
 
               {/* Top Emblem + Pill */}
-              <div className="relative z-10 flex items-center justify-between gap-3">
-                <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-bold tracking-[0.14em] uppercase border border-[#E5BA69]/35 bg-black/45 text-[#F8E1A6]">
-                  <Sparkles size={12} />
-                  <span>Bilingual CBT Engine · EN + हिंदी</span>
+              <div className="relative z-10 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-[11px] font-bold tracking-[0.12em] uppercase border border-[#E5BA69]/35 bg-black/50 text-[#F8E1A6]">
+                  <Sparkles size={11} />
+                  <span>Bilingual CBT · EN + हिंदी</span>
                 </span>
-                <span className="hidden sm:inline-flex font-mono-num text-xs font-bold text-[#E5BA69]">
+                <span className="font-mono-num text-[10px] sm:text-xs font-bold text-[#E5BA69]">
                   120-Q · 60 FPS
                 </span>
               </div>
 
-              {/* Editorial Manifesto Headline (Directly honoring Image 1!) */}
-              <div className="relative z-10 my-auto py-8 max-w-lg space-y-4">
-                <EclipseHalo size={72} isDark={true} className="mb-2">
-                  <UltraRankEmblem size={36} isDark={true} />
-                </EclipseHalo>
-                <h1 className="font-display text-3xl sm:text-[42px] font-extrabold tracking-tight leading-[1.06] text-[#F8F5EE] uppercase italic">
+              {/* Editorial Manifesto Headline */}
+              <div className="relative z-10 my-auto py-3 sm:py-6 lg:py-8 max-w-lg space-y-2.5 sm:space-y-4">
+                <div className="hidden sm:block">
+                  <EclipseHalo size={72} isDark={true} className="mb-2">
+                    <UltraRankEmblem size={36} isDark={true} />
+                  </EclipseHalo>
+                </div>
+                <h1 className="font-display text-[23px] sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-[1.08] text-[#F8F5EE] uppercase italic">
                   The grind looks lonely before it looks{' '}
                   <span className="text-[#E5BA69] not-italic">legendary.</span>
                 </h1>
-                <p className="text-sm sm:text-[15px] text-[#B9B2A6] leading-relaxed max-w-md">
+                <p className="text-xs sm:text-[15px] text-[#C5BEB2] leading-relaxed max-w-md line-clamp-2 sm:line-clamp-none">
                   Real exam-interface PYQs, structured 5-Set Chapter Ladders, instant KaTeX solutions, and Mistake Vault mastery for India&apos;s toughest exams.
                 </p>
               </div>
 
-              {/* Bottom Weekly Progress Preview Strip (Image 1 Center Bottom!) */}
-              <div className="relative z-10 pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              {/* Bottom Weekly Progress Preview Strip (Desktop/Tablet) */}
+              <div className="hidden sm:flex relative z-10 pt-4 border-t border-white/10 flex-row items-end justify-between gap-4">
                 <div className="flex-1 max-w-xs">
                   <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-widest text-[#B9B2A6] mb-1">
                     <span>Weekly Trajectory</span>
@@ -138,17 +140,17 @@ export function UltraLoginScreen({
             </TiltSpotlightCard>
           </motion.div>
 
-          {/* RIGHT: Sculpted Sign-In Command Panel */}
+          {/* RIGHT: Sculpted Sign-In Command Panel (Visible Above-the-Fold on Mobile!) */}
           <motion.div variants={BENTO_ITEM} className="lg:col-span-5 space-y-4">
-            <div className="rk-acrylic-block p-6 sm:p-8 space-y-6">
+            <div className="rk-acrylic-block p-5 sm:p-8 space-y-5 sm:space-y-6">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--rk-terracotta)]">
+                <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--rk-terracotta)]">
                   Begin Your Ascent
                 </p>
-                <h2 className="rk-display-md text-[var(--rk-ink)] mt-1">
+                <h2 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-[var(--rk-ink)] mt-0.5">
                   Enter RANKOS
                 </h2>
-                <p className="rk-body text-[var(--rk-muted)] mt-1.5">
+                <p className="text-xs sm:text-sm text-[var(--rk-muted)] mt-1">
                   Cloud-synced attempts, streak protection, and cross-device Mistake Vault with one tap.
                 </p>
               </div>
@@ -219,8 +221,10 @@ export function UltraLoginScreen({
               </p>
             </div>
 
-            {/* Compact Rank Roadmap Preview */}
-            <MissionRoadmap xp={420} isDark={isDark} compact title="5-Tier Rank Ascension" />
+            {/* Compact Rank Roadmap Preview (Desktop/Tablet) */}
+            <div className="hidden sm:block">
+              <MissionRoadmap xp={420} isDark={isDark} compact title="5-Tier Rank Ascension" />
+            </div>
           </motion.div>
         </motion.div>
       </main>
