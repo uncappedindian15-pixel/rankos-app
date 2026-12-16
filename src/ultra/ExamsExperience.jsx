@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
-  ArrowRight, BookOpen, FileText, Lock, Search, Sparkles, ThumbsUp, Compass
+  ArrowRight, BookOpen, FileText, Lock, Search, Sparkles, ThumbsUp, Compass, Target, Play
 } from 'lucide-react';
 import { ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM } from './motion';
+import { playTick } from './sound';
 
 // ================================================================
 // ULTRA PRO MAX EXAMS DIRECTORY (Mini Admit Passes + Community Queue)
@@ -12,6 +13,8 @@ export function UltraExamsDirectory({
   exams,
   tests,
   notes,
+  attempts = [],
+  targetExamId = null,
   userVotes,
   isDark,
   onVote,
@@ -127,27 +130,59 @@ export function UltraExamsDirectory({
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {liveExams.map((exam) => {
-            const tCount = tests.filter((t) => t.exam_id === exam.id).length;
+            const examTests = tests.filter((t) => t.exam_id === exam.id);
+            const tCount = examTests.length;
             const nCount = notes.filter((n) => n.exam_id === exam.id).length;
+            const examTestIds = new Set(examTests.map((t) => t.id));
+            const doneSet = new Set(
+              (attempts || [])
+                .filter((a) => a.examId === exam.id || examTestIds.has(a.testId))
+                .map((a) => a.testId)
+            );
+            const doneCount = doneSet.size;
+            const masteryPct = tCount > 0 ? Math.min(100, Math.round((doneCount / tCount) * 100)) : 0;
+            const isTarget = targetExamId === exam.id;
             const code = (exam.short || exam.name || 'EX').toUpperCase().slice(0, 6);
+
             return (
-              <motion.button
+              <motion.div
                 key={exam.id}
-                type="button"
+                role="button"
+                tabIndex={0}
                 variants={BENTO_ITEM}
                 whileHover={{ y: -4, transition: ULTRA_SPRINGS.tap }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => onOpenExam(exam.id, 'pyq')}
-                className="rk-pass-ticket text-left flex flex-col justify-between p-5 group"
+                whileTap={{ scale: 0.985 }}
+                onClick={() => { playTick(); onOpenExam(exam.id, 'pyq'); }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    playTick();
+                    onOpenExam(exam.id, 'pyq');
+                  }
+                }}
+                className="rk-pass-ticket text-left flex flex-col justify-between p-5 group cursor-pointer focus:outline-none"
+                style={isTarget ? {
+                  borderColor: isDark ? 'rgba(230,190,115,0.55)' : 'rgba(37,87,245,0.45)',
+                  boxShadow: isDark
+                    ? 'inset 0 1px 0 rgba(250,234,172,0.28), 0 16px 36px -14px rgba(230,190,115,0.2)'
+                    : 'inset 0 1px 0 rgba(255,255,255,1), 0 16px 36px -14px rgba(37,87,245,0.18)'
+                } : undefined}
               >
                 <div>
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="rk-hardware-squircle w-11 h-11 flex items-center justify-center font-display text-xs font-extrabold tracking-wider">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="rk-hardware-squircle w-11 h-11 flex items-center justify-center font-display text-xs font-extrabold tracking-wider shrink-0">
                       {code.slice(0, 3)}
                     </span>
-                    <span className="pill-mint px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider">
-                      Live
-                    </span>
+                    <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                      {isTarget && (
+                        <span className="rk-pill-gold px-2.5 py-1 rounded-full text-[9px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1">
+                          <Target size={10} /> Active Target
+                        </span>
+                      )}
+                      <span className="pill-mint px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider">
+                        Live
+                      </span>
+                    </div>
                   </div>
 
                   <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--rk-terracotta)] mt-4">
@@ -159,23 +194,63 @@ export function UltraExamsDirectory({
                   <p className="text-xs text-[var(--rk-muted)] mt-1.5 line-clamp-2 leading-relaxed">
                     {exam.fullName || exam.tagline || 'Structured PYQs, Subject Ladders & Formula Guides'}
                   </p>
+
+                  {/* Personal Mastery Progress Beam */}
+                  <div className="mt-4 space-y-1.5">
+                    <div className="flex items-center justify-between text-[10px] font-mono-num">
+                      <span className="font-bold text-[var(--rk-muted)]">
+                        {doneCount > 0 ? `${doneCount}/${tCount} papers mastered` : `${tCount} papers · ${nCount} guides`}
+                      </span>
+                      <span className={`font-extrabold ${doneCount > 0 ? 'text-[var(--rk-gold-ink)]' : 'text-[var(--rk-muted)]'}`}>
+                        {masteryPct}%
+                      </span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: doneCount > 0 ? `${Math.max(5, masteryPct)}%` : '0%' }}
+                        transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                        className="h-full rounded-full"
+                        style={{
+                          background: isDark
+                            ? 'linear-gradient(90deg, #B88830, #E6BE73, #FFF2CC)'
+                            : 'linear-gradient(90deg, #0B1221, #2557F5)'
+                        }}
+                      />
+                    </div>
+                  </div>
                 </div>
 
-                <div className="mt-5 pt-3.5 border-t border-dashed border-[var(--rk-border-strong)] flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-3 text-xs font-mono-num text-[var(--rk-muted)]">
-                    <span className="flex items-center gap-1">
-                      <FileText size={13} className="text-[var(--rk-terracotta)]" /> {tCount}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <BookOpen size={13} className="text-[var(--rk-gold)]" /> {nCount}
+                <div className="mt-4 pt-3.5 border-t border-dashed border-[var(--rk-border-strong)] flex items-center justify-between gap-2">
+                  {/* Direct 1-Tap Quick-Entry Pills */}
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); playTick(); onOpenExam(exam.id, 'mock'); }}
+                      className="rk-btn-secondary h-7 px-2.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1 hover:border-[var(--rk-gold)]"
+                    >
+                      <Play size={10} className="text-[var(--rk-terracotta)]" fill="currentColor" />
+                      <span>Mocks</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); playTick(); onOpenExam(exam.id, 'pyq'); }}
+                      className="rk-btn-secondary h-7 px-2.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1 hover:border-[var(--rk-gold)]"
+                    >
+                      <FileText size={10} className="text-[var(--rk-gold-ink)]" />
+                      <span>PYQs</span>
+                    </button>
+                    <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-mono-num text-[var(--rk-muted)] ml-1">
+                      <BookOpen size={11} className="text-[var(--rk-gold)]" /> {nCount}
                     </span>
                   </div>
-                  <span className="text-xs font-bold text-[var(--rk-ink)] flex items-center gap-1 group-hover:text-[var(--rk-terracotta)] transition-colors">
-                    <span>Open Pass</span>
+
+                  <span className="text-xs font-bold text-[var(--rk-ink)] flex items-center gap-1 group-hover:text-[var(--rk-terracotta)] transition-colors shrink-0">
+                    <span>Open</span>
                     <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
                   </span>
                 </div>
-              </motion.button>
+              </motion.div>
             );
           })}
         </div>
