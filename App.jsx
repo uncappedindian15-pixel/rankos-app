@@ -3542,130 +3542,6 @@ function WeeklyActivityStrip({ attempts = [], streakDays = 0, isDark = false }) 
   );
 }
 
-function QuickSearchModal({ open, onClose, exams, tests, notes, targetExam, isDark, onJumpExam, onJumpChapter, onStartTest, onJumpTool }) {
-  const [q, setQ] = useState('');
-  const inputRef = useRef(null);
-
-  useEffect(() => {
-    if (open) {
-      setQ('');
-      setTimeout(() => inputRef.current?.focus(), 40);
-    }
-  }, [open]);
-
-  const results = useMemo(() => {
-    const term = q.trim().toLowerCase();
-    const tools = [
-      { id: 'tool-blitz', kind: 'Tool', title: '60-Sec Speed Blitz', sub: 'Rapid-fire combo XP arcade', action: () => onJumpTool('blitz') },
-      { id: 'tool-focus', kind: 'Tool', title: 'Focus Timer (Pomodoro)', sub: '25m / 50m study blocks (+25 XP)', action: () => onJumpTool('focus') },
-      { id: 'tool-lb', kind: 'Tool', title: 'Weekly Rankers Leaderboard', sub: 'Compare weekly & all-time XP', action: () => onJumpTool('leaderboard') },
-      { id: 'tool-vault', kind: 'Tool', title: 'Mistake Vault & Flashcards', sub: 'Review saved errors & 3D cards', action: () => onJumpTool('revise') }
-    ];
-    if (!term) {
-      const liveExams = exams.filter((e) => e.status === 'LIVE').slice(0, 4).map((ex) => ({
-        id: `ex-${ex.id}`, kind: 'Exam', title: ex.name, sub: ex.fullName, action: () => onJumpExam(ex.id)
-      }));
-      return [...tools, ...liveExams];
-    }
-    const matched = [];
-    tools.forEach((t) => {
-      if (t.title.toLowerCase().includes(term) || t.sub.toLowerCase().includes(term)) matched.push(t);
-    });
-    exams.forEach((ex) => {
-      if (ex.name.toLowerCase().includes(term) || ex.fullName.toLowerCase().includes(term) || ex.category.toLowerCase().includes(term)) {
-        matched.push({ id: `ex-${ex.id}`, kind: ex.status === 'LIVE' ? 'Exam' : 'Vote', title: ex.name, sub: ex.fullName, action: () => onJumpExam(ex.id) });
-      }
-    });
-    const reg = EXAM_CHAPTER_REGISTRY[targetExam?.id] || EXAM_CHAPTER_REGISTRY['aai-je-atc'];
-    if (reg) {
-      reg.subjects.forEach((s) => {
-        s.chapters.forEach((ch) => {
-          if (ch.name.toLowerCase().includes(term) || ch.focus.toLowerCase().includes(term) || s.name.toLowerCase().includes(term)) {
-            matched.push({
-              id: `ch-${s.name}-${ch.slug}`,
-              kind: `${s.name} Ch`,
-              title: ch.name,
-              sub: `${ch.priority} Priority • ${ch.pyqs}`,
-              action: () => onJumpChapter(targetExam?.id || 'aai-je-atc', s.name, ch.slug)
-            });
-          }
-        });
-      });
-    }
-    tests.forEach((t) => {
-      if (String(t.title || '').toLowerCase().includes(term) || String(t.topic || '').toLowerCase().includes(term)) {
-        matched.push({
-          id: `tst-${t.id}`,
-          kind: t.category || 'Test',
-          title: t.title,
-          sub: `${getTestQuestionCount(t)} Qs • ${t.duration_minutes}m`,
-          action: () => onStartTest(t, 'practice')
-        });
-      }
-    });
-    notes.forEach((n) => {
-      if (String(n.chapter || '').toLowerCase().includes(term) || String(n.subject || '').toLowerCase().includes(term)) {
-        matched.push({
-          id: `nt-${n.id}`,
-          kind: 'Note',
-          title: n.chapter,
-          sub: `${n.subject} • ${n.estimated_read_mins}m read`,
-          action: () => onJumpTool('note', { examId: n.exam_id, noteId: n.id })
-        });
-      }
-    });
-    return matched.slice(0, 14);
-  }, [q, exams, tests, notes, targetExam, onJumpExam, onJumpChapter, onStartTest, onJumpTool]);
-
-  if (!open) return null;
-
-  return (
-    <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-md flex items-start justify-center p-3 sm:p-6 pt-12 sm:pt-20" onClick={onClose}>
-      <div className="modal-pop frosted-modal w-full max-w-lg overflow-hidden flex flex-col max-h-[75vh]" onClick={(e) => e.stopPropagation()}>
-        <div className="p-3.5 border-b border-black/5 dark:border-white/10 flex items-center gap-2.5">
-          <Search size={17} className={isDark ? 'text-amber-300 shrink-0' : 'text-violet-600 shrink-0'} />
-          <input
-            ref={inputRef}
-            type="text"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Jump to exams, chapters, PYQs, notes, Blitz..."
-            className="flex-1 bg-transparent text-sm font-semibold outline-none placeholder:opacity-50"
-          />
-          <button type="button" onClick={onClose} aria-label="Close Search" className="w-8 h-8 rounded-full tactile-btn flex items-center justify-center shrink-0">
-            <X size={14} />
-          </button>
-        </div>
-        <div className="overflow-y-auto p-2.5 space-y-1">
-          {results.length === 0 ? (
-            <p className="text-center text-xs font-semibold opacity-60 py-8">No matching exams, chapters, or tools found.</p>
-          ) : (
-            results.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  onClose();
-                  item.action();
-                }}
-                className={`w-full px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-3 text-left transition-colors ${
-                  isDark ? 'hover:bg-white/10' : 'hover:bg-violet-50'
-                }`}
-              >
-                <div className="min-w-0">
-                  <p className="text-xs sm:text-sm font-extrabold truncate">{item.title}</p>
-                  <p className="text-[11px] opacity-65 truncate">{item.sub}</p>
-                </div>
-                <span className="pill-ice text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shrink-0">{item.kind}</span>
-              </button>
-            ))
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function ConfettiBurst({ active }) {
   if (!active) return null;
   const pieces = Array.from({ length: 28 }, (_, i) => ({
@@ -4723,8 +4599,8 @@ export default function App() {
               </p>
             </div>
             <div className="flex justify-center gap-2.5 pt-1">
-              <button type="button" onClick={handleSignOut} className="tactile-btn min-h-[44px] px-4 rounded-[12px] rk-caption font-bold">Sign Out</button>
-              <button type="button" onClick={() => window.location.reload()} className="rk-btn-primary min-h-[44px] px-5 rk-caption">Retry Sync</button>
+              <button type="button" onClick={handleSignOut} className="rk-btn-secondary min-h-[44px] px-4 rounded-full rk-caption font-bold">Sign Out</button>
+              <button type="button" onClick={() => window.location.reload()} className="rk-btn-primary min-h-[44px] px-5 rounded-full rk-caption">Retry Sync</button>
             </div>
           </div>
         </div>
@@ -5369,10 +5245,10 @@ export default function App() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => { clearOverlayViews(); setSpecialView('leaderboard'); }}
-                      className={`w-full px-3 py-2.5 rounded-2xl flex items-center gap-3 text-xs font-bold transition-colors ${isDark ? 'hover:bg-white/10 text-slate-200' : 'hover:bg-blue-50/90 text-slate-700'}`}
+                      onClick={() => { playTick(); clearOverlayViews(); setSpecialView('leaderboard'); }}
+                      className="w-full px-3 py-2.5 rounded-2xl flex items-center gap-3 text-xs font-bold transition-colors hover:bg-[var(--rk-surface-2)] text-[var(--rk-ink)]"
                     >
-                      <Trophy size={16} className="text-amber-500 shrink-0" />
+                      <Trophy size={16} className="text-[var(--rk-gold-ink)] shrink-0" />
                       <span>Weekly Rankers Leaderboard</span>
                     </button>
                     {pushStatus !== 'unsupported' && (
@@ -5406,10 +5282,11 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => {
+                          playTick();
                           clearOverlayViews();
                           setIsAdminMode(true);
                         }}
-                        className="btn-liquid-blue w-full py-2.5 px-4 text-xs flex items-center justify-center gap-2"
+                        className="rk-btn-primary w-full py-2.5 px-4 rounded-full text-xs flex items-center justify-center gap-2"
                       >
                         <Shield size={15} />
                         <span>Open Admin Studio</span>
@@ -5466,15 +5343,16 @@ export default function App() {
 
       {/* GOOGLE ACCOUNT PICKER MODAL */}
       {showGoogleModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-md">
-          <div className="modal-pop frosted-modal w-full max-w-md p-6 relative">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-md">
+          <div className="modal-pop rk-glass-modal w-full max-w-md p-6 relative">
             <button
               type="button"
               onClick={() => {
+                playTick();
                 setShowGoogleModal(false);
                 setCustomEmailError('');
               }}
-              className="w-8 h-8 rounded-full tactile-btn flex items-center justify-center absolute top-4 right-4"
+              className="w-9 h-9 rounded-full rk-btn-secondary flex items-center justify-center absolute top-4 right-4"
             >
               <X size={16} />
             </button>
@@ -5483,46 +5361,46 @@ export default function App() {
                 <GoogleGIcon />
               </div>
               <div>
-                <h3 className="text-lg font-extrabold">Choose an account</h3>
-                <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>to continue to {APP_NAME}</p>
+                <h3 className="font-display text-lg font-extrabold text-[var(--rk-ink)]">Choose an account</h3>
+                <p className="text-xs text-[var(--rk-muted)]">to continue to {APP_NAME}</p>
               </div>
             </div>
 
             <div className="mt-5 space-y-3">
               <button
                 type="button"
-                onClick={() => handleLogin(OWNER_EMAIL)}
-                className="w-full p-3.5 rounded-2xl tactile-btn flex items-center gap-3 text-left"
+                onClick={() => { playTick(); handleLogin(OWNER_EMAIL); }}
+                className="w-full p-3.5 rounded-2xl rk-btn-secondary flex items-center gap-3 text-left"
               >
-                <div className="w-10 h-10 rounded-full btn-liquid-blue flex items-center justify-center text-sm font-extrabold shrink-0">P</div>
+                <div className="w-10 h-10 rounded-full rk-btn-primary flex items-center justify-center text-sm font-extrabold shrink-0">P</div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <p className="text-sm font-bold truncate">Pushpendra Singh</p>
+                    <p className="text-sm font-bold text-[var(--rk-ink)] truncate">Pushpendra Singh</p>
                     <span className="pill-ice text-[10px] font-bold px-2 py-0.5 rounded-full">Owner</span>
                   </div>
-                  <p className={`text-xs truncate ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{OWNER_EMAIL}</p>
+                  <p className="text-xs text-[var(--rk-muted)] truncate">{OWNER_EMAIL}</p>
                 </div>
-                <ChevronRight size={16} className="text-slate-400 shrink-0" />
+                <ChevronRight size={16} className="text-[var(--rk-muted)] shrink-0" />
               </button>
 
               <button
                 type="button"
-                onClick={() => handleLogin('aspirant.demo@gmail.com')}
-                className="w-full p-3.5 rounded-2xl tactile-btn flex items-center gap-3 text-left"
+                onClick={() => { playTick(); handleLogin('aspirant.demo@gmail.com'); }}
+                className="w-full p-3.5 rounded-2xl rk-btn-secondary flex items-center gap-3 text-left"
               >
                 <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400 to-teal-600 text-white flex items-center justify-center text-sm font-extrabold shrink-0">A</div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <p className="text-sm font-bold truncate">Demo Aspirant</p>
+                    <p className="text-sm font-bold text-[var(--rk-ink)] truncate">Demo Aspirant</p>
                     <span className="pill-mint text-[10px] font-bold px-2 py-0.5 rounded-full">Student</span>
                   </div>
-                  <p className={`text-xs truncate ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>aspirant.demo@gmail.com</p>
+                  <p className="text-xs text-[var(--rk-muted)] truncate">aspirant.demo@gmail.com</p>
                 </div>
-                <ChevronRight size={16} className="text-slate-400 shrink-0" />
+                <ChevronRight size={16} className="text-[var(--rk-muted)] shrink-0" />
               </button>
 
-              <div className={`pt-3 mt-3 border-t ${isDark ? 'border-slate-700/60' : 'border-slate-200/80'}`}>
-                <label className={`block text-xs font-semibold mb-2 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+              <div className="pt-3 mt-3 border-t border-[var(--rk-border)]">
+                <label className="block text-xs font-semibold mb-2 text-[var(--rk-muted)]">
                   Or test any custom email
                 </label>
                 <div className="flex gap-2">
@@ -5535,13 +5413,13 @@ export default function App() {
                     }}
                     onKeyDown={(e) => { if (e.key === 'Enter') handleLogin(customEmailInput); }}
                     placeholder="name@example.com"
-                    className="tactile-input flex-1 rounded-full px-4 py-2.5 text-sm"
+                    className="rk-input flex-1 rounded-full px-4 py-2.5 text-sm"
                   />
-                  <button type="button" onClick={() => handleLogin(customEmailInput)} className="btn-liquid-blue px-4 py-2.5 text-xs">
+                  <button type="button" onClick={() => { playTick(); handleLogin(customEmailInput); }} className="rk-btn-primary px-4 py-2.5 rounded-full text-xs">
                     Continue
                   </button>
                 </div>
-                {customEmailError && <p className="text-xs text-rose-500 font-semibold mt-1.5 pl-2">{customEmailError}</p>}
+                {customEmailError && <p className="text-xs text-[var(--rk-danger)] font-semibold mt-1.5 pl-2">{customEmailError}</p>}
               </div>
             </div>
           </div>
@@ -5685,1997 +5563,6 @@ export default function App() {
       <DynamicIslandToast toast={toast} isDark={isDark} />
     </div>
     </MotionConfig>
-  );
-}
-
-// ================================================================
-// SCREEN 1: ULTRA-CLEAN LIQUID-GLASS LOGIN SCREEN (ZERO QUIZ)
-// ================================================================
-function CleanLoginScreen({
-  isDark,
-  onToggleTheme,
-  onGoogleSignIn,
-  signingIn = false,
-  showDemoFallback = false,
-  onOpenDemoPicker,
-  onOpenLegal
-}) {
-  return (
-    <div className="login-canvas min-h-[100dvh] flex flex-col justify-between relative overflow-hidden">
-      {/* Architectural Top Bar */}
-      <header className="w-full border-b border-[var(--rk-border)] bg-[var(--rk-surface-1)]/80 backdrop-blur-md">
-        <div className="max-w-5xl w-full mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-[12px] app-squircle flex items-center justify-center">
-              <RankosEmblem size={18} uid="topmark" isDark={isDark} />
-            </div>
-            <span className="font-display text-[15px] font-bold tracking-[-0.02em]">
-              RANK<span className="text-[var(--rk-action-ink)]">OS</span>
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            aria-label="Toggle Light or Dark Theme"
-            className="w-10 h-10 rounded-[12px] tactile-btn flex items-center justify-center"
-          >
-            {isDark ? <Sun size={17} className="text-[var(--rk-gold)]" /> : <Moon size={17} className="text-[var(--rk-action-ink)]" />}
-          </button>
-        </div>
-      </header>
-
-      {/* Editorial Split Product Stage */}
-      <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12">
-        <div className="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-          {/* Left: Architectural Rank Conduit Showcase ("Kitna upar gaya main?") */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={RK_SPRINGS.layout}
-            className="lg:col-span-7 rk-glass-hero p-6 sm:p-8 space-y-6 text-left"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-mono-num rk-caption font-bold px-2.5 py-1 rounded-[12px] bg-white/10 text-[#F3D999]">
-                NEET · JEE · SSC · SBI · AAI JE ATC
-              </span>
-              <span className="font-mono-num rk-caption text-white/60">28+ Exams</span>
-            </div>
-
-            <div className="space-y-3">
-              <h1 className="font-display text-[32px] sm:text-[40px] leading-[1.08] tracking-[-0.03em] font-bold text-white">
-                Kitna upar gaya main?
-              </h1>
-              <p className="rk-body-lg text-white/75 max-w-lg">
-                Zero-distraction bilingual CBT mocks, weightage-first chapter ladders, KaTeX formula flashcards, and a live Rank Journey spine that rises with every mark.
-              </p>
-            </div>
-
-            {/* Live Signature Rank Conduit Preview */}
-            <div className="rounded-[20px] bg-white/[0.05] border border-white/10 p-4 sm:p-5">
-              <RankConduit xp={1120} variant="profile" onDark isDark />
-            </div>
-
-            <div className="grid grid-cols-3 gap-2.5 pt-1">
-              <div className="rounded-[12px] bg-white/[0.05] border border-white/10 p-3">
-                <p className="font-mono-num text-[18px] font-bold text-white">120-Q</p>
-                <p className="rk-caption text-white/60">Calm CBT Engine</p>
-              </div>
-              <div className="rounded-[12px] bg-white/[0.05] border border-white/10 p-3">
-                <p className="font-mono-num text-[18px] font-bold text-[#F3D999]">EN · हिं</p>
-                <p className="rk-caption text-white/60">Instant Switch</p>
-              </div>
-              <div className="rounded-[12px] bg-white/[0.05] border border-white/10 p-3">
-                <p className="font-mono-num text-[18px] font-bold text-white">5-Set</p>
-                <p className="rk-caption text-white/60">Weightage Path</p>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Right: Crisp Sign-In Surface */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={RK_SPRINGS.layout}
-            className="lg:col-span-5 rk-surface p-6 sm:p-8 space-y-6"
-          >
-            <div className="space-y-2">
-              <div className="w-12 h-12 rounded-[12px] app-squircle flex items-center justify-center mb-4">
-                <RankosEmblem size={28} uid="hero" isDark={isDark} />
-              </div>
-              <h2 className="rk-display-sm">Start your climb</h2>
-              <p className="rk-body text-[var(--rk-muted)]">
-                Sync mocks, PYQ progress, Mistake Vault, and streaks seamlessly across phone and laptop.
-              </p>
-            </div>
-
-            <div className="space-y-3">
-              <button
-                type="button"
-                disabled={signingIn}
-                onClick={onGoogleSignIn}
-                className="group rk-btn-primary w-full min-h-[52px] px-3 flex items-center justify-between gap-2 disabled:opacity-75"
-              >
-                <span className="w-9 h-9 rounded-[12px] bg-white flex items-center justify-center shrink-0">
-                  {signingIn ? <Loader2 size={17} className="animate-spin text-[#6352F5]" /> : <GoogleGIcon />}
-                </span>
-                <span className="flex-1 text-center rk-body-lg font-bold whitespace-nowrap">
-                  {signingIn ? 'Signing in...' : 'Continue with Google'}
-                </span>
-                <span className="w-8 h-8 rounded-[12px] bg-white/15 flex items-center justify-center shrink-0">
-                  <ArrowRight size={16} />
-                </span>
-              </button>
-
-              {showDemoFallback && (
-                <button
-                  type="button"
-                  onClick={onOpenDemoPicker}
-                  className="tactile-btn w-full min-h-[48px] px-4 rounded-[12px] rk-body font-bold text-[var(--rk-action-ink)] border-[var(--rk-action-border)] flex items-center justify-center gap-2"
-                >
-                  <Play size={15} fill="currentColor" />
-                  <span>Explore Live Demo (No Sign-In)</span>
-                </button>
-              )}
-            </div>
-
-            <div className="pt-4 border-t border-[var(--rk-border)] flex items-center justify-between rk-caption text-[var(--rk-muted)]">
-              <span>DPDP Compliant · Free core mocks</span>
-              <span className="font-mono-num font-bold text-[var(--rk-ink)]">60fps</span>
-            </div>
-          </motion.div>
-        </div>
-      </main>
-
-      <footer className="relative z-10 text-center pt-2">
-        <p className={`text-[10px] font-extrabold tracking-[0.24em] uppercase opacity-65 ${isDark ? 'text-amber-200/80' : 'text-slate-600'}`}>
-          FOCUS &nbsp;•&nbsp; DISCIPLINE &nbsp;•&nbsp; RANK UP
-        </p>
-        {onOpenLegal && (
-          <div className="mt-2 flex items-center justify-center gap-3 text-[11px] font-semibold opacity-70">
-            <button type="button" onClick={() => onOpenLegal('privacy')} className="hover:underline">Privacy Policy</button>
-            <span>•</span>
-            <button type="button" onClick={() => onOpenLegal('terms')} className="hover:underline">Terms</button>
-          </div>
-        )}
-      </footer>
-    </div>
-  );
-}
-
-// ================================================================
-// SCREEN 1B: FIRST-TIME TARGET EXAM ONBOARDING SCREEN
-// ================================================================
-function ExamOnboardingScreen({
-  user,
-  exams,
-  tests,
-  notes,
-  userVotes,
-  isOwner,
-  isDark,
-  onToggleTheme,
-  onVote,
-  onConfirmExam,
-  onOpenAdmin,
-  onSignOut
-}) {
-  const [selectedId, setSelectedId] = useState(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [category, setCategory] = useState('All');
-
-  const filteredExams = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return exams
-      .filter((ex) => (category === 'All' ? true : ex.category === category))
-      .filter((ex) =>
-        !q ? true : ex.name.toLowerCase().includes(q) || ex.fullName.toLowerCase().includes(q) || ex.category.toLowerCase().includes(q)
-      );
-  }, [exams, searchQuery, category]);
-
-  const liveExams = useMemo(
-    () => filteredExams.filter((ex) => ex.status === 'LIVE' || ex.status === 'BETA'),
-    [filteredExams]
-  );
-
-  const comingSoonExams = useMemo(
-    () => filteredExams.filter((ex) => ex.status === 'COMING_SOON').sort((a, b) => b.votes - a.votes),
-    [filteredExams]
-  );
-
-  const selectedExam = exams.find((e) => e.id === selectedId) || null;
-
-  return (
-    <div className="login-canvas min-h-[100dvh] flex flex-col relative overflow-x-hidden">
-      {/* Architectural Top Bar */}
-      <header className="sticky top-0 z-30 rk-glass-dock border-x-0 border-t-0 rounded-none">
-        <div className="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-[12px] app-squircle flex items-center justify-center">
-              <RankosEmblem size={18} uid="onboard" isDark={isDark} />
-            </div>
-            <span className="font-display text-[15px] font-bold tracking-[-0.02em]">
-              RANK<span className="text-[var(--rk-action-ink)]">OS</span>
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            {isOwner && (
-              <button
-                type="button"
-                onClick={onOpenAdmin}
-                className="pill-ice min-h-[36px] px-3 rounded-[12px] rk-caption font-bold flex items-center gap-1"
-              >
-                <Shield size={13} />
-                <span>Admin</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              aria-label="Toggle Theme"
-              className="w-9 h-9 rounded-[12px] tactile-btn flex items-center justify-center"
-            >
-              {isDark ? <Sun size={15} className="text-[var(--rk-gold)]" /> : <Moon size={15} className="text-[var(--rk-action-ink)]" />}
-            </button>
-            <button
-              type="button"
-              onClick={onSignOut}
-              aria-label="Sign Out"
-              className="w-9 h-9 rounded-[12px] tactile-btn flex items-center justify-center text-[var(--rk-danger-ink)]"
-              title="Sign Out"
-            >
-              <LogOut size={14} />
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="flex-1 w-full max-w-4xl mx-auto px-4 pt-6 pb-32 space-y-6">
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={RK_SPRINGS.layout}
-          className="space-y-1.5"
-        >
-          <h1 className="rk-display-md">
-            Hi {user.firstName}, pick your target exam
-          </h1>
-          <p className="rk-body text-[var(--rk-muted)] max-w-lg">
-            Your mocks, PYQ ladders, and daily sprints adapt immediately. You can switch anytime from the top bar.
-          </p>
-        </motion.div>
-
-        {/* Search & Category Chips */}
-        <div className="space-y-3">
-          <div className="relative">
-            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--rk-muted)]" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search NEET UG, JEE Main, SSC CGL, SBI PO, RRB NTPC, AAI JE..."
-              aria-label="Search target exam"
-              className="rk-input w-full min-h-[48px] pl-11 pr-4 rk-body"
-            />
-          </div>
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-            {EXAM_CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setCategory(cat)}
-                className={`min-h-[40px] px-3.5 rounded-[12px] rk-caption font-bold whitespace-nowrap shrink-0 ${
-                  category === cat ? 'rk-btn-primary' : 'tactile-btn'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Live & Ready Exams Grid */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-[18px] font-bold flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[var(--rk-success)]" />
-              <span>Ready to practice ({liveExams.length})</span>
-            </h2>
-            <span className="rk-caption text-[var(--rk-muted)]">Tap to select</span>
-          </div>
-
-          {liveExams.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-              {liveExams.map((exam) => {
-                const isSelected = selectedId === exam.id;
-                const testCount = tests.filter((t) => t.exam_id === exam.id).length;
-                const noteCount = notes.filter((n) => n.exam_id === exam.id).length;
-                return (
-                  <button
-                    key={exam.id}
-                    type="button"
-                    onClick={() => setSelectedId(exam.id)}
-                    className={`rk-surface p-4 sm:p-5 text-left flex flex-col justify-between gap-3.5 transition-colors ${
-                      isSelected ? 'border-2 border-[var(--rk-action)] bg-[var(--rk-action-soft)]/40' : 'hover:bg-[var(--rk-surface-2)]'
-                    }`}
-                  >
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="rk-pill-neutral rk-caption font-semibold px-2.5 py-0.5 rounded-[12px]">
-                          {exam.category}
-                        </span>
-                        {isSelected ? (
-                          <span className="w-6 h-6 rounded-full bg-[var(--rk-action)] text-[var(--rk-action-text)] flex items-center justify-center shrink-0">
-                            <Check size={13} strokeWidth={3} />
-                          </span>
-                        ) : (
-                          <span className="pill-mint rk-caption font-bold px-2.5 py-0.5 rounded-[12px]">
-                            {exam.status}
-                          </span>
-                        )}
-                      </div>
-                      <h3 className="font-display text-[19px] font-bold tracking-tight pt-0.5">{exam.name}</h3>
-                      <p className="rk-caption text-[var(--rk-muted)] line-clamp-1">
-                        {exam.fullName}
-                      </p>
-                    </div>
-                    <div className="pt-2.5 border-t border-[var(--rk-border)] flex items-center justify-between rk-caption font-bold">
-                      <span className="font-mono-num text-[var(--rk-muted)]">{testCount} Tests · {noteCount} Notes</span>
-                      <span className={isSelected ? 'text-[var(--rk-action-ink)]' : 'text-[var(--rk-muted)]'}>
-                        {isSelected ? 'Selected' : 'Select'}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="rk-surface p-6 text-center rk-body text-[var(--rk-muted)]">
-              No live exams match this filter yet. Try &ldquo;All&rdquo; or back an upcoming exam below.
-            </div>
-          )}
-        </section>
-
-        {/* Community Unlock Queue */}
-        {comingSoonExams.length > 0 && (
-          <section className="space-y-3 pt-1">
-            <h2 className="font-display text-[16px] font-bold text-[var(--rk-muted)]">
-              Community Unlock Queue ({comingSoonExams.length})
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {comingSoonExams.slice(0, searchQuery.trim() || category !== 'All' ? 30 : 6).map((exam) => {
-                const hasVoted = userVotes.includes(exam.id);
-                return (
-                  <div key={exam.id} className="rk-surface p-3.5 flex items-center justify-between gap-2.5">
-                    <div className="min-w-0">
-                      <p className="rk-body font-bold truncate">{exam.name}</p>
-                      <p className="font-mono-num rk-caption text-[var(--rk-muted)] truncate">
-                        {exam.category} · {exam.votes} votes
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={hasVoted}
-                      onClick={() => onVote(exam.id)}
-                      className={`min-h-[36px] px-3 rounded-[12px] rk-caption font-bold flex items-center gap-1 shrink-0 ${
-                        hasVoted ? 'rk-pill-gold cursor-default' : 'tactile-btn text-[var(--rk-action-ink)]'
-                      }`}
-                    >
-                      {hasVoted ? <Check size={12} strokeWidth={3} /> : <ThumbsUp size={12} />}
-                      <span>{hasVoted ? 'Backed' : 'Vote'}</span>
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        )}
-      </main>
-
-      {/* Sticky Bottom Continue Bar */}
-      <div className="fixed bottom-3 inset-x-3 z-30">
-        <div className="max-w-md mx-auto rk-glass-dock rounded-[20px] p-2">
-          <button
-            type="button"
-            disabled={!selectedExam}
-            onClick={() => selectedExam && onConfirmExam(selectedExam.id)}
-            className={`w-full min-h-[50px] px-5 rounded-[12px] flex items-center justify-center gap-2 rk-body-lg font-bold transition-colors ${
-              selectedExam
-                ? 'rk-btn-primary'
-                : 'bg-[var(--rk-surface-2)] text-[var(--rk-muted)] cursor-not-allowed'
-            }`}
-          >
-            <span className="whitespace-nowrap truncate">
-              {selectedExam ? `Continue with ${selectedExam.name}` : 'Select an Exam to Continue'}
-            </span>
-            {selectedExam && <ArrowRight size={16} className="shrink-0" />}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ================================================================
-// SCREEN A: SMART BENTO HOME DASHBOARD
-// ================================================================
-function HomeScreen({
-  appState,
-  setAppState,
-  targetExam,
-  rankTier,
-  isDark,
-  onOpenExam,
-  onStartTest,
-  onViewAttempt,
-  onGoRevise,
-  onLaunchBlitz,
-  onOpenLeaderboard,
-  onOpenFocus,
-  onOpenAvatarPicker,
-  globalAnnouncement,
-  onDismissAnnouncement,
-  tUi,
-  unfinishedTest,
-  onResumeUnfinished,
-  onDiscardUnfinished,
-  showInstallBanner,
-  onInstallApp,
-  onDismissInstallBanner,
-  onAllGoalsCelebration
-}) {
-  const { user, attempts, tests, notes, dailyGoals, streakDays, gkCapsules = INITIAL_GK_CAPSULES, examDates = {} } = appState;
-  const [gkIndex, setGkIndex] = useState(0);
-  const [editingDate, setEditingDate] = useState(false);
-  const [dateDraft, setDateDraft] = useState(examDates[targetExam.id] || '');
-  const [sprintExpanded, setSprintExpanded] = useState(false);
-
-  const daysLeft = useMemo(() => {
-    const raw = examDates[targetExam.id];
-    if (!raw) return null;
-    const diff = Math.ceil((new Date(raw).getTime() - Date.now()) / 86400000);
-    return diff >= 0 ? diff : 0;
-  }, [examDates, targetExam.id]);
-
-  const stats = useMemo(() => {
-    const latest = attempts[0];
-    const todayKey = getLocalDateKey();
-    const totalSolved = attempts.reduce((acc, a) => acc + (a.correct || 0) + (a.wrong || 0), 0);
-    const solvedToday = attempts
-      .filter((a) => a.date && getLocalDateKey(new Date(a.date)) === todayKey)
-      .reduce((acc, a) => acc + (a.correct || 0) + (a.wrong || 0), 0);
-    const accuracy = latest ? latest.accuracy : 0;
-    const latestScorePct = latest ? Math.max(0, Math.round((latest.score / Math.max(1, latest.maxScore)) * 100)) : null;
-    const bestScorePct = attempts.length > 0
-      ? Math.max(...attempts.map((a) => Math.max(0, Math.round((a.score / Math.max(1, a.maxScore)) * 100))))
-      : null;
-    const trend = [...attempts]
-      .slice(0, 7)
-      .reverse()
-      .map((a, idx) => ({
-        name: `M${idx + 1}`,
-        score: Math.max(0, Math.round((a.score / Math.max(1, a.maxScore)) * 100))
-      }));
-    return { accuracy, totalSolved, solvedToday, latestScorePct, bestScorePct, trend };
-  }, [attempts]);
-
-  const examTests = tests.filter((t) => t.exam_id === targetExam.id);
-  const examNotes = notes.filter((n) => n.exam_id === targetExam.id);
-  const mocksOnly = useMemo(() => examTests.filter((t) => t.category === 'Mock'), [examTests]);
-  const fullPyqs = useMemo(() => examTests.filter((t) => t.category === 'PYQ' && !isSubjectWisePyq(t)).sort(compareFullPyqs), [examTests]);
-  const subjPyqs = useMemo(() => examTests.filter((t) => isSubjectWisePyq(t)).sort(compareSubjectWisePyqs), [examTests]);
-
-  const carouselItems = useMemo(() => {
-    const firstSetPerSubject = [];
-    const seenSubj = new Set();
-    subjPyqs.forEach((t) => {
-      if (!seenSubj.has(t.subject)) {
-        seenSubj.add(t.subject);
-        firstSetPerSubject.push(t);
-      }
-    });
-    const combined = [...mocksOnly.slice(0, 4), ...fullPyqs.slice(0, 6), ...firstSetPerSubject.slice(0, 4)];
-    const prioritized = [...combined].sort((a, b) => {
-      const aDone = attempts.some((x) => x.testId === a.id) ? 1 : 0;
-      const bDone = attempts.some((x) => x.testId === b.id) ? 1 : 0;
-      return aDone - bDone;
-    }).slice(0, 8);
-
-    return prioritized.map((t) => {
-      const isSubj = isSubjectWisePyq(t);
-      const summary = getTestAttemptSummary(t.id, attempts);
-      const mk = getEffectiveMarking(t);
-      return {
-        id: t.id,
-        type: t.category === 'Mock' ? 'mock' : isSubj ? 'drill' : 'pyq',
-        badge: t.category === 'Mock' ? 'Mock Test' : isSubj ? `${t.subject} PYQ` : 'Full PYQ',
-        title: formatCleanTestTitle(t.title, targetExam.name),
-        meta: `${getTestQuestionCount(t)} Qs • ${t.duration_minutes}m • +${mk.positive}/${mk.negative > 0 ? `-${mk.negative}` : 'No Neg'}`,
-        summary,
-        test: t
-      };
-    });
-  }, [mocksOnly, fullPyqs, subjPyqs, attempts, targetExam.name]);
-
-  const doneCount = dailyGoals.filter((g) => g.done).length;
-  const allGoalsDone = doneCount === dailyGoals.length && dailyGoals.length > 0;
-  const nextGoal = dailyGoals.find((g) => !g.done) || null;
-  const equippedBadge = ACHIEVEMENT_BADGES.find((b) => b.id === appState.equippedBadgeId);
-  const isHi = appState.uiLang === 'hi';
-  const streakAtRisk = streakDays > 0 && stats.solvedToday === 0;
-  const trendStroke = isDark ? '#B3A9FF' : '#6352F5';
-
-  const toggleGoal = (goalId) => {
-    setAppState((prev) => {
-      const nextGoals = prev.dailyGoals.map((g) => (g.id === goalId ? { ...g, done: !g.done } : g));
-      const wasDone = prev.dailyGoals.every((g) => g.done);
-      const nowDone = nextGoals.every((g) => g.done);
-      if (!wasDone && nowDone) {
-        setTimeout(() => onAllGoalsCelebration(), 60);
-      }
-      return { ...prev, dailyGoals: nextGoals, dailyGoalsDate: getLocalDateKey() };
-    });
-  };
-
-  const handleGoalAction = (goalId) => {
-    if (goalId === 'g1') onOpenExam(targetExam.id, 'pyq', 'full');
-    else if (goalId === 'g2') onOpenExam(targetExam.id, 'notes', null);
-    else onGoRevise();
-  };
-
-  const heroMode = unfinishedTest ? 'resume' : !allGoalsDone ? 'sprint' : 'countdown';
-  const unfinishedAnswered = unfinishedTest && unfinishedTest.answers ? Object.keys(unfinishedTest.answers).length : 0;
-  const nextRecommended = carouselItems[0] || null;
-
-  return (
-    <div className="space-y-5">
-      {/* 1. QUIET IDENTITY HEADER */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <button
-            type="button"
-            onClick={onOpenAvatarPicker}
-            aria-label="Change Character Avatar"
-            className="relative shrink-0 rounded-full focus-visible:outline-none"
-          >
-            <CharacterAvatar avatarId={appState.avatarId} size={44} fallbackInitial={user.photoInitial} />
-          </button>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="font-display text-[18px] sm:text-[20px] font-bold tracking-tight truncate">
-                {getGreetingPrefix()}, {user.firstName}
-              </h1>
-              {equippedBadge && (
-                <span className="rk-pill-gold text-[11px] font-bold px-2 py-0.5 rounded-[12px] inline-flex items-center gap-1">
-                  <BadgeGlyph icon={equippedBadge.icon} size={11} />
-                  <span>{equippedBadge.name}</span>
-                </span>
-              )}
-            </div>
-            <p className="rk-caption text-[var(--rk-muted)] truncate">
-              {streakAtRisk
-                ? (isHi ? `${streakDays} दिन की स्ट्रीक बचाने के लिए 1 प्रश्न हल करें` : `Solve 1 question today to protect your ${streakDays}d streak`)
-                : `${targetExam.name} · ${rankTier.name}`}
-            </p>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={onOpenLeaderboard}
-          aria-label={`${streakDays} day study streak. Open Leaderboard`}
-          className={`min-h-[40px] px-3 rounded-[12px] font-mono-num rk-caption font-bold flex items-center gap-1.5 shrink-0 ${
-            streakDays > 0 ? 'rk-pill-gold' : 'rk-pill-neutral'
-          }`}
-        >
-          <Flame size={14} />
-          <span>{streakDays}d</span>
-        </button>
-      </div>
-
-      {/* Live Owner Broadcast Announcement */}
-      {globalAnnouncement && globalAnnouncement.message && (
-        <div className="rk-surface p-3.5 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <span className={`w-9 h-9 rounded-[12px] flex items-center justify-center shrink-0 ${
-              globalAnnouncement.tone === 'amber' ? 'rk-pill-gold' : globalAnnouncement.tone === 'mint' ? 'pill-mint' : 'pill-ice'
-            }`}>
-              <Megaphone size={15} />
-            </span>
-            <p className="rk-body font-semibold leading-snug">{globalAnnouncement.message}</p>
-          </div>
-          <button
-            type="button"
-            onClick={onDismissAnnouncement}
-            aria-label="Dismiss announcement"
-            className="w-9 h-9 rounded-[12px] tactile-btn flex items-center justify-center shrink-0"
-          >
-            <X size={14} />
-          </button>
-        </div>
-      )}
-
-      {/* Installable App Banner */}
-      {showInstallBanner && (
-        <div className="rk-surface p-3.5 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-[12px] pill-ice flex items-center justify-center shrink-0">
-              <Smartphone size={18} />
-            </div>
-            <div className="min-w-0">
-              <p className="rk-body font-bold truncate">Install RANKOS App</p>
-              <p className="rk-caption text-[var(--rk-muted)] truncate">Fast offline launch &amp; full-screen CBT</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button type="button" onClick={onInstallApp} className="rk-btn-primary min-h-[40px] px-4 rk-caption">Install</button>
-            <button type="button" onClick={onDismissInstallBanner} aria-label="Dismiss install banner" className="w-9 h-9 rounded-[12px] tactile-btn flex items-center justify-center">
-              <X size={14} />
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* 2. ONE HERO DECISION — COMMANDING DARK ARCHITECTURAL STAGE (THE ONLY GLASS HERO ON HOME) */}
-      <section className="rk-glass-hero p-5 sm:p-7 space-y-5 text-white">
-        {heroMode === 'resume' && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <span className="bg-rose-500/20 text-rose-200 border border-rose-400/35 rk-caption font-bold px-2.5 py-1 rounded-[12px]">
-                In progress · CBT
-              </span>
-              <span className="font-mono-num rk-caption font-semibold text-white/70">
-                {unfinishedAnswered} answered
-              </span>
-            </div>
-            <div className="space-y-1.5">
-              <h2 className="rk-display-md text-white">
-                {unfinishedTest.testTitle || 'Active CBT Session'}
-              </h2>
-              <p className="rk-body text-white/70">
-                {isHi
-                  ? 'आपका टाइमर और उत्तर सुरक्षित हैं। जहाँ छोड़ा था, वहीं से जारी रखें।'
-                  : 'Your timer and answers are safe. Pick up right where you paused.'}
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.97 }}
-                transition={RK_SPRINGS.tap}
-                onClick={onResumeUnfinished}
-                className="rk-btn-primary min-h-[48px] px-6 rk-body font-bold flex items-center justify-center gap-2 flex-1 sm:flex-none"
-              >
-                <Play size={15} fill="currentColor" />
-                <span>{isHi ? 'टेस्ट जारी रखें' : 'Resume Test'}</span>
-              </motion.button>
-              <button
-                type="button"
-                onClick={onDiscardUnfinished}
-                className="min-h-[48px] px-4 rounded-[12px] bg-white/10 hover:bg-white/15 border border-white/15 text-white rk-caption font-bold"
-              >
-                Discard
-              </button>
-            </div>
-          </div>
-        )}
-
-        {heroMode === 'sprint' && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="rk-caption font-bold px-2.5 py-1 rounded-[12px] bg-white/10 text-[#F3D999]">
-                  {tUi.dailySprint}
-                </span>
-                <span className="font-mono-num rk-caption font-bold text-white/75">
-                  {doneCount}/{dailyGoals.length} done
-                </span>
-              </div>
-              {editingDate ? (
-                <div className="flex items-center gap-1.5">
-                  <input
-                    type="date"
-                    value={dateDraft}
-                    onChange={(e) => setDateDraft(e.target.value)}
-                    aria-label="Target exam date"
-                    className="rounded-[12px] bg-white/10 border border-white/20 text-white px-2.5 py-1 rk-caption font-mono-num"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAppState((prev) => ({ ...prev, examDates: { ...(prev.examDates || {}), [targetExam.id]: dateDraft } }));
-                      setEditingDate(false);
-                    }}
-                    className="rk-btn-primary px-3 py-1.5 rk-caption"
-                  >
-                    Save
-                  </button>
-                  <button type="button" onClick={() => setEditingDate(false)} aria-label="Cancel date edit" className="w-8 h-8 rounded-[12px] bg-white/10 text-white flex items-center justify-center">
-                    <X size={13} />
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => { setDateDraft(examDates[targetExam.id] || ''); setEditingDate(true); }}
-                  className="rk-caption font-semibold text-white/70 hover:text-white flex items-center gap-1.5 min-h-[36px]"
-                >
-                  <Calendar size={13} />
-                  <span className="font-mono-num">{daysLeft !== null ? `${daysLeft}d left` : 'Set exam date'}</span>
-                </button>
-              )}
-            </div>
-
-            <div className="space-y-1.5">
-              <h2 className="rk-display-md text-white">
-                {nextGoal ? nextGoal.title : `Ready for ${targetExam.name}`}
-              </h2>
-              {nextGoal && (
-                <p className="rk-body text-white/70">{nextGoal.subtitle}</p>
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.97 }}
-                transition={RK_SPRINGS.tap}
-                onClick={() => nextGoal ? handleGoalAction(nextGoal.id) : onOpenExam(targetExam.id, 'mock', 'chapter')}
-                className="rk-btn-primary min-h-[48px] px-6 rk-body font-bold flex items-center justify-center gap-2 flex-1 sm:flex-none"
-              >
-                <Play size={15} fill="currentColor" />
-                <span>{isHi ? 'आज का लक्ष्य शुरू करें' : 'Start Today’s Sprint'}</span>
-              </motion.button>
-              <button
-                type="button"
-                onClick={() => setSprintExpanded((v) => !v)}
-                className="min-h-[48px] px-4 rounded-[12px] bg-white/10 hover:bg-white/15 border border-white/15 text-white rk-caption font-bold flex items-center gap-1.5"
-              >
-                <span>{sprintExpanded ? 'Hide checklist' : 'Checklist'}</span>
-                <ChevronDown size={14} className={`transition-transform ${sprintExpanded ? 'rotate-180' : ''}`} />
-              </button>
-            </div>
-
-            {sprintExpanded && (
-              <div className="pt-2 space-y-2">
-                {dailyGoals.map((goal) => (
-                  <div key={goal.id} className="rounded-[12px] bg-white/[0.06] border border-white/10 px-3 py-2.5 flex items-center justify-between gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => toggleGoal(goal.id)}
-                      className="flex items-center gap-3 min-w-0 flex-1 text-left min-h-[40px]"
-                    >
-                      <span
-                        className={`w-6 h-6 rounded-[12px] flex items-center justify-center shrink-0 border ${
-                          goal.done
-                            ? 'bg-[#DFB96E]/20 border-[#DFB96E] text-[#F3D999]'
-                            : 'bg-white/5 border-white/25'
-                        }`}
-                      >
-                        {goal.done && <Check size={13} strokeWidth={3} />}
-                      </span>
-                      <span className={`rk-body font-semibold truncate ${goal.done ? 'line-through text-white/45' : 'text-white'}`}>
-                        {goal.title}
-                      </span>
-                    </button>
-                    {!goal.done && (
-                      <button
-                        type="button"
-                        onClick={() => handleGoalAction(goal.id)}
-                        className="rk-btn-primary px-3 py-1.5 rk-caption font-bold shrink-0"
-                      >
-                        Go
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {heroMode === 'countdown' && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <span className="bg-[#DFB96E]/20 text-[#F3D999] border border-[#DFB96E]/35 rk-caption font-bold px-2.5 py-1 rounded-[12px] inline-flex items-center gap-1.5">
-                <Check size={13} strokeWidth={3} />
-                <span>Daily Sprint 3/3 complete</span>
-              </span>
-              {editingDate ? (
-                <div className="flex items-center gap-1.5">
-                  <input
-                    type="date"
-                    value={dateDraft}
-                    onChange={(e) => setDateDraft(e.target.value)}
-                    aria-label="Target exam date"
-                    className="rounded-[12px] bg-white/10 border border-white/20 text-white px-2.5 py-1 rk-caption font-mono-num"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAppState((prev) => ({ ...prev, examDates: { ...(prev.examDates || {}), [targetExam.id]: dateDraft } }));
-                      setEditingDate(false);
-                    }}
-                    className="rk-btn-primary px-3 py-1.5 rk-caption"
-                  >
-                    Save
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => { setDateDraft(examDates[targetExam.id] || ''); setEditingDate(true); }}
-                  className="rk-caption font-semibold text-white/70 hover:text-white flex items-center gap-1"
-                >
-                  <Calendar size={13} />
-                  <span>{daysLeft !== null ? 'Edit date' : 'Set exam date'}</span>
-                </button>
-              )}
-            </div>
-
-            <div className="space-y-1.5">
-              <h2 className="rk-display-md text-white">
-                {daysLeft !== null ? (
-                  <>
-                    <span className="font-mono-num text-[#F3D999]">{daysLeft}</span> days to {targetExam.name}
-                  </>
-                ) : (
-                  nextRecommended ? nextRecommended.title : `Keep climbing in ${targetExam.name}`
-                )}
-              </h2>
-              <p className="rk-body text-white/70">
-                {nextRecommended
-                  ? `Next up: ${nextRecommended.title} (${nextRecommended.meta})`
-                  : 'Push one more mock to move higher on the Rank Journey.'}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.97 }}
-                transition={RK_SPRINGS.tap}
-                onClick={() => nextRecommended ? onStartTest(nextRecommended.test, 'timed') : onOpenExam(targetExam.id, 'mock', 'chapter')}
-                className="rk-btn-primary min-h-[48px] px-6 rk-body font-bold flex items-center justify-center gap-2 flex-1 sm:flex-none"
-              >
-                <Play size={15} fill="currentColor" />
-                <span>{nextRecommended ? 'Start Next Paper' : 'Open Exam Hub'}</span>
-              </motion.button>
-              <button
-                type="button"
-                onClick={() => setSprintExpanded((v) => !v)}
-                className="min-h-[48px] px-4 rounded-[12px] bg-white/10 hover:bg-white/15 border border-white/15 text-white rk-caption font-bold"
-              >
-                {sprintExpanded ? 'Hide Sprint' : 'View Sprint'}
-              </button>
-            </div>
-
-            {sprintExpanded && (
-              <div className="pt-2 space-y-2">
-                {dailyGoals.map((goal) => (
-                  <button
-                    key={goal.id}
-                    type="button"
-                    onClick={() => toggleGoal(goal.id)}
-                    className="w-full rounded-[12px] bg-white/[0.06] border border-white/10 px-3 py-2.5 flex items-center gap-3 text-left"
-                  >
-                    <span className="w-5 h-5 rounded-[12px] bg-[#DFB96E]/20 border border-[#DFB96E] text-[#F3D999] flex items-center justify-center shrink-0">
-                      <Check size={12} strokeWidth={3} />
-                    </span>
-                    <span className="rk-caption font-semibold line-through text-white/55 truncate">{goal.title}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* THE SIGNATURE SPINE: Rising Gold Rank Conduit ("Kitna upar gaya main?") */}
-        <div className="pt-4 border-t border-white/12">
-          <RankConduit xp={appState.xp || 0} rankTier={rankTier} variant="hero" onDark isDark />
-        </div>
-      </section>
-
-      {/* 3. DEMOTED PERFORMANCE TELEMETRY: ACCURACY RING + LIVE TREND LINE */}
-      <section className="rk-surface p-4 sm:p-5 space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-display text-[16px] font-bold tracking-tight">
-            {isHi ? 'प्रदर्शन और ट्रेंड' : 'Accuracy & Score Trend'}
-          </h2>
-          {attempts.length > 0 && (
-            <button
-              type="button"
-              onClick={() => onViewAttempt(attempts[0])}
-              className="rk-caption font-bold text-[var(--rk-action-ink)] hover:underline"
-            >
-              Last Scorecard
-            </button>
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-          {/* Left: Accuracy Ring */}
-          <div className="sm:col-span-4 flex items-center gap-4">
-            <AccuracyRing value={stats.accuracy} size={76} isDark={isDark} />
-            <div className="space-y-1 min-w-0">
-              <p className="rk-body font-bold">{tUi.accuracy}</p>
-              <p className="rk-caption text-[var(--rk-muted)]">
-                <span className="font-mono-num font-bold text-[var(--rk-ink)]">{stats.totalSolved}</span> Qs solved
-              </p>
-              <p className="rk-caption text-[var(--rk-muted)]">
-                <span className="font-mono-num font-bold text-[var(--rk-success-ink)]">+{stats.solvedToday}</span> today
-                {stats.bestScorePct !== null && (
-                  <> · Best <span className="font-mono-num font-bold text-[var(--rk-ink)]">{stats.bestScorePct}%</span></>
-                )}
-              </p>
-            </div>
-          </div>
-
-          {/* Right: Live Trend Line or Directional Empty State */}
-          <div className="sm:col-span-8 sm:border-l sm:border-[var(--rk-border)] sm:pl-4">
-            {stats.trend.length > 0 ? (
-              <div className="h-24 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={stats.trend} margin={{ top: 6, right: 8, left: -24, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="rkTrendFill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor={trendStroke} stopOpacity={0.22} />
-                        <stop offset="100%" stopColor={trendStroke} stopOpacity={0.0} />
-                      </linearGradient>
-                    </defs>
-                    <XAxis dataKey="name" tick={{ fill: isDark ? '#A49E93' : '#555070', fontSize: 11, fontWeight: 600 }} axisLine={false} tickLine={false} />
-                    <YAxis domain={[0, 100]} tick={{ fill: isDark ? '#A49E93' : '#555070', fontSize: 10 }} axisLine={false} tickLine={false} />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: isDark ? '#10131D' : '#141226',
-                        border: '1px solid rgba(255,255,255,0.12)',
-                        borderRadius: '12px',
-                        fontSize: '12px',
-                        color: '#F5F0E6'
-                      }}
-                    />
-                    <Area
-                      type="monotone"
-                      dataKey="score"
-                      stroke={trendStroke}
-                      strokeWidth={2.5}
-                      fill="url(#rkTrendFill)"
-                      dot={{ r: 3, fill: trendStroke, stroke: isDark ? '#10131D' : '#FFFFFF', strokeWidth: 2 }}
-                      activeDot={{ r: 5, fill: trendStroke, stroke: '#FFFFFF', strokeWidth: 2 }}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
-            ) : (
-              <div className="rk-surface-sunken p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="space-y-0.5">
-                  <p className="rk-body font-bold text-[var(--rk-ink)]">
-                    {isHi ? 'पहला मॉक दो, रैंक यहीं दिखेगा' : 'Pehla mock do, rank yahin dikhega'}
-                  </p>
-                  <p className="rk-caption text-[var(--rk-muted)]">
-                    {isHi ? 'हर टेस्ट के बाद आपकी सटीकता और ट्रेंड लाइन अपडेट होगी।' : 'Your live score curve lights up after Test #1.'}
-                  </p>
-                </div>
-                {nextRecommended && (
-                  <button
-                    type="button"
-                    onClick={() => onStartTest(nextRecommended.test, 'timed')}
-                    className="rk-btn-primary min-h-[40px] px-4 rk-caption shrink-0"
-                  >
-                    Start Test #1
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* 4. GROUPED EXAM MODULES (ONE LAYERED SURFACE WITH INTERNAL HAIRLINES) */}
-      <section className="rk-surface overflow-hidden">
-        <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 divide-x divide-[var(--rk-border)]">
-          {[
-            {
-              id: 'full-pyq',
-              title: 'Full PYQs',
-              count: String(fullPyqs.length),
-              unit: fullPyqs.length === 1 ? 'paper' : 'papers',
-              icon: BookOpen,
-              onClick: () => onOpenExam(targetExam.id, 'pyq', 'full')
-            },
-            {
-              id: 'subj-pyq',
-              title: 'Subject PYQs',
-              count: String(subjPyqs.length),
-              unit: subjPyqs.length === 1 ? 'set' : 'sets',
-              icon: FolderOpen,
-              onClick: () => onOpenExam(targetExam.id, 'pyq', 'subject')
-            },
-            {
-              id: 'mocks',
-              title: 'Mock Tests',
-              count: mocksOnly.length > 0
-                ? String(mocksOnly.length)
-                : EXAM_CHAPTER_REGISTRY[targetExam.id]
-                  ? String(EXAM_CHAPTER_REGISTRY[targetExam.id].subjects.reduce((a, s) => a + s.chapters.length, 0))
-                  : '0',
-              unit: mocksOnly.length > 0 ? 'live' : 'chapters',
-              icon: Target,
-              onClick: () => onOpenExam(targetExam.id, 'mock', null)
-            },
-            {
-              id: 'notes',
-              title: 'Short Notes',
-              count: String(examNotes.length),
-              unit: examNotes.length === 1 ? 'chapter' : 'chapters',
-              icon: FileText,
-              onClick: () => onOpenExam(targetExam.id, 'notes', null)
-            }
-          ].map((tile) => {
-            const TileIcon = tile.icon;
-            return (
-              <button
-                key={tile.id}
-                type="button"
-                onClick={tile.onClick}
-                className="p-4 text-left hover:bg-[var(--rk-surface-2)] transition-colors flex flex-col justify-between gap-2.5 min-h-[88px]"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <TileIcon size={17} className="text-[var(--rk-action-ink)] shrink-0" />
-                  <span className="font-mono-num rk-caption font-bold text-[var(--rk-ink)]">{tile.count}</span>
-                </div>
-                <div>
-                  <p className="rk-body font-bold leading-snug">{tile.title}</p>
-                  <p className="rk-caption text-[var(--rk-muted)]">{tile.unit}</p>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 5. LINEAR-STYLE NUMBERED UP NEXT QUEUE (NO REPETITIVE ROUNDED CARDS) */}
-      {carouselItems.length > 0 && (
-        <section className="rk-surface overflow-hidden">
-          <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--rk-border)] flex items-center justify-between">
-            <h2 className="font-display text-[17px] font-bold tracking-tight">Up Next in {targetExam.name}</h2>
-            <button
-              type="button"
-              onClick={() => onOpenExam(targetExam.id, 'pyq', null)}
-              className="rk-caption font-bold text-[var(--rk-action-ink)] flex items-center gap-0.5 hover:underline"
-            >
-              <span>{tUi.seeAll}</span>
-              <ChevronRight size={14} />
-            </button>
-          </div>
-
-          <div className="divide-y divide-[var(--rk-border)]">
-            {carouselItems.slice(0, 4).map((item, idx) => (
-              <div
-                key={item.id}
-                className="px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[var(--rk-surface-2)]/70 transition-colors"
-              >
-                <div className="flex items-start gap-3 min-w-0">
-                  <span className="font-mono-num rk-caption font-bold text-[var(--rk-muted)] pt-0.5 w-6 shrink-0">
-                    {String(idx + 1).padStart(2, '0')}
-                  </span>
-                  <div className="min-w-0 space-y-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="rk-body font-bold leading-snug">{item.title}</h3>
-                      <span className="rk-pill-neutral rk-caption font-semibold px-2 py-0.5 rounded-[12px] shrink-0">{item.badge}</span>
-                      {item.summary.attempted && (
-                        <span className="rk-pill-gold font-mono-num rk-caption font-bold px-2 py-0.5 rounded-[12px] inline-flex items-center gap-1 shrink-0">
-                          <Check size={11} strokeWidth={3} />
-                          <span>{item.summary.bestAttempt.score}/{item.summary.bestAttempt.maxScore}</span>
-                        </span>
-                      )}
-                    </div>
-                    <p className="rk-caption font-mono-num text-[var(--rk-muted)]">{item.meta}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0 pl-9 sm:pl-0">
-                  {item.summary.attempted ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => onViewAttempt(item.summary.latestAttempt)}
-                        className="tactile-btn min-h-[40px] px-3.5 rk-caption font-bold"
-                      >
-                        Analysis
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onStartTest(item.test, 'timed')}
-                        className="rk-btn-primary min-h-[40px] px-3.5 rk-caption flex items-center gap-1"
-                      >
-                        <RotateCcw size={13} />
-                        <span>Retake</span>
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => onStartTest(item.test, 'practice')}
-                        className="tactile-btn min-h-[40px] px-3.5 rk-caption font-bold"
-                      >
-                        {tUi.practice}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onStartTest(item.test, 'timed')}
-                        className="rk-btn-primary min-h-[40px] px-4 rk-caption flex items-center gap-1"
-                      >
-                        <Play size={12} fill="currentColor" />
-                        <span>{tUi.start}</span>
-                      </button>
-                    </>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* 6. TRAINING TOOLS STRIP (60s BLITZ · RANKERS · FOCUS · MISTAKE QUEUE) */}
-      <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {[
-          { label: tUi.blitz, sub: 'Rapid combo XP', icon: Zap, onClick: onLaunchBlitz, badge: null },
-          { label: tUi.rankers, sub: 'Weekly standings', icon: Trophy, onClick: onOpenLeaderboard, badge: null },
-          { label: tUi.focus, sub: 'Calm 25m block', icon: Timer, onClick: onOpenFocus, badge: null },
-          { label: 'Mistake Vault', sub: 'Clear your queue', icon: Layers, onClick: onGoRevise, badge: appState.mistakes.length > 0 ? String(appState.mistakes.length) : null }
-        ].map((tool) => {
-          const ToolIcon = tool.icon;
-          return (
-            <button
-              key={tool.label}
-              type="button"
-              onClick={tool.onClick}
-              className="rk-surface p-3.5 text-left flex items-center gap-3 min-h-[68px] hover:bg-[var(--rk-surface-2)] transition-colors"
-            >
-              <div className="w-10 h-10 rounded-[12px] rk-surface-sunken flex items-center justify-center shrink-0 text-[var(--rk-action-ink)]">
-                <ToolIcon size={18} />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-1">
-                  <p className="rk-body font-bold truncate">{tool.label}</p>
-                  {tool.badge && (
-                    <span className="pill-coral font-mono-num text-[11px] font-bold px-1.5 py-0.5 rounded-[12px] shrink-0">
-                      {tool.badge}
-                    </span>
-                  )}
-                </div>
-                <p className="rk-caption text-[var(--rk-muted)] truncate">{tool.sub}</p>
-              </div>
-            </button>
-          );
-        })}
-      </section>
-
-      {/* 7. 7-DAY CONSISTENCY + DAILY GK CAPSULE */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-5">
-          <WeeklyActivityStrip attempts={attempts} streakDays={streakDays} isDark={isDark} />
-        </div>
-
-        {gkCapsules.length > 0 && (
-          <section className="lg:col-span-7 rk-surface p-4 flex flex-col justify-between gap-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <Newspaper size={16} className="text-[var(--rk-action-ink)] shrink-0" />
-                <h2 className="rk-body font-bold truncate">{tUi.dailyGk}</h2>
-              </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  aria-label="Previous GK Capsule"
-                  onClick={() => setGkIndex((i) => (i - 1 + gkCapsules.length) % gkCapsules.length)}
-                  className="w-9 h-9 rounded-[12px] tactile-btn flex items-center justify-center"
-                >
-                  <ChevronLeft size={15} />
-                </button>
-                <span className="font-mono-num rk-caption font-bold text-[var(--rk-muted)] min-w-[34px] text-center">
-                  {gkIndex + 1}/{gkCapsules.length}
-                </span>
-                <button
-                  type="button"
-                  aria-label="Next GK Capsule"
-                  onClick={() => setGkIndex((i) => (i + 1) % gkCapsules.length)}
-                  className="w-9 h-9 rounded-[12px] tactile-btn flex items-center justify-center"
-                >
-                  <ChevronRight size={15} />
-                </button>
-              </div>
-            </div>
-            <div className="rk-surface-sunken p-3.5 space-y-1.5">
-              <span className="rk-pill-neutral rk-caption font-bold px-2 py-0.5 rounded-[12px] inline-block">
-                {gkCapsules[gkIndex].tag}
-              </span>
-              <h3 className="rk-body font-bold">{gkCapsules[gkIndex].title}</h3>
-              <p className="rk-caption text-[var(--rk-muted)] leading-relaxed">
-                {gkCapsules[gkIndex].summary}
-              </p>
-            </div>
-          </section>
-        )}
-      </div>
-    </div>
-  );
-}
-// ================================================================
-// ENGAGEMENT A: 60-SECOND SPEED BLITZ ARCADE
-// ================================================================
-function SpeedBlitzScreen({ tests, targetExam, isDark, onBack, onAwardXp }) {
-  const questionPool = useMemo(() => {
-    const targetQs = tests.filter((t) => t.exam_id === targetExam.id).flatMap((t) => (Array.isArray(t.questions) ? t.questions : []));
-    const otherQs = tests.filter((t) => t.exam_id !== targetExam.id).flatMap((t) => (Array.isArray(t.questions) ? t.questions : []));
-    return [...targetQs, ...otherQs];
-  }, [tests, targetExam.id]);
-
-  const [phase, setPhase] = useState('ready'); // 'ready' | 'playing' | 'summary'
-  const [timeLeft, setTimeLeft] = useState(60);
-  const [qIdx, setQIdx] = useState(0);
-  const [lang, setLang] = useState('en');
-  const [combo, setCombo] = useState(0);
-  const [bestCombo, setBestCombo] = useState(0);
-  const [hits, setHits] = useState(0);
-  const [attemptsCount, setAttemptsCount] = useState(0);
-  const [xpWon, setXpWon] = useState(0);
-  const [flashState, setFlashState] = useState(null); // 'right' | 'wrong' | null
-  const awardedRef = useRef(false);
-
-  const multiplier = combo >= 4 ? 3 : combo >= 2 ? 2 : 1;
-  const currentQ = questionPool[qIdx % Math.max(1, questionPool.length)];
-
-  useEffect(() => {
-    if (phase !== 'playing') return;
-    const id = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(id);
-          setPhase('summary');
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(id);
-  }, [phase]);
-
-  useEffect(() => {
-    if (phase === 'summary' && !awardedRef.current) {
-      awardedRef.current = true;
-      if (xpWon > 0) onAwardXp(xpWon);
-    }
-  }, [phase, xpWon, onAwardXp]);
-
-  const startBlitz = () => {
-    awardedRef.current = false;
-    setTimeLeft(60);
-    setQIdx(0);
-    setCombo(0);
-    setBestCombo(0);
-    setHits(0);
-    setAttemptsCount(0);
-    setXpWon(0);
-    setFlashState(null);
-    setPhase('playing');
-  };
-
-  const handlePick = (idx) => {
-    if (phase !== 'playing' || !currentQ) return;
-    const correct = idx === currentQ.correct_index;
-    setAttemptsCount((a) => a + 1);
-    if (correct) {
-      const nextCombo = combo + 1;
-      const mult = nextCombo >= 4 ? 3 : nextCombo >= 2 ? 2 : 1;
-      setCombo(nextCombo);
-      setBestCombo((b) => Math.max(b, nextCombo));
-      setHits((h) => h + 1);
-      setXpWon((x) => x + 10 * mult);
-      setFlashState('right');
-    } else {
-      setCombo(0);
-      setFlashState('wrong');
-    }
-    setTimeout(() => {
-      setFlashState(null);
-      setQIdx((i) => i + 1);
-    }, 260);
-  };
-
-  return (
-    <div className="max-w-2xl mx-auto space-y-5">
-      <div className="flex items-center justify-between">
-        <button type="button" onClick={onBack} className="tactile-btn px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
-          <ChevronLeft size={15} />
-          <span>Back</span>
-        </button>
-        <button type="button" onClick={() => setLang((l) => (l === 'en' ? 'hi' : 'en'))} className="tactile-btn px-3.5 py-2 rounded-full text-xs font-extrabold">
-          {lang === 'en' ? 'EN' : 'HI'}
-        </button>
-      </div>
-
-      {phase === 'ready' && (
-        <div className="navy-card p-7 text-center space-y-5">
-          <div className="w-16 h-16 mx-auto rounded-3xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300">
-            <Zap size={32} />
-          </div>
-          <div className="space-y-1.5">
-            <h1 className="text-2xl sm:text-3xl font-extrabold">60-Sec Speed Blitz</h1>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-sm mx-auto">
-              Rapid-fire MCQs from {targetExam.name} &amp; top exams. Chain right answers for 2x and 3x XP multipliers!
-            </p>
-          </div>
-          <div className="flex items-center justify-center gap-2 flex-wrap text-xs font-bold">
-            <span className="bg-white/10 px-3 py-1 rounded-full">60 Seconds</span>
-            <span className="bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-full">Up to 3x Combo</span>
-            <span className="bg-sky-500/20 text-sky-300 px-3 py-1 rounded-full">Live XP</span>
-          </div>
-          <button type="button" onClick={startBlitz} className="btn-liquid-blue px-8 py-3.5 text-sm inline-flex items-center gap-2">
-            <Play size={16} fill="currentColor" />
-            <span>Start 60s Blitz</span>
-          </button>
-        </div>
-      )}
-
-      {phase === 'playing' && currentQ && (
-        <div className="space-y-4">
-          {/* Glowing Countdown Bar + Stats */}
-          <div className="navy-card p-4 space-y-3">
-            <div className="flex items-center justify-between text-xs font-extrabold">
-              <span className={`flex items-center gap-1.5 ${timeLeft <= 10 ? 'text-rose-400 animate-pulse' : 'text-sky-300'}`}>
-                <Clock size={14} /> {timeLeft}s
-              </span>
-              <span className="bg-amber-400/20 text-amber-300 px-2.5 py-0.5 rounded-full">
-                {multiplier}x Combo ({combo})
-              </span>
-              <span className="text-emerald-300">+{xpWon} XP</span>
-            </div>
-            <div className="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
-              <div
-                className={`h-full rounded-full transition-all duration-1000 ${timeLeft <= 10 ? 'bg-rose-500' : 'bg-gradient-to-r from-sky-400 to-emerald-400'}`}
-                style={{ width: `${(timeLeft / 60) * 100}%` }}
-              />
-            </div>
-          </div>
-
-          {/* Rapid Question Card */}
-          <div
-            className={`glass-card p-5 sm:p-6 space-y-4 transition-all ${
-              flashState === 'right' ? 'ring-2 ring-emerald-500' : flashState === 'wrong' ? 'ring-2 ring-rose-500' : ''
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <span className="pill-ice text-[11px] font-bold px-2.5 py-0.5 rounded-full">{currentQ.pyq_tag || 'Speed Q'}</span>
-              <span className="text-xs font-bold opacity-65">Q #{attemptsCount + 1}</span>
-            </div>
-            <p className="text-sm sm:text-base font-extrabold leading-relaxed">
-              <RichMathText text={currentQ.question[lang] || currentQ.question.en} />
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {(currentQ.options[lang] || currentQ.options.en).map((opt, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => handlePick(idx)}
-                  className="tactile-btn p-3.5 rounded-2xl text-left flex items-center gap-3 text-xs sm:text-sm font-bold"
-                >
-                  <span className="w-7 h-7 rounded-full bg-blue-500/15 text-blue-600 dark:text-sky-300 flex items-center justify-center text-xs font-extrabold shrink-0">
-                    {String.fromCharCode(65 + idx)}
-                  </span>
-                  <span className="min-w-0 flex-1"><RichMathText text={opt} /></span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {phase === 'summary' && (
-        <div className="navy-card p-7 text-center space-y-5">
-          <p className="text-xs font-extrabold text-sky-300 uppercase tracking-wider">Blitz Complete</p>
-          <h2 className="text-3xl font-extrabold">+{xpWon} XP Earned!</h2>
-          <div className="grid grid-cols-3 gap-3">
-            <div className="bg-white/10 rounded-2xl p-3.5">
-              <p className="text-xl font-extrabold text-emerald-300">
-                {attemptsCount > 0 ? Math.round((hits / attemptsCount) * 100) : 0}%
-              </p>
-              <p className="text-[11px] text-slate-300 mt-0.5">Accuracy</p>
-            </div>
-            <div className="bg-white/10 rounded-2xl p-3.5">
-              <p className="text-xl font-extrabold text-amber-300">{bestCombo}</p>
-              <p className="text-[11px] text-slate-300 mt-0.5">Best Streak</p>
-            </div>
-            <div className="bg-white/10 rounded-2xl p-3.5">
-              <p className="text-xl font-extrabold text-white">{hits}/{attemptsCount}</p>
-              <p className="text-[11px] text-slate-300 mt-0.5">Correct</p>
-            </div>
-          </div>
-          <div className="flex justify-center gap-3 pt-2">
-            <button type="button" onClick={onBack} className="px-5 py-2.5 rounded-full bg-white/10 text-xs font-bold text-white">
-              Home
-            </button>
-            <button type="button" onClick={startBlitz} className="btn-liquid-blue px-6 py-2.5 text-xs">
-              Play Again
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-// ================================================================
-// ENGAGEMENT C: WEEKLY RANKERS LEADERBOARD
-// ================================================================
-function LeaderboardScreen({ appState, cloudLeaderboard = [], cloudStatus, rankTier, targetExam, isDark, onBack, onLaunchBlitz }) {
-  const [boardScope, setBoardScope] = useState('weekly');
-  const [examFilter, setExamFilter] = useState('all'); // 'all' | 'my_exam'
-  const curWeek = getISOWeekKey();
-  const latestAcc = appState.attempts[0]?.accuracy || 0;
-  const myWeeklyXp = appState.weekKey === curWeek ? (appState.weeklyXp || 0) : 0;
-  const resetCountdown = useMemo(() => getWeeklyResetCountdown(), []);
-
-  const rows = useMemo(() => {
-    const me = {
-      id: appState.user.uid || 'me',
-      name: `${appState.user.firstName} (You)`,
-      exam: targetExam.name,
-      xp: boardScope === 'weekly' ? myWeeklyXp : (appState.xp || 0),
-      totalXp: appState.xp || 0,
-      accuracy: latestAcc,
-      initial: appState.user.photoInitial,
-      avatarId: appState.avatarId || 'sky_fox',
-      equippedBadgeId: appState.equippedBadgeId || null,
-      isMe: true
-    };
-    const livePeers = (cloudLeaderboard || [])
-      .filter((r) => r.uid !== appState.user.uid)
-      .map((r) => ({
-        id: r.uid || r.id,
-        name: r.name || 'Aspirant',
-        exam: r.targetExam || 'SSC CGL',
-        xp: boardScope === 'weekly'
-          ? (r.weekKey === curWeek ? (r.weeklyXp || 0) : 0)
-          : (r.xp || 0),
-        totalXp: r.xp || 0,
-        accuracy: r.accuracy || 0,
-        initial: (r.name || 'A').charAt(0).toUpperCase(),
-        avatarId: r.avatarId || null,
-        equippedBadgeId: r.equippedBadgeId || null,
-        isMe: false
-      }));
-    const all = [...livePeers, me];
-    const filtered = examFilter === 'my_exam' ? all.filter((r) => r.exam === targetExam.name || r.isMe) : all;
-    return filtered.sort((a, b) => b.xp - a.xp);
-  }, [appState.user, appState.xp, appState.avatarId, appState.equippedBadgeId, myWeeklyXp, latestAcc, targetExam.name, cloudLeaderboard, boardScope, examFilter, curWeek]);
-
-  const myIdx = rows.findIndex((r) => r.isMe);
-  const myRank = myIdx + 1;
-  const aheadPlayer = myIdx > 0 ? rows[myIdx - 1] : null;
-  const xpGapToAhead = aheadPlayer ? Math.max(1, aheadPlayer.xp - rows[myIdx].xp + 1) : 0;
-  const top3 = rows.slice(0, 3);
-  const rest = rows.slice(3);
-
-  return (
-    <div className="max-w-3xl mx-auto space-y-5">
-      <div className="flex items-center justify-between gap-2">
-        <button type="button" onClick={onBack} className="tactile-btn px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
-          <ChevronLeft size={15} />
-          <span>Back</span>
-        </button>
-        <button type="button" onClick={onLaunchBlitz} className="btn-liquid-blue px-4 py-2 text-xs flex items-center gap-1.5">
-          <Zap size={13} />
-          <span>Earn XP Now</span>
-        </button>
-      </div>
-
-      {/* Scope & Exam Filters */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="tactile-input p-1 rounded-full grid grid-cols-2 gap-1 w-full sm:w-auto sm:min-w-[230px]">
-          <button type="button" onClick={() => setBoardScope('weekly')} className={`py-1.5 px-3 rounded-full text-xs font-extrabold ${boardScope === 'weekly' ? 'btn-liquid-blue text-white' : ''}`}>
-            This Week
-          </button>
-          <button type="button" onClick={() => setBoardScope('alltime')} className={`py-1.5 px-3 rounded-full text-xs font-extrabold ${boardScope === 'alltime' ? 'btn-liquid-blue text-white' : ''}`}>
-            All Time
-          </button>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setExamFilter('all')}
-            className={`px-3 py-1.5 rounded-full text-xs font-extrabold ${examFilter === 'all' ? 'pill-ice ring-1 ring-blue-400' : 'tactile-btn'}`}
-          >
-            All Exams
-          </button>
-          <button
-            type="button"
-            onClick={() => setExamFilter('my_exam')}
-            className={`px-3 py-1.5 rounded-full text-xs font-extrabold ${examFilter === 'my_exam' ? 'pill-ice ring-1 ring-blue-400' : 'tactile-btn'}`}
-          >
-            {targetExam.name}
-          </button>
-        </div>
-      </div>
-
-      {/* Hero Summary + Weekly Reset Countdown + Competitive Chase Bar */}
-      <div className="navy-card p-5 space-y-3.5">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <CharacterAvatar avatarId={appState.avatarId} size={52} fallbackInitial={appState.user.photoInitial} />
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <p className="text-[10px] font-extrabold text-sky-300 uppercase tracking-wider">
-                  {boardScope === 'weekly' ? `Weekly Rankers (${curWeek})` : 'All-Time Hall of Fame'}
-                </p>
-                {boardScope === 'weekly' && (
-                  <span className="text-[10px] font-bold bg-white/10 text-amber-300 px-2 py-0.5 rounded-full inline-flex items-center gap-1">
-                    <Clock size={10} /> Resets in {resetCountdown}
-                  </span>
-                )}
-              </div>
-              <h1 className="text-xl sm:text-2xl font-extrabold mt-0.5">Rank #{myRank}</h1>
-              <p className="text-xs text-slate-300">
-                Level {rankTier.level} • {rankTier.name} • {(boardScope === 'weekly' ? myWeeklyXp : (appState.xp || 0)).toLocaleString()} XP
-              </p>
-            </div>
-          </div>
-          <div className="w-11 h-11 rounded-2xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300 shrink-0">
-            <Trophy size={22} />
-          </div>
-        </div>
-
-        {/* Competitive Chase Banner */}
-        <div className="rounded-2xl bg-white/[0.08] border border-white/10 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
-          {aheadPlayer ? (
-            <>
-              <span className="text-slate-200 font-semibold">
-                <strong className="text-amber-300">{xpGapToAhead.toLocaleString()} XP</strong> to pass <strong>{aheadPlayer.name}</strong> (Rank #{myRank - 1})
-              </span>
-              <button type="button" onClick={onLaunchBlitz} className="px-2.5 py-1 rounded-full bg-sky-500 text-white text-[11px] font-extrabold shrink-0">
-                Chase
-              </button>
-            </>
-          ) : (
-            <span className="text-emerald-300 font-extrabold flex items-center gap-1.5">
-              <Crown size={14} className="text-amber-300" /> You&apos;re leading #1! Keep your streak alive to defend the crown.
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Top 3 Podium Cards */}
-      <div className={`grid gap-2.5 sm:gap-4 ${top3.length === 1 ? 'grid-cols-1 max-w-xs mx-auto' : top3.length === 2 ? 'grid-cols-2 max-w-md mx-auto' : 'grid-cols-3'}`}>
-        {top3.map((entry, idx) => {
-          const medalStyles = [
-            'bg-gradient-to-br from-amber-300 to-yellow-500 text-amber-950',
-            'bg-gradient-to-br from-slate-200 to-slate-400 text-slate-900',
-            'bg-gradient-to-br from-orange-300 to-amber-600 text-amber-950'
-          ][idx];
-          const badgeMeta = ACHIEVEMENT_BADGES.find((b) => b.id === entry.equippedBadgeId);
-          return (
-            <div key={entry.id} className={`glass-card p-3.5 sm:p-4 text-center space-y-2 ${entry.isMe ? 'ring-2 ring-blue-500' : ''}`}>
-              <span className={`inline-flex items-center gap-1 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${medalStyles}`}>
-                {idx === 0 && <Crown size={10} />}
-                <span>#{idx + 1}</span>
-              </span>
-              <div className="flex justify-center">
-                <CharacterAvatar avatarId={entry.avatarId} size={50} fallbackInitial={entry.initial} />
-              </div>
-              <div>
-                <p className="text-xs sm:text-sm font-extrabold truncate">{entry.name}</p>
-                <p className={`text-[10px] font-semibold truncate ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{entry.exam}</p>
-                {badgeMeta && (
-                  <span className={`${badgeMeta.tone} text-[9px] font-extrabold px-2 py-0.5 rounded-full inline-flex items-center gap-0.5 mt-1`}>
-                    <BadgeGlyph icon={badgeMeta.icon} size={9} />
-                    <span>{badgeMeta.name}</span>
-                  </span>
-                )}
-              </div>
-              <p className="text-xs sm:text-sm font-extrabold text-blue-600 dark:text-sky-400 tabular-nums">
-                {entry.xp.toLocaleString()} XP
-              </p>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Ranked List */}
-      {rest.length > 0 ? (
-        <div className="glass-card p-3 sm:p-4 space-y-2">
-          {rest.map((entry, idx) => {
-            const badgeMeta = ACHIEVEMENT_BADGES.find((b) => b.id === entry.equippedBadgeId);
-            const tier = getRankTier(entry.totalXp);
-            return (
-              <div
-                key={entry.id}
-                className={`p-3 rounded-2xl flex items-center justify-between gap-3 ${
-                  entry.isMe ? 'pill-ice ring-2 ring-blue-500' : isDark ? 'bg-slate-900/40' : 'bg-white/65'
-                }`}
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="w-6 text-xs font-extrabold text-center opacity-70">#{idx + 4}</span>
-                  <CharacterAvatar avatarId={entry.avatarId} size={36} fallbackInitial={entry.initial} />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <p className="text-xs sm:text-sm font-extrabold truncate">{entry.name}</p>
-                      {badgeMeta && (
-                        <span className={`${badgeMeta.tone} text-[9px] font-extrabold px-1.5 py-0.5 rounded-full inline-flex items-center gap-0.5`}>
-                          <BadgeGlyph icon={badgeMeta.icon} size={9} />
-                          <span>{badgeMeta.name}</span>
-                        </span>
-                      )}
-                    </div>
-                    <p className={`text-[11px] truncate ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                      {entry.exam} • Lvl {tier.level} • {entry.accuracy}% acc
-                    </p>
-                  </div>
-                </div>
-                <span className="text-xs sm:text-sm font-extrabold tabular-nums shrink-0">{entry.xp.toLocaleString()} XP</span>
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="glass-card p-5 text-center">
-          <p className="text-xs font-extrabold">Live Leaderboard Active</p>
-          <p className={`text-[11px] mt-1 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-            Complete tests or 60s Blitz to climb up. More rankers will appear here as students join!
-          </p>
-        </div>
-      )}
-    </div>
-  );
-}
-// ================================================================
-// ENGAGEMENT D: BUILT-IN GLASS FOCUS TIMER (POMODORO)
-// ================================================================
-function FocusTimerScreen({ sessionsCompleted, isDark, onBack, onSessionComplete }) {
-  const presets = [
-    { id: '25', label: '25m Deep Focus', seconds: 25 * 60 },
-    { id: '50', label: '50m Exam Sprint', seconds: 50 * 60 },
-    { id: '5', label: '5m Break', seconds: 5 * 60 }
-  ];
-  const [presetId, setPresetId] = useState('25');
-  const [secondsLeft, setSecondsLeft] = useState(25 * 60);
-  const [running, setRunning] = useState(false);
-
-  const activePreset = presets.find((p) => p.id === presetId) || presets[0];
-
-  useEffect(() => {
-    if (!running) return;
-    const id = setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(id);
-          setRunning(false);
-          onSessionComplete();
-          return activePreset.seconds;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(id);
-  }, [running, activePreset.seconds, onSessionComplete]);
-
-  const selectPreset = (p) => {
-    setRunning(false);
-    setPresetId(p.id);
-    setSecondsLeft(p.seconds);
-  };
-
-  const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
-  const secs = String(secondsLeft % 60).padStart(2, '0');
-  const progress = 1 - secondsLeft / activePreset.seconds;
-  const size = 210;
-  const stroke = 10;
-  const r = (size - stroke) / 2;
-  const circ = 2 * Math.PI * r;
-  const dashOffset = circ * (1 - progress);
-
-  return (
-    <div data-mood="calm" className="max-w-lg mx-auto space-y-5">
-      <div className="flex items-center justify-between">
-        <button type="button" onClick={onBack} className="tactile-btn min-h-[44px] px-4 rounded-[12px] rk-caption font-bold flex items-center gap-1.5">
-          <ChevronLeft size={15} />
-          <span>Back</span>
-        </button>
-        <span className="rk-pill-gold font-mono-num px-3 py-1 rounded-[12px] rk-caption font-bold">
-          {sessionsCompleted} Sessions Done
-        </span>
-      </div>
-
-      <div className="rk-surface p-6 sm:p-8 text-center space-y-6">
-        <div className="space-y-1">
-          <h1 className="rk-display-sm">Focus Timer</h1>
-          <p className="rk-caption text-[var(--rk-muted)]">
-            Distraction-free study block · Earn <span className="font-mono-num font-bold text-[var(--rk-gold-ink)]">+25 XP</span> on completion
-          </p>
-        </div>
-
-        {/* Presets */}
-        <div className="flex flex-wrap justify-center gap-2">
-          {presets.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => selectPreset(p)}
-              className={`min-h-[40px] px-3.5 rounded-[12px] rk-caption font-bold ${presetId === p.id ? 'rk-btn-primary' : 'tactile-btn'}`}
-            >
-              {p.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Calm Circular SVG Ring */}
-        <div className="relative inline-flex items-center justify-center my-2">
-          <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
-            <circle cx={size / 2} cy={size / 2} r={r} stroke="var(--rk-border-strong)" strokeWidth={stroke} fill="none" />
-            <circle
-              cx={size / 2}
-              cy={size / 2}
-              r={r}
-              stroke="var(--rk-action)"
-              strokeWidth={stroke}
-              strokeLinecap="round"
-              fill="none"
-              strokeDasharray={circ}
-              strokeDashoffset={dashOffset}
-              style={{ transition: 'stroke-dashoffset 0.45s ease' }}
-            />
-          </svg>
-          <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="font-mono-num text-[38px] font-bold tracking-tight">{mins}:{secs}</span>
-            <span className="rk-caption font-semibold text-[var(--rk-muted)] mt-1">
-              {running ? 'Focusing' : 'Ready'}
-            </span>
-          </div>
-        </div>
-
-        {/* Controls (min 48px) */}
-        <div className="flex items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              setRunning(false);
-              setSecondsLeft(activePreset.seconds);
-            }}
-            className="tactile-btn min-h-[48px] px-5 rounded-[12px] rk-caption font-bold flex items-center gap-1.5"
-          >
-            <RotateCcw size={15} />
-            <span>Reset</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setRunning((v) => !v)}
-            className="rk-btn-primary min-h-[48px] px-8 rk-body font-bold flex items-center gap-2"
-          >
-            {running ? <Pause size={16} /> : <Play size={16} fill="currentColor" />}
-            <span>{running ? 'Pause' : 'Start Focus'}</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ================================================================
-// SCREEN B: EXAMS DIRECTORY (28 GOVT, NEET & JEE EXAMS)
-// ================================================================
-function ExamsDirectoryScreen({ exams, tests, notes, userVotes, isDark, onVote, onOpenExam }) {
-  const [query, setQuery] = useState('');
-  const [category, setCategory] = useState('All');
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return exams
-      .filter((ex) => (category === 'All' ? true : ex.category === category))
-      .filter((ex) =>
-        !q ? true : ex.name.toLowerCase().includes(q) || ex.fullName.toLowerCase().includes(q) || ex.category.toLowerCase().includes(q)
-      )
-      .sort((a, b) => {
-        const rank = { LIVE: 0, BETA: 1, COMING_SOON: 2 };
-        if (rank[a.status] !== rank[b.status]) return rank[a.status] - rank[b.status];
-        return b.votes - a.votes;
-      });
-  }, [exams, query, category]);
-
-  const liveList = useMemo(() => filtered.filter((ex) => ex.status === 'LIVE' || ex.status === 'BETA'), [filtered]);
-  const voteList = useMemo(() => filtered.filter((ex) => ex.status === 'COMING_SOON'), [filtered]);
-
-  const getVoteMilestone = (votes = 0) => {
-    if (votes < 500) return 500;
-    if (votes < 1000) return 1000;
-    if (votes < 2000) return 2000;
-    return Math.ceil((votes + 250) / 500) * 500;
-  };
-
-  return (
-    <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="rk-display-md">Exams</h1>
-        <p className="rk-body text-[var(--rk-muted)]">
-          <span className="font-mono-num font-bold text-[var(--rk-ink)]">{exams.length}</span> Indian exams — practice live mocks now or vote with the community to unlock the next batch.
-        </p>
-      </div>
-
-      {/* Search & Categories */}
-      <div className="space-y-3">
-        <div className="relative">
-          <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--rk-muted)]" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search NEET UG, JEE Main, SSC CGL, SBI PO, AAI JE..."
-            aria-label="Search exams"
-            className="rk-input w-full min-h-[48px] pl-11 pr-4 rk-body"
-          />
-        </div>
-
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-          {EXAM_CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setCategory(cat)}
-              className={`min-h-[40px] px-3.5 rounded-[12px] rk-caption font-bold whitespace-nowrap shrink-0 ${
-                category === cat ? 'rk-btn-primary' : 'tactile-btn'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* LIVE EXAMS */}
-      {liveList.length > 0 && (
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-[18px] font-bold">Live &amp; Ready</h2>
-            <span className="font-mono-num rk-caption font-bold text-[var(--rk-muted)]">{liveList.length} exams</span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            {liveList.map((exam) => {
-              const testCount = tests.filter((t) => t.exam_id === exam.id).length;
-              const noteCount = notes.filter((n) => n.exam_id === exam.id).length;
-
-              return (
-                <div key={exam.id} className="rk-surface p-5 flex flex-col justify-between gap-4">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="rk-pill-neutral rk-caption font-semibold px-2.5 py-0.5 rounded-[12px]">
-                        {exam.category}
-                      </span>
-                      <span className={`${exam.status === 'LIVE' ? 'pill-mint' : 'rk-pill-gold'} rk-caption font-bold px-2.5 py-0.5 rounded-[12px] inline-flex items-center gap-1.5`}>
-                        {exam.status === 'LIVE' && <span className="w-1.5 h-1.5 rounded-full bg-[var(--rk-success)]" />}
-                        <span>{exam.status}</span>
-                      </span>
-                    </div>
-                    <h3 className="font-display text-[20px] font-bold tracking-tight pt-1">{exam.name}</h3>
-                    <p className="rk-caption text-[var(--rk-muted)] line-clamp-1">{exam.fullName}</p>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2 pt-3 border-t border-[var(--rk-border)]">
-                    <span className="font-mono-num rk-caption font-semibold text-[var(--rk-muted)]">
-                      {testCount} Tests · {noteCount} Notes
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => onOpenExam(exam.id)}
-                      className="rk-btn-primary min-h-[44px] px-4 rk-caption font-bold flex items-center gap-1"
-                    >
-                      <span>Open</span>
-                      <ChevronRight size={15} />
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      {/* COMMUNITY VOTE-TO-UNLOCK QUEUE (ALIVE, NEVER DISABLED-LOOKING) */}
-      {voteList.length > 0 && (
-        <section className="space-y-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div>
-              <h2 className="font-display text-[18px] font-bold">Community Unlock Queue</h2>
-              <p className="rk-caption text-[var(--rk-muted)]">Top-voted exams enter production next. Back your exam to move it up.</p>
-            </div>
-            <span className="font-mono-num rk-caption font-bold text-[var(--rk-muted)]">
-              {voteList.reduce((acc, e) => acc + (e.votes || 0), 0).toLocaleString()} total votes
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            {voteList.map((exam, idx) => {
-              const hasVoted = userVotes.includes(exam.id);
-              const goal = getVoteMilestone(exam.votes || 0);
-              const pct = Math.min(100, Math.max(8, Math.round(((exam.votes || 0) / goal) * 100)));
-
-              return (
-                <div
-                  key={exam.id}
-                  className={`rk-surface p-5 flex flex-col justify-between gap-4 ${
-                    idx < 3 ? 'border-[var(--rk-action-border)]' : ''
-                  }`}
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="rk-pill-neutral rk-caption font-semibold px-2.5 py-0.5 rounded-[12px]">
-                        {exam.category}
-                      </span>
-                      <span className={`font-mono-num rk-caption font-bold px-2.5 py-0.5 rounded-[12px] ${idx === 0 ? 'rk-pill-gold' : 'rk-pill-neutral'}`}>
-                        #{idx + 1} in queue
-                      </span>
-                    </div>
-                    <div>
-                      <h3 className="font-display text-[18px] font-bold tracking-tight">{exam.name}</h3>
-                      <p className="rk-caption text-[var(--rk-muted)] line-clamp-1">{exam.fullName}</p>
-                    </div>
-                  </div>
-
-                  {/* Community Unlock Progress Bar */}
-                  <div className="space-y-2.5 pt-2 border-t border-[var(--rk-border)]">
-                    <div className="flex items-center justify-between rk-caption">
-                      <span className="font-mono-num font-bold text-[var(--rk-ink)]">
-                        {(exam.votes || 0).toLocaleString()} <span className="font-sans font-medium text-[var(--rk-muted)]">aspirants</span>
-                      </span>
-                      <span className="font-mono-num text-[var(--rk-muted)]">Goal {goal.toLocaleString()}</span>
-                    </div>
-                    <div className="w-full h-2 rounded-[12px] bg-[var(--rk-surface-2)] overflow-hidden">
-                      <div
-                        className="h-full rounded-[12px]"
-                        style={{
-                          width: `${pct}%`,
-                          backgroundColor: hasVoted ? 'var(--rk-gold)' : 'var(--rk-action)'
-                        }}
-                      />
-                    </div>
-                    <motion.button
-                      type="button"
-                      whileTap={hasVoted ? undefined : { scale: 0.97 }}
-                      transition={RK_SPRINGS.tap}
-                      onClick={() => onVote(exam.id)}
-                      disabled={hasVoted}
-                      className={`w-full min-h-[44px] px-4 rounded-[12px] rk-caption font-bold flex items-center justify-center gap-2 ${
-                        hasVoted
-                          ? 'rk-pill-gold cursor-default'
-                          : 'tactile-btn text-[var(--rk-action-ink)] border-[var(--rk-action-border)]'
-                      }`}
-                    >
-                      {hasVoted ? <Check size={15} strokeWidth={3} /> : <ThumbsUp size={14} />}
-                      <span>{hasVoted ? 'Backed by you' : 'Vote to unlock'}</span>
-                    </motion.button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      {filtered.length === 0 && (
-        <div className="rk-surface p-10 text-center space-y-2">
-          <p className="rk-body-lg font-bold">No exams match “{query}”</p>
-          <p className="rk-caption text-[var(--rk-muted)]">Try clearing your search or switching back to “All” categories.</p>
-          <button
-            type="button"
-            onClick={() => { setQuery(''); setCategory('All'); }}
-            className="tactile-btn min-h-[44px] px-4 rk-caption font-bold mt-2"
-          >
-            Show all exams
-          </button>
-        </div>
-      )}
-    </div>
   );
 }
 
@@ -7893,7 +5780,7 @@ function ExamDetailScreen({
     if (low.includes('phys')) return { pill: 'pill-ice', bar: 'from-sky-400 to-blue-600', iconBg: 'pill-ice' };
     if (low.includes('math')) return { pill: 'pill-violet', bar: 'from-violet-400 to-indigo-600', iconBg: 'pill-violet' };
     if (low.includes('eng')) return { pill: 'pill-mint', bar: 'from-emerald-400 to-teal-600', iconBg: 'pill-mint' };
-    if (low.includes('reason')) return { pill: 'pill-butter', bar: 'from-amber-400 to-orange-500', iconBg: 'pill-butter' };
+    if (low.includes('reason')) return { pill: 'rk-pill-gold', bar: 'from-[#B88830] to-[#E6BE73]', iconBg: 'rk-pill-gold' };
     if (low.includes('quant')) return { pill: 'pill-coral', bar: 'from-rose-400 to-pink-600', iconBg: 'pill-coral' };
     return { pill: 'pill-ice', bar: 'from-cyan-400 to-blue-600', iconBg: 'pill-ice' };
   };
@@ -7957,23 +5844,23 @@ function ExamDetailScreen({
             <>
               <button
                 type="button"
-                onClick={() => onViewAttempt && onViewAttempt(summary.latestAttempt)}
-                className="tactile-btn min-h-[44px] px-3.5 rounded-[12px] rk-caption font-bold flex items-center gap-1.5"
+                onClick={() => { playTick(); onViewAttempt && onViewAttempt(summary.latestAttempt); }}
+                className="rk-btn-secondary min-h-[44px] px-3.5 rounded-full rk-caption font-bold flex items-center gap-1.5"
               >
                 <BarChart3 size={14} className="text-[var(--rk-action-ink)]" />
                 <span>Analysis</span>
               </button>
               <button
                 type="button"
-                onClick={() => onStartTest(test, 'practice')}
-                className="tactile-btn min-h-[44px] px-3.5 rounded-[12px] rk-caption font-bold"
+                onClick={() => { playTick(); onStartTest(test, 'practice'); }}
+                className="rk-btn-secondary min-h-[44px] px-3.5 rounded-full rk-caption font-bold"
               >
                 Practice
               </button>
               <button
                 type="button"
-                onClick={() => onStartTest(test, 'timed')}
-                className="rk-btn-primary min-h-[44px] px-4 rk-caption font-bold flex items-center gap-1.5"
+                onClick={() => { playTick(); onStartTest(test, 'timed'); }}
+                className="rk-btn-primary min-h-[44px] px-4 rounded-full rk-caption font-bold flex items-center gap-1.5"
               >
                 <RotateCcw size={13} />
                 <span>Re-attempt</span>
@@ -7981,10 +5868,10 @@ function ExamDetailScreen({
             </>
           ) : (
             <>
-              <button type="button" onClick={() => onStartTest(test, 'practice')} className="tactile-btn min-h-[44px] px-4 rounded-[12px] rk-caption font-bold">
+              <button type="button" onClick={() => { playTick(); onStartTest(test, 'practice'); }} className="rk-btn-secondary min-h-[44px] px-4 rounded-full rk-caption font-bold">
                 Practice
               </button>
-              <button type="button" onClick={() => onStartTest(test, 'timed')} className="rk-btn-primary min-h-[44px] px-4 rk-caption font-bold flex items-center gap-1.5">
+              <button type="button" onClick={() => { playTick(); onStartTest(test, 'timed'); }} className="rk-btn-primary min-h-[44px] px-4 rounded-full rk-caption font-bold flex items-center gap-1.5">
                 <Play size={13} fill="currentColor" />
                 <span>Timed Test</span>
               </button>
@@ -8434,6 +6321,15 @@ function ExamDetailScreen({
         })}
       </div>
 
+      {/* Spring-Sliding Drill-Down Stage: Mocks | PYQs | Notes */}
+      <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={`${innerTab}|${mockFolder || ''}|${mockSubject || ''}|${mockChapterSlug || ''}|${pyqFolder || ''}|${pyqSubject || ''}|${noteSubject || ''}`}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -8 }}
+        transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+      >
       {/* ============================================================
           TAB 1: MOCK TESTS (STRICT ZERO PYQs — WEIGHTAGE-WISE CHAPTER LADDER)
           ============================================================ */}
@@ -8876,7 +6772,7 @@ function ExamDetailScreen({
           {/* LEVEL 2 FALLBACK (Non-Registry Exams) */}
           {mockFolder === 'chapter' && mockSubject && !activeMockSubjObj && (
             <div className="space-y-3.5">
-              <button type="button" onClick={() => setMockSubject(null)} className="tactile-btn px-3.5 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5">
+              <button type="button" onClick={() => { playTick(); setMockSubject(null); }} className="rk-btn-secondary px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
                 <ChevronLeft size={14} />
                 <span>{mockSubject} Chapters ({activeDynamicMockItems.length})</span>
               </button>
@@ -8897,8 +6793,8 @@ function ExamDetailScreen({
                 <div className="flex items-center justify-between gap-2">
                   <button
                     type="button"
-                    onClick={() => setMockChapterSlug(null)}
-                    className="tactile-btn px-3.5 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5"
+                    onClick={() => { playTick(); setMockChapterSlug(null); }}
+                    className="rk-btn-secondary px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5"
                   >
                     <ChevronLeft size={14} />
                     <span>{activeMockSubjObj.name} Chapters</span>
@@ -8929,7 +6825,7 @@ function ExamDetailScreen({
                         Class {activeMockChapterObj.cls} NCERT
                       </span>
                     )}
-                    <span className="bg-amber-400/20 text-amber-300 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
+                    <span className="bg-[#E6BE73]/20 text-[#FAEAAC] font-mono-num text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
                       {activeMockChapterObj.pyqs}
                     </span>
                   </div>
@@ -9186,7 +7082,7 @@ function ExamDetailScreen({
               <div className="space-y-3">
                 {filteredFullPyqs.map((test) => renderTestCard(test, false))}
                 {filteredFullPyqs.length === 0 && (
-                  <div className="glass-card p-8 text-center text-sm font-semibold opacity-75">
+                  <div className="rk-surface p-8 text-center text-sm font-semibold text-[var(--rk-muted)]">
                     No full PYQ papers found for this year.
                   </div>
                 )}
@@ -9199,13 +7095,13 @@ function ExamDetailScreen({
               <div className="flex items-center justify-between gap-2">
                 <button
                   type="button"
-                  onClick={() => setPyqFolder(null)}
-                  className="tactile-btn px-3.5 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5"
+                  onClick={() => { playTick(); setPyqFolder(null); }}
+                  className="rk-btn-secondary px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5"
                 >
                   <ChevronLeft size={14} />
-                  <span>Subject-wise PYQs ({subjectWisePyqTests.length})</span>
+                  <span>PYQ Folders</span>
                 </button>
-                <span className="pill-mint text-[11px] font-extrabold px-2.5 py-1 rounded-full">
+                <span className="pill-mint font-mono-num text-[11px] font-extrabold px-2.5 py-1 rounded-full">
                   {countAttemptedIn(subjectWisePyqTests)}/{subjectWisePyqTests.length} Done
                 </span>
               </div>
@@ -9216,38 +7112,42 @@ function ExamDetailScreen({
                     const st = getSubjectAccent(g.subject);
                     const pct = Math.round((g.doneCount / Math.max(1, g.items.length)) * 100);
                     return (
-                      <button
+                      <motion.button
                         key={g.subject}
                         type="button"
-                        onClick={() => setPyqSubject(g.subject)}
-                        className="glass-card p-4 text-left space-y-2.5 hover:scale-[1.01] transition-transform"
+                        whileHover={{ y: -2 }}
+                        whileTap={{ scale: 0.985 }}
+                        onClick={() => { playTick(); setPyqSubject(g.subject); }}
+                        className="rk-crystal-block p-4 text-left space-y-2.5 focus:outline-none"
                       >
                         <div className="flex items-center justify-between gap-1">
-                          <span className={`${st.pill} text-[10px] font-extrabold px-2.5 py-0.5 rounded-full`}>
+                          <span className={`${st.pill} font-mono-num text-[10px] font-extrabold px-2.5 py-0.5 rounded-full`}>
                             {g.items.length} {g.items.length === 1 ? 'Set' : 'Sets'}
                           </span>
-                          <ChevronRight size={14} className="text-slate-400" />
+                          <ChevronRight size={14} className="text-[var(--rk-muted)]" />
                         </div>
-                        <h3 className="text-sm sm:text-base font-extrabold truncate">{g.subject}</h3>
+                        <h3 className="font-display text-sm sm:text-base font-extrabold text-[var(--rk-ink)] truncate">{g.subject}</h3>
                         <div className="space-y-1">
-                          <div className="w-full h-1.5 rounded-full tactile-input overflow-hidden">
-                            <div className={`h-full rounded-full bg-gradient-to-r ${st.bar}`} style={{ width: `${Math.max(5, pct)}%` }} />
+                          <div className="w-full h-1.5 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
+                            {pct > 0 && (
+                              <div className={`h-full rounded-full bg-gradient-to-r ${st.bar}`} style={{ width: `${Math.max(6, pct)}%` }} />
+                            )}
                           </div>
-                          <p className={`text-[10px] font-bold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                          <p className="font-mono-num text-[10px] font-bold text-[var(--rk-muted)]">
                             {g.doneCount}/{g.items.length} Done
                           </p>
                         </div>
-                      </button>
+                      </motion.button>
                     );
                   })}
                 </div>
               ) : (
-                <div className="glass-card p-8 text-center space-y-2">
+                <div className="rk-surface p-8 text-center space-y-2">
                   <div className="w-11 h-11 rounded-2xl pill-violet mx-auto flex items-center justify-center">
                     <Folder size={20} />
                   </div>
-                  <p className="text-sm font-extrabold">No Subject-wise PYQs uploaded yet</p>
-                  <p className={`text-xs max-w-xs mx-auto ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                  <p className="font-display text-sm font-extrabold text-[var(--rk-ink)]">No Subject-wise PYQs uploaded yet</p>
+                  <p className="text-xs max-w-xs mx-auto text-[var(--rk-muted)]">
                     Subject-wise PYQ sets for {exam.name} will appear here once published from Admin Studio.
                   </p>
                 </div>
@@ -9260,13 +7160,13 @@ function ExamDetailScreen({
               <div className="flex items-center justify-between gap-2">
                 <button
                   type="button"
-                  onClick={() => setPyqSubject(null)}
-                  className="tactile-btn px-3.5 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5"
+                  onClick={() => { playTick(); setPyqSubject(null); }}
+                  className="rk-btn-secondary px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5"
                 >
                   <ChevronLeft size={14} />
-                  <span>{pyqSubject} PYQs ({activePyqSubjectItems.length})</span>
+                  <span>{pyqSubject} PYQs</span>
                 </button>
-                <span className="pill-mint text-[11px] font-extrabold px-2.5 py-1 rounded-full">
+                <span className="pill-mint font-mono-num text-[11px] font-extrabold px-2.5 py-1 rounded-full">
                   {countAttemptedIn(activePyqSubjectItems)}/{activePyqSubjectItems.length} Done
                 </span>
               </div>
@@ -9286,15 +7186,17 @@ function ExamDetailScreen({
           <div className="space-y-4">
             {!noteSubject ? (
               <>
-                <div className="glass-card p-4 flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <p className="text-xs sm:text-sm font-extrabold">Chapter-wise Short Notes ({totalRegistryChapters} Chapters)</p>
-                    <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                      Formula sheets, 10s tricks &amp; common exam traps synced with your syllabus
+                <div className="rk-surface p-4 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-display text-sm font-extrabold text-[var(--rk-ink)] truncate">
+                      Chapter-wise Short Notes ({totalRegistryChapters} Ch)
+                    </p>
+                    <p className="text-[11px] text-[var(--rk-muted)] mt-0.5">
+                      Formula sheets, 10s tricks &amp; exam traps synced with syllabus
                     </p>
                   </div>
-                  <span className="pill-mint text-[11px] font-extrabold px-3 py-1 rounded-full shrink-0">
-                    {notes.length} Published
+                  <span className="pill-mint font-mono-num text-[11px] font-extrabold px-3 py-1 rounded-full shrink-0">
+                    {notes.length} Live
                   </span>
                 </div>
                 {renderRegistrySubjectGrid('notes')}
@@ -9313,26 +7215,26 @@ function ExamDetailScreen({
                   <div className="flex items-center justify-between gap-2">
                     <button
                       type="button"
-                      onClick={() => { setNoteSubject(null); setNotePriorityFilter('All'); setNoteSearch(''); }}
-                      className="tactile-btn px-3.5 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5"
+                      onClick={() => { playTick(); setNoteSubject(null); setNotePriorityFilter('All'); setNoteSearch(''); }}
+                      className="rk-btn-secondary px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5"
                     >
                       <ChevronLeft size={14} />
                       <span>All Subjects</span>
                     </button>
-                    <span className={`${st.pill} text-[11px] font-extrabold px-3 py-1 rounded-full`}>
-                      {activeNoteSubjObj.name} • {liveNotesCount}/{activeNoteSubjObj.chapters.length} Live
+                    <span className="rk-pill-gold font-mono-num text-[11px] font-extrabold px-3 py-1 rounded-full">
+                      {activeNoteSubjObj.name} · {liveNotesCount}/{activeNoteSubjObj.chapters.length} Live
                     </span>
                   </div>
 
                   <div className="space-y-2.5">
                     <div className="relative">
-                      <Search size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                      <Search size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--rk-muted)]" />
                       <input
                         type="text"
                         value={noteSearch}
                         onChange={(e) => setNoteSearch(e.target.value)}
                         placeholder={`Search ${activeNoteSubjObj.name} chapter notes...`}
-                        className="tactile-input w-full rounded-full pl-10 pr-4 py-2.5 text-xs sm:text-sm font-medium"
+                        className="rk-input w-full rounded-full pl-10 pr-4 py-2.5 text-xs sm:text-sm font-medium"
                       />
                     </div>
                     <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
@@ -9340,9 +7242,9 @@ function ExamDetailScreen({
                         <button
                           key={f}
                           type="button"
-                          onClick={() => setNotePriorityFilter(f)}
-                          className={`px-3 py-1.5 rounded-full text-[11px] font-extrabold whitespace-nowrap shrink-0 transition-all ${
-                            notePriorityFilter === f ? 'btn-liquid-blue text-white' : 'tactile-btn'
+                          onClick={() => { playTick(); setNotePriorityFilter(f); }}
+                          className={`px-3.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 transition-all ${
+                            notePriorityFilter === f ? 'rk-btn-primary' : 'rk-btn-secondary'
                           }`}
                         >
                           {f === 'All' ? 'All Priority' : `${f} Priority`}
@@ -9358,24 +7260,24 @@ function ExamDetailScreen({
                       return (
                         <div
                           key={ch.slug}
-                          className={`glass-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                            ch.note ? 'ring-1 ring-emerald-400/40' : 'opacity-80'
+                          className={`rk-surface p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                            ch.note ? 'border-l-[3px] border-l-[var(--rk-success)]' : 'opacity-80'
                           }`}
                         >
                           <div className="space-y-1 min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="text-[11px] font-extrabold opacity-45 tabular-nums">{String(ch.num).padStart(2, '0')}</span>
+                              <span className="font-mono-num text-[11px] font-bold text-[var(--rk-muted)]">{String(ch.num).padStart(2, '0')}</span>
                               <span className={`${pri.cls} text-[10px] font-extrabold px-2 py-0.5 rounded-full`}>{pri.label}</span>
                               {ch.cls && (
-                                <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isDark ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'}`}>
+                                <span className="rk-pill-neutral text-[10px] font-bold px-2 py-0.5 rounded-full">
                                   Class {ch.cls}
                                 </span>
                               )}
-                              <span className="pill-butter text-[10px] font-extrabold px-2 py-0.5 rounded-full">{ch.pyqs}</span>
+                              <span className="rk-pill-gold font-mono-num text-[10px] font-extrabold px-2 py-0.5 rounded-full">{ch.pyqs}</span>
                             </div>
-                            <h3 className="text-sm sm:text-base font-extrabold leading-snug">{ch.name}</h3>
-                            <p className={`text-[11px] line-clamp-1 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                              {ch.note ? `${ch.note.sections.length} revision cards • ${ch.note.estimated_read_mins} min read` : `Focus: ${ch.focus}`}
+                            <h3 className="font-display text-sm sm:text-base font-extrabold text-[var(--rk-ink)] leading-snug">{ch.name}</h3>
+                            <p className="text-[11px] text-[var(--rk-muted)] line-clamp-1">
+                              {ch.note ? `${ch.note.sections.length} revision cards · ${ch.note.estimated_read_mins} min read` : `Focus: ${ch.focus}`}
                             </p>
                           </div>
 
@@ -9384,23 +7286,23 @@ function ExamDetailScreen({
                               <>
                                 <button
                                   type="button"
-                                  onClick={() => onToggleBookmark(ch.note.id)}
-                                  className="w-9 h-9 rounded-full tactile-btn flex items-center justify-center text-blue-600 dark:text-sky-400"
+                                  onClick={() => { playChime(); onToggleBookmark(ch.note.id); }}
+                                  className={`w-9 h-9 rounded-full flex items-center justify-center ${isBookmarked ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
                                   aria-label="Bookmark chapter"
                                 >
-                                  {isBookmarked ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
+                                  {isBookmarked ? <BookmarkCheck size={15} /> : <Bookmark size={15} />}
                                 </button>
                                 <button
                                   type="button"
-                                  onClick={() => setActiveNoteId(ch.note.id)}
-                                  className="btn-liquid-blue px-4 py-2 text-xs flex items-center gap-1.5"
+                                  onClick={() => { playTick(); setActiveNoteId(ch.note.id); }}
+                                  className="rk-btn-primary px-4 py-2 rounded-full text-xs flex items-center gap-1.5"
                                 >
                                   <span>Read Notes</span>
                                   <ArrowRight size={13} />
                                 </button>
                               </>
                             ) : (
-                              <span className={`px-3 py-1.5 rounded-full text-[10px] font-extrabold flex items-center gap-1 ${isDark ? 'bg-slate-800 text-slate-400' : 'bg-slate-100 text-slate-500'}`}>
+                              <span className="rk-pill-neutral px-3 py-1.5 rounded-full text-[10px] font-bold flex items-center gap-1">
                                 <Lock size={11} />
                                 <span>Coming Soon</span>
                               </span>
@@ -9419,28 +7321,30 @@ function ExamDetailScreen({
             {notes.map((note) => {
               const isBookmarked = bookmarkedNotes.includes(note.id);
               return (
-                <div key={note.id} className="glass-card p-5 flex flex-col justify-between gap-4">
+                <div key={note.id} className="rk-crystal-block p-5 flex flex-col justify-between gap-4">
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <span className="pill-ice text-[11px] font-bold px-2.5 py-0.5 rounded-full">{note.subject}</span>
-                      <button type="button" onClick={() => onToggleBookmark(note.id)} className="text-blue-600 dark:text-sky-400" aria-label="Bookmark chapter">
+                      <button type="button" onClick={() => { playChime(); onToggleBookmark(note.id); }} className="text-[var(--rk-terracotta)]" aria-label="Bookmark chapter">
                         {isBookmarked ? <BookmarkCheck size={18} /> : <Bookmark size={18} />}
                       </button>
                     </div>
-                    <h3 className="text-base font-extrabold">{note.chapter}</h3>
-                    <p className={`text-xs mt-1 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{note.sections.length} key sections • {note.estimated_read_mins} min read</p>
+                    <h3 className="font-display text-base font-extrabold text-[var(--rk-ink)]">{note.chapter}</h3>
+                    <p className="text-xs text-[var(--rk-muted)] mt-1">{note.sections.length} key sections · {note.estimated_read_mins} min read</p>
                   </div>
-                  <button type="button" onClick={() => setActiveNoteId(note.id)} className="btn-liquid-blue w-full py-2.5 text-xs flex items-center justify-center gap-1.5">
+                  <button type="button" onClick={() => { playTick(); setActiveNoteId(note.id); }} className="rk-btn-primary w-full py-2.5 rounded-full text-xs flex items-center justify-center gap-1.5">
                     <span>Open Revision Cards</span>
                     <ArrowRight size={14} />
                   </button>
                 </div>
               );
             })}
-            {notes.length === 0 && <div className="glass-card p-8 text-center text-sm font-semibold opacity-75 sm:col-span-2">No short notes published yet.</div>}
+            {notes.length === 0 && <div className="rk-surface p-8 text-center text-sm font-semibold text-[var(--rk-muted)] sm:col-span-2">No short notes published yet.</div>}
           </div>
         )
       )}
+      </motion.div>
+      </AnimatePresence>
     </div>
   );
 }
@@ -9636,9 +7540,9 @@ function ReviseSuperHub({ appState, setAppState, segment, setSegment, isDark, sh
               </select>
               <button
                 type="button"
-                onClick={() => setVaultLang((l) => (l === 'en' ? 'hi' : 'en'))}
+                onClick={() => { playTick(); setVaultLang((l) => (l === 'en' ? 'hi' : 'en')); }}
                 aria-label="Toggle mistake language English or Hindi"
-                className="tactile-btn min-h-[44px] w-[72px] rounded-[12px] rk-caption font-bold"
+                className="rk-btn-secondary min-h-[44px] w-[72px] rounded-full rk-caption font-bold"
               >
                 {vaultLang === 'en' ? 'EN · हिं' : 'हिं · EN'}
               </button>
@@ -9708,8 +7612,8 @@ function ReviseSuperHub({ appState, setAppState, segment, setSegment, isDark, sh
                       <div>
                         <button
                           type="button"
-                          onClick={() => setRevealedTricks((prev) => ({ ...prev, [item.key]: !prev[item.key] }))}
-                          className="tactile-btn w-full min-h-[44px] px-3.5 rounded-[12px] rk-caption font-bold flex items-center justify-between"
+                          onClick={() => { playTick(); setRevealedTricks((prev) => ({ ...prev, [item.key]: !prev[item.key] })); }}
+                          className="rk-btn-secondary w-full min-h-[44px] px-3.5 rounded-[12px] rk-caption font-bold flex items-center justify-between"
                         >
                           <span className="flex items-center gap-2 text-[var(--rk-success-ink)]">
                             <Lightbulb size={15} />
@@ -9744,7 +7648,7 @@ function ReviseSuperHub({ appState, setAppState, segment, setSegment, isDark, sh
                             }));
                             showToast(`Scheduled next review in ${nextInterval} days`, 'info');
                           }}
-                          className="tactile-btn min-h-[44px] px-3.5 rounded-[12px] rk-caption font-bold"
+                          className="rk-btn-secondary min-h-[44px] px-3.5 rounded-full rk-caption font-bold"
                         >
                           Snooze ({(item.intervalDays || 1) === 1 ? '3d' : item.intervalDays === 3 ? '7d' : '14d'})
                         </button>
@@ -9911,7 +7815,7 @@ function ReviseSuperHub({ appState, setAppState, segment, setSegment, isDark, sh
                 <button
                   type="button"
                   onClick={handleFlashcardReviewAgain}
-                  className="tactile-btn min-h-[48px] rounded-[12px] rk-body font-bold flex items-center justify-center gap-2"
+                  className="rk-btn-secondary min-h-[48px] rounded-full rk-body font-bold flex items-center justify-center gap-2"
                 >
                   <RotateCcw size={16} />
                   <span>Don&apos;t Know</span>
@@ -9996,526 +7900,6 @@ function ReviseSuperHub({ appState, setAppState, segment, setSegment, isDark, sh
 }
 
 // ================================================================
-// INSIGHTS & PROFILE SCREEN (XP TIER + SUBJECT BARS + LEADERBOARD LINK + ACCOUNT)
-// ================================================================
-function InsightsProfileScreen({
-  appState,
-  isOwner,
-  rankTier,
-  targetExam,
-  isDark,
-  uiLang,
-  onToggleTheme,
-  onToggleUiLang,
-  onToggleLiteMode,
-  isInstalledPwa,
-  onInstallApp,
-  pushStatus,
-  pushBusy,
-  onTogglePush,
-  onOpenTargetPicker,
-  onOpenAvatarPicker,
-  onEquipBadge,
-  onOpenLeaderboard,
-  onOpenLegal,
-  onLaunchWeakDrill,
-  onExportMyData,
-  onDeleteAccount,
-  onSignOut,
-  onResetProgress
-}) {
-  const { user, attempts, tests } = appState;
-  const [showDangerZone, setShowDangerZone] = useState(false);
-
-  const badges = useMemo(() => computeUserBadges(appState), [appState]);
-  const unlockedBadgesCount = badges.filter((b) => b.unlocked).length;
-  const currentAvatar = CHARACTER_AVATARS.find((a) => a.id === (appState.avatarId || 'sky_fox')) || CHARACTER_AVATARS[1];
-
-  const subjectBars = useMemo(() => {
-    const palette = [
-      'from-sky-400 to-blue-600',
-      'from-violet-400 to-indigo-600',
-      'from-emerald-400 to-teal-600',
-      'from-rose-400 to-pink-600',
-      'from-amber-400 to-orange-500'
-    ];
-    const map = {};
-    attempts.forEach((a) => {
-      const matchedTest = tests.find((t) => t.id === a.testId);
-      const sub = matchedTest?.subject || a.subject || 'General';
-      if (!map[sub]) map[sub] = { correct: 0, attempted: 0 };
-      map[sub].correct += a.correct || 0;
-      map[sub].attempted += (a.correct || 0) + (a.wrong || 0);
-    });
-    return Object.entries(map).map(([name, val], idx) => ({
-      name,
-      accuracy: val.attempted > 0 ? Math.round((val.correct / val.attempted) * 100) : 0,
-      color: palette[idx % palette.length]
-    }));
-  }, [attempts, tests]);
-
-  const weakestSubject = subjectBars.length > 0
-    ? subjectBars.reduce((min, cur) => (cur.accuracy < min.accuracy ? cur : min), subjectBars[0])
-    : null;
-
-  const metrics = useMemo(() => {
-    if (attempts.length === 0) return { avgSpeed: null, bestPct: 0, avgPct: 0 };
-    const avgSpeed = Math.round(attempts.reduce((a, x) => a + (x.avgTimeSec || 40), 0) / attempts.length);
-    const pcts = attempts.map((a) => Math.round((a.score / Math.max(1, a.maxScore)) * 100));
-    return {
-      avgSpeed,
-      bestPct: Math.max(...pcts),
-      avgPct: Math.round(pcts.reduce((s, v) => s + v, 0) / pcts.length)
-    };
-  }, [attempts]);
-
-  // Parse collectible badge progress text like "42/100 Qs" into 0..100%
-  const getBadgeProgressPct = (b) => {
-    if (b.unlocked) return 100;
-    const match = String(b.progress || '').match(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);
-    if (!match) return 8;
-    const cur = parseFloat(match[1]);
-    const goal = Math.max(1, parseFloat(match[2]));
-    return Math.min(99, Math.max(6, Math.round((cur / goal) * 100)));
-  };
-
-  // Sort subjects weakest-first so the aspirant immediately sees what to fix next
-  const sortedSubjectBars = useMemo(
-    () => [...subjectBars].sort((a, b) => a.accuracy - b.accuracy),
-    [subjectBars]
-  );
-
-  const equippedBadgeObj = badges.find((b) => b.id === appState.equippedBadgeId && b.unlocked);
-
-  return (
-    <div className="space-y-6 max-w-3xl mx-auto">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="rk-display-md">{uiLang === 'hi' ? 'प्रोफ़ाइल और प्रगति' : 'Insights & Profile'}</h1>
-          <p className="rk-body text-[var(--rk-muted)]">
-            {uiLang === 'hi' ? 'रैंक जर्नी, कलेक्टेबल बैज और विषयवार तैयारी' : 'Your rank climb, collectible badges, and honest subject gaps.'}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onOpenLeaderboard}
-          className="tactile-btn min-h-[44px] px-4 rounded-[12px] rk-caption font-bold flex items-center gap-2"
-        >
-          <Trophy size={15} className="text-[var(--rk-gold)]" />
-          <span>Leaderboard</span>
-        </button>
-      </div>
-
-      {/* CHARACTER AVATAR STAGE + RANK JOURNEY SPINE */}
-      <section className="rk-surface p-5 sm:p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-4 min-w-0">
-            <button
-              type="button"
-              onClick={onOpenAvatarPicker}
-              aria-label="Change character avatar"
-              className="relative shrink-0 rounded-[20px] p-1 border border-[var(--rk-gold-border)] bg-[var(--rk-surface-2)] focus-visible:outline-none"
-            >
-              <CharacterAvatar avatarId={appState.avatarId || 'sky_fox'} size={68} />
-              <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[var(--rk-action)] text-[var(--rk-action-text)] flex items-center justify-center border-2 border-[var(--rk-surface-1)]">
-                <Sparkles size={11} />
-              </span>
-            </button>
-
-            <div className="min-w-0 space-y-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="rk-display-sm truncate">{user?.name || 'Aspirant'}</h2>
-                {isOwner && (
-                  <span className="rk-pill-gold rk-caption font-bold px-2 py-0.5 rounded-[12px]">Admin</span>
-                )}
-              </div>
-              <p className="rk-caption font-semibold text-[var(--rk-muted)]">
-                {currentAvatar.name} · {currentAvatar.title}
-              </p>
-              <div className="flex items-center gap-2 flex-wrap pt-0.5">
-                <span className="rk-pill-gold rk-caption font-bold px-2.5 py-0.5 rounded-[12px]">
-                  {rankTier.label}
-                </span>
-                {equippedBadgeObj && (
-                  <span className="rk-pill-neutral rk-caption font-semibold px-2.5 py-0.5 rounded-[12px]">
-                    {equippedBadgeObj.title}
-                  </span>
-                )}
-                <span className="font-mono-num rk-caption font-bold text-[var(--rk-muted)]">
-                  {appState.streak || 1}d streak
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0 flex-wrap">
-            <button
-              type="button"
-              onClick={onOpenAvatarPicker}
-              className="tactile-btn min-h-[44px] px-3.5 rounded-[12px] rk-caption font-bold"
-            >
-              Character
-            </button>
-            <button
-              type="button"
-              onClick={onOpenTargetPicker}
-              className="tactile-btn min-h-[44px] px-3.5 rounded-[12px] rk-caption font-bold flex items-center gap-1.5"
-            >
-              <Target size={14} className="text-[var(--rk-action-ink)]" />
-              <span>{targetExam?.name || 'Set Target'}</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Full Signature Rank Conduit Spine */}
-        <div className="pt-4 border-t border-[var(--rk-border)]">
-          <RankConduit xp={appState.xp || 0} rankTier={rankTier} variant="profile" isDark={isDark} />
-        </div>
-
-        {/* Compact 3-Stat Performance Row (JetBrains Mono) */}
-        <div className="grid grid-cols-3 gap-2.5 pt-3 border-t border-[var(--rk-border)]">
-          <div className="rk-surface-sunken p-3 text-center">
-            <p className="font-mono-num text-[20px] font-bold">{attempts.length}</p>
-            <p className="rk-caption text-[var(--rk-muted)] mt-0.5">Mocks Done</p>
-          </div>
-          <div className="rk-surface-sunken p-3 text-center">
-            <p className="font-mono-num text-[20px] font-bold text-[var(--rk-gold-ink)]">
-              {attempts.length > 0 ? `${metrics.bestPct}%` : '—'}
-            </p>
-            <p className="rk-caption text-[var(--rk-muted)] mt-0.5">Best Score</p>
-          </div>
-          <div className="rk-surface-sunken p-3 text-center">
-            <p className="font-mono-num text-[20px] font-bold">
-              {metrics.avgSpeed ? `${metrics.avgSpeed}s` : '—'}
-            </p>
-            <p className="rk-caption text-[var(--rk-muted)] mt-0.5">Avg Pace/Q</p>
-          </div>
-        </div>
-      </section>
-
-      {/* HONEST SUBJECT STRENGTH BARS + "FIX THIS NEXT" ACTION */}
-      <section className="rk-surface p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="font-display text-[18px] font-bold">Subject Strength</h2>
-            <p className="rk-caption text-[var(--rk-muted)]">
-              Sorted weakest-first so your next session earns maximum marks.
-            </p>
-          </div>
-          {weakestSubject && (
-            <button
-              type="button"
-              onClick={() => onLaunchWeakDrill(weakestSubject.name)}
-              className="rk-btn-primary min-h-[40px] px-3.5 rk-caption font-bold flex items-center gap-1.5"
-            >
-              <Zap size={13} />
-              <span>Fix {weakestSubject.name}</span>
-            </button>
-          )}
-        </div>
-
-        {sortedSubjectBars.length === 0 ? (
-          <div className="rk-surface-sunken p-6 text-center space-y-1.5">
-            <p className="rk-body font-bold">
-              {uiLang === 'hi' ? 'पहला मॉक दो, विषयवार ताकत यहीं दिखेगी' : 'Pehla mock do, subject-wise taakat yahin dikhegi'}
-            </p>
-            <p className="rk-caption text-[var(--rk-muted)]">
-              Finish any timed mock or practice test and RANKOS will pinpoint your weakest subject automatically.
-            </p>
-          </div>
-        ) : (
-          <div className="divide-y divide-[var(--rk-border)]">
-            {sortedSubjectBars.map((sub) => {
-              const statusLabel = sub.accuracy < 50 ? 'Needs work' : sub.accuracy < 75 ? 'Building' : 'Strong';
-              const barColor = sub.accuracy < 50
-                ? 'var(--rk-danger)'
-                : sub.accuracy < 75
-                  ? 'var(--rk-action)'
-                  : 'var(--rk-success)';
-              const statusCls = sub.accuracy < 50 ? 'pill-coral' : sub.accuracy < 75 ? 'rk-pill-neutral' : 'pill-mint';
-
-              return (
-                <div key={sub.name} className="py-3.5 first:pt-1 last:pb-1 space-y-2">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="rk-body font-bold truncate">{sub.name}</span>
-                      <span className={`${statusCls} rk-caption font-bold px-2 py-0.5 rounded-[12px] shrink-0`}>
-                        {statusLabel}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2.5 shrink-0">
-                      <span className="font-mono-num rk-body font-bold">{sub.accuracy}%</span>
-                      <button
-                        type="button"
-                        onClick={() => onLaunchWeakDrill(sub.name)}
-                        className="tactile-btn min-h-[36px] px-3 rounded-[12px] rk-caption font-bold text-[var(--rk-action-ink)]"
-                      >
-                        {sub.accuracy < 75 ? 'Fix this next' : 'Sharpen'}
-                      </button>
-                    </div>
-                  </div>
-                  <div className="w-full h-2.5 rounded-[12px] bg-[var(--rk-surface-2)] overflow-hidden">
-                    <div
-                      className="h-full rounded-[12px]"
-                      style={{
-                        width: `${Math.max(6, sub.accuracy)}%`,
-                        backgroundColor: barColor
-                      }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </section>
-
-      {/* COLLECTIBLE BADGES TROPHY CASE (WITH PROGRESS BARS) */}
-      <section className="rk-surface p-5 space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <h2 className="font-display text-[18px] font-bold">Collectible Badges</h2>
-            <p className="rk-caption text-[var(--rk-muted)]">
-              Equip any earned medallion to display on your profile and leaderboard.
-            </p>
-          </div>
-          <span className="rk-pill-gold font-mono-num rk-caption font-bold px-3 py-1 rounded-[12px]">
-            {unlockedBadgesCount} / {badges.length}
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {badges.map((b) => {
-            const isEquipped = appState.equippedBadgeId === b.id && b.unlocked;
-            const pct = getBadgeProgressPct(b);
-
-            return (
-              <div
-                key={b.id}
-                className={`rounded-[20px] p-4 border flex flex-col justify-between gap-3 ${
-                  b.unlocked
-                    ? isEquipped
-                      ? 'bg-[var(--rk-gold-soft)] border-[var(--rk-gold)]'
-                      : 'bg-[var(--rk-surface-1)] border-[var(--rk-gold-border)]'
-                    : 'bg-[var(--rk-surface-2)] border-[var(--rk-border)]'
-                }`}
-              >
-                <div className="flex items-start gap-3">
-                  {/* Sculpted Collectible Medallion */}
-                  <div
-                    className={`w-11 h-11 rounded-[12px] flex items-center justify-center shrink-0 border ${
-                      b.unlocked
-                        ? 'rk-pill-gold border-[var(--rk-gold)]'
-                        : 'bg-[var(--rk-surface-1)] text-[var(--rk-muted)] border-[var(--rk-border-strong)]'
-                    }`}
-                  >
-                    {b.unlocked ? <Award size={20} /> : <Lock size={16} />}
-                  </div>
-                  <div className="min-w-0 flex-1 space-y-0.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="rk-body font-bold truncate">{b.title}</p>
-                      {b.unlocked && (
-                        <span className="font-mono-num rk-caption font-bold text-[var(--rk-gold-ink)]">Earned</span>
-                      )}
-                    </div>
-                    <p className="rk-caption text-[var(--rk-muted)] leading-snug">{b.desc}</p>
-                  </div>
-                </div>
-
-                {b.unlocked ? (
-                  <button
-                    type="button"
-                    onClick={() => onEquipBadge(b.id)}
-                    className={`w-full min-h-[40px] rounded-[12px] rk-caption font-bold ${
-                      isEquipped ? 'rk-pill-gold' : 'tactile-btn'
-                    }`}
-                  >
-                    {isEquipped ? 'Equipped on Profile' : 'Equip Medallion'}
-                  </button>
-                ) : (
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between font-mono-num rk-caption text-[var(--rk-muted)]">
-                      <span>{b.progress}</span>
-                      <span>{pct}%</span>
-                    </div>
-                    <div className="w-full h-2 rounded-[12px] bg-[var(--rk-surface-1)] overflow-hidden">
-                      <div
-                        className="h-full rounded-[12px]"
-                        style={{
-                          width: `${pct}%`,
-                          backgroundColor: 'var(--rk-gold)'
-                        }}
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* PREFERENCES & ACCOUNT */}
-      <section className="rk-surface overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-[var(--rk-border)]">
-          <h2 className="font-display text-[17px] font-bold">Preferences &amp; Account</h2>
-        </div>
-
-        <div className="divide-y divide-[var(--rk-border)]">
-          {/* Theme */}
-          <div className="px-5 py-3.5 flex items-center justify-between gap-3">
-            <div>
-              <p className="rk-body font-bold">Appearance</p>
-              <p className="rk-caption text-[var(--rk-muted)]">
-                {isDark ? 'NOVA Obsidian (Dark)' : 'ZENITH Porcelain (Light)'}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              className="tactile-btn min-h-[44px] px-4 rounded-[12px] rk-caption font-bold flex items-center gap-2"
-            >
-              {isDark ? <Sun size={15} className="text-[var(--rk-gold)]" /> : <Moon size={15} className="text-[var(--rk-action-ink)]" />}
-              <span>{isDark ? 'Switch to Light' : 'Switch to Dark'}</span>
-            </button>
-          </div>
-
-          {/* Language */}
-          <div className="px-5 py-3.5 flex items-center justify-between gap-3">
-            <div>
-              <p className="rk-body font-bold">Interface Language</p>
-              <p className="rk-caption text-[var(--rk-muted)]">
-                {uiLang === 'hi' ? 'हिंदी (Devanagari +10% line-height)' : 'English (Bilingual exam toggle stays available)'}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={onToggleUiLang}
-              className="tactile-btn min-h-[44px] px-4 rounded-[12px] rk-caption font-bold"
-            >
-              {uiLang === 'hi' ? 'English' : 'हिंदी'}
-            </button>
-          </div>
-
-          {/* Lite Mode */}
-          <div className="px-5 py-3.5 flex items-center justify-between gap-3">
-            <div>
-              <p className="rk-body font-bold">Lite Mode (Low-End Android 60fps)</p>
-              <p className="rk-caption text-[var(--rk-muted)]">
-                Disables blur, ambient motion, and confetti for battery savings.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={onToggleLiteMode}
-              className={`min-h-[44px] px-4 rounded-[12px] rk-caption font-bold ${
-                appState.liteMode ? 'rk-btn-primary' : 'tactile-btn'
-              }`}
-            >
-              {appState.liteMode ? 'Lite: ON' : 'Lite: OFF'}
-            </button>
-          </div>
-
-          {/* Study Reminders */}
-          <div className="px-5 py-3.5 flex items-center justify-between gap-3">
-            <div>
-              <p className="rk-body font-bold">Daily Study Reminders</p>
-              <p className="rk-caption text-[var(--rk-muted)]">
-                {pushStatus === 'granted' ? 'Notifications active' : 'Stay on streak with one gentle reminder'}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={onTogglePush}
-              disabled={pushBusy}
-              className="tactile-btn min-h-[44px] px-4 rounded-[12px] rk-caption font-bold"
-            >
-              {pushBusy ? 'Saving...' : pushStatus === 'granted' ? 'Enabled' : 'Enable'}
-            </button>
-          </div>
-
-          {/* PWA Install */}
-          {!isInstalledPwa && (
-            <div className="px-5 py-3.5 flex items-center justify-between gap-3">
-              <div>
-                <p className="rk-body font-bold">Install RANKOS App</p>
-                <p className="rk-caption text-[var(--rk-muted)]">Launch full-screen from your home screen.</p>
-              </div>
-              <button
-                type="button"
-                onClick={onInstallApp}
-                className="rk-btn-primary min-h-[44px] px-4 rk-caption font-bold flex items-center gap-1.5"
-              >
-                <Download size={14} />
-                <span>Install</span>
-              </button>
-            </div>
-          )}
-
-          {/* Account Actions & Privacy */}
-          <div className="px-5 py-4 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <button type="button" onClick={onExportMyData} className="tactile-btn min-h-[40px] px-3.5 rounded-[12px] rk-caption font-bold">
-                Export My Data
-              </button>
-              <button type="button" onClick={() => onOpenLegal('privacy')} className="tactile-btn min-h-[40px] px-3.5 rounded-[12px] rk-caption font-bold">
-                Privacy
-              </button>
-              <button type="button" onClick={() => onOpenLegal('terms')} className="tactile-btn min-h-[40px] px-3.5 rounded-[12px] rk-caption font-bold">
-                Terms
-              </button>
-            </div>
-            <button
-              type="button"
-              onClick={onSignOut}
-              className="tactile-btn min-h-[40px] px-4 rounded-[12px] rk-caption font-bold flex items-center gap-1.5 text-[var(--rk-danger-ink)]"
-            >
-              <LogOut size={14} />
-              <span>Sign Out</span>
-            </button>
-          </div>
-
-          {/* Collapsible Danger Zone */}
-          <div>
-            <button
-              type="button"
-              onClick={() => setShowDangerZone((v) => !v)}
-              className="w-full px-5 py-3.5 flex items-center justify-between rk-caption font-bold text-[var(--rk-muted)] hover:text-[var(--rk-ink)]"
-            >
-              <span className="flex items-center gap-2">
-                <AlertTriangle size={14} className="text-[var(--rk-danger)]" />
-                <span>Advanced · Reset or Delete Account</span>
-              </span>
-              <ChevronDown size={15} className={`transition-transform ${showDangerZone ? 'rotate-180' : ''}`} />
-            </button>
-            {showDangerZone && (
-              <div className="px-5 pb-4 pt-2 border-t border-[var(--rk-border)] flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={onResetProgress}
-                  className="tactile-btn min-h-[40px] px-3.5 rounded-[12px] rk-caption font-bold flex items-center gap-1.5"
-                >
-                  <RotateCcw size={13} />
-                  <span>Reset My Progress</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={onDeleteAccount}
-                  className="tactile-btn min-h-[40px] px-3.5 rounded-[12px] rk-caption font-bold text-[var(--rk-danger-ink)] flex items-center gap-1.5"
-                >
-                  <Trash2 size={13} />
-                  <span>Delete Account</span>
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-    </div>
-  );
-}
-// ================================================================
 // CBT TEST ENGINE & PRACTICE MODE
 // ================================================================
 function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMistake, onExit, onSubmit, showToast, registerBackHandler, onBackDepthChange }) {
@@ -10569,7 +7953,9 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
   const [showPaletteMobile, setShowPaletteMobile] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [showExitModal, setShowExitModal] = useState(false);
+  const [slideDir, setSlideDir] = useState(1);
 
+  const swipeStartRef = useRef(null);
   const startTimeRef = useRef(resumeData?.startedAt || Date.now());
   const qEnteredAtRef = useRef(Date.now());
   const lastQIdRef = useRef(questions[resumeData?.currentIndex || 0]?.id);
@@ -10605,10 +7991,12 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
   };
 
   const handleSelectSection = (sectionName) => {
+    playTick();
     setActiveSection(sectionName);
     if (sectionName === 'All') return;
     const sec = subjectSections.find((s) => s.name === sectionName);
     if (sec && sec.indices.length > 0 && !sec.indices.includes(currentIndex)) {
+      setSlideDir(sec.indices[0] >= currentIndex ? 1 : -1);
       setCurrentIndex(sec.indices[0]);
     }
   };
@@ -10630,22 +8018,58 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
 
   const handleGoPrev = useCallback(() => {
     if (posInVisible > 0) {
+      playTick();
+      setSlideDir(-1);
       setCurrentIndex(visibleIndices[posInVisible - 1]);
     } else if (activeSection === 'All' && currentIndex > 0) {
+      playTick();
+      setSlideDir(-1);
       setCurrentIndex(currentIndex - 1);
     }
   }, [posInVisible, visibleIndices, activeSection, currentIndex]);
 
   const handleGoNext = useCallback(() => {
     if (posInVisible >= 0 && posInVisible < visibleIndices.length - 1) {
+      playTick();
+      setSlideDir(1);
       setCurrentIndex(visibleIndices[posInVisible + 1]);
     } else if (nextSectionObj && nextSectionObj.indices.length > 0) {
+      playTick();
+      setSlideDir(1);
       setActiveSection(nextSectionObj.name);
       setCurrentIndex(nextSectionObj.indices[0]);
     } else if (activeSection === 'All' && currentIndex < questions.length - 1) {
+      playTick();
+      setSlideDir(1);
       setCurrentIndex(currentIndex + 1);
     }
   }, [posInVisible, visibleIndices, nextSectionObj, activeSection, currentIndex, questions.length]);
+
+  const handleCardTouchStart = (e) => {
+    const t = e.touches?.[0];
+    if (!t) return;
+    // Ignore swipes starting inside scrollable KaTeX display formulas
+    if (e.target?.closest?.('.katex-display')) {
+      swipeStartRef.current = null;
+      return;
+    }
+    swipeStartRef.current = { x: t.clientX, y: t.clientY, ts: Date.now() };
+  };
+
+  const handleCardTouchEnd = (e) => {
+    const start = swipeStartRef.current;
+    swipeStartRef.current = null;
+    if (!start) return;
+    const t = e.changedTouches?.[0];
+    if (!t) return;
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    const elapsed = Date.now() - start.ts;
+    if (elapsed < 550 && Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+      if (dx < 0) handleGoNext();
+      else handleGoPrev();
+    }
+  };
 
   useEffect(() => {
     const prevId = lastQIdRef.current;
@@ -10869,16 +8293,16 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
-              onClick={() => (mode === 'timed' && !showStartBrief ? setShowExitModal(true) : onExit())}
+              onClick={() => { playTick(); mode === 'timed' && !showStartBrief ? setShowExitModal(true) : onExit(); }}
               aria-label="Exit test"
-              className="tactile-btn min-h-[40px] px-3 rounded-[12px] rk-caption font-bold shrink-0"
+              className="rk-btn-secondary min-h-[40px] px-3 rounded-[12px] rk-caption font-bold shrink-0"
             >
               Exit
             </button>
             <span className="hidden md:inline rk-body font-bold truncate max-w-[260px]">{test.title}</span>
           </div>
 
-          {/* Dynamic Pressure Timer Pill: Calm Sapphire/Gold -> Amber (<5m) -> Pulse Critical (<60s) */}
+          {/* Dynamic Pressure Timer Pill: Calm Sapphire/Gold -> Gold (<5m) -> Pulse Critical (<60s) */}
           {mode === 'timed' ? (
             <motion.div
               role="timer"
@@ -10906,17 +8330,17 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
-              onClick={() => setLang((l) => (l === 'en' ? 'hi' : 'en'))}
+              onClick={() => { playTick(); setLang((l) => (l === 'en' ? 'hi' : 'en')); }}
               aria-label={`Switch question language. Current: ${lang === 'en' ? 'English' : 'Hindi'}`}
-              className="tactile-btn min-h-[40px] w-[62px] rounded-[12px] rk-caption font-bold flex items-center justify-center shrink-0"
+              className="rk-btn-secondary min-h-[40px] w-[62px] rounded-[12px] rk-caption font-bold flex items-center justify-center shrink-0"
             >
               {lang === 'en' ? 'EN · हिं' : 'हिं · EN'}
             </button>
             <button
               type="button"
-              onClick={() => setShowPaletteMobile(true)}
+              onClick={() => { playTick(); setShowPaletteMobile(true); }}
               aria-label="Open Question Palette"
-              className="lg:hidden tactile-btn min-h-[40px] min-w-[40px] px-2 rounded-[12px] flex items-center justify-center gap-1 shrink-0"
+              className="lg:hidden rk-btn-secondary min-h-[40px] min-w-[40px] px-2 rounded-[12px] flex items-center justify-center gap-1 shrink-0"
             >
               <Grid size={15} />
               <span className="font-mono-num text-[11px] font-bold hidden xs:inline">{currentIndex + 1}/{questions.length}</span>
@@ -10924,7 +8348,7 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
             {mode === 'timed' && (
               <button
                 type="button"
-                onClick={() => setShowSubmitModal(true)}
+                onClick={() => { playTick(); setShowSubmitModal(true); }}
                 className="rk-btn-primary min-h-[40px] px-3.5 rk-caption shrink-0"
               >
                 Submit
@@ -10941,7 +8365,7 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
                 type="button"
                 onClick={() => handleSelectSection('All')}
                 className={`min-h-[36px] px-3 rounded-[12px] rk-caption font-bold whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
-                  activeSection === 'All' ? 'rk-btn-primary' : 'tactile-btn'
+                  activeSection === 'All' ? 'rk-btn-primary' : 'rk-btn-secondary'
                 }`}
               >
                 <span>All</span>
@@ -10961,7 +8385,7 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
                         ? 'rk-btn-primary'
                         : isCurrentHere
                           ? 'pill-ice'
-                          : 'tactile-btn'
+                          : 'rk-btn-secondary'
                     }`}
                   >
                     <span>{sec.name}</span>
@@ -10999,15 +8423,19 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
         </div>
       </header>
 
-      {/* MAIN CBT STAGE */}
+      {/* MAIN CBT STAGE (Touch-Swipe Enabled on Mobile) */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 pt-4 pb-28 grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-8 space-y-4 min-w-0">
-          <AnimatePresence mode="wait">
+        <div
+          className="lg:col-span-8 space-y-4 min-w-0"
+          onTouchStart={handleCardTouchStart}
+          onTouchEnd={handleCardTouchEnd}
+        >
+          <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={currentIndex}
-            initial={{ opacity: 0, x: 14 }}
+            initial={{ opacity: 0, x: slideDir * 22 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -14 }}
+            exit={{ opacity: 0, x: slideDir * -22 }}
             transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
             className={`rk-surface p-4 sm:p-6 space-y-4 min-w-0 ${lang === 'hi' ? 'rk-lang-hi' : ''}`}
           >
@@ -11027,28 +8455,29 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
               <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
-                  onClick={() => setFontScale((s) => (s === 0.92 ? 1 : s === 1 ? 1.14 : 0.92))}
+                  onClick={() => { playTick(); setFontScale((s) => (s === 0.92 ? 1 : s === 1 ? 1.14 : 0.92)); }}
                   aria-label="Cycle question font size"
-                  className="tactile-btn min-h-[36px] min-w-[36px] px-2 rounded-[12px] font-mono-num rk-caption font-bold"
+                  className="rk-btn-secondary min-h-[36px] min-w-[36px] px-2 rounded-[12px] font-mono-num rk-caption font-bold"
                 >
                   {fontScale > 1 ? 'A+' : fontScale < 1 ? 'A-' : 'A'}
                 </button>
                 <button
                   type="button"
-                  onClick={onToggleTheme}
+                  onClick={() => { playTick(); onToggleTheme(); }}
                   aria-label="Toggle Light or Dark Theme"
-                  className="tactile-btn min-h-[36px] min-w-[36px] rounded-[12px] flex items-center justify-center"
+                  className="rk-btn-secondary min-h-[36px] min-w-[36px] rounded-[12px] flex items-center justify-center"
                 >
                   {isDark ? <Sun size={14} /> : <Moon size={14} />}
                 </button>
                 <button
                   type="button"
                   onClick={() => {
+                    isSavedMistake ? playSoftTap() : playChime();
                     onToggleMistake(test.id, test.exam_id, currentSubject, currentQ);
                     showToast(isSavedMistake ? 'Removed from Mistake Vault' : 'Saved to Mistake Vault', 'info');
                   }}
                   aria-label={isSavedMistake ? 'Remove from Mistake Vault' : 'Save to Mistake Vault'}
-                  className={`min-h-[36px] px-2.5 rounded-[12px] rk-caption font-bold flex items-center gap-1 ${isSavedMistake ? 'pill-coral' : 'tactile-btn'}`}
+                  className={`min-h-[36px] px-2.5 rounded-[12px] rk-caption font-bold flex items-center gap-1 ${isSavedMistake ? 'pill-coral' : 'rk-btn-secondary'}`}
                 >
                   <Bookmark size={13} />
                   <span>{isSavedMistake ? 'Saved' : 'Save'}</span>
@@ -11225,26 +8654,32 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
 
       {/* THUMB-REACHABLE CBT BOTTOM BAR (ALL TARGETS >= 48px) */}
       <footer
-        className="fixed bottom-0 inset-x-0 z-30 bg-[var(--rk-surface-1)] border-t border-[var(--rk-border-strong)]"
+        className="fixed bottom-0 inset-x-0 z-30 rk-glass-dock border-t border-[var(--rk-border-strong)]"
         style={{ paddingBottom: 'max(8px, env(safe-area-inset-bottom))' }}
       >
         <div className="max-w-6xl mx-auto px-3 sm:px-4 pt-2 flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
-              onClick={() => setAnswers((prev) => { const next = { ...prev }; delete next[currentQ.id]; return next; })}
-              className="tactile-btn min-h-[48px] px-3 sm:px-4 rounded-[12px] rk-caption font-bold"
+              onClick={() => {
+                playSoftTap();
+                setAnswers((prev) => { const next = { ...prev }; delete next[currentQ.id]; return next; });
+              }}
+              className="rk-btn-secondary min-h-[48px] px-3 sm:px-4 rounded-[12px] rk-caption font-bold"
             >
               Clear
             </button>
             <button
               type="button"
-              onClick={() => setMarked((prev) => ({ ...prev, [currentQ.id]: !prev[currentQ.id] }))}
+              onClick={() => {
+                playTick();
+                setMarked((prev) => ({ ...prev, [currentQ.id]: !prev[currentQ.id] }));
+              }}
               aria-pressed={Boolean(marked[currentQ.id])}
               className={`min-h-[48px] px-3 sm:px-4 rounded-[12px] rk-caption font-bold flex items-center gap-1.5 border ${
                 marked[currentQ.id]
                   ? 'bg-[var(--rk-action-soft)] border-[var(--rk-action)] text-[var(--rk-action-ink)]'
-                  : 'tactile-btn'
+                  : 'rk-btn-secondary'
               }`}
             >
               <Flag size={15} />
@@ -11258,7 +8693,7 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
               disabled={posInVisible <= 0}
               onClick={handleGoPrev}
               aria-label="Previous question"
-              className="tactile-btn min-h-[48px] min-w-[48px] px-3 rounded-[12px] rk-caption font-bold disabled:opacity-40 flex items-center justify-center"
+              className="rk-btn-secondary min-h-[48px] min-w-[48px] px-3 rounded-[12px] rk-caption font-bold disabled:opacity-40 flex items-center justify-center"
             >
               <ChevronLeft size={18} />
               <span className="hidden sm:inline ml-0.5">Prev</span>
@@ -11409,13 +8844,22 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
       )}
       </AnimatePresence>
 
-      {/* Mobile 120-Question CBT Palette Drawer */}
+      {/* Mobile 120-Question CBT Palette Drawer (Spring Animated) */}
+      <AnimatePresence>
       {showPaletteMobile && (
-        <div
-          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex justify-end"
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16 }}
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-end"
           onClick={() => setShowPaletteMobile(false)}
         >
-          <div
+          <motion.div
+            initial={{ x: '100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '100%' }}
+            transition={{ type: 'spring', stiffness: 380, damping: 36, mass: 0.85 }}
             className="bg-[var(--rk-surface-1)] border-l border-[var(--rk-border-strong)] w-[320px] max-w-[90vw] h-full p-4 flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
@@ -11431,7 +8875,7 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
                   type="button"
                   onClick={() => setShowPaletteMobile(false)}
                   aria-label="Close Question Palette"
-                  className="w-10 h-10 rounded-[12px] tactile-btn flex items-center justify-center"
+                  className="w-10 h-10 rounded-[12px] rk-btn-secondary flex items-center justify-center"
                 >
                   <X size={16} />
                 </button>
@@ -11442,7 +8886,7 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
                   <button
                     type="button"
                     onClick={() => handleSelectSection('All')}
-                    className={`min-h-[36px] px-3 rounded-[12px] rk-caption font-bold whitespace-nowrap shrink-0 ${activeSection === 'All' ? 'rk-btn-primary' : 'tactile-btn'}`}
+                    className={`min-h-[36px] px-3 rounded-[12px] rk-caption font-bold whitespace-nowrap shrink-0 ${activeSection === 'All' ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
                   >
                     All ({questions.length})
                   </button>
@@ -11451,7 +8895,7 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
                       key={sec.name}
                       type="button"
                       onClick={() => handleSelectSection(sec.name)}
-                      className={`min-h-[36px] px-3 rounded-[12px] rk-caption font-bold whitespace-nowrap shrink-0 ${activeSection === sec.name ? 'rk-btn-primary' : 'tactile-btn'}`}
+                      className={`min-h-[36px] px-3 rounded-[12px] rk-caption font-bold whitespace-nowrap shrink-0 ${activeSection === sec.name ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
                     >
                       {sec.name} ({sec.indices.length})
                     </button>
@@ -11471,7 +8915,12 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
                       key={q.id}
                       ref={(el) => { mobilePaletteBtnRefs.current[qIdx] = el; }}
                       type="button"
-                      onClick={() => { setCurrentIndex(qIdx); setShowPaletteMobile(false); }}
+                      onClick={() => {
+                        playTick();
+                        setSlideDir(qIdx >= currentIndex ? 1 : -1);
+                        setCurrentIndex(qIdx);
+                        setShowPaletteMobile(false);
+                      }}
                       aria-label={`Jump to question ${qIdx + 1}`}
                       className={`rk-palette-cell relative min-h-[44px] rounded-[12px] border font-mono-num rk-caption font-bold flex items-center justify-center ${getPaletteStyle(q)}`}
                     >
@@ -11492,9 +8941,10 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
               <div className="flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-[4px] bg-[var(--rk-action)]" /> Marked ({paletteCounts.mrk})</div>
               <div className="flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-[4px] bg-[var(--rk-surface-2)] border border-[var(--rk-border-strong)]" /> Not Visited ({paletteCounts.notVis})</div>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* Enhanced Visual Pre-Submit Summary Modal */}
       {showSubmitModal && (
@@ -11546,7 +8996,7 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
             <h3 className="rk-display-sm">Leave this test?</h3>
             <p className="rk-body text-[var(--rk-muted)]">Your current timed attempt will not be scored if you exit now.</p>
             <div className="flex justify-end gap-2 pt-1">
-              <button type="button" onClick={() => setShowExitModal(false)} className="tactile-btn min-h-[48px] px-4 rk-caption font-bold">Stay</button>
+              <button type="button" onClick={() => setShowExitModal(false)} className="rk-btn-secondary min-h-[48px] px-4 rk-caption font-bold">Stay</button>
               <button
                 type="button"
                 onClick={() => { try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {} onExit(); }}
@@ -11815,19 +9265,26 @@ function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMistake, onB
   const wrongPctBar = Math.round(((attempt.wrong || 0) / totalQs) * 100);
   const skippedPctBar = Math.max(0, 100 - correctPctBar - wrongPctBar);
 
-  const filteredQs = questions.filter((q) => {
-    const sel = attempt.answers[q.id];
-    if (filter === 'Correct') return sel === q.correct_index;
-    if (filter === 'Wrong') return sel !== undefined && sel !== q.correct_index;
-    if (filter === 'Skipped') return sel === undefined;
-    return true;
-  });
+  const slowestCount = questions.filter((q) => (attempt.questionTimes?.[q.id] || 0) >= 45).length;
+
+  const filteredQs = (filter === 'Slowest'
+    ? [...questions]
+        .filter((q) => (attempt.questionTimes?.[q.id] || 0) > 0)
+        .sort((a, b) => (attempt.questionTimes?.[b.id] || 0) - (attempt.questionTimes?.[a.id] || 0))
+    : questions.filter((q) => {
+        const sel = attempt.answers[q.id];
+        if (filter === 'Correct') return sel === q.correct_index;
+        if (filter === 'Wrong') return sel !== undefined && sel !== q.correct_index;
+        if (filter === 'Skipped') return sel === undefined;
+        return true;
+      }));
 
   const filterCounts = {
     All: questions.length,
     Wrong: attempt.wrong || 0,
     Correct: attempt.correct || 0,
-    Skipped: attempt.skipped || 0
+    Skipped: attempt.skipped || 0,
+    Slowest: slowestCount
   };
 
   return (
@@ -11836,8 +9293,8 @@ function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMistake, onB
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
-          onClick={onBack}
-          className="tactile-btn min-h-[44px] px-4 rounded-[12px] rk-caption font-bold flex items-center gap-1.5"
+          onClick={() => { playTick(); onBack(); }}
+          className="rk-btn-secondary min-h-[44px] px-4 rounded-full rk-caption font-bold flex items-center gap-1.5"
         >
           <ChevronLeft size={16} />
           <span>Back</span>
@@ -11847,6 +9304,7 @@ function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMistake, onB
             <button
               type="button"
               onClick={() => {
+                playTick();
                 setDisplayScore(attempt.score);
                 setRevealPhase(3);
               }}
@@ -11857,9 +9315,9 @@ function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMistake, onB
           )}
           <button
             type="button"
-            onClick={() => setLang((l) => (l === 'en' ? 'hi' : 'en'))}
+            onClick={() => { playTick(); setLang((l) => (l === 'en' ? 'hi' : 'en')); }}
             aria-label="Toggle scorecard language English or Hindi"
-            className="tactile-btn min-h-[44px] w-[68px] rounded-[12px] rk-caption font-bold"
+            className="rk-btn-secondary min-h-[44px] w-[68px] rounded-full rk-caption font-bold"
           >
             {lang === 'en' ? 'EN · हिं' : 'हिं · EN'}
           </button>
@@ -11867,13 +9325,13 @@ function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMistake, onB
             type="button"
             onClick={handleShareScorecard}
             aria-label="Download Scorecard PNG"
-            className="tactile-btn min-h-[44px] px-3.5 rounded-[12px] rk-caption font-bold flex items-center gap-1.5"
+            className="rk-btn-secondary min-h-[44px] px-3.5 rounded-full rk-caption font-bold flex items-center gap-1.5"
           >
             <Share2 size={14} />
             <span className="hidden sm:inline">Share PNG</span>
           </button>
           {test && (
-            <button type="button" onClick={onRetake} className="rk-btn-primary min-h-[44px] px-4 rk-caption font-bold">
+            <button type="button" onClick={() => { playTick(); onRetake(); }} className="rk-btn-primary min-h-[44px] px-4 rounded-full rk-caption font-bold">
               Retake
             </button>
           )}
@@ -12060,10 +9518,12 @@ function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMistake, onB
                           </span>
                         </div>
                         <div className="w-full h-2 rounded-[12px] bg-[var(--rk-surface-3)] overflow-hidden">
-                          <div
-                            className="h-full rounded-[12px]"
-                            style={{ width: `${Math.max(4, sec.scorePct)}%`, backgroundColor: barColor }}
-                          />
+                          {sec.scorePct > 0 && (
+                            <div
+                              className="h-full rounded-[12px]"
+                              style={{ width: `${Math.max(4, sec.scorePct)}%`, backgroundColor: barColor }}
+                            />
+                          )}
                         </div>
                         <div className="flex items-center justify-between rk-caption">
                           <span className="flex items-center gap-2.5 font-mono-num font-bold">
@@ -12088,15 +9548,15 @@ function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMistake, onB
               <section className={`space-y-4 ${lang === 'hi' ? 'rk-lang-hi' : ''}`}>
                 <div className="flex flex-wrap items-center justify-between gap-2.5">
                   <h2 className="font-display text-[18px] font-bold">Question Review</h2>
-                  <div className="rk-surface-sunken p-1 rounded-full flex items-center gap-1 flex-wrap border border-[var(--rk-border)]">
-                    {['All', 'Wrong', 'Correct', 'Skipped'].map((f) => {
+                  <div className="rk-surface-sunken p-1 rounded-full flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full border border-[var(--rk-border)]">
+                    {['All', 'Wrong', 'Correct', 'Skipped', ...(slowestCount > 0 ? ['Slowest'] : [])].map((f) => {
                       const active = filter === f;
                       return (
                         <button
                           key={f}
                           type="button"
                           onClick={() => { playTick(); setFilter(f); }}
-                          className={`relative min-h-[38px] px-3.5 rounded-full rk-caption font-bold flex items-center gap-1.5 transition-colors ${
+                          className={`relative min-h-[38px] px-3.5 rounded-full rk-caption font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
                             active ? 'text-[var(--rk-action-text)]' : 'text-[var(--rk-muted)] hover:text-[var(--rk-ink)]'
                           }`}
                         >
@@ -12152,9 +9612,9 @@ function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMistake, onB
                           {/* Prominent One-Tap Add to Mistake Vault */}
                           <button
                             type="button"
-                            onClick={() => onToggleMistake(test.id, test.exam_id, test.subject, q)}
-                            className={`min-h-[44px] px-3.5 rounded-[12px] rk-caption font-bold flex items-center gap-1.5 ${
-                              isSaved ? 'pill-coral' : 'tactile-btn'
+                            onClick={() => { isSaved ? playSoftTap() : playChime(); onToggleMistake(test.id, test.exam_id, test.subject, q); }}
+                            className={`min-h-[44px] px-3.5 rounded-full rk-caption font-bold flex items-center gap-1.5 ${
+                              isSaved ? 'pill-coral' : 'rk-btn-secondary'
                             }`}
                           >
                             {isSaved ? <BookmarkCheck size={15} /> : <Bookmark size={15} />}
@@ -12218,9 +9678,20 @@ function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMistake, onB
                   })}
 
                   {loadingSolutions && (
-                    <div className="rk-surface p-8 text-center rk-body font-semibold flex items-center justify-center gap-2 text-[var(--rk-muted)]">
-                      <Loader2 size={16} className="animate-spin text-[var(--rk-action)]" />
-                      <span>Loading detailed solutions...</span>
+                    <div className="space-y-3">
+                      {[1, 2].map((sk) => (
+                        <div key={sk} className="rk-surface p-5 space-y-3">
+                          <div className="flex items-center justify-between">
+                            <div className="h-6 w-24 rounded-full rk-shimmer" />
+                            <div className="h-8 w-36 rounded-full rk-shimmer" />
+                          </div>
+                          <div className="h-5 w-4/5 rounded-lg rk-shimmer" />
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div className="h-11 rounded-xl rk-shimmer" />
+                            <div className="h-11 rounded-xl rk-shimmer" />
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   )}
 
@@ -12673,7 +10144,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
             type="button"
             onClick={() => setAdminTab(t.id)}
             className={`py-2 px-4 rounded-full text-xs font-extrabold whitespace-nowrap shrink-0 transition-all ${
-              adminTab === t.id ? 'btn-liquid-blue text-white' : 'tactile-btn'
+              adminTab === t.id ? 'rk-btn-primary' : 'rk-btn-secondary'
             }`}
           >
             {t.label}
@@ -12723,7 +10194,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                     );
                     showToast('Users CSV exported!', 'success');
                   }}
-                  className="tactile-btn px-3.5 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5"
+                  className="rk-btn-secondary px-3.5 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5"
                 >
                   <Download size={13} />
                   <span>Export CSV</span>
@@ -12733,7 +10204,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                 type="button"
                 disabled={usersStatus === 'loading'}
                 onClick={loadAllUsers}
-                className="btn-liquid-blue px-4 py-2 text-xs flex items-center gap-1.5 disabled:opacity-50"
+                className="rk-btn-primary px-4 py-2 text-xs flex items-center gap-1.5 disabled:opacity-50"
               >
                 <RefreshCw size={13} className={usersStatus === 'loading' ? 'animate-spin' : ''} />
                 <span>{usersStatus === 'loading' ? 'Refreshing...' : 'Refresh Users'}</span>
@@ -12743,7 +10214,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
 
           {/* Permission Denied Helper (One-Time Firestore Rule Setup!) */}
           {usersStatus === 'permission_denied' && (
-            <div className="glass-card p-5 space-y-3 border border-amber-400/50">
+            <div className="rk-surface p-5 space-y-3 border border-[var(--rk-gold-border)]">
               <div className="flex items-start gap-3">
                 <div className="w-10 h-10 rounded-2xl pill-butter flex items-center justify-center shrink-0">
                   <Shield size={18} />
@@ -12762,12 +10233,12 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                 <button
                   type="button"
                   onClick={() => copyTextSafe(OWNER_FIRESTORE_RULES_SNIPPET).then(() => showToast('Firestore Owner Rules copied! Paste in Firebase Console.', 'success'))}
-                  className="btn-liquid-blue px-4 py-2 text-xs flex items-center gap-1.5"
+                  className="rk-btn-primary px-4 py-2 text-xs flex items-center gap-1.5"
                 >
                   <Copy size={13} />
                   <span>Copy Firestore Rules</span>
                 </button>
-                <button type="button" onClick={loadAllUsers} className="tactile-btn px-4 py-2 rounded-full text-xs font-bold">
+                <button type="button" onClick={loadAllUsers} className="rk-btn-secondary px-4 py-2 rounded-full text-xs font-bold">
                   I&apos;ve Updated Rules — Retry
                 </button>
               </div>
@@ -12776,7 +10247,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                   <p className="text-xs font-extrabold opacity-80">Public Leaderboard Active Learners ({fallbackLeaderboardUsers.length}):</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {fallbackLeaderboardUsers.map((u) => (
-                      <div key={u.id} className="p-2.5 rounded-xl tactile-btn flex items-center justify-between gap-2">
+                      <div key={u.id} className="p-2.5 rounded-xl rk-btn-secondary flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
                           <CharacterAvatar avatarId={u.avatarId} size={32} fallbackInitial={(u.name || 'A').charAt(0)} />
                           <div className="min-w-0">
@@ -12794,14 +10265,14 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
           )}
 
           {usersStatus === 'error' && (
-            <div className="glass-card p-6 text-center space-y-2">
+            <div className="rk-surface p-6 text-center space-y-2">
               <p className="text-sm font-extrabold text-rose-500">Could not load users</p>
               <p className="text-xs opacity-75">{usersError}</p>
             </div>
           )}
 
           {usersStatus === 'loading' && (
-            <div className="glass-card p-10 text-center flex flex-col items-center gap-2">
+            <div className="rk-surface p-10 text-center flex flex-col items-center gap-2">
               <Loader2 size={22} className="animate-spin text-blue-500" />
               <p className="text-xs font-bold opacity-75">Loading registered users from Firestore...</p>
             </div>
@@ -12816,17 +10287,17 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                   <p className="text-2xl sm:text-3xl font-extrabold text-white tabular-nums">{userStats.totalUsers}</p>
                   <p className="text-[10px] text-slate-300">Signed in accounts</p>
                 </div>
-                <div className="glass-card p-4 space-y-1">
+                <div className="rk-surface p-4 space-y-1">
                   <p className="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Active Today</p>
                   <p className="text-2xl sm:text-3xl font-extrabold tabular-nums">{userStats.activeToday}</p>
                   <p className={`text-[10px] font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Last 24 hours</p>
                 </div>
-                <div className="glass-card p-4 space-y-1">
+                <div className="rk-surface p-4 space-y-1">
                   <p className="text-[10px] font-extrabold text-violet-600 dark:text-violet-400 uppercase tracking-wider">Active 7d</p>
                   <p className="text-2xl sm:text-3xl font-extrabold tabular-nums">{userStats.activeWeek}</p>
                   <p className={`text-[10px] font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Weekly active</p>
                 </div>
-                <div className="glass-card p-4 space-y-1">
+                <div className="rk-surface p-4 space-y-1">
                   <p className="text-[10px] font-extrabold text-blue-600 dark:text-sky-400 uppercase tracking-wider">Total Tests</p>
                   <p className="text-2xl sm:text-3xl font-extrabold tabular-nums">{userStats.totalAttemptsAll}</p>
                   <p className={`text-[10px] font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{userStats.totalSolvedAll.toLocaleString()} Qs solved</p>
@@ -12835,9 +10306,9 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
 
               {/* Legacy Users Info Banner (Only shown if pre-update accounts haven't reopened yet) */}
               {userStats.unsyncedEmailCount > 0 && (
-                <div className="glass-card p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2.5 border border-amber-400/45">
+                <div className="rk-surface p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2.5 border border-[var(--rk-gold-border)]">
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-extrabold text-amber-700 dark:text-amber-300">
+                    <p className="text-xs font-extrabold text-[var(--rk-gold-ink)]">
                       {userStats.unsyncedEmailCount} account{userStats.unsyncedEmailCount === 1 ? '' : 's'} logged in before today&apos;s update
                     </p>
                     <p className={`text-[11px] mt-0.5 leading-snug ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
@@ -12848,7 +10319,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                     href={`https://console.firebase.google.com/project/${APP_CONFIG.FIREBASE_CONFIG.projectId}/authentication/users`}
                     target="_blank"
                     rel="noreferrer"
-                    className="tactile-btn px-3.5 py-2 rounded-full text-[11px] font-extrabold text-blue-600 dark:text-sky-400 shrink-0"
+                    className="rk-btn-secondary px-3.5 py-2 rounded-full text-[11px] font-extrabold text-blue-600 dark:text-sky-400 shrink-0"
                   >
                     Open Firebase Auth ↗
                   </a>
@@ -12857,7 +10328,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
 
               {/* Target Exam Distribution Bar */}
               {userStats.examDistribution.length > 0 && (
-                <div className="glass-card p-4 space-y-2.5">
+                <div className="rk-surface p-4 space-y-2.5">
                   <p className="text-xs font-extrabold uppercase tracking-wider opacity-70">Student Target Exams</p>
                   <div className="flex flex-wrap gap-2">
                     {userStats.examDistribution.map(([examName, cnt]) => (
@@ -12879,13 +10350,13 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                       value={userSearch}
                       onChange={(e) => setUserSearch(e.target.value)}
                       placeholder="Search user by name, email or target exam..."
-                      className="tactile-input w-full rounded-full pl-10 pr-4 py-2.5 text-xs sm:text-sm"
+                      className="rk-input w-full rounded-full pl-10 pr-4 py-2.5 text-xs sm:text-sm"
                     />
                   </div>
                   <select
                     value={userSort}
                     onChange={(e) => setUserSort(e.target.value)}
-                    className="tactile-input rounded-full px-4 py-2.5 text-xs font-bold"
+                    className="rk-input rounded-full px-4 py-2.5 text-xs font-bold"
                   >
                     <option value="recent">Sort: Last Active</option>
                     <option value="xp">Sort: Highest XP</option>
@@ -12907,7 +10378,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                       type="button"
                       onClick={() => setUserFilter(f.id)}
                       className={`px-3 py-1.5 rounded-full text-[11px] font-extrabold whitespace-nowrap shrink-0 ${
-                        userFilter === f.id ? 'btn-liquid-blue text-white' : 'tactile-btn'
+                        userFilter === f.id ? 'rk-btn-primary' : 'rk-btn-secondary'
                       }`}
                     >
                       {f.label}
@@ -12922,7 +10393,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                   const tier = getRankTier(u.xp);
                   const isOwnerRow = u.email.toLowerCase() === OWNER_EMAIL.toLowerCase();
                   return (
-                    <div key={u.id} className="glass-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div key={u.id} className="rk-surface p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="relative shrink-0">
                           <CharacterAvatar avatarId={u.avatarId} size={44} fallbackInitial={u.displayName.charAt(0).toUpperCase()} />
@@ -12968,7 +10439,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                   );
                 })}
                 {userStats.filtered.length === 0 && (
-                  <div className="glass-card p-8 text-center text-xs font-semibold opacity-75">
+                  <div className="rk-surface p-8 text-center text-xs font-semibold opacity-75">
                     No users match this search or filter.
                   </div>
                 )}
@@ -13008,7 +10479,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
               href={`https://dashboard.onesignal.com/apps/${APP_CONFIG.ONESIGNAL_APP_ID}/notifications/new`}
               target="_blank"
               rel="noreferrer"
-              className="btn-liquid-blue w-full py-2.5 text-xs flex items-center justify-center gap-1.5"
+              className="rk-btn-primary w-full py-2.5 text-xs flex items-center justify-center gap-1.5"
             >
               <Bell size={13} />
               <span>Send Push Notification ↗</span>
@@ -13016,7 +10487,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
           </div>
 
           {/* Live Global Announcement Banner */}
-          <div className="glass-card p-5 space-y-4">
+          <div className="rk-surface p-5 space-y-4">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-2xl pill-ice flex items-center justify-center shrink-0">
                 <Megaphone size={17} />
@@ -13032,7 +10503,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
               onChange={(e) => setAnnMessage(e.target.value)}
               rows={3}
               placeholder="e.g., New AAI JE (ATC) Physics Chapter-wise Mocks are LIVE! Check Mocks tab."
-              className="tactile-input w-full rounded-2xl p-3.5 text-xs font-semibold resize-none"
+              className="rk-input w-full rounded-2xl p-3.5 text-xs font-semibold resize-none"
             />
 
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -13046,7 +10517,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                     key={t.id}
                     type="button"
                     onClick={() => setAnnTone(t.id)}
-                    className={`px-3 py-1 rounded-full text-[11px] font-extrabold ${annTone === t.id ? `${t.cls} ring-2 ring-blue-500` : 'tactile-btn opacity-70'}`}
+                    className={`px-3 py-1 rounded-full text-[11px] font-extrabold ${annTone === t.id ? `${t.cls} ring-2 ring-blue-500` : 'rk-btn-secondary opacity-70'}`}
                   >
                     {t.label}
                   </button>
@@ -13055,7 +10526,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
               <button
                 type="button"
                 onClick={() => setAnnActive((v) => !v)}
-                className={`px-3 py-1.5 rounded-full text-[11px] font-extrabold ${annActive ? 'pill-mint' : 'tactile-btn'}`}
+                className={`px-3 py-1.5 rounded-full text-[11px] font-extrabold ${annActive ? 'pill-mint' : 'rk-btn-secondary'}`}
               >
                 {annActive ? 'Banner: ON' : 'Banner: OFF'}
               </button>
@@ -13065,7 +10536,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
               type="button"
               disabled={cloudBusy === 'save-ann'}
               onClick={handleSaveAnnouncement}
-              className="btn-liquid-blue w-full py-2.5 text-xs flex items-center justify-center gap-1.5 disabled:opacity-50"
+              className="rk-btn-primary w-full py-2.5 text-xs flex items-center justify-center gap-1.5 disabled:opacity-50"
             >
               {cloudBusy === 'save-ann' && <Loader2 size={14} className="animate-spin" />}
               <span>Save Broadcast Live</span>
@@ -13074,7 +10545,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
           </div>
 
           {/* Live Daily GK & Current Affairs Publisher */}
-          <div className="lg:col-span-7 glass-card p-5 space-y-4">
+          <div className="lg:col-span-7 rk-surface p-5 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-2xl pill-butter flex items-center justify-center shrink-0">
@@ -13096,14 +10567,14 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                 value={newGkTag}
                 onChange={(e) => setNewGkTag(e.target.value)}
                 placeholder="Tag (Polity / Science)"
-                className="tactile-input rounded-xl px-3 py-2 text-xs font-bold"
+                className="rk-input rounded-xl px-3 py-2 text-xs font-bold"
               />
               <input
                 type="text"
                 value={newGkTitle}
                 onChange={(e) => setNewGkTitle(e.target.value)}
                 placeholder="Capsule Headline..."
-                className="tactile-input sm:col-span-2 rounded-xl px-3 py-2 text-xs font-bold"
+                className="rk-input sm:col-span-2 rounded-xl px-3 py-2 text-xs font-bold"
               />
             </div>
             <textarea
@@ -13111,13 +10582,13 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
               onChange={(e) => setNewGkSummary(e.target.value)}
               rows={2}
               placeholder="Crisp 1-2 line exam-oriented summary or trick..."
-              className="tactile-input w-full rounded-2xl p-3 text-xs resize-none"
+              className="rk-input w-full rounded-2xl p-3 text-xs resize-none"
             />
             <button
               type="button"
               disabled={cloudBusy === 'save-gk'}
               onClick={handleAddDailyGk}
-              className="btn-liquid-blue px-5 py-2.5 text-xs flex items-center gap-1.5 disabled:opacity-50"
+              className="rk-btn-primary px-5 py-2.5 text-xs flex items-center gap-1.5 disabled:opacity-50"
             >
               <Plus size={14} />
               <span>Add &amp; Publish GK Capsule</span>
@@ -13134,7 +10605,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                   <button
                     type="button"
                     onClick={() => handleDeleteDailyGk(g.id)}
-                    className="w-7 h-7 rounded-full tactile-btn flex items-center justify-center text-rose-500 shrink-0"
+                    className="w-7 h-7 rounded-full rk-btn-secondary flex items-center justify-center text-rose-500 shrink-0"
                     title="Remove capsule"
                   >
                     <Trash2 size={12} />
@@ -13148,7 +10619,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
 
       {adminTab === 'upload-tests' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-7 glass-card p-5 space-y-4">
+          <div className="lg:col-span-7 rk-surface p-5 space-y-4">
             {/* 1-JSON 5-Set Chapter Bundle Helper (AAI JE ATC 83-Chapter Registry) */}
             {(() => {
               const atcReg = EXAM_CHAPTER_REGISTRY['aai-je-atc'];
@@ -13174,7 +10645,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                         setHelperSubj(nextS.name);
                         setHelperChSlug(nextS.chapters[0].slug);
                       }}
-                      className="tactile-input rounded-xl px-3 py-2 text-xs font-bold"
+                      className="rk-input rounded-xl px-3 py-2 text-xs font-bold"
                     >
                       {atcReg.subjects.map((s) => (
                         <option key={s.name} value={s.name}>{s.name} ({s.chapters.length} Chs)</option>
@@ -13183,7 +10654,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                     <select
                       value={chObj.slug}
                       onChange={(e) => setHelperChSlug(e.target.value)}
-                      className="tactile-input rounded-xl px-3 py-2 text-xs font-bold"
+                      className="rk-input rounded-xl px-3 py-2 text-xs font-bold"
                     >
                       {subjObj.chapters.map((c, idx) => (
                         <option key={c.slug} value={c.slug}>
@@ -13196,7 +10667,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                     <button
                       type="button"
                       onClick={() => copyTextSafe(buildChapter5SetPrompt('aai-je-atc', subjObj.name, chObj)).then(() => showToast(`5-Set AI Prompt copied for ${chObj.name}!`, 'success'))}
-                      className="btn-liquid-blue px-3.5 py-1.5 text-[11px] flex items-center gap-1.5"
+                      className="rk-btn-primary px-3.5 py-1.5 text-[11px] flex items-center gap-1.5"
                     >
                       <Sparkles size={13} />
                       <span>Copy 5-Set AI Prompt</span>
@@ -13207,7 +10678,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                         setLoadedTestFile(null);
                         setTestJsonText(JSON.stringify(SAMPLE_CHAPTER_5SET_BUNDLE, null, 2));
                       }}
-                      className="tactile-btn px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5"
+                      className="rk-btn-secondary px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5"
                     >
                       <FileJson size={13} className="text-blue-600" />
                       <span>Load 5-Set Sample</span>
@@ -13218,7 +10689,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                         setLoadedTestFile(null);
                         setTestJsonText(JSON.stringify(SAMPLE_TEST_JSON, null, 2));
                       }}
-                      className="tactile-btn px-3 py-1.5 rounded-full text-[11px] font-bold"
+                      className="rk-btn-secondary px-3 py-1.5 rounded-full text-[11px] font-bold"
                     >
                       Single Sample
                     </button>
@@ -13230,7 +10701,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
             <label
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => { e.preventDefault(); handleTestFileUpload(e.dataTransfer.files?.[0]); }}
-              className="block tactile-input rounded-2xl p-4 text-center cursor-pointer border-2 border-dashed border-blue-400/50 hover:border-blue-500 transition-colors"
+              className="block rk-input rounded-2xl p-4 text-center cursor-pointer border-2 border-dashed border-blue-400/50 hover:border-blue-500 transition-colors"
             >
               <input
                 type="file"
@@ -13253,7 +10724,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
             </label>
 
             {loadedTestFile ? (
-              <div className="tactile-input rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div className="rk-input rounded-2xl p-4 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-10 h-10 rounded-xl pill-ice flex items-center justify-center shrink-0">
                     <FileJson size={18} />
@@ -13269,7 +10740,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                   type="button"
                   disabled={cloudBusy === 'publish-test'}
                   onClick={() => setLoadedTestFile(null)}
-                  className="tactile-btn px-3 py-1.5 rounded-full text-xs font-bold text-rose-500 shrink-0 disabled:opacity-40"
+                  className="rk-btn-secondary px-3 py-1.5 rounded-full text-xs font-bold text-rose-500 shrink-0 disabled:opacity-40"
                 >
                   Clear
                 </button>
@@ -13281,7 +10752,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                 rows={12}
                 spellCheck={false}
                 placeholder='Paste RANKOS Test / PYQ JSON object or array of tests [ { ... }, { ... } ]'
-                className="tactile-input w-full rounded-2xl p-4 font-mono text-xs leading-relaxed resize-y"
+                className="rk-input w-full rounded-2xl p-4 font-mono text-xs leading-relaxed resize-y"
               />
             )}
 
@@ -13301,14 +10772,14 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
             )}
 
             {uploadProgress && (
-              <div className="glass-card p-3.5 space-y-2">
+              <div className="rk-surface p-3.5 space-y-2">
                 <div className="flex items-center justify-between text-xs font-extrabold">
                   <span className="truncate pr-2">Uploading {uploadProgress.current} / {uploadProgress.total}: {uploadProgress.title}</span>
                   <span className="tabular-nums text-blue-600 dark:text-sky-400 shrink-0">
                     {Math.round((uploadProgress.current / uploadProgress.total) * 100)}%
                   </span>
                 </div>
-                <div className="w-full h-2 rounded-full tactile-input overflow-hidden p-0.5">
+                <div className="w-full h-2 rounded-full rk-input overflow-hidden p-0.5">
                   <div
                     className="h-full rounded-full bg-gradient-to-r from-sky-400 via-blue-500 to-emerald-400 transition-all duration-300"
                     style={{ width: `${Math.round((uploadProgress.current / uploadProgress.total) * 100)}%` }}
@@ -13321,7 +10792,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
               type="button"
               disabled={!testValidation.valid || cloudBusy === 'publish-test'}
               onClick={publishTest}
-              className="btn-liquid-blue w-full py-3 text-sm flex items-center justify-center gap-2 disabled:opacity-45 disabled:cursor-not-allowed"
+              className="rk-btn-primary w-full py-3 text-sm flex items-center justify-center gap-2 disabled:opacity-45 disabled:cursor-not-allowed"
             >
               {cloudBusy === 'publish-test' && <Loader2 size={15} className="animate-spin" />}
               <span>
@@ -13334,10 +10805,10 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
             </button>
           </div>
 
-          <div className="lg:col-span-5 glass-card p-5 space-y-4">
+          <div className="lg:col-span-5 rk-surface p-5 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-extrabold">Live Student Preview</h3>
-              <button type="button" onClick={() => setPreviewLang((l) => (l === 'en' ? 'hi' : 'en'))} className="tactile-btn px-3 py-1 rounded-full text-xs font-extrabold">{previewLang === 'en' ? 'EN' : 'HI'}</button>
+              <button type="button" onClick={() => setPreviewLang((l) => (l === 'en' ? 'hi' : 'en'))} className="rk-btn-secondary px-3 py-1 rounded-full text-xs font-extrabold">{previewLang === 'en' ? 'EN' : 'HI'}</button>
             </div>
             {testValidation.valid && bulkSummary ? (
               <div className="space-y-3 max-h-[540px] overflow-y-auto pr-1">
@@ -13356,7 +10827,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                     <select
                       value={previewTestIdx}
                       onChange={(e) => setPreviewTestIdx(Number(e.target.value))}
-                      className="tactile-input w-full rounded-xl px-3 py-1.5 text-[11px] font-bold"
+                      className="rk-input w-full rounded-xl px-3 py-1.5 text-[11px] font-bold"
                     >
                       {bulkSummary.list.map((item, idx) => (
                         <option key={item.id} value={idx}>
@@ -13419,7 +10890,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
           : [];
         return (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div className="lg:col-span-7 glass-card p-5 space-y-4">
+            <div className="lg:col-span-7 rk-surface p-5 space-y-4">
               <div className="p-3.5 rounded-2xl pill-ice space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-extrabold uppercase tracking-wider">AAI ATC Chapter Notes Helper (Single or Bulk Array)</span>
@@ -13433,7 +10904,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                       setHelperSubj(nextS.name);
                       setHelperChSlug(nextS.chapters[0].slug);
                     }}
-                    className="tactile-input rounded-xl px-3 py-2 text-xs font-bold"
+                    className="rk-input rounded-xl px-3 py-2 text-xs font-bold"
                   >
                     {atcReg.subjects.map((s) => (
                       <option key={s.name} value={s.name}>{s.name} ({s.chapters.length} Chs)</option>
@@ -13442,7 +10913,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                   <select
                     value={chObj.slug}
                     onChange={(e) => setHelperChSlug(e.target.value)}
-                    className="tactile-input rounded-xl px-3 py-2 text-xs font-bold"
+                    className="rk-input rounded-xl px-3 py-2 text-xs font-bold"
                   >
                     {subjObj.chapters.map((c, idx) => (
                       <option key={c.slug} value={c.slug}>
@@ -13455,11 +10926,11 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                   <button
                     type="button"
                     onClick={() => copyTextSafe(buildChapterNotePrompt('aai-je-atc', subjObj.name, chObj)).then(() => showToast(`Chapter Note AI Prompt copied for ${chObj.name}!`, 'success'))}
-                    className="btn-liquid-blue px-3.5 py-1.5 text-[11px] flex items-center gap-1.5"
+                    className="rk-btn-primary px-3.5 py-1.5 text-[11px] flex items-center gap-1.5"
                   >
                     <Sparkles size={13} /><span>Copy Chapter Note Prompt</span>
                   </button>
-                  <button type="button" onClick={() => setNoteJsonText(JSON.stringify(SAMPLE_NOTE_JSON, null, 2))} className="tactile-btn px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5">
+                  <button type="button" onClick={() => setNoteJsonText(JSON.stringify(SAMPLE_NOTE_JSON, null, 2))} className="rk-btn-secondary px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5">
                     <FileJson size={13} className="text-blue-600" /><span>Load Sample</span>
                   </button>
                 </div>
@@ -13468,7 +10939,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
               <label
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={(e) => { e.preventDefault(); handleFileUpload(e.dataTransfer.files?.[0], setNoteJsonText); }}
-                className="block tactile-input rounded-2xl p-4 text-center cursor-pointer border-2 border-dashed border-blue-400/50"
+                className="block rk-input rounded-2xl p-4 text-center cursor-pointer border-2 border-dashed border-blue-400/50"
               >
                 <input type="file" accept=".json,application/json" className="hidden" onChange={(e) => { handleFileUpload(e.target.files?.[0], setNoteJsonText); e.target.value = ''; }} />
                 <div className="flex items-center justify-center gap-2 text-xs font-bold text-blue-600 dark:text-sky-400"><Upload size={15} /><span>Drop single or multi-chapter short notes (.json) here</span></div>
@@ -13479,7 +10950,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                 rows={12}
                 spellCheck={false}
                 placeholder='Paste single Note JSON { ... } or bulk array [ { ... }, { ... } ]'
-                className="tactile-input w-full rounded-2xl p-4 font-mono text-xs leading-relaxed resize-y"
+                className="rk-input w-full rounded-2xl p-4 font-mono text-xs leading-relaxed resize-y"
               />
               {noteJsonText.trim() && (
                 <div className={`rounded-2xl p-3.5 text-xs font-bold flex items-center gap-2 ${noteValidation.valid ? 'pill-mint' : 'pill-coral'}`}>
@@ -13493,7 +10964,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                   </span>
                 </div>
               )}
-              <button type="button" disabled={!noteValidation.valid || cloudBusy === 'publish-note'} onClick={publishNote} className="btn-liquid-blue w-full py-3 text-sm flex items-center justify-center gap-2 disabled:opacity-45">
+              <button type="button" disabled={!noteValidation.valid || cloudBusy === 'publish-note'} onClick={publishNote} className="rk-btn-primary w-full py-3 text-sm flex items-center justify-center gap-2 disabled:opacity-45">
                 {cloudBusy === 'publish-note' && <Loader2 size={15} className="animate-spin" />}
                 <span>
                   {cloudBusy === 'publish-note'
@@ -13505,7 +10976,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
               </button>
             </div>
 
-            <div className="lg:col-span-5 glass-card p-5 space-y-3">
+            <div className="lg:col-span-5 rk-surface p-5 space-y-3">
               <h3 className="text-sm font-extrabold">Live Notes Preview</h3>
               {noteList.length > 0 ? (
                 <div className="space-y-3 max-h-[520px] overflow-y-auto pr-1">
@@ -13542,11 +11013,11 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
         <div className="space-y-4">
           <div className="relative">
             <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input type="text" value={manageQuery} onChange={(e) => setManageQuery(e.target.value)} placeholder="Search live tests, PYQs, or short notes..." className="tactile-input w-full rounded-full pl-11 pr-4 py-2.5 text-sm" />
+            <input type="text" value={manageQuery} onChange={(e) => setManageQuery(e.target.value)} placeholder="Search live tests, PYQs, or short notes..." className="rk-input w-full rounded-full pl-11 pr-4 py-2.5 text-sm" />
           </div>
           <div className="space-y-3">
             {appState.tests.filter((t) => !manageQuery.trim() || t.title.toLowerCase().includes(manageQuery.toLowerCase()) || t.exam_id.includes(manageQuery.toLowerCase())).map((t) => (
-              <div key={t.id} className="glass-card p-4 flex flex-wrap items-center justify-between gap-3">
+              <div key={t.id} className="rk-surface p-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
                     <span className="pill-ice text-[10px] font-bold px-2 py-0.5 rounded-full">{t.exam_id}</span>
@@ -13572,7 +11043,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                       }
                       setEditingItem({ type: 'test', data: JSON.parse(JSON.stringify(ready)), qIndex: 0 });
                     }}
-                    className="tactile-btn px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1"
+                    className="rk-btn-secondary px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1"
                   >
                     <Edit3 size={13} /><span>Quick Edit</span>
                   </button>
@@ -13587,7 +11058,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                       }
                       downloadJsonFile(`${ready.id}.json`, ready);
                     }}
-                    className="tactile-btn w-8 h-8 rounded-full flex items-center justify-center"
+                    className="rk-btn-secondary w-8 h-8 rounded-full flex items-center justify-center"
                     title="Export JSON"
                   >
                     <Download size={13} />
@@ -13613,7 +11084,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                         }
                       }
                     })}
-                    className="tactile-btn w-8 h-8 rounded-full flex items-center justify-center text-rose-500"
+                    className="rk-btn-secondary w-8 h-8 rounded-full flex items-center justify-center text-rose-500"
                     title="Delete"
                   >
                     <Trash2 size={13} />
@@ -13622,7 +11093,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
               </div>
             ))}
             {appState.notes.filter((n) => !manageQuery.trim() || n.chapter.toLowerCase().includes(manageQuery.toLowerCase()) || n.exam_id.includes(manageQuery.toLowerCase())).map((n) => (
-              <div key={n.id} className="glass-card p-4 flex flex-wrap items-center justify-between gap-3">
+              <div key={n.id} className="rk-surface p-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
                     <span className="pill-ice text-[10px] font-bold px-2 py-0.5 rounded-full">{n.exam_id}</span>
@@ -13632,8 +11103,8 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                   <h4 className="text-sm font-extrabold">{n.chapter}</h4>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button type="button" onClick={() => setEditingItem({ type: 'note', data: JSON.parse(JSON.stringify(n)), qIndex: 0 })} className="tactile-btn px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1"><Edit3 size={13} /><span>Quick Edit</span></button>
-                  <button type="button" onClick={() => downloadJsonFile(`${n.id}.json`, n)} className="tactile-btn w-8 h-8 rounded-full flex items-center justify-center" title="Export JSON"><Download size={13} /></button>
+                  <button type="button" onClick={() => setEditingItem({ type: 'note', data: JSON.parse(JSON.stringify(n)), qIndex: 0 })} className="rk-btn-secondary px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1"><Edit3 size={13} /><span>Quick Edit</span></button>
+                  <button type="button" onClick={() => downloadJsonFile(`${n.id}.json`, n)} className="rk-btn-secondary w-8 h-8 rounded-full flex items-center justify-center" title="Export JSON"><Download size={13} /></button>
                   <button
                     type="button"
                     onClick={() => setConfirmDialog({
@@ -13655,7 +11126,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                         }
                       }
                     })}
-                    className="tactile-btn w-8 h-8 rounded-full flex items-center justify-center text-rose-500"
+                    className="rk-btn-secondary w-8 h-8 rounded-full flex items-center justify-center text-rose-500"
                     title="Delete"
                   >
                     <Trash2 size={13} />
@@ -13669,7 +11140,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
 
       {adminTab === 'exams' && (
         <div className="space-y-5">
-          <div className="glass-card p-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="rk-surface p-5 flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-extrabold">Cloud Starter Seed Sync</h3>
@@ -13683,14 +11154,14 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
               type="button"
               disabled={cloudBusy === 'seed-cloud' || cloudStatus !== 'live'}
               onClick={handleUploadStarterSeedToCloud}
-              className="btn-liquid-blue px-4 py-2.5 text-xs flex items-center gap-1.5 disabled:opacity-50"
+              className="rk-btn-primary px-4 py-2.5 text-xs flex items-center gap-1.5 disabled:opacity-50"
             >
               {cloudBusy === 'seed-cloud' ? <Loader2 size={14} className="animate-spin" /> : <Database size={14} />}
               <span>{cloudBusy === 'seed-cloud' ? 'Uploading Seed Packs...' : 'Upload Starter Seed Data to Cloud'}</span>
             </button>
           </div>
 
-          <div className="glass-card p-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="rk-surface p-5 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="text-base font-extrabold">Full Platform Backup</h3>
               <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Export or restore all {appState.exams.length} exams, tests, PYQs, short notes, and student votes.</p>
@@ -13709,11 +11180,11 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
                   });
                   showToast('Full backup downloaded!', 'success');
                 }}
-                className="btn-liquid-blue px-4 py-2 text-xs flex items-center gap-1.5"
+                className="rk-btn-primary px-4 py-2 text-xs flex items-center gap-1.5"
               >
                 <Download size={14} /><span>Export Full Backup (.json)</span>
               </button>
-              <label className="tactile-btn px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+              <label className="rk-btn-secondary px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer">
                 <Upload size={14} /><span>Import Backup (.json)</span>
                 <input type="file" accept=".json,application/json" className="hidden" onChange={(e) => handleImportBackup(e.target.files?.[0])} />
               </label>
@@ -13735,7 +11206,7 @@ function OwnerAdminStudio({ appState, setAppState, cloudStatus, globalAnnounceme
             </div>
           </div>
 
-          <div className="glass-card p-5 space-y-3">
+          <div className="rk-surface p-5 space-y-3">
             <h3 className="text-base font-extrabold">{appState.exams.length}-Exam Rollout Control</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {appState.exams.map((ex) => (
@@ -13821,39 +11292,39 @@ function QuickEditModal({ editingItem, setEditingItem, onSave, saving = false })
 
     return (
       <div className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-md flex items-center justify-center p-4">
-        <div className="glass-card w-full max-w-2xl max-h-[88vh] flex flex-col p-5">
+        <div className="rk-surface w-full max-w-2xl max-h-[88vh] flex flex-col p-5">
           <div className="flex items-center justify-between mb-3">
             <div>
               <h3 className="text-base font-extrabold">Quick Edit — {data.title}</h3>
               <p className="text-xs opacity-70">Edit any question inline without re-uploading JSON</p>
             </div>
-            <button type="button" onClick={() => setEditingItem(null)} className="w-8 h-8 rounded-full tactile-btn flex items-center justify-center"><X size={15} /></button>
+            <button type="button" onClick={() => setEditingItem(null)} className="w-8 h-8 rounded-full rk-btn-secondary flex items-center justify-center"><X size={15} /></button>
           </div>
           <div className="flex items-center gap-1.5 overflow-x-auto pb-2 mb-3">
             {data.questions.map((item, idx) => (
-              <button key={item.id} type="button" onClick={() => setEditingItem({ ...editingItem, qIndex: idx })} className={`px-3 py-1 rounded-full text-xs font-bold shrink-0 ${idx === qIndex ? 'btn-liquid-blue text-white' : 'tactile-btn'}`}>Q{idx + 1}</button>
+              <button key={item.id} type="button" onClick={() => setEditingItem({ ...editingItem, qIndex: idx })} className={`px-3 py-1 rounded-full text-xs font-bold shrink-0 ${idx === qIndex ? 'rk-btn-primary' : 'rk-btn-secondary'}`}>Q{idx + 1}</button>
             ))}
           </div>
           <div className="overflow-y-auto space-y-3 pr-1 flex-1">
             <div>
               <label className="text-[11px] font-bold uppercase opacity-75">Question (English)</label>
-              <textarea value={q.question.en} onChange={(e) => updateQ((x) => { x.question.en = e.target.value; })} rows={2} className="tactile-input w-full rounded-2xl p-3 text-xs mt-1" />
+              <textarea value={q.question.en} onChange={(e) => updateQ((x) => { x.question.en = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
             </div>
             <div>
               <label className="text-[11px] font-bold uppercase opacity-75">Question (Hindi)</label>
-              <textarea value={q.question.hi} onChange={(e) => updateQ((x) => { x.question.hi = e.target.value; })} rows={2} className="tactile-input w-full rounded-2xl p-3 text-xs mt-1" />
+              <textarea value={q.question.hi} onChange={(e) => updateQ((x) => { x.question.hi = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {q.options.en.map((opt, oi) => (
                 <div key={oi}>
                   <label className="text-[11px] font-bold opacity-75">Option {String.fromCharCode(65 + oi)} (EN)</label>
-                  <input type="text" value={opt} onChange={(e) => updateQ((x) => { x.options.en[oi] = e.target.value; })} className="tactile-input w-full rounded-xl px-3 py-2 text-xs mt-1" />
+                  <input type="text" value={opt} onChange={(e) => updateQ((x) => { x.options.en[oi] = e.target.value; })} className="rk-input w-full rounded-xl px-3 py-2 text-xs mt-1" />
                 </div>
               ))}
             </div>
             <div>
               <label className="text-[11px] font-bold uppercase opacity-75">Correct Option</label>
-              <select value={q.correct_index} onChange={(e) => updateQ((x) => { x.correct_index = Number(e.target.value); })} className="tactile-input rounded-full px-3.5 py-2 text-xs font-bold ml-3">
+              <select value={q.correct_index} onChange={(e) => updateQ((x) => { x.correct_index = Number(e.target.value); })} className="rk-input rounded-full px-3.5 py-2 text-xs font-bold ml-3">
                 {[0, 1, 2, 3].map((i) => <option key={i} value={i}>Option {String.fromCharCode(65 + i)}</option>)}
               </select>
             </div>
@@ -13865,11 +11336,11 @@ function QuickEditModal({ editingItem, setEditingItem, onSave, saving = false })
                   <div key={solKey} className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div>
                       <label className="text-[11px] font-bold uppercase opacity-75">{labelMap[solKey]} (EN)</label>
-                      <textarea value={val.en || ''} onChange={(e) => updateQ((x) => { x.solution[solKey].en = e.target.value; })} rows={2} className="tactile-input w-full rounded-2xl p-3 text-xs mt-1" />
+                      <textarea value={val.en || ''} onChange={(e) => updateQ((x) => { x.solution[solKey].en = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
                     </div>
                     <div>
                       <label className="text-[11px] font-bold uppercase opacity-75">{labelMap[solKey]} (HI)</label>
-                      <textarea value={val.hi || ''} onChange={(e) => updateQ((x) => { x.solution[solKey].hi = e.target.value; })} rows={2} className="tactile-input w-full rounded-2xl p-3 text-xs mt-1" />
+                      <textarea value={val.hi || ''} onChange={(e) => updateQ((x) => { x.solution[solKey].hi = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
                     </div>
                   </div>
                 );
@@ -13877,14 +11348,14 @@ function QuickEditModal({ editingItem, setEditingItem, onSave, saving = false })
               return (
                 <div key={solKey}>
                   <label className="text-[11px] font-bold uppercase opacity-75">{labelMap[solKey]}</label>
-                  <textarea value={val || ''} onChange={(e) => updateQ((x) => { x.solution[solKey] = e.target.value; })} rows={2} className="tactile-input w-full rounded-2xl p-3 text-xs mt-1" />
+                  <textarea value={val || ''} onChange={(e) => updateQ((x) => { x.solution[solKey] = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
                 </div>
               );
             })}
           </div>
           <div className="flex justify-end gap-2 pt-4 mt-2 border-t border-slate-200/60 dark:border-slate-700/60">
-            <button type="button" onClick={() => setEditingItem(null)} className="tactile-btn px-4 py-2 rounded-full text-xs font-bold">Cancel</button>
-            <button type="button" disabled={saving} onClick={onSave} className="btn-liquid-blue px-5 py-2 text-xs flex items-center gap-1.5 disabled:opacity-50">{saving && <Loader2 size={13} className="animate-spin" />}<span>{saving ? "Saving..." : "Save Changes"}</span></button>
+            <button type="button" onClick={() => setEditingItem(null)} className="rk-btn-secondary px-4 py-2 rounded-full text-xs font-bold">Cancel</button>
+            <button type="button" disabled={saving} onClick={onSave} className="rk-btn-primary px-5 py-2 text-xs flex items-center gap-1.5 disabled:opacity-50">{saving && <Loader2 size={13} className="animate-spin" />}<span>{saving ? "Saving..." : "Save Changes"}</span></button>
           </div>
         </div>
       </div>
@@ -13900,37 +11371,37 @@ function QuickEditModal({ editingItem, setEditingItem, onSave, saving = false })
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-md flex items-center justify-center p-4">
-      <div className="glass-card w-full max-w-2xl max-h-[88vh] flex flex-col p-5">
+      <div className="rk-surface w-full max-w-2xl max-h-[88vh] flex flex-col p-5">
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-base font-extrabold">Quick Edit — {data.chapter}</h3>
-          <button type="button" onClick={() => setEditingItem(null)} className="w-8 h-8 rounded-full tactile-btn flex items-center justify-center"><X size={15} /></button>
+          <button type="button" onClick={() => setEditingItem(null)} className="w-8 h-8 rounded-full rk-btn-secondary flex items-center justify-center"><X size={15} /></button>
         </div>
         <div className="flex items-center gap-1.5 pb-2 mb-3 overflow-x-auto">
           {data.sections.map((_, idx) => (
-            <button key={idx} type="button" onClick={() => setEditingItem({ ...editingItem, qIndex: idx })} className={`px-3 py-1 rounded-full text-xs font-bold shrink-0 ${idx === qIndex ? 'btn-liquid-blue text-white' : 'tactile-btn'}`}>Section {idx + 1}</button>
+            <button key={idx} type="button" onClick={() => setEditingItem({ ...editingItem, qIndex: idx })} className={`px-3 py-1 rounded-full text-xs font-bold shrink-0 ${idx === qIndex ? 'rk-btn-primary' : 'rk-btn-secondary'}`}>Section {idx + 1}</button>
           ))}
         </div>
         <div className="overflow-y-auto space-y-3 pr-1 flex-1">
           <div>
             <label className="text-[11px] font-bold uppercase opacity-75">Heading</label>
-            <input type="text" value={sec.heading} onChange={(e) => updateSec((x) => { x.heading = e.target.value; })} className="tactile-input w-full rounded-xl px-3 py-2 text-xs mt-1" />
+            <input type="text" value={sec.heading} onChange={(e) => updateSec((x) => { x.heading = e.target.value; })} className="rk-input w-full rounded-xl px-3 py-2 text-xs mt-1" />
           </div>
           <div>
             <label className="text-[11px] font-bold uppercase opacity-75">Core Concept</label>
-            <textarea value={sec.core_concept} onChange={(e) => updateSec((x) => { x.core_concept = e.target.value; })} rows={2} className="tactile-input w-full rounded-2xl p-3 text-xs mt-1" />
+            <textarea value={sec.core_concept} onChange={(e) => updateSec((x) => { x.core_concept = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
           </div>
           <div>
             <label className="text-[11px] font-bold uppercase opacity-75">10-Second Short Trick</label>
-            <textarea value={sec.short_trick} onChange={(e) => updateSec((x) => { x.short_trick = e.target.value; })} rows={2} className="tactile-input w-full rounded-2xl p-3 text-xs mt-1" />
+            <textarea value={sec.short_trick} onChange={(e) => updateSec((x) => { x.short_trick = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
           </div>
           <div>
             <label className="text-[11px] font-bold uppercase opacity-75">Common Exam Trap</label>
-            <textarea value={sec.exam_trap} onChange={(e) => updateSec((x) => { x.exam_trap = e.target.value; })} rows={2} className="tactile-input w-full rounded-2xl p-3 text-xs mt-1" />
+            <textarea value={sec.exam_trap} onChange={(e) => updateSec((x) => { x.exam_trap = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
           </div>
         </div>
         <div className="flex justify-end gap-2 pt-4 mt-2 border-t border-slate-200/60 dark:border-slate-700/60">
-          <button type="button" onClick={() => setEditingItem(null)} className="tactile-btn px-4 py-2 rounded-full text-xs font-bold">Cancel</button>
-          <button type="button" disabled={saving} onClick={onSave} className="btn-liquid-blue px-5 py-2 text-xs flex items-center gap-1.5 disabled:opacity-50">{saving && <Loader2 size={13} className="animate-spin" />}<span>{saving ? "Saving..." : "Save Changes"}</span></button>
+          <button type="button" onClick={() => setEditingItem(null)} className="rk-btn-secondary px-4 py-2 rounded-full text-xs font-bold">Cancel</button>
+          <button type="button" disabled={saving} onClick={onSave} className="rk-btn-primary px-5 py-2 text-xs flex items-center gap-1.5 disabled:opacity-50">{saving && <Loader2 size={13} className="animate-spin" />}<span>{saving ? "Saving..." : "Save Changes"}</span></button>
         </div>
       </div>
     </div>

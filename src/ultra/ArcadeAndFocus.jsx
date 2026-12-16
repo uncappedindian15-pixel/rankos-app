@@ -5,6 +5,7 @@ import {
   Sparkles, Clock, Award, CheckCircle2, XCircle
 } from 'lucide-react';
 import { ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, AnimatedNumber, EclipseHalo } from './motion';
+import { playTick, playCombo, playSoftTap, playSuccess } from './sound';
 
 // ================================================================
 // 1. ULTRA PRO MAX FOCUS MODE TIMER (Image 1 Eclipse Focus Ring!)
@@ -256,10 +257,29 @@ export function UltraSpeedBlitzScreen({
   const [attemptsCount, setAttemptsCount] = useState(0);
   const [xpWon, setXpWon] = useState(0);
   const [flashState, setFlashState] = useState(null);
+  const [pickedIdx, setPickedIdx] = useState(null);
   const awardedRef = useRef(false);
 
   const multiplier = combo >= 4 ? 3 : combo >= 2 ? 2 : 1;
   const currentQ = questionPool[qIdx % Math.max(1, questionPool.length)];
+  const qPromptText = useMemo(() => {
+    if (!currentQ) return '';
+    if (currentQ.question) {
+      return typeof currentQ.question === 'string'
+        ? currentQ.question
+        : (currentQ.question[lang] || currentQ.question.en || '');
+    }
+    return getBilingualText ? getBilingualText(currentQ.text, lang) : String(currentQ.text || '');
+  }, [currentQ, lang, getBilingualText]);
+
+  const qOptionList = useMemo(() => {
+    if (!currentQ || !currentQ.options) return [];
+    if (Array.isArray(currentQ.options)) {
+      return currentQ.options.map((opt) => (getBilingualText ? getBilingualText(opt, lang) : String(opt || '')));
+    }
+    const list = currentQ.options[lang] || currentQ.options.en || [];
+    return Array.isArray(list) ? list : [];
+  }, [currentQ, lang, getBilingualText]);
 
   useEffect(() => {
     if (phase !== 'playing') return;
@@ -267,6 +287,7 @@ export function UltraSpeedBlitzScreen({
       setTimeLeft((prev) => {
         if (prev <= 1) {
           clearInterval(id);
+          playSuccess();
           setPhase('summary');
           return 0;
         }
@@ -284,6 +305,7 @@ export function UltraSpeedBlitzScreen({
   }, [phase, xpWon, onAwardXp]);
 
   const startBlitz = () => {
+    playTick();
     awardedRef.current = false;
     setTimeLeft(60);
     setQIdx(Math.floor(Math.random() * Math.max(1, questionPool.length)));
@@ -293,29 +315,34 @@ export function UltraSpeedBlitzScreen({
     setAttemptsCount(0);
     setXpWon(0);
     setFlashState(null);
+    setPickedIdx(null);
     setPhase('playing');
   };
 
   const handlePick = (idx) => {
     if (phase !== 'playing' || !currentQ || flashState) return;
+    setPickedIdx(idx);
     const correct = idx === currentQ.correct_index;
     setAttemptsCount((a) => a + 1);
     if (correct) {
       const nextCombo = combo + 1;
       const mult = nextCombo >= 4 ? 3 : nextCombo >= 2 ? 2 : 1;
+      playCombo(nextCombo);
       setCombo(nextCombo);
       setBestCombo((b) => Math.max(b, nextCombo));
       setHits((h) => h + 1);
       setXpWon((x) => x + 10 * mult);
       setFlashState('right');
     } else {
+      playSoftTap();
       setCombo(0);
       setFlashState('wrong');
     }
     setTimeout(() => {
       setFlashState(null);
+      setPickedIdx(null);
       setQIdx((i) => i + 1);
-    }, 240);
+    }, 280);
   };
 
   const accuracy = attemptsCount > 0 ? Math.round((hits / attemptsCount) * 100) : 0;
@@ -442,7 +469,7 @@ export function UltraSpeedBlitzScreen({
               />
             </div>
 
-            {/* Animated Question Card */}
+            {/* Animated Question Card with Combo Aura */}
             <AnimatePresence mode="wait">
               <motion.div
                 key={qIdx}
@@ -455,14 +482,28 @@ export function UltraSpeedBlitzScreen({
                       ? 'var(--rk-success)'
                       : flashState === 'wrong'
                       ? 'var(--rk-danger)'
+                      : multiplier === 3
+                      ? 'var(--rk-gold)'
+                      : multiplier === 2
+                      ? 'var(--rk-terracotta)'
                       : 'var(--rk-border-strong)'
                 }}
                 exit={{ opacity: 0, x: -24 }}
-                transition={{ duration: 0.18 }}
+                transition={{ duration: 0.16 }}
                 className="rk-surface p-5 sm:p-6 space-y-5 border-2"
+                style={
+                  multiplier >= 2 && !flashState
+                    ? {
+                        boxShadow:
+                          multiplier === 3
+                            ? '0 0 28px -8px rgba(230,190,115,0.45)'
+                            : '0 0 24px -8px rgba(37,87,245,0.35)'
+                      }
+                    : undefined
+                }
               >
                 <div className="flex items-center justify-between text-xs text-[var(--rk-muted)]">
-                  <span className="font-bold uppercase tracking-wider">{currentQ.subject || targetExam.short}</span>
+                  <span className="font-bold uppercase tracking-wider">{currentQ.subject || currentQ.pyq_tag || targetExam.short || targetExam.name}</span>
                   {flashState === 'right' && (
                     <span className="text-[var(--rk-success)] font-bold flex items-center gap-1">
                       <CheckCircle2 size={14} /> +{10 * multiplier} XP!
@@ -477,34 +518,45 @@ export function UltraSpeedBlitzScreen({
 
                 <div className={`rk-body-lg font-bold text-[var(--rk-ink)] ${lang === 'hi' ? 'rk-lang-hi' : ''}`}>
                   {RichMathTextComponent ? (
-                    <RichMathTextComponent text={getBilingualText(currentQ.text, lang)} />
+                    <RichMathTextComponent text={qPromptText} />
                   ) : (
-                    getBilingualText(currentQ.text, lang)
+                    qPromptText
                   )}
                 </div>
 
                 <div className="grid grid-cols-1 gap-2.5">
-                  {(currentQ.options || []).map((opt, idx) => (
-                    <motion.button
-                      key={idx}
-                      type="button"
-                      whileTap={{ scale: 0.98 }}
-                      transition={ULTRA_SPRINGS.tap}
-                      onClick={() => handlePick(idx)}
-                      className="rk-btn-secondary min-h-[52px] px-4 py-3 text-left flex items-center gap-3 text-sm font-semibold"
-                    >
-                      <span className="w-7 h-7 rounded-[9px] bg-[var(--rk-surface-2)] border border-[var(--rk-border-strong)] font-mono-num text-xs font-extrabold flex items-center justify-center shrink-0">
-                        {String.fromCharCode(65 + idx)}
-                      </span>
-                      <span className="flex-1 min-w-0">
-                        {RichMathTextComponent ? (
-                          <RichMathTextComponent text={getBilingualText(opt, lang)} />
-                        ) : (
-                          getBilingualText(opt, lang)
-                        )}
-                      </span>
-                    </motion.button>
-                  ))}
+                  {qOptionList.map((optText, idx) => {
+                    const isPicked = pickedIdx === idx;
+                    const isRightOpt = idx === currentQ.correct_index;
+                    let optTone = 'rk-btn-secondary';
+                    if (flashState) {
+                      if (isRightOpt) optTone = 'pill-mint border border-[var(--rk-success)]';
+                      else if (isPicked && !isRightOpt) optTone = 'pill-coral border border-[var(--rk-danger)]';
+                    }
+                    return (
+                      <motion.button
+                        key={idx}
+                        type="button"
+                        whileTap={{ scale: 0.98 }}
+                        transition={ULTRA_SPRINGS.tap}
+                        onClick={() => handlePick(idx)}
+                        className={`${optTone} min-h-[52px] px-4 py-3 rounded-[14px] text-left flex items-center gap-3 text-sm font-semibold transition-colors`}
+                      >
+                        <span className="w-7 h-7 rounded-[9px] bg-[var(--rk-surface-2)] border border-[var(--rk-border-strong)] font-mono-num text-xs font-extrabold flex items-center justify-center shrink-0 text-[var(--rk-ink)]">
+                          {String.fromCharCode(65 + idx)}
+                        </span>
+                        <span className="flex-1 min-w-0">
+                          {RichMathTextComponent ? (
+                            <RichMathTextComponent text={optText} />
+                          ) : (
+                            optText
+                          )}
+                        </span>
+                        {flashState && isRightOpt && <CheckCircle2 size={16} className="text-[var(--rk-success)] shrink-0" />}
+                        {flashState && isPicked && !isRightOpt && <XCircle size={16} className="text-[var(--rk-danger)] shrink-0" />}
+                      </motion.button>
+                    );
+                  })}
                 </div>
               </motion.div>
             </AnimatePresence>
@@ -615,105 +667,180 @@ export function UltraLeaderboardScreen({
 
   const myIdx = rows.findIndex((r) => r.isMe);
   const myRank = myIdx + 1;
+  const aheadPlayer = myIdx > 0 ? rows[myIdx - 1] : null;
+  const xpGapToAhead = aheadPlayer ? Math.max(1, aheadPlayer.xp - rows[myIdx].xp + 1) : 0;
   const top3 = rows.slice(0, 3);
   const rest = rows.slice(3);
+
+  const podiumSlots =
+    top3.length === 1
+      ? [{ player: top3[0], rankNum: 1 }]
+      : top3.length === 2
+      ? [
+          { player: top3[1], rankNum: 2 },
+          { player: top3[0], rankNum: 1 }
+        ]
+      : [
+          { player: top3[1], rankNum: 2 },
+          { player: top3[0], rankNum: 1 },
+          { player: top3[2], rankNum: 3 }
+        ];
 
   return (
     <motion.div
       variants={BENTO_CONTAINER}
       initial="hidden"
       animate="show"
-      className="max-w-3xl mx-auto space-y-6 pb-8"
+      className="max-w-3xl mx-auto space-y-5 pb-8"
     >
       <div className="flex items-center justify-between gap-2">
-        <motion.button type="button" whileTap={{ scale: 0.94 }} onClick={onBack} className="rk-btn-secondary min-h-[42px] px-4 rounded-full text-xs font-bold flex items-center gap-1.5">
+        <motion.button type="button" whileTap={{ scale: 0.94 }} onClick={() => { playTick(); onBack(); }} className="rk-btn-secondary min-h-[42px] px-4 rounded-full text-xs font-bold flex items-center gap-1.5">
           <ChevronLeft size={15} />
           <span>Back</span>
         </motion.button>
-        <motion.button type="button" whileTap={{ scale: 0.95 }} onClick={onLaunchBlitz} className="rk-btn-primary min-h-[42px] px-4 rounded-full text-xs flex items-center gap-1.5">
+        <motion.button type="button" whileTap={{ scale: 0.95 }} onClick={() => { playTick(); onLaunchBlitz(); }} className="rk-btn-primary min-h-[42px] px-4 rounded-full text-xs flex items-center gap-1.5">
           <Zap size={13} />
           <span>Earn XP Now</span>
         </motion.button>
       </div>
 
-      {/* Header Stage */}
+      {/* Olympic Obsidian Podium Stage */}
       <motion.div
         variants={BENTO_ITEM}
-        className="rounded-[28px] p-6 border relative overflow-hidden"
+        className="rounded-[28px] p-5 sm:p-6 border relative overflow-hidden space-y-5"
         style={{
-          backgroundColor: isDark ? '#080A10' : '#0F1E30',
-          borderColor: 'rgba(229,186,105,0.32)',
+          backgroundColor: isDark ? '#06080F' : '#0B1221',
+          borderColor: 'rgba(230,190,115,0.34)',
           color: '#FAF6EE',
           boxShadow: 'var(--rk-elev-2)'
         }}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(460px 240px at 50% 8%, rgba(230,190,115,0.18), rgba(37,87,245,0.12) 55%, transparent 82%)'
+          }}
+        />
+
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.20em] text-[#E5BA69] flex items-center gap-1.5">
+            <p className="text-[10px] font-bold uppercase tracking-[0.20em] text-[#E6BE73] flex items-center gap-1.5">
               <Crown size={13} />
               <span>RANKOS League · Resets {resetCountdown}</span>
             </p>
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">
-              Your Standing: <span className="text-[#E5BA69] font-mono-num">#{myRank}</span>
+              Your Standing: <span className="text-[#E6BE73] font-mono-num">#{myRank}</span>
             </h1>
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="inline-flex p-1 rounded-full bg-white/10 gap-1">
-              {['weekly', 'alltime'].map((sc) => (
-                <button
-                  key={sc}
-                  type="button"
-                  onClick={() => setBoardScope(sc)}
-                  className={`px-3.5 h-8 rounded-full text-xs font-bold ${
-                    boardScope === sc ? 'bg-[#E5BA69] text-[#090A0D]' : 'text-[#C6C0B4]'
-                  }`}
-                >
-                  {sc === 'weekly' ? 'Weekly' : 'All-Time'}
-                </button>
-              ))}
+            <div className="inline-flex p-1 rounded-full bg-white/10 gap-1 border border-white/10">
+              {['weekly', 'alltime'].map((sc) => {
+                const active = boardScope === sc;
+                return (
+                  <button
+                    key={sc}
+                    type="button"
+                    onClick={() => { playTick(); setBoardScope(sc); }}
+                    className={`relative px-3.5 h-8 rounded-full text-xs font-bold transition-colors ${
+                      active ? 'text-[#06070B]' : 'text-white/75 hover:text-white'
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="ultraLeaderboardScopePill"
+                        transition={ULTRA_SPRINGS.layout}
+                        className="absolute inset-0 rounded-full bg-[#E6BE73]"
+                      />
+                    )}
+                    <span className="relative z-10">{sc === 'weekly' ? 'Weekly' : 'All-Time'}</span>
+                  </button>
+                );
+              })}
             </div>
             <button
               type="button"
-              onClick={() => setExamFilter((f) => (f === 'all' ? 'my_exam' : 'all'))}
-              className="px-3 h-9 rounded-full border border-white/20 text-xs font-bold text-white"
+              onClick={() => { playTick(); setExamFilter((f) => (f === 'all' ? 'my_exam' : 'all')); }}
+              className="px-3 h-9 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 text-xs font-bold text-white"
             >
               {examFilter === 'all' ? 'All Exams' : targetExam.short || targetExam.name}
             </button>
           </div>
         </div>
 
-        {/* Animated Top 3 Podium */}
-        {top3.length > 0 && (
-          <div className="grid grid-cols-3 gap-3 mt-6 items-end">
-            {[top3[1], top3[0], top3[2]].map((p, slot) => {
-              if (!p) return <div key={slot} />;
-              const rankNum = slot === 1 ? 1 : slot === 0 ? 2 : 3;
+        {/* Stepped 3D Olympic Gold / Silver / Sapphire-Bronze Podium */}
+        {podiumSlots.length > 0 && (
+          <div
+            className={`relative z-10 grid gap-2.5 sm:gap-3.5 items-end pt-2 ${
+              podiumSlots.length === 1
+                ? 'grid-cols-1 max-w-[220px] mx-auto'
+                : podiumSlots.length === 2
+                ? 'grid-cols-2 max-w-md mx-auto'
+                : 'grid-cols-3'
+            }`}
+          >
+            {podiumSlots.map(({ player: p, rankNum }, slot) => {
               const isFirst = rankNum === 1;
+              const isSecond = rankNum === 2;
+              const pedestalStyle = isFirst
+                ? {
+                    background: 'linear-gradient(180deg, rgba(230,190,115,0.22) 0%, rgba(184,136,48,0.08) 100%)',
+                    borderColor: 'rgba(230,190,115,0.62)',
+                    boxShadow: '0 14px 36px -12px rgba(230,190,115,0.34)'
+                  }
+                : isSecond
+                ? {
+                    background: 'linear-gradient(180deg, rgba(203,213,225,0.14) 0%, rgba(148,163,184,0.05) 100%)',
+                    borderColor: 'rgba(203,213,225,0.34)'
+                  }
+                : {
+                    background: 'linear-gradient(180deg, rgba(59,130,246,0.16) 0%, rgba(30,58,138,0.06) 100%)',
+                    borderColor: 'rgba(96,165,250,0.34)'
+                  };
+
               return (
                 <motion.div
                   key={p.id}
                   initial={{ opacity: 0, y: 24 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.08 * slot, ...ULTRA_SPRINGS.bounce }}
-                  className={`rounded-[20px] p-3.5 text-center border flex flex-col items-center gap-2 ${
-                    isFirst ? 'bg-[#E5BA69]/14 border-[#E5BA69]/60 pb-5' : 'bg-white/5 border-white/10'
-                  }`}
+                  transition={{ delay: 0.06 * slot, ...ULTRA_SPRINGS.bounce }}
+                  className={`rounded-[22px] p-3 sm:p-4 text-center border flex flex-col items-center justify-end gap-2 ${
+                    isFirst ? 'min-h-[196px] pb-5' : isSecond ? 'min-h-[164px]' : 'min-h-[148px]'
+                  } ${p.isMe ? 'ring-2 ring-[#E6BE73]' : ''}`}
+                  style={pedestalStyle}
                 >
-                  <span className={`font-mono-num text-xs font-extrabold ${isFirst ? 'text-[#E5BA69]' : 'text-[#C6C0B4]'}`}>
-                    #{rankNum}
+                  <span
+                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono-num text-[10px] font-extrabold ${
+                      isFirst
+                        ? 'bg-[#E6BE73] text-[#06070B]'
+                        : isSecond
+                        ? 'bg-slate-200/90 text-slate-900'
+                        : 'bg-sky-400/25 text-sky-200 border border-sky-300/30'
+                    }`}
+                  >
+                    {isFirst && <Crown size={10} />}
+                    <span>#{rankNum}</span>
                   </span>
                   {CharacterAvatarComponent ? (
                     isFirst ? (
-                      <EclipseHalo size={56} isDark={true}>
-                        <CharacterAvatarComponent avatarId={p.avatarId} size={46} fallbackInitial={p.initial} />
+                      <EclipseHalo size={60} isDark={true}>
+                        <CharacterAvatarComponent avatarId={p.avatarId} size={50} fallbackInitial={p.initial} />
                       </EclipseHalo>
                     ) : (
-                      <CharacterAvatarComponent avatarId={p.avatarId} size={42} fallbackInitial={p.initial} />
+                      <CharacterAvatarComponent avatarId={p.avatarId} size={44} fallbackInitial={p.initial} />
                     )
                   ) : null}
-                  <p className="text-xs font-bold text-white truncate max-w-full">{p.name}</p>
-                  <span className="font-mono-num text-xs font-extrabold text-[#E5BA69]">
+                  <div className="w-full min-w-0">
+                    <p className="text-xs sm:text-sm font-extrabold text-white truncate">{p.name}</p>
+                    <p className="text-[10px] text-white/60 truncate">{p.exam}</p>
+                  </div>
+                  <span
+                    className={`font-mono-num text-xs sm:text-sm font-extrabold ${
+                      isFirst ? 'text-[#FAEAAC]' : 'text-white/90'
+                    }`}
+                  >
                     {p.xp.toLocaleString()} XP
                   </span>
                 </motion.div>
@@ -721,6 +848,31 @@ export function UltraLeaderboardScreen({
             })}
           </div>
         )}
+
+        {/* Competitive Rank-Up Chase Strip */}
+        <div className="relative z-10 rounded-[16px] bg-white/[0.06] border border-white/12 px-4 py-3 flex items-center justify-between gap-3 text-xs">
+          {aheadPlayer ? (
+            <>
+              <span className="text-white/85 font-medium min-w-0">
+                Need <strong className="font-mono-num text-[#FAEAAC]">{xpGapToAhead.toLocaleString()} XP</strong> to pass{' '}
+                <strong className="text-white">{aheadPlayer.name}</strong> (Rank #{myRank - 1})
+              </span>
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.94 }}
+                onClick={() => { playTick(); onLaunchBlitz(); }}
+                className="px-3 py-1.5 rounded-full bg-[#E6BE73] text-[#06070B] text-[11px] font-extrabold shrink-0"
+              >
+                Chase →
+              </motion.button>
+            </>
+          ) : (
+            <span className="text-emerald-300 font-bold flex items-center gap-2">
+              <Trophy size={14} className="text-[#E6BE73] shrink-0" />
+              <span>You lead #1! Keep your streak alive to defend the crown.</span>
+            </span>
+          )}
+        </div>
       </motion.div>
 
       {/* Remaining Aspirant Rows */}

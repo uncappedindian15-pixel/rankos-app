@@ -1,6 +1,6 @@
 // ================================================================
-// RANKOS ULTRA PRO MAX — ZERO-WEIGHT WEB AUDIO TACTILE SOUND ENGINE
-// Pure synthesized glass ticks, crystal chimes & harmonic chords
+// RANKOS ULTRA PRO MAX — ZERO-WEIGHT WEB AUDIO + HAPTIC ENGINE
+// Pure synthesized glass ticks, harmonic chimes & Android micro-haptics
 // Zero external audio files · Instant response · 1-tap mute toggle
 // ================================================================
 
@@ -50,6 +50,15 @@ export function toggleSoundEnabled() {
   return next;
 }
 
+// Crisp Android micro-haptic feedback (silently ignored on unsupported devices)
+export function triggerHaptic(pattern = 8) {
+  if (!isSoundEnabled()) return;
+  if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+  try {
+    navigator.vibrate(pattern);
+  } catch {}
+}
+
 function playTone(freq, duration = 0.08, type = 'sine', peakGain = 0.045, delay = 0, slideTo = null) {
   if (!isSoundEnabled()) return;
   const ctx = getAudioContext();
@@ -75,24 +84,36 @@ function playTone(freq, duration = 0.08, type = 'sine', peakGain = 0.045, delay 
 
 // Soft crystalline glass tick (option click, tab switch, card flip)
 export function playTick() {
+  triggerHaptic(7);
   playTone(760, 0.048, 'sine', 0.032, 0, 520);
 }
 
 // Clean dual-tone ascending chime (daily goal check, flashcard Know It, bookmark)
 export function playChime() {
+  triggerHaptic([10, 20, 12]);
   playTone(659.25, 0.11, 'sine', 0.042, 0);
   playTone(987.77, 0.16, 'triangle', 0.036, 0.055);
 }
 
+// Escalating pitch combo chime for SpeedBlitz streaks (streak >= 1)
+export function playCombo(streak = 1) {
+  triggerHaptic(streak >= 3 ? [10, 18, 16] : 10);
+  const boost = Math.min(streak, 7) * 52;
+  playTone(620 + boost, 0.1, 'sine', 0.042, 0);
+  playTone(880 + boost * 1.25, 0.16, 'triangle', 0.038, 0.05);
+}
+
 // Warm harmonic triumph triad (test completed, mistake mastered, milestone reached)
 export function playSuccess() {
+  triggerHaptic([12, 24, 16, 24, 22]);
   playTone(523.25, 0.15, 'sine', 0.042, 0);
   playTone(659.25, 0.16, 'sine', 0.04, 0.075);
   playTone(783.99, 0.22, 'triangle', 0.042, 0.15);
   playTone(1046.5, 0.28, 'sine', 0.032, 0.22);
 }
 
-// Muted soft tap (deselect / review again)
+// Muted soft tap (deselect / review again / wrong answer)
 export function playSoftTap() {
+  triggerHaptic(14);
   playTone(340, 0.07, 'sine', 0.028, 0, 260);
 }
