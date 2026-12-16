@@ -537,17 +537,29 @@ export function UltraQuickLaunchSheet({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-end justify-center p-3 pb-24 md:items-center md:pb-6"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-end justify-center p-0 sm:p-4 sm:items-center"
           onClick={onClose}
         >
           <motion.div
-            initial={{ opacity: 0, y: 48, scale: 0.96 }}
+            initial={{ opacity: 0, y: 80, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 36, scale: 0.96 }}
+            exit={{ opacity: 0, y: 90, scale: 0.98 }}
             transition={ULTRA_SPRINGS.fluid}
+            drag="y"
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0.04, bottom: 0.45 }}
+            onDragEnd={(_, info) => {
+              if (info.offset.y > 75 || info.velocity.y > 380) onClose();
+            }}
             onClick={(e) => e.stopPropagation()}
-            className="rk-glass-modal w-full max-w-md p-5 space-y-4"
+            className="rk-glass-modal w-full max-w-md rounded-t-[28px] sm:rounded-[26px] p-5 space-y-4"
+            style={{ paddingBottom: 'max(22px, calc(16px + env(safe-area-inset-bottom)))' }}
           >
+            {/* Mobile Native Sheet Grab Handle */}
+            <div className="sm:hidden flex justify-center -mt-1.5 pb-0.5 cursor-grab active:cursor-grabbing">
+              <span className="w-10 h-1 rounded-full bg-[var(--rk-border-strong)]" />
+            </div>
+
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Sparkles size={16} className="text-[var(--rk-gold)]" />

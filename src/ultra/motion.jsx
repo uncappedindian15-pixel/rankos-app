@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, Calendar, FileText, Flame, Sparkles, Check, Compass } from 'lucide-react';
+import { ArrowRight, ArrowUp, Calendar, FileText, Flame, Sparkles, Check, Compass } from 'lucide-react';
+import { playTick } from './sound';
 
 // ================================================================
 // RANKOS ULTRA PRO MAX — MOTION SPRINGS & CHOREOGRAPHY
@@ -327,6 +328,214 @@ export function WeeklyCurveSpark({ points = [], isDark = true }) {
         />
       ))}
     </svg>
+  );
+}
+
+// ================================================================
+// ZERO-DEPENDENCY INTERACTIVE TOUCH-SCRUB SVG TREND CHART (-512 KB!)
+// Replaces Recharts with silky cubic Bezier + pointer/touch scrubbing
+// ================================================================
+export function InteractiveTrendChart({ data = [], isDark = true, height = 74 }) {
+  const gradId = useId();
+  const svgRef = useRef(null);
+  const [activeIdx, setActiveIdx] = useState(null);
+  const lastIdxRef = useRef(null);
+
+  const safeData = useMemo(() => {
+    if (!Array.isArray(data) || data.length < 2) return [];
+    return data.map((d, i) => ({
+      name: d.name || `M${i + 1}`,
+      score: Math.max(0, Math.min(100, Number(d.score) || 0))
+    }));
+  }, [data]);
+
+  const w = 280;
+  const h = height;
+  const padX = 10;
+  const padTop = 12;
+  const padBot = 10;
+
+  const { coords, linePath, areaPath } = useMemo(() => {
+    if (safeData.length < 2) return { coords: [], linePath: '', areaPath: '' };
+    const scores = safeData.map((d) => d.score);
+    const minVal = Math.max(0, Math.min(...scores) - 8);
+    const maxVal = Math.min(100, Math.max(minVal + 20, Math.max(...scores) + 6));
+    const span = Math.max(1, maxVal - minVal);
+    const stepX = (w - padX * 2) / (safeData.length - 1);
+
+    const pts = safeData.map((d, i) => ({
+      x: padX + i * stepX,
+      y: h - padBot - ((d.score - minVal) / span) * (h - padTop - padBot),
+      ...d
+    }));
+
+    // Smooth cubic Bezier spline through all points
+    let path = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i];
+      const p1 = pts[i + 1];
+      const midX = ((p0.x + p1.x) / 2).toFixed(1);
+      path += ` C ${midX} ${p0.y.toFixed(1)}, ${midX} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+    }
+    const area = `${path} L ${pts[pts.length - 1].x.toFixed(1)} ${h} L ${pts[0].x.toFixed(1)} ${h} Z`;
+    return { coords: pts, linePath: path, areaPath: area };
+  }, [safeData, h]);
+
+  if (coords.length < 2) return null;
+
+  const accent = isDark ? '#E6BE73' : '#2557F5';
+  const hiIdx = activeIdx !== null ? activeIdx : coords.length - 1;
+  const activePt = coords[hiIdx];
+
+  const handleScrub = (e) => {
+    if (!svgRef.current) return;
+    const rect = svgRef.current.getBoundingClientRect();
+    const relX = ((e.clientX - rect.left) / Math.max(1, rect.width)) * w;
+    let best = 0;
+    let bestDist = Infinity;
+    coords.forEach((pt, idx) => {
+      const dist = Math.abs(pt.x - relX);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = idx;
+      }
+    });
+    if (lastIdxRef.current !== best) {
+      lastIdxRef.current = best;
+      playTick();
+    }
+    setActiveIdx(best);
+  };
+
+  return (
+    <div className="relative select-none touch-pan-y">
+      {/* Crisp Active Point Floating Telemetry Chip */}
+      <div className="flex items-center justify-between text-[10px] font-mono-num font-bold mb-1">
+        <span className="text-[var(--rk-muted)]">
+          {activeIdx !== null ? `Scrubbing · ${activePt.name}` : `Latest · ${activePt.name}`}
+        </span>
+        <span style={{ color: accent }} className="font-extrabold">
+          {activePt.score}%
+        </span>
+      </div>
+
+      <svg
+        ref={svgRef}
+        viewBox={`0 0 ${w} ${h}`}
+        className="w-full overflow-visible cursor-crosshair"
+        style={{ height: `${height}px` }}
+        onPointerDown={handleScrub}
+        onPointerMove={(e) => {
+          if (e.pointerType === 'mouse' || e.buttons > 0) handleScrub(e);
+        }}
+        onPointerLeave={() => {
+          lastIdxRef.current = null;
+          setActiveIdx(null);
+        }}
+        role="img"
+        aria-label={`Score trend across last ${coords.length} mocks, latest ${coords[coords.length - 1].score}%`}
+      >
+        <defs>
+          <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={accent} stopOpacity={isDark ? 0.36 : 0.28} />
+            <stop offset="100%" stopColor={accent} stopOpacity="0" />
+          </linearGradient>
+        </defs>
+
+        {/* Soft vertical area glow */}
+        <path d={areaPath} fill={`url(#${gradId})`} />
+
+        {/* Animated Bezier trend line */}
+        <motion.path
+          d={linePath}
+          fill="none"
+          stroke={accent}
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          initial={{ pathLength: 0 }}
+          animate={{ pathLength: 1 }}
+          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+        />
+
+        {/* Scrub vertical guide hairline */}
+        <line
+          x1={activePt.x}
+          y1={padTop - 4}
+          x2={activePt.x}
+          y2={h - 2}
+          stroke={accent}
+          strokeOpacity="0.35"
+          strokeDasharray="3 3"
+          strokeWidth="1"
+        />
+
+        {/* Data nodes */}
+        {coords.map((pt, idx) => {
+          const isCur = idx === hiIdx;
+          return (
+            <g key={pt.name}>
+              {isCur && (
+                <circle
+                  cx={pt.x}
+                  cy={pt.y}
+                  r="7.5"
+                  fill={accent}
+                  fillOpacity="0.22"
+                />
+              )}
+              <circle
+                cx={pt.x}
+                cy={pt.y}
+                r={isCur ? 3.8 : 2.2}
+                fill={isCur ? (isDark ? '#FFF4D2' : '#FFFFFF') : accent}
+                stroke={accent}
+                strokeWidth={isCur ? 2 : 0}
+              />
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
+// ================================================================
+// FLOATING "BACK TO TOP" GLASS PILL (Appears smoothly after 520px scroll)
+// ================================================================
+export function ScrollToTopPill() {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setVisible(window.scrollY > 520);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    <AnimatePresence>
+      {visible && (
+        <motion.button
+          type="button"
+          initial={{ opacity: 0, y: 18, scale: 0.88 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 14, scale: 0.9 }}
+          whileTap={{ scale: 0.92 }}
+          transition={ULTRA_SPRINGS.tap}
+          onClick={() => {
+            playTick();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          aria-label="Scroll back to top"
+          className="fixed bottom-24 right-4 lg:bottom-7 lg:right-7 z-30 rk-glass-dock h-10 px-3.5 rounded-full border border-[var(--rk-border-strong)] flex items-center gap-1.5 text-xs font-extrabold text-[var(--rk-ink)] shadow-lg"
+        >
+          <ArrowUp size={14} className="text-[var(--rk-terracotta)]" />
+          <span className="hidden sm:inline">Top</span>
+        </motion.button>
+      )}
+    </AnimatePresence>
   );
 }
 

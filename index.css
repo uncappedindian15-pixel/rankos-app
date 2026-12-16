@@ -759,6 +759,16 @@ button, a, [role="button"] {
   touch-action: manipulation;
 }
 
+/* Smooth Platinum Sapphire <-> NOVA Obsidian Theme Crossfade */
+.rankos-root,
+.rk-surface,
+.rk-crystal-block,
+.rk-surface-sunken,
+.rk-glass-dock,
+.rk-os-rail {
+  transition: background-color 220ms ease, border-color 220ms ease, color 180ms ease;
+}
+
 @keyframes rk-shimmer-slide {
   0% { background-position: -220% 0; }
   100% { background-position: 220% 0; }

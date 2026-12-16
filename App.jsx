@@ -9,7 +9,7 @@ import { UltraProfileScreen } from './src/ultra/ProfileAndRevise';
 import { UltraBootSplash } from './src/ultra/BootSplash';
 import { UltraCommandPalette } from './src/ultra/CommandPalette';
 import { DynamicIslandToast, UltraAvatarShowcaseModal, UltraTargetExamModal, UltraConfirmModal } from './src/ultra/CollectorOverlays';
-import { AnimatedProgressRing } from './src/ultra/motion';
+import { AnimatedProgressRing, ScrollToTopPill } from './src/ultra/motion';
 import { playTick, playChime, playSuccess, playSoftTap } from './src/ultra/sound';
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import {
@@ -107,17 +107,6 @@ import {
   Bell,
   BellOff
 } from 'lucide-react';
-import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  Cell
-} from 'recharts';
 
 // ================================================================
 // EXACT PRODUCTION CONFIGURATION (PHASE 2 — LIVE FIREBASE)
@@ -5558,6 +5547,9 @@ export default function App() {
           }
         }}
       />
+
+      {/* FLOATING BACK-TO-TOP GLASS PILL (hidden during live CBT paper) */}
+      {!activeSession && <ScrollToTopPill />}
 
       {/* APPLE DYNAMIC ISLAND ANIMATED TOAST CAPSULE */}
       <DynamicIslandToast toast={toast} isDark={isDark} />

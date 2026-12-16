@@ -1,19 +1,18 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Play, Flame, Zap, Timer, Check, Calendar, X, ChevronRight,
-  RotateCcw, Download, TrendingUp, Bell
+  RotateCcw, Download, TrendingUp, Bell, Trophy, BookOpen
 } from 'lucide-react';
-import { ResponsiveContainer, AreaChart, Area, Tooltip, XAxis } from 'recharts';
 import {
   ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, AnimatedNumber,
-  AnimatedProgressRing, WeeklyCurveSpark, ExamAdmitPass
+  AnimatedProgressRing, WeeklyCurveSpark, InteractiveTrendChart, ExamAdmitPass
 } from './motion';
 import {
   TiltSpotlightCard, RankosPrimeMetalCard, CrystalCircuitEngine,
   SummitDioramaStage, KaizenDisciplineMonolith, AtmosphericQuoteCard
 } from './WarPrimitives';
-import { playChime, playSuccess, playSoftTap } from './sound';
+import { playTick, playChime, playSuccess, playSoftTap } from './sound';
 
 // ================================================================
 // RANKOS WAR-LEVEL HOME COMMAND CENTER
@@ -74,6 +73,8 @@ export function UltraHomeDashboard({
   const [gkIndex, setGkIndex] = useState(0);
   const [editingDate, setEditingDate] = useState(false);
   const [dateDraft, setDateDraft] = useState(examDates[targetExam.id] || '');
+  const [telemetrySlide, setTelemetrySlide] = useState(0);
+  const telemetryScrollRef = useRef(null);
 
   const daysLeft = useMemo(() => {
     const raw = examDates[targetExam.id];
@@ -204,11 +205,51 @@ export function UltraHomeDashboard({
   };
 
   const saveExamDate = () => {
+    playChime();
     setAppState((prev) => ({
       ...prev,
       examDates: { ...(prev.examDates || {}), [targetExam.id]: dateDraft }
     }));
     setEditingDate(false);
+  };
+
+  const clearExamDate = () => {
+    playSoftTap();
+    setDateDraft('');
+    setAppState((prev) => {
+      const next = { ...(prev.examDates || {}) };
+      delete next[targetExam.id];
+      return { ...prev, examDates: next };
+    });
+    setEditingDate(false);
+  };
+
+  const remainingExamTests = useMemo(() => {
+    const doneIds = new Set(attempts.map((a) => a.testId));
+    return examTests.filter((t) => !doneIds.has(t.id)).length;
+  }, [examTests, attempts]);
+
+  const recommendedDailyPace = useMemo(() => {
+    if (daysLeft === null || daysLeft <= 0) return null;
+    const studyWindow = Math.max(1, daysLeft - 5);
+    return Math.max(1, Math.min(8, Math.ceil(Math.max(1, remainingExamTests) / studyWindow)));
+  }, [daysLeft, remainingExamTests]);
+
+  const handleTelemetryScroll = () => {
+    const el = telemetryScrollRef.current;
+    if (!el) return;
+    const cardW = el.scrollWidth / 3;
+    const idx = Math.min(2, Math.max(0, Math.round(el.scrollLeft / Math.max(1, cardW))));
+    if (idx !== telemetrySlide) setTelemetrySlide(idx);
+  };
+
+  const scrollToTelemetrySlide = (idx) => {
+    const el = telemetryScrollRef.current;
+    if (!el) return;
+    playTick();
+    setTelemetrySlide(idx);
+    const cardW = el.scrollWidth / 3;
+    el.scrollTo({ left: idx * cardW, behavior: 'smooth' });
   };
 
   const primaryTest = upNextQueue[0]?.test || examTests[0] || null;
@@ -329,13 +370,13 @@ export function UltraHomeDashboard({
       {/* ================================================================
           ROW 1: SIGNATURE 3D HERO STAGE + BRUSHED-TITANIUM "RANKOS PRIME" CARD
          ================================================================ */}
-      <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+      <section className="grid grid-cols-1 xl:grid-cols-12 gap-5 sm:gap-6 items-stretch">
         <motion.div variants={BENTO_ITEM} className="xl:col-span-7 flex flex-col">
           {isDark ? (
             <TiltSpotlightCard
               maxTilt={3.5}
               spotlightColor="rgba(229, 186, 105, 0.16)"
-              className="flex-1 rounded-[32px] border p-6 sm:p-8 min-h-[370px] flex flex-col justify-between"
+              className="flex-1 rounded-[28px] sm:rounded-[32px] border p-5 sm:p-8 min-h-[268px] sm:min-h-[365px] flex flex-col justify-between"
               style={{
                 backgroundColor: '#06070B',
                 borderColor: 'rgba(229,186,105,0.32)',
@@ -367,48 +408,53 @@ export function UltraHomeDashboard({
                 ))}
               </div>
 
-              {/* Top Exam Status Bar */}
+              {/* Top Exam Status Bar + Interactive Countdown Pace Pill */}
               <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.18em] bg-[#E5BA69]/15 border border-[#E5BA69]/45 text-[#F8E1A6]">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => { playTick(); onOpenTargetPicker(); }}
+                    className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.18em] bg-[#E6BE73]/15 border border-[#E6BE73]/45 text-[#FAEAAC] hover:bg-[#E6BE73]/25 transition-colors"
+                  >
                     {targetExam.name}
-                  </span>
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-mono-num font-bold bg-white/5 border border-white/10 text-[#C9C2B4]">
-                    {daysLeft !== null ? `${daysLeft} DAYS LEFT` : `${examTests.length} PAPERS`}
-                  </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { playTick(); setEditingDate((v) => !v); }}
+                    className="px-2.5 py-1 rounded-full text-[10px] font-mono-num font-bold bg-white/8 border border-white/15 text-[#E8E2D5] hover:border-[#E6BE73]/50 flex items-center gap-1.5 transition-colors"
+                  >
+                    <Calendar size={11} className="text-[#E6BE73]" />
+                    <span>
+                      {daysLeft !== null
+                        ? `${daysLeft}d left${recommendedDailyPace ? ` · ${recommendedDailyPace} sets/day` : ''}`
+                        : `Set Exam Date`}
+                    </span>
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setEditingDate((v) => !v)}
-                  className="text-[11px] font-bold text-[#C9C2B4] hover:text-[#F8E1A6] flex items-center gap-1"
-                >
-                  <Calendar size={12} />
-                  <span>{daysLeft !== null ? 'Edit Date' : 'Set Exam Date'}</span>
-                </button>
               </div>
 
               {/* Editorial Manifesto + Gold-Rimmed Obsidian Pill CTA */}
-              <div className="relative z-10 my-6 max-w-lg space-y-4">
-                <span className="text-3xl font-serif leading-none text-[#E5BA69] block">&ldquo;</span>
-                <h1 className="font-display text-2xl sm:text-[36px] font-extrabold uppercase italic leading-[1.06] tracking-tight text-[#FAF6EE]">
+              <div className="relative z-10 my-4 sm:my-6 max-w-lg space-y-3 sm:space-y-4">
+                <span className="hidden sm:block text-3xl font-serif leading-none text-[#E6BE73]">&ldquo;</span>
+                <h1 className="font-display text-[22px] sm:text-[36px] font-extrabold uppercase italic leading-[1.08] tracking-tight text-[#FAF6EE]">
                   The grind looks lonely before it looks{' '}
-                  <span className="text-[#E5BA69] not-italic">legendary.</span>
+                  <span className="text-[#E6BE73] not-italic">legendary.</span>
                 </h1>
-                <p className="text-xs font-mono-num uppercase tracking-[0.20em] text-[#9A9386]">
+                <p className="text-[11px] sm:text-xs font-mono-num uppercase tracking-[0.18em] text-[#9A9386]">
                   — Keep Building · {user?.firstName || 'Aspirant'}
                 </p>
 
-                <div className="flex flex-wrap items-center gap-3 pt-2">
+                <div className="flex flex-wrap items-center gap-3 pt-1">
                   <motion.button
                     type="button"
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.96 }}
                     transition={ULTRA_SPRINGS.tap}
-                    onClick={launchPrimarySprint}
-                    className="rk-btn-eclipse min-h-[50px] pl-6 pr-2.5 text-xs sm:text-sm tracking-[0.1em] uppercase flex items-center gap-4"
+                    onClick={() => { playTick(); launchPrimarySprint(); }}
+                    className="rk-btn-eclipse min-h-[48px] pl-5 pr-2 text-xs sm:text-sm tracking-[0.1em] uppercase flex items-center gap-3.5"
                   >
                     <span>{primaryTest ? 'Enter Sprint Paper' : 'Open Exam Vault'}</span>
-                    <span className="w-8 h-8 rounded-full border border-[#E5BA69]/70 bg-[#E5BA69]/18 flex items-center justify-center text-[#F8E1A6]">
+                    <span className="w-8 h-8 rounded-full border border-[#E6BE73]/70 bg-[#E6BE73]/18 flex items-center justify-center text-[#FAEAAC]">
                       <Play size={13} fill="currentColor" />
                     </span>
                   </motion.button>
@@ -416,10 +462,10 @@ export function UltraHomeDashboard({
               </div>
 
               {/* Weekly Progress Dotted Gold Climbing Curve */}
-              <div className="relative z-10 pt-4 border-t border-white/10">
+              <div className="relative z-10 pt-3 sm:pt-4 border-t border-white/10">
                 <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.20em] text-[#A8A194] mb-1">
                   <span>Weekly Progress</span>
-                  <AnimatedNumber value={stats.avgAccuracy || goalsPct} suffix="%" className="text-sm font-extrabold text-[#E5BA69]" />
+                  <AnimatedNumber value={stats.avgAccuracy || goalsPct} suffix="%" className="text-sm font-extrabold text-[#E6BE73]" />
                 </div>
                 <WeeklyCurveSpark
                   points={stats.trend.length >= 2 ? stats.trend.map((t) => t.score) : [18, 30, 26, 48, 44, 68, 64, Math.max(42, goalsPct)]}
@@ -428,38 +474,38 @@ export function UltraHomeDashboard({
               </div>
             </TiltSpotlightCard>
           ) : (
-            <div className="flex-1 flex flex-col justify-between gap-5">
+            <div className="flex-1 flex flex-col justify-between gap-4 sm:gap-5">
               <ExamAdmitPass
                 exam={targetExam}
                 daysLeft={daysLeft}
                 testCount={examTests.length}
                 noteCount={examNotes.length}
                 ctaLabel={primaryTest ? 'Start Next Paper' : 'Browse Papers'}
-                onCta={launchPrimarySprint}
+                onCta={() => { playTick(); launchPrimarySprint(); }}
                 onSwitchExam={onOpenTargetPicker}
                 isDark={false}
               />
 
               {/* Compact Platinum Sapphire Quick Stats Strip */}
-              <div className="grid grid-cols-3 gap-3">
-                <div className="rk-crystal-block p-4">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)]">Solved Today</p>
-                  <AnimatedNumber value={stats.solvedToday} className="text-2xl font-extrabold text-[var(--rk-ink)] mt-1 block" />
+              <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+                <div className="rk-crystal-block p-3.5 sm:p-4">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)]">Today</p>
+                  <AnimatedNumber value={stats.solvedToday} className="text-xl sm:text-2xl font-extrabold text-[var(--rk-ink)] mt-1 block" />
                 </div>
-                <div className="rk-crystal-block p-4">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)]">Total Solved</p>
-                  <AnimatedNumber value={stats.totalSolved} className="text-2xl font-extrabold text-[var(--rk-terracotta)] mt-1 block" />
+                <div className="rk-crystal-block p-3.5 sm:p-4">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)]">Solved</p>
+                  <AnimatedNumber value={stats.totalSolved} className="text-xl sm:text-2xl font-extrabold text-[var(--rk-terracotta)] mt-1 block" />
                 </div>
                 <button
                   type="button"
-                  onClick={() => setEditingDate((v) => !v)}
-                  className="rk-crystal-block p-4 text-left hover:border-[var(--rk-terracotta)]"
+                  onClick={() => { playTick(); setEditingDate((v) => !v); }}
+                  className="rk-crystal-block p-3.5 sm:p-4 text-left hover:border-[var(--rk-terracotta)]"
                 >
                   <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)] flex items-center gap-1">
-                    <Calendar size={11} className="text-[var(--rk-terracotta)]" /> Exam Date
+                    <Calendar size={11} className="text-[var(--rk-terracotta)]" /> Countdown
                   </p>
-                  <p className="font-mono-num text-sm font-extrabold text-[var(--rk-ink)] mt-1.5">
-                    {daysLeft !== null ? `${daysLeft}d left` : 'Set Date →'}
+                  <p className="font-mono-num text-xs sm:text-sm font-extrabold text-[var(--rk-ink)] mt-1.5 truncate">
+                    {daysLeft !== null ? `${daysLeft}d · ${recommendedDailyPace || 1}/day` : 'Set Date →'}
                   </p>
                 </button>
               </div>
@@ -485,34 +531,74 @@ export function UltraHomeDashboard({
         </motion.div>
       </section>
 
-      {/* Inline Exam Date Editor */}
+      {/* 1-TAP MOBILE QUICK-ACTION PILL STRIP (Instant Above-the-Fold Thumb Access) */}
+      <motion.div variants={BENTO_ITEM} className="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 py-0.5 lg:hidden">
+        {[
+          { label: 'Mocks', icon: BookOpen, onClick: () => onOpenExam(targetExam.id, 'mock', 'chapter'), accent: true },
+          { label: '60s Blitz', icon: Zap, onClick: onLaunchBlitz },
+          { label: 'Focus', icon: Timer, onClick: onOpenFocus },
+          { label: 'Rankers', icon: Trophy, onClick: onOpenLeaderboard },
+          { label: `Vault (${appState.mistakes.length})`, icon: RotateCcw, onClick: onGoRevise }
+        ].map((chip) => {
+          const Icon = chip.icon;
+          return (
+            <motion.button
+              key={chip.label}
+              type="button"
+              whileTap={{ scale: 0.94 }}
+              onClick={() => { playTick(); chip.onClick(); }}
+              className={`min-h-[40px] px-3.5 rounded-full text-xs font-extrabold whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                chip.accent ? 'rk-btn-primary' : 'rk-btn-secondary'
+              }`}
+            >
+              <Icon size={13} />
+              <span>{chip.label}</span>
+            </motion.button>
+          );
+        })}
+      </motion.div>
+
+      {/* Inline Exam Date Editor + Auto Daily Pace Preview */}
       <AnimatePresence>
         {editingDate && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="rk-surface p-4 flex flex-wrap items-center justify-between gap-3"
+            className="rk-surface p-4 flex flex-wrap items-center justify-between gap-3 overflow-hidden"
           >
-            <span className="text-xs font-bold text-[var(--rk-ink)] flex items-center gap-2">
-              <Calendar size={15} className="text-[var(--rk-terracotta)]" />
-              Set Target Exam Date ({targetExam.name})
-            </span>
-            <div className="flex items-center gap-2">
+            <div className="space-y-0.5">
+              <span className="text-xs font-extrabold text-[var(--rk-ink)] flex items-center gap-2">
+                <Calendar size={15} className="text-[var(--rk-terracotta)]" />
+                Target Exam Date ({targetExam.name})
+              </span>
+              <p className="text-[11px] text-[var(--rk-muted)]">
+                Auto-calculates your daily mock pace to finish 5 days before exam day.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 flex-wrap">
               <input type="date" value={dateDraft} onChange={(e) => setDateDraft(e.target.value)} className="rk-input h-9 px-3 text-xs font-mono-num" />
-              <button type="button" onClick={saveExamDate} className="rk-btn-primary h-9 px-4 text-xs">Save</button>
-              <button type="button" onClick={() => setEditingDate(false)} className="rk-btn-secondary h-9 px-3 text-xs">Cancel</button>
+              <button type="button" onClick={saveExamDate} className="rk-btn-primary h-9 px-4 rounded-full text-xs">Save</button>
+              {examDates[targetExam.id] && (
+                <button type="button" onClick={clearExamDate} className="rk-btn-secondary h-9 px-3 rounded-full text-xs text-[var(--rk-danger)]">Clear</button>
+              )}
+              <button type="button" onClick={() => setEditingDate(false)} className="rk-btn-secondary h-9 px-3 rounded-full text-xs">Close</button>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
       {/* ================================================================
-          ROW 2: LIVE TELEMETRY TRIO (Performance Ring + Today's Schedule + Focus Streak)
+          ROW 2: LIVE TELEMETRY TRIO (Mobile Snap-Carousel -> Desktop 12-Col Bento)
          ================================================================ */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Card 1: Overall Progress Ring + Subject Matrix + Live Trend */}
-        <motion.div variants={BENTO_ITEM} className="lg:col-span-4 rk-surface p-5 sm:p-6 flex flex-col justify-between gap-4">
+      <section className="space-y-3">
+        <div
+          ref={telemetryScrollRef}
+          onScroll={handleTelemetryScroll}
+          className="flex lg:grid lg:grid-cols-12 gap-3.5 lg:gap-5 overflow-x-auto lg:overflow-visible snap-x snap-mandatory -mx-4 px-4 lg:mx-0 lg:px-0 pb-1 lg:pb-0 no-scrollbar items-stretch"
+        >
+        {/* Card 1: Overall Progress Ring + Subject Matrix + Zero-Dep Interactive Touch-Scrub Chart */}
+        <motion.div variants={BENTO_ITEM} className="w-[86vw] max-w-[360px] lg:w-auto lg:max-w-none shrink-0 snap-center lg:col-span-4 rk-surface p-5 sm:p-6 flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-muted)]">
@@ -528,7 +614,7 @@ export function UltraHomeDashboard({
           </div>
 
           <div className="flex items-center gap-4">
-            <AnimatedProgressRing percentage={ringValue} size={116} strokeWidth={9} isDark={isDark} label={ringLabel} />
+            <AnimatedProgressRing percentage={ringValue} size={112} strokeWidth={9} isDark={isDark} label={ringLabel} />
             <div className="flex-1 min-w-0 space-y-2">
               {displaySubjectDots.map((row, idx) => (
                 <div key={row.name} className="flex items-center justify-between gap-2">
@@ -549,28 +635,7 @@ export function UltraHomeDashboard({
 
           <div className="pt-3 border-t border-[var(--rk-border)]">
             {stats.trend.length >= 2 ? (
-              <div className="h-[68px] w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={stats.trend} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="warTrendGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor={isDark ? '#E6BE73' : '#2557F5'} stopOpacity={0.34} />
-                        <stop offset="100%" stopColor={isDark ? '#E6BE73' : '#2557F5'} stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <XAxis dataKey="name" hide />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: 'var(--rk-surface-1)',
-                        border: '1px solid var(--rk-border-strong)',
-                        borderRadius: 12,
-                        fontSize: 12
-                      }}
-                    />
-                    <Area type="monotone" dataKey="score" stroke={isDark ? '#E6BE73' : '#2557F5'} strokeWidth={2.4} fill="url(#warTrendGrad)" />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
+              <InteractiveTrendChart data={stats.trend} isDark={isDark} height={64} />
             ) : (
               <div className="flex items-center justify-between text-xs text-[var(--rk-muted)]">
                 <span className="flex items-center gap-1.5"><TrendingUp size={14} className="text-[var(--rk-terracotta)]" /> Solve 2 mocks for trend</span>
@@ -581,7 +646,7 @@ export function UltraHomeDashboard({
         </motion.div>
 
         {/* Card 2: Today's Sprint Schedule */}
-        <motion.div variants={BENTO_ITEM} className="lg:col-span-4 rk-surface p-5 sm:p-6 flex flex-col justify-between gap-4">
+        <motion.div variants={BENTO_ITEM} className="w-[86vw] max-w-[360px] lg:w-auto lg:max-w-none shrink-0 snap-center lg:col-span-4 rk-surface p-5 sm:p-6 flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-muted)]">
@@ -637,7 +702,7 @@ export function UltraHomeDashboard({
         {/* Card 3: Liquid-Gold Ember Focus Streak */}
         <motion.div
           variants={BENTO_ITEM}
-          className="lg:col-span-4 relative rounded-[24px] overflow-hidden border p-5 sm:p-6 min-h-[240px] flex flex-col justify-between"
+          className="w-[86vw] max-w-[360px] lg:w-auto lg:max-w-none shrink-0 snap-center lg:col-span-4 relative rounded-[24px] overflow-hidden border p-5 sm:p-6 min-h-[240px] flex flex-col justify-between"
           style={{
             backgroundColor: '#05070C',
             borderColor: 'rgba(230,190,115,0.32)',
@@ -690,6 +755,29 @@ export function UltraHomeDashboard({
             </button>
           </div>
         </motion.div>
+        </div>
+
+        {/* Mobile Carousel Pill Indicators */}
+        <div className="flex lg:hidden items-center justify-center gap-2 pt-0.5" role="tablist" aria-label="Telemetry cards">
+          {['Progress', 'Schedule', 'Streak'].map((label, idx) => (
+            <button
+              key={label}
+              type="button"
+              role="tab"
+              aria-selected={telemetrySlide === idx}
+              aria-label={`View ${label}`}
+              onClick={() => scrollToTelemetrySlide(idx)}
+              className="h-1.5 rounded-full transition-all duration-300"
+              style={{
+                width: telemetrySlide === idx ? 22 : 7,
+                backgroundColor:
+                  telemetrySlide === idx
+                    ? isDark ? '#E6BE73' : '#2557F5'
+                    : 'var(--rk-border-strong)'
+              }}
+            />
+          ))}
+        </div>
       </section>
 
       {/* ================================================================
