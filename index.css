@@ -751,6 +751,58 @@ html, body {
 .katex { font-size: 1.02em; max-width: 100%; }
 .rk-palette-cell { content-visibility: auto; contain-intrinsic-size: 44px 44px; }
 
+/* ================================================================
+   ULTRA PRO MAX 60FPS MOBILE FEEL + 3D CARD FLIP + SHIMMER + PODIUM
+   ================================================================ */
+button, a, [role="button"] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+@keyframes rk-shimmer-slide {
+  0% { background-position: -220% 0; }
+  100% { background-position: 220% 0; }
+}
+.rk-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--rk-surface-2) 0%,
+    var(--rk-surface-3) 45%,
+    var(--rk-surface-2) 90%
+  );
+  background-size: 220% 100%;
+  animation: rk-shimmer-slide 1.45s ease-in-out infinite;
+}
+
+.rk-3d-stage {
+  perspective: 1200px;
+}
+.rk-3d-card {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.rk-3d-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.rk-3d-back {
+  transform: rotateY(180deg);
+}
+
+@media (max-width: 767px) {
+  .rk-glass-dock,
+  .glass-dock,
+  .rk-glass-modal,
+  .frosted-modal {
+    backdrop-filter: blur(12px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
+  }
+  .rk-surface,
+  .rk-crystal-block {
+    contain: layout style;
+  }
+}
+
 @media (max-width: 639px) {
   .rankos-root { padding-bottom: env(safe-area-inset-bottom); }
   .rankos-root header.sticky { padding-top: max(8px, env(safe-area-inset-top)); }
