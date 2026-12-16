@@ -176,6 +176,82 @@
 }
 
 /* ================================================================
+   SIGNATURE ACCENT SKIN STUDIO (Zero Orange · Pure Luxury Alloys)
+   - sapphire (default): Royal Sapphire & Champagne Gold
+   - emerald:            Rolex Emerald & Brushed Titanium
+   - amethyst:           Midnight Amethyst & Icy Platinum
+   ================================================================ */
+[data-accent="emerald"] {
+  --rk-terracotta: #047857;
+  --rk-terracotta-deep: #065F46;
+  --rk-terracotta-soft: rgba(4, 120, 87, 0.10);
+  --rk-terracotta-border: rgba(4, 120, 87, 0.30);
+  --rk-action-soft: rgba(4, 120, 87, 0.09);
+  --rk-action-border: rgba(4, 120, 87, 0.28);
+  --rk-gold: #0F766E;
+  --rk-gold-bright: #14B8A6;
+  --rk-gold-ink: #0F524C;
+  --rk-gold-soft: #E6F7F4;
+  --rk-gold-border: rgba(15, 118, 110, 0.30);
+}
+
+[data-theme="dark"][data-accent="emerald"] {
+  --rk-action: #34D399;
+  --rk-action-hover: #6EE7B7;
+  --rk-action-text: #041510;
+  --rk-action-ink: #6EE7B7;
+  --rk-action-soft: rgba(52, 211, 153, 0.14);
+  --rk-action-border: rgba(52, 211, 153, 0.36);
+  --rk-terracotta: #34D399;
+  --rk-terracotta-deep: #10B981;
+  --rk-terracotta-soft: rgba(52, 211, 153, 0.13);
+  --rk-terracotta-border: rgba(52, 211, 153, 0.34);
+  --rk-gold: #CBD5E1;
+  --rk-gold-bright: #F1F5F9;
+  --rk-gold-ink: #E2E8F0;
+  --rk-gold-soft: rgba(203, 213, 225, 0.13);
+  --rk-gold-border: rgba(203, 213, 225, 0.32);
+  --rk-border: rgba(52, 211, 153, 0.13);
+  --rk-border-strong: rgba(52, 211, 153, 0.28);
+  --rk-glass-border: rgba(52, 211, 153, 0.24);
+}
+
+[data-accent="amethyst"] {
+  --rk-terracotta: #6D28D9;
+  --rk-terracotta-deep: #5B21B6;
+  --rk-terracotta-soft: rgba(109, 40, 217, 0.10);
+  --rk-terracotta-border: rgba(109, 40, 217, 0.28);
+  --rk-action-soft: rgba(109, 40, 217, 0.09);
+  --rk-action-border: rgba(109, 40, 217, 0.28);
+  --rk-gold: #7C3AED;
+  --rk-gold-bright: #A78BFA;
+  --rk-gold-ink: #5B21B6;
+  --rk-gold-soft: #F3EEFF;
+  --rk-gold-border: rgba(124, 58, 237, 0.28);
+}
+
+[data-theme="dark"][data-accent="amethyst"] {
+  --rk-action: #C4B5FD;
+  --rk-action-hover: #DDD6FE;
+  --rk-action-text: #0C071A;
+  --rk-action-ink: #DDD6FE;
+  --rk-action-soft: rgba(196, 181, 253, 0.14);
+  --rk-action-border: rgba(196, 181, 253, 0.38);
+  --rk-terracotta: #A78BFA;
+  --rk-terracotta-deep: #7C3AED;
+  --rk-terracotta-soft: rgba(167, 139, 250, 0.14);
+  --rk-terracotta-border: rgba(167, 139, 250, 0.34);
+  --rk-gold: #D8CCF8;
+  --rk-gold-bright: #F5F3FF;
+  --rk-gold-ink: #EDE9FE;
+  --rk-gold-soft: rgba(216, 204, 248, 0.13);
+  --rk-gold-border: rgba(216, 204, 248, 0.32);
+  --rk-border: rgba(167, 139, 250, 0.14);
+  --rk-border-strong: rgba(167, 139, 250, 0.30);
+  --rk-glass-border: rgba(167, 139, 250, 0.25);
+}
+
+/* ================================================================
    TYPOGRAPHY & SCALE
    ================================================================ */
 html, body {
@@ -204,25 +280,49 @@ html, body {
 .rk-display-lg {
   font-family: var(--rk-font-display);
   font-size: 32px;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+  line-height: 1.06;
+  letter-spacing: -0.038em;
   font-weight: 700;
 }
 
 .rk-display-md {
   font-family: var(--rk-font-display);
   font-size: 28px;
-  line-height: 1.14;
-  letter-spacing: -0.028em;
+  line-height: 1.1;
+  letter-spacing: -0.034em;
   font-weight: 700;
 }
 
 .rk-display-sm {
   font-family: var(--rk-font-display);
   font-size: 24px;
-  line-height: 1.18;
-  letter-spacing: -0.025em;
+  line-height: 1.16;
+  letter-spacing: -0.028em;
   font-weight: 700;
+}
+
+/* Swiss-Watch Micro-Label & Sculpted Hero Numerals */
+.rk-kicker {
+  font-family: var(--rk-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.rk-metric-hero {
+  font-family: var(--rk-font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+/* Fading Hairline Gradient Divider (Linear / Apple Studio Craft) */
+.rk-divider {
+  height: 1px;
+  width: 100%;
+  border: 0;
+  background: linear-gradient(90deg, transparent 0%, var(--rk-border-strong) 22%, var(--rk-border-strong) 78%, transparent 100%);
 }
 
 .rk-body-lg { font-size: 15px; line-height: 1.52; }
@@ -271,6 +371,52 @@ html, body {
     radial-gradient(680px 420px at 88% 12%, rgba(59, 123, 255, 0.09), transparent 65%),
     radial-gradient(rgba(230, 190, 115, 0.045) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 26px 26px;
+}
+
+.rankos-root[data-accent="emerald"] {
+  background-image:
+    radial-gradient(1080px 460px at 50% -90px, rgba(4, 120, 87, 0.11), transparent 68%),
+    radial-gradient(560px 340px at 85% 6%, rgba(15, 118, 110, 0.07), transparent 65%),
+    radial-gradient(rgba(11, 18, 33, 0.04) 1px, transparent 1px);
+}
+.rankos-root[data-theme="dark"][data-accent="emerald"] {
+  background-image:
+    radial-gradient(1100px 500px at 50% -110px, rgba(52, 211, 153, 0.12), transparent 66%),
+    radial-gradient(680px 420px at 88% 12%, rgba(203, 213, 225, 0.08), transparent 65%),
+    radial-gradient(rgba(52, 211, 153, 0.045) 1px, transparent 1px);
+}
+.rankos-root[data-accent="amethyst"] {
+  background-image:
+    radial-gradient(1080px 460px at 50% -90px, rgba(109, 40, 217, 0.11), transparent 68%),
+    radial-gradient(560px 340px at 85% 6%, rgba(124, 58, 237, 0.07), transparent 65%),
+    radial-gradient(rgba(11, 18, 33, 0.04) 1px, transparent 1px);
+}
+.rankos-root[data-theme="dark"][data-accent="amethyst"] {
+  background-image:
+    radial-gradient(1100px 500px at 50% -110px, rgba(167, 139, 250, 0.14), transparent 66%),
+    radial-gradient(680px 420px at 88% 12%, rgba(216, 204, 248, 0.08), transparent 65%),
+    radial-gradient(rgba(167, 139, 250, 0.05) 1px, transparent 1px);
+}
+
+/* Matte Hardware Micro Film-Grain (2.4% Photographic Anodized Texture) */
+.rankos-root::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.024;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+.rankos-root[data-theme="dark"]::before {
+  opacity: 0.032;
+}
+
+.rankos-root[data-lite="true"]::before,
+.rankos-root[data-mood="calm"]::before {
+  display: none;
 }
 
 .login-canvas {
@@ -422,30 +568,91 @@ html, body {
   animation: rk-metal-sheen 7.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
-[data-perf="lite"] .rk-titanium-card::after {
+[data-perf="lite"] .rk-titanium-card::after,
+[data-lite="true"] .rk-titanium-card::after {
   animation: none !important;
   display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rk-titanium-card::after {
+  .rk-titanium-card::after,
+  .rk-foil-slab::after {
     animation: none !important;
     display: none;
   }
 }
 
-/* Desktop Floating Left OS Rail */
+/* 3D Holographic Collector Foil Slab (Profile & Avatar Showcase) */
+.rk-foil-slab {
+  position: relative;
+  border-radius: 30px;
+  border: 1px solid rgba(230, 190, 115, 0.44);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 246, 212, 0.36),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.85),
+    0 28px 60px -18px rgba(4, 6, 12, 0.88);
+  overflow: hidden;
+}
+
+[data-accent="emerald"] .rk-foil-slab {
+  border-color: rgba(52, 211, 153, 0.45);
+  box-shadow:
+    inset 0 1.5px 0 rgba(209, 250, 229, 0.34),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.85),
+    0 28px 60px -18px rgba(4, 21, 16, 0.88);
+}
+
+[data-accent="amethyst"] .rk-foil-slab {
+  border-color: rgba(167, 139, 250, 0.46);
+  box-shadow:
+    inset 0 1.5px 0 rgba(237, 233, 254, 0.36),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.85),
+    0 28px 60px -18px rgba(12, 7, 26, 0.90);
+}
+
+.rk-foil-slab::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  pointer-events: none;
+  z-index: 15;
+  background: linear-gradient(
+    102deg,
+    transparent 0%,
+    rgba(250, 234, 172, 0.08) 42%,
+    rgba(255, 255, 255, 0.14) 50%,
+    rgba(59, 123, 255, 0.09) 58%,
+    transparent 100%
+  );
+  transform: translateX(-145%) skewX(-22deg);
+  animation: rk-metal-sheen 9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+[data-lite="true"] .rk-foil-slab::after {
+  animation: none !important;
+  display: none;
+}
+
+/* Desktop Floating Left OS Rail — VisionOS Liquid Glass */
 .rk-os-rail {
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  border: 1px solid rgba(11, 18, 33, 0.11);
-  box-shadow: var(--rk-elev-2);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(244, 247, 253, 0.86) 100%);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 0 0 1px rgba(11, 18, 33, 0.09),
+    0 20px 44px -16px rgba(11, 18, 33, 0.22);
 }
 
 [data-theme="dark"] .rk-os-rail {
-  background: rgba(9, 12, 18, 0.92);
-  border-color: rgba(230, 190, 115, 0.20);
+  background: linear-gradient(180deg, rgba(16, 20, 31, 0.90) 0%, rgba(7, 9, 14, 0.94) 100%);
+  border-color: var(--rk-glass-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.75),
+    0 24px 48px -16px rgba(0, 0, 0, 0.95);
 }
 
 /* Obsidian Sapphire / Smoked Gold Hardware Squircle Icon Tile */
@@ -516,13 +723,28 @@ html, body {
   color: var(--rk-hero-dark-ink);
 }
 
+/* iOS 26 / VisionOS Multi-Layer Liquid Glass Floating Mobile Dock */
 .rk-glass-dock,
 .glass-dock {
-  background: var(--rk-glass-bg);
-  backdrop-filter: blur(22px) saturate(145%);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(242, 246, 254, 0.84) 100%);
+  backdrop-filter: blur(26px) saturate(175%);
+  -webkit-backdrop-filter: blur(26px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(11, 18, 33, 0.06),
+    0 0 0 1px rgba(11, 18, 33, 0.08),
+    0 22px 44px -14px rgba(11, 18, 33, 0.28);
+}
+
+[data-theme="dark"] .rk-glass-dock,
+[data-theme="dark"] .glass-dock {
+  background: linear-gradient(180deg, rgba(18, 23, 35, 0.88) 0%, rgba(7, 9, 15, 0.94) 100%);
   border: 1px solid var(--rk-glass-border);
-  box-shadow: var(--rk-elev-2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.85),
+    0 26px 52px -14px rgba(0, 0, 0, 0.96);
 }
 
 .rk-glass-modal,
@@ -598,21 +820,21 @@ html, body {
   transform: scale(0.97);
 }
 
-/* Electric Royal Sapphire Accent CTA */
+/* Electric Signature Accent CTA (Adapts to Sapphire / Emerald / Amethyst) */
 .rk-btn-terracotta {
-  background: linear-gradient(135deg, #2557F5 0%, #1B42C4 100%);
+  background: linear-gradient(135deg, var(--rk-terracotta) 0%, var(--rk-terracotta-deep) 100%);
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: var(--rk-r-sm);
   color: #FFFFFF !important;
   font-weight: 700;
-  box-shadow: 0 8px 20px -6px rgba(37, 87, 245, 0.5);
+  box-shadow: 0 8px 20px -6px var(--rk-terracotta-border);
   transition: transform var(--rk-dur-tap) var(--rk-ease), filter var(--rk-dur-tap) var(--rk-ease);
 }
 
 [data-theme="dark"] .rk-btn-terracotta {
-  background: linear-gradient(135deg, #E6BE73 0%, #C69842 100%);
-  color: #06070B !important;
-  box-shadow: 0 8px 22px -6px rgba(230, 190, 115, 0.45);
+  background: linear-gradient(135deg, var(--rk-action) 0%, var(--rk-terracotta-deep) 100%);
+  color: var(--rk-action-text) !important;
+  box-shadow: 0 8px 22px -6px var(--rk-action-border);
 }
 
 .rk-btn-terracotta:hover { filter: brightness(1.06); }

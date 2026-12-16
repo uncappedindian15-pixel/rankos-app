@@ -9,7 +9,7 @@ import { UltraProfileScreen } from './src/ultra/ProfileAndRevise';
 import { UltraBootSplash } from './src/ultra/BootSplash';
 import { UltraCommandPalette } from './src/ultra/CommandPalette';
 import { DynamicIslandToast, UltraAvatarShowcaseModal, UltraTargetExamModal, UltraConfirmModal } from './src/ultra/CollectorOverlays';
-import { AnimatedProgressRing, ScrollToTopPill } from './src/ultra/motion';
+import { AnimatedProgressRing, ScrollToTopPill, SculptedEmptyState } from './src/ultra/motion';
 import { playTick, playChime, playSuccess, playSoftTap } from './src/ultra/sound';
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import {
@@ -3606,6 +3606,17 @@ export default function App() {
   });
 
   // Navigation & Drawer State
+  const [accentSkin, setAccentSkin] = useState(() => {
+    try {
+      const saved = window.localStorage.getItem('rankos_accent_skin');
+      return ['sapphire', 'emerald', 'amethyst'].includes(saved) ? saved : 'sapphire';
+    } catch { return 'sapphire'; }
+  });
+  const handleChangeAccentSkin = useCallback((skinId) => {
+    const next = ['sapphire', 'emerald', 'amethyst'].includes(skinId) ? skinId : 'sapphire';
+    setAccentSkin(next);
+    try { window.localStorage.setItem('rankos_accent_skin', next); } catch {}
+  }, []);
   const [activeTab, setActiveTab] = useState('home'); // 'home' | 'exams' | 'revise' | 'insights'
   const [reviseSegment, setReviseSegment] = useState('mistakes'); // 'mistakes' | 'flashcards' | 'saved'
   const [specialView, setSpecialView] = useState(null); // null | 'blitz' | 'leaderboard' | 'focus'
@@ -4566,6 +4577,7 @@ export default function App() {
     <MotionConfig reducedMotion={appState.liteMode ? 'always' : 'user'}>
     <div
       data-theme={appState.theme}
+      data-accent={accentSkin}
       data-lite={appState.liteMode ? "true" : "false"}
       data-lang={uiLang}
       data-mood={currentMood}
@@ -4975,6 +4987,12 @@ export default function App() {
                 targetExam={targetExam}
                 isDark={isDark}
                 uiLang={uiLang}
+                accentSkin={accentSkin}
+                onChangeAccentSkin={(skinId) => {
+                  handleChangeAccentSkin(skinId);
+                  const names = { sapphire: 'Sapphire & Gold', emerald: 'Rolex Emerald', amethyst: 'Amethyst Platinum' };
+                  showToast(`Skin switched · ${names[skinId] || 'Sapphire'}`, 'success');
+                }}
                 onToggleTheme={toggleTheme}
                 onToggleUiLang={toggleUiLang}
                 onToggleLiteMode={toggleLiteMode}
@@ -7593,21 +7611,18 @@ function ReviseSuperHub({ appState, setAppState, segment, setSegment, isDark, sh
             </div>
           )}
 
-          {/* Queue Cards or Directional Empty State */}
+          {/* Queue Cards or Sculpted Architectural Empty State */}
           {filteredMistakes.length === 0 ? (
-            <div className="rk-surface p-8 sm:p-10 text-center space-y-2.5">
-              <div className="w-12 h-12 rounded-[12px] rk-pill-gold mx-auto flex items-center justify-center">
-                <CheckCircle2 size={22} />
-              </div>
-              <h3 className="font-display text-[18px] font-bold">
-                {vaultLang === 'hi' ? 'क्यू साफ़ है — बढ़िया काम' : 'Queue saaf hai!'}
-              </h3>
-              <p className="rk-body text-[var(--rk-muted)] max-w-sm mx-auto">
-                {vaultLang === 'hi'
+            <SculptedEmptyState
+              icon={CheckCircle2}
+              kicker={vaultLang === 'hi' ? 'वॉल्ट · क्लीन' : 'VAULT · ALL CLEAR'}
+              title={vaultLang === 'hi' ? 'क्यू साफ़ है — बढ़िया काम' : 'Queue saaf hai!'}
+              description={
+                vaultLang === 'hi'
                   ? 'अगले मॉक के गलत या कठिन प्रश्न अपने आप यहाँ रिवीजन के लिए आ जाएंगे।'
-                  : 'Wrong answers from your next mock land here automatically so you never repeat the same mistake twice.'}
-              </p>
-            </div>
+                  : 'Wrong answers from your next mock land here automatically so you never repeat the same mistake twice.'
+              }
+            />
           ) : (
             <div className={`space-y-3 ${vaultLang === 'hi' ? 'rk-lang-hi' : ''}`}>
               <AnimatePresence initial={false}>
@@ -7930,11 +7945,13 @@ function ReviseSuperHub({ appState, setAppState, segment, setSegment, isDark, sh
             );
           })}
           {savedNotesList.length === 0 && (
-            <div className="rk-surface p-10 text-center sm:col-span-2 space-y-1.5">
-              <p className="font-display text-[17px] font-bold">No bookmarked chapters yet</p>
-              <p className="rk-body text-[var(--rk-muted)]">
-                Open any chapter inside Exams → Notes and tap the bookmark icon to keep formula sheets one tap away.
-              </p>
+            <div className="sm:col-span-2">
+              <SculptedEmptyState
+                icon={Bookmark}
+                kicker="LIBRARY · BOOKMARKS"
+                title="No bookmarked chapters yet"
+                description="Open any chapter inside Exams → Notes and tap the bookmark icon to keep formula sheets one tap away."
+              />
             </div>
           )}
         </div>
