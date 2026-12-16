@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Menu, Search, Sun, Moon, ChevronDown, Zap, Timer, RotateCcw,
-  Play, Trophy, X, Sparkles, Shield, Target
+  Play, Trophy, X, Sparkles, Shield, Target, Volume2, VolumeX
 } from 'lucide-react';
 import { ULTRA_SPRINGS, UltraRankEmblem, AnimatedNumber, computeRoadmapState } from './motion';
+import { isSoundEnabled, toggleSoundEnabled, playTick } from './sound';
 
 // ================================================================
 // DESKTOP FLOATING LEFT OS ICON RAIL (Directly inspired by Image 3!)
@@ -182,6 +183,10 @@ export function UltraTopBar({
   CharacterAvatarComponent
 }) {
   const { pct } = computeRoadmapState(appState.xp || 0);
+  const [soundOn, setSoundOn] = useState(() => isSoundEnabled());
+  const handleToggleSound = () => {
+    setSoundOn(toggleSoundEnabled());
+  };
 
   return (
     <header
@@ -332,12 +337,28 @@ export function UltraTopBar({
             {uiLang === 'hi' ? 'EN' : 'हिं'}
           </motion.button>
 
+          {/* Tactile Micro-Sound Toggle */}
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.92 }}
+            onClick={handleToggleSound}
+            aria-label={soundOn ? 'Mute tactile UI sounds' : 'Enable tactile UI sounds'}
+            title={soundOn ? 'Tactile Sounds: On' : 'Tactile Sounds: Muted'}
+            className="rk-btn-secondary w-9 h-9 rounded-full flex items-center justify-center shrink-0"
+          >
+            {soundOn ? (
+              <Volume2 size={14} className={isDark ? 'text-[#E6BE73]' : 'text-[#2557F5]'} />
+            ) : (
+              <VolumeX size={14} className="opacity-55" />
+            )}
+          </motion.button>
+
           {/* Prominent Dual-Theme Pill Switcher: Platinum Sapphire <-> NOVA Obsidian */}
           <motion.button
             type="button"
             whileTap={{ scale: 0.94 }}
             transition={ULTRA_SPRINGS.bounce}
-            onClick={onToggleTheme}
+            onClick={() => { playTick(); onToggleTheme(); }}
             aria-label={isDark ? 'Switch to Platinum Light theme' : 'Switch to NOVA Obsidian Dark theme'}
             className="rk-btn-secondary h-9 px-3 rounded-full flex items-center gap-1.5 text-[11px] font-bold"
             title={isDark ? 'Switch to Platinum Light' : 'Switch to NOVA Obsidian Dark'}

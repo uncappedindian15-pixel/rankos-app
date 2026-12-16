@@ -9,6 +9,7 @@ import {
   ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, AnimatedNumber,
   EclipseHalo, MissionRoadmap
 } from './motion';
+import { isSoundEnabled, toggleSoundEnabled } from './sound';
 
 // ================================================================
 // ULTRA PRO MAX PROFILE & INSIGHTS (Image 1 Top-Left "MY PROFILE"!)
@@ -45,6 +46,7 @@ export function UltraProfileScreen({
   const { computeUserBadges, CHARACTER_AVATARS } = helpers;
   const { user, attempts = [], tests = [] } = appState;
   const [showDangerZone, setShowDangerZone] = useState(false);
+  const [soundOn, setSoundOn] = useState(() => isSoundEnabled());
 
   const badges = useMemo(() => computeUserBadges(appState), [appState, computeUserBadges]);
   const unlockedCount = badges.filter((b) => b.unlocked).length;
@@ -102,6 +104,12 @@ export function UltraProfileScreen({
       label: 'Android Lite Mode',
       value: appState.liteMode ? 'Active' : 'Full Motion',
       onClick: onToggleLiteMode
+    },
+    {
+      icon: Sparkles,
+      label: 'Tactile UI Sounds',
+      value: soundOn ? 'Enabled' : 'Muted',
+      onClick: () => setSoundOn(toggleSoundEnabled())
     },
     {
       icon: Trophy,

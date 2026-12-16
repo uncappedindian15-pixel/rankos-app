@@ -6,6 +6,10 @@ import { UltraHomeDashboard } from './src/ultra/HomeDashboard';
 import { UltraExamsDirectory } from './src/ultra/ExamsExperience';
 import { UltraFocusTimerScreen, UltraSpeedBlitzScreen, UltraLeaderboardScreen } from './src/ultra/ArcadeAndFocus';
 import { UltraProfileScreen } from './src/ultra/ProfileAndRevise';
+import { UltraBootSplash } from './src/ultra/BootSplash';
+import { UltraCommandPalette } from './src/ultra/CommandPalette';
+import { AnimatedProgressRing } from './src/ultra/motion';
+import { playTick, playChime, playSuccess, playSoftTap } from './src/ultra/sound';
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import {
   getAuth,
@@ -4950,25 +4954,7 @@ export default function App() {
           </div>
         </div>
       ) : authChecking || (appState.user && !appState.user.isDemo && profileReadyUid !== appState.user.uid) ? (
-        <div className="login-canvas min-h-[100dvh] flex flex-col items-center justify-center p-6">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={RK_SPRINGS.layout}
-            className="rk-glass-modal px-8 py-7 flex flex-col items-center gap-4 text-center max-w-xs w-full"
-          >
-            <div className="w-16 h-16 app-squircle rounded-[20px] flex items-center justify-center">
-              <RankosEmblem size={38} uid="splash" isDark={isDark} />
-            </div>
-            <div className="space-y-1">
-              <div className="flex items-center justify-center gap-2 rk-body font-bold">
-                <Loader2 size={15} className="animate-spin text-[var(--rk-action)]" />
-                <span>Loading your Rank Journey</span>
-              </div>
-              <p className="rk-caption text-[var(--rk-muted)]">Syncing mocks, PYQs &amp; streak</p>
-            </div>
-          </motion.div>
-        </div>
+        <UltraBootSplash isDark={isDark} />
       ) : !appState.user ? (
         <UltraLoginScreen
           isDark={isDark}
@@ -5928,8 +5914,8 @@ export default function App() {
         </div>
       )}
 
-      {/* QUICK COMMAND / SPOTLIGHT SEARCH MODAL */}
-      <QuickSearchModal
+      {/* RAYCAST / SPOTLIGHT ⌘K COMMAND PALETTE */}
+      <UltraCommandPalette
         open={showQuickSearch}
         onClose={() => setShowQuickSearch(false)}
         exams={appState.exams}
@@ -5937,6 +5923,8 @@ export default function App() {
         notes={appState.notes}
         targetExam={targetExam}
         isDark={isDark}
+        examChapterRegistry={EXAM_CHAPTER_REGISTRY}
+        getTestQuestionCount={getTestQuestionCount}
         onJumpExam={(examId) => {
           clearOverlayViews();
           const ex = appState.exams.find((e) => e.id === examId);
@@ -8026,8 +8014,25 @@ function ExamDetailScreen({
   const [notePriorityFilter, setNotePriorityFilter] = useState('All');
   const [noteSearch, setNoteSearch] = useState('');
   const [hideTricks, setHideTricks] = useState(false);
+  const [noteFontScale, setNoteFontScale] = useState(1);
+  const [noteScrollPct, setNoteScrollPct] = useState(0);
 
   const chapterRegistry = exam ? EXAM_CHAPTER_REGISTRY[exam.id] || null : null;
+
+  useEffect(() => {
+    if (!activeNoteId) {
+      setNoteScrollPct(0);
+      return undefined;
+    }
+    const onScroll = () => {
+      const doc = document.documentElement;
+      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+      setNoteScrollPct(Math.min(100, Math.max(0, Math.round((window.scrollY / maxScroll) * 100))));
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [activeNoteId]);
 
   // Report internal sub-depth to App so every tap pushes a real hash history entry
   useEffect(() => {
@@ -8303,25 +8308,61 @@ function ExamDetailScreen({
       }
     }
     return (
-      <div className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <button type="button" onClick={() => setActiveNoteId(null)} className="tactile-btn px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
+      <div className="space-y-5 pb-12">
+        {/* Sticky Editorial Top Scroll Reading Progress Ribbon */}
+        <div
+          aria-hidden="true"
+          className="fixed top-0 left-0 right-0 h-[3px] z-50 pointer-events-none"
+          style={{ backgroundColor: isDark ? 'rgba(230,190,115,0.12)' : 'rgba(11,18,33,0.08)' }}
+        >
+          <div
+            className="h-full transition-[width] duration-150"
+            style={{
+              width: `${Math.max(4, noteScrollPct)}%`,
+              background: isDark
+                ? 'linear-gradient(90deg, #B88830, #E6BE73, #FFF2C6)'
+                : 'linear-gradient(90deg, #0B1221, #2557F5, #6AA1FF)'
+            }}
+          />
+        </div>
+
+        {/* Sticky Reader Controls */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <button
+            type="button"
+            onClick={() => { playTick(); setActiveNoteId(null); }}
+            className="rk-btn-secondary min-h-[40px] px-3.5 rounded-full text-xs font-bold flex items-center gap-1.5"
+          >
             <ChevronLeft size={15} />
             <span>{noteSubject ? `${noteSubject} Notes` : 'Short Notes'}</span>
           </button>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="hidden sm:inline-flex font-mono-num text-[11px] font-bold px-2.5 py-1.5 rounded-full rk-pill-neutral">
+              {noteScrollPct}% Read
+            </span>
             <button
               type="button"
-              onClick={() => setHideTricks((v) => !v)}
-              className={`px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 ${hideTricks ? 'pill-butter' : 'tactile-btn'}`}
+              onClick={() => {
+                playTick();
+                setNoteFontScale((s) => (s === 0.94 ? 1 : s === 1 ? 1.12 : 0.94));
+              }}
+              aria-label="Cycle reading font size"
+              className="rk-btn-secondary min-h-[38px] px-3 rounded-full font-mono-num text-xs font-bold"
             >
-              {hideTricks ? <Eye size={14} /> : <EyeOff size={14} />}
-              <span>{hideTricks ? 'Show Tricks' : 'Hide Tricks'}</span>
+              {noteFontScale > 1 ? 'A+' : noteFontScale < 1 ? 'A-' : 'A'}
             </button>
             <button
               type="button"
-              onClick={() => onToggleBookmark(activeNote.id)}
-              className={`w-9 h-9 rounded-full flex items-center justify-center ${isBookmarked ? 'btn-liquid-blue text-white' : 'tactile-btn'}`}
+              onClick={() => { playTick(); setHideTricks((v) => !v); }}
+              className={`min-h-[38px] px-3.5 rounded-full text-xs font-bold flex items-center gap-1.5 ${hideTricks ? 'rk-pill-gold border border-[var(--rk-gold-border)]' : 'rk-btn-secondary'}`}
+            >
+              {hideTricks ? <Eye size={14} /> : <EyeOff size={14} />}
+              <span>{hideTricks ? 'Show Tricks' : 'Self-Test'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => { playChime(); onToggleBookmark(activeNote.id); }}
+              className={`w-9 h-9 rounded-full flex items-center justify-center ${isBookmarked ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
               aria-label="Bookmark Note"
             >
               {isBookmarked ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
@@ -8329,84 +8370,143 @@ function ExamDetailScreen({
           </div>
         </div>
 
-        <div className="navy-card p-5 sm:p-6 space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="bg-sky-400/20 text-sky-200 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">{activeNote.subject}</span>
-              <span className="text-xs font-semibold text-slate-300">{activeNote.estimated_read_mins} min read • {activeNote.sections.length} cards</span>
+        {/* Magazine Editorial Hero Banner */}
+        <div
+          className="relative rounded-[26px] overflow-hidden border p-6 sm:p-7 space-y-3"
+          style={{
+            backgroundColor: isDark ? '#090C14' : '#0B1221',
+            borderColor: isDark ? 'rgba(230,190,115,0.28)' : 'rgba(37,87,245,0.30)',
+            color: '#FAF8F4',
+            boxShadow: 'var(--rk-elev-2)'
+          }}
+        >
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background: isDark
+                ? 'radial-gradient(420px 240px at 92% 10%, rgba(230,190,115,0.16), transparent 72%)'
+                : 'radial-gradient(420px 240px at 92% 10%, rgba(37,87,245,0.26), transparent 72%)'
+            }}
+          />
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold uppercase tracking-[0.14em] bg-white/10 text-[#FAEAAC] border border-white/15">
+                {activeNote.subject}
+              </span>
+              <span className="font-mono-num text-xs font-semibold text-white/70">
+                {activeNote.estimated_read_mins}m read · {activeNote.sections.length} concepts
+              </span>
             </div>
             {linkedChapter && (
               <button
                 type="button"
-                onClick={() => jumpToChapterMocks(linkedChapter.subjectName, linkedChapter.ch.slug)}
-                className="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-[11px] font-extrabold flex items-center gap-1.5 transition-colors"
+                onClick={() => { playTick(); jumpToChapterMocks(linkedChapter.subjectName, linkedChapter.ch.slug); }}
+                className="px-3.5 py-1.5 rounded-full bg-white/12 hover:bg-white/20 text-white text-[11px] font-extrabold flex items-center gap-1.5 transition-colors border border-white/15"
               >
-                <Target size={12} className="text-emerald-300" />
+                <Target size={12} className="text-[#E6BE73]" />
                 <span>Practice 5 Sets →</span>
               </button>
             )}
           </div>
-          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">{activeNote.chapter}</h1>
+          <h1 className="relative z-10 font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
+            {activeNote.chapter}
+          </h1>
         </div>
 
-        <div className="space-y-4">
+        {/* Concept Editorial Cards */}
+        <div className="space-y-4" style={{ fontSize: `${15 * noteFontScale}px` }}>
           {activeNote.sections.map((sec, idx) => (
-            <div key={idx} className="glass-card p-5 sm:p-6 space-y-4">
-              <h2 className="text-base sm:text-lg font-extrabold">{sec.heading}</h2>
-              <div className="pill-ice rounded-2xl p-4 space-y-2.5">
-                <p className="text-xs font-extrabold uppercase tracking-wider opacity-80">Core Concept &amp; Formulas</p>
-                <p className="text-sm font-medium leading-relaxed"><RichMathText text={sec.core_concept} /></p>
+            <motion.article
+              key={idx}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: Math.min(idx * 0.04, 0.25), duration: 0.28 }}
+              className="rk-surface p-5 sm:p-6 space-y-4"
+            >
+              <div className="flex items-center gap-3">
+                <span className="font-mono-num text-xs font-extrabold px-2.5 py-1 rounded-[10px] rk-pill-terracotta shrink-0">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                <h2 className="font-display text-base sm:text-lg font-extrabold text-[var(--rk-ink)]">
+                  {sec.heading}
+                </h2>
+              </div>
+
+              {/* Core Concept & Glassmorphic Formula Vault */}
+              <div className="rounded-[18px] p-4 space-y-3 bg-[var(--rk-surface-2)] border border-[var(--rk-border)] border-l-[3px] border-l-[var(--rk-terracotta)]">
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[var(--rk-muted)]">
+                  Core Concept &amp; Formulas
+                </p>
+                <p className="leading-relaxed font-medium text-[var(--rk-ink)]">
+                  <RichMathText text={sec.core_concept} />
+                </p>
                 {sec.formulas && sec.formulas.length > 0 && (
-                  <ul className="space-y-1.5 pt-1">
+                  <ul className="space-y-2 pt-1">
                     {sec.formulas.map((f, fIdx) => (
-                      <li key={fIdx} className="text-xs sm:text-sm font-bold bg-white/60 dark:bg-slate-900/50 rounded-xl px-3 py-2">
+                      <li
+                        key={fIdx}
+                        className="font-bold rounded-[12px] px-3.5 py-2.5 border border-[var(--rk-border-strong)] bg-[var(--rk-surface-1)] overflow-x-auto"
+                      >
                         <RichMathText text={f} />
                       </li>
                     ))}
                   </ul>
                 )}
               </div>
-              <div className="pill-mint rounded-2xl p-4">
-                <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider mb-1">
+
+              {/* 10-Second Short Trick */}
+              <div className="pill-mint rounded-[18px] p-4 border-l-[3px] border-l-[var(--rk-success)]">
+                <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] mb-1.5">
                   <Lightbulb size={14} />
                   <span>10-Second Short Trick</span>
                 </div>
                 {hideTricks ? (
-                  <p className="text-xs font-semibold italic opacity-75">Active Recall active — tap &ldquo;Show Tricks&rdquo; above to check.</p>
+                  <p className="text-xs font-semibold italic opacity-80">
+                    Self-Test Recall active — tap &ldquo;Show Tricks&rdquo; above to verify.
+                  </p>
                 ) : (
-                  <p className="text-sm font-semibold leading-relaxed"><RichMathText text={sec.short_trick} /></p>
+                  <p className="font-semibold leading-relaxed">
+                    <RichMathText text={sec.short_trick} />
+                  </p>
                 )}
               </div>
-              <div className="pill-coral rounded-2xl p-4">
-                <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider mb-1">
+
+              {/* Common Exam Trap */}
+              <div className="pill-coral rounded-[18px] p-4 border-l-[3px] border-l-[var(--rk-danger)]">
+                <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] mb-1.5">
                   <AlertTriangle size={14} />
                   <span>Common Exam Trap</span>
                 </div>
-                <p className="text-sm font-semibold leading-relaxed"><RichMathText text={sec.exam_trap} /></p>
+                <p className="font-semibold leading-relaxed">
+                  <RichMathText text={sec.exam_trap} />
+                </p>
               </div>
-            </div>
+            </motion.article>
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <button
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.95 }}
             onClick={() => {
+              playSuccess();
               onNoteReadComplete();
               setActiveNoteId(null);
             }}
-            className="btn-liquid-blue px-6 py-3 text-sm flex items-center gap-2"
+            className="rk-btn-primary min-h-[48px] px-6 text-sm flex items-center gap-2"
           >
             <CheckCircle2 size={16} />
             <span>Mark Chapter Revised (+20 XP)</span>
-          </button>
+          </motion.button>
           {linkedChapter && (
             <button
               type="button"
-              onClick={() => jumpToChapterMocks(linkedChapter.subjectName, linkedChapter.ch.slug)}
-              className="tactile-btn px-5 py-3 rounded-full text-xs sm:text-sm font-extrabold flex items-center gap-1.5"
+              onClick={() => { playTick(); jumpToChapterMocks(linkedChapter.subjectName, linkedChapter.ch.slug); }}
+              className="rk-btn-secondary min-h-[48px] px-5 text-xs sm:text-sm font-extrabold flex items-center gap-1.5"
             >
-              <Play size={14} className="text-blue-600" />
+              <Play size={14} className="text-[var(--rk-terracotta)]" />
               <span>Practice Chapter Mocks</span>
             </button>
           )}
@@ -8528,42 +8628,77 @@ function ExamDetailScreen({
     ? chapterRegistry.subjects.find((s) => s.name === noteSubject) || null
     : null;
 
+  const totalExamTestsCount = Math.max(1, tests.length);
+  const completedExamTestsCount = countAttemptedIn(tests);
+  const examCompletionPct = Math.round((completedExamTestsCount / totalExamTestsCount) * 100);
+
   return (
-    <div className="space-y-4">
-      {/* Compact Exam Header + Latest Pattern Strip */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <button type="button" onClick={onBack} className="w-9 h-9 rounded-full tactile-btn flex items-center justify-center shrink-0">
+    <div className="space-y-5">
+      {/* Ultra Pro Max Exam Cockpit Header */}
+      <div className="rk-surface p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3 min-w-0">
+          <button
+            type="button"
+            onClick={() => { playTick(); onBack(); }}
+            className="rk-btn-secondary w-10 h-10 rounded-full flex items-center justify-center shrink-0"
+          >
             <ChevronLeft size={18} />
           </button>
           <div className="min-w-0">
-            <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight truncate">{exam.name}</h1>
-            <p className={`text-[11px] sm:text-xs font-medium truncate ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--rk-ink)] truncate">
+                {exam.name}
+              </h1>
+              <span className="pill-mint text-[10px] font-mono-num font-extrabold uppercase px-2.5 py-0.5 rounded-full shrink-0">
+                {exam.status}
+              </span>
+            </div>
+            <p className="text-xs font-medium text-[var(--rk-muted)] truncate mt-0.5">
               {chapterRegistry?.patternTag || exam.fullName}
             </p>
           </div>
         </div>
-        <span className="pill-mint text-[11px] font-extrabold px-3 py-1 rounded-full shrink-0">{exam.status}</span>
+
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="text-right hidden sm:block">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)]">Paper Mastery</p>
+            <p className="font-mono-num text-xs font-extrabold text-[var(--rk-ink)] mt-0.5">
+              {completedExamTestsCount} / {tests.length} Completed
+            </p>
+          </div>
+          <AnimatedProgressRing percentage={examCompletionPct} size={56} strokeWidth={5} isDark={isDark} />
+        </div>
       </div>
 
-      {/* 3 Clean Top Tabs: Mocks | PYQs | Notes */}
-      <div className="tactile-input p-1.5 rounded-full grid grid-cols-3 gap-1 max-w-md">
+      {/* Spring-Sliding layoutId Cockpit Tabs: Mocks | PYQs | Notes */}
+      <div className="rk-surface-sunken p-1.5 rounded-full grid grid-cols-3 gap-1 max-w-md border border-[var(--rk-border)]">
         {[
           { id: 'mock', label: mockOnlyTests.length > 0 ? `Mocks (${mockOnlyTests.length})` : 'Mocks' },
           { id: 'pyq', label: `PYQs (${pyqTests.length})` },
           { id: 'notes', label: `Notes (${notes.length})` }
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setInnerTab(tab.id)}
-            className={`py-2 rounded-full text-xs sm:text-sm font-bold transition-all ${
-              innerTab === tab.id ? 'btn-liquid-blue text-white' : isDark ? 'text-slate-300' : 'text-slate-600'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+        ].map((tab) => {
+          const active = innerTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => { playTick(); setInnerTab(tab.id); }}
+              className={`relative py-2.5 rounded-full text-xs sm:text-sm font-bold transition-colors ${
+                active ? 'text-[var(--rk-action-text)]' : 'text-[var(--rk-muted)] hover:text-[var(--rk-ink)]'
+              }`}
+            >
+              {active && (
+                <motion.span
+                  layoutId="ultraExamInnerTabPill"
+                  transition={RK_SPRINGS.layout}
+                  className="absolute inset-0 rounded-full"
+                  style={{ backgroundColor: 'var(--rk-action)' }}
+                />
+              )}
+              <span className="relative z-10">{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* ============================================================
@@ -8573,44 +8708,53 @@ function ExamDetailScreen({
         <div className="space-y-4">
           {mockFolder === null && (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Folder 1: Chapter-wise Mocks (Primary Focus — 5 Sets x 20 Qs = 100 Qs/Chapter) */}
-                <button
+                <motion.button
                   type="button"
-                  onClick={() => setMockFolder('chapter')}
-                  className="navy-card p-5 text-left flex flex-col justify-between gap-4 hover:scale-[1.01] transition-transform"
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.985 }}
+                  onClick={() => { playTick(); setMockFolder('chapter'); }}
+                  className="relative rounded-[24px] overflow-hidden border p-5 text-left flex flex-col justify-between gap-4"
+                  style={{
+                    backgroundColor: isDark ? '#090C14' : '#0B1221',
+                    borderColor: isDark ? 'rgba(230,190,115,0.34)' : 'rgba(37,87,245,0.30)',
+                    boxShadow: 'var(--rk-elev-2)'
+                  }}
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <div className="w-12 h-12 rounded-2xl bg-sky-400/20 border border-sky-300/35 text-sky-300 flex items-center justify-center shrink-0">
+                    <div className="w-12 h-12 rounded-[16px] bg-white/10 border border-white/15 text-[#FAEAAC] flex items-center justify-center shrink-0">
                       <FolderOpen size={22} />
                     </div>
-                    <span className="bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold px-2.5 py-1 rounded-full">
+                    <span className="bg-emerald-500/20 text-emerald-300 text-[11px] font-mono-num font-extrabold px-2.5 py-1 rounded-full">
                       {chapterRegistry ? `${totalRegistryChapters} Chapters` : `${chapterMocks.length} Live`}
                     </span>
                   </div>
                   <div>
-                    <h3 className="text-base font-extrabold text-white">Chapter-wise Mocks</h3>
-                    <p className="text-xs text-slate-300 mt-0.5">
+                    <h3 className="font-display text-lg font-extrabold text-white">Chapter-wise Mocks</h3>
+                    <p className="text-xs text-white/70 mt-0.5">
                       {chapterRegistry
                         ? 'Weightage-wise 6 Subjects → 5 Sets × 20 Qs (100 Qs/chapter)'
                         : 'Subject → Chapter drills for targeted mastery'}
                     </p>
                   </div>
-                  <div className="flex items-center justify-between text-xs font-bold pt-2 border-t border-white/10">
-                    <span className="text-sky-300">
+                  <div className="flex items-center justify-between text-xs font-bold pt-2.5 border-t border-white/10">
+                    <span className="text-[#E6BE73]">
                       {chapterMocks.length > 0
-                        ? `${chapterMocks.length} Sets Live • ${countAttemptedIn(chapterMocks)} Done`
-                        : chapterRegistry ? '6 Subjects • High-Yield First' : 'Ready for upload'}
+                        ? `${chapterMocks.length} Sets Live · ${countAttemptedIn(chapterMocks)} Done`
+                        : chapterRegistry ? '6 Subjects · High-Yield First' : 'Ready for upload'}
                     </span>
-                    <ChevronRight size={15} className="text-sky-300" />
+                    <ChevronRight size={15} className="text-[#E6BE73]" />
                   </div>
-                </button>
+                </motion.button>
 
                 {/* Folder 2: Full-Length Mocks */}
-                <button
+                <motion.button
                   type="button"
-                  onClick={() => setMockFolder('full')}
-                  className="glass-card p-5 text-left flex flex-col justify-between gap-4 hover:scale-[1.01] transition-transform"
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.985 }}
+                  onClick={() => { playTick(); setMockFolder('full'); }}
+                  className="rk-crystal-block p-5 text-left flex flex-col justify-between gap-4"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="w-12 h-12 rounded-2xl pill-ice flex items-center justify-center shrink-0">
@@ -8626,36 +8770,38 @@ function ExamDetailScreen({
                       Complete 120-Q exam simulation on latest pattern
                     </p>
                   </div>
-                  <div className="flex items-center justify-between text-xs font-bold pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
-                    <span className={fullMocks.length > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'opacity-60'}>
+                  <div className="flex items-center justify-between text-xs font-bold pt-2 border-t border-[var(--rk-border)]">
+                    <span className={fullMocks.length > 0 ? 'text-[var(--rk-success-ink)]' : 'opacity-60'}>
                       {fullMocks.length > 0 ? `${countAttemptedIn(fullMocks)}/${fullMocks.length} Attempted` : 'Uploading Soon'}
                     </span>
-                    <ChevronRight size={15} className="text-blue-500" />
+                    <ChevronRight size={15} className="text-[var(--rk-terracotta)]" />
                   </div>
-                </button>
+                </motion.button>
 
                 {/* Folder 3: Sectional Boosters (shown whenever sectional mocks exist) */}
                 {sectionalMocks.length > 0 && (
-                  <button
+                  <motion.button
                     type="button"
-                    onClick={() => setMockFolder('sectional')}
-                    className="glass-card p-5 text-left flex flex-col justify-between gap-4 hover:scale-[1.01] transition-transform sm:col-span-2"
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.985 }}
+                    onClick={() => { playTick(); setMockFolder('sectional'); }}
+                    className="rk-crystal-block p-5 text-left flex flex-col justify-between gap-4 sm:col-span-2"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-11 h-11 rounded-2xl pill-mint flex items-center justify-center shrink-0">
+                        <div className="w-11 h-11 rounded-[14px] pill-mint flex items-center justify-center shrink-0">
                           <Zap size={20} />
                         </div>
                         <div>
-                          <h3 className="text-base font-extrabold">Sectional Speed Boosters</h3>
-                          <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                            {sectionalMocks.length} Sets • {countAttemptedIn(sectionalMocks)}/{sectionalMocks.length} Attempted
+                          <h3 className="font-display text-base font-extrabold text-[var(--rk-ink)]">Sectional Speed Boosters</h3>
+                          <p className="text-xs text-[var(--rk-muted)]">
+                            {sectionalMocks.length} Sets · {countAttemptedIn(sectionalMocks)}/{sectionalMocks.length} Attempted
                           </p>
                         </div>
                       </div>
-                      <ChevronRight size={16} className="text-blue-500" />
+                      <ChevronRight size={16} className="text-[var(--rk-terracotta)]" />
                     </div>
-                  </button>
+                  </motion.button>
                 )}
               </div>
 
@@ -9559,6 +9705,7 @@ function ReviseSuperHub({ appState, setAppState, segment, setSegment, isDark, sh
 
   const handleFlashcardKnow = useCallback(() => {
     if (!currentCard) return;
+    playChime();
     setIsFlipped(false);
     dragX.set(0);
     setGotItIds((prev) => [...prev, currentCard.id]);
@@ -9568,6 +9715,7 @@ function ReviseSuperHub({ appState, setAppState, segment, setSegment, isDark, sh
 
   const handleFlashcardReviewAgain = useCallback(() => {
     if (!currentCard) return;
+    playSoftTap();
     setIsFlipped(false);
     dragX.set(0);
     setDeckIds((prev) => (prev.length > 1 ? [...prev.slice(1), prev[0]] : prev));
@@ -9800,6 +9948,7 @@ function ReviseSuperHub({ appState, setAppState, segment, setSegment, isDark, sh
                           whileTap={{ scale: 0.96 }}
                           transition={RK_SPRINGS.tap}
                           onClick={() => {
+                            playSuccess();
                             setMasteredCountSession((c) => c + 1);
                             onMasterMistake(item.key);
                           }}
@@ -9848,13 +9997,27 @@ function ReviseSuperHub({ appState, setAppState, segment, setSegment, isDark, sh
                 Tap card to flip · Swipe right if you know it, left to review again
               </p>
 
-              <div className="relative select-none">
+              <div className="relative select-none pt-1 pb-5">
+                {/* 3D Depth-Stacked Physical Cards Behind Active Card */}
+                {deckIds.length > 2 && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-6 top-5 bottom-0 rounded-[24px] border border-[var(--rk-border)] bg-[var(--rk-surface-2)]/70 opacity-55 scale-[0.92] transition-transform duration-300"
+                  />
+                )}
+                {deckIds.length > 1 && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-3 top-3 bottom-2 rounded-[24px] border border-[var(--rk-border-strong)] bg-[var(--rk-surface-1)]/85 opacity-80 scale-[0.96] shadow-md transition-transform duration-300"
+                  />
+                )}
+
                 {/* Directional Swipe Feedback Overlays */}
                 <motion.div
                   style={{ opacity: knowOpacity }}
                   className="pointer-events-none absolute top-4 right-4 z-20 pill-mint px-3 py-1.5 rounded-[12px] rk-caption font-bold"
                 >
-                  Know it
+                  Know it ✓
                 </motion.div>
                 <motion.div
                   style={{ opacity: reviewOpacity }}
@@ -9865,6 +10028,9 @@ function ReviseSuperHub({ appState, setAppState, segment, setSegment, isDark, sh
 
                 <motion.div
                   key={currentCard.id}
+                  initial={{ opacity: 0, scale: 0.94, y: 12 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  transition={RK_SPRINGS.layout}
                   drag={reducedMotion ? false : 'x'}
                   dragConstraints={{ left: 0, right: 0 }}
                   dragElastic={0.65}
@@ -9880,9 +10046,10 @@ function ReviseSuperHub({ appState, setAppState, segment, setSegment, isDark, sh
                   }}
                   onClick={() => {
                     if (didDragRef.current) return;
+                    playTick();
                     setIsFlipped((f) => !f);
                   }}
-                  className="flip-scene cursor-grab active:cursor-grabbing touch-pan-y"
+                  className="relative z-10 flip-scene cursor-grab active:cursor-grabbing touch-pan-y"
                 >
                   <div className={`flip-card ${isFlipped ? 'is-flipped' : ''}`}>
                     {/* FRONT FACE */}
@@ -10646,10 +10813,12 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
     if (!currentQ) return;
     setAnswers((prev) => {
       if (prev[currentQ.id] === idx) {
+        playSoftTap();
         const next = { ...prev };
         delete next[currentQ.id];
         return next;
       }
+      playTick();
       return { ...prev, [currentQ.id]: idx };
     });
   }, [currentQ]);
@@ -10828,10 +10997,14 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
   useEffect(() => {
     const onKeyDown = (e) => {
       if (showStartBrief || showSubmitModal || showExitModal || !currentQ) return;
+      if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
       if (['1', '2', '3', '4'].includes(e.key)) handleToggleOption(Number(e.key) - 1);
-      else if (e.key === 'ArrowRight') handleGoNext();
-      else if (e.key === 'ArrowLeft') handleGoPrev();
-      else if (e.key.toLowerCase() === 'm') setMarked((prev) => ({ ...prev, [currentQ.id]: !prev[currentQ.id] }));
+      else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'n') handleGoNext();
+      else if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'p') handleGoPrev();
+      else if (e.key.toLowerCase() === 'm') {
+        playTick();
+        setMarked((prev) => ({ ...prev, [currentQ.id]: !prev[currentQ.id] }));
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -10842,6 +11015,7 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
   const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
   const secs = String(secondsLeft % 60).padStart(2, '0');
   const isUrgent = mode === 'timed' && !showStartBrief && secondsLeft < 300;
+  const isCritical = mode === 'timed' && !showStartBrief && secondsLeft < 60;
   const selectedOpt = answers[currentQ.id];
   const isPracticeAnswered = mode === 'practice' && selectedOpt !== undefined;
   const mistakeKey = `${test.id}__${currentQ.id}`;
@@ -10899,22 +11073,26 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
             <span className="hidden md:inline rk-body font-bold truncate max-w-[260px]">{test.title}</span>
           </div>
 
-          {/* CBT Countdown Timer — Calm until final 5 minutes (<300s) */}
+          {/* Dynamic Pressure Timer Pill: Calm Sapphire/Gold -> Amber (<5m) -> Pulse Critical (<60s) */}
           {mode === 'timed' ? (
-            <div
+            <motion.div
               role="timer"
               aria-live={isUrgent ? 'polite' : 'off'}
-              className={`h-10 px-3 rounded-[12px] border flex items-center gap-1.5 shrink-0 font-mono-num text-[14px] font-bold ${
-                isUrgent
-                  ? 'pill-coral border-[var(--rk-danger)]'
+              animate={isCritical ? { scale: [1, 1.05, 1] } : { scale: 1 }}
+              transition={isCritical ? { duration: 0.9, repeat: Infinity } : undefined}
+              className={`h-10 px-3.5 rounded-full border flex items-center gap-1.5 shrink-0 font-mono-num text-[14px] font-extrabold ${
+                isCritical
+                  ? 'pill-coral border-[var(--rk-danger)] shadow-[0_0_16px_-4px_rgba(225,29,72,0.55)]'
+                  : isUrgent
+                  ? 'rk-pill-gold border-[var(--rk-gold)]'
                   : 'bg-[var(--rk-surface-2)] text-[var(--rk-ink)] border-[var(--rk-border-strong)]'
               }`}
             >
               <Clock size={14} />
               <span>{mins}:{secs}</span>
-            </div>
+            </motion.div>
           ) : (
-            <span className="pill-mint h-9 px-3 rounded-[12px] rk-caption font-bold inline-flex items-center shrink-0">
+            <span className="pill-mint h-9 px-3.5 rounded-full rk-caption font-bold inline-flex items-center shrink-0">
               Practice
             </span>
           )}
@@ -10990,11 +11168,28 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
           </div>
         )}
 
-        {/* Razor-thin CBT Progress Track */}
-        <div className="w-full h-[2px] bg-[var(--rk-border)] overflow-hidden">
+        {/* Live Multi-Segment CBT Telemetry Micro-Ribbon (Answered · Marked · Remaining) */}
+        <div className="w-full h-[3px] bg-[var(--rk-border)] flex overflow-hidden">
           <div
-            className="h-full bg-[var(--rk-action)] origin-left transition-transform duration-150"
-            style={{ transform: `scaleX(${Math.max(0.02, (currentIndex + 1) / Math.max(1, questions.length))})` }}
+            className="h-full transition-[width] duration-200"
+            style={{
+              width: `${Math.round((paletteCounts.ans / Math.max(1, questions.length)) * 100)}%`,
+              backgroundColor: 'var(--rk-success)'
+            }}
+          />
+          <div
+            className="h-full transition-[width] duration-200"
+            style={{
+              width: `${Math.round((paletteCounts.mrk / Math.max(1, questions.length)) * 100)}%`,
+              backgroundColor: 'var(--rk-terracotta)'
+            }}
+          />
+          <div
+            className="h-full transition-[width] duration-200"
+            style={{
+              width: `${Math.round((paletteCounts.notAns / Math.max(1, questions.length)) * 100)}%`,
+              backgroundColor: 'var(--rk-danger)'
+            }}
           />
         </div>
       </header>
@@ -11116,6 +11311,16 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
                   </motion.button>
                 );
               })}
+            </div>
+
+            {/* Subtle Desktop Keyboard Pro Keycaps */}
+            <div className="hidden lg:flex items-center justify-between gap-2 pt-3 border-t border-[var(--rk-border)] text-[11px] text-[var(--rk-muted)]">
+              <div className="flex items-center gap-3">
+                <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded border border-[var(--rk-border-strong)] bg-[var(--rk-surface-2)] font-mono-num text-[10px]">1–4</kbd> Select Option</span>
+                <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded border border-[var(--rk-border-strong)] bg-[var(--rk-surface-2)] font-mono-num text-[10px]">N / P</kbd> Next / Prev</span>
+                <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded border border-[var(--rk-border-strong)] bg-[var(--rk-surface-2)] font-mono-num text-[10px]">M</kbd> Mark Review</span>
+              </div>
+              <span className="font-mono-num font-bold">{attemptedCount}/{questions.length} Answered</span>
             </div>
           </motion.div>
           </AnimatePresence>
@@ -11436,28 +11641,44 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
         </div>
       )}
 
-      {/* Submit Confirmation Modal */}
+      {/* Enhanced Visual Pre-Submit Summary Modal */}
       {showSubmitModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="modal-pop rk-glass-modal w-full max-w-sm p-6 space-y-4">
-            <h3 className="rk-display-sm">Submit Test?</h3>
-            <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="pill-mint rounded-[12px] p-3">
-                <p className="font-mono-num text-xl font-bold">{attemptedCount}</p>
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="modal-pop rk-glass-modal w-full max-w-md p-6 space-y-5">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-muted)]">Pre-Submit Check</p>
+                <h3 className="font-display text-xl font-extrabold text-[var(--rk-ink)] mt-0.5">Ready to Submit Test?</h3>
+              </div>
+              <span className="rk-pill-gold px-2.5 py-1 rounded-full font-mono-num text-xs font-extrabold">
+                {Math.round((attemptedCount / Math.max(1, questions.length)) * 100)}% Filled
+              </span>
+            </div>
+
+            {/* Proportional Breakdown Bar */}
+            <div className="w-full h-2.5 rounded-full overflow-hidden flex bg-[var(--rk-surface-2)]">
+              <div style={{ width: `${Math.round((attemptedCount / Math.max(1, questions.length)) * 100)}%`, backgroundColor: 'var(--rk-success)' }} />
+              <div style={{ width: `${Math.round((markedCount / Math.max(1, questions.length)) * 100)}%`, backgroundColor: 'var(--rk-terracotta)' }} />
+            </div>
+
+            <div className="grid grid-cols-3 gap-2.5 text-center">
+              <div className="pill-mint rounded-[14px] p-3">
+                <p className="font-mono-num text-2xl font-extrabold">{attemptedCount}</p>
                 <p className="rk-caption font-semibold">Answered</p>
               </div>
-              <div className="pill-coral rounded-[12px] p-3">
-                <p className="font-mono-num text-xl font-bold">{unattemptedCount}</p>
+              <div className="pill-coral rounded-[14px] p-3">
+                <p className="font-mono-num text-2xl font-extrabold">{unattemptedCount}</p>
                 <p className="rk-caption font-semibold">Skipped</p>
               </div>
-              <div className="pill-ice rounded-[12px] p-3">
-                <p className="font-mono-num text-xl font-bold">{markedCount}</p>
+              <div className="rk-pill-terracotta rounded-[14px] p-3">
+                <p className="font-mono-num text-2xl font-extrabold">{markedCount}</p>
                 <p className="rk-caption font-semibold">Marked</p>
               </div>
             </div>
-            <div className="flex justify-end gap-2 pt-1">
-              <button type="button" onClick={() => setShowSubmitModal(false)} className="tactile-btn min-h-[48px] px-4 rk-caption font-bold">Resume</button>
-              <button type="button" onClick={finalizeSubmit} className="rk-btn-primary min-h-[48px] px-5 rk-body font-bold">Submit Now</button>
+
+            <div className="flex justify-end gap-2.5 pt-1">
+              <button type="button" onClick={() => setShowSubmitModal(false)} className="rk-btn-secondary min-h-[46px] px-4 rk-caption font-bold">Resume Paper</button>
+              <button type="button" onClick={() => { playSuccess(); finalizeSubmit(); }} className="rk-btn-primary min-h-[46px] px-5 rk-body font-bold">Submit &amp; Score</button>
             </div>
           </div>
         </div>
@@ -11498,48 +11719,115 @@ function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMistake, onB
 
   const handleShareScorecard = () => {
     try {
+      playChime();
       const c = document.createElement('canvas');
-      c.width = 900;
-      c.height = 500;
+      c.width = 1080;
+      c.height = 620;
       const ctx = c.getContext('2d');
-      const grad = ctx.createLinearGradient(0, 0, 900, 500);
-      grad.addColorStop(0, '#0D1628');
-      grad.addColorStop(1, '#1E3A8A');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 900, 500);
-      ctx.fillStyle = '#38BDF8';
-      ctx.font = 'bold 24px sans-serif';
-      ctx.fillText('RANKOS • PERFORMANCE SCORECARD', 54, 72);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 34px sans-serif';
-      ctx.fillText((attempt.testTitle || 'Mock Test').slice(0, 44), 54, 130);
+
+      // Deep NOVA Obsidian background
+      const bgGrad = ctx.createLinearGradient(0, 0, 1080, 620);
+      bgGrad.addColorStop(0, '#04060B');
+      bgGrad.addColorStop(0.55, '#0B101B');
+      bgGrad.addColorStop(1, '#06080F');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, 1080, 620);
+
+      // Ambient Champagne Gold + Sapphire Studio Halos
+      const goldHalo = ctx.createRadialGradient(890, 140, 20, 890, 140, 340);
+      goldHalo.addColorStop(0, 'rgba(230, 190, 115, 0.24)');
+      goldHalo.addColorStop(1, 'rgba(230, 190, 115, 0)');
+      ctx.fillStyle = goldHalo;
+      ctx.fillRect(0, 0, 1080, 620);
+
+      const blueHalo = ctx.createRadialGradient(160, 520, 20, 160, 520, 320);
+      blueHalo.addColorStop(0, 'rgba(37, 87, 245, 0.18)');
+      blueHalo.addColorStop(1, 'rgba(37, 87, 245, 0)');
+      ctx.fillStyle = blueHalo;
+      ctx.fillRect(0, 0, 1080, 620);
+
+      // Brushed Metallic Gold Outer Frame
+      ctx.strokeStyle = 'rgba(230, 190, 115, 0.42)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(24, 24, 1032, 572);
+
+      // Top Left Vector Triangle Emblem + Wordmark
+      ctx.beginPath();
+      ctx.moveTo(78, 92);
+      ctx.lineTo(58, 56);
+      ctx.lineTo(98, 56);
+      ctx.closePath();
+      ctx.strokeStyle = '#E6BE73';
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+
+      ctx.fillStyle = '#E6BE73';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText('RANKOS  •  NOVA PERFORMANCE TROPHY', 114, 82);
+
+      // Top-Right Percentile Pill
+      const estBand = scorePct >= 90 ? 'TOP 1% PACE' : scorePct >= 80 ? 'TOP 5% ZONE' : scorePct >= 68 ? 'TOP 15% PACE' : `${scorePct}% SCORE`;
+      ctx.fillStyle = 'rgba(230, 190, 115, 0.15)';
+      ctx.fillRect(838, 52, 184, 38);
+      ctx.strokeStyle = 'rgba(230, 190, 115, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(838, 52, 184, 38);
+      ctx.fillStyle = '#FAEAAC';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText(estBand, 864, 77);
+
+      // Test Title
+      ctx.fillStyle = '#FAF8F4';
+      ctx.font = 'bold 38px sans-serif';
+      ctx.fillText((attempt.testTitle || 'Mock Test').slice(0, 42), 58, 152);
+
+      // 4 Sculpted Crystal Telemetry Cards
       const cards = [
-        { label: 'SCORE', val: `${attempt.score} / ${attempt.maxScore}` },
-        { label: 'SCORE %', val: `${scorePct}%` },
-        { label: 'ACCURACY', val: `${attempt.accuracy}%` },
-        { label: 'AVG SPEED', val: `${attempt.avgTimeSec}s / Q` }
+        { label: 'FINAL SCORE', val: `${attempt.score} / ${attempt.maxScore}`, accent: '#FAEAAC' },
+        { label: 'PERCENTAGE', val: `${scorePct}%`, accent: '#E6BE73' },
+        { label: 'ACCURACY', val: `${attempt.accuracy}%`, accent: '#34D399' },
+        { label: 'AVG SPEED', val: `${attempt.avgTimeSec}s / Q`, accent: '#60A5FA' }
       ];
       cards.forEach((item, i) => {
-        const x = 54 + i * 204;
-        ctx.fillStyle = 'rgba(255,255,255,0.10)';
-        ctx.fillRect(x, 185, 184, 145);
-        ctx.fillStyle = '#94A3B8';
-        ctx.font = 'bold 16px sans-serif';
-        ctx.fillText(item.label, x + 20, 225);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = 'bold 32px sans-serif';
-        ctx.fillText(item.val, x + 20, 285);
+        const x = 58 + i * 246;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.045)';
+        ctx.fillRect(x, 206, 226, 168);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(x, 206, 226, 168);
+        ctx.fillStyle = '#9BA3B5';
+        ctx.font = 'bold 15px sans-serif';
+        ctx.fillText(item.label, x + 22, 248);
+        ctx.fillStyle = item.accent;
+        ctx.font = 'bold 38px sans-serif';
+        ctx.fillText(item.val, x + 22, 326);
       });
-      ctx.fillStyle = '#CBD5E1';
-      ctx.font = '20px sans-serif';
-      ctx.fillText(`Correct: ${attempt.correct}   •   Wrong: ${attempt.wrong}   •   Skipped: ${attempt.skipped}`, 54, 390);
-      ctx.fillStyle = '#7DD3FC';
+
+      // Proportional Attempt Bar
+      const totalC = Math.max(1, (attempt.correct || 0) + (attempt.wrong || 0) + (attempt.skipped || 0));
+      const barW = 964;
+      const wCorrect = Math.round(((attempt.correct || 0) / totalC) * barW);
+      const wWrong = Math.round(((attempt.wrong || 0) / totalC) * barW);
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      ctx.fillRect(58, 416, barW, 12);
+      ctx.fillStyle = '#10B981';
+      ctx.fillRect(58, 416, wCorrect, 12);
+      ctx.fillStyle = '#F43F5E';
+      ctx.fillRect(58 + wCorrect, 416, wWrong, 12);
+
+      // Breakdown Stats + Footer
+      ctx.fillStyle = '#D1D7E3';
+      ctx.font = 'bold 21px sans-serif';
+      ctx.fillText(`Correct: ${attempt.correct}    •    Wrong: ${attempt.wrong}    •    Skipped: ${attempt.skipped}`, 58, 476);
+
+      ctx.fillStyle = '#E6BE73';
       ctx.font = 'bold 18px sans-serif';
-      ctx.fillText('Practice free at rankos-app-gamma.vercel.app', 54, 446);
+      ctx.fillText('Practice free CBT Mocks & PYQs at rankos-app-gamma.vercel.app', 58, 548);
+
       const url = c.toDataURL('image/png');
       const a = document.createElement('a');
       a.href = url;
-      a.download = `rankos-scorecard-${Date.now()}.png`;
+      a.download = `rankos-trophy-${Date.now()}.png`;
       a.click();
     } catch {}
   };
@@ -11769,37 +12057,34 @@ function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMistake, onB
           )}
         </div>
 
-        {/* PHASE 1: Score Count-Up */}
-        <div className="relative z-10 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-          <div className="sm:col-span-6 space-y-1">
-            <p className="rk-caption text-white/60">Final Score</p>
-            <div className="flex items-baseline gap-2.5 flex-wrap">
-              <span className="font-mono-num text-[36px] sm:text-[42px] font-bold leading-none text-white">
-                {displayScore}
-              </span>
-              <span className="font-mono-num text-[18px] font-semibold text-white/50">
-                / {attempt.maxScore}
-              </span>
-              <span
-                className="font-mono-num rk-body font-bold px-2.5 py-0.5 rounded-[12px]"
-                style={{
-                  backgroundColor: 'rgba(223, 185, 110, 0.16)',
-                  color: '#F3D999'
-                }}
-              >
-                {scorePct}%
-              </span>
+        {/* PHASE 1: Eclipse Score Ring + Score Count-Up */}
+        <div className="relative z-10 grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
+          <div className="sm:col-span-7 flex items-center gap-5">
+            <div className="shrink-0">
+              <AnimatedProgressRing percentage={scorePct} size={108} strokeWidth={9} isDark={true} label="SCORE" />
+            </div>
+            <div className="space-y-1 min-w-0">
+              <p className="rk-caption text-white/60 uppercase tracking-[0.14em] font-bold">Final Score</p>
+              <div className="flex items-baseline gap-2 flex-wrap">
+                <span className="font-mono-num text-[38px] sm:text-[44px] font-extrabold leading-none text-white">
+                  {displayScore}
+                </span>
+                <span className="font-mono-num text-[18px] font-semibold text-white/50">
+                  / {attempt.maxScore}
+                </span>
+              </div>
+              <p className="text-xs font-semibold text-[#FAEAAC]">{rankEstimate.percentile}</p>
             </div>
           </div>
 
-          <div className="sm:col-span-6 grid grid-cols-2 gap-3">
-            <div className="rounded-[12px] bg-white/[0.06] border border-white/10 p-3.5">
+          <div className="sm:col-span-5 grid grid-cols-2 gap-3">
+            <div className="rounded-[16px] bg-white/[0.06] border border-white/10 p-3.5">
               <p className="rk-caption text-white/60">Accuracy</p>
-              <p className="font-mono-num text-2xl font-bold text-white mt-0.5">{attempt.accuracy}%</p>
+              <p className="font-mono-num text-2xl font-extrabold text-white mt-0.5">{attempt.accuracy}%</p>
             </div>
-            <div className="rounded-[12px] bg-white/[0.06] border border-white/10 p-3.5">
+            <div className="rounded-[16px] bg-white/[0.06] border border-white/10 p-3.5">
               <p className="rk-caption text-white/60">Avg time / Q</p>
-              <p className="font-mono-num text-2xl font-bold text-white mt-0.5">{attempt.avgTimeSec}s</p>
+              <p className="font-mono-num text-2xl font-extrabold text-white mt-0.5">{attempt.avgTimeSec}s</p>
             </div>
           </div>
         </div>
@@ -11948,20 +12233,31 @@ function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMistake, onB
               <section className={`space-y-4 ${lang === 'hi' ? 'rk-lang-hi' : ''}`}>
                 <div className="flex flex-wrap items-center justify-between gap-2.5">
                   <h2 className="font-display text-[18px] font-bold">Question Review</h2>
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    {['All', 'Wrong', 'Correct', 'Skipped'].map((f) => (
-                      <button
-                        key={f}
-                        type="button"
-                        onClick={() => setFilter(f)}
-                        className={`min-h-[40px] px-3 rounded-[12px] rk-caption font-bold flex items-center gap-1.5 ${
-                          filter === f ? 'rk-btn-primary' : 'tactile-btn'
-                        }`}
-                      >
-                        <span>{f}</span>
-                        <span className="font-mono-num opacity-80">{filterCounts[f]}</span>
-                      </button>
-                    ))}
+                  <div className="rk-surface-sunken p-1 rounded-full flex items-center gap-1 flex-wrap border border-[var(--rk-border)]">
+                    {['All', 'Wrong', 'Correct', 'Skipped'].map((f) => {
+                      const active = filter === f;
+                      return (
+                        <button
+                          key={f}
+                          type="button"
+                          onClick={() => { playTick(); setFilter(f); }}
+                          className={`relative min-h-[38px] px-3.5 rounded-full rk-caption font-bold flex items-center gap-1.5 transition-colors ${
+                            active ? 'text-[var(--rk-action-text)]' : 'text-[var(--rk-muted)] hover:text-[var(--rk-ink)]'
+                          }`}
+                        >
+                          {active && (
+                            <motion.span
+                              layoutId="ultraScorecardFilterPill"
+                              transition={RK_SPRINGS.layout}
+                              className="absolute inset-0 rounded-full"
+                              style={{ backgroundColor: 'var(--rk-action)' }}
+                            />
+                          )}
+                          <span className="relative z-10">{f}</span>
+                          <span className="relative z-10 font-mono-num opacity-80">{filterCounts[f]}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 

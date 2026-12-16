@@ -13,6 +13,7 @@ import {
   TiltSpotlightCard, RankosPrimeMetalCard, CrystalCircuitEngine,
   SummitDioramaStage, KaizenDisciplineMonolith, AtmosphericQuoteCard
 } from './WarPrimitives';
+import { playChime, playSuccess, playSoftTap } from './sound';
 
 // ================================================================
 // RANKOS WAR-LEVEL HOME COMMAND CENTER
@@ -180,10 +181,18 @@ export function UltraHomeDashboard({
 
   const toggleGoal = (goalId) => {
     setAppState((prev) => {
+      const target = prev.dailyGoals.find((g) => g.id === goalId);
       const nextGoals = prev.dailyGoals.map((g) => (g.id === goalId ? { ...g, done: !g.done } : g));
       const wasDone = prev.dailyGoals.every((g) => g.done);
       const nowDone = nextGoals.every((g) => g.done);
-      if (!wasDone && nowDone) setTimeout(() => onAllGoalsCelebration?.(), 60);
+      if (!wasDone && nowDone) {
+        playSuccess();
+        setTimeout(() => onAllGoalsCelebration?.(), 60);
+      } else if (target && !target.done) {
+        playChime();
+      } else {
+        playSoftTap();
+      }
       return { ...prev, dailyGoals: nextGoals, dailyGoalsDate: getLocalDateKey() };
     });
   };
