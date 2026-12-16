@@ -63,9 +63,9 @@ export function UltraLeftOsRail({
         title="RANKOS Command Center"
         className="w-12 h-12 rounded-[16px] flex items-center justify-center shrink-0 border"
         style={{
-          backgroundColor: isDark ? '#0D1017' : '#C86A34',
-          borderColor: isDark ? 'rgba(229,186,105,0.65)' : 'rgba(200,106,52,0.2)',
-          boxShadow: isDark ? '0 0 22px -4px rgba(229,186,105,0.5)' : '0 10px 22px -8px rgba(200,106,52,0.55)'
+          background: isDark ? '#0B0E15' : 'linear-gradient(145deg, #2557F5 0%, #0B1221 100%)',
+          borderColor: isDark ? 'rgba(230,190,115,0.65)' : 'rgba(37,87,245,0.28)',
+          boxShadow: isDark ? '0 0 22px -4px rgba(230,190,115,0.5)' : '0 10px 24px -6px rgba(37,87,245,0.55)'
         }}
       >
         <UltraRankEmblem size={26} isDark={true} />
@@ -95,9 +95,9 @@ export function UltraLeftOsRail({
                   transition={ULTRA_SPRINGS.fluid}
                   className="absolute inset-0 rounded-[16px] border"
                   style={{
-                    backgroundColor: isDark ? 'rgba(229,186,105,0.14)' : '#F8EFE8',
-                    borderColor: isDark ? 'rgba(229,186,105,0.45)' : 'rgba(200,106,52,0.34)',
-                    boxShadow: isDark ? '0 0 16px -6px rgba(229,186,105,0.55)' : 'var(--rk-elev-1)'
+                    backgroundColor: isDark ? 'rgba(230,190,115,0.14)' : 'rgba(37,87,245,0.10)',
+                    borderColor: isDark ? 'rgba(230,190,115,0.45)' : 'rgba(37,87,245,0.32)',
+                    boxShadow: isDark ? '0 0 16px -6px rgba(230,190,115,0.55)' : 'var(--rk-elev-1)'
                   }}
                 />
               )}
@@ -187,7 +187,7 @@ export function UltraTopBar({
     <header
       className="sticky top-0 z-30 border-b backdrop-blur-xl transition-colors"
       style={{
-        backgroundColor: isDark ? 'rgba(5, 6, 8, 0.86)' : 'rgba(243, 239, 232, 0.88)',
+        backgroundColor: isDark ? 'rgba(4, 5, 8, 0.86)' : 'rgba(244, 246, 250, 0.88)',
         borderColor: 'var(--rk-border)'
       }}
     >
@@ -195,7 +195,7 @@ export function UltraTopBar({
       <div
         aria-hidden="true"
         className="w-full h-[2px] overflow-hidden"
-        style={{ backgroundColor: isDark ? 'rgba(229,186,105,0.10)' : 'rgba(14,27,43,0.06)' }}
+        style={{ backgroundColor: isDark ? 'rgba(230,190,115,0.10)' : 'rgba(11,18,33,0.06)' }}
       >
         <motion.div
           initial={{ width: 0 }}
@@ -204,8 +204,8 @@ export function UltraTopBar({
           className="h-full"
           style={{
             background: isDark
-              ? 'linear-gradient(90deg, #B6822A, #E5BA69, #FFF1C2)'
-              : 'linear-gradient(90deg, #0F1E30, #C86A34, #E5BA69)'
+              ? 'linear-gradient(90deg, #B88830, #E6BE73, #FFF1C2)'
+              : 'linear-gradient(90deg, #0B1221, #2557F5, #6EA3FF)'
           }}
         />
       </div>
@@ -247,7 +247,7 @@ export function UltraTopBar({
                   </span>
                 </span>
                 <span className="px-1.5 py-0.5 rounded-md text-[9px] font-mono-num font-extrabold uppercase tracking-widest rk-pill-gold">
-                  {isDark ? 'NOVA' : 'ALABASTER'}
+                  {isDark ? 'NOVA' : 'PLATINUM'}
                 </span>
               </div>
               <span className="hidden sm:block text-[10px] font-medium text-[var(--rk-muted)] mt-0.5">
@@ -332,15 +332,15 @@ export function UltraTopBar({
             {uiLang === 'hi' ? 'EN' : 'हिं'}
           </motion.button>
 
-          {/* Theme Switcher */}
+          {/* Prominent Dual-Theme Pill Switcher: Platinum Sapphire <-> NOVA Obsidian */}
           <motion.button
             type="button"
-            whileTap={{ scale: 0.90, rotate: 18 }}
+            whileTap={{ scale: 0.94 }}
             transition={ULTRA_SPRINGS.bounce}
             onClick={onToggleTheme}
-            aria-label={isDark ? 'Switch to Alabaster Light theme' : 'Switch to NOVA Eclipse Dark theme'}
-            className="rk-btn-secondary w-9 h-9 rounded-full flex items-center justify-center"
-            title={isDark ? 'Switch to Alabaster Light' : 'Switch to NOVA Eclipse Dark'}
+            aria-label={isDark ? 'Switch to Platinum Light theme' : 'Switch to NOVA Obsidian Dark theme'}
+            className="rk-btn-secondary h-9 px-3 rounded-full flex items-center gap-1.5 text-[11px] font-bold"
+            title={isDark ? 'Switch to Platinum Light' : 'Switch to NOVA Obsidian Dark'}
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
@@ -351,9 +351,10 @@ export function UltraTopBar({
                 transition={{ duration: 0.18 }}
                 className="flex items-center justify-center"
               >
-                {isDark ? <Sun size={15} className="text-[#E5BA69]" /> : <Moon size={15} className="text-[#0F1E30]" />}
+                {isDark ? <Sun size={14} className="text-[#E6BE73]" /> : <Moon size={14} className="text-[#2557F5]" />}
               </motion.span>
             </AnimatePresence>
+            <span className="hidden sm:inline">{isDark ? 'Light' : 'NOVA Dark'}</span>
           </motion.button>
 
           {/* Owner Admin Studio */}
@@ -436,7 +437,7 @@ export function UltraMobileDock({
             transition={ULTRA_SPRINGS.fluid}
             className="absolute inset-x-1.5 inset-y-1 rounded-[16px]"
             style={{
-              backgroundColor: isDark ? 'rgba(229,186,105,0.12)' : 'rgba(200,106,52,0.11)'
+              backgroundColor: isDark ? 'rgba(230,190,115,0.13)' : 'rgba(37,87,245,0.10)'
             }}
           />
         )}

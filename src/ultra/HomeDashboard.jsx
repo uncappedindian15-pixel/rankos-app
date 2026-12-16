@@ -431,7 +431,7 @@ export function UltraHomeDashboard({
                 isDark={false}
               />
 
-              {/* Compact Alabaster Quick Stats Strip */}
+              {/* Compact Platinum Sapphire Quick Stats Strip */}
               <div className="grid grid-cols-3 gap-3">
                 <div className="rk-crystal-block p-4">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)]">Solved Today</p>
@@ -458,7 +458,7 @@ export function UltraHomeDashboard({
           )}
         </motion.div>
 
-        {/* Right: 3D Tilting Physical Black-Titanium "RANKOS PRIME" Card (Image 1!) */}
+        {/* Right: 3D Tilting Physical Black-Titanium "RANKOS PRIME" Card */}
         <motion.div variants={BENTO_ITEM} className="xl:col-span-5">
           <RankosPrimeMetalCard
             user={user}
@@ -499,48 +499,11 @@ export function UltraHomeDashboard({
       </AnimatePresence>
 
       {/* ================================================================
-          ROW 2: 3D ISOMETRIC CLAY SUMMIT ISLAND DIORAMA (Image 3!)
+          ROW 2: LIVE TELEMETRY TRIO (Performance Ring + Today's Schedule + Focus Streak)
          ================================================================ */}
-      <motion.div variants={BENTO_ITEM}>
-        <SummitDioramaStage
-          xp={appState.xp || 0}
-          targetExam={targetExam}
-          isDark={isDark}
-          onExplorePath={() => onOpenExam(targetExam.id, 'mock', null)}
-        />
-      </motion.div>
-
-      {/* ================================================================
-          ROW 3: CRYSTAL-ACRYLIC 4-MODULE CIRCUIT ENGINE (Image 2!)
-         ================================================================ */}
-      <motion.div variants={BENTO_ITEM}>
-        <CrystalCircuitEngine
-          targetExam={targetExam}
-          fullCount={fullPyqs.length}
-          subjCount={subjPyqs.length}
-          mockCount={mocksOnly.length}
-          noteCount={examNotes.length}
-          isDark={isDark}
-          onOpenModule={(tab, folder) => onOpenExam(targetExam.id, tab, folder)}
-        />
-      </motion.div>
-
-      {/* ================================================================
-          ROW 4: 3-PILLAR WAR BENTO (Kaizen Warrior Monolith + Progress Ring + Ember Streak & Schedule)
-         ================================================================ */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* Pillar 1: Sankalp / Kaizen Character Monolith (Image 1 Bottom-Left!) */}
-        <motion.div variants={BENTO_ITEM} className="lg:col-span-4">
-          <KaizenDisciplineMonolith
-            accuracy={stats.avgAccuracy}
-            focusSessions={appState.focusSessionsCompleted || 0}
-            streakDays={streakDays}
-            onStartFocus={onOpenFocus}
-          />
-        </motion.div>
-
-        {/* Pillar 2: Overall Progress Ring + Subject Matrix + Live Trend (Image 1 Top-Right!) */}
-        <motion.div variants={BENTO_ITEM} className="lg:col-span-4 rk-surface p-5 sm:p-6 flex flex-col justify-between gap-5">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        {/* Card 1: Overall Progress Ring + Subject Matrix + Live Trend */}
+        <motion.div variants={BENTO_ITEM} className="lg:col-span-4 rk-surface p-5 sm:p-6 flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-muted)]">
@@ -555,21 +518,21 @@ export function UltraHomeDashboard({
             </span>
           </div>
 
-          <div className="flex flex-col items-center gap-5">
-            <AnimatedProgressRing percentage={ringValue} size={132} strokeWidth={10} isDark={isDark} label={ringLabel} />
-            <div className="w-full space-y-2.5">
+          <div className="flex items-center gap-4">
+            <AnimatedProgressRing percentage={ringValue} size={116} strokeWidth={9} isDark={isDark} label={ringLabel} />
+            <div className="flex-1 min-w-0 space-y-2">
               {displaySubjectDots.map((row, idx) => (
                 <div key={row.name} className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex items-center gap-1.5 min-w-0">
                     <span
                       className="w-2 h-2 rounded-full shrink-0"
                       style={{
                         backgroundColor: idx === 0 ? 'var(--rk-terracotta)' : idx === 1 ? 'var(--rk-gold)' : idx === 2 ? 'var(--rk-success)' : 'var(--rk-ink)'
                       }}
                     />
-                    <span className="text-xs font-semibold text-[var(--rk-ink-2)] truncate">{row.name}</span>
+                    <span className="text-[11px] font-semibold text-[var(--rk-ink-2)] truncate">{row.name}</span>
                   </div>
-                  <span className="font-mono-num text-xs font-extrabold text-[var(--rk-ink)]">{row.pct}%</span>
+                  <span className="font-mono-num text-[11px] font-extrabold text-[var(--rk-ink)]">{row.pct}%</span>
                 </div>
               ))}
             </div>
@@ -577,13 +540,13 @@ export function UltraHomeDashboard({
 
           <div className="pt-3 border-t border-[var(--rk-border)]">
             {stats.trend.length >= 2 ? (
-              <div className="h-[74px] w-full">
+              <div className="h-[68px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={stats.trend} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
                     <defs>
                       <linearGradient id="warTrendGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor={isDark ? '#E5BA69' : '#C86A34'} stopOpacity={0.35} />
-                        <stop offset="100%" stopColor={isDark ? '#E5BA69' : '#C86A34'} stopOpacity={0} />
+                        <stop offset="0%" stopColor={isDark ? '#E6BE73' : '#2557F5'} stopOpacity={0.34} />
+                        <stop offset="100%" stopColor={isDark ? '#E6BE73' : '#2557F5'} stopOpacity={0} />
                       </linearGradient>
                     </defs>
                     <XAxis dataKey="name" hide />
@@ -595,7 +558,7 @@ export function UltraHomeDashboard({
                         fontSize: 12
                       }}
                     />
-                    <Area type="monotone" dataKey="score" stroke={isDark ? '#E5BA69' : '#C86A34'} strokeWidth={2.4} fill="url(#warTrendGrad)" />
+                    <Area type="monotone" dataKey="score" stroke={isDark ? '#E6BE73' : '#2557F5'} strokeWidth={2.4} fill="url(#warTrendGrad)" />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
@@ -608,82 +571,152 @@ export function UltraHomeDashboard({
           </div>
         </motion.div>
 
-        {/* Pillar 3: Focus Streak Ember Art + Today's Schedule */}
-        <motion.div variants={BENTO_ITEM} className="lg:col-span-4 flex flex-col gap-5">
-          {/* Liquid-Gold Ember Streak Card (Image 1!) */}
-          <div
-            className="relative rounded-[24px] overflow-hidden border p-5 min-h-[175px] flex flex-col justify-between"
-            style={{
-              backgroundColor: '#06070B',
-              borderColor: 'rgba(229,186,105,0.30)',
-              color: '#FAF6EE',
-              boxShadow: 'var(--rk-elev-2)'
-            }}
-          >
-            <img src="/art/nova-streak-ember.jpg" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover object-right opacity-90 pointer-events-none" />
-            <div aria-hidden="true" className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(96deg, rgba(6,7,11,0.96) 0%, rgba(6,7,11,0.68) 54%, rgba(6,7,11,0.12) 100%)' }} />
-            <div className="relative z-10 flex items-center justify-between">
-              <span className="text-[10px] font-bold uppercase tracking-[0.20em] text-[#E5BA69] flex items-center gap-1.5">
-                <Flame size={13} /> Focus Streak
-              </span>
-              <button type="button" onClick={onOpenLeaderboard} className="text-[11px] font-bold text-[#F8E1A6] hover:underline">League →</button>
+        {/* Card 2: Today's Sprint Schedule */}
+        <motion.div variants={BENTO_ITEM} className="lg:col-span-4 rk-surface p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-muted)]">
+                Daily Cadence
+              </p>
+              <h2 className="font-display text-lg font-bold text-[var(--rk-ink)] mt-0.5">
+                Today&apos;s Schedule
+              </h2>
             </div>
-            <div className="relative z-10 flex items-baseline gap-2 my-2">
-              <AnimatedNumber value={streakDays || 0} className="text-5xl font-extrabold leading-none text-white" />
-              <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#E5BA69]">Days</span>
+            <span className="rk-pill-terracotta px-2.5 py-1 rounded-full font-mono-num text-[11px] font-extrabold">
+              {doneCount}/{dailyGoals.length}
+            </span>
+          </div>
+
+          <div className="space-y-2.5 flex-1">
+            {dailyGoals.map((goal) => (
+              <div
+                key={goal.id}
+                className="flex items-center justify-between gap-2.5 p-2.5 rounded-[14px] bg-[var(--rk-surface-2)]/70 border border-[var(--rk-border)]"
+              >
+                <button type="button" onClick={() => toggleGoal(goal.id)} className="flex items-center gap-2.5 min-w-0 text-left flex-1">
+                  <motion.span
+                    animate={{ scale: goal.done ? [1, 1.18, 1] : 1 }}
+                    transition={ULTRA_SPRINGS.bounce}
+                    className="w-5 h-5 rounded-[7px] flex items-center justify-center shrink-0 border"
+                    style={
+                      goal.done
+                        ? { backgroundColor: isDark ? '#E6BE73' : '#2557F5', borderColor: isDark ? '#E6BE73' : '#2557F5', color: isDark ? '#06070B' : '#FFF' }
+                        : { backgroundColor: 'var(--rk-surface-1)', borderColor: 'var(--rk-border-strong)' }
+                    }
+                  >
+                    {goal.done && <Check size={12} strokeWidth={3} />}
+                  </motion.span>
+                  <span className={`text-xs font-semibold truncate ${goal.done ? 'line-through text-[var(--rk-muted)]' : 'text-[var(--rk-ink)]'}`}>
+                    {goal.title || goal.label}
+                  </span>
+                </button>
+                <button type="button" onClick={() => handleGoalAction(goal.id)} className="text-[11px] font-bold text-[var(--rk-terracotta)] hover:underline shrink-0">
+                  Go →
+                </button>
+              </div>
+            ))}
+          </div>
+
+          <div className="pt-3 border-t border-[var(--rk-border)] flex items-center justify-between text-xs">
+            <span className="text-[var(--rk-muted)]">Mistake Vault</span>
+            <button type="button" onClick={onGoRevise} className="font-mono-num font-extrabold text-[var(--rk-ink)] hover:text-[var(--rk-terracotta)]">
+              {appState.mistakes.length} pending →
+            </button>
+          </div>
+        </motion.div>
+
+        {/* Card 3: Liquid-Gold Ember Focus Streak */}
+        <motion.div
+          variants={BENTO_ITEM}
+          className="lg:col-span-4 relative rounded-[24px] overflow-hidden border p-5 sm:p-6 min-h-[240px] flex flex-col justify-between"
+          style={{
+            backgroundColor: '#05070C',
+            borderColor: 'rgba(230,190,115,0.32)',
+            color: '#F5F7FA',
+            boxShadow: 'var(--rk-elev-2)'
+          }}
+        >
+          <img src="/art/nova-streak-ember.jpg" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover object-right opacity-90 pointer-events-none" />
+          <div aria-hidden="true" className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(104deg, rgba(5,7,12,0.96) 0%, rgba(5,7,12,0.68) 54%, rgba(5,7,12,0.16) 100%)' }} />
+
+          <div className="relative z-10 flex items-center justify-between">
+            <span className="text-[10px] font-bold uppercase tracking-[0.20em] text-[#E6BE73] flex items-center gap-1.5">
+              <Flame size={13} /> Focus Streak
+            </span>
+            <button type="button" onClick={onOpenLeaderboard} className="text-[11px] font-bold text-[#F8E2A8] hover:underline">
+              League →
+            </button>
+          </div>
+
+          <div className="relative z-10 my-3">
+            <div className="flex items-baseline gap-2.5">
+              <AnimatedNumber value={streakDays || 0} className="text-6xl font-extrabold leading-none text-white" />
+              <span className="text-xs font-bold uppercase tracking-[0.20em] text-[#E6BE73]">Days</span>
             </div>
-            <div className="relative z-10 flex items-center gap-1.5">
+            <p className="text-xs text-[#A3AEBE] mt-2 max-w-[230px]">
+              Keep your daily streak ignited across mocks, PYQs, and Pomodoro drills.
+            </p>
+          </div>
+
+          <div className="relative z-10 flex items-center justify-between gap-2 pt-3 border-t border-white/10">
+            <div className="flex items-center gap-1.5">
               {stats.days7.map((d) => (
                 <span
                   key={d.key}
-                  className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-mono-num font-bold border"
+                  className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-mono-num font-bold border"
                   style={
                     d.active
-                      ? { backgroundColor: '#E5BA69', borderColor: '#FFF0C2', color: '#090A0D' }
+                      ? { backgroundColor: '#E6BE73', borderColor: '#FFF2C6', color: '#06070B' }
                       : d.isToday
-                      ? { backgroundColor: 'rgba(229,186,105,0.18)', borderColor: '#E5BA69', color: '#F8E1A6' }
-                      : { backgroundColor: 'rgba(255,255,255,0.06)', borderColor: 'rgba(255,255,255,0.14)', color: '#8F897E' }
+                      ? { backgroundColor: 'rgba(230,190,115,0.18)', borderColor: '#E6BE73', color: '#FAEAAC' }
+                      : { backgroundColor: 'rgba(255,255,255,0.06)', borderColor: 'rgba(255,255,255,0.14)', color: '#8F9BB0' }
                   }
                 >
                   {d.label}
                 </span>
               ))}
             </div>
+            <button type="button" onClick={onOpenFocus} className="text-[11px] font-bold text-[#E6BE73] hover:underline shrink-0">
+              Timer
+            </button>
           </div>
+        </motion.div>
+      </section>
 
-          {/* Today's Sprint Checkboxes */}
-          <div className="rk-surface p-5 flex-1 flex flex-col justify-between gap-3">
-            <div className="flex items-center justify-between">
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-muted)]">Today&apos;s Schedule</p>
-              <span className="font-mono-num text-xs font-extrabold text-[var(--rk-terracotta)]">{doneCount}/{dailyGoals.length}</span>
-            </div>
-            <div className="space-y-2">
-              {dailyGoals.map((goal) => (
-                <div key={goal.id} className="flex items-center justify-between gap-2 py-1.5">
-                  <button type="button" onClick={() => toggleGoal(goal.id)} className="flex items-center gap-2.5 min-w-0 text-left flex-1">
-                    <motion.span
-                      animate={{ scale: goal.done ? [1, 1.2, 1] : 1 }}
-                      transition={ULTRA_SPRINGS.bounce}
-                      className="w-5 h-5 rounded-[6px] flex items-center justify-center shrink-0 border"
-                      style={
-                        goal.done
-                          ? { backgroundColor: isDark ? '#E5BA69' : '#C86A34', borderColor: isDark ? '#E5BA69' : '#C86A34', color: isDark ? '#090A0D' : '#FFF' }
-                          : { backgroundColor: 'var(--rk-surface-2)', borderColor: 'var(--rk-border-strong)' }
-                      }
-                    >
-                      {goal.done && <Check size={12} strokeWidth={3} />}
-                    </motion.span>
-                    <span className={`text-xs font-semibold truncate ${goal.done ? 'line-through text-[var(--rk-muted)]' : 'text-[var(--rk-ink)]'}`}>
-                      {goal.title || goal.label}
-                    </span>
-                  </button>
-                  <button type="button" onClick={() => handleGoalAction(goal.id)} className="text-[11px] font-bold text-[var(--rk-terracotta)] hover:underline shrink-0">
-                    Go
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
+      {/* ================================================================
+          ROW 3: CRYSTAL-ACRYLIC 4-MODULE CIRCUIT ENGINE
+         ================================================================ */}
+      <motion.div variants={BENTO_ITEM}>
+        <CrystalCircuitEngine
+          targetExam={targetExam}
+          fullCount={fullPyqs.length}
+          subjCount={subjPyqs.length}
+          mockCount={mocksOnly.length}
+          noteCount={examNotes.length}
+          isDark={isDark}
+          onOpenModule={(tab, folder) => onOpenExam(targetExam.id, tab, folder)}
+        />
+      </motion.div>
+
+      {/* ================================================================
+          ROW 4: 3D CRYSTAL SUMMIT DIORAMA + SANKALP WARRIOR MONOLITH
+         ================================================================ */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <motion.div variants={BENTO_ITEM} className="lg:col-span-8">
+          <SummitDioramaStage
+            xp={appState.xp || 0}
+            targetExam={targetExam}
+            isDark={isDark}
+            onExplorePath={() => onOpenExam(targetExam.id, 'mock', null)}
+          />
+        </motion.div>
+        <motion.div variants={BENTO_ITEM} className="lg:col-span-4">
+          <KaizenDisciplineMonolith
+            accuracy={stats.avgAccuracy}
+            focusSessions={appState.focusSessionsCompleted || 0}
+            streakDays={streakDays}
+            onStartFocus={onOpenFocus}
+          />
         </motion.div>
       </section>
 

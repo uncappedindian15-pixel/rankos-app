@@ -11,7 +11,7 @@ import {
 import { TiltSpotlightCard } from './WarPrimitives';
 
 // ================================================================
-// ULTRA PRO MAX LOGIN SCREEN (Image 1 NOVA Eclipse <-> Image 2/3 Alabaster)
+// ULTRA PRO MAX LOGIN SCREEN (NOVA Obsidian Dark <-> Platinum Sapphire Light)
 // ================================================================
 export function UltraLoginScreen({
   isDark,
@@ -34,8 +34,8 @@ export function UltraLoginScreen({
           <div
             className="w-9 h-9 rounded-[12px] flex items-center justify-center border"
             style={{
-              backgroundColor: isDark ? '#0D1017' : '#0F1E30',
-              borderColor: isDark ? 'rgba(229,186,105,0.45)' : 'rgba(15,30,48,0.2)'
+              backgroundColor: isDark ? '#0B0E15' : '#0B1221',
+              borderColor: isDark ? 'rgba(230,190,115,0.45)' : 'rgba(11,18,33,0.2)'
             }}
           >
             <UltraRankEmblem size={22} isDark={true} />
@@ -43,7 +43,7 @@ export function UltraLoginScreen({
           <div className="leading-none">
             <span className="font-display text-lg font-bold tracking-tight text-[var(--rk-ink)]">RANKOS</span>
             <span className="block text-[9px] font-bold uppercase tracking-[0.18em] text-[var(--rk-muted)] mt-0.5">
-              {isDark ? 'NOVA ECLIPSE' : 'ALABASTER ARCHITECT'}
+              {isDark ? 'NOVA OBSIDIAN' : 'PLATINUM SAPPHIRE'}
             </span>
           </div>
         </div>
@@ -54,8 +54,8 @@ export function UltraLoginScreen({
           onClick={onToggleTheme}
           className="rk-btn-secondary h-9 px-3.5 rounded-full text-xs font-bold flex items-center gap-2"
         >
-          {isDark ? <Sun size={14} className="text-[#E5BA69]" /> : <Moon size={14} className="text-[#0F1E30]" />}
-          <span>{isDark ? 'Alabaster Light' : 'NOVA Dark'}</span>
+          {isDark ? <Sun size={14} className="text-[#E6BE73]" /> : <Moon size={14} className="text-[#2557F5]" />}
+          <span>{isDark ? 'Platinum Light' : 'NOVA Dark'}</span>
         </motion.button>
       </header>
 

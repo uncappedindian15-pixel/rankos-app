@@ -260,8 +260,8 @@ export function UltraExamsDirectory({
                         className="h-full rounded-full"
                         style={{
                           background: isDark
-                            ? 'linear-gradient(90deg, #B6822A, #E5BA69)'
-                            : 'linear-gradient(90deg, #0F1E30, #C86A34)'
+                            ? 'linear-gradient(90deg, #B88830, #E6BE73)'
+                            : 'linear-gradient(90deg, #0B1221, #2557F5)'
                         }}
                       />
                     </div>
