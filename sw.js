@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rankos-shell-v9';
+const CACHE_NAME = 'rankos-shell-v10';
 const SHELL_URLS = [
   '/',
   '/index.html',
@@ -14,7 +14,17 @@ const SHELL_URLS = [
   '/art/nova-warrior-stage.jpg',
   '/art/nova-avatar-halo.jpg',
   '/art/platinum-summit-diorama.jpg',
-  '/art/nova-quote-horizon.jpg'
+  '/art/nova-quote-horizon.jpg',
+  '/avatars/chai_panda.jpg',
+  '/avatars/sky_fox.jpg',
+  '/avatars/cyber_ronin.jpg',
+  '/avatars/cosmo_cat.jpg',
+  '/avatars/scholar_owl.jpg',
+  '/avatars/volt_mech.jpg',
+  '/avatars/blaze_falcon.jpg',
+  '/avatars/zen_shiba.jpg',
+  '/avatars/alpha_wolf.jpg',
+  '/avatars/royal_knight.jpg'
 ];
 
 self.addEventListener('install', (event) => {

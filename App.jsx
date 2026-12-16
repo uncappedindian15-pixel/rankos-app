@@ -8,6 +8,7 @@ import { UltraFocusTimerScreen, UltraSpeedBlitzScreen, UltraLeaderboardScreen } 
 import { UltraProfileScreen } from './src/ultra/ProfileAndRevise';
 import { UltraBootSplash } from './src/ultra/BootSplash';
 import { UltraCommandPalette } from './src/ultra/CommandPalette';
+import { DynamicIslandToast, UltraAvatarShowcaseModal, UltraTargetExamModal, UltraConfirmModal } from './src/ultra/CollectorOverlays';
 import { AnimatedProgressRing } from './src/ultra/motion';
 import { playTick, playChime, playSuccess, playSoftTap } from './src/ultra/sound';
 import { initializeApp, getApps, getApp } from 'firebase/app';
@@ -805,19 +806,19 @@ function getWeeklyResetCountdown() {
 }
 
 // ================================================================
-// 10 UNIQUE ILLUSTRATED CHARACTER AVATARS & 8 ACHIEVEMENT BADGES
+// 10 SCULPTED 3D COLLECTOR CHARACTER AVATARS & 8 ACHIEVEMENT BADGES
 // ================================================================
 const CHARACTER_AVATARS = [
-  { id: 'chai_panda', name: 'Chai Ninja', title: 'Midnight Grinder', accent: '#F59E0B', bg: ['#1E293B', '#334155'] },
-  { id: 'sky_fox', name: 'Captain Sky', title: 'ATC Radar Ace', accent: '#0EA5E9', bg: ['#0C4A6E', '#0284C7'] },
-  { id: 'cyber_ronin', name: 'Ronin-X', title: 'Neon Tactician', accent: '#06B6D4', bg: ['#0F172A', '#1E1B4B'] },
-  { id: 'cosmo_cat', name: 'Cosmo Neko', title: 'Orbit Explorer', accent: '#8B5CF6', bg: ['#312E81', '#581C87'] },
-  { id: 'scholar_owl', name: 'Night Owl', title: '2 AM Topper', accent: '#EAB308', bg: ['#1E1B4B', '#312E81'] },
-  { id: 'volt_mech', name: 'Volt-09', title: 'Speed Engine', accent: '#38BDF8', bg: ['#0F172A', '#1D4ED8'] },
-  { id: 'blaze_falcon', name: 'Blaze Ace', title: 'Fearless Striker', accent: '#F97316', bg: ['#431407', '#9A3412'] },
-  { id: 'zen_shiba', name: 'Zen Master', title: 'Calm Accuracy', accent: '#10B981', bg: ['#064E3B', '#047857'] },
-  { id: 'alpha_wolf', name: 'Thunder Wolf', title: 'Pack Leader', accent: '#3B82F6', bg: ['#0F172A', '#1E3A8A'] },
-  { id: 'royal_knight', name: 'Grandmaster', title: 'AIR Strategist', accent: '#FBBF24', bg: ['#172554', '#1E40AF'] }
+  { id: 'chai_panda', name: 'Chai Ninja', title: 'Midnight Grinder', accent: '#E6BE73', bg: ['#0B1221', '#1E293B'] },
+  { id: 'sky_fox', name: 'Captain Sky', title: 'ATC Radar Ace', accent: '#2557F5', bg: ['#060E1F', '#102A63'] },
+  { id: 'cyber_ronin', name: 'Ronin-X', title: 'Sapphire Tactician', accent: '#3B7BFF', bg: ['#070910', '#161F38'] },
+  { id: 'cosmo_cat', name: 'Cosmo Neko', title: 'Orbit Explorer', accent: '#60A5FA', bg: ['#0A1024', '#1E2B58'] },
+  { id: 'scholar_owl', name: 'Night Owl', title: '2 AM Topper', accent: '#E6BE73', bg: ['#0A0D18', '#1A223B'] },
+  { id: 'volt_mech', name: 'Volt-09', title: 'Speed Engine', accent: '#38BDF8', bg: ['#090D18', '#17284D'] },
+  { id: 'blaze_falcon', name: 'Solar Falcon', title: 'Apex Striker', accent: '#E6BE73', bg: ['#090A10', '#241D12'] },
+  { id: 'zen_shiba', name: 'Zen Master', title: 'Calm Accuracy', accent: '#10B981', bg: ['#061A16', '#0A352C'] },
+  { id: 'alpha_wolf', name: 'Thunder Wolf', title: 'Pack Leader', accent: '#3B82F6', bg: ['#070C19', '#142959'] },
+  { id: 'royal_knight', name: 'Grandmaster', title: 'AIR Strategist', accent: '#E6BE73', bg: ['#070A12', '#1B2236'] }
 ];
 
 const ACHIEVEMENT_BADGES = [
@@ -885,271 +886,45 @@ function BadgeGlyph({ icon, size = 13 }) {
 }
 
 function CharacterAvatar({ avatarId, size = 44, fallbackInitial = 'A', className = '' }) {
-  const uid = useRef(`av_${Math.random().toString(36).slice(2, 8)}`).current;
+  const [imgFailed, setImgFailed] = useState(false);
   const meta = CHARACTER_AVATARS.find((a) => a.id === avatarId);
-  if (!meta) {
+
+  if (!meta || imgFailed) {
     return (
       <div
-        className={`rounded-full btn-liquid-blue flex items-center justify-center font-extrabold text-white shrink-0 ${className}`}
-        style={{ width: size, height: size, fontSize: Math.max(12, Math.round(size * 0.4)) }}
+        className={`rounded-full flex items-center justify-center font-extrabold text-white shrink-0 border border-white/20 ${className}`}
+        style={{
+          width: size,
+          height: size,
+          fontSize: Math.max(12, Math.round(size * 0.4)),
+          background: meta
+            ? `linear-gradient(145deg, ${meta.bg[0]}, ${meta.bg[1]})`
+            : 'linear-gradient(145deg, #2557F5, #0B1221)'
+        }}
       >
         {fallbackInitial}
       </div>
     );
   }
-  const bgId = `bg_${uid}`;
-  const glowId = `gl_${uid}`;
+
   return (
     <div
-      className={`rounded-full overflow-hidden shrink-0 ring-2 ring-white/40 dark:ring-sky-300/30 shadow-md ${className}`}
-      style={{ width: size, height: size }}
+      className={`relative rounded-full overflow-hidden shrink-0 shadow-lg ${className}`}
+      style={{
+        width: size,
+        height: size,
+        backgroundColor: meta.bg[0],
+        border: `1.5px solid ${meta.accent}66`,
+        boxShadow: `0 6px 18px -6px rgba(0,0,0,0.65), inset 0 0 0 1px rgba(255,255,255,0.14)`
+      }}
     >
-      <svg width={size} height={size} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id={bgId} x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor={meta.bg[0]} />
-            <stop offset="100%" stopColor={meta.bg[1]} />
-          </linearGradient>
-          <radialGradient id={glowId} cx="50%" cy="35%" r="55%">
-            <stop offset="0%" stopColor={meta.accent} stopOpacity="0.45" />
-            <stop offset="100%" stopColor={meta.accent} stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <rect width="64" height="64" rx="32" fill={`url(#${bgId})`} />
-        <circle cx="32" cy="26" r="24" fill={`url(#${glowId})`} />
-
-        {avatarId === 'chai_panda' && (
-          <g>
-            {/* Panda Ears */}
-            <circle cx="17" cy="20" r="7" fill="#0F172A" />
-            <circle cx="47" cy="20" r="7" fill="#0F172A" />
-            {/* Steaming Chai Aura */}
-            <path d="M51 44C53 41 50 38 52 35" stroke="#FDE68A" strokeWidth="1.8" strokeLinecap="round" opacity="0.85" />
-            <path d="M55 46C57 43 54 40 56 37" stroke="#FCD34D" strokeWidth="1.6" strokeLinecap="round" opacity="0.7" />
-            {/* Head */}
-            <ellipse cx="32" cy="36" rx="19" ry="17" fill="#F8FAFC" />
-            {/* Red Ninja Headband */}
-            <path d="M13 27Q32 22 51 27L50 32Q32 27 14 32Z" fill="#EF4444" />
-            <path d="M49 28L58 24L56 30L49 31Z" fill="#DC2626" />
-            <rect x="27" y="24.5" width="10" height="4.5" rx="2" fill="#E2E8F0" />
-            {/* Eye Patches & Round Glasses */}
-            <ellipse cx="24" cy="37" rx="5.5" ry="4.5" fill="#1E293B" />
-            <ellipse cx="40" cy="37" rx="5.5" ry="4.5" fill="#1E293B" />
-            <circle cx="24" cy="37" r="2" fill="#F59E0B" />
-            <circle cx="40" cy="37" r="2" fill="#F59E0B" />
-            <circle cx="24.8" cy="36.2" r="0.7" fill="#FFFFFF" />
-            <circle cx="40.8" cy="36.2" r="0.7" fill="#FFFFFF" />
-            <circle cx="24" cy="37" r="6.2" stroke="#FBBF24" strokeWidth="1.7" />
-            <circle cx="40" cy="37" r="6.2" stroke="#FBBF24" strokeWidth="1.7" />
-            <line x1="30.2" y1="37" x2="33.8" y2="37" stroke="#FBBF24" strokeWidth="1.7" />
-            {/* Nose & Smile */}
-            <ellipse cx="32" cy="43" rx="2.8" ry="2" fill="#0F172A" />
-            <path d="M28.5 46.5Q32 49.5 35.5 46.5" stroke="#0F172A" strokeWidth="1.8" strokeLinecap="round" />
-            {/* Little Chai Cup */}
-            <rect x="46" y="47" width="9" height="10" rx="2.5" fill="#D97706" />
-            <rect x="47" y="48.5" width="7" height="2" rx="1" fill="#FEF3C7" />
-          </g>
-        )}
-
-        {avatarId === 'sky_fox' && (
-          <g>
-            {/* Fox Ears */}
-            <path d="M14 29L17 11L28 21Z" fill="#EA580C" />
-            <path d="M17.5 24L19 15L25 21Z" fill="#FED7AA" />
-            <path d="M50 29L47 11L36 21Z" fill="#EA580C" />
-            <path d="M46.5 24L45 15L39 21Z" fill="#FED7AA" />
-            {/* Pilot Helmet & Face */}
-            <path d="M14 34C14 23 22 17 32 17C42 17 50 23 50 34C50 45 42 52 32 52C22 52 14 45 14 34Z" fill="#F97316" />
-            <path d="M16 37C21 40 27 42 32 52C37 42 43 40 48 37C47 46 40 52 32 52C24 52 17 46 16 37Z" fill="#FFF7ED" />
-            {/* Aviator Goggles */}
-            <rect x="15" y="22" width="34" height="9" rx="4.5" fill="#0F172A" />
-            <rect x="17" y="23.5" width="13" height="6" rx="3" fill="#38BDF8" />
-            <rect x="34" y="23.5" width="13" height="6" rx="3" fill="#38BDF8" />
-            <path d="M19 25.5L23 25.5" stroke="#E0F2FE" strokeWidth="1.4" strokeLinecap="round" />
-            <path d="M36 25.5L40 25.5" stroke="#E0F2FE" strokeWidth="1.4" strokeLinecap="round" />
-            {/* Eyes & ATC Mic */}
-            <circle cx="24" cy="36" r="2.5" fill="#0F172A" />
-            <circle cx="40" cy="36" r="2.5" fill="#0F172A" />
-            <circle cx="24.8" cy="35.2" r="0.9" fill="#FFFFFF" />
-            <circle cx="40.8" cy="35.2" r="0.9" fill="#FFFFFF" />
-            <polygon points="32,43 29,40 35,40" fill="#0F172A" />
-            {/* Headset & Cream Scarf */}
-            <rect x="11" y="31" width="4" height="11" rx="2" fill="#334155" />
-            <path d="M13 40Q20 46 29 45" stroke="#94A3B8" strokeWidth="1.8" strokeLinecap="round" />
-            <circle cx="30" cy="45" r="2" fill="#38BDF8" />
-            <path d="M19 52Q32 57 45 52L47 61H17Z" fill="#FEF3C7" />
-          </g>
-        )}
-
-        {avatarId === 'cyber_ronin' && (
-          <g>
-            {/* Samurai Helmet Horns */}
-            <path d="M32 18L16 10L23 23Z" fill="#38BDF8" />
-            <path d="M32 18L48 10L41 23Z" fill="#38BDF8" />
-            <polygon points="32,12 35,20 32,23 29,20" fill="#FDE047" />
-            {/* Armored Kabuto Dome */}
-            <path d="M13 33C13 21 21 15 32 15C43 15 51 21 51 33L54 44H10L13 33Z" fill="#1E293B" stroke="#475569" strokeWidth="1.5" />
-            {/* Neon Cyber Visor */}
-            <path d="M16 30L32 34L48 30L46 38L32 41L18 38Z" fill="#06B6D4" />
-            <path d="M19 32.5L32 35.8L45 32.5" stroke="#ECFEFF" strokeWidth="2" strokeLinecap="round" />
-            {/* Face Mask */}
-            <path d="M19 42H45L41 53L32 56L23 53Z" fill="#0F172A" stroke="#38BDF8" strokeWidth="1.3" />
-            <line x1="26" y1="47" x2="38" y2="47" stroke="#38BDF8" strokeWidth="1.5" strokeLinecap="round" />
-            <line x1="28" y1="51" x2="36" y2="51" stroke="#38BDF8" strokeWidth="1.5" strokeLinecap="round" />
-          </g>
-        )}
-
-        {avatarId === 'cosmo_cat' && (
-          <g>
-            {/* Space Suit Collar */}
-            <path d="M15 53Q32 58 49 53L52 63H12Z" fill="#E2E8F0" />
-            <rect x="27" y="54" width="10" height="5" rx="2" fill="#6366F1" />
-            {/* Glass Bubble Helmet */}
-            <circle cx="32" cy="33" r="21" fill="#312E81" fillOpacity="0.45" stroke="#C4B5FD" strokeWidth="2.2" />
-            {/* Cat Ears Inside */}
-            <polygon points="19,27 21,16 28,22" fill="#F8FAFC" />
-            <polygon points="45,27 43,16 36,22" fill="#F8FAFC" />
-            <polygon points="21,25 22,19 26,22.5" fill="#F472B6" />
-            <polygon points="43,25 42,19 38,22.5" fill="#F472B6" />
-            {/* Cat Face */}
-            <ellipse cx="32" cy="35" rx="14" ry="12.5" fill="#FFFFFF" />
-            <circle cx="26" cy="34" r="2.7" fill="#4C1D95" />
-            <circle cx="38" cy="34" r="2.7" fill="#4C1D95" />
-            <circle cx="26.9" cy="33" r="1" fill="#38BDF8" />
-            <circle cx="38.9" cy="33" r="1" fill="#38BDF8" />
-            <polygon points="32,39 30,37 34,37" fill="#F472B6" />
-            <path d="M29 41Q32 43.5 35 41" stroke="#4C1D95" strokeWidth="1.5" strokeLinecap="round" />
-            {/* Helmet Glass Glare + Stars */}
-            <path d="M17 22A18 18 0 0 1 28 15" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" opacity="0.75" />
-            <circle cx="48" cy="14" r="1.5" fill="#FDE047" />
-            <circle cx="12" cy="46" r="1.2" fill="#7DD3FC" />
-          </g>
-        )}
-
-        {avatarId === 'scholar_owl' && (
-          <g>
-            {/* Graduation Mortarboard */}
-            <polygon points="32,7 51,15 32,22 13,15" fill="#0F172A" stroke="#FACC15" strokeWidth="1.2" />
-            <path d="M47 16V26" stroke="#FACC15" strokeWidth="1.8" strokeLinecap="round" />
-            <circle cx="47" cy="27" r="2" fill="#FACC15" />
-            {/* Owl Head & Tufts */}
-            <ellipse cx="32" cy="38" rx="18" ry="17" fill="#6366F1" />
-            <ellipse cx="32" cy="42" rx="12" ry="11" fill="#E0E7FF" />
-            {/* Huge Expressive Owl Eyes */}
-            <circle cx="24" cy="35" r="7" fill="#FFFFFF" />
-            <circle cx="40" cy="35" r="7" fill="#FFFFFF" />
-            <circle cx="24.5" cy="35" r="3.6" fill="#0F172A" />
-            <circle cx="39.5" cy="35" r="3.6" fill="#0F172A" />
-            <circle cx="25.5" cy="33.8" r="1.3" fill="#34D399" />
-            <circle cx="40.5" cy="33.8" r="1.3" fill="#34D399" />
-            {/* Golden Monocle on Right Eye */}
-            <circle cx="40" cy="35" r="7.4" stroke="#FACC15" strokeWidth="2" />
-            <path d="M47 38Q50 45 47 52" stroke="#FACC15" strokeWidth="1.4" strokeDasharray="2 2" />
-            {/* Beak */}
-            <polygon points="32,45 28.5,39.5 35.5,39.5" fill="#F59E0B" />
-          </g>
-        )}
-
-        {avatarId === 'volt_mech' && (
-          <g>
-            {/* Antenna */}
-            <line x1="32" y1="10" x2="32" y2="18" stroke="#7DD3FC" strokeWidth="2.4" strokeLinecap="round" />
-            <circle cx="32" cy="9" r="3" fill="#38BDF8" />
-            {/* Ear Pods */}
-            <rect x="10" y="28" width="5" height="14" rx="2.5" fill="#38BDF8" />
-            <rect x="49" y="28" width="5" height="14" rx="2.5" fill="#38BDF8" />
-            {/* Glossy White Chassis */}
-            <rect x="14" y="18" width="36" height="32" rx="13" fill="#F8FAFC" />
-            {/* Dark LED Face Screen */}
-            <rect x="18" y="23" width="28" height="19" rx="8" fill="#0F172A" />
-            {/* Glowing Curved Happy Eyes */}
-            <path d="M22 32Q25.5 27.5 29 32" stroke="#38BDF8" strokeWidth="2.8" strokeLinecap="round" />
-            <path d="M35 32Q38.5 27.5 42 32" stroke="#38BDF8" strokeWidth="2.8" strokeLinecap="round" />
-            <path d="M28 37.5Q32 40 36 37.5" stroke="#34D399" strokeWidth="2.2" strokeLinecap="round" />
-            {/* Chest Core */}
-            <path d="M21 52H43L46 62H18Z" fill="#CBD5E1" />
-            <circle cx="32" cy="57" r="3" fill="#38BDF8" />
-          </g>
-        )}
-
-        {avatarId === 'blaze_falcon' && (
-          <g>
-            {/* Fiery Crest Feathers */}
-            <path d="M22 20L28 9L32 18L39 10L41 21Z" fill="#FACC15" />
-            {/* Falcon Head */}
-            <path d="M15 36C15 23 22 17 32 17C42 17 49 23 49 36C49 48 41 54 32 54C23 54 15 48 15 36Z" fill="#EA580C" />
-            <path d="M18 35C22 28 42 28 46 35C45 46 39 52 32 52C25 52 19 46 18 35Z" fill="#FEF3C7" />
-            {/* Fierce Brow & Emerald Eyes */}
-            <path d="M19 31L29 34" stroke="#7C2D12" strokeWidth="2.6" strokeLinecap="round" />
-            <path d="M45 31L35 34" stroke="#7C2D12" strokeWidth="2.6" strokeLinecap="round" />
-            <circle cx="24.5" cy="35.5" r="2.6" fill="#0F172A" />
-            <circle cx="39.5" cy="35.5" r="2.6" fill="#0F172A" />
-            <circle cx="25.2" cy="34.8" r="1" fill="#34D399" />
-            <circle cx="40.2" cy="34.8" r="1" fill="#34D399" />
-            {/* Hooked Gold Beak */}
-            <path d="M27 40Q32 37 37 40L32 49Z" fill="#F59E0B" />
-          </g>
-        )}
-
-        {avatarId === 'zen_shiba' && (
-          <g>
-            {/* Floating Golden Halo */}
-            <ellipse cx="32" cy="11" rx="14" ry="3.5" stroke="#FDE047" strokeWidth="2" opacity="0.9" />
-            {/* Shiba Ears */}
-            <polygon points="15,28 18,14 27,21" fill="#F59E0B" />
-            <polygon points="49,28 46,14 37,21" fill="#F59E0B" />
-            {/* Face */}
-            <ellipse cx="32" cy="36" rx="18" ry="16" fill="#F59E0B" />
-            <path d="M16 38C20 34 26 35 32 38C38 35 44 34 48 38C47 47 40 52 32 52C24 52 17 47 16 38Z" fill="#FEFCE8" />
-            {/* Forehead Jade Lotus Mark */}
-            <polygon points="32,24 34.5,28 32,31 29.5,28" fill="#34D399" />
-            {/* Peaceful Smiling Eyes */}
-            <path d="M21 37Q24.5 33.5 28 37" stroke="#1E293B" strokeWidth="2.2" strokeLinecap="round" />
-            <path d="M36 37Q39.5 33.5 43 37" stroke="#1E293B" strokeWidth="2.2" strokeLinecap="round" />
-            {/* Rosy Cheeks & Nose */}
-            <circle cx="20" cy="42" r="2.4" fill="#FDA4AF" opacity="0.65" />
-            <circle cx="44" cy="42" r="2.4" fill="#FDA4AF" opacity="0.65" />
-            <ellipse cx="32" cy="41.5" rx="2.5" ry="1.8" fill="#1E293B" />
-            <path d="M29 45Q32 47.5 35 45" stroke="#1E293B" strokeWidth="1.6" strokeLinecap="round" />
-          </g>
-        )}
-
-        {avatarId === 'alpha_wolf' && (
-          <g>
-            {/* Sharp Wolf Ears */}
-            <polygon points="14,30 16,10 27,20" fill="#3B82F6" />
-            <polygon points="17.5,24 18.5,14 24.5,20" fill="#BAE6FD" />
-            <polygon points="50,30 48,10 37,20" fill="#3B82F6" />
-            <polygon points="46.5,24 45.5,14 39.5,20" fill="#BAE6FD" />
-            {/* Wolf Head */}
-            <path d="M14 34L20 20H44L50 34L43 50L32 55L21 50Z" fill="#2563EB" />
-            <path d="M18 37L26 35L32 42L38 35L46 37L41 49L32 54L23 49Z" fill="#E0F2FE" />
-            {/* Sharp Amber Eyes */}
-            <polygon points="21,32 28,34 22,36" fill="#FBBF24" />
-            <polygon points="43,32 36,34 42,36" fill="#FBBF24" />
-            {/* Lightning Bolt Scar */}
-            <path d="M41 40L44 43L42 44L45 48" stroke="#38BDF8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            {/* Snout */}
-            <polygon points="32,45 28.5,41.5 35.5,41.5" fill="#0F172A" />
-            <path d="M28 48.5H36" stroke="#0F172A" strokeWidth="1.7" strokeLinecap="round" />
-          </g>
-        )}
-
-        {avatarId === 'royal_knight' && (
-          <g>
-            {/* Golden Crown */}
-            <path d="M19 21L22 11L28 17L32 9L36 17L42 11L45 21Z" fill="#FBBF24" />
-            {/* Sapphire Helm */}
-            <path d="M17 23H47V39C47 48 40 55 32 57C24 55 17 48 17 39V23Z" fill="#1D4ED8" stroke="#93C5FD" strokeWidth="1.6" />
-            {/* Glowing Visor Slit */}
-            <path d="M21 33H43L40 39H24Z" fill="#0F172A" />
-            <line x1="24" y1="36" x2="30" y2="36" stroke="#34D399" strokeWidth="2.4" strokeLinecap="round" />
-            <line x1="34" y1="36" x2="40" y2="36" stroke="#34D399" strokeWidth="2.4" strokeLinecap="round" />
-            {/* Center Gold Trim */}
-            <line x1="32" y1="23" x2="32" y2="55" stroke="#FDE047" strokeWidth="2" opacity="0.85" />
-          </g>
-        )}
-      </svg>
+      <img
+        src={`/avatars/${meta.id}.jpg`}
+        alt={meta.name}
+        loading="lazy"
+        onError={() => setImgFailed(true)}
+        className="w-full h-full object-cover object-center select-none pointer-events-none"
+      />
     </div>
   );
 }
@@ -5071,14 +4846,19 @@ export default function App() {
             CharacterAvatarComponent={CharacterAvatar}
           />
 
-          {/* Main Content Area — smooth spring choreography */}
+          {/* Main Content Area — native 160ms spring page choreography */}
           <AnimatePresence mode="wait">
           <motion.main
             key={`${activeTab}_${specialView || ''}_${selectedExamId || ''}_${isAdminMode ? 'admin' : 'user'}`}
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            onAnimationStart={() => {
+              if (typeof window !== 'undefined' && window.scrollY > 120) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            }}
             className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 pt-5 pb-32"
           >
             {isOwner && isAdminMode ? (
@@ -5448,14 +5228,28 @@ export default function App() {
             </>
           )}
 
-          {/* UPPER-LEFT FULL SLIDE-OUT LIQUID-GLASS NAVIGATION DRAWER */}
+          {/* UPPER-LEFT FULL SLIDE-OUT CRYSTAL NAVIGATION DRAWER */}
+          <AnimatePresence>
           {isDrawerOpen && (
-            <div
-              className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-md flex"
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              className="fixed inset-0 z-50 bg-black/65 backdrop-blur-md flex"
               onClick={() => setIsDrawerOpen(false)}
             >
-              <aside
-                className="drawer-slide frosted-modal rounded-l-none rounded-r-[32px] w-[310px] max-w-[86vw] h-full flex flex-col overflow-hidden"
+              <motion.aside
+                initial={{ x: -320 }}
+                animate={{ x: 0 }}
+                exit={{ x: -320 }}
+                transition={{ type: 'spring', stiffness: 360, damping: 34 }}
+                className="rounded-l-none rounded-r-[30px] w-[314px] max-w-[86vw] h-full flex flex-col overflow-hidden border-r"
+                style={{
+                  backgroundColor: isDark ? '#090C14' : '#FFFFFF',
+                  borderColor: isDark ? 'rgba(230,190,115,0.26)' : 'rgba(11,18,33,0.12)',
+                  boxShadow: '24px 0 60px -16px rgba(0, 0, 0, 0.55)'
+                }}
                 onClick={(e) => e.stopPropagation()}
               >
                 {/* Top Profile + XP Tier Strip */}
@@ -5625,12 +5419,12 @@ export default function App() {
                 </div>
 
                 {/* Drawer Bottom Footer */}
-                <div className={`p-3.5 border-t space-y-2 shrink-0 ${isDark ? 'border-slate-700/60' : 'border-slate-200/80'}`}>
+                <div className="p-3.5 border-t border-[var(--rk-border)] space-y-2 shrink-0">
                   {!isInstalledPwa && (
                     <button
                       type="button"
                       onClick={() => { setIsDrawerOpen(false); handleInstallApp(); }}
-                      className="btn-liquid-blue w-full py-2.5 px-4 text-xs flex items-center justify-center gap-2"
+                      className="rk-btn-primary w-full py-2.5 px-4 text-xs flex items-center justify-center gap-2"
                     >
                       <Smartphone size={14} />
                       <span>Install RANKOS App</span>
@@ -5639,33 +5433,34 @@ export default function App() {
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
-                      onClick={toggleTheme}
-                      className="tactile-btn py-2 px-3 rounded-full text-[11px] font-bold flex items-center justify-center gap-1.5"
+                      onClick={() => { playTick(); toggleTheme(); }}
+                      className="rk-btn-secondary py-2 px-3 rounded-full text-[11px] font-bold flex items-center justify-center gap-1.5"
                     >
-                      {isDark ? <Sun size={13} className="text-amber-300" /> : <Moon size={13} />}
-                      <span>{isDark ? 'Light' : 'Dark'}</span>
+                      {isDark ? <Sun size={13} className="text-[#E6BE73]" /> : <Moon size={13} className="text-[#2557F5]" />}
+                      <span>{isDark ? 'Light' : 'NOVA Dark'}</span>
                     </button>
                     <button
                       type="button"
-                      onClick={toggleUiLang}
-                      className="tactile-btn py-2 px-3 rounded-full text-[11px] font-bold flex items-center justify-center gap-1.5"
+                      onClick={() => { playTick(); toggleUiLang(); }}
+                      className="rk-btn-secondary py-2 px-3 rounded-full text-[11px] font-bold flex items-center justify-center gap-1.5"
                     >
-                      <Globe size={13} className="text-blue-500" />
+                      <Globe size={13} className="text-[var(--rk-terracotta)]" />
                       <span>{uiLang === 'en' ? 'EN / हिं' : 'हिं / EN'}</span>
                     </button>
                   </div>
                   <button
                     type="button"
                     onClick={handleRequestSignOut}
-                    className="tactile-btn w-full py-2.5 rounded-full text-xs font-extrabold flex items-center justify-center gap-1.5"
+                    className="rk-btn-secondary w-full py-2.5 rounded-full text-xs font-extrabold flex items-center justify-center gap-1.5"
                   >
                     <LogOut size={14} />
                     <span>Sign Out</span>
                   </button>
                 </div>
-              </aside>
-            </div>
+              </motion.aside>
+            </motion.div>
           )}
+          </AnimatePresence>
         </div>
       )}
 
@@ -5753,83 +5548,39 @@ export default function App() {
         </div>
       )}
 
-      {/* TARGET EXAM PICKER MODAL */}
-      {showTargetPicker && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-md">
-          <div className="modal-pop frosted-modal w-full max-w-md p-5 max-h-[80vh] flex flex-col">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-base font-extrabold">Select Target Exam</h3>
-              <button type="button" onClick={() => setShowTargetPicker(false)} className="w-8 h-8 rounded-full tactile-btn flex items-center justify-center">
-                <X size={15} />
-              </button>
-            </div>
-            <div className="overflow-y-auto space-y-2 pr-1">
-              {appState.exams.filter((e) => e.status === 'LIVE' || e.status === 'BETA').map((exam) => {
-                const selected = exam.id === appState.targetExamId;
-                return (
-                  <button
-                    key={exam.id}
-                    type="button"
-                    onClick={() => {
-                      setAppState((prev) => ({ ...prev, targetExamId: exam.id, hasSelectedExam: true }));
-                      setShowTargetPicker(false);
-                      showToast(`Target exam set to ${exam.name}`, 'success');
-                    }}
-                    className={`w-full p-3.5 rounded-2xl flex items-center justify-between transition-all ${
-                      selected ? 'btn-liquid-blue text-white' : 'tactile-btn text-left'
-                    }`}
-                  >
-                    <div>
-                      <p className="text-sm font-bold">{exam.name}</p>
-                      <p className={`text-xs ${selected ? 'text-sky-100' : isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                        {exam.fullName}
-                      </p>
-                    </div>
-                    {selected && <CheckCircle2 size={18} />}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
+      {/* CRYSTAL TARGET EXAM PICKER MODAL */}
+      <UltraTargetExamModal
+        open={showTargetPicker}
+        exams={appState.exams}
+        targetExamId={appState.targetExamId}
+        isDark={isDark}
+        onClose={() => setShowTargetPicker(false)}
+        onSelect={(exam) => {
+          setAppState((prev) => ({ ...prev, targetExamId: exam.id, hasSelectedExam: true }));
+          setShowTargetPicker(false);
+          showToast(`Target exam set to ${exam.name}`, 'success');
+        }}
+      />
 
-      {/* GENERIC IN-PAGE CONFIRMATION MODAL */}
-      {confirmDialog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-md">
-          <div className="modal-pop frosted-modal w-full max-w-sm p-6">
-            <h3 className="text-lg font-extrabold mb-1.5">{confirmDialog.title}</h3>
-            <p className={`text-sm mb-5 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>{confirmDialog.message}</p>
-            <div className="flex justify-end gap-2.5">
-              <button type="button" onClick={() => setConfirmDialog(null)} className="tactile-btn px-4 py-2 rounded-full text-sm font-semibold">
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={confirmDialog.onConfirm}
-                className={`px-5 py-2 rounded-full text-sm font-bold text-white ${
-                  confirmDialog.danger ? 'bg-gradient-to-b from-rose-500 to-rose-600 shadow-lg shadow-rose-500/35' : 'btn-liquid-blue'
-                }`}
-              >
-                {confirmDialog.confirmLabel || 'Confirm'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* CRYSTAL CONFIRMATION MODAL */}
+      <UltraConfirmModal
+        dialog={confirmDialog}
+        isDark={isDark}
+        onCancel={() => setConfirmDialog(null)}
+      />
 
       {/* DPDP COMPLIANCE: PRIVACY POLICY & TERMS MODAL */}
       {legalModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-md">
-          <div className="modal-pop frosted-modal w-full max-w-lg max-h-[82vh] flex flex-col p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-md" onClick={() => setLegalModal(null)}>
+          <div className="modal-pop rk-glass-modal w-full max-w-lg max-h-[82vh] flex flex-col p-6" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-base font-extrabold flex items-center gap-2">
-                <Scale size={16} className="text-blue-600" />
+              <h3 className="font-display text-base font-extrabold flex items-center gap-2 text-[var(--rk-ink)]">
+                <Scale size={16} className="text-[var(--rk-terracotta)]" />
                 <span>{legalModal === 'privacy' ? 'Privacy Policy (DPDP Compliant)' : 'Terms of Service'}</span>
               </h3>
-              <button type="button" onClick={() => setLegalModal(null)} aria-label="Close" className="w-8 h-8 rounded-full tactile-btn flex items-center justify-center"><X size={15} /></button>
+              <button type="button" onClick={() => setLegalModal(null)} aria-label="Close" className="w-8 h-8 rounded-full rk-btn-secondary flex items-center justify-center"><X size={15} /></button>
             </div>
-            <div className={`overflow-y-auto text-xs leading-relaxed space-y-3 pr-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+            <div className="overflow-y-auto text-xs leading-relaxed space-y-3 pr-1 text-[var(--rk-muted)]">
               {legalModal === 'privacy' ? (
                 <>
                   <p><strong>1. Data We Collect:</strong> When you sign in with Google, RANKOS stores your name, email, profile photo URL, selected target exam, test attempts, XP, saved mistakes, and bookmarks in Google Firebase (Mumbai region — asia-south1).</p>
@@ -5846,7 +5597,7 @@ export default function App() {
               )}
             </div>
             <div className="pt-4 mt-2 flex justify-end">
-              <button type="button" onClick={() => setLegalModal(null)} className="btn-liquid-blue px-5 py-2 text-xs">Close</button>
+              <button type="button" onClick={() => setLegalModal(null)} className="rk-btn-primary px-5 py-2 text-xs">Close</button>
             </div>
           </div>
         </div>
@@ -5854,65 +5605,37 @@ export default function App() {
 
       {/* iOS SAFARI INSTALL GUIDE MODAL */}
       {showIosInstallModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-md">
-          <div className="modal-pop frosted-modal w-full max-w-sm p-6 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-md" onClick={() => setShowIosInstallModal(false)}>
+          <div className="modal-pop rk-glass-modal w-full max-w-sm p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold flex items-center gap-2">
-                <Smartphone size={16} className="text-blue-600" />
+              <h3 className="font-display text-base font-extrabold flex items-center gap-2 text-[var(--rk-ink)]">
+                <Smartphone size={16} className="text-[var(--rk-terracotta)]" />
                 <span>Install RANKOS on iPhone</span>
               </h3>
-              <button type="button" onClick={() => setShowIosInstallModal(false)} aria-label="Close" className="w-8 h-8 rounded-full tactile-btn flex items-center justify-center"><X size={15} /></button>
+              <button type="button" onClick={() => setShowIosInstallModal(false)} aria-label="Close" className="w-8 h-8 rounded-full rk-btn-secondary flex items-center justify-center"><X size={15} /></button>
             </div>
-            <ol className={`text-xs space-y-2.5 list-decimal pl-4 leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+            <ol className="text-xs space-y-2.5 list-decimal pl-4 leading-relaxed text-[var(--rk-muted)]">
               <li>Open this site in <strong>Safari</strong> browser.</li>
               <li>Tap the <strong>Share</strong> icon (square with upward arrow) at the bottom bar.</li>
               <li>Scroll down and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</li>
             </ol>
             <div className="flex justify-end pt-1">
-              <button type="button" onClick={() => setShowIosInstallModal(false)} className="btn-liquid-blue px-5 py-2 text-xs">Got it</button>
+              <button type="button" onClick={() => setShowIosInstallModal(false)} className="rk-btn-primary px-5 py-2 text-xs">Got it</button>
             </div>
           </div>
         </div>
       )}
 
-      {/* CHARACTER AVATAR PICKER MODAL */}
-      {showAvatarPicker && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md" onClick={() => setShowAvatarPicker(false)}>
-          <div className="modal-pop frosted-modal w-full max-w-md max-h-[84vh] flex flex-col p-5" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-3 shrink-0">
-              <div>
-                <h3 className="text-base font-extrabold">Choose Your Character</h3>
-                <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Displayed on your Profile, Drawer &amp; Leaderboard</p>
-              </div>
-              <button type="button" onClick={() => setShowAvatarPicker(false)} className="w-8 h-8 rounded-full tactile-btn flex items-center justify-center">
-                <X size={15} />
-              </button>
-            </div>
-            <div className="overflow-y-auto grid grid-cols-2 gap-2.5 pr-1 py-1">
-              {CHARACTER_AVATARS.map((av) => {
-                const selected = (appState.avatarId || 'sky_fox') === av.id;
-                return (
-                  <button
-                    key={av.id}
-                    type="button"
-                    onClick={() => handleSelectAvatar(av.id)}
-                    className={`p-3 rounded-2xl flex items-center gap-3 text-left transition-all ${
-                      selected ? 'pill-ice ring-2 ring-blue-500 shadow-md' : 'tactile-btn hover:scale-[1.01]'
-                    }`}
-                  >
-                    <CharacterAvatar avatarId={av.id} size={46} />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-extrabold truncate">{av.name}</p>
-                      <p className={`text-[10px] font-semibold truncate ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{av.title}</p>
-                    </div>
-                    {selected && <CheckCircle2 size={15} className="text-blue-600 dark:text-sky-400 shrink-0" />}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
+      {/* 3D COLLECTOR CHARACTER AVATAR SHOWCASE MODAL */}
+      <UltraAvatarShowcaseModal
+        open={showAvatarPicker}
+        avatars={CHARACTER_AVATARS}
+        currentAvatarId={appState.avatarId || 'sky_fox'}
+        isDark={isDark}
+        onSelect={handleSelectAvatar}
+        onClose={() => setShowAvatarPicker(false)}
+        CharacterAvatarComponent={CharacterAvatar}
+      />
 
       {/* RAYCAST / SPOTLIGHT ⌘K COMMAND PALETTE */}
       <UltraCommandPalette
@@ -5958,27 +5681,8 @@ export default function App() {
         }}
       />
 
-      {/* TOAST NOTIFICATION */}
-      {toast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed top-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-[20px] rk-glass-dock flex items-center gap-2 rk-caption font-bold"
-        >
-          <span
-            className="w-2 h-2 rounded-full shrink-0"
-            style={{
-              backgroundColor:
-                toast.type === 'success'
-                  ? 'var(--rk-success)'
-                  : toast.type === 'error'
-                    ? 'var(--rk-danger)'
-                    : 'var(--rk-action)'
-            }}
-          />
-          <span>{toast.message}</span>
-        </div>
-      )}
+      {/* APPLE DYNAMIC ISLAND ANIMATED TOAST CAPSULE */}
+      <DynamicIslandToast toast={toast} isDark={isDark} />
     </div>
     </MotionConfig>
   );
@@ -8953,13 +8657,13 @@ function ExamDetailScreen({
                 {/* Search + Weightage Priority Filter */}
                 <div className="space-y-2.5">
                   <div className="relative">
-                    <Search size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <Search size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--rk-muted)]" />
                     <input
                       type="text"
                       value={chapterSearch}
                       onChange={(e) => setChapterSearch(e.target.value)}
                       placeholder={`Search ${activeMockSubjObj.name} chapters or topics...`}
-                      className="tactile-input w-full rounded-full pl-10 pr-4 py-2.5 text-xs sm:text-sm font-medium"
+                      className="rk-input w-full rounded-full pl-10 pr-4 py-2.5 text-xs sm:text-sm font-medium"
                     />
                   </div>
                   <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
@@ -8972,9 +8676,9 @@ function ExamDetailScreen({
                       <button
                         key={f.id}
                         type="button"
-                        onClick={() => setChapterPriorityFilter(f.id)}
-                        className={`px-3 py-1.5 rounded-full text-[11px] font-extrabold whitespace-nowrap shrink-0 transition-all ${
-                          chapterPriorityFilter === f.id ? 'btn-liquid-blue text-white' : 'tactile-btn'
+                        onClick={() => { playTick(); setChapterPriorityFilter(f.id); }}
+                        className={`px-3.5 py-1.5 rounded-full text-[11px] font-extrabold whitespace-nowrap shrink-0 transition-all ${
+                          chapterPriorityFilter === f.id ? 'rk-btn-primary' : 'rk-btn-secondary'
                         }`}
                       >
                         {f.label}
@@ -9272,76 +8976,86 @@ function ExamDetailScreen({
       {innerTab === 'pyq' && (
         <div className="space-y-4">
           {pyqFolder === null && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <button
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <motion.button
                 type="button"
-                onClick={() => setPyqFolder('full')}
-                className="glass-card p-5 text-left flex flex-col justify-between gap-4 hover:scale-[1.01] transition-transform"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.985 }}
+                onClick={() => { playTick(); setPyqFolder('full'); }}
+                className="rk-crystal-block p-5 text-left flex flex-col justify-between gap-4"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div className="w-12 h-12 rounded-2xl btn-liquid-blue flex items-center justify-center text-white shrink-0">
+                  <div className="w-12 h-12 rounded-[16px] rk-btn-primary flex items-center justify-center shrink-0">
                     <FolderOpen size={22} />
                   </div>
-                  <span className="pill-mint text-[11px] font-extrabold px-2.5 py-1 rounded-full">
+                  <span className="pill-mint text-[11px] font-mono-num font-extrabold px-2.5 py-1 rounded-full">
                     {fullPyqTests.length} {fullPyqTests.length === 1 ? 'Paper' : 'Papers'}
                   </span>
                 </div>
                 <div>
-                  <h3 className="text-base font-extrabold">Full PYQ Papers</h3>
-                  <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                  <h3 className="font-display text-lg font-extrabold text-[var(--rk-ink)]">Full PYQ Papers</h3>
+                  <p className="text-xs text-[var(--rk-muted)] mt-0.5">
                     Complete official shift papers ({fullPyqYears.length > 2 ? `${fullPyqYears[fullPyqYears.length - 1]}–${fullPyqYears[1]}` : 'Official PYQs'})
                   </p>
                 </div>
-                <div className="space-y-1.5 pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
+                <div className="space-y-1.5 pt-2.5 border-t border-[var(--rk-border)]">
                   <div className="flex items-center justify-between text-xs font-bold">
-                    <span className="text-emerald-600 dark:text-emerald-400">
+                    <span className="text-[var(--rk-success-ink)] font-mono-num">
                       {countAttemptedIn(fullPyqTests)}/{fullPyqTests.length} Completed
                     </span>
-                    <ChevronRight size={15} className="text-blue-500" />
+                    <ChevronRight size={15} className="text-[var(--rk-terracotta)]" />
                   </div>
-                  <div className="w-full h-1.5 rounded-full tactile-input overflow-hidden">
+                  <div className="w-full h-1.5 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400"
-                      style={{ width: `${Math.max(4, Math.round((countAttemptedIn(fullPyqTests) / Math.max(1, fullPyqTests.length)) * 100))}%` }}
+                      className="h-full rounded-full"
+                      style={{
+                        width: `${Math.max(4, Math.round((countAttemptedIn(fullPyqTests) / Math.max(1, fullPyqTests.length)) * 100))}%`,
+                        background: isDark ? 'linear-gradient(90deg, #B88830, #E6BE73)' : 'linear-gradient(90deg, #0B1221, #2557F5)'
+                      }}
                     />
                   </div>
                 </div>
-              </button>
+              </motion.button>
 
-              <button
+              <motion.button
                 type="button"
-                onClick={() => setPyqFolder('subject')}
-                className="glass-card p-5 text-left flex flex-col justify-between gap-4 hover:scale-[1.01] transition-transform"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.985 }}
+                onClick={() => { playTick(); setPyqFolder('subject'); }}
+                className="rk-crystal-block p-5 text-left flex flex-col justify-between gap-4"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div className="w-12 h-12 rounded-2xl pill-violet flex items-center justify-center shrink-0">
+                  <div className="w-12 h-12 rounded-[16px] rk-pill-terracotta flex items-center justify-center shrink-0">
                     <Folder size={22} />
                   </div>
-                  <span className="pill-violet text-[11px] font-extrabold px-2.5 py-1 rounded-full">
+                  <span className="rk-pill-terracotta text-[11px] font-mono-num font-extrabold px-2.5 py-1 rounded-full">
                     {subjectWisePyqTests.length} {subjectWisePyqTests.length === 1 ? 'Set' : 'Sets'}
                   </span>
                 </div>
                 <div>
-                  <h3 className="text-base font-extrabold">Subject-wise PYQs</h3>
-                  <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                    {pyqSubjectGroups.length > 0 ? `${pyqSubjectGroups.length} Subjects • Focused sectional sets` : 'Focused sectional sets by subject'}
+                  <h3 className="font-display text-lg font-extrabold text-[var(--rk-ink)]">Subject-wise PYQs</h3>
+                  <p className="text-xs text-[var(--rk-muted)] mt-0.5">
+                    {pyqSubjectGroups.length > 0 ? `${pyqSubjectGroups.length} Subjects · Focused sectional sets` : 'Focused sectional sets by subject'}
                   </p>
                 </div>
-                <div className="space-y-1.5 pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
+                <div className="space-y-1.5 pt-2.5 border-t border-[var(--rk-border)]">
                   <div className="flex items-center justify-between text-xs font-bold">
-                    <span className="text-emerald-600 dark:text-emerald-400">
+                    <span className="text-[var(--rk-success-ink)] font-mono-num">
                       {countAttemptedIn(subjectWisePyqTests)}/{subjectWisePyqTests.length} Completed
                     </span>
-                    <ChevronRight size={15} className="text-blue-500" />
+                    <ChevronRight size={15} className="text-[var(--rk-terracotta)]" />
                   </div>
-                  <div className="w-full h-1.5 rounded-full tactile-input overflow-hidden">
+                  <div className="w-full h-1.5 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-violet-400 to-blue-500"
-                      style={{ width: `${Math.max(4, Math.round((countAttemptedIn(subjectWisePyqTests) / Math.max(1, subjectWisePyqTests.length)) * 100))}%` }}
+                      className="h-full rounded-full"
+                      style={{
+                        width: `${Math.max(4, Math.round((countAttemptedIn(subjectWisePyqTests) / Math.max(1, subjectWisePyqTests.length)) * 100))}%`,
+                        background: isDark ? 'linear-gradient(90deg, #B88830, #E6BE73)' : 'linear-gradient(90deg, #0B1221, #2557F5)'
+                      }}
                     />
                   </div>
                 </div>
-              </button>
+              </motion.button>
             </div>
           )}
 
@@ -11489,70 +11203,120 @@ function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMi
         </div>
       </footer>
 
-      {/* Pre-Test Marking Scheme Brief (Glass Modal) */}
+      {/* Cinematic Pre-Test Exam Hall Admit Launchpad */}
+      <AnimatePresence>
       {showStartBrief && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="modal-pop rk-glass-modal w-full max-w-md p-6 space-y-5">
-            <div className="flex items-start justify-between gap-3">
-              <div className="space-y-1">
-                <span className="rk-pill-neutral rk-caption font-bold px-2.5 py-0.5 rounded-[12px] inline-block">
-                  {mode === 'timed' ? 'CBT Exam Brief' : 'Practice Mode'}
-                </span>
-                <h2 className="rk-display-sm leading-snug">{test.title}</h2>
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.93, y: 16 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 8 }}
+            transition={RK_SPRINGS.layout}
+            className="w-full max-w-md rounded-[28px] overflow-hidden border"
+            style={{
+              backgroundColor: isDark ? '#0B0E15' : '#FFFFFF',
+              borderColor: isDark ? 'rgba(230,190,115,0.34)' : 'rgba(11,18,33,0.14)',
+              boxShadow: 'var(--rk-elev-2)'
+            }}
+          >
+            {/* Dark Obsidian Top Admit Banner */}
+            <div
+              className="relative p-5 sm:p-6 border-b overflow-hidden"
+              style={{
+                backgroundColor: '#05070D',
+                borderColor: 'rgba(230,190,115,0.22)'
+              }}
+            >
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background: 'radial-gradient(320px 180px at 88% 15%, rgba(230,190,115,0.18), rgba(37,87,245,0.12) 55%, transparent 80%)'
+                }}
+              />
+              <div className="relative z-10 flex items-start justify-between gap-3">
+                <div className="space-y-1.5 min-w-0">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold uppercase tracking-[0.16em] bg-[#E6BE73]/15 text-[#FAEAAC] border border-[#E6BE73]/30">
+                    <Sparkles size={10} />
+                    <span>{mode === 'timed' ? 'CBT Exam Hall Launchpad' : 'Guided Practice Brief'}</span>
+                  </span>
+                  <h2 className="font-display text-lg sm:text-xl font-extrabold text-white leading-snug">
+                    {test.title}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={onExit}
+                  aria-label="Close brief"
+                  className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0"
+                >
+                  <X size={16} />
+                </button>
               </div>
-              <button type="button" onClick={onExit} aria-label="Close brief" className="w-10 h-10 rounded-[12px] tactile-btn flex items-center justify-center shrink-0">
-                <X size={16} />
-              </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="pill-mint rounded-[12px] p-3.5">
-                <p className="rk-caption font-semibold opacity-85">Correct</p>
-                <p className="font-mono-num text-xl font-bold mt-0.5">+{marksPositive}</p>
-              </div>
-              <div className={`${marksNegative > 0 ? 'pill-coral' : 'rk-pill-neutral'} rounded-[12px] p-3.5`}>
-                <p className="rk-caption font-semibold opacity-85">Wrong</p>
-                <p className="font-mono-num text-xl font-bold mt-0.5">
-                  {marksNegative > 0 ? `-${marksNegative}` : '0'}
-                </p>
-              </div>
-              <div className="rk-surface-sunken p-3">
-                <p className="rk-caption text-[var(--rk-muted)]">Paper</p>
-                <p className="font-mono-num rk-body font-bold mt-0.5">{questions.length} Qs · {maxPossibleMarks}M</p>
-              </div>
-              <div className="rk-surface-sunken p-3">
-                <p className="rk-caption text-[var(--rk-muted)]">Duration</p>
-                <p className="font-mono-num rk-body font-bold mt-0.5">{mode === 'timed' ? `${test.duration_minutes} min` : 'Untimed'}</p>
-              </div>
-            </div>
-
-            {hasMultipleSections && (
-              <div className="space-y-1.5">
-                <p className="rk-caption font-bold text-[var(--rk-muted)]">Sections included</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {subjectSections.map((sec) => (
-                    <span key={sec.name} className="rk-pill-neutral px-2.5 py-1 rounded-[12px] rk-caption font-semibold">
-                      {sec.name} <span className="font-mono-num">({sec.indices.length})</span>
-                    </span>
-                  ))}
+            <div className="p-5 sm:p-6 space-y-5">
+              {/* 4 Sculpted Marking & Duration Telemetry Cards */}
+              <div className="grid grid-cols-2 gap-3">
+                <div className="pill-mint rounded-[16px] p-3.5">
+                  <p className="text-[10px] font-bold uppercase tracking-wider opacity-80">Correct Answer</p>
+                  <p className="font-mono-num text-2xl font-extrabold mt-0.5">+{marksPositive}</p>
+                </div>
+                <div className={`${marksNegative > 0 ? 'pill-coral' : 'rk-pill-neutral'} rounded-[16px] p-3.5`}>
+                  <p className="text-[10px] font-bold uppercase tracking-wider opacity-80">Negative Marking</p>
+                  <p className="font-mono-num text-2xl font-extrabold mt-0.5">
+                    {marksNegative > 0 ? `-${marksNegative}` : '0'}
+                  </p>
+                </div>
+                <div className="rk-surface-sunken p-3.5">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)]">Paper Blueprint</p>
+                  <p className="font-mono-num text-sm font-extrabold text-[var(--rk-ink)] mt-1">{questions.length} Qs · {maxPossibleMarks}M</p>
+                </div>
+                <div className="rk-surface-sunken p-3.5">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)]">Duration</p>
+                  <p className="font-mono-num text-sm font-extrabold text-[var(--rk-ink)] mt-1">{mode === 'timed' ? `${test.duration_minutes} mins` : 'Untimed'}</p>
                 </div>
               </div>
-            )}
 
-            <p className="rk-caption text-[var(--rk-muted)]">
-              Tap a selected option again to clear it. Timer turns urgent only in the last 5 minutes.
-            </p>
+              {hasMultipleSections && (
+                <div className="space-y-2">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)]">Sections Included</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {subjectSections.map((sec) => (
+                      <span key={sec.name} className="rk-pill-terracotta px-2.5 py-1 rounded-full text-[11px] font-bold">
+                        {sec.name} <span className="font-mono-num opacity-80">({sec.indices.length})</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
 
-            <div className="flex items-center justify-end gap-2.5">
-              <button type="button" onClick={onExit} className="tactile-btn min-h-[48px] px-4 rk-caption font-bold">Cancel</button>
-              <button type="button" onClick={handleBeginTest} className="rk-btn-primary min-h-[48px] px-6 rk-body font-bold flex items-center gap-2">
-                <Play size={14} fill="currentColor" />
-                <span>{mode === 'timed' ? 'Start CBT Test' : 'Start Practice'}</span>
-              </button>
+              <div className="rounded-[14px] px-3.5 py-2.5 bg-[var(--rk-surface-2)] border border-[var(--rk-border)] text-[11px] text-[var(--rk-muted)] leading-relaxed">
+                Tap a selected option again to clear it. Desktop pro keys: <span className="font-mono-num font-bold text-[var(--rk-ink)]">1–4</span> options · <span className="font-mono-num font-bold text-[var(--rk-ink)]">N/P</span> navigate · <span className="font-mono-num font-bold text-[var(--rk-ink)]">M</span> mark.
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-1">
+                <button type="button" onClick={onExit} className="rk-btn-secondary min-h-[48px] px-4 text-xs font-bold">Cancel</button>
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.96 }}
+                  onClick={() => { playChime(); handleBeginTest(); }}
+                  className="rk-btn-primary min-h-[48px] px-6 text-sm font-bold flex items-center gap-2"
+                >
+                  <Play size={14} fill="currentColor" />
+                  <span>{mode === 'timed' ? 'Enter Exam Hall →' : 'Start Practice →'}</span>
+                </motion.button>
+              </div>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* Mobile 120-Question CBT Palette Drawer */}
       {showPaletteMobile && (

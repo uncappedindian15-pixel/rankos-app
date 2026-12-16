@@ -10,6 +10,7 @@ import {
   EclipseHalo, MissionRoadmap
 } from './motion';
 import { isSoundEnabled, toggleSoundEnabled } from './sound';
+import { StudyConsistencyHeatmap } from './StudyHeatmap';
 
 // ================================================================
 // ULTRA PRO MAX PROFILE & INSIGHTS (Image 1 Top-Left "MY PROFILE"!)
@@ -245,6 +246,16 @@ export function UltraProfileScreen({
       <motion.div variants={BENTO_ITEM}>
         <MissionRoadmap xp={appState.xp || 0} isDark={isDark} onAction={onOpenLeaderboard} />
       </motion.div>
+
+      {/* ================================================================
+          ROW 2.5: 12-WEEK (84-DAY) STUDY CONSISTENCY HEATMAP
+         ================================================================ */}
+      <StudyConsistencyHeatmap
+        attempts={attempts}
+        streakDays={appState.streakDays || 0}
+        lastActiveDate={appState.lastActiveDate}
+        isDark={isDark}
+      />
 
       {/* ================================================================
           ROW 3: HONEST SUBJECT STRENGTH BARS (Weakest-First + Fix Next!)
