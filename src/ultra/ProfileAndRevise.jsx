@@ -88,7 +88,7 @@ export function UltraProfileScreen({
     {
       icon: isDark ? Sun : Moon,
       label: 'Appearance Theme',
-      value: isDark ? 'NOVA Eclipse' : 'Alabaster Light',
+      value: isDark ? 'NOVA Obsidian' : 'Platinum Sapphire',
       onClick: onToggleTheme
     },
     {

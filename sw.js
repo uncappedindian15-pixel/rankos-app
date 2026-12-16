@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rankos-shell-v7';
+const CACHE_NAME = 'rankos-shell-v8';
 const SHELL_URLS = [
   '/',
   '/index.html',
@@ -10,10 +10,10 @@ const SHELL_URLS = [
   '/rankos-icon.svg',
   '/art/nova-hero-eclipse.jpg',
   '/art/nova-streak-ember.jpg',
-  '/art/zenith-summit-pass.jpg',
+  '/art/platinum-pass-horizon.jpg',
   '/art/nova-warrior-stage.jpg',
   '/art/nova-avatar-halo.jpg',
-  '/art/alabaster-3d-diorama.jpg',
+  '/art/platinum-summit-diorama.jpg',
   '/art/nova-quote-horizon.jpg'
 ];
 

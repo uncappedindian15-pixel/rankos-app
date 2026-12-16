@@ -3,14 +3,10 @@
 @tailwind utilities;
 
 /* ================================================================
-   RANKOS ULTRA PRO MAX — DUAL SIGNATURE DESIGN SYSTEM
-   - DARK:  "NOVA ECLIPSE"       (Jet Obsidian + Champagne Gold Eclipse)
-   - LIGHT: "ALABASTER ARCHITECT" (Warm Ivory + Beveled Acrylic + Midnight Navy + Terracotta)
-   Engineering:
-   - 60fps mid-range Android (solid sculpted surfaces; blur ONLY on Dock/Modals/Hero)
-   - 3 Radii: 12px (--rk-r-sm), 20px (--rk-r-md), 32px (--rk-r-lg)
-   - Calm Mode (CBT Test Engine / Revise / Focus) vs Reward Mode (Scorecard / Badges)
-   - Full Hindi Devanagari (+10% line-height), KaTeX overflow-safe, Lite & Reduced Motion
+   RANKOS ULTRA PRO MAX — LUXURY TECH DESIGN SYSTEM
+   - LIGHT: "PLATINUM SAPPHIRE" (Cool Pearl + Crystal Acrylic + Obsidian Navy + Royal Sapphire + Gold)
+   - DARK:  "NOVA OBSIDIAN"     (Jet Obsidian + Smoked Carbon Glass + Champagne Gold Eclipse + Ice Sapphire)
+   Zero muddy orange. Pure Swiss/Apple Titanium engineering.
    ================================================================ */
 
 :root {
@@ -20,7 +16,7 @@
   --rk-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   --rk-font-hi: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
 
-  /* 4px Spacing Grid */
+  /* Spacing Grid */
   --rk-sp-1: 4px;
   --rk-sp-2: 8px;
   --rk-sp-3: 12px;
@@ -29,117 +25,123 @@
   --rk-sp-6: 24px;
   --rk-sp-8: 32px;
 
-  /* Three Radii Only */
+  /* Three Radii */
   --rk-r-sm: 12px;
   --rk-r-md: 20px;
   --rk-r-lg: 32px;
 
   /* Motion */
   --rk-dur-tap: 150ms;
-  --rk-dur-layout: 350ms;
+  --rk-dur-layout: 340ms;
   --rk-dur-reward: 600ms;
   --rk-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* ==============================================================
-     LIGHT THEME — ALABASTER ARCHITECT (Warm Ivory + Midnight Navy + Terracotta)
+     LIGHT THEME — PLATINUM SAPPHIRE (Apple Titanium + Swiss Crystal)
      ============================================================== */
-  --rk-bg-0: #F3EFE8;
-  --rk-bg-1: #E9E3D8;
-  --rk-surface-1: #FCFBF8;
-  --rk-surface-2: #F0EBE2;
-  --rk-surface-3: #E4DDD0;
+  --rk-bg-0: #F4F6FA;
+  --rk-bg-1: #EAEEF6;
+  --rk-surface-1: #FFFFFF;
+  --rk-surface-2: #F0F3F9;
+  --rk-surface-3: #E3E8F2;
 
-  --rk-ink: #0E1B2B;
-  --rk-ink-2: #243447;
-  --rk-muted: #5C626C;
+  --rk-ink: #0B1221;
+  --rk-ink-2: #1E2B45;
+  --rk-muted: #5A657A;
 
-  /* Primary Action: Authoritative Midnight Navy (#0F1E30) */
-  --rk-action: #0F1E30;
-  --rk-action-hover: #1B314C;
-  --rk-action-text: #FCFBF8;
-  --rk-action-ink: #0F1E30;
-  --rk-action-soft: rgba(15, 30, 48, 0.08);
-  --rk-action-border: rgba(15, 30, 48, 0.22);
+  /* Primary Action: Obsidian Sapphire (#0B1221) */
+  --rk-action: #0B1221;
+  --rk-action-hover: #182745;
+  --rk-action-text: #FFFFFF;
+  --rk-action-ink: #0B1221;
+  --rk-action-soft: rgba(37, 87, 245, 0.09);
+  --rk-action-border: rgba(37, 87, 245, 0.28);
 
-  /* Tactile Terracotta Accent (Exam Pass & Dock Orb) */
-  --rk-terracotta: #C86A34;
-  --rk-terracotta-deep: #A95221;
-  --rk-terracotta-soft: #F9E9DF;
-  --rk-terracotta-border: rgba(200, 106, 52, 0.34);
+  /* Signature Electric Accent: Royal Cobalt Sapphire (#2557F5) */
+  --rk-terracotta: #2557F5;
+  --rk-terracotta-deep: #1B42C4;
+  --rk-terracotta-soft: rgba(37, 87, 245, 0.10);
+  --rk-terracotta-border: rgba(37, 87, 245, 0.28);
 
-  /* Achievement Gold */
-  --rk-gold: #B6822A;
-  --rk-gold-bright: #D6A144;
-  --rk-gold-ink: #7A530D;
-  --rk-gold-soft: #F8EED8;
-  --rk-gold-border: rgba(182, 130, 42, 0.34);
+  /* Achievement Accent: Brushed Champagne Gold (#B88830) */
+  --rk-gold: #B88830;
+  --rk-gold-bright: #D6A84E;
+  --rk-gold-ink: #7A5612;
+  --rk-gold-soft: #FBF4E2;
+  --rk-gold-border: rgba(184, 136, 48, 0.34);
 
   /* Semantic Status (WCAG AA) */
-  --rk-success: #0F8A5F;
+  --rk-success: #0C9468;
   --rk-success-ink: #065F46;
   --rk-success-soft: #DCFCE7;
-  --rk-success-border: rgba(15, 138, 95, 0.28);
+  --rk-success-border: rgba(12, 148, 104, 0.28);
 
-  --rk-danger: #C92A49;
+  --rk-danger: #D12D4E;
   --rk-danger-ink: #9B1633;
-  --rk-danger-soft: #FFE4E8;
-  --rk-danger-border: rgba(201, 42, 73, 0.28);
+  --rk-danger-soft: #FFE4EA;
+  --rk-danger-border: rgba(209, 45, 78, 0.28);
 
-  --rk-border: rgba(14, 27, 43, 0.10);
-  --rk-border-strong: rgba(14, 27, 43, 0.20);
+  --rk-border: rgba(11, 18, 33, 0.09);
+  --rk-border-strong: rgba(11, 18, 33, 0.17);
 
-  /* Beveled Acrylic Glass (strictly Dock, Modals, Hero) */
-  --rk-glass-bg: rgba(252, 251, 248, 0.88);
-  --rk-glass-hero-bg: rgba(14, 27, 43, 0.95);
-  --rk-glass-border: rgba(14, 27, 43, 0.12);
+  /* Glass (Dock, Modals, Hero) */
+  --rk-glass-bg: rgba(255, 255, 255, 0.86);
+  --rk-glass-hero-bg: rgba(11, 18, 33, 0.96);
+  --rk-glass-border: rgba(11, 18, 33, 0.11);
 
-  /* Tactile Architectural Elevation (Light) */
-  --rk-elev-1: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 2px rgba(14, 27, 43, 0.06), 0 10px 24px -12px rgba(14, 27, 43, 0.14);
-  --rk-elev-2: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 4px 12px rgba(14, 27, 43, 0.08), 0 22px 44px -16px rgba(14, 27, 43, 0.22);
+  /* Precision Platinum Architectural Elevation */
+  --rk-elev-1:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 1px 2px rgba(11, 18, 33, 0.05),
+    0 12px 26px -14px rgba(11, 18, 33, 0.14);
+  --rk-elev-2:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 4px 12px rgba(11, 18, 33, 0.07),
+    0 24px 48px -18px rgba(11, 18, 33, 0.22);
 
-  /* Dark Contrast Architectural Stage */
-  --rk-hero-dark-bg: #0D1724;
-  --rk-hero-dark-ink: #F8F5EE;
-  --rk-hero-dark-muted: #A9B4C2;
-  --rk-hero-dark-border: rgba(229, 186, 105, 0.26);
+  /* Dark Contrast Stage */
+  --rk-hero-dark-bg: #080E1B;
+  --rk-hero-dark-ink: #F7F9FC;
+  --rk-hero-dark-muted: #9AA8C2;
+  --rk-hero-dark-border: rgba(230, 190, 115, 0.28);
 }
 
 [data-theme="dark"] {
   /* ==============================================================
-     DARK THEME — NOVA ECLIPSE (Jet Obsidian + Champagne Gold)
+     DARK THEME — NOVA OBSIDIAN (Jet Black + Champagne Gold + Ice Sapphire)
      ============================================================== */
-  --rk-bg-0: #050608;
-  --rk-bg-1: #090B10;
-  --rk-surface-1: #0D1017;
-  --rk-surface-2: #141822;
-  --rk-surface-3: #1C2230;
+  --rk-bg-0: #040508;
+  --rk-bg-1: #080A10;
+  --rk-surface-1: #0B0E15;
+  --rk-surface-2: #121722;
+  --rk-surface-3: #1A2130;
 
-  --rk-ink: #F6F2E9;
-  --rk-ink-2: #DDD5C6;
-  --rk-muted: #989184;
+  --rk-ink: #F5F3EE;
+  --rk-ink-2: #D8D4CA;
+  --rk-muted: #9198A8;
 
-  /* Primary Action: Luminous Champagne Gold (#E5BA69) with Jet Obsidian text */
-  --rk-action: #E5BA69;
-  --rk-action-hover: #F2CE85;
-  --rk-action-text: #090A0D;
-  --rk-action-ink: #F3D592;
-  --rk-action-soft: rgba(229, 186, 105, 0.14);
-  --rk-action-border: rgba(229, 186, 105, 0.34);
+  /* Primary Action: Luminous Champagne Gold (#E6BE73) */
+  --rk-action: #E6BE73;
+  --rk-action-hover: #F3D28F;
+  --rk-action-text: #06070B;
+  --rk-action-ink: #F5D99B;
+  --rk-action-soft: rgba(230, 190, 115, 0.14);
+  --rk-action-border: rgba(230, 190, 115, 0.36);
 
-  /* Accent harmonizes to warm amber-gold in NOVA */
-  --rk-terracotta: #E5BA69;
-  --rk-terracotta-deep: #C49642;
-  --rk-terracotta-soft: rgba(229, 186, 105, 0.14);
-  --rk-terracotta-border: rgba(229, 186, 105, 0.36);
+  /* Harmonized Champagne Gold / Ice Accent in Dark */
+  --rk-terracotta: #E6BE73;
+  --rk-terracotta-deep: #C49742;
+  --rk-terracotta-soft: rgba(230, 190, 115, 0.13);
+  --rk-terracotta-border: rgba(230, 190, 115, 0.34);
 
   /* Achievement Gold */
-  --rk-gold: #E5BA69;
-  --rk-gold-bright: #F8E1A6;
-  --rk-gold-ink: #F8E1A6;
-  --rk-gold-soft: rgba(229, 186, 105, 0.14);
-  --rk-gold-border: rgba(229, 186, 105, 0.36);
+  --rk-gold: #E6BE73;
+  --rk-gold-bright: #FAEAAC;
+  --rk-gold-ink: #F8E2A8;
+  --rk-gold-soft: rgba(230, 190, 115, 0.13);
+  --rk-gold-border: rgba(230, 190, 115, 0.34);
 
-  /* Semantic Status (WCAG AA on Jet Black) */
+  /* Semantic Status (WCAG AA on Obsidian) */
   --rk-success: #22C58B;
   --rk-success-ink: #6EE7B7;
   --rk-success-soft: rgba(34, 197, 139, 0.14);
@@ -150,27 +152,31 @@
   --rk-danger-soft: rgba(242, 85, 112, 0.15);
   --rk-danger-border: rgba(251, 113, 133, 0.32);
 
-  --rk-border: rgba(229, 186, 105, 0.13);
-  --rk-border-strong: rgba(229, 186, 105, 0.28);
+  --rk-border: rgba(230, 190, 115, 0.13);
+  --rk-border-strong: rgba(230, 190, 115, 0.28);
 
-  /* Glass (strictly Dock, Modals, Hero) */
-  --rk-glass-bg: rgba(11, 13, 19, 0.90);
-  --rk-glass-hero-bg: rgba(11, 13, 19, 0.94);
-  --rk-glass-border: rgba(229, 186, 105, 0.22);
+  /* Glass */
+  --rk-glass-bg: rgba(9, 12, 18, 0.88);
+  --rk-glass-hero-bg: rgba(9, 12, 18, 0.94);
+  --rk-glass-border: rgba(230, 190, 115, 0.22);
 
-  /* Obsidian Hairline Elevation (Dark) */
-  --rk-elev-1: inset 0 1px 0 rgba(248, 225, 166, 0.07), 0 12px 28px -14px rgba(0, 0, 0, 0.88);
-  --rk-elev-2: inset 0 1px 0 rgba(248, 225, 166, 0.12), 0 24px 54px -14px rgba(0, 0, 0, 0.96);
+  /* Obsidian Hairline Elevation */
+  --rk-elev-1:
+    inset 0 1px 0 rgba(250, 234, 172, 0.09),
+    0 14px 32px -16px rgba(0, 0, 0, 0.92);
+  --rk-elev-2:
+    inset 0 1px 0 rgba(250, 234, 172, 0.14),
+    0 26px 56px -14px rgba(0, 0, 0, 0.98);
 
   /* Contrast Stage */
-  --rk-hero-dark-bg: #0A0C12;
-  --rk-hero-dark-ink: #F6F2E9;
-  --rk-hero-dark-muted: #9F988B;
-  --rk-hero-dark-border: rgba(229, 186, 105, 0.30);
+  --rk-hero-dark-bg: #080B12;
+  --rk-hero-dark-ink: #F5F3EE;
+  --rk-hero-dark-muted: #98A0B0;
+  --rk-hero-dark-border: rgba(230, 190, 115, 0.30);
 }
 
 /* ================================================================
-   BASE TYPOGRAPHY & TYPE SCALE (32 / 28 / 24 • 15 / 14 • 12)
+   TYPOGRAPHY & SCALE
    ================================================================ */
 html, body {
   margin: 0;
@@ -187,7 +193,7 @@ html, body {
 
 .font-display {
   font-family: var(--rk-font-display);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.026em;
 }
 
 .font-mono-num {
@@ -219,28 +225,15 @@ html, body {
   font-weight: 700;
 }
 
-.rk-body-lg {
-  font-size: 15px;
-  line-height: 1.52;
-}
-
-.rk-body {
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.rk-caption {
-  font-size: 12px;
-  line-height: 1.4;
-}
+.rk-body-lg { font-size: 15px; line-height: 1.52; }
+.rk-body { font-size: 14px; line-height: 1.5; }
+.rk-caption { font-size: 12px; line-height: 1.4; }
 
 /* Hindi Devanagari Typography (+10% line-height) */
-[data-lang="hi"],
-.rk-lang-hi {
+[data-lang="hi"], .rk-lang-hi {
   font-family: var(--rk-font-hi);
   line-height: 1.65;
 }
-
 [data-lang="hi"] .rk-display-lg,
 [data-lang="hi"] .rk-display-md,
 [data-lang="hi"] .rk-display-sm,
@@ -250,20 +243,20 @@ html, body {
   letter-spacing: -0.01em;
   line-height: 1.28;
 }
-
-[data-lang="hi"] .rk-body-lg,
-.rk-lang-hi.rk-body-lg { line-height: 1.68; }
-[data-lang="hi"] .rk-body,
-.rk-lang-hi.rk-body { line-height: 1.65; }
-[data-lang="hi"] .rk-caption,
-.rk-lang-hi.rk-caption { line-height: 1.54; }
+[data-lang="hi"] .rk-body-lg, .rk-lang-hi.rk-body-lg { line-height: 1.68; }
+[data-lang="hi"] .rk-body, .rk-lang-hi.rk-body { line-height: 1.65; }
+[data-lang="hi"] .rk-caption, .rk-lang-hi.rk-caption { line-height: 1.54; }
 
 /* ================================================================
-   ROOT CANVAS & TWO MOODS (CALM vs REWARD)
+   ARCHITECTURAL STUDIO CANVAS (Micro-Dot Blueprint + Soft Studio Light)
    ================================================================ */
 .rankos-root {
   font-family: var(--rk-font-sans);
   background-color: var(--rk-bg-0);
+  background-image:
+    radial-gradient(920px 420px at 50% -80px, rgba(37, 87, 245, 0.08), transparent 68%),
+    radial-gradient(rgba(11, 18, 33, 0.042) 1px, transparent 1px);
+  background-size: 100% 100%, 24px 24px;
   color: var(--rk-ink);
   min-height: 100vh;
   position: relative;
@@ -271,14 +264,23 @@ html, body {
   isolation: isolate;
 }
 
+.rankos-root[data-theme="dark"] {
+  background-image:
+    radial-gradient(980px 460px at 50% -110px, rgba(230, 190, 115, 0.09), transparent 66%),
+    radial-gradient(640px 400px at 88% 12%, rgba(59, 123, 255, 0.07), transparent 65%),
+    radial-gradient(rgba(230, 190, 115, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 26px 26px;
+}
+
 .login-canvas {
   background-color: var(--rk-bg-0);
 }
 
-/* Calm Mode: Test Engine, Revise, Focus — high contrast, zero shadow clutter */
+/* Calm Mode (CBT Test Engine, Revise, Focus) */
 .rankos-root[data-mood="calm"],
 [data-mood="calm"] {
   --rk-elev-1: none;
+  background-image: none;
 }
 
 [data-mood="calm"] .rk-surface,
@@ -287,23 +289,24 @@ html, body {
   border-color: var(--rk-border-strong);
 }
 
-/* Reward Mode: Scorecard, Badges, Rank-Ups */
+/* Reward Mode */
 [data-mood="reward"] .rk-reward-stage {
   border-color: var(--rk-gold-border);
   box-shadow: var(--rk-elev-2), 0 0 0 1px var(--rk-gold-border);
 }
 
 /* ================================================================
-   SCULPTED SOLID SURFACES (60FPS) + SIGNATURE ARCHITECTURAL PRIMITIVES
+   SCULPTED LUXURY SURFACES + LUMINOUS SPECULAR TOP HAIRLINES
    ================================================================ */
 .rk-surface,
 .glass-card,
 .rk-acrylic-tile {
+  position: relative;
   background-color: var(--rk-surface-1);
   border: 1px solid var(--rk-border);
   border-radius: var(--rk-r-md);
   box-shadow: var(--rk-elev-1);
-  transition: transform var(--rk-dur-tap) var(--rk-ease), border-color var(--rk-dur-tap) var(--rk-ease);
+  transition: transform var(--rk-dur-tap) var(--rk-ease), border-color var(--rk-dur-tap) var(--rk-ease), box-shadow 0.25s var(--rk-ease);
 }
 
 .rk-surface:hover,
@@ -312,130 +315,106 @@ html, body {
   border-color: var(--rk-border-strong);
 }
 
-/* Sculpted Acrylic Hardware Block (Light Mode Image 2 + Dark Mode Carbon Frame) */
 .rk-acrylic-block {
+  position: relative;
   background-color: var(--rk-surface-1);
-  border: 1.5px solid var(--rk-border-strong);
+  border: 1px solid var(--rk-border-strong);
   border-radius: var(--rk-r-md);
   box-shadow: var(--rk-elev-1);
   transition: transform var(--rk-dur-tap) var(--rk-ease), border-color var(--rk-dur-tap) var(--rk-ease);
 }
 
 .rk-acrylic-block:hover {
-  border-color: var(--rk-gold);
+  border-color: var(--rk-terracotta-border);
 }
 
-/* ================================================================
-   WAR-LEVEL BESPOKE MATERIALS (Crystal Acrylic, Brushed Titanium, Clay)
-   ================================================================ */
-
-/* Image 2: Thick Chamfered Crystal-Bevel Acrylic Glass Tile */
+/* Image 2: Thick Chamfered Crystal-Bevel Acrylic Glass Tile (Platinum & Obsidian) */
 .rk-crystal-block {
   position: relative;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(246, 242, 235, 0.90) 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.98) 0%, rgba(242, 246, 252, 0.94) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 1);
   border-radius: 22px;
   box-shadow:
     inset 0 2px 1px rgba(255, 255, 255, 1),
-    inset 0 -3px 6px rgba(14, 27, 43, 0.06),
-    0 0 0 1px rgba(14, 27, 43, 0.12),
-    0 14px 32px -12px rgba(14, 27, 43, 0.18),
-    0 4px 10px -4px rgba(14, 27, 43, 0.08);
+    inset 0 -3px 6px rgba(11, 18, 33, 0.05),
+    0 0 0 1px rgba(11, 18, 33, 0.11),
+    0 16px 34px -14px rgba(11, 18, 33, 0.18),
+    0 4px 10px -4px rgba(37, 87, 245, 0.08);
   transition: transform 0.2s var(--rk-ease), box-shadow 0.25s var(--rk-ease);
 }
 
 .rk-crystal-block:hover {
   box-shadow:
     inset 0 2px 2px rgba(255, 255, 255, 1),
-    inset 0 -3px 8px rgba(14, 27, 43, 0.08),
-    0 0 0 1.5px rgba(200, 106, 52, 0.45),
-    0 20px 42px -14px rgba(14, 27, 43, 0.24);
+    inset 0 -3px 8px rgba(11, 18, 33, 0.06),
+    0 0 0 1.5px rgba(37, 87, 245, 0.42),
+    0 22px 44px -14px rgba(37, 87, 245, 0.22);
 }
 
 [data-theme="dark"] .rk-crystal-block {
-  background: linear-gradient(145deg, rgba(22, 26, 38, 0.94) 0%, rgba(10, 12, 18, 0.98) 100%);
-  border: 1px solid rgba(229, 186, 105, 0.26);
+  background: linear-gradient(150deg, rgba(20, 25, 38, 0.94) 0%, rgba(9, 11, 17, 0.98) 100%);
+  border: 1px solid rgba(230, 190, 115, 0.24);
   box-shadow:
-    inset 0 1px 0 rgba(248, 225, 166, 0.24),
-    inset 0 -2px 8px rgba(0, 0, 0, 0.65),
-    0 0 0 1px rgba(0, 0, 0, 0.7),
-    0 18px 40px -14px rgba(0, 0, 0, 0.92);
+    inset 0 1px 0 rgba(250, 234, 172, 0.26),
+    inset 0 -2px 10px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(0, 0, 0, 0.8),
+    0 20px 44px -14px rgba(0, 0, 0, 0.94);
 }
 
 [data-theme="dark"] .rk-crystal-block:hover {
-  border-color: rgba(229, 186, 105, 0.62);
+  border-color: rgba(230, 190, 115, 0.62);
   box-shadow:
-    inset 0 1px 0 rgba(248, 225, 166, 0.35),
-    0 0 28px -10px rgba(229, 186, 105, 0.36),
-    0 22px 46px -14px rgba(0, 0, 0, 0.96);
+    inset 0 1px 0 rgba(250, 234, 172, 0.36),
+    0 0 32px -10px rgba(230, 190, 115, 0.34),
+    0 24px 48px -14px rgba(0, 0, 0, 0.98);
 }
 
-/* Image 1: Brushed Black-Titanium & Champagne Gold "RANKOS PRIME" Physical Metal Card */
+/* Brushed Black-Titanium & Champagne-Gold "RANKOS PRIME" Physical Metal Card */
 .rk-titanium-card {
   position: relative;
   border-radius: 24px;
   background:
-    radial-gradient(circle at 82% 18%, rgba(229, 186, 105, 0.20) 0%, transparent 45%),
+    radial-gradient(circle at 84% 16%, rgba(230, 190, 115, 0.22) 0%, transparent 46%),
+    radial-gradient(circle at 12% 88%, rgba(59, 123, 255, 0.14) 0%, transparent 48%),
     repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 1px, transparent 1px, transparent 4px),
-    linear-gradient(135deg, #161820 0%, #0A0B0F 52%, #13151D 100%);
-  border: 1px solid rgba(229, 186, 105, 0.40);
+    linear-gradient(135deg, #131826 0%, #070A12 52%, #0F1422 100%);
+  border: 1px solid rgba(230, 190, 115, 0.38);
   box-shadow:
-    inset 0 1px 0 rgba(248, 225, 166, 0.32),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.8),
-    0 24px 52px -16px rgba(0, 0, 0, 0.85);
-  color: #F6F2E9;
+    inset 0 1px 0 rgba(250, 234, 172, 0.36),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.85),
+    0 26px 56px -16px rgba(7, 10, 18, 0.78);
+  color: #F6F7FB;
   overflow: hidden;
 }
 
-/* Image 3: Sculpted Tactile Left OS Rail (Desktop) */
+/* Desktop Floating Left OS Rail */
 .rk-os-rail {
-  background: var(--rk-surface-1);
-  border: 1px solid var(--rk-border-strong);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(11, 18, 33, 0.11);
   box-shadow: var(--rk-elev-2);
 }
 
 [data-theme="dark"] .rk-os-rail {
-  background: rgba(10, 12, 18, 0.92);
-  border-color: rgba(229, 186, 105, 0.20);
+  background: rgba(9, 12, 18, 0.92);
+  border-color: rgba(230, 190, 115, 0.20);
 }
 
-/* Image 2: Animated Circuit Pipe Energy Flow */
-@keyframes circuitFlow {
-  from { stroke-dashoffset: 48; }
-  to { stroke-dashoffset: 0; }
-}
-
-.rk-circuit-pulse {
-  stroke-dasharray: 8 16;
-  animation: circuitFlow 1.6s linear infinite;
-}
-
-/* Subtle Ambient Gold Micro-Embers (Dark mode only, Lite-safe) */
-@keyframes emberFloat {
-  0% { transform: translateY(0) scale(0.9); opacity: 0; }
-  30% { opacity: 0.75; }
-  70% { opacity: 0.45; }
-  100% { transform: translateY(-44px) scale(1.1); opacity: 0; }
-}
-
-.rk-ember-dot {
-  animation: emberFloat 5.5s ease-in-out infinite;
-}
-
-/* Midnight Navy / Obsidian Hardware Squircle Icon Tile (Image 2) */
+/* Obsidian Sapphire / Smoked Gold Hardware Squircle Icon Tile */
 .rk-hardware-squircle {
-  background-color: #0F1E30;
-  color: #FCFBF8;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(145deg, #15223D 0%, #0B1221 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: var(--rk-r-sm);
-  box-shadow: 0 6px 14px -6px rgba(15, 30, 48, 0.55);
+  box-shadow: 0 8px 18px -6px rgba(11, 18, 33, 0.55);
 }
 
 [data-theme="dark"] .rk-hardware-squircle {
-  background-color: #151A26;
-  color: #E5BA69;
-  border-color: rgba(229, 186, 105, 0.30);
-  box-shadow: inset 0 1px 0 rgba(248, 225, 166, 0.14), 0 8px 18px -8px rgba(0, 0, 0, 0.9);
+  background: linear-gradient(145deg, #1A2133 0%, #0E121C 100%);
+  color: #E6BE73;
+  border-color: rgba(230, 190, 115, 0.34);
+  box-shadow: inset 0 1px 0 rgba(250, 234, 172, 0.16), 0 8px 20px -8px rgba(0, 0, 0, 0.95);
 }
 
 .rk-surface-sunken {
@@ -444,7 +423,7 @@ html, body {
   border-radius: var(--rk-r-sm);
 }
 
-/* Physical Notched Exam Admit-Pass Ticket (Image 3 Namibia Pass) */
+/* Physical Notched Exam Admit-Pass Ticket */
 .rk-pass-ticket {
   position: relative;
   background-color: var(--rk-surface-1);
@@ -467,26 +446,15 @@ html, body {
   z-index: 5;
   pointer-events: none;
 }
-
 .rk-pass-notch-left { left: -10px; }
 .rk-pass-notch-right { right: -10px; }
-
-/* Luminous Golden Eclipse Halo (Image 1 Profile & Hero Emblem) */
-.rk-eclipse-halo {
-  position: relative;
-  border-radius: 9999px;
-  box-shadow:
-    0 0 0 2px rgba(229, 186, 105, 0.85),
-    0 0 26px -2px rgba(229, 186, 105, 0.55),
-    inset 0 0 18px rgba(229, 186, 105, 0.20);
-}
 
 /* Allowed Glass Surfaces ONLY: Hero, Dock, Modals */
 .rk-glass-hero,
 .login-glass-card {
   background: var(--rk-glass-hero-bg);
-  backdrop-filter: blur(20px) saturate(130%);
-  -webkit-backdrop-filter: blur(20px) saturate(130%);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
   border: 1px solid var(--rk-hero-dark-border);
   border-radius: var(--rk-r-lg);
   box-shadow: var(--rk-elev-2);
@@ -504,8 +472,8 @@ html, body {
 .rk-glass-dock,
 .glass-dock {
   background: var(--rk-glass-bg);
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
   border: 1px solid var(--rk-glass-border);
   box-shadow: var(--rk-elev-2);
 }
@@ -513,8 +481,8 @@ html, body {
 .rk-glass-modal,
 .frosted-modal {
   background: var(--rk-glass-bg);
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
   border: 1px solid var(--rk-glass-border);
   border-radius: var(--rk-r-lg);
   box-shadow: var(--rk-elev-2);
@@ -534,7 +502,7 @@ html, body {
 }
 
 /* ================================================================
-   BUTTONS & INPUTS (MIDNIGHT NAVY IN LIGHT | CHAMPAGNE GOLD IN DARK)
+   BUTTONS & INPUTS (OBSIDIAN SAPPHIRE IN LIGHT | CHAMPAGNE GOLD IN DARK)
    ================================================================ */
 .rk-btn-primary,
 .btn-liquid-blue {
@@ -543,7 +511,7 @@ html, body {
   border-radius: var(--rk-r-sm);
   color: var(--rk-action-text) !important;
   font-weight: 700;
-  transition: transform var(--rk-dur-tap) var(--rk-ease), background-color var(--rk-dur-tap) var(--rk-ease), opacity var(--rk-dur-tap) var(--rk-ease);
+  transition: transform var(--rk-dur-tap) var(--rk-ease), background-color var(--rk-dur-tap) var(--rk-ease), box-shadow 0.2s var(--rk-ease);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -564,46 +532,44 @@ html, body {
   transform: scale(0.97);
 }
 
-/* NOVA Gold-Rimmed Obsidian Pill CTA (Image 1 "ENTER FOCUS MODE") */
+/* NOVA Gold-Rimmed Obsidian Pill CTA */
 .rk-btn-eclipse {
-  background-color: rgba(10, 12, 18, 0.84);
-  border: 1.5px solid rgba(229, 186, 105, 0.72);
+  background-color: rgba(8, 10, 16, 0.86);
+  border: 1.5px solid rgba(230, 190, 115, 0.78);
   border-radius: 9999px;
-  color: #F8E1A6 !important;
+  color: #FAEAAC !important;
   font-weight: 700;
-  box-shadow: 0 0 24px -6px rgba(229, 186, 105, 0.45);
+  box-shadow: 0 0 28px -6px rgba(230, 190, 115, 0.45);
   transition: transform var(--rk-dur-tap) var(--rk-ease), background-color var(--rk-dur-tap) var(--rk-ease);
 }
 
 .rk-btn-eclipse:hover {
-  background-color: rgba(229, 186, 105, 0.16);
+  background-color: rgba(230, 190, 115, 0.16);
 }
 
 .rk-btn-eclipse:active {
   transform: scale(0.97);
 }
 
-/* Warm Terracotta Accent CTA (Image 3 Light Mode) */
+/* Electric Royal Sapphire Accent CTA */
 .rk-btn-terracotta {
-  background-color: var(--rk-terracotta);
-  border: 1px solid transparent;
+  background: linear-gradient(135deg, #2557F5 0%, #1B42C4 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: var(--rk-r-sm);
   color: #FFFFFF !important;
   font-weight: 700;
-  transition: transform var(--rk-dur-tap) var(--rk-ease), background-color var(--rk-dur-tap) var(--rk-ease);
+  box-shadow: 0 8px 20px -6px rgba(37, 87, 245, 0.5);
+  transition: transform var(--rk-dur-tap) var(--rk-ease), filter var(--rk-dur-tap) var(--rk-ease);
 }
 
 [data-theme="dark"] .rk-btn-terracotta {
-  color: #090A0D !important;
+  background: linear-gradient(135deg, #E6BE73 0%, #C69842 100%);
+  color: #06070B !important;
+  box-shadow: 0 8px 22px -6px rgba(230, 190, 115, 0.45);
 }
 
-.rk-btn-terracotta:hover {
-  background-color: var(--rk-terracotta-deep);
-}
-
-.rk-btn-terracotta:active {
-  transform: scale(0.97);
-}
+.rk-btn-terracotta:hover { filter: brightness(1.06); }
+.rk-btn-terracotta:active { transform: scale(0.97); }
 
 .rk-btn-secondary,
 .tactile-btn {
@@ -618,7 +584,7 @@ html, body {
 .rk-btn-secondary:hover,
 .tactile-btn:hover {
   background-color: var(--rk-surface-2);
-  border-color: var(--rk-gold-border);
+  border-color: var(--rk-terracotta-border);
 }
 
 .rk-btn-secondary:active,
@@ -638,18 +604,22 @@ html, body {
 
 .rk-input:focus,
 .tactile-input:focus {
-  border-color: var(--rk-gold);
+  border-color: var(--rk-terracotta);
   background-color: var(--rk-surface-1);
 }
 
 /* ================================================================
-   SEMANTIC PILLS & DOCK MEDALLION
+   SEMANTIC PILLS & CENTER ELEVATED DOCK MEDALLION
    ================================================================ */
 .pill-ice,
 .pill-violet {
   background-color: var(--rk-action-soft);
-  color: var(--rk-action-ink);
+  color: var(--rk-terracotta-deep);
   border: 1px solid var(--rk-action-border);
+}
+[data-theme="dark"] .pill-ice,
+[data-theme="dark"] .pill-violet {
+  color: #F8E2A8;
 }
 
 .pill-butter,
@@ -664,9 +634,8 @@ html, body {
   color: var(--rk-terracotta-deep);
   border: 1px solid var(--rk-terracotta-border);
 }
-
 [data-theme="dark"] .rk-pill-terracotta {
-  color: #F8E1A6;
+  color: #F8E2A8;
 }
 
 .pill-mint {
@@ -692,23 +661,23 @@ html, body {
   color: var(--rk-terracotta);
 }
 
-/* Center Elevated Dock Emblem Orb (Image 1 Gold Eclipse / Image 3 Terracotta Disc) */
+/* Center Elevated Dock Medallion: Royal Sapphire in Light | Champagne Gold Eclipse in Dark */
 .rk-dock-center-orb {
-  background-color: var(--rk-terracotta);
+  background: linear-gradient(145deg, #2557F5 0%, #0B1221 100%);
   color: #FFFFFF;
-  border: 2px solid var(--rk-surface-1);
-  box-shadow: 0 10px 24px -6px rgba(200, 106, 52, 0.55);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 12px 26px -6px rgba(37, 87, 245, 0.58);
 }
 
 [data-theme="dark"] .rk-dock-center-orb {
-  background-color: #0D1017;
-  color: #E5BA69;
-  border: 1.5px solid #E5BA69;
-  box-shadow: 0 0 22px -2px rgba(229, 186, 105, 0.55), inset 0 0 12px rgba(229, 186, 105, 0.18);
+  background: #0B0E15;
+  color: #E6BE73;
+  border: 1.5px solid #E6BE73;
+  box-shadow: 0 0 24px -2px rgba(230, 190, 115, 0.56), inset 0 0 12px rgba(230, 190, 115, 0.20);
 }
 
 /* ================================================================
-   3D FLASHCARD FLIP (GPU TRANSFORM ONLY)
+   3D FLASHCARD FLIP & GPU ANIMATIONS
    ================================================================ */
 .flip-scene { perspective: 1200px; }
 .flip-card {
@@ -728,19 +697,33 @@ html, body {
 }
 .flip-back { transform: rotateY(180deg); }
 
-/* ================================================================
-   ESSENTIAL TRANSITIONS ONLY
-   ================================================================ */
+@keyframes circuitFlow {
+  from { stroke-dashoffset: 48; }
+  to { stroke-dashoffset: 0; }
+}
+.rk-circuit-pulse {
+  stroke-dasharray: 8 16;
+  animation: circuitFlow 1.6s linear infinite;
+}
+
+@keyframes emberFloat {
+  0% { transform: translateY(0) scale(0.9); opacity: 0; }
+  30% { opacity: 0.75; }
+  70% { opacity: 0.45; }
+  100% { transform: translateY(-44px) scale(1.1); opacity: 0; }
+}
+.rk-ember-dot {
+  animation: emberFloat 5.5s ease-in-out infinite;
+}
+
 @keyframes modalPopIn {
   from { opacity: 0; transform: scale(0.96) translateY(8px); }
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
-
 @keyframes drawerSlideIn {
   from { transform: translateX(-100%); opacity: 0.7; }
   to { transform: translateX(0); opacity: 1; }
 }
-
 @keyframes confettiFall {
   0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
   100% { transform: translateY(100vh) rotate(540deg); opacity: 0; }
@@ -758,7 +741,7 @@ html, body {
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
 /* ================================================================
-   KATEX OVERFLOW SAFETY & 120-Q PALETTE VIRTUALIZATION
+   KATEX OVERFLOW SAFETY & 120-Q PALETTE
    ================================================================ */
 .rk-math-safe { max-width: 100%; overflow-wrap: break-word; word-break: break-word; }
 .katex-display {
@@ -774,25 +757,28 @@ html, body {
 }
 
 /* ================================================================
-   LITE MODE (data-lite="true") — ZERO BLUR, ZERO CONFETTI
+   LITE MODE & ACCESSIBILITY
    ================================================================ */
+.rankos-root[data-lite="true"] {
+  background-image: none !important;
+}
 .rankos-root[data-lite="true"] .rk-glass-dock,
 .rankos-root[data-lite="true"] .glass-dock,
 .rankos-root[data-lite="true"] .rk-glass-modal,
-.rankos-root[data-lite="true"] .frosted-modal {
+.rankos-root[data-lite="true"] .frosted-modal,
+.rankos-root[data-lite="true"] .rk-os-rail {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   background: var(--rk-surface-1) !important;
 }
-
 .rankos-root[data-lite="true"] .rk-glass-hero,
 .rankos-root[data-lite="true"] .login-glass-card {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   background: var(--rk-hero-dark-bg) !important;
 }
-
-.rankos-root[data-lite="true"] .confetti-piece { display: none !important; }
+.rankos-root[data-lite="true"] .confetti-piece,
+.rankos-root[data-lite="true"] .rk-ember-dot { display: none !important; }
 .rankos-root[data-lite="true"] *,
 .rankos-root[data-lite="true"] *::before,
 .rankos-root[data-lite="true"] *::after {
@@ -801,12 +787,9 @@ html, body {
   transition-duration: 0.01ms !important;
 }
 
-/* ================================================================
-   ACCESSIBILITY: VISIBLE FOCUS & REDUCED MOTION
-   ================================================================ */
 button:focus-visible, a:focus-visible, input:focus-visible,
 select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
-  outline: 2px solid var(--rk-gold);
+  outline: 2px solid var(--rk-terracotta);
   outline-offset: 2px;
 }
 

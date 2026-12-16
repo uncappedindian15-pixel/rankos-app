@@ -143,8 +143,8 @@ export function BentoCard({ children, className = '', onClick, interactive = fal
 // SIGNATURE RANKOS TRIANGLE-PRISM EMBLEM (Matches Image 1 Center Orb)
 // ================================================================
 export function UltraRankEmblem({ size = 32, isDark = true, className = '' }) {
-  const strokeMain = isDark ? '#E5BA69' : '#0F1E30';
-  const accentFill = isDark ? '#F7DF9F' : '#C86A34';
+  const strokeMain = isDark ? '#E6BE73' : '#0B1221';
+  const accentFill = isDark ? '#F8E2A8' : '#2557F5';
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
       <path
@@ -152,13 +152,13 @@ export function UltraRankEmblem({ size = 32, isDark = true, className = '' }) {
         stroke={strokeMain}
         strokeWidth="2.4"
         strokeLinejoin="round"
-        fill={isDark ? 'rgba(229,186,105,0.10)' : 'rgba(15,30,48,0.06)'}
+        fill={isDark ? 'rgba(230,190,115,0.10)' : 'rgba(37,87,245,0.08)'}
       />
       <path
         d="M24 31.5L15.5 16.5H32.5L24 31.5Z"
         fill={accentFill}
       />
-      <circle cx="24" cy="21.5" r="2.2" fill={isDark ? '#07080C' : '#FCFBF8'} />
+      <circle cx="24" cy="21.5" r="2.2" fill={isDark ? '#06070B' : '#FFFFFF'} />
     </svg>
   );
 }
@@ -180,8 +180,8 @@ export function EclipseHalo({ size = 112, isDark = true, children, className = '
         className="absolute inset-[-6px] rounded-full pointer-events-none"
         style={{
           background: isDark
-            ? 'radial-gradient(circle, rgba(229,186,105,0.42) 0%, rgba(229,186,105,0.08) 58%, transparent 74%)'
-            : 'radial-gradient(circle, rgba(200,106,52,0.28) 0%, rgba(182,130,42,0.08) 58%, transparent 74%)'
+            ? 'radial-gradient(circle, rgba(230,190,115,0.42) 0%, rgba(230,190,115,0.08) 58%, transparent 74%)'
+            : 'radial-gradient(circle, rgba(37,87,245,0.28) 0%, rgba(184,136,48,0.08) 58%, transparent 74%)'
         }}
       />
       {/* Rotating orbital shimmer ring */}
@@ -193,8 +193,8 @@ export function EclipseHalo({ size = 112, isDark = true, children, className = '
         style={{
           padding: 2,
           background: isDark
-            ? 'conic-gradient(from 0deg, rgba(248,225,166,0.95) 0deg, rgba(229,186,105,0.22) 115deg, rgba(248,225,166,0.85) 210deg, rgba(229,186,105,0.12) 310deg, rgba(248,225,166,0.95) 360deg)'
-            : 'conic-gradient(from 0deg, #C86A34 0deg, rgba(15,30,48,0.18) 120deg, #B6822A 230deg, rgba(15,30,48,0.12) 320deg, #C86A34 360deg)',
+            ? 'conic-gradient(from 0deg, rgba(250,234,172,0.95) 0deg, rgba(230,190,115,0.22) 115deg, rgba(250,234,172,0.85) 210deg, rgba(230,190,115,0.12) 310deg, rgba(250,234,172,0.95) 360deg)'
+            : 'conic-gradient(from 0deg, #2557F5 0deg, rgba(11,18,33,0.14) 120deg, #B88830 230deg, rgba(11,18,33,0.10) 320deg, #2557F5 360deg)',
           WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
           WebkitMaskComposite: 'xor',
           maskComposite: 'exclude'
@@ -234,8 +234,8 @@ export function AnimatedProgressRing({
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
         <defs>
           <linearGradient id={uid} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor={isDark ? '#F8E1A6' : '#C86A34'} />
-            <stop offset="100%" stopColor={isDark ? '#C9963B' : '#0F1E30'} />
+            <stop offset="0%" stopColor={isDark ? '#FAEAAC' : '#2557F5'} />
+            <stop offset="100%" stopColor={isDark ? '#C69842' : '#0B1221'} />
           </linearGradient>
         </defs>
         <circle
@@ -356,8 +356,8 @@ export function MissionRoadmap({ xp = 0, isDark = true, compact = false, title, 
           className="h-full rounded-full"
           style={{
             background: isDark
-              ? 'linear-gradient(90deg, #B6822A 0%, #E5BA69 65%, #FFF2C6 100%)'
-              : 'linear-gradient(90deg, #0F1E30 0%, #C86A34 65%, #E5BA69 100%)'
+              ? 'linear-gradient(90deg, #B88830 0%, #E6BE73 65%, #FFF2C6 100%)'
+              : 'linear-gradient(90deg, #0B1221 0%, #2557F5 68%, #6AA1FF 100%)'
           }}
         />
       </div>
@@ -368,7 +368,7 @@ export function MissionRoadmap({ xp = 0, isDark = true, compact = false, title, 
         <div
           aria-hidden="true"
           className="absolute top-[14px] left-[10%] right-[10%] h-[2px]"
-          style={{ backgroundColor: isDark ? 'rgba(229,186,105,0.16)' : 'rgba(14,27,43,0.12)' }}
+          style={{ backgroundColor: isDark ? 'rgba(230,190,115,0.16)' : 'rgba(11,18,33,0.11)' }}
         />
         <motion.div
           aria-hidden="true"
@@ -377,7 +377,7 @@ export function MissionRoadmap({ xp = 0, isDark = true, compact = false, title, 
           transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
           style={{
             transformOrigin: 'left center',
-            backgroundColor: isDark ? '#E5BA69' : '#C86A34'
+            backgroundColor: isDark ? '#E6BE73' : '#2557F5'
           }}
           className="absolute top-[14px] left-[10%] right-[10%] h-[2px]"
         />
@@ -395,16 +395,16 @@ export function MissionRoadmap({ xp = 0, isDark = true, compact = false, title, 
                 style={
                   active
                     ? {
-                        backgroundColor: isDark ? '#E5BA69' : '#C86A34',
-                        borderColor: isDark ? '#FFF2C6' : '#C86A34',
-                        color: isDark ? '#090A0D' : '#FFFFFF',
-                        boxShadow: isDark ? '0 0 18px rgba(229,186,105,0.65)' : '0 4px 12px rgba(200,106,52,0.45)'
+                        backgroundColor: isDark ? '#E6BE73' : '#2557F5',
+                        borderColor: isDark ? '#FFF2C6' : '#2557F5',
+                        color: isDark ? '#06070B' : '#FFFFFF',
+                        boxShadow: isDark ? '0 0 18px rgba(230,190,115,0.65)' : '0 4px 14px rgba(37,87,245,0.45)'
                       }
                     : done
                     ? {
-                        backgroundColor: isDark ? 'rgba(229,186,105,0.22)' : '#0F1E30',
-                        borderColor: isDark ? '#E5BA69' : '#0F1E30',
-                        color: isDark ? '#F8E1A6' : '#FCFBF8'
+                        backgroundColor: isDark ? 'rgba(230,190,115,0.22)' : '#0B1221',
+                        borderColor: isDark ? '#E6BE73' : '#0B1221',
+                        color: isDark ? '#F8E2A8' : '#FFFFFF'
                       }
                     : {
                         backgroundColor: 'var(--rk-surface-2)',
@@ -419,7 +419,7 @@ export function MissionRoadmap({ xp = 0, isDark = true, compact = false, title, 
                     animate={{ scale: [1, 1.55, 1], opacity: [0.55, 0, 0.55] }}
                     transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
                     className="absolute inset-0 rounded-full border"
-                    style={{ borderColor: isDark ? '#E5BA69' : '#C86A34' }}
+                    style={{ borderColor: isDark ? '#E6BE73' : '#2557F5' }}
                   />
                 )}
                 {done ? <Check size={12} strokeWidth={3} /> : tier.step}
@@ -557,16 +557,16 @@ export function ExamAdmitPass({
         )}
       </div>
 
-      {/* Right Artwork Stub with Barcode (Image 3 signature stub!) */}
+      {/* Right Artwork Stub with Barcode (Platinum Sapphire Alpine Horizon!) */}
       <div
         className="sm:col-span-4 relative min-h-[155px] sm:min-h-full flex flex-col justify-between p-4 border-t sm:border-t-0 sm:border-l border-dashed border-[var(--rk-border-strong)] overflow-hidden"
-        style={{ backgroundColor: isDark ? '#0B0D14' : '#B95B28' }}
+        style={{ backgroundColor: '#0B1221' }}
       >
         <img
-          src={isDark ? '/art/nova-hero-eclipse.jpg' : '/art/zenith-summit-pass.jpg'}
+          src={isDark ? '/art/nova-hero-eclipse.jpg' : '/art/platinum-pass-horizon.jpg'}
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover object-center opacity-90 pointer-events-none"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-95 pointer-events-none"
         />
         <div
           aria-hidden="true"
@@ -574,7 +574,7 @@ export function ExamAdmitPass({
           style={{
             background: isDark
               ? 'linear-gradient(180deg, rgba(6,7,11,0.35) 0%, rgba(6,7,11,0.88) 100%)'
-              : 'linear-gradient(180deg, rgba(169,82,33,0.12) 0%, rgba(114,46,12,0.78) 100%)'
+              : 'linear-gradient(180deg, rgba(11,18,33,0.14) 0%, rgba(11,18,33,0.82) 100%)'
           }}
         />
 

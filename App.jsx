@@ -8487,7 +8487,7 @@ function ExamDetailScreen({
                       className="h-full rounded-full"
                       style={{
                         width: `${Math.max(liveCount > 0 ? 8 : 3, pct)}%`,
-                        background: isDark ? 'linear-gradient(90deg, #B6822A, #E5BA69)' : 'linear-gradient(90deg, #0F1E30, #C86A34)'
+                        background: isDark ? 'linear-gradient(90deg, #B88830, #E6BE73)' : 'linear-gradient(90deg, #0B1221, #2557F5)'
                       }}
                     />
                   </div>

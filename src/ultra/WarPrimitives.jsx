@@ -151,8 +151,8 @@ export function RankosPrimeMetalCard({
             </p>
           </div>
           <div className="flex items-center shrink-0" aria-hidden="true">
-            <span className="w-6 h-6 rounded-full bg-[#C86A34]/90 border border-[#F8E1A6]/40" />
-            <span className="w-6 h-6 rounded-full bg-[#E5BA69]/90 -ml-2.5 border border-[#FFF2CC]/60" />
+            <span className="w-6 h-6 rounded-full bg-[#3B7BFF]/85 border border-[#93C5FD]/50" />
+            <span className="w-6 h-6 rounded-full bg-[#E6BE73]/92 -ml-2.5 border border-[#FFF2CC]/60" />
           </div>
         </div>
       </TiltSpotlightCard>
@@ -253,8 +253,8 @@ export function CrystalCircuitEngine({ targetExam, fullCount, subjCount, mockCou
     }
   ];
 
-  const pipeStroke = isDark ? 'rgba(229,186,105,0.28)' : 'rgba(15,30,48,0.22)';
-  const pulseStroke = isDark ? '#F8E1A6' : '#C86A34';
+  const pipeStroke = isDark ? 'rgba(230,190,115,0.28)' : 'rgba(11,18,33,0.18)';
+  const pulseStroke = isDark ? '#FAEAAC' : '#2557F5';
 
   return (
     <section className="space-y-5">
@@ -312,7 +312,7 @@ export function CrystalCircuitEngine({ targetExam, fullCount, subjCount, mockCou
               <TiltSpotlightCard
                 key={mod.id}
                 maxTilt={4.5}
-                spotlightColor={isDark ? 'rgba(229,186,105,0.16)' : 'rgba(200,106,52,0.12)'}
+                spotlightColor={isDark ? 'rgba(230,190,115,0.16)' : 'rgba(37,87,245,0.13)'}
                 className="rk-crystal-block"
               >
                 <motion.button
@@ -416,13 +416,13 @@ export function SummitDioramaStage({ xp = 0, targetExam, isDark, onExplorePath }
   const { idx, current, next, pct } = computeRoadmapState(xp);
   const [selectedStep, setSelectedStep] = useState(idx);
 
-  // Pin coordinates placed right along the winding golden path of alabaster-3d-diorama.jpg
+  // Pin coordinates calibrated onto the 5 crystal/navy arches & glass prism of platinum-summit-diorama.jpg
   const pins = [
-    { step: 0, left: '37%', top: '72%' },
-    { step: 1, left: '56%', top: '65%' },
-    { step: 2, left: '47%', top: '52%' },
-    { step: 3, left: '58%', top: '39%' },
-    { step: 4, left: '55%', top: '20%' }
+    { step: 0, left: '41%', top: '63%' },
+    { step: 1, left: '46%', top: '53%' },
+    { step: 2, left: '50%', top: '46%' },
+    { step: 3, left: '56%', top: '39%' },
+    { step: 4, left: '51%', top: '19%' }
   ];
 
   const activeTier = RANK_ROADMAP_TIERS[selectedStep] || current;
@@ -430,22 +430,22 @@ export function SummitDioramaStage({ xp = 0, targetExam, isDark, onExplorePath }
   return (
     <TiltSpotlightCard
       maxTilt={3.5}
-      spotlightColor={isDark ? 'rgba(229,186,105,0.16)' : 'rgba(200,106,52,0.16)'}
-      className="rounded-[28px] border border-[var(--rk-border-strong)] overflow-hidden"
+      spotlightColor={isDark ? 'rgba(230,190,115,0.16)' : 'rgba(37,87,245,0.15)'}
+      className="rounded-[28px] border border-[var(--rk-border-strong)] overflow-hidden h-full"
       style={{
-        backgroundColor: isDark ? '#0B0D14' : '#F3ECE1',
+        backgroundColor: isDark ? '#0B0E15' : '#EEF2F8',
         boxShadow: 'var(--rk-elev-2)'
       }}
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-        {/* Interactive 3D Clay Mountain Diorama with Clickable Trail Pins */}
-        <div className="lg:col-span-7 relative min-h-[280px] sm:min-h-[330px] overflow-hidden flex items-center justify-center">
+      <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch h-full">
+        {/* Interactive 3D Crystal-Sapphire Mountain Diorama with Clickable Trail Pins */}
+        <div className="lg:col-span-7 relative min-h-[280px] sm:min-h-[340px] overflow-hidden flex items-center justify-center">
           <img
-            src="/art/alabaster-3d-diorama.jpg"
-            alt="3D Rank Summit Trail Diorama"
+            src="/art/platinum-summit-diorama.jpg"
+            alt="3D Crystal Rank Summit Diorama"
             className="absolute inset-0 w-full h-full object-cover object-center"
             style={{
-              filter: isDark ? 'brightness(0.76) contrast(1.08) saturate(0.9)' : 'none'
+              filter: isDark ? 'brightness(0.72) contrast(1.14) saturate(1.08)' : 'none'
             }}
           />
           {isDark && (
@@ -453,29 +453,29 @@ export function SummitDioramaStage({ xp = 0, targetExam, isDark, onExplorePath }
               aria-hidden="true"
               className="absolute inset-0 pointer-events-none"
               style={{
-                background: 'radial-gradient(circle at 50% 45%, transparent 35%, rgba(6,7,11,0.82) 100%)'
+                background: 'radial-gradient(circle at 50% 45%, transparent 34%, rgba(4,5,8,0.85) 100%)'
               }}
             />
           )}
 
-          {/* Top-Left Floating Wooden/Architectural Expedition Sign */}
+          {/* Top-Left Floating Expedition Sign */}
           <div
             className="absolute top-4 left-4 z-10 px-3.5 py-2 rounded-[14px] backdrop-blur-md border"
             style={{
-              backgroundColor: isDark ? 'rgba(8,10,16,0.82)' : 'rgba(252,251,248,0.92)',
-              borderColor: isDark ? 'rgba(229,186,105,0.38)' : 'rgba(15,30,48,0.14)'
+              backgroundColor: isDark ? 'rgba(8,10,16,0.84)' : 'rgba(255,255,255,0.92)',
+              borderColor: isDark ? 'rgba(230,190,115,0.38)' : 'rgba(11,18,33,0.12)'
             }}
           >
             <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[var(--rk-terracotta)] flex items-center gap-1">
               <Compass size={11} />
-              <span>3D Rank Expedition</span>
+              <span>3D Rank Summit</span>
             </p>
             <p className="font-display text-sm font-bold text-[var(--rk-ink)] mt-0.5">
               {targetExam?.name || 'Summit Trail'}
             </p>
           </div>
 
-          {/* 5 Interactive Milestone Coins pinned onto the 3D Island Path */}
+          {/* 5 Interactive Milestone Coins pinned onto the 3D Island Arches */}
           {pins.map((pin) => {
             const tier = RANK_ROADMAP_TIERS[pin.step];
             const unlocked = pin.step <= idx;
@@ -495,10 +495,10 @@ export function SummitDioramaStage({ xp = 0, targetExam, isDark, onExplorePath }
                   className="w-full h-full rounded-full flex items-center justify-center"
                   style={
                     focused
-                      ? { backgroundColor: '#C86A34', color: '#FFFFFF', borderColor: '#FFF' }
+                      ? { backgroundColor: '#2557F5', color: '#FFFFFF', borderColor: '#FFF', boxShadow: '0 0 18px rgba(37,87,245,0.7)' }
                       : unlocked
-                      ? { backgroundColor: '#0F1E30', color: '#F8E1A6', borderColor: '#E5BA69' }
-                      : { backgroundColor: 'rgba(252,251,248,0.92)', color: '#5C626C', borderColor: '#0F1E30' }
+                      ? { backgroundColor: '#0B1221', color: '#FAEAAC', borderColor: '#E6BE73' }
+                      : { backgroundColor: 'rgba(255,255,255,0.94)', color: '#5A657A', borderColor: '#0B1221' }
                   }
                 >
                   {unlocked && pin.step < idx ? <Check size={12} strokeWidth={3} /> : tier.step}
@@ -551,8 +551,8 @@ export function SummitDioramaStage({ xp = 0, targetExam, isDark, onExplorePath }
                 className="h-full rounded-full"
                 style={{
                   background: isDark
-                    ? 'linear-gradient(90deg, #B6822A, #E5BA69)'
-                    : 'linear-gradient(90deg, #0F1E30, #C86A34)'
+                    ? 'linear-gradient(90deg, #B88830, #E6BE73)'
+                    : 'linear-gradient(90deg, #0B1221, #2557F5)'
                 }}
               />
             </div>
