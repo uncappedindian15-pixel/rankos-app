@@ -97,22 +97,34 @@ export function UltraAvatarShowcaseModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/70 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-5 bg-black/70 backdrop-blur-md"
           onClick={onClose}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.93, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.94, y: 10 }}
+            initial={{ opacity: 0, y: 80, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 90, scale: 0.98 }}
             transition={ULTRA_SPRINGS.fluid}
+            drag="y"
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0.04, bottom: 0.45 }}
+            onDragEnd={(_, info) => {
+              if (info.offset.y > 90 || info.velocity.y > 420) onClose();
+            }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg max-h-[88vh] rounded-[28px] overflow-hidden flex flex-col border"
+            className="w-full max-w-lg max-h-[90vh] sm:max-h-[88vh] rounded-t-[28px] sm:rounded-[28px] overflow-hidden flex flex-col border"
             style={{
               backgroundColor: isDark ? '#0B0E15' : '#FFFFFF',
               borderColor: isDark ? 'rgba(230,190,115,0.32)' : 'rgba(11,18,33,0.14)',
-              boxShadow: 'var(--rk-elev-2)'
+              boxShadow: 'var(--rk-elev-2)',
+              paddingBottom: 'env(safe-area-inset-bottom)'
             }}
           >
+            {/* Mobile Native Bottom-Sheet Grab Handle */}
+            <div className="sm:hidden flex justify-center pt-2.5 pb-1 bg-[#05070D] shrink-0 cursor-grab active:cursor-grabbing">
+              <span className="w-10 h-1 rounded-full bg-white/25" />
+            </div>
+
             {/* Sculpted Dark Hero Showcase Stage */}
             <div
               className="relative p-5 sm:p-6 flex items-center gap-4 border-b shrink-0 overflow-hidden"
@@ -242,23 +254,35 @@ export function UltraTargetExamModal({ open, exams = [], targetExamId, isDark, o
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-md"
           onClick={onClose}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.94, y: 12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 8 }}
+            initial={{ opacity: 0, y: 72, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 80, scale: 0.98 }}
             transition={ULTRA_SPRINGS.fluid}
+            drag="y"
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0.04, bottom: 0.45 }}
+            onDragEnd={(_, info) => {
+              if (info.offset.y > 85 || info.velocity.y > 400) onClose();
+            }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md max-h-[82vh] rounded-[26px] border flex flex-col overflow-hidden"
+            className="w-full max-w-md max-h-[86vh] sm:max-h-[82vh] rounded-t-[28px] sm:rounded-[26px] border flex flex-col overflow-hidden"
             style={{
               backgroundColor: isDark ? '#0B0E15' : '#FFFFFF',
               borderColor: isDark ? 'rgba(230,190,115,0.30)' : 'rgba(11,18,33,0.14)',
-              boxShadow: 'var(--rk-elev-2)'
+              boxShadow: 'var(--rk-elev-2)',
+              paddingBottom: 'env(safe-area-inset-bottom)'
             }}
           >
-            <div className="px-5 py-4 border-b border-[var(--rk-border)] flex items-center justify-between gap-2">
+            {/* Mobile Native Sheet Grab Handle */}
+            <div className="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0 cursor-grab active:cursor-grabbing">
+              <span className="w-10 h-1 rounded-full bg-[var(--rk-border-strong)]" />
+            </div>
+
+            <div className="px-5 py-3.5 sm:py-4 border-b border-[var(--rk-border)] flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <span className="w-8 h-8 rounded-[10px] rk-pill-terracotta flex items-center justify-center">
                   <Target size={15} />

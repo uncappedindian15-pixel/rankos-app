@@ -9,7 +9,7 @@ import {
   ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, AnimatedNumber,
   EclipseHalo, MissionRoadmap
 } from './motion';
-import { isSoundEnabled, toggleSoundEnabled } from './sound';
+import { isSoundEnabled, toggleSoundEnabled, playChime, playTick } from './sound';
 import { StudyConsistencyHeatmap } from './StudyHeatmap';
 
 // ================================================================
@@ -52,7 +52,12 @@ export function UltraProfileScreen({
   const badges = useMemo(() => computeUserBadges(appState), [appState, computeUserBadges]);
   const unlockedCount = badges.filter((b) => b.unlocked).length;
   const currentAvatar = CHARACTER_AVATARS.find((a) => a.id === (appState.avatarId || 'sky_fox')) || CHARACTER_AVATARS[0];
-  const levelNum = Math.max(1, Math.floor((appState.xp || 0) / 150) + 1);
+  const totalXp = appState.xp || 0;
+  const levelNum = Math.max(1, Math.floor(totalXp / 150) + 1);
+  const levelFloorXp = (levelNum - 1) * 150;
+  const levelNextXp = levelNum * 150;
+  const levelProgressPct = Math.min(100, Math.round(((totalXp - levelFloorXp) / 150) * 100));
+  const xpToNextLevel = Math.max(1, levelNextXp - totalXp);
 
   const subjectBars = useMemo(() => {
     const map = {};
@@ -75,10 +80,10 @@ export function UltraProfileScreen({
   const getBadgeProgressPct = (b) => {
     if (b.unlocked) return 100;
     const match = String(b.progress || '').match(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);
-    if (!match) return 10;
+    if (!match) return 0;
     const cur = parseFloat(match[1]);
     const goal = Math.max(1, parseFloat(match[2]));
-    return Math.min(99, Math.max(8, Math.round((cur / goal) * 100)));
+    return cur <= 0 ? 0 : Math.min(99, Math.max(6, Math.round((cur / goal) * 100)));
   };
 
   const settingsRows = [
@@ -216,10 +221,27 @@ export function UltraProfileScreen({
             Focus · Discipline · {currentAvatar?.name || 'Rank'}
           </p>
 
-          <div className="mt-3.5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#E5BA69]/55 bg-[#E5BA69]/12 text-[#F8E1A6] text-xs font-mono-num font-extrabold tracking-widest uppercase">
+          <div className="mt-3.5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#E6BE73]/55 bg-[#E6BE73]/12 text-[#FAEAAC] text-xs font-mono-num font-extrabold tracking-widest uppercase">
             <span>Level {levelNum}</span>
             <span className="opacity-45">·</span>
             <span>{rankTier?.name || 'Starter'}</span>
+          </div>
+
+          {/* Live XP-to-Next-Level Progress Beam */}
+          <div className="w-full max-w-xs mt-4 space-y-1.5">
+            <div className="flex items-center justify-between text-[10px] font-mono-num font-bold text-[#B8B0A2]">
+              <span>{totalXp - levelFloorXp} / 150 XP</span>
+              <span className="text-[#E6BE73]">{xpToNextLevel} XP to Lvl {levelNum + 1}</span>
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+              <motion.div
+                initial={{ width: 0 }}
+                animate={{ width: `${Math.max(levelProgressPct > 0 ? 6 : 0, levelProgressPct)}%` }}
+                transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+                className="h-full rounded-full"
+                style={{ background: 'linear-gradient(90deg, #B88830, #E6BE73, #FFF2C6)' }}
+              />
+            </div>
           </div>
 
           {/* 3-Column Mono KPI Row (Matching Image 1's 746 | 24 | 2,145!) */}
@@ -350,7 +372,7 @@ export function UltraProfileScreen({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
           {badges.map((b) => {
             const pct = getBadgeProgressPct(b);
             const equipped = appState.equippedBadgeId === b.id;
@@ -358,7 +380,7 @@ export function UltraProfileScreen({
               <motion.div
                 key={b.id}
                 whileHover={{ y: -2, transition: ULTRA_SPRINGS.tap }}
-                className="p-4 rounded-[16px] border flex flex-col justify-between gap-3 transition-colors"
+                className="p-3.5 sm:p-4 rounded-[18px] border flex flex-col justify-between gap-2.5 sm:gap-3 transition-colors"
                 style={{
                   backgroundColor: b.unlocked ? 'var(--rk-surface-1)' : 'var(--rk-surface-2)',
                   borderColor: equipped
@@ -368,21 +390,21 @@ export function UltraProfileScreen({
                     : 'var(--rk-border)'
                 }}
               >
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex items-start justify-between gap-1.5">
                   <span
-                    className={`w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0 ${
+                    className={`w-9 h-9 sm:w-10 sm:h-10 rounded-[12px] flex items-center justify-center shrink-0 ${
                       b.unlocked ? 'rk-pill-gold' : 'rk-pill-neutral opacity-65'
                     }`}
                   >
-                    {BadgeGlyphComponent ? <BadgeGlyphComponent icon={b.icon} size={18} /> : <Award size={18} />}
+                    {BadgeGlyphComponent ? <BadgeGlyphComponent icon={b.icon} size={17} /> : <Award size={17} />}
                   </span>
 
                   {b.unlocked && (
                     <motion.button
                       type="button"
                       whileTap={{ scale: 0.92 }}
-                      onClick={() => onEquipBadge(equipped ? null : b.id)}
-                      className={`px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1 ${
+                      onClick={() => { equipped ? playTick() : playChime(); onEquipBadge(equipped ? null : b.id); }}
+                      className={`px-2 py-1 rounded-full text-[9px] sm:text-[10px] font-bold flex items-center gap-0.5 ${
                         equipped ? 'rk-btn-primary' : 'rk-btn-secondary'
                       }`}
                     >
@@ -393,27 +415,31 @@ export function UltraProfileScreen({
                 </div>
 
                 <div>
-                  <h3 className={`text-sm font-bold ${b.unlocked ? 'text-[var(--rk-ink)]' : 'text-[var(--rk-muted)]'}`}>
+                  <h3 className={`text-xs sm:text-sm font-extrabold leading-snug ${b.unlocked ? 'text-[var(--rk-ink)]' : 'text-[var(--rk-muted)]'}`}>
                     {b.name}
                   </h3>
-                  <p className="text-[11px] text-[var(--rk-muted)] mt-0.5 leading-snug">
+                  <p className="text-[10px] sm:text-[11px] text-[var(--rk-muted)] mt-0.5 leading-snug line-clamp-2">
                     {b.desc}
                   </p>
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between text-[10px] font-mono-num text-[var(--rk-muted)] mb-1">
-                    <span>{b.unlocked ? 'Earned' : (b.progress || 'In progress')}</span>
-                    <span>{pct}%</span>
+                  <div className="flex items-center justify-between text-[9px] sm:text-[10px] font-mono-num text-[var(--rk-muted)] mb-1">
+                    <span className="truncate">{b.unlocked ? 'Earned' : (b.progress || 'Locked')}</span>
+                    <span className="shrink-0">{pct}%</span>
                   </div>
                   <div className="h-1.5 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
-                    <div
-                      className="h-full rounded-full"
-                      style={{
-                        width: `${pct}%`,
-                        backgroundColor: b.unlocked ? 'var(--rk-gold)' : 'var(--rk-muted)'
-                      }}
-                    />
+                    {pct > 0 && (
+                      <div
+                        className="h-full rounded-full transition-all duration-500"
+                        style={{
+                          width: `${pct}%`,
+                          background: b.unlocked
+                            ? 'linear-gradient(90deg, #B88830, #E6BE73)'
+                            : 'var(--rk-terracotta)'
+                        }}
+                      />
+                    )}
                   </div>
                 </div>
               </motion.div>
