@@ -1,0 +1,384 @@
+import React, { useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { X, CheckCircle2, Sparkles, Target, ShieldAlert, Check } from 'lucide-react';
+import { ULTRA_SPRINGS, EclipseHalo } from './motion';
+import { playTick, playChime } from './sound';
+
+// ================================================================
+// 1. APPLE DYNAMIC ISLAND ANIMATED TOAST CAPSULE
+// ================================================================
+export function DynamicIslandToast({ toast, isDark }) {
+  const toneColor =
+    toast?.type === 'success'
+      ? '#10B981'
+      : toast?.type === 'error'
+      ? '#F43F5E'
+      : isDark
+      ? '#E6BE73'
+      : '#2557F5';
+
+  return (
+    <AnimatePresence>
+      {toast && (
+        <motion.div
+          key={`${toast.message}-${toast.type}`}
+          role="status"
+          aria-live="polite"
+          initial={{ opacity: 0, y: -26, scale: 0.86 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -18, scale: 0.9 }}
+          transition={ULTRA_SPRINGS.bounce}
+          className="fixed top-4 left-1/2 -translate-x-1/2 z-[70] max-w-[92vw]"
+        >
+          <div
+            className="relative overflow-hidden px-4 py-2.5 rounded-full border backdrop-blur-2xl flex items-center gap-2.5 shadow-2xl"
+            style={{
+              backgroundColor: isDark ? 'rgba(9, 12, 19, 0.94)' : 'rgba(11, 18, 33, 0.94)',
+              borderColor: isDark ? 'rgba(230,190,115,0.34)' : 'rgba(255,255,255,0.16)',
+              color: '#FAF8F4',
+              boxShadow: '0 20px 44px -14px rgba(0, 0, 0, 0.65)'
+            }}
+          >
+            {/* Pulsing Live Status Beacon */}
+            <span className="relative flex h-2.5 w-2.5 shrink-0">
+              <span
+                className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
+                style={{ backgroundColor: toneColor }}
+              />
+              <span
+                className="relative inline-flex rounded-full h-2.5 w-2.5"
+                style={{ backgroundColor: toneColor }}
+              />
+            </span>
+            <span className="text-xs font-bold tracking-wide truncate max-w-[72vw] sm:max-w-sm">
+              {toast.message}
+            </span>
+            {/* Smooth Auto-Drain Micro-Hairline */}
+            <motion.span
+              aria-hidden="true"
+              initial={{ scaleX: 1 }}
+              animate={{ scaleX: 0 }}
+              transition={{ duration: 2.8, ease: 'linear' }}
+              style={{ transformOrigin: 'left center', backgroundColor: toneColor }}
+              className="absolute bottom-0 left-0 right-0 h-[2px] opacity-80"
+            />
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+// ================================================================
+// 2. 3D COLLECTOR CHARACTER AVATAR SHOWCASE MODAL
+// ================================================================
+export function UltraAvatarShowcaseModal({
+  open,
+  avatars = [],
+  currentAvatarId = 'sky_fox',
+  isDark = true,
+  onSelect,
+  onClose,
+  CharacterAvatarComponent
+}) {
+  const [previewId, setPreviewId] = useState(currentAvatarId);
+
+  useEffect(() => {
+    if (open) setPreviewId(currentAvatarId || 'sky_fox');
+  }, [open, currentAvatarId]);
+
+  const activeMeta = avatars.find((a) => a.id === previewId) || avatars[0];
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/70 backdrop-blur-md"
+          onClick={onClose}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.93, y: 16 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.94, y: 10 }}
+            transition={ULTRA_SPRINGS.fluid}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg max-h-[88vh] rounded-[28px] overflow-hidden flex flex-col border"
+            style={{
+              backgroundColor: isDark ? '#0B0E15' : '#FFFFFF',
+              borderColor: isDark ? 'rgba(230,190,115,0.32)' : 'rgba(11,18,33,0.14)',
+              boxShadow: 'var(--rk-elev-2)'
+            }}
+          >
+            {/* Sculpted Dark Hero Showcase Stage */}
+            <div
+              className="relative p-5 sm:p-6 flex items-center gap-4 border-b shrink-0 overflow-hidden"
+              style={{
+                backgroundColor: '#05070D',
+                borderColor: 'rgba(230,190,115,0.22)'
+              }}
+            >
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background: 'radial-gradient(320px 200px at 18% 50%, rgba(230,190,115,0.18), rgba(37,87,245,0.10) 58%, transparent 80%)'
+                }}
+              />
+              <div className="relative z-10 shrink-0">
+                <EclipseHalo size={92} isDark={true}>
+                  <motion.div
+                    key={activeMeta?.id}
+                    initial={{ scale: 0.85, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={ULTRA_SPRINGS.bounce}
+                  >
+                    <CharacterAvatarComponent avatarId={activeMeta?.id} size={78} />
+                  </motion.div>
+                </EclipseHalo>
+              </div>
+
+              <div className="relative z-10 min-w-0 flex-1">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono-num font-extrabold uppercase tracking-[0.16em] bg-[#E6BE73]/15 text-[#FAEAAC] border border-[#E6BE73]/30">
+                  <Sparkles size={10} /> 3D Collector Edition
+                </span>
+                <h3 className="font-display text-xl font-extrabold text-white mt-1.5 truncate">
+                  {activeMeta?.name}
+                </h3>
+                <p className="text-xs font-semibold text-[#9BA3B5] truncate">
+                  {activeMeta?.title} · Profile, Rail &amp; Leaderboard
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close Avatar Showcase"
+                className="relative z-10 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0 self-start"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            {/* 10 Collector Avatars Grid */}
+            <div className="overflow-y-auto p-4 sm:p-5 grid grid-cols-2 gap-2.5">
+              {avatars.map((av) => {
+                const selected = previewId === av.id;
+                const equipped = currentAvatarId === av.id;
+                return (
+                  <motion.button
+                    key={av.id}
+                    type="button"
+                    whileTap={{ scale: 0.96 }}
+                    onClick={() => {
+                      playTick();
+                      setPreviewId(av.id);
+                    }}
+                    className="p-2.5 rounded-[18px] flex items-center gap-3 text-left border transition-all"
+                    style={
+                      selected
+                        ? {
+                            backgroundColor: isDark ? 'rgba(230,190,115,0.12)' : 'rgba(37,87,245,0.08)',
+                            borderColor: isDark ? '#E6BE73' : '#2557F5',
+                            boxShadow: isDark ? '0 0 16px -6px rgba(230,190,115,0.45)' : '0 8px 20px -10px rgba(37,87,245,0.35)'
+                          }
+                        : {
+                            backgroundColor: 'var(--rk-surface-2)',
+                            borderColor: 'var(--rk-border)'
+                          }
+                    }
+                  >
+                    <CharacterAvatarComponent avatarId={av.id} size={48} />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-extrabold text-[var(--rk-ink)] truncate">{av.name}</p>
+                      <p className="text-[10px] font-semibold text-[var(--rk-muted)] truncate">{av.title}</p>
+                    </div>
+                    {equipped && (
+                      <span className="w-5 h-5 rounded-full flex items-center justify-center shrink-0" style={{ backgroundColor: isDark ? '#E6BE73' : '#2557F5', color: isDark ? '#06070B' : '#FFF' }}>
+                        <Check size={11} strokeWidth={3} />
+                      </span>
+                    )}
+                  </motion.button>
+                );
+              })}
+            </div>
+
+            {/* Footer Equip Action */}
+            <div className="px-5 py-3.5 border-t border-[var(--rk-border)] flex items-center justify-between gap-3 shrink-0 bg-[var(--rk-surface-2)]/60">
+              <span className="text-xs font-semibold text-[var(--rk-muted)] truncate">
+                {previewId === currentAvatarId ? 'Currently equipped' : `Ready to equip ${activeMeta?.name}`}
+              </span>
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.95 }}
+                onClick={() => {
+                  playChime();
+                  onSelect(previewId);
+                }}
+                className="rk-btn-primary h-10 px-5 text-xs flex items-center gap-1.5 shrink-0"
+              >
+                <CheckCircle2 size={14} />
+                <span>{previewId === currentAvatarId ? 'Done' : 'Equip Character'}</span>
+              </motion.button>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+// ================================================================
+// 3. CRYSTAL TARGET EXAM PICKER MODAL
+// ================================================================
+export function UltraTargetExamModal({ open, exams = [], targetExamId, isDark, onSelect, onClose }) {
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-md"
+          onClick={onClose}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 8 }}
+            transition={ULTRA_SPRINGS.fluid}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md max-h-[82vh] rounded-[26px] border flex flex-col overflow-hidden"
+            style={{
+              backgroundColor: isDark ? '#0B0E15' : '#FFFFFF',
+              borderColor: isDark ? 'rgba(230,190,115,0.30)' : 'rgba(11,18,33,0.14)',
+              boxShadow: 'var(--rk-elev-2)'
+            }}
+          >
+            <div className="px-5 py-4 border-b border-[var(--rk-border)] flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span className="w-8 h-8 rounded-[10px] rk-pill-terracotta flex items-center justify-center">
+                  <Target size={15} />
+                </span>
+                <div>
+                  <h3 className="font-display text-base font-extrabold text-[var(--rk-ink)]">Select Target Exam</h3>
+                  <p className="text-[11px] text-[var(--rk-muted)]">Personalizes your Dashboard, Admit Pass &amp; Queue</p>
+                </div>
+              </div>
+              <button type="button" onClick={onClose} className="rk-btn-secondary w-8 h-8 rounded-full flex items-center justify-center">
+                <X size={14} />
+              </button>
+            </div>
+
+            <div className="overflow-y-auto p-3.5 space-y-2">
+              {exams.filter((e) => e.status === 'LIVE' || e.status === 'BETA').map((exam) => {
+                const selected = exam.id === targetExamId;
+                return (
+                  <motion.button
+                    key={exam.id}
+                    type="button"
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => {
+                      playChime();
+                      onSelect(exam);
+                    }}
+                    className="w-full p-3.5 rounded-[18px] flex items-center justify-between gap-3 text-left border transition-all"
+                    style={
+                      selected
+                        ? {
+                            backgroundColor: isDark ? 'rgba(230,190,115,0.14)' : '#0B1221',
+                            borderColor: isDark ? '#E6BE73' : '#0B1221',
+                            color: isDark ? '#FAF8F4' : '#FFFFFF'
+                          }
+                        : {
+                            backgroundColor: 'var(--rk-surface-2)',
+                            borderColor: 'var(--rk-border)',
+                            color: 'var(--rk-ink)'
+                          }
+                    }
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-extrabold truncate">{exam.name}</p>
+                      <p className="text-xs opacity-70 truncate mt-0.5">{exam.fullName}</p>
+                    </div>
+                    {selected ? (
+                      <CheckCircle2 size={18} className={isDark ? 'text-[#E6BE73] shrink-0' : 'text-[#60A5FA] shrink-0'} />
+                    ) : (
+                      <span className="pill-mint text-[10px] font-mono-num font-bold px-2 py-0.5 rounded-full shrink-0">{exam.status}</span>
+                    )}
+                  </motion.button>
+                );
+              })}
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+// ================================================================
+// 4. CRYSTAL CONFIRMATION DIALOG
+// ================================================================
+export function UltraConfirmModal({ dialog, isDark, onCancel }) {
+  return (
+    <AnimatePresence>
+      {dialog && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-md"
+          onClick={onCancel}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 8 }}
+            transition={ULTRA_SPRINGS.fluid}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-[24px] border p-6 space-y-4"
+            style={{
+              backgroundColor: isDark ? '#0B0E15' : '#FFFFFF',
+              borderColor: dialog.danger
+                ? 'rgba(244,63,94,0.38)'
+                : isDark
+                ? 'rgba(230,190,115,0.30)'
+                : 'rgba(11,18,33,0.14)',
+              boxShadow: 'var(--rk-elev-2)'
+            }}
+          >
+            <div className="flex items-start gap-3">
+              {dialog.danger && (
+                <span className="w-9 h-9 rounded-[12px] pill-coral flex items-center justify-center shrink-0">
+                  <ShieldAlert size={18} />
+                </span>
+              )}
+              <div>
+                <h3 className="font-display text-lg font-extrabold text-[var(--rk-ink)]">{dialog.title}</h3>
+                <p className="text-xs sm:text-sm text-[var(--rk-muted)] mt-1 leading-relaxed">{dialog.message}</p>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2.5 pt-1">
+              <button type="button" onClick={onCancel} className="rk-btn-secondary min-h-[42px] px-4 rounded-full text-xs font-bold">
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => { playTick(); dialog.onConfirm(); }}
+                className={`min-h-[42px] px-5 rounded-full text-xs font-bold ${
+                  dialog.danger ? 'bg-[var(--rk-danger)] text-white hover:brightness-110' : 'rk-btn-primary'
+                }`}
+              >
+                {dialog.confirmLabel || 'Confirm'}
+              </button>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
