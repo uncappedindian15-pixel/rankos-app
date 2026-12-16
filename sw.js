@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rankos-shell-v14';
+const CACHE_NAME = 'rankos-shell-v15';
 const SHELL_URLS = [
   '/',
   '/index.html',

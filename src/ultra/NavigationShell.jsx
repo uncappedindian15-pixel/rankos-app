@@ -453,18 +453,36 @@ export function UltraMobileDock({
         }`}
       >
         {active && (
-          <motion.span
-            layoutId="ultraMobileDockGlow"
-            transition={ULTRA_SPRINGS.fluid}
-            className="absolute inset-x-1.5 inset-y-1 rounded-[16px]"
-            style={{
-              backgroundColor: isDark ? 'rgba(230,190,115,0.13)' : 'rgba(37,87,245,0.10)'
-            }}
-          />
+          <>
+            <motion.span
+              layoutId="ultraMobileDockGlow"
+              transition={ULTRA_SPRINGS.fluid}
+              className="absolute inset-x-1.5 inset-y-1 rounded-[16px]"
+              style={{
+                backgroundColor: 'var(--rk-terracotta-soft)',
+                boxShadow: isDark
+                  ? 'inset 0 1px 0 rgba(255,255,255,0.14)'
+                  : 'inset 0 1px 0 rgba(255,255,255,0.9)'
+              }}
+            />
+            <motion.span
+              layoutId="rkDockActiveBeam"
+              transition={ULTRA_SPRINGS.fluid}
+              className="absolute bottom-0.5 w-5 h-[3px] rounded-full"
+              style={{
+                backgroundColor: 'var(--rk-terracotta)',
+                boxShadow: '0 0 10px var(--rk-terracotta)'
+              }}
+            />
+          </>
         )}
-        <span className="relative z-10 flex flex-col items-center">
+        <motion.span
+          animate={{ y: active ? -1.5 : 0, scale: active ? 1.05 : 1 }}
+          transition={ULTRA_SPRINGS.tap}
+          className="relative z-10 flex flex-col items-center"
+        >
           <span className="relative">
-            <Icon size={20} strokeWidth={active ? 2.3 : 1.85} />
+            <Icon size={20} strokeWidth={active ? 2.35 : 1.85} />
             {item.id === 'revise' && mistakesCount > 0 && (
               <span className="w-2 h-2 rounded-full bg-[var(--rk-danger)] ring-2 ring-[var(--rk-surface-1)] absolute -top-0.5 -right-1" />
             )}
@@ -472,7 +490,7 @@ export function UltraMobileDock({
           <span className="text-[10px] font-bold mt-1 leading-none">
             {tUi[item.id] || item.label}
           </span>
-        </span>
+        </motion.span>
       </motion.button>
     );
   };

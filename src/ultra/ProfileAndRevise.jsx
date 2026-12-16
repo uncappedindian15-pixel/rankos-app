@@ -3,14 +3,36 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Edit3, Trophy, Target, Sun, Moon, Globe, Zap, Bell, Download,
   ChevronRight, Shield, LogOut, Trash2, RotateCcw, Award, AlertTriangle,
-  Sparkles, Check, ArrowRight, FileText
+  Sparkles, Check, ArrowRight, FileText, Palette, BarChart3
 } from 'lucide-react';
 import {
   ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, AnimatedNumber,
-  EclipseHalo, MissionRoadmap
+  EclipseHalo, MissionRoadmap, SculptedEmptyState
 } from './motion';
+import { TiltSpotlightCard } from './WarPrimitives';
 import { isSoundEnabled, toggleSoundEnabled, playChime, playTick } from './sound';
 import { StudyConsistencyHeatmap } from './StudyHeatmap';
+
+const ACCENT_SKINS = [
+  {
+    id: 'sapphire',
+    name: 'Sapphire & Gold',
+    sub: 'Royal Cobalt · Champagne',
+    swatches: ['#2557F5', '#E6BE73', '#0B1221']
+  },
+  {
+    id: 'emerald',
+    name: 'Rolex Emerald',
+    sub: 'Deep Emerald · Titanium',
+    swatches: ['#047857', '#34D399', '#CBD5E1']
+  },
+  {
+    id: 'amethyst',
+    name: 'Amethyst Platinum',
+    sub: 'Midnight Violet · Platinum',
+    swatches: ['#6D28D9', '#A78BFA', '#E0E7FF']
+  }
+];
 
 // ================================================================
 // ULTRA PRO MAX PROFILE & INSIGHTS (Image 1 Top-Left "MY PROFILE"!)
@@ -22,6 +44,8 @@ export function UltraProfileScreen({
   targetExam,
   isDark,
   uiLang,
+  accentSkin = 'sapphire',
+  onChangeAccentSkin,
   onToggleTheme,
   onToggleUiLang,
   onToggleLiteMode,
@@ -159,107 +183,133 @@ export function UltraProfileScreen({
       className="max-w-4xl mx-auto space-y-6 pb-8"
     >
       {/* ================================================================
-          ROW 1: NOVA ECLIPSE PROFILE STAGE (Directly inspired by Image 1 Top-Left!)
+          ROW 1: 3D HOLOGRAPHIC COLLECTOR FOIL SLAB (Profile Identity Card)
          ================================================================ */}
-      <motion.section
-        variants={BENTO_ITEM}
-        className="relative rounded-[32px] overflow-hidden border p-6 sm:p-8 text-center"
-        style={{
-          backgroundColor: isDark ? '#07080D' : '#0F1E30',
-          borderColor: 'rgba(229,186,105,0.32)',
-          color: '#FAF6EE',
-          boxShadow: 'var(--rk-elev-2)'
-        }}
-      >
-        <img
-          src="/art/nova-avatar-halo.jpg"
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover object-center opacity-28 pointer-events-none"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 pointer-events-none"
+      <motion.section variants={BENTO_ITEM}>
+        <TiltSpotlightCard
+          maxTilt={4}
+          spotlightColor={
+            accentSkin === 'emerald'
+              ? 'rgba(52, 211, 153, 0.20)'
+              : accentSkin === 'amethyst'
+              ? 'rgba(167, 139, 250, 0.22)'
+              : 'rgba(230, 190, 115, 0.20)'
+          }
+          className="rk-foil-slab p-6 sm:p-8 text-center"
           style={{
-            background: 'radial-gradient(circle at 50% 24%, rgba(229,186,105,0.16) 0%, rgba(6,7,11,0.94) 68%)'
+            backgroundColor: isDark ? '#07080D' : '#0D1729',
+            color: '#FAF6EE'
           }}
-        />
+        >
+          <img
+            src="/art/nova-avatar-halo.jpg"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover object-center opacity-25 pointer-events-none"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background: accentSkin === 'emerald'
+                ? 'radial-gradient(circle at 50% 22%, rgba(52,211,153,0.18) 0%, rgba(5,10,9,0.95) 68%)'
+                : accentSkin === 'amethyst'
+                ? 'radial-gradient(circle at 50% 22%, rgba(167,139,250,0.20) 0%, rgba(9,7,18,0.95) 68%)'
+                : 'radial-gradient(circle at 50% 22%, rgba(230,190,115,0.18) 0%, rgba(6,7,11,0.94) 68%)'
+            }}
+          />
 
-        <div className="relative z-10 flex flex-col items-center">
-          <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-[#A8A194] mb-4">
-            My Profile
-          </p>
-
-          {/* Character Avatar framed inside Rotating Golden Eclipse Halo! */}
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.96 }}
-            onClick={onOpenAvatarPicker}
-            className="relative group"
-            title="Change Character Avatar"
-          >
-            <EclipseHalo size={120} isDark={true}>
-              {CharacterAvatarComponent && (
-                <CharacterAvatarComponent
-                  avatarId={appState.avatarId}
-                  size={102}
-                  fallbackInitial={user?.photoInitial || 'A'}
-                />
-              )}
-            </EclipseHalo>
-            <span className="absolute bottom-1 right-1 w-8 h-8 rounded-full bg-[#E5BA69] text-[#090A0D] border-2 border-[#07080D] flex items-center justify-center shadow-lg">
-              <Edit3 size={13} />
+          {/* Top Embossed Collector Slab Header (Serial + Equipped Seal) */}
+          <div className="relative z-10 flex items-center justify-between gap-2 text-[9px] font-mono-num uppercase tracking-[0.22em] text-white/60 mb-4">
+            <span>RANKOS COLLECTOR FOIL</span>
+            <span>
+              #RK-2026-{String(Math.min(9999, Math.max(1001, ((totalXp * 17 + (user?.email?.length || 7) * 131) % 8998) + 1001)))}
             </span>
-          </motion.button>
-
-          {/* Display Name + Motto + Level Plaque (Image 1!) */}
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-[0.06em] uppercase text-[#FAF6EE] mt-4">
-            {user?.displayName || user?.name || user?.firstName || 'Aspirant'}
-          </h1>
-          <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#E5BA69] mt-1">
-            Focus · Discipline · {currentAvatar?.name || 'Rank'}
-          </p>
-
-          <div className="mt-3.5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#E6BE73]/55 bg-[#E6BE73]/12 text-[#FAEAAC] text-xs font-mono-num font-extrabold tracking-widest uppercase">
-            <span>Level {levelNum}</span>
-            <span className="opacity-45">·</span>
-            <span>{rankTier?.name || 'Starter'}</span>
           </div>
 
-          {/* Live XP-to-Next-Level Progress Beam */}
-          <div className="w-full max-w-xs mt-4 space-y-1.5">
-            <div className="flex items-center justify-between text-[10px] font-mono-num font-bold text-[#B8B0A2]">
-              <span>{totalXp - levelFloorXp} / 150 XP</span>
-              <span className="text-[#E6BE73]">{xpToNextLevel} XP to Lvl {levelNum + 1}</span>
-            </div>
-            <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: `${Math.max(levelProgressPct > 0 ? 6 : 0, levelProgressPct)}%` }}
-                transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-                className="h-full rounded-full"
-                style={{ background: 'linear-gradient(90deg, #B88830, #E6BE73, #FFF2C6)' }}
-              />
-            </div>
-          </div>
+          <div className="relative z-10 flex flex-col items-center">
+            {/* Character Avatar framed inside Rotating Golden Eclipse Halo! */}
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.96 }}
+              onClick={() => { playTick(); onOpenAvatarPicker(); }}
+              className="relative group"
+              title="Change Character Avatar"
+            >
+              <EclipseHalo size={120} isDark={true}>
+                {CharacterAvatarComponent && (
+                  <CharacterAvatarComponent
+                    avatarId={appState.avatarId}
+                    size={102}
+                    fallbackInitial={user?.photoInitial || 'A'}
+                  />
+                )}
+              </EclipseHalo>
+              <span className="absolute bottom-1 right-1 w-8 h-8 rounded-full bg-[#E6BE73] text-[#090A0D] border-2 border-[#07080D] flex items-center justify-center shadow-lg">
+                <Edit3 size={13} />
+              </span>
+            </motion.button>
 
-          {/* 3-Column Mono KPI Row (Matching Image 1's 746 | 24 | 2,145!) */}
-          <div className="w-full max-w-md grid grid-cols-3 gap-3 mt-6 pt-5 border-t border-white/10">
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.16em] text-[#9E978B]">Streak Days</p>
-              <AnimatedNumber value={appState.streakDays || 0} className="text-2xl font-extrabold text-white mt-1 block" />
+            {/* Display Name + Motto + Level Plaque */}
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-[0.04em] uppercase text-[#FAF6EE] mt-4">
+              {user?.displayName || user?.name || user?.firstName || 'Aspirant'}
+            </h1>
+            <p className="rk-kicker text-[#E6BE73] mt-1.5">
+              Focus · Discipline · {currentAvatar?.name || 'Rank'}
+            </p>
+
+            <div className="mt-3.5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#E6BE73]/55 bg-[#E6BE73]/12 text-[#FAEAAC] text-xs font-mono-num font-extrabold tracking-widest uppercase">
+              <span>Level {levelNum}</span>
+              <span className="opacity-45">·</span>
+              <span>{rankTier?.name || 'Starter'}</span>
+              {appState.equippedBadgeId && (() => {
+                const eq = badges.find((b) => b.id === appState.equippedBadgeId);
+                return eq ? (
+                  <>
+                    <span className="opacity-45">·</span>
+                    <span className="text-white">{eq.name}</span>
+                  </>
+                ) : null;
+              })()}
             </div>
-            <div className="border-x border-white/10">
-              <p className="text-[10px] uppercase tracking-[0.16em] text-[#9E978B]">Mocks Done</p>
-              <AnimatedNumber value={attempts.length} className="text-2xl font-extrabold text-white mt-1 block" />
+
+            {/* Live XP-to-Next-Level Progress Beam */}
+            <div className="w-full max-w-xs mt-4 space-y-1.5">
+              <div className="flex items-center justify-between text-[10px] font-mono-num font-bold text-[#B8B0A2]">
+                <span>{totalXp - levelFloorXp} / 150 XP</span>
+                <span className="text-[#E6BE73]">{xpToNextLevel} XP to Lvl {levelNum + 1}</span>
+              </div>
+              <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${Math.max(levelProgressPct > 0 ? 6 : 0, levelProgressPct)}%` }}
+                  transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+                  className="h-full rounded-full"
+                  style={{ background: 'linear-gradient(90deg, #B88830, #E6BE73, #FFF2C6)' }}
+                />
+              </div>
             </div>
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.16em] text-[#9E978B]">Total XP</p>
-              <AnimatedNumber value={appState.xp || 0} className="text-2xl font-extrabold text-[#E5BA69] mt-1 block" />
+
+            <div className="rk-divider max-w-md mt-6 mb-5 opacity-45" />
+
+            {/* 3-Column Sculpted Editorial KPI Row */}
+            <div className="w-full max-w-md grid grid-cols-3 gap-3">
+              <div>
+                <p className="rk-kicker text-[#9E978B]">Streak</p>
+                <AnimatedNumber value={appState.streakDays || 0} className="rk-metric-hero text-[26px] sm:text-3xl font-extrabold text-white mt-1.5 block" />
+              </div>
+              <div className="border-x border-white/10">
+                <p className="rk-kicker text-[#9E978B]">Mocks</p>
+                <AnimatedNumber value={attempts.length} className="rk-metric-hero text-[26px] sm:text-3xl font-extrabold text-white mt-1.5 block" />
+              </div>
+              <div>
+                <p className="rk-kicker text-[#9E978B]">Total XP</p>
+                <AnimatedNumber value={appState.xp || 0} className="rk-metric-hero text-[26px] sm:text-3xl font-extrabold text-[#E6BE73] mt-1.5 block" />
+              </div>
             </div>
           </div>
-        </div>
+        </TiltSpotlightCard>
       </motion.section>
 
       {/* ================================================================
@@ -300,9 +350,13 @@ export function UltraProfileScreen({
         </div>
 
         {subjectBars.length === 0 ? (
-          <div className="rk-surface-sunken p-5 text-center text-xs text-[var(--rk-muted)]">
-            Complete your first timed mock or PYQ to generate honest per-subject strength bars.
-          </div>
+          <SculptedEmptyState
+            compact
+            icon={BarChart3}
+            kicker="DIAGNOSTIC · STANDBY"
+            title="No telemetry recorded yet"
+            description="Complete your first timed mock or PYQ to generate honest weakest-first subject strength bars."
+          />
         ) : (
           <div className="space-y-3.5">
             {subjectBars.map((s) => {

@@ -821,3 +821,65 @@ export function ExamAdmitPass({
     </motion.div>
   );
 }
+
+// ================================================================
+// SCULPTED ARCHITECTURAL EMPTY STATE (Dual-Ring Vector Emblem + Hairline Frame)
+// ================================================================
+export function SculptedEmptyState({
+  icon: Icon,
+  kicker = 'STATUS · READY',
+  title,
+  description,
+  actionLabel,
+  onAction,
+  compact = false
+}) {
+  return (
+    <div
+      className={`rk-surface relative overflow-hidden text-center flex flex-col items-center justify-center ${
+        compact ? 'p-6 sm:p-7 gap-2.5' : 'p-8 sm:p-11 gap-3'
+      }`}
+    >
+      {/* Subtle Concentric Architectural Blueprint Rings */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 220 220"
+        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 opacity-[0.07]"
+      >
+        <circle cx="110" cy="110" r="96" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="3 6" />
+        <circle cx="110" cy="110" r="66" fill="none" stroke="currentColor" strokeWidth="1" />
+        <circle cx="110" cy="110" r="38" fill="none" stroke="currentColor" strokeWidth="1" />
+        <line x1="110" y1="6" x2="110" y2="214" stroke="currentColor" strokeWidth="0.7" />
+        <line x1="6" y1="110" x2="214" y2="110" stroke="currentColor" strokeWidth="0.7" />
+      </svg>
+
+      {/* Sculpted Dual-Bevel Emblem */}
+      <div className="relative z-10 w-14 h-14 rounded-[18px] p-[1px] bg-gradient-to-b from-[var(--rk-gold)]/55 via-[var(--rk-border-strong)] to-transparent shadow-sm">
+        <div className="w-full h-full rounded-[17px] bg-[var(--rk-surface-2)] flex items-center justify-center text-[var(--rk-terracotta)]">
+          {Icon ? <Icon size={22} strokeWidth={2.1} /> : <UltraRankEmblem size={24} isDark={false} />}
+        </div>
+      </div>
+
+      <p className="relative z-10 rk-kicker text-[var(--rk-gold-ink)] mt-0.5">{kicker}</p>
+      <h3 className="relative z-10 font-display text-lg sm:text-xl font-bold tracking-tight text-[var(--rk-ink)] max-w-sm">
+        {title}
+      </h3>
+      {description && (
+        <p className="relative z-10 text-xs sm:text-sm text-[var(--rk-muted)] max-w-md leading-relaxed">
+          {description}
+        </p>
+      )}
+      {actionLabel && onAction && (
+        <motion.button
+          type="button"
+          whileTap={{ scale: 0.95 }}
+          onClick={() => { playTick(); onAction(); }}
+          className="relative z-10 mt-1.5 rk-btn-primary h-10 px-5 rounded-full text-xs font-bold inline-flex items-center gap-1.5"
+        >
+          <span>{actionLabel}</span>
+        </motion.button>
+      )}
+    </div>
+  );
+}
+

@@ -125,19 +125,20 @@ export function UltraAvatarShowcaseModal({
               <span className="w-10 h-1 rounded-full bg-white/25" />
             </div>
 
-            {/* Sculpted Dark Hero Showcase Stage */}
+            {/* Sculpted Dark 3D Holographic Collector Foil Stage */}
             <div
-              className="relative p-5 sm:p-6 flex items-center gap-4 border-b shrink-0 overflow-hidden"
+              className="rk-foil-slab rounded-none relative p-5 sm:p-6 flex items-center gap-4 border-x-0 border-t-0 border-b shrink-0 overflow-hidden"
               style={{
                 backgroundColor: '#05070D',
-                borderColor: 'rgba(230,190,115,0.22)'
+                borderColor: 'rgba(230,190,115,0.26)',
+                boxShadow: 'none'
               }}
             >
               <div
                 aria-hidden="true"
                 className="absolute inset-0 pointer-events-none"
                 style={{
-                  background: 'radial-gradient(320px 200px at 18% 50%, rgba(230,190,115,0.18), rgba(37,87,245,0.10) 58%, transparent 80%)'
+                  background: 'radial-gradient(320px 200px at 18% 50%, rgba(230,190,115,0.22), rgba(37,87,245,0.12) 58%, transparent 80%)'
                 }}
               />
               <div className="relative z-10 shrink-0">
@@ -154,14 +155,19 @@ export function UltraAvatarShowcaseModal({
               </div>
 
               <div className="relative z-10 min-w-0 flex-1">
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono-num font-extrabold uppercase tracking-[0.16em] bg-[#E6BE73]/15 text-[#FAEAAC] border border-[#E6BE73]/30">
-                  <Sparkles size={10} /> 3D Collector Edition
-                </span>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono-num font-extrabold uppercase tracking-[0.16em] bg-[#E6BE73]/15 text-[#FAEAAC] border border-[#E6BE73]/35">
+                    <Sparkles size={10} /> Foil Slab
+                  </span>
+                  <span className="font-mono-num text-[9px] font-bold tracking-[0.16em] text-[#8E96A8]">
+                    #RK-2026-{String(Math.max(1, avatars.findIndex((a) => a.id === activeMeta?.id) + 1)).padStart(2, '0')}
+                  </span>
+                </div>
                 <h3 className="font-display text-xl font-extrabold text-white mt-1.5 truncate">
                   {activeMeta?.name}
                 </h3>
                 <p className="text-xs font-semibold text-[#9BA3B5] truncate">
-                  {activeMeta?.title} · Profile, Rail &amp; Leaderboard
+                  {activeMeta?.title} · Holographic Collector Identity
                 </p>
               </div>
 
