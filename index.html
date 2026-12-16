@@ -29,9 +29,61 @@
     <!-- KaTeX for crisp Physics, Chemistry & Maths formulas -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+    <style>
+      html, body { margin: 0; padding: 0; background-color: #040508; }
+      html.rk-pre-light, html.rk-pre-light body { background-color: #F4F6FA; }
+      .rk-preboot {
+        min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 14px; font-family: 'Space Grotesk', system-ui, sans-serif; color: #FAF8F4;
+        background: radial-gradient(500px 360px at 50% 44%, rgba(230,190,115,0.14), transparent 72%), #040508;
+      }
+      html.rk-pre-light .rk-preboot {
+        color: #0B1221;
+        background: radial-gradient(500px 360px at 50% 44%, rgba(37,87,245,0.12), transparent 72%), #F4F6FA;
+      }
+      .rk-preboot-emblem {
+        width: 76px; height: 76px; border-radius: 24px; display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(145deg, #161A25, #07090F); border: 1px solid rgba(230,190,115,0.48);
+        box-shadow: 0 20px 44px -12px rgba(0,0,0,0.85);
+      }
+      html.rk-pre-light .rk-preboot-emblem {
+        background: linear-gradient(145deg, #13203B, #0B1221); border-color: rgba(37,87,245,0.42);
+      }
+      .rk-preboot-bar {
+        width: 156px; height: 3px; border-radius: 99px; overflow: hidden; background: rgba(255,255,255,0.09); position: relative;
+      }
+      html.rk-pre-light .rk-preboot-bar { background: rgba(11,18,33,0.10); }
+      .rk-preboot-bar::after {
+        content: ""; position: absolute; inset: 0 auto 0 -60%; width: 60%; border-radius: 99px;
+        background: linear-gradient(90deg, transparent, #E6BE73, #FFF2C6, transparent);
+        animation: rkBootSlide 1.25s ease-in-out infinite;
+      }
+      html.rk-pre-light .rk-preboot-bar::after {
+        background: linear-gradient(90deg, transparent, #0B1221, #2557F5, transparent);
+      }
+      @keyframes rkBootSlide { to { left: 120%; } }
+    </style>
+    <script>
+      try {
+        var raw = localStorage.getItem('rankos_app_v1');
+        if (raw && raw.indexOf('"theme":"light"') !== -1) document.documentElement.classList.add('rk-pre-light');
+      } catch (e) {}
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="rk-preboot">
+        <div class="rk-preboot-emblem">
+          <svg width="40" height="40" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M24 41L7.5 12.5H40.5L24 41Z" stroke="#E6BE73" stroke-width="2.4" stroke-linejoin="round" fill="rgba(230,190,115,0.10)"/>
+            <path d="M24 31.5L15.5 16.5H32.5L24 31.5Z" fill="#F8E2A8"/>
+            <circle cx="24" cy="21.5" r="2.2" fill="#06070B"/>
+          </svg>
+        </div>
+        <div style="font-size:20px;font-weight:800;letter-spacing:0.14em;">RANKOS</div>
+        <div class="rk-preboot-bar"></div>
+      </div>
+    </div>
     <script type="module" src="/main.jsx"></script>
   </body>
 </html>
