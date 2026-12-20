@@ -549,6 +549,17 @@ const dbService = {
     }
   },
 
+  async fetchQuestionReports(limitCount = 100) {
+    if (!firestoreDb) return { status: 'offline', reports: [], error: 'Firestore not connected' };
+    try {
+      const reportsQuery = query(collection(firestoreDb, 'question_reports'), orderBy('createdAt', 'desc'), limit(limitCount));
+      const snap = await getDocs(reportsQuery);
+      return { status: 'ok', reports: snap.docs.map((item) => ({ id: item.id, ...item.data() })), error: null };
+    } catch (err) {
+      return { status: 'error', reports: [], error: err?.message || 'Could not load question reports' };
+    }
+  },
+
   // Public Leaderboard Sync: leaderboard/{uid} (tracks both Weekly XP & All-Time XP)
   async syncLeaderboardEntry(user, { xp, weeklyXp, weekKey, accuracy, targetExam, avatarId, equippedBadgeId }) {
     if (!firestoreDb || !user?.uid || user.isDemo) return false;

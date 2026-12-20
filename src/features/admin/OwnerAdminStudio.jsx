@@ -141,6 +141,9 @@ export function OwnerAdminStudio({
   const [userFilter, setUserFilter] = useState('all'); // 'all' | 'today' | 'week' | 'mobile' | 'desktop'
   const [userSort, setUserSort] = useState('recent'); // 'recent' | 'xp' | 'tests' | 'joined'
   const [fallbackLeaderboardUsers, setFallbackLeaderboardUsers] = useState([]);
+  const [questionReports, setQuestionReports] = useState([]);
+  const [questionReportsStatus, setQuestionReportsStatus] = useState('idle');
+  const [questionReportsError, setQuestionReportsError] = useState('');
 
   // Broadcast & Daily GK Manager state
   const [annMessage, setAnnMessage] = useState(globalAnnouncement?.message || '');
@@ -185,6 +188,19 @@ export function OwnerAdminStudio({
     }
   }, []);
 
+  const loadQuestionReports = useCallback(async () => {
+    setQuestionReportsStatus('loading');
+    setQuestionReportsError('');
+    const res = await dbService.fetchQuestionReports(100);
+    if (res.status === 'ok') {
+      setQuestionReports(res.reports);
+      setQuestionReportsStatus('ok');
+    } else {
+      setQuestionReportsStatus(res.status || 'error');
+      setQuestionReportsError(res.error || 'Could not load question reports');
+    }
+  }, []);
+
   useEffect(() => {
     if (!onBackDepthChange) return undefined;
     onBackDepthChange(editingItem ? 1 : 0);
@@ -206,7 +222,10 @@ export function OwnerAdminStudio({
     if (adminTab === 'users' && cloudStatus === 'live' && usersStatus === 'idle') {
       loadAllUsers();
     }
-  }, [adminTab, cloudStatus, usersStatus, loadAllUsers]);
+    if (adminTab === 'reports' && cloudStatus === 'live' && questionReportsStatus === 'idle') {
+      loadQuestionReports();
+    }
+  }, [adminTab, cloudStatus, usersStatus, loadAllUsers, questionReportsStatus, loadQuestionReports]);
 
   useEffect(() => {
     if (globalAnnouncement) {
@@ -554,6 +573,7 @@ export function OwnerAdminStudio({
           { id: 'upload-tests', label: 'Upload Tests' },
           { id: 'upload-notes', label: 'Upload Notes' },
           { id: 'broadcast', label: 'Broadcast & GK' },
+          { id: 'reports', label: `Question Reports${questionReports.length ? ` (${questionReports.length})` : ''}` },
           { id: 'manage', label: 'Manage & Edit' },
           { id: 'exams', label: 'Exams & Backup' }
         ].map((t) => (
@@ -1426,6 +1446,40 @@ export function OwnerAdminStudio({
           </div>
         );
       })()}
+
+      {adminTab === 'reports' && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-extrabold">Question Reports</h2>
+              <p className="text-xs text-[var(--rk-muted)]">Review learner flags from the Firestore question_reports queue.</p>
+            </div>
+            <button type="button" onClick={loadQuestionReports} disabled={questionReportsStatus === 'loading'} className="rk-btn-secondary px-3 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 disabled:opacity-50">
+              <RefreshCw size={13} className={questionReportsStatus === 'loading' ? 'animate-spin' : ''} /> Refresh
+            </button>
+          </div>
+          {questionReportsError && <div className="rk-surface p-4 text-xs text-rose-600">{questionReportsError}</div>}
+          {questionReports.length === 0 ? (
+            <div className="rk-surface p-8 text-center text-sm font-semibold text-[var(--rk-muted)]">{questionReportsStatus === 'loading' ? 'Loading reports…' : 'No question reports yet.'}</div>
+          ) : (
+            <div className="space-y-3">
+              {questionReports.map((report) => (
+                <article key={report.id} className="rk-surface p-4 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="pill-butter text-[10px] font-extrabold px-2 py-1 rounded-full">{report.issueType || 'content'}</span>
+                      <span className="text-xs font-mono-num font-bold">{report.testId} · {report.questionId}</span>
+                    </div>
+                    <span className="text-[10px] text-[var(--rk-muted)]">{toTimestampMs(report.createdAt) ? new Date(toTimestampMs(report.createdAt)).toLocaleString('en-IN') : 'Recently reported'}</span>
+                  </div>
+                  <p className="text-sm leading-relaxed">{report.message || 'No learner note provided.'}</p>
+                  <p className="text-[10px] text-[var(--rk-muted)]">Reporter: {report.uid || 'Anonymous session'}</p>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {adminTab === 'manage' && (
         <div className="space-y-4">
