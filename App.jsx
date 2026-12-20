@@ -95,7 +95,6 @@ import {
   Share2,
   Calendar,
   Newspaper,
-  WifiOff,
   Cpu,
   Globe,
   Scale,
@@ -2894,20 +2893,47 @@ export default function App() {
   const browserEnv = useMemo(() => getBrowserEnv(), []);
   const [appState, setAppState] = useState(() => {
     const saved = dbService.loadLocal();
+    const cachedCatalog = dbService.readCatalogCache();
     const guestUser = authService.buildGuestUser();
-    if (saved && typeof saved === 'object') {
-      const todayKey = getLocalDateKey();
-      const goalsFresh = saved.dailyGoalsDate === todayKey && Array.isArray(saved.dailyGoals) && saved.dailyGoals.length > 0
-        ? saved.dailyGoals
-        : getFreshDailyGoals();
-      return { ...createDefaultState(), ...saved, user: saved.user || guestUser, dailyGoals: goalsFresh, dailyGoalsDate: todayKey };
+    const baseState = saved && typeof saved === 'object'
+      ? (() => {
+          const todayKey = getLocalDateKey();
+          const goalsFresh = saved.dailyGoalsDate === todayKey && Array.isArray(saved.dailyGoals) && saved.dailyGoals.length > 0
+            ? saved.dailyGoals
+            : getFreshDailyGoals();
+          return { ...createDefaultState(), ...saved, user: saved.user || guestUser, dailyGoals: goalsFresh, dailyGoalsDate: todayKey };
+        })()
+      : { ...createDefaultState(), user: guestUser };
+
+    // Use the synchronous local catalog cache for the first paint. The network/IndexedDB
+    // refresh continues after auth resolves and never needs to cover the home screen.
+    if (Array.isArray(cachedCatalog?.tests) && cachedCatalog.tests.length > 0) {
+      return {
+        ...baseState,
+        tests: cachedCatalog.tests,
+        notes: Array.isArray(cachedCatalog.notes) && cachedCatalog.notes.length > 0 ? cachedCatalog.notes : baseState.notes,
+        gkCapsules: Array.isArray(cachedCatalog.globalSettings?.gkCapsules) && cachedCatalog.globalSettings.gkCapsules.length > 0
+          ? cachedCatalog.globalSettings.gkCapsules
+          : baseState.gkCapsules
+      };
     }
-    return { ...createDefaultState(), user: guestUser };
+    return baseState;
   });
 
   // Firebase Auth & Cloud Firestore Live Status
-  // Guest mode renders immediately; Firebase auth hydrates in the background.
-  const [authChecking, setAuthChecking] = useState(false);
+  // Keep the one initial splash visible until the first Auth callback (or the 1.5s safety timeout).
+  const [authChecking, setAuthChecking] = useState(true);
+  const [initialBootDone, setInitialBootDone] = useState(false);
+  const hasBootedRef = useRef(false);
+  const initialAuthResolvedRef = useRef(false);
+  const bootTimeoutRef = useRef(null);
+  const catalogHydratedRef = useRef(false);
+  const finishInitialBoot = useCallback(() => {
+    if (hasBootedRef.current) return;
+    hasBootedRef.current = true;
+    setInitialBootDone(true);
+    setAuthChecking(false);
+  }, []);
   const [googleSigningIn, setGoogleSigningIn] = useState(false);
   const [sandboxAuthFallback, setSandboxAuthFallback] = useState(false);
   const [cloudStatus, setCloudStatus] = useState('checking'); // 'checking' | 'live' | 'fallback'
@@ -3079,6 +3105,30 @@ export default function App() {
     });
     return () => { mounted = false; };
   }, [unfinishedTest]);
+
+  // IndexedDB is asynchronous, so hydrate it as soon as possible when localStorage
+  // did not already provide a catalog for the first authenticated/guest paint.
+  useEffect(() => {
+    let mounted = true;
+    const localCatalog = dbService.readCatalogCache();
+    if (Array.isArray(localCatalog?.tests) && localCatalog.tests.length > 0) {
+      catalogHydratedRef.current = true;
+      return () => { mounted = false; };
+    }
+    offlineCache.getCatalogManifest().then((manifest) => {
+      if (!mounted || catalogHydratedRef.current || !Array.isArray(manifest?.tests) || manifest.tests.length === 0) return;
+      catalogHydratedRef.current = true;
+      setAppState((prev) => ({
+        ...prev,
+        tests: manifest.tests,
+        notes: Array.isArray(manifest.notes) && manifest.notes.length > 0 ? manifest.notes : prev.notes,
+        gkCapsules: Array.isArray(manifest.globalSettings?.gkCapsules) && manifest.globalSettings.gkCapsules.length > 0
+          ? manifest.globalSettings.gkCapsules
+          : prev.gkCapsules
+      }));
+    });
+    return () => { mounted = false; };
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -3349,6 +3399,7 @@ export default function App() {
       return;
     }
     setCloudStatus('live');
+    if (Array.isArray(res.tests) && res.tests.length > 0) catalogHydratedRef.current = true;
     setAppState((prev) => {
       const nextTests = Array.isArray(res.tests) && res.tests.length > 0 ? res.tests : prev.tests;
       const nextNotes = Array.isArray(res.notes) && res.notes.length > 0 ? res.notes : prev.notes;
@@ -3371,122 +3422,144 @@ export default function App() {
     }
   }, []);
 
-  // Load Redirect Result & Listen to Real Firebase Auth Session
+  // Load the first Firebase Auth result before leaving the single initial splash.
+  // Profile/catalog reads remain background work after the shell is visible.
   useEffect(() => {
     let mounted = true;
-    authService.checkRedirectResult().then((redirectUser) => {
-      if (mounted && redirectUser) {
-        setAppState((prev) => ({ ...prev, user: redirectUser }));
+    const resolveInitialAuth = () => {
+      if (initialAuthResolvedRef.current) return;
+      initialAuthResolvedRef.current = true;
+      if (bootTimeoutRef.current) {
+        window.clearTimeout(bootTimeoutRef.current);
+        bootTimeoutRef.current = null;
       }
-    });
+    };
+
+    bootTimeoutRef.current = window.setTimeout(() => {
+      if (!mounted || initialAuthResolvedRef.current) return;
+      initialAuthResolvedRef.current = true;
+      bootTimeoutRef.current = null;
+      setAppState((prev) => ({
+        ...prev,
+        user: prev.user || authService.buildGuestUser()
+      }));
+      // Offline/slow-auth safety valve: guest-first access still opens after 1.5s.
+      finishInitialBoot();
+    }, 1500);
 
     const unsub = authService.onAuthChange(async (fbUser) => {
       if (!mounted) return;
+      resolveInitialAuth();
+
       if (fbUser) {
         const guestHandoff = authService.readGuestHandoff();
         pendingAuthIntentRef.current = guestHandoff?.pendingAction || null;
-        // Start with a clean slate for this account until its Firestore profile loads,
-        // then merge the local guest progress back in without dropping attempts or answers.
         setProfileReadyUid(null);
+        // Preserve the local cached stats/catalog for the first authenticated paint.
+        // Remote profile hydration below replaces them silently when it arrives.
         setAppState((prev) => mergeGuestProgressIntoState({
           ...prev,
-          ...createFreshUserProgress(),
           user: fbUser
         }, guestHandoff));
         setSandboxAuthFallback(false);
         setProfileLoadError(false);
-        const profileRes = await dbService.fetchUserProfile(fbUser.uid);
-        if (mounted) {
-          if (profileRes.status === 'error') {
-            // CRITICAL SAFETY FIX: Do NOT set profileReadyUid and do NOT overwrite cloud progress on network error!
-            setProfileLoadError(true);
-            setAuthChecking(false);
-            return;
-          }
-          const remoteProfile = profileRes.status === 'found' ? profileRes.data : null;
-          if (remoteProfile) {
-            const rawAttempts = Array.isArray(remoteProfile.completedAttempts) ? remoteProfile.completedAttempts : [];
-            const realAttempts = rawAttempts.filter((a) => !String(a?.id || '').startsWith('demo_att_'));
-            const hadLeakedDemo = !remoteProfile.cleanProfileV2 && rawAttempts.length > realAttempts.length;
-            const chosenExamFlag = Boolean(remoteProfile.targetExam || (remoteProfile.hasSelectedExam && remoteProfile.targetExam));
-            const remoteExamDates = remoteProfile.examDates && typeof remoteProfile.examDates === 'object'
-              ? remoteProfile.examDates
-              : remoteProfile.targetExam && remoteProfile.examDate
-                ? { [remoteProfile.targetExam]: remoteProfile.examDate }
-                : {};
-            const curWeek = getISOWeekKey();
-            const todayKey = getLocalDateKey();
+        finishInitialBoot();
 
-            if (hadLeakedDemo && realAttempts.length === 0) {
-              const cleanFresh = createFreshUserProgress();
-              setAppState((prev) => mergeGuestProgressIntoState({
-                ...prev,
-                ...cleanFresh,
-                targetExamId: chosenExamFlag ? remoteProfile.targetExam : null,
-                hasSelectedExam: chosenExamFlag,
-                user: fbUser
-              }, guestHandoff));
-              dbService.saveUserProfile(fbUser.uid, {
-                ...cleanFresh,
-                user: fbUser,
-                targetExamId: chosenExamFlag ? remoteProfile.targetExam : null,
-                hasSelectedExam: chosenExamFlag
-              });
-            } else {
-              const rawMistakes = Array.isArray(remoteProfile.savedMistakes) ? remoteProfile.savedMistakes : [];
-              const cleanMistakes = hadLeakedDemo
-                ? rawMistakes.filter((m) => m.key !== 'ssc-cgl-tier1-pyq-1__ssc-q6' && m.key !== 'aai-je-atc-pyq-1__atc-q1')
-                : rawMistakes;
-              setAppState((prev) => mergeGuestProgressIntoState({
-                ...prev,
-                targetExamId: chosenExamFlag ? remoteProfile.targetExam : null,
-                hasSelectedExam: chosenExamFlag,
-                xp: typeof remoteProfile.xp === 'number' ? remoteProfile.xp : 0,
-                weeklyXp: remoteProfile.weekKey === curWeek && typeof remoteProfile.weeklyXp === 'number' ? remoteProfile.weeklyXp : 0,
-                weekKey: curWeek,
-                streakDays: typeof remoteProfile.streak === 'number' ? remoteProfile.streak : 0,
-                lastActiveDate: remoteProfile.lastActiveDate || null,
-                focusSessionsCompleted: typeof remoteProfile.focusSessionsCompleted === 'number' ? remoteProfile.focusSessionsCompleted : 0,
-                attempts: realAttempts,
-                mistakes: cleanMistakes,
-                masteredMistakeKeys: Array.isArray(remoteProfile.masteredMistakeKeys) ? remoteProfile.masteredMistakeKeys : [],
-                mistakesClearedToday: remoteProfile.mistakesClearedDate === todayKey ? (remoteProfile.mistakesClearedToday || 0) : 0,
-                mistakesClearedDate: remoteProfile.mistakesClearedDate || null,
-                bookmarkedNotes: Array.isArray(remoteProfile.bookmarkedNotes) ? remoteProfile.bookmarkedNotes : [],
-                examDates: remoteExamDates,
-                uiLang: remoteProfile.uiLang === 'hi' ? 'hi' : prev.uiLang,
-                liteMode: typeof remoteProfile.liteMode === 'boolean' ? remoteProfile.liteMode : prev.liteMode,
-                avatarId: remoteProfile.avatarId || remoteProfile.avatar || 'sky_fox',
-                equippedBadgeId: remoteProfile.equippedBadgeId || null,
-                bestBlitzXp: typeof remoteProfile.bestBlitzXp === 'number' ? remoteProfile.bestBlitzXp : 0,
-                dailyGoalsDate: todayKey,
-                dailyGoals: remoteProfile.dailyGoalsDate === todayKey && Array.isArray(remoteProfile.dailyGoals) && remoteProfile.dailyGoals.length > 0
-                  ? remoteProfile.dailyGoals
-                  : getFreshDailyGoals()
-              }, guestHandoff));
-            }
-          }
-          dbService.recordUserLogin(fbUser, remoteProfile);
-          setProfileReadyUid(fbUser.uid);
+        // Start catalog sync immediately, but never use it as a full-screen gate.
+        void refreshCloudCatalog(false);
+        const profileRes = await dbService.fetchUserProfile(fbUser.uid);
+        if (!mounted) return;
+        if (profileRes.status === 'error') {
+          // Keep the cached home visible. Do not overwrite local progress on a network error.
+          setProfileLoadError(true);
+          return;
         }
-        refreshCloudCatalog(false);
+        const remoteProfile = profileRes.status === 'found' ? profileRes.data : null;
+        if (remoteProfile) {
+          const rawAttempts = Array.isArray(remoteProfile.completedAttempts) ? remoteProfile.completedAttempts : [];
+          const realAttempts = rawAttempts.filter((a) => !String(a?.id || '').startsWith('demo_att_'));
+          const hadLeakedDemo = !remoteProfile.cleanProfileV2 && rawAttempts.length > realAttempts.length;
+          const chosenExamFlag = Boolean(remoteProfile.targetExam || (remoteProfile.hasSelectedExam && remoteProfile.targetExam));
+          const remoteExamDates = remoteProfile.examDates && typeof remoteProfile.examDates === 'object'
+            ? remoteProfile.examDates
+            : remoteProfile.targetExam && remoteProfile.examDate
+              ? { [remoteProfile.targetExam]: remoteProfile.examDate }
+              : {};
+          const curWeek = getISOWeekKey();
+          const todayKey = getLocalDateKey();
+
+          if (hadLeakedDemo && realAttempts.length === 0) {
+            const cleanFresh = createFreshUserProgress();
+            setAppState((prev) => mergeGuestProgressIntoState({
+              ...prev,
+              ...cleanFresh,
+              targetExamId: chosenExamFlag ? remoteProfile.targetExam : null,
+              hasSelectedExam: chosenExamFlag,
+              user: fbUser
+            }, guestHandoff));
+            dbService.saveUserProfile(fbUser.uid, {
+              ...cleanFresh,
+              user: fbUser,
+              targetExamId: chosenExamFlag ? remoteProfile.targetExam : null,
+              hasSelectedExam: chosenExamFlag
+            });
+          } else {
+            const rawMistakes = Array.isArray(remoteProfile.savedMistakes) ? remoteProfile.savedMistakes : [];
+            const cleanMistakes = hadLeakedDemo
+              ? rawMistakes.filter((m) => m.key !== 'ssc-cgl-tier1-pyq-1__ssc-q6' && m.key !== 'aai-je-atc-pyq-1__atc-q1')
+              : rawMistakes;
+            setAppState((prev) => mergeGuestProgressIntoState({
+              ...prev,
+              targetExamId: chosenExamFlag ? remoteProfile.targetExam : null,
+              hasSelectedExam: chosenExamFlag,
+              xp: typeof remoteProfile.xp === 'number' ? remoteProfile.xp : prev.xp,
+              weeklyXp: remoteProfile.weekKey === curWeek && typeof remoteProfile.weeklyXp === 'number' ? remoteProfile.weeklyXp : prev.weeklyXp,
+              weekKey: curWeek,
+              streakDays: typeof remoteProfile.streak === 'number' ? remoteProfile.streak : prev.streakDays,
+              lastActiveDate: remoteProfile.lastActiveDate || prev.lastActiveDate,
+              focusSessionsCompleted: typeof remoteProfile.focusSessionsCompleted === 'number' ? remoteProfile.focusSessionsCompleted : prev.focusSessionsCompleted,
+              attempts: realAttempts,
+              mistakes: cleanMistakes,
+              masteredMistakeKeys: Array.isArray(remoteProfile.masteredMistakeKeys) ? remoteProfile.masteredMistakeKeys : prev.masteredMistakeKeys,
+              mistakesClearedToday: remoteProfile.mistakesClearedDate === todayKey ? (remoteProfile.mistakesClearedToday || 0) : 0,
+              mistakesClearedDate: remoteProfile.mistakesClearedDate || null,
+              bookmarkedNotes: Array.isArray(remoteProfile.bookmarkedNotes) ? remoteProfile.bookmarkedNotes : prev.bookmarkedNotes,
+              examDates: remoteExamDates,
+              uiLang: remoteProfile.uiLang === 'hi' ? 'hi' : prev.uiLang,
+              liteMode: typeof remoteProfile.liteMode === 'boolean' ? remoteProfile.liteMode : prev.liteMode,
+              avatarId: remoteProfile.avatarId || remoteProfile.avatar || prev.avatarId || 'sky_fox',
+              equippedBadgeId: remoteProfile.equippedBadgeId || prev.equippedBadgeId || null,
+              bestBlitzXp: typeof remoteProfile.bestBlitzXp === 'number' ? remoteProfile.bestBlitzXp : prev.bestBlitzXp,
+              dailyGoalsDate: todayKey,
+              dailyGoals: remoteProfile.dailyGoalsDate === todayKey && Array.isArray(remoteProfile.dailyGoals) && remoteProfile.dailyGoals.length > 0
+                ? remoteProfile.dailyGoals
+                : getFreshDailyGoals()
+            }, guestHandoff));
+          }
+        }
+        dbService.recordUserLogin(fbUser, remoteProfile);
+        setProfileReadyUid(fbUser.uid);
       } else {
         setProfileReadyUid(null);
+        // A first-time visitor becomes Guest after the auth check; keep any cached guest progress.
         setAppState((prev) => (prev.user?.isDemo ? prev : {
           ...prev,
-          ...createFreshUserProgress(),
           user: authService.buildGuestUser()
         }));
-        refreshCloudCatalog(false);
+        finishInitialBoot();
+        void refreshCloudCatalog(false);
       }
-      setAuthChecking(false);
     });
 
     return () => {
       mounted = false;
+      if (bootTimeoutRef.current) {
+        window.clearTimeout(bootTimeoutRef.current);
+        bootTimeoutRef.current = null;
+      }
       unsub();
     };
-  }, [refreshCloudCatalog]);
+  }, [finishInitialBoot, refreshCloudCatalog]);
 
   // Debounced Student Profile Sync to Firestore users/{uid} (only after profile load finishes)
   const profileSyncTimerRef = useRef(null);
@@ -4031,7 +4104,7 @@ export default function App() {
 
   useEffect(() => {
     const route = initialRouteRef.current;
-    if (routeHydratedRef.current || !appState.user) return;
+    if (routeHydratedRef.current || !initialBootDone || authChecking || !appState.user) return;
     const needsExamSelection = route.name !== 'home' && route.name !== 'admin' && !appState.hasSelectedExam && !isGuestUser;
     if (needsExamSelection && route.name !== 'test' && route.name !== 'live-mock') return;
     if ((route.name === 'test' || route.name === 'live-mock') && !appState.tests.some((item) => item.id === (route.testId || route.mockId))) return;
@@ -4041,7 +4114,7 @@ export default function App() {
     }
     applyRankosRoute(route);
     routeHydratedRef.current = true;
-  }, [appState.user, appState.hasSelectedExam, appState.tests, isOwner, isGuestUser, applyRankosRoute]);
+  }, [appState.user, appState.hasSelectedExam, appState.tests, isOwner, isGuestUser, initialBootDone, authChecking, applyRankosRoute]);
 
   const handleSelectOnboardingExam = (examId) => {
     const picked = appState.exams.find((e) => e.id === examId);
@@ -4331,29 +4404,11 @@ export default function App() {
       <ConfettiBurst active={showConfetti && !appState.liteMode} />
       <BrowserEnvBanner env={browserEnv} isDark={isDark} />
 
-      {/* AUTH SESSION CHECKING OR PROFILE LOADING: DIRECTIONAL SPLASH */}
-      {profileLoadError && appState.user ? (
-        <div className="login-canvas min-h-[100dvh] flex flex-col items-center justify-center p-6">
-          <div className="rk-glass-modal max-w-sm w-full p-6 text-center space-y-4">
-            <div className="w-12 h-12 rounded-[12px] pill-coral mx-auto flex items-center justify-center">
-              <WifiOff size={22} />
-            </div>
-            <div className="space-y-1.5">
-              <h2 className="font-display text-lg font-bold">Connection interrupted</h2>
-              <p className="rk-caption text-[var(--rk-muted)]">
-                Could not reach cloud sync. Your local XP, streak, and mocks are safe — retry when network returns.
-              </p>
-            </div>
-            <div className="flex justify-center gap-2.5 pt-1">
-              <button type="button" onClick={handleSignOut} className="rk-btn-secondary min-h-[44px] px-4 rounded-full rk-caption font-bold">Sign Out</button>
-              <button type="button" onClick={() => window.location.reload()} className="rk-btn-primary min-h-[44px] px-5 rounded-full rk-caption">Retry Sync</button>
-            </div>
-          </div>
-        </div>
-      ) : authChecking || (appState.user && !appState.user.isDemo && profileReadyUid !== appState.user.uid) ? (
+      {/* One initial auth-aware splash only. Profile/catalog sync never covers the shell again. */}
+      {!initialBootDone ? (
         <UltraBootSplash isDark={isDark} />
       ) : !appState.user ? (
-        <UltraBootSplash isDark={isDark} />
+        <div className="min-h-[100dvh]" aria-hidden="true" />
       ) : !appState.hasSelectedExam && !isGuestUser && !(isOwner && isAdminMode) ? (
         <UltraOnboardingScreen
           user={appState.user}
