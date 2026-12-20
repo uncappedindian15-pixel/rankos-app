@@ -744,7 +744,7 @@ export function ExamAdmitPass({
               <span>Papers</span>
             </div>
             <p className="font-mono-num text-sm font-extrabold text-[var(--rk-ink)] mt-0.5">
-              {testCount} Mocks
+              {testCount} {testCount === 1 ? 'Mock' : 'Mocks'}
             </p>
           </div>
           <div>
@@ -753,7 +753,7 @@ export function ExamAdmitPass({
               <span>Notes</span>
             </div>
             <p className="font-mono-num text-sm font-extrabold text-[var(--rk-ink)] mt-0.5">
-              {noteCount} Guides
+              {noteCount} {noteCount === 1 ? 'Guide' : 'Guides'}
             </p>
           </div>
         </div>

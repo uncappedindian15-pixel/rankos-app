@@ -219,9 +219,9 @@ export function UltraTopBar({
         />
       </div>
 
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
-        {/* Left: Mobile Menu + Brand (hidden on lg+ where Left OS Rail lives) / Desktop Editorial Greeting */}
-        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+      <div className="w-full max-w-full lg:max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3 overflow-x-hidden">
+        {/* Left: Mobile Menu + Circular Brand Mark (hidden on lg+ where Left OS Rail lives) */}
+        <div className="flex items-center gap-2 shrink-0 min-w-0">
           <motion.button
             type="button"
             whileTap={{ scale: 0.92 }}
@@ -236,10 +236,11 @@ export function UltraTopBar({
           <button
             type="button"
             onClick={() => onSelectTab('home')}
-            className="flex items-center gap-2 sm:gap-2.5 text-left min-w-0"
+            className="flex items-center gap-2 sm:gap-2.5 text-left min-w-0 shrink-0"
+            aria-label="Open RANKOS home"
           >
             <div
-              className="lg:hidden w-9 h-9 rounded-[12px] flex items-center justify-center border shrink-0"
+              className="lg:hidden w-9 h-9 rounded-full flex items-center justify-center border shrink-0"
               style={{
                 backgroundColor: isDark ? '#0B0E15' : '#0B1221',
                 borderColor: isDark ? 'rgba(230,190,115,0.45)' : 'rgba(11,18,33,0.2)'
@@ -247,10 +248,10 @@ export function UltraTopBar({
             >
               <UltraRankEmblem size={21} isDark={true} />
             </div>
-            <div className="leading-none min-w-0">
+            <div className="hidden sm:block leading-none min-w-0">
               <div className="flex items-center gap-2">
                 <span className="font-display text-[16px] sm:text-[19px] font-extrabold tracking-tight text-[var(--rk-ink)] truncate">
-                  <span className="lg:hidden">RANKOS</span>
+                  <span className="hidden sm:inline lg:hidden">RANKOS</span>
                   <span className="hidden lg:inline">
                     Hello, {appState.user?.firstName || 'Aspirant'}
                   </span>
@@ -290,13 +291,13 @@ export function UltraTopBar({
         )}
 
         {/* Right HUD Controls */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           {canInstall && (
             <motion.button
               type="button"
               whileTap={{ scale: 0.94 }}
               onClick={onInstallApp}
-              className="rk-btn-secondary h-9 px-2.5 sm:px-3 rounded-full text-[10px] sm:text-[11px] font-extrabold inline-flex items-center gap-1.5"
+              className="hidden sm:inline-flex rk-btn-secondary h-9 px-3 rounded-full text-[11px] font-extrabold items-center gap-1.5 shrink-0 whitespace-nowrap"
               title="Install RANKOS · 2MB"
             >
               <Download size={13} />
@@ -308,7 +309,7 @@ export function UltraTopBar({
               type="button"
               whileTap={{ scale: 0.94 }}
               onClick={onSignIn}
-              className="rk-btn-primary h-9 px-2.5 sm:px-3 rounded-full text-[10px] sm:text-[11px] font-extrabold inline-flex items-center gap-1.5"
+              className="rk-btn-primary h-9 px-2.5 sm:px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap"
               title="Sign in to save progress"
             >
               <LogIn size={13} />
@@ -320,7 +321,7 @@ export function UltraTopBar({
               type="button"
               whileTap={{ scale: 0.96 }}
               onClick={onOpenTargetPicker}
-              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-full text-xs font-bold border border-[var(--rk-border-strong)] bg-[var(--rk-surface-1)] text-[var(--rk-ink)] hover:border-[var(--rk-gold)] transition-colors max-w-[168px]"
+              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-full text-xs font-bold border border-[var(--rk-border-strong)] bg-[var(--rk-surface-1)] text-[var(--rk-ink)] hover:border-[var(--rk-gold)] transition-colors max-w-[168px] shrink-0"
               title="Change Target Exam"
             >
               <Target size={13} className="text-[var(--rk-terracotta)] shrink-0" />
@@ -335,7 +336,7 @@ export function UltraTopBar({
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.95 }}
             onClick={onOpenLeaderboard}
-            className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full rk-pill-gold text-xs font-extrabold"
+            className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full rk-pill-gold text-xs font-extrabold shrink-0"
             title="Open Weekly Leaderboard"
           >
             <Trophy size={13} />
@@ -348,7 +349,7 @@ export function UltraTopBar({
             whileTap={{ scale: 0.92 }}
             onClick={onOpenSearch}
             aria-label="Search tests and notes"
-            className="rk-btn-secondary w-9 h-9 rounded-full flex items-center justify-center"
+            className="rk-btn-secondary w-9 h-9 rounded-full flex items-center justify-center shrink-0"
             title="Search (Ctrl+K)"
           >
             <Search size={15} />
@@ -359,7 +360,7 @@ export function UltraTopBar({
             type="button"
             whileTap={{ scale: 0.92 }}
             onClick={onToggleUiLang}
-            className="rk-btn-secondary h-9 w-[44px] rounded-full text-[11px] font-extrabold flex items-center justify-center"
+            className="rk-btn-secondary h-9 w-9 sm:w-[44px] rounded-full p-0 text-[11px] font-extrabold flex items-center justify-center shrink-0"
             title="Switch Interface Language"
           >
             {uiLang === 'hi' ? 'EN' : 'हिं'}
@@ -388,7 +389,7 @@ export function UltraTopBar({
             transition={ULTRA_SPRINGS.bounce}
             onClick={() => { playTick(); onToggleTheme(); }}
             aria-label={isDark ? 'Switch to Platinum Light theme' : 'Switch to NOVA Obsidian Dark theme'}
-            className="rk-btn-secondary h-9 px-3 rounded-full flex items-center gap-1.5 text-[11px] font-bold"
+            className="rk-btn-secondary w-9 h-9 p-0 sm:w-auto sm:px-3 rounded-full flex items-center justify-center gap-1.5 text-[11px] font-bold shrink-0"
             title={isDark ? 'Switch to Platinum Light' : 'Switch to NOVA Obsidian Dark'}
           >
             <AnimatePresence mode="wait" initial={false}>
@@ -412,7 +413,7 @@ export function UltraTopBar({
               type="button"
               whileTap={{ scale: 0.94 }}
               onClick={onToggleAdmin}
-              className={`h-9 px-3 rounded-full text-[11px] font-bold flex items-center gap-1.5 ${
+              className={`hidden sm:flex h-9 px-3 rounded-full text-[11px] font-bold items-center gap-1.5 shrink-0 ${
                 isAdminMode ? 'rk-btn-terracotta' : 'rk-btn-secondary'
               }`}
               title="Owner Admin Studio"
