@@ -147,7 +147,7 @@ export function UltraProfileScreen({
     {
       icon: isDark ? Sun : Moon,
       label: 'Appearance Theme',
-      value: isDark ? 'NOVA Obsidian' : 'Platinum Sapphire',
+      value: isDark ? 'Soft Charcoal' : 'Soft Ivory',
       onClick: onToggleTheme
     },
     {
