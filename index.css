@@ -1499,3 +1499,17 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
   border-color: rgba(96, 72, 18, 0.14);
   box-shadow: 0 1px 0 #fff inset, 0 18px 34px -20px rgba(96, 72, 18, 0.34);
 }
+
+/* Butter Part 7: CBT launchpad header (presentation vars read by TestEngine) */
+.rankos-root[data-accent="butter"] {
+  --rk-brief-head-bg: #103B3B;
+  --rk-brief-head-border: rgba(242, 194, 48, 0.30);
+  --rk-brief-head-glow: radial-gradient(320px 180px at 88% 15%, rgba(242, 194, 48, 0.28), rgba(255, 255, 255, 0.06) 55%, transparent 80%);
+  --rk-brief-title: #FFFBEE;
+}
+.rankos-root[data-accent="butter"][data-theme="dark"] {
+  --rk-brief-head-bg: #08090C;
+  --rk-brief-head-border: rgba(244, 196, 48, 0.26);
+  --rk-brief-head-glow: radial-gradient(320px 180px at 88% 15%, rgba(244, 196, 48, 0.16), transparent 80%);
+  --rk-brief-title: #F6F1E3;
+}
