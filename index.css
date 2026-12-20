@@ -1641,3 +1641,45 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
 .rankos-root[data-accent="soft"][data-theme="dark"] .rk-input {
   box-shadow: inset 4px 4px 8px #13151B, inset -4px -4px 8px #22262F;
 }
+
+/* Soft: exam cockpit as a raised neumorphic card (light) or charcoal card (dark) */
+.rankos-root[data-accent="soft"] .rk-cockpit-hero {
+  background: linear-gradient(160deg, #EEF1F6 0%, #E4E8EF 100%);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 10px 10px 22px #C3C9D4, -10px -10px 22px #FFFFFF;
+  color: #14171F;
+}
+.rankos-root[data-accent="soft"][data-theme="dark"] .rk-cockpit-hero {
+  background: linear-gradient(160deg, #1E222B 0%, #181B23 100%);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 10px 10px 22px #101216, -10px -10px 22px #262B35;
+  color: #EEF1F7;
+}
+.rankos-root[data-accent="soft"] .rk-cockpit-kpi {
+  border: 1px solid transparent;
+  background: #E9ECF1;
+  box-shadow: inset 4px 4px 8px #C3C9D4, inset -4px -4px 8px #FFFFFF;
+}
+.rankos-root[data-accent="soft"][data-theme="dark"] .rk-cockpit-kpi {
+  background: #15181F;
+  box-shadow: inset 4px 4px 8px #101216, inset -4px -4px 8px #262B35;
+}
+.rankos-root[data-accent="soft"] .rk-cockpit-cta {
+  color: #F4F6FA !important;
+  background: #14171F;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 8px 8px 18px #B9C1CE, -6px -6px 14px #FFFFFF;
+}
+.rankos-root[data-accent="soft"] .rk-cockpit-cta span,
+.rankos-root[data-accent="soft"] .rk-cockpit-cta svg {
+  color: #F4F6FA !important;
+}
+.rankos-root[data-accent="soft"][data-theme="dark"] .rk-cockpit-cta {
+  color: #14171F !important;
+  background: #EEF1F7;
+  box-shadow: 8px 8px 18px #101216, -6px -6px 14px #262B35;
+}
+.rankos-root[data-accent="soft"][data-theme="dark"] .rk-cockpit-cta span,
+.rankos-root[data-accent="soft"][data-theme="dark"] .rk-cockpit-cta svg {
+  color: #14171F !important;
+}
