@@ -261,7 +261,7 @@ export function UltraTopBar({
                   {isDark ? 'NOVA' : 'PLATINUM'}
                 </span>
               </div>
-              <span className="hidden sm:block text-[10px] font-medium text-[var(--rk-muted)] mt-0.5 truncate">
+              <span className="hidden sm:block text-[10px] font-medium text-[var(--rk-muted)] mt-0.5 break-words leading-tight">
                 {targetExam ? `Active Mission · ${targetExam.name}` : 'Ready for your next sprint'}
               </span>
             </div>
@@ -474,8 +474,8 @@ export function UltraMobileDock({
       <motion.button
         key={item.id}
         type="button"
-        whileTap={{ scale: 0.9 }}
-        transition={ULTRA_SPRINGS.tap}
+        whileTap={{ scale: 0.97 }}
+        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
         onClick={() => onSelectTab(item.id)}
         aria-current={active ? 'page' : undefined}
         className={`rk-gpu-tap relative flex flex-col items-center justify-center min-h-[50px] py-1 rounded-[18px] transition-colors ${
@@ -485,8 +485,8 @@ export function UltraMobileDock({
         {active && (
           <>
             <motion.span
-              layoutId="ultraMobileDockGlow"
-              transition={ULTRA_SPRINGS.fluid}
+              layoutId="activeDockPill"
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
               className="absolute inset-x-1.5 inset-y-1 rounded-[16px]"
               style={{
                 backgroundColor: 'var(--rk-terracotta-soft)',
@@ -541,7 +541,7 @@ export function UltraMobileDock({
           <motion.button
             type="button"
             whileHover={{ scale: 1.07 }}
-            whileTap={{ scale: 0.90 }}
+            whileTap={{ scale: 0.97 }}
             animate={{ rotate: quickMenuOpen ? 180 : 0 }}
             transition={ULTRA_SPRINGS.bounce}
             onClick={onToggleQuickMenu}

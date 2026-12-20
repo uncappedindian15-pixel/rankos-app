@@ -97,6 +97,9 @@ export function UltraHomeDashboard({
     () => examTests.filter((test) => test.category === 'PYQ' && isSubjectWisePyq(test)).sort(compareSubjectWisePyqs),
     [examTests, isSubjectWisePyq, compareSubjectWisePyqs]
   );
+  // Practice's PYQ segment is the union of official papers and subject-wise sets.
+  // Keep the Home Bento count sourced from the same partition so it can never drift.
+  const allPyqs = useMemo(() => [...officialPyqs, ...subjectPyqs], [officialPyqs, subjectPyqs]);
   const attemptedIds = useMemo(() => new Set(attempts.map((attempt) => attempt.testId).filter(Boolean)), [attempts]);
   const unattemptedChapterSets = useMemo(() => chapterSets.filter((test) => !attemptedIds.has(test.id)), [chapterSets, attemptedIds]);
   const unattemptedOfficialPyqs = useMemo(() => officialPyqs.filter((test) => !attemptedIds.has(test.id)), [officialPyqs, attemptedIds]);
@@ -195,10 +198,50 @@ export function UltraHomeDashboard({
   };
 
   const bentoItems = [
-    { label: 'Chapter Sets', count: chapterSets.length, unit: 'set', icon: BookOpen, tone: 'text-[var(--rk-terracotta)]', onClick: () => onOpenExam(safeExam.id, 'mock', 'chapter'), detail: '20-question ladders' },
-    { label: 'Official PYQs', count: officialPyqs.length, unit: 'paper', icon: FileText, tone: 'text-[var(--rk-gold-ink)]', onClick: () => onOpenExam(safeExam.id, 'pyq', 'full'), detail: 'Real paper practice' },
-    { label: 'Full Mocks', count: fullMocks.length, unit: 'mock', icon: Play, tone: 'text-[var(--rk-action-ink)]', onClick: () => onOpenExam(safeExam.id, 'mock', 'full'), detail: 'Timed simulations' },
-    { label: 'Notes & Mistakes', count: examNotes.length + appState.mistakes.length, unit: 'item', icon: NotebookPen, tone: 'text-[var(--rk-success)]', onClick: () => (appState.mistakes.length > 0 ? onGoRevise() : onOpenExam(safeExam.id, 'notes')), detail: `${formatCount(examNotes.length, 'note')} · ${formatCount(appState.mistakes.length, 'mistake')}` }
+    {
+      label: 'Chapter Sets',
+      count: chapterSets.length,
+      done: chapterSets.filter((test) => attemptedIds.has(test.id)).length,
+      total: chapterSets.length,
+      unit: 'set',
+      icon: BookOpen,
+      accent: 'blue',
+      onClick: () => onOpenExam(safeExam.id, 'mock', 'chapter'),
+      detail: '20-question ladders'
+    },
+    {
+      label: 'PYQ Vault',
+      count: allPyqs.length,
+      done: allPyqs.filter((test) => attemptedIds.has(test.id)).length,
+      total: allPyqs.length,
+      unit: 'paper',
+      icon: FileText,
+      accent: 'teal',
+      onClick: () => onOpenExam(safeExam.id, 'pyq'),
+      detail: 'Official + subject-wise papers'
+    },
+    {
+      label: 'Full Mocks',
+      count: fullMocks.length,
+      done: fullMocks.filter((test) => attemptedIds.has(test.id)).length,
+      total: fullMocks.length,
+      unit: 'mock',
+      icon: Play,
+      accent: 'violet',
+      onClick: () => onOpenExam(safeExam.id, 'mock', 'full'),
+      detail: 'Timed simulations'
+    },
+    {
+      label: 'Notes & Mistakes',
+      count: examNotes.length + appState.mistakes.length,
+      done: examNotes.filter((note) => appState.bookmarkedNotes.includes(note.id)).length,
+      total: examNotes.length + appState.mistakes.length,
+      unit: 'item',
+      icon: NotebookPen,
+      accent: 'amber-rose',
+      onClick: () => (appState.mistakes.length > 0 ? onGoRevise() : onOpenExam(safeExam.id, 'notes')),
+      detail: `${formatCount(examNotes.length, 'note')} · ${formatCount(appState.mistakes.length, 'mistake')}`
+    }
   ];
 
   return (
@@ -236,7 +279,7 @@ export function UltraHomeDashboard({
           onSwitchExam={() => { playTick(); onOpenTargetPicker(); }}
         />
         <div className="flex items-center justify-between gap-3 px-1 text-[11px] text-[var(--rk-muted)]">
-          <span className="truncate">{solvedToday} solved today · Level {levelStats.level} {levelStats.levelName}</span>
+          <span className="break-words">{solvedToday} solved today · Level {levelStats.level} {levelStats.levelName}</span>
           {unfinishedTest ? <button type="button" onClick={onDiscardUnfinished} className="font-bold hover:text-[var(--rk-danger)] shrink-0">Discard saved paper</button> : <span className="font-mono-num shrink-0">{formatCount(remainingPapers, 'paper')} to go</span>}
         </div>
         <AnimatePresence>
@@ -252,10 +295,34 @@ export function UltraHomeDashboard({
       <motion.section variants={BENTO_ITEM} aria-label="Study bento" className="grid grid-cols-2 gap-2.5 sm:gap-3">
         {bentoItems.map((item) => {
           const Icon = item.icon;
-          return <motion.button key={item.label} type="button" whileTap={{ scale: 0.97 }} onClick={() => { playTick(); item.onClick(); }} className="rk-surface p-3.5 sm:p-4 text-left min-w-0 flex flex-col justify-between gap-4 active:shadow-none hover:border-[var(--rk-border-strong)] transition-colors">
-            <div className="flex items-start justify-between gap-2"><span className={`w-9 h-9 rounded-[12px] rk-hardware-squircle flex items-center justify-center shrink-0 ${item.tone}`}><Icon size={16} /></span><ArrowRight size={14} className="text-[var(--rk-muted)] shrink-0" /></div>
-            <div className="min-w-0"><p className="text-sm font-extrabold text-[var(--rk-ink)] break-words">{item.label}</p><p className="font-mono-num text-lg font-extrabold mt-1 text-[var(--rk-ink)]">{formatCount(item.count, item.unit)}</p><p className="text-[10px] text-[var(--rk-muted)] mt-0.5 break-words">{item.detail}</p></div>
-          </motion.button>;
+          const progress = item.total > 0 ? Math.min(100, Math.round((item.done / item.total) * 100)) : 0;
+          return (
+            <motion.button
+              key={item.label}
+              type="button"
+              whileTap={{ scale: 0.97 }}
+              onClick={() => { playTick(); item.onClick(); }}
+              className={`rk-bento-card rk-bento-${item.accent} p-3.5 sm:p-4 text-left min-w-0 flex flex-col justify-between gap-3.5 active:shadow-none`}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <span className="rk-bento-icon w-10 h-10 rounded-[13px] flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span className="rk-bento-icon-layer"><Icon size={17} /></span>
+                </span>
+                <ArrowRight size={14} className="text-[var(--rk-muted)] shrink-0 mt-1" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-extrabold text-[var(--rk-ink)] break-words leading-tight">{item.label}</p>
+                <p className="font-mono-num text-lg font-extrabold mt-1 text-[var(--rk-ink)]">{formatCount(item.count, item.unit)}</p>
+                <div className="mt-2 space-y-1.5">
+                  <div className="h-1.5 w-full rounded-full bg-[var(--rk-surface-3)] overflow-hidden" aria-label={`${item.done} of ${item.total} complete`}>
+                    {progress > 0 && <span className="block h-full rounded-full rk-bento-progress" style={{ width: `${Math.max(5, progress)}%` }} />}
+                  </div>
+                  <p className="text-[10px] font-mono-num font-bold text-[var(--rk-muted)] break-words">{item.total > 0 ? `${item.done}/${item.total} complete` : 'No sets live yet'}</p>
+                </div>
+                <p className="text-[10px] text-[var(--rk-muted)] mt-1 break-words">{item.detail}</p>
+              </div>
+            </motion.button>
+          );
         })}
       </motion.section>
 
