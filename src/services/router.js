@@ -11,6 +11,8 @@ export function parseRankosRoute(pathname = '/', search = '') {
 
   if (segments.length === 0) return { name: 'home' };
   if (segments[0] === 'exams' && segments.length === 1) return { name: 'exams' };
+  if (segments[0] === 'practice' && segments.length === 1) return { name: 'practice' };
+  if (segments[0] === 'insights' && segments.length === 1) return { name: 'insights' };
   if (segments[0] === 'revise' && segments.length === 1) return { name: 'revise' };
   if (segments[0] === 'leaderboard' && segments.length === 1) return { name: 'leaderboard' };
   if (segments[0] === 'profile' && segments.length === 1) return { name: 'profile' };
@@ -42,8 +44,9 @@ export function buildRankosRoute({
   if (specialView === 'focus') return '/home?view=focus';
   if (selectedExamId) return `/exam/${encodeURIComponent(selectedExamId)}`;
   if (activeTab === 'exams') return '/exams';
+  if (activeTab === 'practice') return '/practice';
   if (activeTab === 'revise') return '/revise';
-  if (activeTab === 'insights') return '/profile';
+  if (activeTab === 'insights') return '/insights';
   return '/';
 }
 

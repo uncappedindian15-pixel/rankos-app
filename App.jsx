@@ -114,18 +114,18 @@ import {
 
 const UI_I18N = {
   en: {
-    home: 'Home', exams: 'Exams', revise: 'Revise', insights: 'Insights',
+    home: 'Home', exams: 'Exams', practice: 'Practice', revise: 'Revise', insights: 'Stats', stats: 'Stats',
     accuracy: 'Accuracy', solved: 'Questions Solved', bestScore: 'Score %',
     scoreTrend: 'Score Trend (%)', quickLaunch: 'Quick Launch', dailySprint: 'Daily Sprint',
     dailyGk: 'Daily GK & Current Affairs', blitz: '60s Blitz', rankers: 'Rankers', focus: 'Focus',
-    seeAll: 'See all', practice: 'Practice', start: 'Start', admin: 'Admin', student: 'Student'
+    seeAll: 'See all', start: 'Start', admin: 'Admin', student: 'Student'
   },
   hi: {
-    home: 'होम', exams: 'परीक्षाएँ', revise: 'रिवीजन', insights: 'विश्लेषण',
+    home: 'होम', exams: 'परीक्षाएँ', practice: 'अभ्यास', revise: 'रिवीजन', insights: 'स्टैट्स', stats: 'स्टैट्स',
     accuracy: 'सटीकता', solved: 'हल किए प्रश्न', bestScore: 'स्कोर %',
     scoreTrend: 'स्कोर ट्रेंड (%)', quickLaunch: 'त्वरित अभ्यास', dailySprint: 'दैनिक लक्ष्य',
     dailyGk: 'दैनिक जीके व करंट अफेयर्स', blitz: '60s ब्लिट्ज़', rankers: 'रैंकर्स', focus: 'फोकस',
-    seeAll: 'सभी देखें', practice: 'अभ्यास', start: 'शुरू करें', admin: 'एडमिन', student: 'छात्र'
+    seeAll: 'सभी देखें', start: 'शुरू करें', admin: 'एडमिन', student: 'छात्र'
   }
 };
 
@@ -2898,9 +2898,9 @@ function ConfettiBurst({ active }) {
 // ================================================================
 const NAV_TABS = [
   { id: 'home', label: 'Home', icon: Home },
-  { id: 'exams', label: 'Exams', icon: BookOpen },
+  { id: 'practice', label: 'Practice', icon: BookOpen },
   { id: 'revise', label: 'Revise', icon: Layers },
-  { id: 'insights', label: 'Insights', icon: BarChart3 }
+  { id: 'insights', label: 'Stats', icon: BarChart3 }
 ];
 
 const BOOT_SESSION_FLAG = '__rankosInitialBootDone';
@@ -3010,7 +3010,7 @@ export default function App() {
     setAccentSkin(next);
     try { window.localStorage.setItem('rankos_accent_skin', next); } catch {}
   }, []);
-  const [activeTab, setActiveTab] = useState('home'); // 'home' | 'exams' | 'revise' | 'insights'
+  const [activeTab, setActiveTab] = useState('home'); // 'home' | 'practice' | 'revise' | 'insights' (exams remains a direct catalog route)
   const [reviseSegment, setReviseSegment] = useState('mistakes'); // 'mistakes' | 'flashcards' | 'saved'
   const [specialView, setSpecialView] = useState(null); // null | 'blitz' | 'leaderboard' | 'focus'
   const [isAdminMode, setIsAdminMode] = useState(false);
@@ -4078,6 +4078,15 @@ export default function App() {
       setActiveTab('exams');
       return;
     }
+    if (route.name === 'practice') {
+      setActiveSession(null);
+      setSpecialView(null);
+      setIsAdminMode(false);
+      setActiveTab('practice');
+      setExamInnerTab('mock');
+      setSelectedExamId(appState.targetExamId || appState.exams.find((exam) => exam.status === 'LIVE')?.id || appState.exams[0]?.id || null);
+      return;
+    }
     if (route.name === 'revise') {
       setActiveSession(null);
       setSelectedExamId(null);
@@ -4086,7 +4095,7 @@ export default function App() {
       setActiveTab('revise');
       return;
     }
-    if (route.name === 'profile') {
+    if (route.name === 'profile' || route.name === 'insights') {
       setActiveSession(null);
       setSelectedExamId(null);
       setSpecialView(null);
@@ -4114,8 +4123,11 @@ export default function App() {
       setActiveSession(null);
       setSpecialView(null);
       setIsAdminMode(false);
-      setActiveTab('home');
+      setActiveTab('practice');
       setSelectedExamId(route.examId);
+      if (appState.exams.some((exam) => exam.id === route.examId)) {
+        setAppState((prev) => ({ ...prev, targetExamId: route.examId, hasSelectedExam: true }));
+      }
       return;
     }
     if (route.name === 'test' || route.name === 'live-mock') {
@@ -4123,8 +4135,12 @@ export default function App() {
       const test = appState.tests.find((item) => item.id === testId);
       setSpecialView(null);
       setIsAdminMode(false);
-      setActiveTab('home');
-      setSelectedExamId(route.examId || test?.exam_id || null);
+      setActiveTab('practice');
+      const routedExamId = route.examId || test?.exam_id || null;
+      setSelectedExamId(routedExamId);
+      if (routedExamId && appState.exams.some((exam) => exam.id === routedExamId)) {
+        setAppState((prev) => ({ ...prev, targetExamId: routedExamId, hasSelectedExam: true }));
+      }
       if (test) {
         pendingDeepRouteRef.current = route;
         const resumeData = unfinishedTest?.testId === test.id ? unfinishedTest : null;
@@ -4135,7 +4151,7 @@ export default function App() {
         pendingDeepRouteRef.current = route;
       }
     }
-  }, [appState.tests, isOwner, startTestSession, unfinishedTest]);
+  }, [appState.tests, appState.targetExamId, appState.exams, isOwner, startTestSession, unfinishedTest]);
 
   useEffect(() => {
     const route = initialRouteRef.current;
@@ -4517,6 +4533,10 @@ export default function App() {
               onSelectTab={(tabId) => {
                 clearOverlayViews();
                 setQuickLaunchOpen(false);
+                if (tabId === 'practice') {
+                  setSelectedExamId(targetExam.id);
+                  setExamInnerTab('mock');
+                }
                 setActiveTab(tabId);
               }}
               onLaunchBlitz={() => { clearOverlayViews(); setSpecialView('blitz'); }}
@@ -4543,6 +4563,10 @@ export default function App() {
             onSelectTab={(tabId) => {
               clearOverlayViews();
               setQuickLaunchOpen(false);
+              if (tabId === 'practice') {
+                setSelectedExamId(targetExam.id);
+                setExamInnerTab('mock');
+              }
               setActiveTab(tabId);
             }}
             onOpenTargetPicker={() => setShowTargetPicker(true)}
@@ -4697,6 +4721,7 @@ export default function App() {
                 }}
                 onStartTest={(test, mode) => startTestSession(test, mode, 'exam')}
                 onViewAttempt={(attempt) => setScorecardAttempt(attempt)}
+                onNotify={() => showToast(`We’ll notify you when ${appState.exams.find((item) => item.id === selectedExamId)?.name || targetExam?.name || 'this exam'} papers go live.`, 'info')}
                 onNoteReadComplete={() => {
                   setAppState((prev) => ({
                     ...prev,
@@ -4713,13 +4738,14 @@ export default function App() {
                 targetExam={targetExam}
                 isDark={isDark}
                 onOpenExam={(examId, tab = 'mock', folder = null) => {
+                  setActiveTab('practice');
                   setSelectedExamId(examId);
                   setExamInnerTab(tab);
                   setExamInitialFolder(folder);
                 }}
                 onStartTest={(test, mode) => startTestSession(test, mode, 'home')}
                 onViewAttempt={(attempt) => setScorecardAttempt(attempt)}
-                onGoRevise={() => setActiveTab('revise')}
+                onGoRevise={() => { setReviseSegment('mistakes'); setActiveTab('revise'); }}
                 onLaunchBlitz={() => setSpecialView('blitz')}
                 onOpenLeaderboard={handleOpenLeaderboard}
                 onOpenFocus={() => setSpecialView('focus')}
@@ -4770,6 +4796,7 @@ export default function App() {
                 onVote={handleVoteExam}
                 onShareReferral={handleShareExamReferral}
                 onOpenExam={(examId, innerTab = 'pyq') => {
+                  setActiveTab('practice');
                   setSelectedExamId(examId);
                   setExamInnerTab(innerTab || 'pyq');
                   setExamInitialFolder(null);
@@ -4946,6 +4973,10 @@ export default function App() {
                 onSelectTab={(tabId) => {
                   clearOverlayViews();
                   setQuickLaunchOpen(false);
+                  if (tabId === 'practice') {
+                    setSelectedExamId(targetExam.id);
+                    setExamInnerTab('mock');
+                  }
                   setActiveTab(tabId);
                 }}
               />
@@ -4962,7 +4993,7 @@ export default function App() {
                 }}
                 onLaunchBlitz={() => { clearOverlayViews(); setSpecialView('blitz'); }}
                 onOpenFocus={() => { clearOverlayViews(); setSpecialView('focus'); }}
-                onGoRevise={() => { clearOverlayViews(); setActiveTab('revise'); }}
+                onGoRevise={() => { clearOverlayViews(); setReviseSegment('mistakes'); setActiveTab('revise'); }}
                 onOpenLeaderboard={handleOpenLeaderboard}
                 onOpenTargetPicker={() => setShowTargetPicker(true)}
               />
@@ -5041,7 +5072,7 @@ export default function App() {
                     >
                       <span className="flex items-center gap-1.5 font-bold text-[#F6F7FB] truncate">
                         <Target size={12} className="text-[#E6BE73] shrink-0" />
-                        <span className="truncate">{targetExam.name}</span>
+                        <span className="break-words text-left">{targetExam.name}</span>
                       </span>
                       <span className="text-[10px] font-bold text-[#E6BE73] shrink-0">Switch ›</span>
                     </button>
@@ -5073,6 +5104,7 @@ export default function App() {
                     <p className="px-3 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--rk-muted)]">Study Hub</p>
                     {[
                       { label: 'Home Dashboard', icon: Home, active: activeTab === 'home' && !selectedExamId && !specialView, onClick: () => { playTick(); clearOverlayViews(); setActiveTab('home'); } },
+                      { label: 'Practice', icon: BookOpen, active: activeTab === 'practice' && !specialView, onClick: () => { playTick(); clearOverlayViews(); setActiveTab('practice'); setSelectedExamId(targetExam.id); setExamInnerTab('mock'); } },
                       { label: `All Exams (${appState.exams.length} Govt, NEET & JEE)`, icon: Compass, active: activeTab === 'exams' && !selectedExamId && !specialView, onClick: () => { playTick(); clearOverlayViews(); setActiveTab('exams'); } },
                       { label: 'Mock Tests', icon: Play, active: Boolean(selectedExamId) && examInnerTab === 'mock', onClick: () => { playTick(); clearOverlayViews(); setSelectedExamId(targetExam.id); setExamInnerTab('mock'); } },
                       { label: 'PYQ Vault', icon: BookOpen, active: Boolean(selectedExamId) && examInnerTab === 'pyq', onClick: () => { playTick(); clearOverlayViews(); setSelectedExamId(targetExam.id); setExamInnerTab('pyq'); } },
@@ -5147,7 +5179,7 @@ export default function App() {
                     >
                       <span className="flex items-center gap-3 min-w-0">
                         <BarChart3 size={16} className="text-[var(--rk-terracotta)] shrink-0" />
-                        <span>Performance Insights</span>
+                        <span>Stats</span>
                       </span>
                       {activeTab === 'insights' && !specialView && <span className="w-1.5 h-1.5 rounded-full bg-[var(--rk-gold)] shrink-0" />}
                     </button>
@@ -5346,12 +5378,18 @@ export default function App() {
         open={showTargetPicker}
         exams={appState.exams}
         targetExamId={appState.targetExamId}
+        userVotes={appState.userVotes[appState.user.email.toLowerCase()] || []}
         isDark={isDark}
         onClose={() => setShowTargetPicker(false)}
+        onVote={handleVoteExam}
         onSelect={(exam) => {
           setAppState((prev) => ({ ...prev, targetExamId: exam.id, hasSelectedExam: true }));
+          if (activeTab === 'practice' || selectedExamId) {
+            setSelectedExamId(exam.id);
+            setExamInnerTab('mock');
+          }
           setShowTargetPicker(false);
-          showToast(`Target exam set to ${exam.name}`, 'success');
+          showToast(`Active exam set to ${exam.name}`, 'success');
         }}
       />
 
@@ -5541,6 +5579,7 @@ function ExamDetailScreen({
   onStartTest,
   onViewAttempt,
   onNoteReadComplete,
+  onNotify,
   registerBackHandler,
   onBackDepthChange
 }) {
@@ -5549,7 +5588,7 @@ function ExamDetailScreen({
   const [pyqSubject, setPyqSubject] = useState(null);
   const [pyqYear, setPyqYear] = useState('All');
 
-  const [mockFolder, setMockFolder] = useState(innerTab === 'mock' ? initialFolder : null); // null | 'full' | 'chapter' | 'sectional'
+  const [mockFolder, setMockFolder] = useState(innerTab === 'mock' ? (initialFolder || 'chapter') : null); // null | 'full' | 'chapter' | 'sectional'
   const [mockSubject, setMockSubject] = useState(null);
   const [mockChapterSlug, setMockChapterSlug] = useState(null);
   const [chapterPriorityFilter, setChapterPriorityFilter] = useState('All'); // 'All' | 'High' | 'Medium' | 'Low'
@@ -5658,7 +5697,7 @@ function ExamDetailScreen({
       setPyqFolder(initialFolder || null);
       setMockFolder(null);
     } else if (innerTab === 'mock') {
-      setMockFolder(initialFolder || null);
+      setMockFolder((current) => initialFolder || current || 'chapter');
       setPyqFolder(null);
     } else {
       setPyqFolder(null);
@@ -6220,7 +6259,7 @@ function ExamDetailScreen({
           </button>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <h1 className="font-display text-[17px] sm:text-2xl font-extrabold tracking-tight text-[var(--rk-ink)] truncate">
+              <h1 className="font-display text-[17px] sm:text-2xl font-extrabold tracking-tight text-[var(--rk-ink)] break-words leading-tight">
                 {exam.name}
               </h1>
               <span className="pill-mint text-[9px] sm:text-[10px] font-mono-num font-extrabold uppercase px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
@@ -6249,20 +6288,29 @@ function ExamDetailScreen({
         </div>
       </div>
 
-      {/* Spring-Sliding layoutId Cockpit Tabs: Mocks | PYQs | Notes */}
-      <div className="rk-surface-sunken p-1.5 rounded-full grid grid-cols-3 gap-1 max-w-md border border-[var(--rk-border)]">
+      {/* Practice cockpit segments: Chapters | PYQs | Full Mocks */}
+      <div className="rk-surface-sunken p-1.5 rounded-full grid grid-cols-3 gap-1 w-full max-w-lg border border-[var(--rk-border)]">
         {[
-          { id: 'mock', label: mockOnlyTests.length > 0 ? `Mocks (${mockOnlyTests.length})` : 'Mocks' },
+          { id: 'chapter', label: `Chapters (${chapterMocks.length})` },
           { id: 'pyq', label: `PYQs (${pyqTests.length})` },
-          { id: 'notes', label: `Notes (${notes.length})` }
+          { id: 'full', label: `Full Mocks (${fullMocks.length})` }
         ].map((tab) => {
-          const active = innerTab === tab.id;
+          const active = tab.id === 'pyq' ? innerTab === 'pyq' : innerTab === 'mock' && mockFolder === tab.id;
           return (
             <button
               key={tab.id}
               type="button"
-              onClick={() => { playTick(); setInnerTab(tab.id); }}
-              className={`rk-tab-transition relative py-2.5 rounded-full text-xs sm:text-sm font-bold ${
+              onClick={() => {
+                playTick();
+                if (tab.id === 'pyq') setInnerTab('pyq');
+                else {
+                  setInnerTab('mock');
+                  setMockFolder(tab.id);
+                  setMockSubject(null);
+                  setMockChapterSlug(null);
+                }
+              }}
+              className={`rk-tab-transition relative py-2.5 px-1 rounded-full text-[11px] sm:text-sm font-bold whitespace-nowrap ${
                 active ? 'text-[var(--rk-action-text)]' : 'text-[var(--rk-muted)] hover:text-[var(--rk-ink)]'
               }`}
             >
@@ -6448,6 +6496,9 @@ function ExamDetailScreen({
                     <button type="button" onClick={() => { playTick(); setMockFolder('chapter'); }} className="rk-btn-primary px-4 py-2 rounded-full text-xs">
                       Open Chapter Mocks
                     </button>
+                    <button type="button" onClick={() => { playTick(); onNotify?.(); }} className="rk-btn-secondary px-4 py-2 rounded-full text-xs inline-flex items-center gap-1.5">
+                      <Bell size={13} /> Notify me
+                    </button>
                     {pyqTests.length > 0 && (
                       <button type="button" onClick={() => { playTick(); setMockFolder(null); setInnerTab('pyq'); }} className="rk-btn-secondary px-4 py-2 rounded-full text-xs">
                         Official PYQs ({pyqTests.length})
@@ -6481,8 +6532,19 @@ function ExamDetailScreen({
               {chapterRegistry ? (
                 renderRegistrySubjectGrid('mock')
               ) : dynamicMockSubjectGroups.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  {dynamicMockSubjectGroups.map((g) => {
+                <>
+                  <div className="relative">
+                    <Search size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--rk-muted)]" />
+                    <input
+                      type="search"
+                      value={chapterSearch}
+                      onChange={(e) => setChapterSearch(e.target.value)}
+                      placeholder="Search subjects or chapter sets..."
+                      className="rk-input w-full rounded-full pl-10 pr-4 py-2.5 text-xs sm:text-sm font-medium"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {dynamicMockSubjectGroups.filter((g) => !chapterSearch.trim() || g.subject.toLowerCase().includes(chapterSearch.trim().toLowerCase())).map((g) => {
                     const st = getSubjectAccent(g.subject);
                     const pct = Math.round((g.doneCount / Math.max(1, g.items.length)) * 100);
                     return (
@@ -6498,7 +6560,7 @@ function ExamDetailScreen({
                           </span>
                           <ChevronRight size={14} className="text-[var(--rk-muted)]" />
                         </div>
-                        <h3 className="font-display text-sm sm:text-base font-extrabold text-[var(--rk-ink)] truncate">{g.subject}</h3>
+                        <h3 className="font-display text-sm sm:text-base font-extrabold text-[var(--rk-ink)] break-words">{g.subject}</h3>
                         <div className="space-y-1">
                           <div className="w-full h-1.5 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
                             {pct > 0 && (
@@ -6513,6 +6575,10 @@ function ExamDetailScreen({
                     );
                   })}
                 </div>
+                {dynamicMockSubjectGroups.filter((g) => !chapterSearch.trim() || g.subject.toLowerCase().includes(chapterSearch.trim().toLowerCase())).length === 0 && (
+                  <div className="rk-surface p-7 text-center text-xs text-[var(--rk-muted)]">No subjects match that search.</div>
+                )}
+                </>
               ) : (
                 <div className="rk-surface p-8 text-center space-y-2">
                   <p className="font-display text-sm font-extrabold text-[var(--rk-ink)]">No Chapter-wise Tests published yet</p>
@@ -6529,10 +6595,12 @@ function ExamDetailScreen({
             const subjDone = countAttemptedIn(subjTests);
             const subjPct = Math.round((subjDone / Math.max(1, subjTests.length || activeMockSubjObj.chapters.length * 5)) * 100);
             const q = chapterSearch.trim().toLowerCase();
+            const priorityRank = { High: 0, Medium: 1, Low: 2 };
             const filteredChapters = activeMockSubjObj.chapters
               .map((ch, idx) => ({ ...ch, num: idx + 1 }))
               .filter((ch) => (chapterPriorityFilter === 'All' ? true : ch.priority === chapterPriorityFilter))
-              .filter((ch) => !q || ch.name.toLowerCase().includes(q) || ch.focus.toLowerCase().includes(q));
+              .filter((ch) => !q || ch.name.toLowerCase().includes(q) || ch.focus.toLowerCase().includes(q))
+              .sort((a, b) => (priorityRank[a.priority] ?? 9) - (priorityRank[b.priority] ?? 9) || a.num - b.num);
             const hiCount = activeMockSubjObj.chapters.filter((c) => c.priority === 'High').length;
             const medCount = activeMockSubjObj.chapters.filter((c) => c.priority === 'Medium').length;
             const lowCount = activeMockSubjObj.chapters.filter((c) => c.priority === 'Low').length;
@@ -7041,8 +7109,11 @@ function ExamDetailScreen({
               <div className="space-y-3">
                 {filteredFullPyqs.map((test) => renderTestCard(test, false))}
                 {filteredFullPyqs.length === 0 && (
-                  <div className="rk-surface p-8 text-center text-sm font-semibold text-[var(--rk-muted)]">
-                    No full PYQ papers found for this year.
+                  <div className="rk-surface p-8 text-center space-y-3">
+                    <p className="text-sm font-semibold text-[var(--rk-muted)]">No full PYQ papers found for this year.</p>
+                    <button type="button" onClick={() => { playTick(); onNotify?.(); }} className="rk-btn-secondary px-4 py-2 rounded-full text-xs inline-flex items-center gap-1.5">
+                      <Bell size={13} /> Notify me
+                    </button>
                   </div>
                 )}
               </div>
@@ -7109,6 +7180,9 @@ function ExamDetailScreen({
                   <p className="text-xs max-w-xs mx-auto text-[var(--rk-muted)]">
                     Subject-wise PYQ sets for {exam.name} will appear here once published from Admin Studio.
                   </p>
+                  <button type="button" onClick={() => { playTick(); onNotify?.(); }} className="rk-btn-secondary px-4 py-2 rounded-full text-xs inline-flex items-center gap-1.5">
+                    <Bell size={13} /> Notify me
+                  </button>
                 </div>
               )}
             </div>
