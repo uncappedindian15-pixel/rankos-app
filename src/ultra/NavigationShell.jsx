@@ -228,7 +228,7 @@ export function UltraTopBar({
             transition={ULTRA_SPRINGS.tap}
             onClick={onOpenDrawer}
             aria-label="Open navigation menu"
-            className="lg:hidden rk-btn-secondary w-9 h-9 sm:w-10 sm:h-10 rounded-[12px] flex items-center justify-center shrink-0"
+            className="lg:hidden rk-btn-secondary w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-[12px] flex items-center justify-center shrink-0"
           >
             <Menu size={17} />
           </motion.button>
@@ -240,7 +240,7 @@ export function UltraTopBar({
             aria-label="Open RANKOS home"
           >
             <div
-              className="lg:hidden w-9 h-9 rounded-full flex items-center justify-center border shrink-0"
+              className="lg:hidden w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center border shrink-0"
               style={{
                 backgroundColor: isDark ? '#0B0E15' : 'var(--rk-nav-core-bg-solid, #0B1221)',
                 borderColor: isDark ? 'rgba(230,190,115,0.45)' : 'rgba(11,18,33,0.2)'
@@ -253,7 +253,7 @@ export function UltraTopBar({
                 <span className="font-display text-[16px] sm:text-[19px] font-extrabold tracking-tight text-[var(--rk-ink)] truncate">
                   <span className="hidden sm:inline lg:hidden">RANKOS</span>
                   <span className="hidden lg:inline">
-                    Hello, {appState.user?.firstName || 'Aspirant'}
+                    {appState.user ? `Hello, ${appState.user.firstName || 'Aspirant'}` : 'RANKOS'}
                   </span>
                 </span>
                 <span className="hidden sm:inline-flex px-1.5 py-0.5 rounded-md text-[9px] font-mono-num font-extrabold uppercase tracking-widest rk-pill-gold shrink-0">
@@ -309,7 +309,7 @@ export function UltraTopBar({
               type="button"
               whileTap={{ scale: 0.94 }}
               onClick={onSignIn}
-              className="rk-btn-primary h-9 w-9 sm:w-auto px-0 sm:px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap"
+              className="rk-btn-primary w-[44px] h-[44px] sm:h-9 sm:w-auto px-0 sm:px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap"
               title="Sign in to save progress"
             >
               <LogIn size={13} />
@@ -349,7 +349,7 @@ export function UltraTopBar({
             whileTap={{ scale: 0.92 }}
             onClick={onOpenSearch}
             aria-label="Search tests and notes"
-            className="rk-btn-secondary w-9 h-9 rounded-full flex items-center justify-center shrink-0"
+            className="rk-btn-secondary w-[44px] h-[44px] min-w-[44px] min-h-[44px] sm:w-9 sm:h-9 sm:min-w-0 sm:min-h-0 rounded-full flex items-center justify-center shrink-0"
             title="Search (Ctrl+K)"
           >
             <Search size={15} />
@@ -389,7 +389,7 @@ export function UltraTopBar({
             transition={ULTRA_SPRINGS.bounce}
             onClick={() => { playTick(); onToggleTheme(); }}
             aria-label={isDark ? 'Switch to Platinum Light theme' : 'Switch to NOVA Obsidian Dark theme'}
-            className="rk-btn-secondary w-9 h-9 p-0 sm:w-auto sm:px-3 rounded-full flex items-center justify-center gap-1.5 text-[11px] font-bold shrink-0"
+            className="rk-btn-secondary w-[44px] h-[44px] min-w-[44px] min-h-[44px] sm:h-9 sm:min-h-0 p-0 sm:w-auto sm:px-3 rounded-full flex items-center justify-center gap-1.5 text-[11px] font-bold shrink-0"
             title={isDark ? 'Switch to Platinum Light' : 'Switch to NOVA Obsidian Dark'}
           >
             <AnimatePresence mode="wait" initial={false}>

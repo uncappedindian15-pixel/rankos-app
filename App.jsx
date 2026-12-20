@@ -759,6 +759,14 @@ function BadgeGlyph({ icon, size = 13 }) {
   return <Sparkles size={size} />;
 }
 
+// Two-letter initials from a display name (e.g. "Pratik Singh" -> "PS"); falls back to one letter.
+function getUserInitials(name = '') {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'A';
+  if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+  return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+}
+
 function CharacterAvatar({ avatarId, size = 44, fallbackInitial = 'A', className = '' }) {
   const [imgFailed, setImgFailed] = useState(false);
   const meta = CHARACTER_AVATARS.find((a) => a.id === avatarId);
@@ -4275,6 +4283,14 @@ export default function App() {
     isOwner
   }), [activeTab, selectedExamId, activeSession, specialView, isAdminMode, isOwner]);
 
+  // Every route/tab switch and every CBT launch starts at the top (instant, no half-finished smooth scroll).
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    const main = document.querySelector('[data-scroll-container="active"]');
+    if (main && main.scrollTop > 0) main.scrollTop = 0;
+  }, [activeTab, activeSession?.test?.id]);
+
   useEffect(() => {
     if (!routeHydratedRef.current || authChecking) return;
     if (pendingDeepRouteRef.current && !activeSession) return;
@@ -4786,6 +4802,7 @@ export default function App() {
               />
             ) : activeTab === 'home' ? (
               <UltraHomeDashboard
+                hydrated={!authChecking}
                 appState={appState}
                 setAppState={setAppState}
                 targetExam={targetExam}
@@ -5089,14 +5106,14 @@ export default function App() {
                       title="Change Character Avatar"
                     >
                       <div className="relative shrink-0">
-                        <CharacterAvatar avatarId={appState.avatarId} size={46} fallbackInitial={appState.user.photoInitial} />
+                        <CharacterAvatar avatarId={appState.avatarId} size={46} fallbackInitial={getUserInitials(appState.user.displayName || appState.user.photoInitial)} />
                         <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#E6BE73] border border-[#07080D] flex items-center justify-center text-[#090A0D]">
                           <Edit3 size={9} />
                         </span>
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-extrabold text-[var(--rk-ink)] truncate group-hover:text-[var(--rk-bento-accent)] transition-colors">{appState.user.displayName}</p>
-                        <p className="text-[11px] text-[var(--rk-muted)] truncate" title={appState.user.email || undefined}>{appState.user.email || 'Guest Mode'}</p>
+                        <p className="text-[11px] text-[var(--rk-muted)] break-all leading-snug" title={appState.user.email || undefined}>{appState.user.email || 'Guest Mode'}</p>
                       </div>
                     </button>
                     <button
@@ -5125,10 +5142,10 @@ export default function App() {
                   )}
 
                   <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
-                    <span className="text-[#E6BE73] font-mono-num">
+                    <span className="text-[var(--rk-ink-2)] font-mono-num">
                       LVL {rankTier.level} • {rankTier.name} • {(appState.xp || 0).toLocaleString()} XP
                     </span>
-                    <span className="bg-[#E6BE73]/20 text-[#F8E1A6] px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0 font-mono-num">
+                    <span className="bg-[var(--rk-bento-soft)] text-[var(--rk-ink)] border border-[var(--rk-border)] px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0 font-mono-num">
                       <Flame size={11} /> {formatCount(appState.streakDays, 'day')}
                     </span>
                   </div>

@@ -549,9 +549,9 @@ export function TestEngineScreen({
   };
 
   return (
-    <div data-mood="calm" className="min-h-screen flex flex-col bg-[var(--rk-bg-0)] text-[var(--rk-ink)]">
+    <div data-mood="calm" className="h-[100dvh] flex flex-col overflow-hidden bg-[var(--rk-bg-0)] text-[var(--rk-ink)]">
       {/* CALM MODE CBT HEADER (360px-SAFE, ZERO ORNAMENT) */}
-      <header className="sticky top-0 z-30 bg-[var(--rk-surface-1)] border-b border-[var(--rk-border-strong)]">
+      <header className="sticky top-0 z-30 shrink-0 bg-[var(--rk-surface-1)] border-b border-[var(--rk-border-strong)]">
         <div className="max-w-6xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <button
@@ -675,7 +675,7 @@ export function TestEngineScreen({
       </header>
 
       {/* MAIN CBT STAGE (Touch-Swipe Enabled on Mobile) */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 pt-4 pb-28 grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <main data-scroll-container="active" className="flex-1 min-h-0 overflow-y-auto max-w-6xl w-full mx-auto px-3 sm:px-4 pt-4 pb-28 grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div
           className="lg:col-span-8 space-y-4 min-w-0"
           onTouchStart={handleCardTouchStart}
@@ -794,7 +794,7 @@ export function TestEngineScreen({
                     >
                       {String.fromCharCode(65 + idx)}
                     </span>
-                    <span className="font-medium flex-1 min-w-0 overflow-x-auto">
+                    <span className="rk-option-math font-medium flex-1 min-w-0">
                       <RichMathText text={opt} />
                     </span>
                     {isPracticeAnswered && isCorrect && <CheckCircle2 size={18} className="text-[var(--rk-success)] shrink-0" />}

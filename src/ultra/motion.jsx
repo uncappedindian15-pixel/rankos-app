@@ -544,12 +544,12 @@ export function ScrollToTopPill() {
           transition={ULTRA_SPRINGS.tap}
           onClick={() => {
             playTick();
+            // Reset every scroller (window + active container) instantly. A smooth scroll
+            // on one element could be interrupted by the next scroll event and stop mid-way.
             const target = getActiveScrollContainer();
-            if (target && typeof target.scrollTo === 'function') {
-              target.scrollTo({ top: 0, behavior: 'smooth' });
-            } else {
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
+            if (target && typeof target.scrollTo === 'function') target.scrollTo({ top: 0, behavior: 'instant' });
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
           }}
           aria-label="Scroll back to top"
           className="rk-gpu-tap fixed bottom-24 mb-3 right-4 lg:bottom-7 lg:right-7 lg:mb-0 z-30 rk-glass-dock h-10 px-3.5 rounded-full border border-[var(--rk-border-strong)] flex items-center gap-1.5 text-xs font-extrabold text-[var(--rk-ink)] shadow-lg"
