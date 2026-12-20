@@ -1,0 +1,168 @@
+import React from 'react';
+
+/*
+ * RANKOS primitives. Presentation only: no data access, no side effects.
+ * Colours come from --rk-* tokens so light/dark themes stay consistent.
+ */
+
+const cx = (...parts) => parts.filter(Boolean).join(' ');
+
+/* ---------- Card ---------- */
+export function Card({ as: Tag = 'div', interactive = false, className = '', children, ...rest }) {
+  return (
+    <Tag
+      className={cx(
+        'rounded-[var(--rk-r-md)] border border-[var(--rk-border)] bg-[var(--rk-surface-1)] p-4 sm:p-5',
+        'shadow-[var(--rk-elev-1)]',
+        interactive && 'rk-press rk-focus-ring cursor-pointer hover:border-[var(--rk-border-strong)]',
+        className
+      )}
+      {...rest}
+    >
+      {children}
+    </Tag>
+  );
+}
+
+/* ---------- Button ----------
+   variant: primary | secondary | ghost. Min 44px tap target. */
+const BUTTON_VARIANTS = {
+  primary: 'bg-[var(--rk-action)] text-[var(--rk-action-text)] hover:bg-[var(--rk-action-hover)]',
+  secondary: 'bg-[var(--rk-surface-2)] text-[var(--rk-ink)] border border-[var(--rk-border-strong)]',
+  ghost: 'bg-transparent text-[var(--rk-ink)]'
+};
+export function Button({ variant = 'primary', className = '', type = 'button', children, ...rest }) {
+  return (
+    <button
+      type={type}
+      className={cx(
+        'rk-press rk-focus-ring inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-[var(--rk-r-sm)] text-[14px] font-bold',
+        'disabled:opacity-50 disabled:pointer-events-none',
+        BUTTON_VARIANTS[variant] || BUTTON_VARIANTS.primary,
+        className
+      )}
+      {...rest}
+    >
+      {children}
+    </button>
+  );
+}
+
+/* ---------- Chip / Badge ----------
+   tone: neutral | success | warning | danger | info. Always pairs colour with text. */
+const TONES = {
+  neutral: 'bg-[var(--rk-surface-2)] text-[var(--rk-muted)] border-[var(--rk-border)]',
+  success: 'bg-[rgba(16,185,129,0.12)] text-[var(--rk-success)] border-[rgba(16,185,129,0.35)]',
+  warning: 'bg-[rgba(245,158,11,0.12)] text-[var(--rk-gold)] border-[rgba(245,158,11,0.35)]',
+  danger: 'bg-[rgba(225,29,72,0.12)] text-[var(--rk-danger)] border-[rgba(225,29,72,0.35)]',
+  info: 'bg-[var(--rk-action-soft)] text-[var(--rk-action-ink)] border-[var(--rk-action-border)]'
+};
+export function Chip({ tone = 'neutral', icon: Icon, className = '', children }) {
+  return (
+    <span
+      className={cx(
+        'inline-flex items-center gap-1 h-7 px-2.5 rounded-full border text-[12px] font-bold whitespace-nowrap max-w-full',
+        TONES[tone] || TONES.neutral,
+        className
+      )}
+    >
+      {Icon ? <Icon size={12} aria-hidden="true" /> : null}
+      <span className="truncate">{children}</span>
+    </span>
+  );
+}
+export const Badge = Chip;
+
+/* ---------- Skeleton ---------- */
+export function Skeleton({ className = '', 'aria-label': label = 'Loading' }) {
+  return <div role="status" aria-label={label} className={cx('rk-skeleton', className)} />;
+}
+
+/* ---------- ProgressRing ----------
+   Accessible: role=img with a text value; stroke animates via CSS transition (no layout). */
+export function ProgressRing({ value = 0, size = 64, stroke = 6, label, color = 'var(--rk-action)', trackColor = 'var(--rk-surface-3)', children }) {
+  const pct = Math.max(0, Math.min(100, Number(value) || 0));
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  return (
+    <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={label || `${Math.round(pct)} percent`} className="-rotate-90">
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={trackColor} strokeWidth={stroke} />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke={color}
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={c}
+          strokeDashoffset={c * (1 - pct / 100)}
+          style={{ transition: 'stroke-dashoffset 600ms cubic-bezier(0.22,1,0.36,1)' }}
+        />
+      </svg>
+      {children ? <div className="absolute inset-0 flex items-center justify-center">{children}</div> : null}
+    </div>
+  );
+}
+
+/* ---------- EmptyState ---------- */
+export function EmptyState({ illustration, title, body, action }) {
+  return (
+    <div className="flex flex-col items-center text-center gap-3 py-8 px-4">
+      {illustration ? <div className="w-28 h-28 text-[var(--rk-action)]" aria-hidden="true">{illustration}</div> : null}
+      <h3 className="text-[var(--rk-type-lg)] font-extrabold text-[var(--rk-ink)]">{title}</h3>
+      {body ? <p className="rk-body text-[var(--rk-muted)] max-w-[32ch]">{body}</p> : null}
+      {action || null}
+    </div>
+  );
+}
+
+/* ---------- StatTile ---------- */
+export function StatTile({ label, value, hint, icon: Icon, tone = 'neutral' }) {
+  const iconTone = tone === 'warning' ? 'text-[var(--rk-gold)]' : 'text-[var(--rk-action-ink)]';
+  return (
+    <Card className="flex flex-col gap-1.5 min-w-0">
+      <div className="flex items-center justify-between gap-2">
+        <span className="rk-caption font-bold uppercase tracking-wide text-[var(--rk-muted)] truncate">{label}</span>
+        {Icon ? <Icon size={14} className={iconTone} aria-hidden="true" /> : null}
+      </div>
+      <span className="font-mono-num text-[var(--rk-type-xl)] font-extrabold text-[var(--rk-ink)] leading-none">{value}</span>
+      {hint ? <span className="rk-caption text-[var(--rk-muted)] truncate">{hint}</span> : null}
+    </Card>
+  );
+}
+
+/* ---------- Segmented control (tabs) ----------
+   Keyboard: arrow keys move selection. role=tablist for screen readers. */
+export function SegmentedControl({ options, value, onChange, label = 'View' }) {
+  const onKeyDown = (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const idx = options.findIndex((o) => o.value === value);
+    const next = options[(idx + (e.key === 'ArrowRight' ? 1 : -1) + options.length) % options.length];
+    onChange(next.value);
+  };
+  return (
+    <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className="inline-flex max-w-full overflow-x-auto rounded-full bg-[var(--rk-surface-2)] border border-[var(--rk-border)] p-1 gap-1">
+      {options.map((o) => {
+        const selected = o.value === value;
+        return (
+          <button
+            key={o.value}
+            type="button"
+            role="tab"
+            aria-selected={selected}
+            tabIndex={selected ? 0 : -1}
+            onClick={() => onChange(o.value)}
+            className={cx(
+              'rk-press rk-focus-ring min-h-[36px] px-3.5 rounded-full text-[13px] font-bold whitespace-nowrap',
+              selected ? 'bg-[var(--rk-action)] text-[var(--rk-action-text)]' : 'text-[var(--rk-muted)]'
+            )}
+          >
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}

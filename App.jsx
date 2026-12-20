@@ -2,16 +2,9 @@ import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { motion, AnimatePresence, MotionConfig, useReducedMotion, useMotionValue, useTransform } from 'framer-motion';
 import { UltraLeftOsRail, UltraTopBar, UltraMobileDock, UltraQuickLaunchSheet } from './src/ultra/NavigationShell';
 import { UltraOnboardingScreen } from './src/ultra/AuthAndOnboarding';
-import { GuestAuthSheet } from './src/ultra/GuestAuthSheet';
-import { InstallBottomSheet } from './src/ultra/InstallBottomSheet';
 import { BrowserEnvBanner } from './src/ultra/BrowserEnvBanner';
 import { getBrowserEnv } from './src/utils/browserEnv';
 import { UltraHomeDashboard } from './src/ultra/HomeDashboard';
-import { UltraExamsDirectory } from './src/ultra/ExamsExperience';
-import { UltraFocusTimerScreen, UltraSpeedBlitzScreen, UltraLeaderboardScreen } from './src/ultra/ArcadeAndFocus';
-import { UltraProfileScreen } from './src/ultra/ProfileAndRevise';
-import { UltraCommandPalette } from './src/ultra/CommandPalette';
-import { DynamicIslandToast, UltraAvatarShowcaseModal, UltraTargetExamModal, UltraConfirmModal } from './src/ultra/CollectorOverlays';
 import { AnimatedProgressRing, ScrollToTopPill, SculptedEmptyState } from './src/ultra/motion';
 import { playTick, playChime, playSuccess, playSoftTap } from './src/ultra/sound';
 import {
@@ -27,14 +20,29 @@ import {
 } from './src/services/firebase';
 import { offlineCache } from './src/services/offlineCache';
 import { ApiClientError, startServerTest, submitServerTest } from './src/services/apiClient';
-import { PassModal } from './src/features/billing/PassModal.jsx';
 import { RichMathText, getBilingualText, isValidBilingualSolutionField } from './src/shared/content.jsx';
 import { computeUserLevelStats, RANKOS_LEVEL_TIERS, formatCount } from './src/shared/testUtils';
-import { ReviseSuperHub } from './src/features/revise/ReviseSuperHub.jsx';
-import { TestEngineScreen } from './src/features/cbt-engine/TestEngine.jsx';
-import { ScorecardScreen } from './src/features/scorecard/Scorecard.jsx';
 import { buildRankosRoute, currentRankosUrl, parseRankosRoute } from './src/services/router';
 import { AppStateProvider } from './src/app/AppStateContext.jsx';
+// Lazy route/overlay boundaries (see src/app/lazyScreens.jsx). Same names and props as before.
+import {
+  UltraExamsDirectory,
+  UltraFocusTimerScreen,
+  UltraSpeedBlitzScreen,
+  UltraLeaderboardScreen,
+  UltraProfileScreen,
+  UltraCommandPalette,
+  DynamicIslandToast,
+  UltraAvatarShowcaseModal,
+  UltraTargetExamModal,
+  UltraConfirmModal,
+  PassModal,
+  ReviseSuperHub,
+  TestEngineScreen,
+  ScorecardScreen,
+  GuestAuthSheet,
+  InstallBottomSheet
+} from './src/app/lazyScreens.jsx';
 
 const LazyOwnerAdminStudio = React.lazy(() => import('./src/features/admin/OwnerAdminStudio.jsx'));
 import {
