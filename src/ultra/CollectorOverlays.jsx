@@ -28,10 +28,10 @@ export function DynamicIslandToast({ toast, isDark }) {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -18, scale: 0.9 }}
           transition={ULTRA_SPRINGS.bounce}
-          className="fixed top-4 left-1/2 -translate-x-1/2 z-[70] max-w-[92vw]"
+          className="fixed top-4 left-1/2 -translate-x-1/2 z-[70] w-[min(92vw,28rem)] max-w-[calc(100vw-1rem)]"
         >
           <div
-            className="relative overflow-hidden px-4 py-2.5 rounded-full border backdrop-blur-2xl flex items-center gap-2.5 shadow-2xl"
+            className="relative min-w-0 max-w-full overflow-hidden px-4 py-2.5 rounded-full border backdrop-blur-2xl flex items-center gap-2.5 shadow-2xl"
             style={{
               backgroundColor: isDark ? 'rgba(9, 12, 19, 0.94)' : 'rgba(11, 18, 33, 0.94)',
               borderColor: isDark ? 'rgba(230,190,115,0.34)' : 'rgba(255,255,255,0.16)',
@@ -50,7 +50,7 @@ export function DynamicIslandToast({ toast, isDark }) {
                 style={{ backgroundColor: toneColor }}
               />
             </span>
-            <span className="text-xs font-bold tracking-wide truncate max-w-[72vw] sm:max-w-sm">
+            <span className="min-w-0 flex-1 text-xs font-bold tracking-wide line-clamp-2 break-words whitespace-normal">
               {toast.message}
             </span>
             {/* Smooth Auto-Drain Micro-Hairline */}

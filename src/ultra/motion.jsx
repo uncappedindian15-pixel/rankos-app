@@ -2,7 +2,7 @@ import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, ArrowUp, Calendar, FileText, Flame, Sparkles, Check, Compass } from 'lucide-react';
 import { playTick } from './sound';
-import { computeUserLevelStats, RANKOS_LEVEL_TIERS } from '../shared/testUtils';
+import { computeUserLevelStats, RANKOS_LEVEL_TIERS, formatCount } from '../shared/testUtils';
 
 // ================================================================
 // RANKOS ULTRA PRO MAX — MOTION SPRINGS & CHOREOGRAPHY
@@ -175,7 +175,7 @@ export function EclipseHalo({ size = 112, isDark = true, children, className = '
         aria-hidden="true"
         animate={{ scale: [1, 1.07, 1], opacity: [0.55, 0.92, 0.55] }}
         transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute inset-[-6px] rounded-full pointer-events-none"
+        className="rk-ambient-motion absolute inset-[-6px] rounded-full pointer-events-none"
         style={{
           background: isDark
             ? 'radial-gradient(circle, rgba(230,190,115,0.42) 0%, rgba(230,190,115,0.08) 58%, transparent 74%)'
@@ -187,7 +187,7 @@ export function EclipseHalo({ size = 112, isDark = true, children, className = '
         aria-hidden="true"
         animate={{ rotate: 360 }}
         transition={{ duration: 14, repeat: Infinity, ease: 'linear' }}
-        className="absolute inset-0 rounded-full pointer-events-none"
+        className="rk-ambient-motion absolute inset-0 rounded-full pointer-events-none"
         style={{
           padding: 2,
           background: isDark
@@ -229,11 +229,17 @@ export function AnimatedProgressRing({
 
   return (
     <div className="relative inline-flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
+      <svg
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        className="-rotate-90"
+        style={isDark ? { filter: 'drop-shadow(0 0 3px rgba(250,234,172,0.22))' } : undefined}
+      >
         <defs>
           <linearGradient id={uid} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor={isDark ? '#FAEAAC' : '#2557F5'} />
-            <stop offset="100%" stopColor={isDark ? '#C69842' : '#0B1221'} />
+            <stop offset="0%" stopColor={isDark ? '#FFF4C7' : '#2557F5'} />
+            <stop offset="100%" stopColor={isDark ? '#E6BE73' : '#0B1221'} />
           </linearGradient>
         </defs>
         <circle
@@ -241,7 +247,7 @@ export function AnimatedProgressRing({
           cy={size / 2}
           r={r}
           fill="none"
-          stroke={isDark ? 'rgba(229,186,105,0.14)' : 'rgba(14,27,43,0.10)'}
+          stroke={isDark ? 'rgba(250,234,172,0.30)' : 'rgba(14,27,43,0.10)'}
           strokeWidth={strokeWidth}
         />
         <motion.circle
@@ -268,10 +274,10 @@ export function AnimatedProgressRing({
               : size <= 92
               ? 'text-[18px]'
               : 'text-[22px]'
-          } font-extrabold leading-none text-[var(--rk-ink)]`}
+          } font-extrabold leading-none ${isDark ? 'text-[#FFF4C7]' : 'text-[var(--rk-ink)]'}`}
         />
         {label && size > 68 && (
-          <span className="text-[9px] font-bold tracking-[0.14em] uppercase mt-1 text-[var(--rk-muted)]">
+          <span className={`text-[9px] font-bold tracking-[0.14em] uppercase mt-1 ${isDark ? 'text-white/75' : 'text-[var(--rk-muted)]'}`}>
             {label}
           </span>
         )}
@@ -502,13 +508,33 @@ export function InteractiveTrendChart({ data = [], isDark = true, height = 74 })
 export function ScrollToTopPill() {
   const [visible, setVisible] = useState(false);
 
+  const getActiveScrollContainer = () => {
+    if (typeof document === 'undefined') return null;
+    const marked = document.querySelector('[data-scroll-container="active"]');
+    if (marked) {
+      const styles = window.getComputedStyle(marked);
+      const canScroll = marked.scrollHeight > marked.clientHeight + 8
+        && ['auto', 'scroll'].includes(styles.overflowY);
+      if (canScroll) return marked;
+    }
+    return document.scrollingElement || document.documentElement;
+  };
+
   useEffect(() => {
     const onScroll = () => {
-      setVisible(window.scrollY > 520);
+      const target = getActiveScrollContainer();
+      const top = target === document.documentElement || target === document.body
+        ? window.scrollY
+        : target?.scrollTop || 0;
+      setVisible(top > 520);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('scroll', onScroll, { passive: true, capture: true });
     onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      document.removeEventListener('scroll', onScroll, true);
+    };
   }, []);
 
   return (
@@ -523,10 +549,15 @@ export function ScrollToTopPill() {
           transition={ULTRA_SPRINGS.tap}
           onClick={() => {
             playTick();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            const target = getActiveScrollContainer();
+            if (target && typeof target.scrollTo === 'function') {
+              target.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
           }}
           aria-label="Scroll back to top"
-          className="fixed bottom-24 right-4 lg:bottom-7 lg:right-7 z-30 rk-glass-dock h-10 px-3.5 rounded-full border border-[var(--rk-border-strong)] flex items-center gap-1.5 text-xs font-extrabold text-[var(--rk-ink)] shadow-lg"
+          className="rk-gpu-tap fixed bottom-24 mb-3 right-4 lg:bottom-7 lg:right-7 lg:mb-0 z-30 rk-glass-dock h-10 px-3.5 rounded-full border border-[var(--rk-border-strong)] flex items-center gap-1.5 text-xs font-extrabold text-[var(--rk-ink)] shadow-lg"
         >
           <ArrowUp size={14} className="text-[var(--rk-terracotta)]" />
           <span className="hidden sm:inline">Top</span>
@@ -637,7 +668,7 @@ export function MissionRoadmap({ xp = 0, attempts = [], streak = 0, isDark = tru
                     aria-hidden="true"
                     animate={{ scale: [1, 1.55, 1], opacity: [0.55, 0, 0.55] }}
                     transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-                    className="absolute inset-0 rounded-full border"
+                    className="rk-ambient-motion absolute inset-0 rounded-full border"
                     style={{ borderColor: isDark ? '#E6BE73' : '#2557F5' }}
                   />
                 )}
@@ -747,8 +778,8 @@ export function ExamAdmitPass({
             </span>
             <span className="font-mono-num text-sm font-extrabold text-[var(--rk-ink)] mt-0.5 block truncate">
               {daysLeft !== null && daysLeft !== undefined
-                ? `${daysLeft}d${dailyPace ? ` · ${dailyPace}/day` : ' · —/day'}`
-                : dailyPace ? `${dailyPace}/day` : 'Set date · —/day'}
+                ? `${formatCount(daysLeft, 'day')}${dailyPace ? ` · ${formatCount(dailyPace, 'paper')}/day` : ' · —/day'}`
+                : dailyPace ? `${formatCount(dailyPace, 'paper')}/day` : 'Set date · —/day'}
             </span>
           </button>
           <div>
@@ -757,7 +788,7 @@ export function ExamAdmitPass({
               <span>Papers</span>
             </div>
             <p className="font-mono-num text-sm font-extrabold text-[var(--rk-ink)] mt-0.5">
-              {displayedPaperCount} {displayedPaperCount === 1 ? 'Paper' : 'Papers'}
+              {formatCount(displayedPaperCount, 'Paper', 'Papers')}
             </p>
           </div>
           <div>
@@ -766,7 +797,7 @@ export function ExamAdmitPass({
               <span>Notes</span>
             </div>
             <p className="font-mono-num text-sm font-extrabold text-[var(--rk-ink)] mt-0.5">
-              {noteCount} {noteCount === 1 ? 'Guide' : 'Guides'}
+              {formatCount(noteCount, 'Guide', 'Guides')}
             </p>
           </div>
         </div>

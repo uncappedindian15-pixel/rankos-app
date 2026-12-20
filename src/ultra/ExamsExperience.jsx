@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM } from './motion';
 import { playTick } from './sound';
+import { formatCount } from '../shared/testUtils';
 
 // ================================================================
 // ULTRA PRO MAX EXAMS DIRECTORY (Mini Admit Passes + Community Queue)
@@ -103,7 +104,7 @@ export function UltraExamsDirectory({
               type="button"
               whileTap={{ scale: 0.95 }}
               onClick={() => setCategory(cat)}
-              className={`relative px-4 h-9 rounded-full text-xs font-bold whitespace-nowrap transition-colors ${
+              className={`rk-tab-transition relative px-4 h-9 rounded-full text-xs font-bold whitespace-nowrap ${
                 active ? 'text-[var(--rk-action-text)]' : 'rk-btn-secondary'
               }`}
             >
@@ -129,7 +130,7 @@ export function UltraExamsDirectory({
           <span className="text-xs text-[var(--rk-muted)]">Tap any pass to enter its Study Engine</span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="rk-scroll-list grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {liveExams.map((exam) => {
             const examTests = tests.filter((t) => t.exam_id === exam.id);
             const tCount = examTests.length;
@@ -143,7 +144,7 @@ export function UltraExamsDirectory({
             const doneCount = doneSet.size;
             const masteryPct = tCount > 0 ? Math.min(100, Math.round((doneCount / tCount) * 100)) : 0;
             const isTarget = targetExamId === exam.id;
-            const code = (exam.short || exam.name || 'EX').toUpperCase().slice(0, 6);
+            const code = (exam.short || (exam.name === 'NEET UG' ? 'NEET' : exam.name) || 'EX').toUpperCase().slice(0, 6);
 
             return (
               <motion.div
@@ -171,16 +172,16 @@ export function UltraExamsDirectory({
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
-                    <span className="rk-hardware-squircle w-11 h-11 flex items-center justify-center font-display text-xs font-extrabold tracking-wider shrink-0">
-                      {code.slice(0, 3)}
+                    <span className="rk-hardware-squircle w-11 h-11 flex items-center justify-center font-display text-[10px] font-extrabold tracking-tight whitespace-nowrap shrink-0">
+                      {code}
                     </span>
                     <div className="flex items-center gap-1.5 flex-wrap justify-end">
                       {isTarget && (
-                        <span className="rk-pill-gold px-2.5 py-1 rounded-full text-[9px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1">
+                        <span className="rk-pill-gold px-2.5 py-1 rounded-full text-[9px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1 whitespace-nowrap shrink-0">
                           <Target size={10} /> Active Target
                         </span>
                       )}
-                      <span className="pill-mint px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider">
+                      <span className="pill-mint px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap shrink-0">
                         Live
                       </span>
                     </div>
@@ -200,7 +201,9 @@ export function UltraExamsDirectory({
                   <div className="mt-4 space-y-1.5">
                     <div className="flex items-center justify-between text-[10px] font-mono-num">
                       <span className="font-bold text-[var(--rk-muted)]">
-                        {doneCount > 0 ? `${doneCount}/${tCount} papers mastered` : `${tCount} papers · ${nCount} guides`}
+                        {doneCount > 0
+                          ? `${doneCount}/${tCount} ${tCount === 1 ? 'paper' : 'papers'} mastered`
+                          : `${formatCount(tCount, 'paper')} · ${formatCount(nCount, 'guide')}`}
                       </span>
                       <span className={`font-extrabold ${doneCount > 0 ? 'text-[var(--rk-gold-ink)]' : 'text-[var(--rk-muted)]'}`}>
                         {masteryPct}%

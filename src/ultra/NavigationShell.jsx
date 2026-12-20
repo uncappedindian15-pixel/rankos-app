@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { ULTRA_SPRINGS, UltraRankEmblem, AnimatedNumber, computeRoadmapState } from './motion';
 import { isSoundEnabled, toggleSoundEnabled, playTick } from './sound';
+import { formatCount } from '../shared/testUtils';
 
 // ================================================================
 // DESKTOP FLOATING LEFT OS ICON RAIL (Directly inspired by Image 3!)
@@ -278,7 +279,7 @@ export function UltraTopBar({
                   key={item.id}
                   type="button"
                   onClick={() => onSelectTab(item.id)}
-                  className={`relative px-3.5 h-9 rounded-[12px] text-xs font-bold flex items-center gap-1.5 ${
+                  className={`rk-tab-transition relative px-3.5 h-9 rounded-[12px] text-xs font-bold flex items-center gap-1.5 ${
                     active ? 'text-[var(--rk-ink)] rk-pill-gold' : 'text-[var(--rk-muted)]'
                   }`}
                 >
@@ -477,7 +478,7 @@ export function UltraMobileDock({
         transition={ULTRA_SPRINGS.tap}
         onClick={() => onSelectTab(item.id)}
         aria-current={active ? 'page' : undefined}
-        className={`relative flex flex-col items-center justify-center min-h-[50px] py-1 rounded-[18px] transition-colors ${
+        className={`rk-gpu-tap relative flex flex-col items-center justify-center min-h-[50px] py-1 rounded-[18px] transition-colors ${
           active ? 'text-[var(--rk-terracotta)]' : 'text-[var(--rk-muted)]'
         }`}
       >
@@ -525,13 +526,15 @@ export function UltraMobileDock({
   };
 
   return (
-    <nav
-      aria-label="Bottom navigation"
-      className="lg:hidden fixed bottom-3 inset-x-3 z-40 max-w-md mx-auto"
-      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
-    >
-      <div className="rk-glass-dock rounded-[32px] px-2 py-1.5 grid grid-cols-5 items-center relative">
-        {leftTabs.map(renderDockTab)}
+    <>
+      <div className="rk-dock-scrim lg:hidden fixed bottom-0 inset-x-0 z-30 h-28 pointer-events-none" aria-hidden="true" />
+      <nav
+        aria-label="Bottom navigation"
+        className="lg:hidden fixed bottom-3 inset-x-3 z-40 max-w-md mx-auto"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      >
+        <div className="rk-glass-dock rounded-[32px] px-2 py-1.5 grid grid-cols-5 items-center relative">
+          {leftTabs.map(renderDockTab)}
 
         {/* CENTER ELEVATED EMBLEM ORB */}
         <div className="flex items-center justify-center -mt-6">
@@ -554,9 +557,10 @@ export function UltraMobileDock({
           </motion.button>
         </div>
 
-        {rightTabs.map(renderDockTab)}
-      </div>
-    </nav>
+          {rightTabs.map(renderDockTab)}
+        </div>
+      </nav>
+    </>
   );
 }
 
@@ -654,7 +658,7 @@ export function UltraQuickLaunchSheet({
               {[
                 { label: '60s Speed Blitz', sub: 'Combo XP arcade', icon: Zap, onClick: onLaunchBlitz },
                 { label: 'Focus Mode', sub: '25m deep sprint', icon: Timer, onClick: onOpenFocus },
-                { label: 'Mistake Vault', sub: `${mistakesCount} saved Qs`, icon: RotateCcw, onClick: onGoRevise },
+                { label: 'Mistake Vault', sub: `${formatCount(mistakesCount, 'saved question')}`, icon: RotateCcw, onClick: onGoRevise },
                 { label: 'Leaderboard', sub: 'Weekly league', icon: Trophy, onClick: onOpenLeaderboard }
               ].map((action) => {
                 const Icon = action.icon;

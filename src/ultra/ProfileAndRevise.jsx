@@ -12,7 +12,7 @@ import {
 import { TiltSpotlightCard } from './WarPrimitives';
 import { isSoundEnabled, toggleSoundEnabled, playChime, playTick } from './sound';
 import { StudyConsistencyHeatmap } from './StudyHeatmap';
-import { computeUserLevelStats } from '../shared/testUtils';
+import { computeUserLevelStats, formatCount } from '../shared/testUtils';
 
 const ACCENT_SKINS = [
   {
@@ -96,15 +96,19 @@ export function UltraProfileScreen({
     attempts.forEach((a) => {
       const matchedTest = tests.find((t) => t.id === a.testId);
       const sub = matchedTest?.subject || a.subject || 'General';
+      const correct = Number(a.correct);
+      const wrong = Number(a.wrong);
+      const safeCorrect = Number.isFinite(correct) && correct >= 0 ? correct : 0;
+      const safeWrong = Number.isFinite(wrong) && wrong >= 0 ? wrong : 0;
       if (!map[sub]) map[sub] = { correct: 0, attempted: 0 };
-      map[sub].correct += a.correct || 0;
-      map[sub].attempted += (a.correct || 0) + (a.wrong || 0);
+      map[sub].correct += safeCorrect;
+      map[sub].attempted += safeCorrect + safeWrong;
     });
     return Object.entries(map)
       .map(([name, val]) => ({
         name,
         accuracy: val.attempted > 0 ? Math.round((val.correct / val.attempted) * 100) : 0,
-        attempted: val.attempted
+        attempted: Number.isFinite(val.attempted) ? val.attempted : 0
       }))
       .sort((a, b) => a.accuracy - b.accuracy);
   }, [attempts, tests]);
@@ -398,9 +402,11 @@ export function UltraProfileScreen({
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <span className="text-sm font-bold text-[var(--rk-ink)] truncate">{s.name}</span>
-                      <span className="text-[11px] font-mono-num text-[var(--rk-muted)]">
-                        ({s.attempted} Qs)
-                      </span>
+                      {s.attempted > 0 && (
+                        <span className="text-[11px] font-mono-num text-[var(--rk-muted)]">
+                          ({formatCount(s.attempted, 'question', 'questions')})
+                        </span>
+                      )}
                     </div>
                     <div className="flex items-center gap-2.5 shrink-0">
                       <span className="font-mono-num text-xs font-extrabold" style={{ color: tone }}>

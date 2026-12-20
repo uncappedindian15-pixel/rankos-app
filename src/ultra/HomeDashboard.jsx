@@ -22,7 +22,7 @@ import {
   ExamAdmitPass
 } from './motion';
 import { AtmosphericQuoteCard } from './WarPrimitives';
-import { computeUserLevelStats } from '../shared/testUtils';
+import { computeUserLevelStats, formatCount, formatDayCount } from '../shared/testUtils';
 import { playChime, playSoftTap, playTick } from './sound';
 
 // RANKOS HOME COMMAND CENTER
@@ -171,7 +171,7 @@ export function UltraHomeDashboard({
           id: test.id,
           badge: test.category === 'Mock' ? 'Practice Set' : subjectWise ? `${test.subject} Set` : 'Official Paper',
           title: formatCleanTestTitle(test.title, targetExam.name),
-          meta: `${getTestQuestionCount(test)} Qs · ${test.duration_minutes}m · +${marking.positive}/${marking.negative > 0 ? `-${marking.negative}` : '0'}`,
+          meta: `${formatCount(getTestQuestionCount(test), 'question', 'questions')} · ${test.duration_minutes}m · +${marking.positive}/${marking.negative > 0 ? `-${marking.negative}` : '0'}`,
           summary,
           test
         };
@@ -222,7 +222,7 @@ export function UltraHomeDashboard({
     { label: 'Mocks', icon: BookOpen, onClick: () => onOpenExam(targetExam.id, 'mock', 'chapter'), accent: true },
     { label: '60s Blitz', icon: Zap, onClick: onLaunchBlitz },
     { label: 'Focus', icon: Timer, onClick: onOpenFocus },
-    { label: `Vault (${appState.mistakes.length})`, icon: RotateCcw, onClick: onGoRevise },
+    { label: `Vault · ${formatCount(appState.mistakes.length, 'mistake')}`, icon: RotateCcw, onClick: onGoRevise },
     { label: 'Rankers', icon: Trophy, onClick: onOpenLeaderboard }
   ];
 
@@ -296,7 +296,7 @@ export function UltraHomeDashboard({
           {unfinishedTest ? (
             <button type="button" onClick={onDiscardUnfinished} className="text-[11px] font-bold text-[var(--rk-muted)] hover:text-[var(--rk-danger)] shrink-0">Discard saved paper</button>
           ) : (
-            <span className="text-[11px] font-mono-num font-bold text-[var(--rk-muted)] shrink-0">{remainingPapers} papers remaining</span>
+            <span className="text-[11px] font-mono-num font-bold text-[var(--rk-muted)] shrink-0">{formatCount(remainingPapers, 'paper')} remaining</span>
           )}
         </div>
 
@@ -379,7 +379,7 @@ export function UltraHomeDashboard({
           <div className="relative z-10 text-right shrink-0">
             <div className="flex items-baseline gap-1.5">
               <AnimatedNumber value={streakDays} className="text-4xl font-extrabold leading-none text-white" />
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#E6BE73]">days</span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#E6BE73]">{streakDays === 1 ? 'day' : 'days'}</span>
             </div>
             <button type="button" onClick={onOpenFocus} className="text-[11px] font-bold text-[#E6BE73] hover:underline mt-1">Open Focus →</button>
           </div>
@@ -399,19 +399,22 @@ export function UltraHomeDashboard({
               <span>All Papers</span><ArrowRight size={14} />
             </button>
           </div>
-          <div className="divide-y divide-[var(--rk-border)]">
+          <div className="rk-scroll-list divide-y divide-[var(--rk-border)]">
             {upNextQueue.length === 0 ? (
               <div className="p-6 text-center text-xs text-[var(--rk-muted)]">Open Exams to explore all live catalogs.</div>
-            ) : upNextQueue.map((item, index) => (
-              <div key={item.id} className="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[var(--rk-surface-2)]/60 transition-colors">
+            ) : upNextQueue.map((item, index) => {
+              const bestScore = item.summary?.bestAccuracy ?? item.summary?.bestPct;
+              const hasBestScore = typeof bestScore === 'number' && Number.isFinite(bestScore);
+              return (
+              <div key={item.id} className="rk-scroll-list-item px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[var(--rk-surface-2)]/60 transition-colors">
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="font-mono-num text-xs font-extrabold text-[var(--rk-muted)] w-6 shrink-0">{String(index + 1).padStart(2, '0')}</span>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="rk-pill-terracotta px-2 py-0.5 rounded-md text-[10px] font-bold uppercase whitespace-nowrap">{item.badge}</span>
-                      {item.summary && <span className="pill-mint px-2 py-0.5 rounded-md text-[10px] font-mono-num font-bold whitespace-nowrap">Best {item.summary.bestAccuracy}%</span>}
+                      {hasBestScore && <span className="pill-mint px-2 py-0.5 rounded-md text-[10px] font-mono-num font-bold whitespace-nowrap">Best {bestScore}%</span>}
                     </div>
-                    <h3 className="text-sm font-bold text-[var(--rk-ink)] truncate mt-1">{item.title}</h3>
+                    <h3 className="text-sm font-bold text-[var(--rk-ink)] line-clamp-2 leading-snug mt-1 min-h-[2.5rem]">{item.title}</h3>
                     <p className="text-[11px] font-mono-num text-[var(--rk-muted)]">{item.meta}</p>
                   </div>
                 </div>
@@ -422,7 +425,8 @@ export function UltraHomeDashboard({
                   </motion.button>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 

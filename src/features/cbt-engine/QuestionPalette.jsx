@@ -1,4 +1,5 @@
 import React from 'react';
+import { formatCount } from '../../shared/testUtils';
 
 export function QuestionPalette({
   questions,
@@ -21,7 +22,7 @@ export function QuestionPalette({
         <div>
           <h3 className="rk-body font-bold">Question Palette</h3>
           <span className="font-mono-num rk-caption font-bold text-[var(--rk-muted)]">
-            {activeSection === 'All' ? `${questions.length} Qs` : `${activeSection} (${visibleIndices.length})`}
+            {activeSection === 'All' ? formatCount(questions.length, 'question', 'questions') : `${activeSection} · ${formatCount(visibleIndices.length, 'question', 'questions')}`}
           </span>
         </div>
         {mobile && onClose && (

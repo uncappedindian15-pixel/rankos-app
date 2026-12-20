@@ -5,7 +5,7 @@ import { AnimatedProgressRing } from '../../ultra/motion';
 import { playChime, playSoftTap, playTick } from '../../ultra/sound';
 import { dbService } from '../../services/firebase';
 import { RichMathText, getBilingualText } from '../../shared/content.jsx';
-import { extractQuestionSubject, getEffectiveMarking } from '../../shared/testUtils';
+import { extractQuestionSubject, getEffectiveMarking, formatCount } from '../../shared/testUtils';
 
 const RK_SPRINGS = {
   layout: { type: 'spring', stiffness: 360, damping: 32, mass: 0.9 },
@@ -20,9 +20,23 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
   const [issueType, setIssueType] = useState('wrong_answer');
   const [issueMessage, setIssueMessage] = useState('');
   const [reportingIssue, setReportingIssue] = useState(false);
-  const scorePct = typeof attempt.scorePct === 'number'
-    ? attempt.scorePct
-    : Math.max(0, Math.round((attempt.score / Math.max(1, attempt.maxScore)) * 100));
+  const toMetric = (value, fallback = 0) => {
+    const numeric = Number(value);
+    return Number.isFinite(numeric) ? numeric : fallback;
+  };
+  const score = toMetric(attempt?.score);
+  const maxScore = Math.max(0, toMetric(attempt?.maxScore));
+  const correct = Math.max(0, toMetric(attempt?.correct));
+  const wrong = Math.max(0, toMetric(attempt?.wrong));
+  const skipped = Math.max(0, toMetric(attempt?.skipped));
+  const accuracy = Math.min(100, Math.max(0, toMetric(attempt?.accuracy)));
+  const avgTimeSec = Math.max(0, toMetric(attempt?.avgTimeSec));
+  const answers = attempt?.answers || {};
+  const questionTimes = attempt?.questionTimes || {};
+  const rawScorePct = Number(attempt?.scorePct);
+  const scorePct = Math.min(100, Math.max(0,
+    Number.isFinite(rawScorePct) ? rawScorePct : maxScore > 0 ? Math.round((score / maxScore) * 100) : 0
+  ));
 
   const handleShareScorecard = () => {
     try {
@@ -90,10 +104,10 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
 
       // 4 Sculpted Crystal Telemetry Cards
       const cards = [
-        { label: 'FINAL SCORE', val: `${attempt.score} / ${attempt.maxScore}`, accent: '#FAEAAC' },
+        { label: 'FINAL SCORE', val: `${score} / ${maxScore}`, accent: '#FAEAAC' },
         { label: 'PERCENTAGE', val: `${scorePct}%`, accent: '#E6BE73' },
-        { label: 'ACCURACY', val: `${attempt.accuracy}%`, accent: '#34D399' },
-        { label: 'AVG SPEED', val: `${attempt.avgTimeSec}s / Q`, accent: '#60A5FA' }
+        { label: 'ACCURACY', val: `${accuracy}%`, accent: '#34D399' },
+        { label: 'AVG SPEED', val: `${avgTimeSec}s / Q`, accent: '#60A5FA' }
       ];
       cards.forEach((item, i) => {
         const x = 58 + i * 246;
@@ -111,10 +125,10 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
       });
 
       // Proportional Attempt Bar
-      const totalC = Math.max(1, (attempt.correct || 0) + (attempt.wrong || 0) + (attempt.skipped || 0));
+      const totalC = Math.max(1, (correct || 0) + (wrong || 0) + (skipped || 0));
       const barW = 964;
-      const wCorrect = Math.round(((attempt.correct || 0) / totalC) * barW);
-      const wWrong = Math.round(((attempt.wrong || 0) / totalC) * barW);
+      const wCorrect = Math.round(((correct || 0) / totalC) * barW);
+      const wWrong = Math.round(((wrong || 0) / totalC) * barW);
       ctx.fillStyle = 'rgba(255,255,255,0.08)';
       ctx.fillRect(58, 416, barW, 12);
       ctx.fillStyle = '#10B981';
@@ -125,7 +139,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
       // Breakdown Stats + Footer
       ctx.fillStyle = '#D1D7E3';
       ctx.font = 'bold 21px sans-serif';
-      ctx.fillText(`Correct: ${attempt.correct}    •    Wrong: ${attempt.wrong}    •    Skipped: ${attempt.skipped}`, 58, 476);
+      ctx.fillText(`Correct: ${correct}    •    Wrong: ${wrong}    •    Skipped: ${skipped}`, 58, 476);
 
       ctx.fillStyle = '#E6BE73';
       ctx.font = 'bold 18px sans-serif';
@@ -152,7 +166,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
         .filter((subject) => subject.avgSec !== null && subject.attempted > 0)
         .sort((a, b) => a.avgSec - b.avgSec)[0];
       const fastestSubject = fastest?.subject || test?.subject || 'All subjects';
-      const scoreValue = `${attempt.score} / ${attempt.maxScore}`;
+      const scoreValue = `${score} / ${maxScore}`;
 
       const background = ctx.createLinearGradient(0, 0, 1080, 1920);
       background.addColorStop(0, '#03050A');
@@ -202,10 +216,10 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
       ctx.fillText(scorePct >= 90 ? 'Top 1% pace' : scorePct >= 80 ? 'Top 5% zone' : 'Keep climbing — every review compounds.', 120, 742);
 
       const metrics = [
-        ['ACCURACY', `${attempt.accuracy || 0}%`],
+        ['ACCURACY', `${accuracy || 0}%`],
         ['FASTEST SUBJECT', String(fastestSubject).slice(0, 18)],
-        ['CORRECT', `${attempt.correct || 0}`],
-        ['WRONG / SKIPPED', `${attempt.wrong || 0} / ${attempt.skipped || 0}`]
+        ['CORRECT', `${correct || 0}`],
+        ['WRONG / SKIPPED', `${wrong || 0} / ${skipped || 0}`]
       ];
       metrics.forEach(([label, value], index) => {
         const x = 72 + (index % 2) * 480;
@@ -225,16 +239,16 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
       const barX = 72;
       const barY = 1385;
       const barW = 936;
-      const total = Math.max(1, (attempt.correct || 0) + (attempt.wrong || 0) + (attempt.skipped || 0));
+      const total = Math.max(1, (correct || 0) + (wrong || 0) + (skipped || 0));
       ctx.fillStyle = 'rgba(255,255,255,0.1)';
       ctx.fillRect(barX, barY, barW, 18);
       ctx.fillStyle = '#10B981';
-      ctx.fillRect(barX, barY, Math.round(((attempt.correct || 0) / total) * barW), 18);
+      ctx.fillRect(barX, barY, Math.round(((correct || 0) / total) * barW), 18);
       ctx.fillStyle = '#F43F5E';
-      ctx.fillRect(barX + Math.round(((attempt.correct || 0) / total) * barW), barY, Math.round(((attempt.wrong || 0) / total) * barW), 18);
+      ctx.fillRect(barX + Math.round(((correct || 0) / total) * barW), barY, Math.round(((wrong || 0) / total) * barW), 18);
       ctx.fillStyle = '#D1D7E3';
       ctx.font = 'bold 26px sans-serif';
-      ctx.fillText(`${attempt.correct || 0} correct  •  ${attempt.wrong || 0} wrong  •  ${attempt.skipped || 0} skipped`, barX, 1490);
+      ctx.fillText(`${correct || 0} correct  •  ${wrong || 0} wrong  •  ${skipped || 0} skipped`, barX, 1490);
       ctx.fillStyle = '#E6BE73';
       ctx.font = 'bold 23px sans-serif';
       ctx.fillText('Share your climb with your study circle', 72, 1665);
@@ -255,9 +269,9 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
   };
 
   const chartData = [
-    { name: 'Correct', value: attempt.correct, color: '#10B981' },
-    { name: 'Wrong', value: attempt.wrong, color: '#F43F5E' },
-    { name: 'Skipped', value: attempt.skipped, color: '#94A3B8' }
+    { name: 'Correct', value: correct, color: '#10B981' },
+    { name: 'Wrong', value: wrong, color: '#F43F5E' },
+    { name: 'Skipped', value: skipped, color: '#94A3B8' }
   ];
 
   const testQuestions = useMemo(() => (Array.isArray(test?.questions) ? test.questions : []), [test?.questions]);
@@ -306,8 +320,8 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
       }
       const bucket = map[sub];
       bucket.total += 1;
-      bucket.timeSec += attempt.questionTimes?.[q.id] || 0;
-      const sel = attempt.answers?.[q.id];
+      bucket.timeSec += questionTimes?.[q.id] || 0;
+      const sel = answers?.[q.id];
       if (sel === undefined || sel === null) bucket.skipped += 1;
       else if (sel === q.correct_index) bucket.correct += 1;
       else bucket.wrong += 1;
@@ -338,7 +352,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
 
   const reducedMotion = useReducedMotion();
   const [revealPhase, setRevealPhase] = useState(() => (reducedMotion ? 3 : 1));
-  const [displayScore, setDisplayScore] = useState(() => (reducedMotion ? attempt.score : 0));
+  const [displayScore, setDisplayScore] = useState(() => (reducedMotion ? score : 0));
 
   // 3-Second Orchestrated Reward Reveal:
   // 0.0s - 1.0s: Score count-up
@@ -347,7 +361,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
   useEffect(() => {
     if (reducedMotion) {
       setRevealPhase(3);
-      setDisplayScore(attempt.score);
+      setDisplayScore(score);
       return undefined;
     }
     setRevealPhase(1);
@@ -355,7 +369,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
 
     let rafId = null;
     const startTs = performance.now();
-    const targetScore = Number(attempt.score || 0);
+    const targetScore = Number(score || 0);
     const hasDecimal = !Number.isInteger(targetScore);
     const countDuration = 950;
 
@@ -377,7 +391,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
       clearTimeout(t2);
       clearTimeout(t3);
     };
-  }, [attempt.id, attempt.score, reducedMotion]);
+  }, [attempt.id, score, reducedMotion]);
 
   const rankEstimate = useMemo(() => {
     if (scorePct >= 90) return { band: 'Top 1% · AIR League pace', percentile: '99th %ile est.' };
@@ -387,30 +401,31 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
     return { band: 'Base phase · Clear mistakes to surge', percentile: `${Math.max(10, scorePct)}th %ile est.` };
   }, [scorePct]);
 
-  const totalQs = Math.max(1, (attempt.correct || 0) + (attempt.wrong || 0) + (attempt.skipped || 0));
-  const correctPctBar = Math.round(((attempt.correct || 0) / totalQs) * 100);
-  const wrongPctBar = Math.round(((attempt.wrong || 0) / totalQs) * 100);
+  const totalQs = Math.max(0, correct + wrong + skipped);
+  const totalQsForBar = Math.max(1, totalQs);
+  const correctPctBar = Math.round((correct / totalQsForBar) * 100);
+  const wrongPctBar = Math.round((wrong / totalQsForBar) * 100);
   const skippedPctBar = Math.max(0, 100 - correctPctBar - wrongPctBar);
 
-  const slowestCount = questions.filter((q) => (attempt.questionTimes?.[q.id] || 0) >= 45).length;
+  const slowestCount = questions.filter((q) => (questionTimes?.[q.id] || 0) >= 45).length;
 
   const filteredQs = (filter === 'Slowest'
     ? [...questions]
-        .filter((q) => (attempt.questionTimes?.[q.id] || 0) > 0)
-        .sort((a, b) => (attempt.questionTimes?.[b.id] || 0) - (attempt.questionTimes?.[a.id] || 0))
+        .filter((q) => (questionTimes?.[q.id] || 0) > 0)
+        .sort((a, b) => (questionTimes?.[b.id] || 0) - (questionTimes?.[a.id] || 0))
     : questions.filter((q) => {
-        const sel = attempt.answers[q.id];
+        const sel = answers[q.id];
         if (filter === 'Correct') return sel === q.correct_index;
         if (filter === 'Wrong') return sel !== undefined && sel !== q.correct_index;
-        if (filter === 'Skipped') return sel === undefined;
+        if (filter === 'Skipped') return sel === undefined || sel === null;
         return true;
       }));
 
   const filterCounts = {
     All: questions.length,
-    Wrong: attempt.wrong || 0,
-    Correct: attempt.correct || 0,
-    Skipped: attempt.skipped || 0,
+    Wrong: wrong || 0,
+    Correct: correct || 0,
+    Skipped: skipped || 0,
     Slowest: slowestCount
   };
 
@@ -432,7 +447,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
               type="button"
               onClick={() => {
                 playTick();
-                setDisplayScore(attempt.score);
+                setDisplayScore(score);
                 setRevealPhase(3);
               }}
               className="rk-caption font-bold text-[var(--rk-muted)] hover:text-[var(--rk-ink)] px-2 min-h-[40px]"
@@ -492,7 +507,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
         <div className="relative z-10 flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1 min-w-0">
             <p className="rk-caption font-semibold text-white/65">Test Result</p>
-            <h1 className="rk-display-sm text-white leading-snug">{attempt.testTitle}</h1>
+            <h1 className="rk-display-sm text-white leading-snug line-clamp-2 break-words" title={attempt.testTitle}>{attempt.testTitle}</h1>
           </div>
           {attempt.earnedXp > 0 && (
             <motion.span
@@ -519,7 +534,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
                   {displayScore}
                 </span>
                 <span className="font-mono-num text-[18px] font-semibold text-white/50">
-                  / {attempt.maxScore}
+                  / {maxScore}
                 </span>
               </div>
               <p className="text-xs font-semibold text-[#FAEAAC]">{rankEstimate.percentile}</p>
@@ -529,11 +544,11 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
           <div className="sm:col-span-5 grid grid-cols-2 gap-3">
             <div className="rounded-[16px] bg-white/[0.06] border border-white/10 p-3.5">
               <p className="rk-caption text-white/60">Accuracy</p>
-              <p className="font-mono-num text-2xl font-extrabold text-white mt-0.5">{attempt.accuracy}%</p>
+              <p className="font-mono-num text-2xl font-extrabold text-white mt-0.5">{accuracy}%</p>
             </div>
             <div className="rounded-[16px] bg-white/[0.06] border border-white/10 p-3.5">
               <p className="rk-caption text-white/60">Avg time / Q</p>
-              <p className="font-mono-num text-2xl font-extrabold text-white mt-0.5">{attempt.avgTimeSec}s</p>
+              <p className="font-mono-num text-2xl font-extrabold text-white mt-0.5">{avgTimeSec}s</p>
             </div>
           </div>
         </div>
@@ -583,7 +598,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
             <section className="rk-surface p-4 sm:p-5 space-y-3.5">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-display text-[16px] font-bold">Attempt Breakdown</h2>
-                <span className="font-mono-num rk-caption text-[var(--rk-muted)]">{totalQs} Questions</span>
+                <span className="font-mono-num rk-caption text-[var(--rk-muted)]">{formatCount(totalQs, 'Question')}</span>
               </div>
 
               {/* Single proportional bar */}
@@ -602,15 +617,15 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
               <div className="grid grid-cols-3 gap-2.5">
                 <div className="pill-mint rounded-[12px] px-3 py-2.5 flex items-center justify-between">
                   <span className="rk-caption font-bold">Correct</span>
-                  <span className="font-mono-num rk-body font-bold">{attempt.correct}</span>
+                  <span className="font-mono-num rk-body font-bold">{correct}</span>
                 </div>
                 <div className="pill-coral rounded-[12px] px-3 py-2.5 flex items-center justify-between">
                   <span className="rk-caption font-bold">Wrong</span>
-                  <span className="font-mono-num rk-body font-bold">{attempt.wrong}</span>
+                  <span className="font-mono-num rk-body font-bold">{wrong}</span>
                 </div>
                 <div className="rk-pill-neutral rounded-[12px] px-3 py-2.5 flex items-center justify-between">
                   <span className="rk-caption font-bold">Skipped</span>
-                  <span className="font-mono-num rk-body font-bold">{attempt.skipped}</span>
+                  <span className="font-mono-num rk-body font-bold">{skipped}</span>
                 </div>
               </div>
             </section>
@@ -665,7 +680,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
                           <span className="flex items-center gap-2.5 font-mono-num font-bold">
                             <span className="text-[var(--rk-success-ink)]">+{sec.correct}</span>
                             <span className="text-[var(--rk-danger-ink)]">-{sec.wrong}</span>
-                            <span className="text-[var(--rk-muted)]">{sec.skipped} skip</span>
+                            <span className="text-[var(--rk-muted)]">{formatCount(sec.skipped, 'skip')}</span>
                           </span>
                           <span className="font-mono-num text-[var(--rk-muted)]">
                             {sec.attempted > 0 ? `${sec.accuracy}%` : '--'}
@@ -712,14 +727,14 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
                   </div>
                 </div>
 
-                <div className="space-y-3.5">
+                <div className="rk-scroll-list space-y-3.5">
                   {filteredQs.map((q, idx) => {
-                    const sel = attempt.answers[q.id];
+                    const sel = answers[q.id];
                     const isCorrect = sel === q.correct_index;
-                    const isSkipped = sel === undefined;
+                    const isSkipped = sel === undefined || sel === null;
                     const key = `${test.id}__${q.id}`;
                     const isSaved = mistakes.some((m) => m.key === key);
-                    const qTime = attempt.questionTimes?.[q.id];
+                    const qTime = questionTimes?.[q.id];
 
                     return (
                       <div key={q.id} className="rk-surface p-4 sm:p-5 space-y-3.5">

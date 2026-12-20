@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Flame, Calendar, Sparkles } from 'lucide-react';
 import { BENTO_ITEM } from './motion';
+import { formatCount } from '../shared/testUtils';
 
 function toDateKey(d) {
   const y = d.getFullYear();
@@ -157,10 +158,10 @@ export function StudyConsistencyHeatmap({ attempts = [], streakDays = 0, lastAct
 
         <div className="flex items-center gap-2 flex-wrap">
           <span className="rk-pill-terracotta px-2.5 py-1 rounded-full font-mono-num text-[11px] font-extrabold">
-            {activeDaysCount} Active Days
+            {formatCount(activeDaysCount, 'Active Day', 'Active Days')}
           </span>
           <span className="rk-pill-gold px-2.5 py-1 rounded-full font-mono-num text-[11px] font-extrabold flex items-center gap-1">
-            <Flame size={11} /> {streakDays}d Streak
+            <Flame size={11} /> {formatCount(streakDays, 'day')} Streak
           </span>
         </div>
       </div>
@@ -207,13 +208,13 @@ export function StudyConsistencyHeatmap({ attempts = [], streakDays = 0, lastAct
               <span className="font-mono-num font-extrabold">{inspected.isToday ? 'Today' : inspected.label}</span>
               {' · '}
               {inspected.tests > 0
-                ? `${inspected.tests} ${inspected.tests === 1 ? 'Mock' : 'Mocks'} · ${inspected.qs} Qs${inspected.avgAcc !== null ? ` · ${inspected.avgAcc}% Acc` : ''}`
+                ? `${formatCount(inspected.tests, 'Mock')} · ${formatCount(inspected.qs, 'question', 'questions')}${inspected.avgAcc !== null ? ` · ${inspected.avgAcc}% Acc` : ''}`
                 : inspected.streakDay
                 ? 'Active streak day (Notes / Focus)'
                 : 'No activity logged'}
             </span>
           ) : (
-            <span className="text-[var(--rk-muted)]">{totalTests84} mocks in last 84 days</span>
+            <span className="text-[var(--rk-muted)]">{formatCount(totalTests84, 'mock')} in last 84 days</span>
           )}
         </div>
 

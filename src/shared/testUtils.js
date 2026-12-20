@@ -1,3 +1,14 @@
+export function formatCount(value, singular, plural = `${singular}s`) {
+  const numeric = Number(value);
+  const count = Number.isFinite(numeric) ? Math.max(0, numeric) : 0;
+  const normalized = Number.isInteger(count) ? count : Number(count.toFixed(2));
+  return `${normalized} ${normalized === 1 ? singular : plural}`;
+}
+
+export function formatDayCount(value) {
+  return formatCount(value, 'day');
+}
+
 export const RANKOS_LEVEL_TIERS = [
   { level: 1, name: 'Starter', short: 'Foundation', minXp: 0 },
   { level: 2, name: 'Contender', short: 'Consistency', minXp: 300 },
