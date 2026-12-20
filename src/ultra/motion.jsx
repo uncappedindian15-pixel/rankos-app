@@ -33,7 +33,7 @@ export const BENTO_ITEM = {
     opacity: 1,
     y: 0,
     scale: 1,
-    transition: ULTRA_SPRINGS.fluid
+    transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] }
   }
 };
 
