@@ -172,7 +172,7 @@ export function StudyConsistencyHeatmap({ attempts = [], streakDays = 0, lastAct
           {/* Month Row */}
           <div className="grid grid-cols-12 gap-1.5 text-[10px] font-mono-num font-bold text-[var(--rk-muted)] px-0.5">
             {monthLabels.map((m, idx) => (
-              <span key={idx} className="truncate">{m}</span>
+              <span key={idx} className="whitespace-nowrap">{m}</span>
             ))}
           </div>
 

@@ -1527,3 +1527,13 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
   --rk-heat-glow: 0 0 8px rgba(200, 146, 14, 0.35);
   --rk-heat-today: #103B3B;
 }
+
+/* CBT option text: formulas scroll sideways only. No stray vertical scrollbar (Q1 B/C, Q4 A-D). */
+.rk-option-math {
+  overflow-y: hidden;
+  overflow-x: auto;
+  line-height: 1.6;
+  height: auto;
+  max-height: none;
+}
+.rk-option-math .katex { line-height: 1.6; }

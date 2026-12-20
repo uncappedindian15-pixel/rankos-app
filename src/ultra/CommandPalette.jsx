@@ -213,7 +213,7 @@ export function UltraCommandPalette({
                 type="text"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Jump to exams, chapters, PYQs, notes, Blitz, Focus..."
+                placeholder="Search exams, chapters, PYQs, notes..."
                 className="flex-1 bg-transparent text-sm font-semibold text-[var(--rk-ink)] outline-none placeholder:text-[var(--rk-muted)]"
               />
               {q && (
