@@ -12,6 +12,12 @@ Dark mode: confirmed by screenshot on Home, Exams, Practice, Revise, Stats (390p
 dark pass did not switch theme on /exams, /revise and /profile (script selector issue), so dark
 overflow on those three routes is verified only by the 390px screenshots.
 
+## Overflow matrix (final)
+96 combinations: widths 360/390/768/1280 x routes / /exams /practice /revise /insights /profile x light/dark x EN/Hindi.
+Result: overflow 0 px everywhere, page errors 0, root theme matched the requested theme every time.
+Hindi screenshots at 360px (Home, Exams) show nav labels and cards without clipping. Hindi coverage is partial:
+much of the body copy (e.g. "Set your NEET date", "Filter exams...") is still English. Not a layout bug, a content gap.
+
 ## Lighthouse (mobile preset, simulated throttling, same machine)
 | Metric | main (before) | Soft branch (after) | Target |
 |---|---|---|---|
@@ -28,6 +34,13 @@ Honest read: visual redesign does not change performance (75 on both). LCP and p
 are NOT met on either build. TBT is about 30 ms higher, within run-to-run noise but not verified as
 noise. An accessibility regression (colour contrast, 96) was found during this check and fixed by
 darkening the soft light muted and text-accent tokens; it now matches main at 100.
+
+Performance follow-up (this pass): added a preconnect to cdn.jsdelivr.net for the KaTeX CSS. Three runs after the change:
+Perf 80 / 76 / 75, LCP 4.9 / 4.8 / 4.9 s, TBT 150 / 140 / 180 ms. Run-to-run noise is large (FCP 1.4 to 2.9 s), so the gain is not proven.
+LCP element is the Home H1. It renders as soon as React mounts (no auth gate found), so LCP is bound by JS parse and mount time:
+vendor bundle ~470 ms, firebase chunk (auth and DB, on the critical path) 429 KB raw.
+Not done: KaTeX CSS self-hosting. The npm package is 0.19.1, the live CDN is 0.16.11. Switching versions could change math rendering, which is not allowed.
+Not done: splitting firebase out of the first load. It is auth wiring, which is out of scope.
 
 ## Bundle (gzip)
 - index JS: main 96.74 kB, branch 96.81 kB (target: < 150 kB per route, met)
