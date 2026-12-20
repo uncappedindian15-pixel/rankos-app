@@ -140,7 +140,7 @@ export function ReviseSuperHub({
               key={seg.id}
               type="button"
               onClick={() => setSegment(seg.id)}
-              className={`rk-tab-transition relative min-h-[44px] px-2 rounded-[12px] rk-caption font-bold truncate ${
+              className={`rk-tab-transition relative min-h-[44px] px-2 py-1.5 rounded-[12px] rk-caption font-bold leading-tight text-center whitespace-normal break-words ${
                 active ? 'text-[var(--rk-action-text)]' : 'text-[var(--rk-muted)] hover:text-[var(--rk-ink)]'
               }`}
             >
