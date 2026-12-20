@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
+import { visualizer } from 'rollup-plugin-visualizer';
 
 function copyPwaAssets() {
   return {
@@ -28,7 +29,17 @@ function copyPwaAssets() {
 }
 
 export default defineConfig({
-  plugins: [react(), copyPwaAssets()],
+  plugins: [
+    react(),
+    copyPwaAssets(),
+    ...(process.env.ANALYZE === 'true' ? [visualizer({
+      filename: 'dist/stats.html',
+      template: 'treemap',
+      gzipSize: true,
+      brotliSize: true,
+      open: false
+    })] : [])
+  ],
   server: {
     host: '0.0.0.0',
     allowedHosts: true

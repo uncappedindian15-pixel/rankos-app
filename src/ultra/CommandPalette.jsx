@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import {
   Search, X, ArrowRight, Zap, Clock, Trophy, Layers,
   BookOpen, FileText, Target, CornerDownLeft, Sparkles
@@ -174,7 +174,7 @@ export function UltraCommandPalette({
   return (
     <AnimatePresence>
       {open && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -182,7 +182,7 @@ export function UltraCommandPalette({
           className="fixed inset-0 z-50 bg-black/65 backdrop-blur-md flex items-start justify-center p-3 sm:p-6 pt-10 sm:pt-20"
           onClick={onClose}
         >
-          <motion.div
+          <m.div
             initial={{ opacity: 0, scale: 0.94, y: -12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -8 }}
@@ -266,7 +266,7 @@ export function UltraCommandPalette({
                       className="relative w-full px-3 py-2.5 rounded-[14px] flex items-center justify-between gap-3 text-left transition-colors"
                     >
                       {active && (
-                        <motion.span
+                        <m.span
                           transition={ULTRA_SPRINGS.fluid}
                           className="absolute inset-0 rounded-[14px] border"
                           style={{
@@ -326,8 +326,8 @@ export function UltraCommandPalette({
               </div>
               <span className="font-mono-num text-[10px] font-bold">RANKOS SPOTLIGHT</span>
             </div>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

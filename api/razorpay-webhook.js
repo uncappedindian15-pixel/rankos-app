@@ -1,6 +1,10 @@
 import crypto from 'node:crypto';
+import { z } from 'zod';
+import { enforceRateLimit } from './_lib/rateLimit.js';
 import { requireAdminDb, Timestamp } from './_lib/firebaseAdmin.js';
-import { ApiError, methodGuard, readRawBody, sendError, sendJson } from './_lib/http.js';
+import { ApiError, methodGuard, parseInput, readRawBody, sendError, sendJson } from './_lib/http.js';
+
+const webhookSchema = z.object({ event: z.string().min(1).max(100), payload: z.record(z.unknown()).optional() }).passthrough();
 
 const PLANS = {
   sprint_3m: { durationDays: 90, amount: 19900 },
@@ -54,7 +58,8 @@ async function fetchOrderForNotes(orderId) {
   const keySecret = String(process.env.RAZORPAY_KEY_SECRET || '').trim();
   if (!orderId || !keyId || !keySecret) return null;
   const response = await fetch(`https://api.razorpay.com/v1/orders/${encodeURIComponent(orderId)}`, {
-    headers: { Authorization: `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString('base64')}` }
+    headers: { Authorization: `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString('base64')}` },
+    signal: AbortSignal.timeout(8_000)
   });
   if (!response.ok) return null;
   return response.json().catch(() => null);
@@ -65,6 +70,7 @@ export const config = { api: { bodyParser: false } };
 export default async function handler(req, res) {
   if (!methodGuard(req, res)) return;
   try {
+    if (!(await enforceRateLimit(req, res, { name: 'razorpay-webhook', limit: 120, windowSeconds: 60 }))) return;
     const secret = String(process.env.RAZORPAY_WEBHOOK_SECRET || '').trim();
     if (!secret) throw new ApiError(503, 'WEBHOOK_NOT_CONFIGURED', 'Razorpay webhook secret is not configured yet.');
     const rawBody = await readRawBody(req, { maxBytes: 2 * 1024 * 1024 });
@@ -78,8 +84,9 @@ export default async function handler(req, res) {
     } catch {
       throw new ApiError(400, 'INVALID_JSON', 'Webhook body is not valid JSON.');
     }
+    payload = parseInput(webhookSchema, payload);
     if (payload.event !== 'payment.captured') {
-      sendJson(res, 200, { ok: true, ignored: true, event: payload.event || null });
+      sendJson(res, 200, { ok: true, ignored: true, event: payload.event || null }, req);
       return;
     }
 
@@ -160,8 +167,8 @@ export default async function handler(req, res) {
       return { duplicate: false };
     });
 
-    sendJson(res, 200, { ok: true, duplicate: result.duplicate, paymentId });
+    sendJson(res, 200, { ok: true, duplicate: result.duplicate, paymentId }, req);
   } catch (error) {
-    sendError(res, error);
+    sendError(res, error, req);
   }
 }

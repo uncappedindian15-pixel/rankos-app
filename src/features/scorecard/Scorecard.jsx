@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { m, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Bookmark, BookmarkCheck, CheckCircle2, ChevronLeft, Flag, Share2, XCircle } from 'lucide-react';
 import { AnimatedProgressRing } from '../../ultra/motion';
 import { playChime, playSoftTap, playTick } from '../../ultra/sound';
@@ -11,6 +11,8 @@ const RK_SPRINGS = {
   layout: { type: 'spring', stiffness: 360, damping: 32, mass: 0.9 },
   reward: { type: 'spring', stiffness: 180, damping: 20, mass: 1.0 }
 };
+
+const EMPTY_RECORD = Object.freeze({});
 
 export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMistake, onBack, onRetake, RankConduitComponent, userId = null }) {
   const RankConduit = RankConduitComponent;
@@ -31,8 +33,8 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
   const skipped = Math.max(0, toMetric(attempt?.skipped));
   const accuracy = Math.min(100, Math.max(0, toMetric(attempt?.accuracy)));
   const avgTimeSec = Math.max(0, toMetric(attempt?.avgTimeSec));
-  const answers = attempt?.answers || {};
-  const questionTimes = attempt?.questionTimes || {};
+  const answers = attempt?.answers || EMPTY_RECORD;
+  const questionTimes = attempt?.questionTimes || EMPTY_RECORD;
   const rawScorePct = Number(attempt?.scorePct);
   const scorePct = Math.min(100, Math.max(0,
     Number.isFinite(rawScorePct) ? rawScorePct : maxScore > 0 ? Math.round((score / maxScore) * 100) : 0
@@ -337,7 +339,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
       const avgSec = attempted > 0 && b.timeSec > 0 ? Math.round(b.timeSec / attempted) : null;
       return { ...b, attempted, score, maxScore, accuracy, scorePct, avgSec };
     });
-  }, [questions, attempt, test]);
+  }, [questions, attempt, test, answers, questionTimes]);
 
   const strongestSub = useMemo(() => {
     const attemptedSubs = subjectBreakdown.filter((s) => s.attempted > 0);
@@ -493,7 +495,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
       {/* REWARD STAGE HERO: PHASE 1 (SCORE COUNT-UP) + PHASE 2 (RANK ESTIMATE & CONDUIT) */}
       <section className="navy-card rk-reward-stage p-5 sm:p-7 space-y-6 relative overflow-hidden">
         <img
-          src="/art/nova-hero-eclipse.jpg"
+          src="/art/nova-hero-eclipse.webp"
           alt=""
           aria-hidden="true"
           className="absolute inset-0 w-full h-full object-cover object-right opacity-35 pointer-events-none"
@@ -511,14 +513,14 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
             <h1 className="rk-display-sm text-white leading-snug line-clamp-2 break-words" title={attempt.testTitle}>{attempt.testTitle}</h1>
           </div>
           {attempt.earnedXp > 0 && (
-            <motion.span
+            <m.span
               initial={reducedMotion ? false : { opacity: 0, scale: 0.88 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={RK_SPRINGS.reward}
               className="rk-pill-gold font-mono-num rk-caption font-bold px-3 py-1.5 rounded-[12px] shrink-0"
             >
               +{attempt.earnedXp} XP
-            </motion.span>
+            </m.span>
           )}
         </div>
 
@@ -557,7 +559,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
         {/* PHASE 2: Rank Estimate + Rising Rank Conduit */}
         <AnimatePresence>
           {revealPhase >= 2 && (
-            <motion.div
+            <m.div
               initial={reducedMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={RK_SPRINGS.reward}
@@ -581,7 +583,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
                 toPct={Math.max(10, scorePct)}
                 earnedXp={attempt.earnedXp || 0}
               />
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </section>
@@ -589,7 +591,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
       {/* PHASE 3: FAST SCANNABLE SUMMARY + SUBJECT BREAKDOWN + SOLUTIONS */}
       <AnimatePresence>
         {revealPhase >= 3 && (
-          <motion.div
+          <m.div
             initial={reducedMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={RK_SPRINGS.reward}
@@ -713,7 +715,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
                           }`}
                         >
                           {active && (
-                            <motion.span
+                            <m.span
                               transition={RK_SPRINGS.layout}
                               className="absolute inset-0 rounded-full"
                               style={{ backgroundColor: 'var(--rk-action)' }}
@@ -864,7 +866,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
                 </div>
               </section>
             )}
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 

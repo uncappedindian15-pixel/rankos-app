@@ -1,30 +1,20 @@
-const CACHE_NAME = 'rankos-shell-v16';
+const CACHE_NAME = 'rankos-shell-v19';
 const SHELL_URLS = [
   '/',
   '/index.html',
+  '/preboot.js',
   '/manifest.json',
   '/icon-192.png',
   '/icon-512.png',
   '/icon-maskable-512.png',
   '/apple-touch-icon.png',
   '/rankos-icon.svg',
-  '/art/nova-hero-eclipse.jpg',
-  '/art/nova-streak-ember.jpg',
-  '/art/platinum-pass-horizon.jpg',
-  '/art/nova-warrior-stage.jpg',
-  '/art/nova-avatar-halo.jpg',
-  '/art/platinum-summit-diorama.jpg',
-  '/art/nova-quote-horizon.jpg',
-  '/avatars/chai_panda.jpg',
-  '/avatars/sky_fox.jpg',
-  '/avatars/cyber_ronin.jpg',
-  '/avatars/cosmo_cat.jpg',
-  '/avatars/scholar_owl.jpg',
-  '/avatars/volt_mech.jpg',
-  '/avatars/blaze_falcon.jpg',
-  '/avatars/zen_shiba.jpg',
-  '/avatars/alpha_wolf.jpg',
-  '/avatars/royal_knight.jpg'
+  '/art/nova-hero-eclipse.webp',
+  '/art/nova-streak-ember.webp',
+  '/art/platinum-pass-horizon.webp',
+  '/art/nova-warrior-stage.webp',
+  '/art/nova-avatar-halo.webp',
+  '/art/platinum-summit-diorama.webp',
 ];
 
 self.addEventListener('install', (event) => {
@@ -47,6 +37,8 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // API and authenticated responses must never enter the offline cache.
+  if (url.origin !== self.location.origin || url.pathname === '/api' || url.pathname.startsWith('/api/') || req.headers.has('Authorization')) return;
   // Never intercept Firebase / Google APIs
   if (
     url.hostname.includes('googleapis.com') ||

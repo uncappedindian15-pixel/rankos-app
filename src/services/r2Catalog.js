@@ -3,9 +3,7 @@ import { offlineCache } from './offlineCache';
 const CDN_BASE = String(import.meta.env.VITE_R2_PUBLIC_CDN_URL || '').replace(/\/+$/, '');
 const MANIFEST_TTL_MS = 15 * 60 * 1000;
 
-export const hasR2PublicCdn = Boolean(CDN_BASE);
-
-export function r2PublicUrl(path = '') {
+function r2PublicUrl(path = '') {
   const value = String(path || '');
   if (/^https?:\/\//i.test(value)) return value;
   if (!CDN_BASE) return null;

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight, Check, Flame, Globe, Lock, Share2, ShieldCheck, Sparkles, Sun, Moon,
   ThumbsUp, LogOut, Shield, BookOpen, FileText, Compass, Play
@@ -49,7 +49,7 @@ export function UltraLoginScreen({
           </div>
         </div>
 
-        <motion.button
+        <m.button
           type="button"
           whileTap={{ scale: 0.94 }}
           onClick={onToggleTheme}
@@ -57,19 +57,19 @@ export function UltraLoginScreen({
         >
           {isDark ? <Sun size={14} className="text-[var(--rk-onb-accent,#E6BE73)]" /> : <Moon size={14} className="text-[#2557F5]" />}
           <span>{isDark ? 'Platinum Light' : 'NOVA Dark'}</span>
-        </motion.button>
+        </m.button>
       </header>
 
       {/* Main Split Stage (Above-the-Fold on Mobile!) */}
       <main className="relative z-10 flex-1 flex items-center max-w-7xl w-full mx-auto px-4 sm:px-8 py-4 sm:py-10">
-        <motion.div
+        <m.div
           variants={BENTO_CONTAINER}
           initial="hidden"
           animate="show"
           className="w-full grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-10 items-center"
         >
           {/* LEFT: Iconic 3D Tilting Atmospheric Warrior Eclipse Stage (Compact on Mobile so CTA stays Above-the-Fold) */}
-          <motion.div variants={BENTO_ITEM} className="lg:col-span-7">
+          <m.div variants={BENTO_ITEM} className="lg:col-span-7">
             <TiltSpotlightCard
               maxTilt={4}
               spotlightColor="rgba(229, 186, 105, 0.18)"
@@ -81,8 +81,8 @@ export function UltraLoginScreen({
               }}
             >
               {/* Bespoke Atmospheric Warrior + Eclipse Artwork */}
-              <motion.img
-                src="/art/nova-warrior-stage.jpg"
+              <m.img
+                src="/art/nova-warrior-stage.webp"
                 alt=""
                 aria-hidden="true"
                 initial={{ scale: 1.07, opacity: 0.7 }}
@@ -139,10 +139,10 @@ export function UltraLoginScreen({
                 </div>
               </div>
             </TiltSpotlightCard>
-          </motion.div>
+          </m.div>
 
           {/* RIGHT: Sculpted Sign-In Command Panel (Visible Above-the-Fold on Mobile!) */}
-          <motion.div variants={BENTO_ITEM} className="lg:col-span-5 space-y-4">
+          <m.div variants={BENTO_ITEM} className="lg:col-span-5 space-y-4">
             <div className="rk-acrylic-block p-5 sm:p-8 space-y-5 sm:space-y-6">
               <div>
                 <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--rk-terracotta)]">
@@ -158,7 +158,7 @@ export function UltraLoginScreen({
 
               {/* Primary Google Sign-In CTA */}
               <div className="space-y-3">
-                <motion.button
+                <m.button
                   type="button"
                   whileHover={{ scale: 1.015 }}
                   whileTap={{ scale: 0.97 }}
@@ -172,10 +172,10 @@ export function UltraLoginScreen({
                   {GoogleGIconComponent && <GoogleGIconComponent size={18} />}
                   <span>{signingIn ? 'Connecting securely...' : 'Continue with Google'}</span>
                   <ArrowRight size={16} />
-                </motion.button>
+                </m.button>
 
                 {showDemoFallback && onOpenDemoPicker && (
-                  <motion.button
+                  <m.button
                     type="button"
                     whileHover={{ scale: 1.01 }}
                     whileTap={{ scale: 0.97 }}
@@ -185,7 +185,7 @@ export function UltraLoginScreen({
                   >
                     <Play size={14} className="text-[var(--rk-terracotta)]" fill="currentColor" />
                     <span>Explore Live Demo (No Sign-In)</span>
-                  </motion.button>
+                  </m.button>
                 )}
               </div>
 
@@ -226,8 +226,8 @@ export function UltraLoginScreen({
             <div className="hidden sm:block">
               <MissionRoadmap xp={420} isDark={isDark} compact title="5-Tier Rank Ascension" />
             </div>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       </main>
     </div>
   );
@@ -309,7 +309,7 @@ export function UltraOnboardingScreen({
           </div>
 
           <div className="flex items-center gap-2">
-            <motion.button
+            <m.button
               type="button"
               whileTap={{ scale: 0.92 }}
               onClick={onToggleTheme}
@@ -317,7 +317,7 @@ export function UltraOnboardingScreen({
               aria-label="Toggle theme"
             >
               {isDark ? <Sun size={15} className="text-[var(--rk-onb-accent,#E5BA69)]" /> : <Moon size={15} />}
-            </motion.button>
+            </m.button>
             {isOwner && onOpenAdmin && (
               <button type="button" onClick={onOpenAdmin} className="rk-btn-secondary h-9 px-3 rounded-[12px] text-xs font-bold flex items-center gap-1.5">
                 <Shield size={13} />
@@ -333,7 +333,7 @@ export function UltraOnboardingScreen({
       </header>
 
       {/* Main Content */}
-      <motion.main
+      <m.main
         variants={BENTO_CONTAINER}
         initial="hidden"
         animate="show"
@@ -342,7 +342,7 @@ export function UltraOnboardingScreen({
         {/* Live Morphing Exam Admit Pass Preview */}
         {selectedExam && (
           <AnimatePresence mode="wait">
-            <motion.div
+            <m.div
               key={selectedExam.id}
               initial={{ opacity: 0, y: 12, scale: 0.985 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -357,7 +357,7 @@ export function UltraOnboardingScreen({
                 onCta={() => onConfirmExam(selectedExam.id)}
                 isDark={isDark}
               />
-            </motion.div>
+            </m.div>
           </AnimatePresence>
         )}
 
@@ -374,7 +374,7 @@ export function UltraOnboardingScreen({
               {categories.map((cat) => {
                 const active = catFilter === cat;
                 return (
-                  <motion.button
+                  <m.button
                     key={cat}
                     type="button"
                     whileTap={{ scale: 0.95 }}
@@ -384,13 +384,13 @@ export function UltraOnboardingScreen({
                     }`}
                   >
                     {active && (
-                      <motion.span
+                      <m.span
                         transition={ULTRA_SPRINGS.fluid}
                         className="absolute inset-0 rounded-full bg-[var(--rk-action)]"
                       />
                     )}
                     <span className="relative z-10">{cat}</span>
-                  </motion.button>
+                  </m.button>
                 );
               })}
             </div>
@@ -403,7 +403,7 @@ export function UltraOnboardingScreen({
               const tCount = tests.filter((t) => t.exam_id === ex.id).length;
               const nCount = notes.filter((n) => n.exam_id === ex.id).length;
               return (
-                <motion.button
+                <m.button
                   key={ex.id}
                   type="button"
                   variants={BENTO_ITEM}
@@ -452,7 +452,7 @@ export function UltraOnboardingScreen({
                       <BookOpen size={12} /> {formatCount(nCount, 'note')}
                     </span>
                   </div>
-                </motion.button>
+                </m.button>
               );
             })}
           </div>
@@ -480,7 +480,7 @@ export function UltraOnboardingScreen({
                 const milestone = Math.max(250, Math.ceil((votes + 60) / 100) * 100);
                 const pct = Math.min(100, Math.round((votes / milestone) * 100));
                 return (
-                  <motion.div
+                  <m.div
                     key={ex.id}
                     variants={BENTO_ITEM}
                     className="rk-surface p-4 sm:p-5 flex flex-col justify-between gap-3.5"
@@ -505,7 +505,7 @@ export function UltraOnboardingScreen({
                         </p>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <motion.button
+                        <m.button
                           type="button"
                           whileTap={{ scale: 0.92 }}
                           transition={ULTRA_SPRINGS.bounce}
@@ -516,7 +516,7 @@ export function UltraOnboardingScreen({
                         >
                           <ThumbsUp size={13} />
                           <span>{voted ? 'Backed' : 'Vote'}</span>
-                        </motion.button>
+                        </m.button>
                         {onShareReferral && (
                           <button type="button" onClick={() => onShareReferral(ex.id)} className="w-10 min-h-[38px] rounded-[12px] rk-btn-secondary flex items-center justify-center" aria-label={`Share ${ex.name} referral link`}>
                             <Share2 size={14} />
@@ -531,7 +531,7 @@ export function UltraOnboardingScreen({
                         <span>{pct}% to launch</span>
                       </div>
                       <div className="h-1.5 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
-                        <motion.div
+                        <m.div
                           initial={{ scaleX: 0 }}
                           animate={{ scaleX: Math.min(1, Math.max(0, (Math.max(8, pct)) / 100)) }}
                           transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
@@ -540,13 +540,13 @@ export function UltraOnboardingScreen({
                         />
                       </div>
                     </div>
-                  </motion.div>
+                  </m.div>
                 );
               })}
             </div>
           </div>
         )}
-      </motion.main>
+      </m.main>
 
       {/* Sticky Glass Bottom Confirmation Bar */}
       {selectedExam && (
@@ -568,7 +568,7 @@ export function UltraOnboardingScreen({
                 </p>
               </div>
             </div>
-            <motion.button
+            <m.button
               type="button"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.96 }}
@@ -578,7 +578,7 @@ export function UltraOnboardingScreen({
             >
               <span>Enter Dashboard</span>
               <ArrowRight size={15} />
-            </motion.button>
+            </m.button>
           </div>
         </div>
       )}

@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { m, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import {
   ArrowRight, Play, Zap, Timer, RotateCcw, Wifi, Sparkles,
   FileText, Target, Layers, BookOpen, Compass, Check
@@ -53,7 +53,7 @@ export function TiltSpotlightCard({
 
   return (
     <div style={{ perspective: 1100 }} className="w-full h-full">
-      <motion.div
+      <m.div
         ref={ref}
         onPointerMove={handleMove}
         onPointerLeave={handleLeave}
@@ -73,7 +73,7 @@ export function TiltSpotlightCard({
           style={{ opacity: 0 }}
         />
         {children}
-      </motion.div>
+      </m.div>
     </div>
   );
 }
@@ -190,7 +190,7 @@ export function RankosPrimeMetalCard({
           ].map((act) => {
             const Icon = act.icon;
             return (
-              <motion.button
+              <m.button
                 key={act.label}
                 type="button"
                 whileHover={{ y: -2 }}
@@ -205,7 +205,7 @@ export function RankosPrimeMetalCard({
                 <span className="text-[10px] font-bold text-[var(--rk-muted)] group-hover:text-[var(--rk-ink)] truncate max-w-full">
                   {act.label}
                 </span>
-              </motion.button>
+              </m.button>
             );
           })}
         </div>
@@ -319,7 +319,7 @@ export function CrystalCircuitEngine({ targetExam, fullCount, subjCount, mockCou
                 spotlightColor={isDark ? 'rgba(230,190,115,0.16)' : 'rgba(37,87,245,0.13)'}
                 className="rk-crystal-block"
               >
-                <motion.button
+                <m.button
                   type="button"
                   whileTap={{ scale: 0.985 }}
                   onClick={mod.onClick}
@@ -348,7 +348,7 @@ export function CrystalCircuitEngine({ targetExam, fullCount, subjCount, mockCou
                       ))}
                     </div>
                   </div>
-                </motion.button>
+                </m.button>
               </TiltSpotlightCard>
             );
           })}
@@ -418,7 +418,7 @@ export function SummitDioramaStage({ xp = 0, targetExam, isDark, onExplorePath }
   const { idx, current, next, pct } = computeRoadmapState(xp);
   const [selectedStep, setSelectedStep] = useState(idx);
 
-  // Pin coordinates calibrated onto the 5 crystal/navy arches & glass prism of platinum-summit-diorama.jpg
+  // Pin coordinates calibrated onto the 5 crystal/navy arches & glass prism of platinum-summit-diorama.webp
   const pins = [
     { step: 0, left: '41%', top: '63%' },
     { step: 1, left: '46%', top: '53%' },
@@ -443,7 +443,7 @@ export function SummitDioramaStage({ xp = 0, targetExam, isDark, onExplorePath }
         {/* Interactive 3D Crystal-Sapphire Mountain Diorama with Clickable Trail Pins */}
         <div className="lg:col-span-7 relative min-h-[280px] sm:min-h-[340px] overflow-hidden flex items-center justify-center">
           <img
-            src="/art/platinum-summit-diorama.jpg"
+            src="/art/platinum-summit-diorama.webp"
             alt="3D Crystal Rank Summit Diorama"
             className="absolute inset-0 w-full h-full object-cover object-center"
             style={{
@@ -483,7 +483,7 @@ export function SummitDioramaStage({ xp = 0, targetExam, isDark, onExplorePath }
             const unlocked = pin.step <= idx;
             const focused = pin.step === selectedStep;
             return (
-              <motion.button
+              <m.button
                 key={tier.step}
                 type="button"
                 whileHover={{ scale: 1.18 }}
@@ -505,7 +505,7 @@ export function SummitDioramaStage({ xp = 0, targetExam, isDark, onExplorePath }
                 >
                   {unlocked && pin.step < idx ? <Check size={12} strokeWidth={3} /> : tier.step}
                 </span>
-              </motion.button>
+              </m.button>
             );
           })}
         </div>
@@ -546,7 +546,7 @@ export function SummitDioramaStage({ xp = 0, targetExam, isDark, onExplorePath }
               <span className="font-extrabold text-[var(--rk-ink)]">{pct}%</span>
             </div>
             <div className="h-2 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
-              <motion.div
+              <m.div
                 initial={{ width: 0 }}
                 animate={{ width: `${pct}%` }}
                 transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
@@ -560,7 +560,7 @@ export function SummitDioramaStage({ xp = 0, targetExam, isDark, onExplorePath }
             </div>
 
             {onExplorePath && (
-              <motion.button
+              <m.button
                 type="button"
                 whileTap={{ scale: 0.96 }}
                 onClick={onExplorePath}
@@ -568,7 +568,7 @@ export function SummitDioramaStage({ xp = 0, targetExam, isDark, onExplorePath }
               >
                 <span>{next ? `Climb Toward ${next.name}` : 'Open 5-Set Ladder'}</span>
                 <ArrowRight size={14} />
-              </motion.button>
+              </m.button>
             )}
           </div>
         </div>
@@ -593,7 +593,7 @@ export function KaizenDisciplineMonolith({ accuracy = 0, focusSessions = 0, stre
       style={{ backgroundColor: '#06070B', color: '#FAF6EE', boxShadow: 'var(--rk-elev-2)' }}
     >
       <img
-        src="/art/nova-warrior-stage.jpg"
+        src="/art/nova-warrior-stage.webp"
         alt=""
         aria-hidden="true"
         className="absolute inset-y-0 right-0 w-[58%] h-full object-cover object-center opacity-55 pointer-events-none"
@@ -637,14 +637,14 @@ export function KaizenDisciplineMonolith({ accuracy = 0, focusSessions = 0, stre
           </div>
         </div>
 
-        <motion.button
+        <m.button
           type="button"
           whileTap={{ scale: 0.94 }}
           onClick={onStartFocus}
           className="px-3 py-1.5 rounded-full bg-[#090B12]/95 border border-[#E5BA69]/45 text-[10px] font-bold uppercase tracking-widest text-[#F8E1A6] hover:bg-[#E5BA69]/20"
         >
           Lock In →
-        </motion.button>
+        </m.button>
       </div>
 
       {/* Bottom Dramatic Manifesto (Image 1 Bottom-Left Quote!) */}

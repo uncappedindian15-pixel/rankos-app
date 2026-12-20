@@ -1,6 +1,6 @@
 import { cert, getApp, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
-import { FieldValue, Timestamp, getFirestore } from 'firebase-admin/firestore';
+import { Timestamp, getFirestore } from 'firebase-admin/firestore';
 import { ApiError } from './http.js';
 
 let cachedServices;
@@ -22,7 +22,7 @@ function serviceAccountFromEnv() {
   return { project_id: projectId, client_email: clientEmail, private_key: privateKey };
 }
 
-export function getAdminServices() {
+function getAdminServices() {
   if (cachedServices) return cachedServices;
   const serviceAccount = serviceAccountFromEnv();
   if (!serviceAccount) return null;
@@ -46,16 +46,12 @@ export function getAdminServices() {
   }
 }
 
-export function getAdminAuth() {
+function getAdminAuth() {
   return getAdminServices()?.auth || null;
 }
 
 export function getAdminDb() {
   return getAdminServices()?.db || null;
-}
-
-export function getFirebaseConfigError() {
-  return serviceAccountFromEnv() ? null : 'FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY are required.';
 }
 
 function bearerToken(req) {
@@ -91,4 +87,4 @@ export function requireAdminDb() {
   return db;
 }
 
-export { FieldValue, Timestamp };
+export { Timestamp };

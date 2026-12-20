@@ -1,3 +1,11 @@
+function safeDecodeSegment(segment) {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
+
 function cleanPath(pathname = '/') {
   const value = String(pathname || '/').replace(/\/+/g, '/').replace(/\/+$/, '');
   return value || '/';
@@ -6,7 +14,7 @@ function cleanPath(pathname = '/') {
 export function parseRankosRoute(pathname = '/', search = '') {
   const path = cleanPath(pathname);
   const params = new URLSearchParams(search || '');
-  const segments = path.split('/').filter(Boolean).map((segment) => decodeURIComponent(segment));
+  const segments = path.split('/').filter(Boolean).map(safeDecodeSegment);
   const mode = params.get('mode') === 'practice' ? 'practice' : 'timed';
 
   if (segments.length === 0) return { name: 'home' };

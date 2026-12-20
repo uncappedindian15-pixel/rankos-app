@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Flame, Calendar, Sparkles } from 'lucide-react';
 import { BENTO_ITEM } from './motion';
 import { formatCount } from '../shared/testUtils';
@@ -144,7 +144,7 @@ export function StudyConsistencyHeatmap({ attempts = [], streakDays = 0, lastAct
   const inspected = selectedDay || todayCell;
 
   return (
-    <motion.section variants={BENTO_ITEM} className="rk-surface p-5 sm:p-6 space-y-4">
+    <m.section variants={BENTO_ITEM} className="rk-surface p-5 sm:p-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-muted)] flex items-center gap-1.5">
@@ -181,7 +181,7 @@ export function StudyConsistencyHeatmap({ attempts = [], streakDays = 0, lastAct
             {weeks.map((col, wIdx) => (
               <div key={wIdx} className="grid grid-rows-7 gap-1.5">
                 {col.map((cell) => (
-                  <motion.button
+                  <m.button
                     key={cell.key}
                     type="button"
                     whileHover={{ scale: 1.24 }}
@@ -230,6 +230,6 @@ export function StudyConsistencyHeatmap({ attempts = [], streakDays = 0, lastAct
           <span>More</span>
         </div>
       </div>
-    </motion.section>
+    </m.section>
   );
 }

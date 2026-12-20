@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import {
   ArrowRight, BookOpen, FileText, Lock, Search, Share2, Sparkles, ThumbsUp, Compass, Target, Play
 } from 'lucide-react';
@@ -61,14 +61,14 @@ export function UltraExamsDirectory({
   }, [exams, category, query]);
 
   return (
-    <motion.div
+    <m.div
       variants={BENTO_CONTAINER}
       initial="hidden"
       animate="show"
       className="space-y-8 pb-8"
     >
       {/* Editorial Header + Search */}
-      <motion.div variants={BENTO_ITEM} className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <m.div variants={BENTO_ITEM} className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.20em] text-[var(--rk-terracotta)] flex items-center gap-1.5">
             <Compass size={12} />
@@ -92,14 +92,14 @@ export function UltraExamsDirectory({
             className="rk-input w-full h-11 pl-10 pr-4 text-sm"
           />
         </div>
-      </motion.div>
+      </m.div>
 
       {/* Animated Category Tabs */}
-      <motion.div variants={BENTO_ITEM} className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+      <m.div variants={BENTO_ITEM} className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
         {categories.map((cat) => {
           const active = category === cat;
           return (
-            <motion.button
+            <m.button
               key={cat}
               type="button"
               whileTap={{ scale: 0.95 }}
@@ -109,16 +109,16 @@ export function UltraExamsDirectory({
               }`}
             >
               {active && (
-                <motion.span
+                <m.span
                   transition={ULTRA_SPRINGS.fluid}
                   className="absolute inset-0 rounded-full bg-[var(--rk-action)]"
                 />
               )}
               <span className="relative z-10">{cat}</span>
-            </motion.button>
+            </m.button>
           );
         })}
-      </motion.div>
+      </m.div>
 
       {/* Live Exam Passes Grid */}
       <section className="space-y-4">
@@ -146,7 +146,7 @@ export function UltraExamsDirectory({
             const code = (exam.short || (exam.name === 'NEET UG' ? 'NEET' : exam.name) || 'EX').toUpperCase();
 
             return (
-              <motion.div
+              <m.div
                 key={exam.id}
                 role="button"
                 tabIndex={0}
@@ -209,7 +209,7 @@ export function UltraExamsDirectory({
                       </span>
                     </div>
                     <div className="h-1.5 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
-                      <motion.div
+                      <m.div
                         initial={{ scaleX: 0 }}
                         animate={{ scaleX: doneCount > 0 ? Math.min(1, Math.max(0, masteryPct / 100)) : 0 }}
                         transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
@@ -253,7 +253,7 @@ export function UltraExamsDirectory({
                     <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
                   </span>
                 </div>
-              </motion.div>
+              </m.div>
             );
           })}
         </div>
@@ -285,7 +285,7 @@ export function UltraExamsDirectory({
               const pct = Math.min(100, Math.round((votes / milestone) * 100));
 
               return (
-                <motion.div
+                <m.div
                   key={exam.id}
                   variants={BENTO_ITEM}
                   whileHover={{ y: -2, transition: ULTRA_SPRINGS.tap }}
@@ -311,7 +311,7 @@ export function UltraExamsDirectory({
                       </p>
                     </div>
 
-                    <motion.button
+                    <m.button
                       type="button"
                       whileTap={{ scale: 0.90 }}
                       transition={ULTRA_SPRINGS.bounce}
@@ -322,7 +322,7 @@ export function UltraExamsDirectory({
                     >
                       <ThumbsUp size={13} />
                       <span>{voted ? 'Backed ✓' : 'Vote'}</span>
-                    </motion.button>
+                    </m.button>
                     {onShareReferral && (
                       <button
                         type="button"
@@ -342,7 +342,7 @@ export function UltraExamsDirectory({
                       <span>{pct}% of {milestone.toLocaleString()}</span>
                     </div>
                     <div className="h-2 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
-                      <motion.div
+                      <m.div
                         initial={{ scaleX: 0 }}
                         animate={{ scaleX: Math.min(1, Math.max(0, (Math.max(8, pct)) / 100)) }}
                         transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
@@ -355,12 +355,12 @@ export function UltraExamsDirectory({
                       />
                     </div>
                   </div>
-                </motion.div>
+                </m.div>
               );
             })}
           </div>
         </section>
       )}
-    </motion.div>
+    </m.div>
   );
 }

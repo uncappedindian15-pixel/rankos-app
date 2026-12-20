@@ -1,5 +1,5 @@
 import React from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import { ArrowRight, CheckCircle2, Cloud, ShieldCheck, X } from 'lucide-react';
 import { ULTRA_SPRINGS } from './motion';
 
@@ -47,14 +47,14 @@ export function GuestAuthSheet({
   return (
     <AnimatePresence>
       {open && (
-        <motion.div
+        <m.div
           className="fixed inset-0 z-[65] bg-black/65 backdrop-blur-md flex items-end justify-center p-0 sm:p-4 sm:items-center"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
         >
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 30, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.98 }}
@@ -103,7 +103,7 @@ export function GuestAuthSheet({
                 ) : null}
               </div>
             ) : (
-              <motion.button
+              <m.button
                 type="button"
                 whileTap={{ scale: 0.97 }}
                 transition={ULTRA_SPRINGS.tap}
@@ -114,14 +114,14 @@ export function GuestAuthSheet({
                 {GoogleGIconComponent && <GoogleGIconComponent size={18} />}
                 <span>{signingIn ? 'Connecting securely...' : 'Continue with Google'}</span>
                 <ArrowRight size={16} />
-              </motion.button>
+              </m.button>
             )}
 
             <button type="button" onClick={onClose} className="w-full min-h-[42px] text-xs font-bold text-[var(--rk-muted)] hover:text-[var(--rk-ink)] transition-colors">
               Keep practicing locally for now
             </button>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import {
   AlertTriangle,
   Bookmark,
@@ -96,7 +96,7 @@ export function TestEngineScreen({
   onGuestActionConsumed
 }) {
   const { test, mode, resumeData, serverBacked = false } = session;
-  const questions = test.questions || [];
+  const questions = useMemo(() => test.questions || [], [test.questions]);
   const marking = useMemo(() => getEffectiveMarking(test), [test]);
   const marksPositive = marking.positive;
   const marksNegative = marking.negative;
@@ -405,7 +405,7 @@ export function TestEngineScreen({
       answers
     };
     onSubmit(fallbackAttempt);
-  }, [answers, currentQ, marksNegative, marksPositive, mode, onSubmit, questionTimes, questions, serverBacked, test]);
+  }, [answers, currentQ, marksNegative, marksPositive, onSubmit, questionTimes, questions, serverBacked, test]);
 
   const consumedGuestActionRef = useRef(null);
   const guestExpiryPromptedRef = useRef(false);
@@ -506,11 +506,9 @@ export function TestEngineScreen({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [currentQ, handleGoNext, handleGoPrev, handleToggleOption, showStartBrief, showSubmitModal, showExitModal]);
 
-  if (!currentQ) return null;
-
-  const selectedOpt = answers[currentQ.id];
+  const selectedOpt = currentQ ? answers[currentQ.id] : undefined;
   const isPracticeAnswered = mode === 'practice' && selectedOpt !== undefined && Number.isInteger(currentQ?.correct_index);
-  const mistakeKey = `${test.id}__${currentQ.id}`;
+  const mistakeKey = currentQ ? `${test.id}__${currentQ.id}` : '';
   const isSavedMistake = mistakes.some((m) => m.key === mistakeKey);
   const attemptedCount = Object.keys(answers).length;
   const markedCount = Object.values(marked).filter(Boolean).length;
@@ -535,6 +533,8 @@ export function TestEngineScreen({
     });
     return { ans, mrk, notAns, notVis };
   }, [questions, answers, marked, visited]);
+
+  if (!currentQ) return null;
 
   const getPaletteStyle = (q) => {
     const isCurrent = q.id === currentQ.id;
@@ -682,7 +682,7 @@ export function TestEngineScreen({
           onTouchEnd={handleCardTouchEnd}
         >
           <AnimatePresence mode="wait" initial={false}>
-          <motion.div
+          <m.div
             key={currentIndex}
             initial={{ opacity: 0, x: slideDir * 22 }}
             animate={{ opacity: 1, x: 0 }}
@@ -774,7 +774,7 @@ export function TestEngineScreen({
                   stateClass = 'bg-[var(--rk-action-soft)] border-[var(--rk-action)] text-[var(--rk-ink)]';
                 }
                 return (
-                  <motion.button
+                  <m.button
                     key={idx}
                     type="button"
                     role="radio"
@@ -799,7 +799,7 @@ export function TestEngineScreen({
                     </span>
                     {isPracticeAnswered && isCorrect && <CheckCircle2 size={18} className="text-[var(--rk-success)] shrink-0" />}
                     {isPracticeAnswered && isSelected && !isCorrect && <XCircle size={18} className="text-[var(--rk-danger)] shrink-0" />}
-                  </motion.button>
+                  </m.button>
                 );
               })}
             </div>
@@ -813,7 +813,7 @@ export function TestEngineScreen({
               </div>
               <span className="font-mono-num font-bold">{attemptedCount}/{questions.length} Answered</span>
             </div>
-          </motion.div>
+          </m.div>
           </AnimatePresence>
 
           {/* Instant Solution Cards (Practice Mode) */}
@@ -947,13 +947,13 @@ export function TestEngineScreen({
       {/* Cinematic Pre-Test Exam Hall Admit Launchpad */}
       <AnimatePresence>
       {showStartBrief && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
         >
-          <motion.div
+          <m.div
             initial={{ opacity: 0, scale: 0.93, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 8 }}
@@ -1043,7 +1043,7 @@ export function TestEngineScreen({
 
               <div className="flex items-center justify-end gap-2.5 pt-1">
                 <button type="button" onClick={onExit} className="rk-btn-secondary min-h-[48px] px-4 text-xs font-bold">Cancel</button>
-                <motion.button
+                <m.button
                   type="button"
                   whileTap={{ scale: 0.96 }}
                   onClick={() => { playChime(); handleBeginTest(); }}
@@ -1051,18 +1051,18 @@ export function TestEngineScreen({
                 >
                   <Play size={14} fill="currentColor" />
                   <span>{mode === 'timed' ? 'Enter Exam Hall →' : 'Start Practice →'}</span>
-                </motion.button>
+                </m.button>
               </div>
             </div>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
       </AnimatePresence>
 
       {/* Mobile 120-Question CBT Palette Drawer (Spring Animated) */}
       <AnimatePresence>
       {showPaletteMobile && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -1070,7 +1070,7 @@ export function TestEngineScreen({
           className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-end"
           onClick={() => setShowPaletteMobile(false)}
         >
-          <motion.div
+          <m.div
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
@@ -1156,8 +1156,8 @@ export function TestEngineScreen({
               <div className="flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-[4px] bg-[var(--rk-action)]" /> Marked ({paletteCounts.mrk})</div>
               <div className="flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-[4px] bg-[var(--rk-surface-2)] border border-[var(--rk-border-strong)]" /> Not Visited ({paletteCounts.notVis})</div>
             </div>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
       </AnimatePresence>
 

@@ -58,7 +58,7 @@ export function computeUserLevelStats(xp = 0, attempts = [], streak = 0) {
   };
 }
 
-export const EXAM_MARKING_SCHEMES = {
+const EXAM_MARKING_SCHEMES = {
   'neet-ug': { positive: 4, negative: 1 },
   'jee-main': { positive: 4, negative: 1 },
   'jee-advanced': { positive: 4, negative: 1 },
@@ -128,12 +128,6 @@ export function extractQuestionSubject(q, fallbackSubject = 'General') {
   if (low.includes('chem')) return 'Chemistry';
   if (low.includes('bio')) return 'Biology';
   return raw;
-}
-
-export function getBilingualText(value, lang = 'en') {
-  if (typeof value === 'string') return value;
-  if (value && typeof value === 'object') return value[lang] || value.en || value.hi || '';
-  return '';
 }
 
 export function getLocalDateKey(dateObj = new Date()) {

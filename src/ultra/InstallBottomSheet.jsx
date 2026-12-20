@@ -1,5 +1,5 @@
 import React from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import { Check, Download, MoreVertical, Share, Smartphone, Wifi, X } from 'lucide-react';
 import { ULTRA_SPRINGS } from './motion';
 
@@ -7,14 +7,14 @@ export function InstallBottomSheet({ open, isDark, isIos = false, hasPrompt = fa
   return (
     <AnimatePresence>
       {open && (
-        <motion.div
+        <m.div
           className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-md flex items-end justify-center p-0 sm:p-4 sm:items-center"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onDismiss}
         >
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 28, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.98 }}
@@ -61,7 +61,7 @@ export function InstallBottomSheet({ open, isDark, isIos = false, hasPrompt = fa
               </div>
             ) : hasPrompt ? (
               <div className="space-y-2.5">
-                <motion.button
+                <m.button
                   type="button"
                   whileTap={{ scale: 0.97 }}
                   transition={ULTRA_SPRINGS.tap}
@@ -70,7 +70,7 @@ export function InstallBottomSheet({ open, isDark, isIos = false, hasPrompt = fa
                 >
                   <Check size={17} strokeWidth={3} />
                   <span>Install · 2MB</span>
-                </motion.button>
+                </m.button>
                 <p className="text-center text-[10px] text-[var(--rk-muted)] flex items-center justify-center gap-1">
                   <MoreVertical size={12} /> You can remove it anytime from your browser or device.
                 </p>
@@ -85,8 +85,8 @@ export function InstallBottomSheet({ open, isDark, isIos = false, hasPrompt = fa
             )}
 
             {!isIos && <button type="button" onClick={onDismiss} className="w-full min-h-[40px] text-xs font-bold text-[var(--rk-muted)] hover:text-[var(--rk-ink)]">Maybe later</button>}
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   );
