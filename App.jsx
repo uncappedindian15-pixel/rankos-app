@@ -3099,8 +3099,11 @@ export default function App() {
     return () => clearTimeout(t);
   }, [toast]);
 
+  // Keep rapid UI interactions buttery: persist the small local progress snapshot
+  // after a short quiet window instead of synchronously writing on every state tick.
   useEffect(() => {
-    dbService.saveLocal(appState);
+    const timer = window.setTimeout(() => dbService.saveLocal(appState), 180);
+    return () => window.clearTimeout(timer);
   }, [appState]);
 
   useEffect(() => {

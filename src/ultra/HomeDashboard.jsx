@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Play, Flame, Zap, Timer, Check, Calendar, X, ChevronRight,
@@ -75,6 +75,11 @@ export function UltraHomeDashboard({
   const [dateDraft, setDateDraft] = useState(examDates[targetExam.id] || '');
   const [telemetrySlide, setTelemetrySlide] = useState(0);
   const telemetryScrollRef = useRef(null);
+
+  // Keep the exam countdown editor aligned when the user switches missions.
+  useEffect(() => {
+    if (!editingDate) setDateDraft(examDates[targetExam.id] || '');
+  }, [editingDate, examDates, targetExam.id]);
 
   const daysLeft = useMemo(() => {
     const raw = examDates[targetExam.id];
