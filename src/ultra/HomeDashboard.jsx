@@ -16,6 +16,7 @@ import { AtmosphericQuoteCard } from './WarPrimitives';
 import { ExamCockpitCard } from './ExamCockpitCard';
 import { computeUserLevelStats, formatCount } from '../shared/testUtils';
 import { playChime, playSoftTap, playTick } from './sound';
+import { HomeGreeting, ContinueCard, RevisionDueCard } from './HomeComponents';
 
 function getMockType(test, getTestQuestionCount) {
   if (test?.mock_type === 'full') return 'full';
@@ -134,6 +135,11 @@ export function UltraHomeDashboard({
     [examNotes, bookmarkedNotes]
   );
   const doneCount = dailyGoals.filter((goal) => goal.done).length;
+  // Same rule the Revise hub uses: a mistake is due once its nextReviewAt has passed.
+  const dueRevisionCount = useMemo(
+    () => (appState.mistakes || []).filter((m) => Number.isFinite(m.nextReviewAt) && m.nextReviewAt <= Date.now()).length,
+    [appState.mistakes]
+  );
   const levelStats = useMemo(() => computeUserLevelStats(appState.xp || 0, attempts, streakDays), [appState.xp, attempts, streakDays]);
   const todayKey = getLocalDateKey();
   const solvedToday = attempts
@@ -270,6 +276,27 @@ export function UltraHomeDashboard({
         </motion.div>
       )}
 
+      <motion.section variants={BENTO_ITEM} aria-label="Greeting">
+        <HomeGreeting
+          name={appState.user?.displayName}
+          streakDays={streakDays}
+          goalsDone={doneCount}
+          goalsTotal={dailyGoals.length || 3}
+          daysLeft={daysLeft}
+          examName={safeExam.short || safeExam.name}
+        />
+      </motion.section>
+
+      {unfinishedTest ? (
+        <motion.section variants={BENTO_ITEM}>
+          <ContinueCard
+            title={formatCleanTestTitle(unfinishedTest.testTitle || 'Unfinished paper', safeExam.name)}
+            questionNumber={Number.isInteger(unfinishedTest.currentIndex) ? unfinishedTest.currentIndex + 1 : null}
+            onResume={() => { playTick(); onResumeUnfinished?.(); }}
+          />
+        </motion.section>
+      ) : null}
+
       <motion.section variants={BENTO_ITEM} className="space-y-3">
         <ExamCockpitCard
           exam={safeExam}
@@ -298,6 +325,10 @@ export function UltraHomeDashboard({
             </motion.div>
           )}
         </AnimatePresence>
+      </motion.section>
+
+      <motion.section variants={BENTO_ITEM}>
+        <RevisionDueCard count={dueRevisionCount} onOpen={() => { playTick(); onGoRevise(); }} />
       </motion.section>
 
       <motion.section variants={BENTO_ITEM} aria-label="Study bento" className="grid grid-cols-2 gap-2.5 sm:gap-3">
