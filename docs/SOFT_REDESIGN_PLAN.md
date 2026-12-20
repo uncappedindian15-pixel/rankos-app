@@ -1,37 +1,111 @@
-# RANKOS "Soft" redesign: world-class plan
+# RANKOS Soft redesign: foundation-first world-class plan (v2)
 
-Direction: soft neumorphic system (ivory/grey light, charcoal dark), cobalt + ice-blue accents,
-raised and inset tiles, serif hero kept (serif name, big countdown numeral, 7-day tubes).
-Reference mockup chosen by user: light option 1 (greeting + countdown, day pills, mastery ring,
-readiness card, Start CTA, 2x2 raised tiles, floating bottom nav).
+Status: PLAN ONLY. No new screen work starts until this plan is approved.
+Supersedes v1. The Soft tokens from commit e974ea4 and cockpit overrides from dd1c97a are
+temporary scaffolding and will be replaced by Part 1.
 
-Hard rules
-- No clock or watch widget. No decorative time-of-day widgets that do not map to app data.
-- Presentation only. No change to question banks, content, data, API, auth, scoring, timer, routes.
-- Every screen works in light and dark. Dark is charcoal neumorphism, not pure black.
+## 1. Non-negotiables
+- Content and data are untouched: question banks, options, answers, explanations, PYQs, notes,
+  tricks, flashcard content, exam/subject/topic data, JSON/DB seeds, Hindi and English text,
+  math/LaTeX, images and tables inside questions.
+- Backend, `api/`, auth, DB schema, scoring, timer, tick cadence, submit/evaluation logic,
+  IDs, routes, env files, deployment config: no change.
+- Layout, hierarchy, navigation placement and visuals are free to change. No screen is copied
+  from the current app. Every existing function stays reachable (feature parity checklist, Part 15).
 - Flashcards stay Know / Don't Know until the user decides otherwise.
-- Keep existing features; restyle and restructure, do not remove functions.
-- 44px tap targets, WCAG AA contrast, safe-area, no overflow at 360/390/768/1280, Hindi no clipping.
+- Light and dark are both first-class. Dark is charcoal, not pure black.
+- Hinglish speaking user; UI stays bilingual (Hindi/English) with no clipping.
 
-## Parts
-| # | Part | Scope | Done when |
-|---|------|-------|-----------|
-| 1 | Foundation | Soft tokens (light + dark), neumorphic surface and well primitives, default skin = soft, font pairing | Home renders in soft light and dark, no overflow |
-| 2 | Home hero and cockpit | Serif greeting, countdown numeral, 7-day tubes, mastery ring, readiness card, Start CTA | Matches reference structure, live data unchanged |
-| 3 | Home tiles and quick access | 2x2 raised squircle tiles (Chapter Sets, PYQ Vault, Mock Test, Flashcards) with line icons | Tiles tap to same routes |
-| 4 | Navigation | Floating bottom nav pill (5 items), header, drawer restyle, safe-area | Active state visible in both modes, 44px targets |
-| 5 | Exams directory | Raised exam cards, target ticket, progress wells | Same actions, no data change |
-| 6 | Practice and PYQ | Chapter sets, PYQ folders, empty states | Math and images render as before |
-| 7 | CBT launchpad | Launchpad, confirm sheet, question screen chrome only | Timer and tick logic untouched; visual check only |
-| 8 | Revise | Segmented control, notes, tricks, mistakes list | Labels wrap, no clipping |
-| 9 | Flashcards | Card face, Know / Don't Know buttons, progress | Grading unchanged |
-| 10 | Stats and progress | Dashboard widgets, heatmap, tier ladder, progress hub | Charts use soft palette |
-| 11 | Post-test report | Scorecard hero and sections | Numbers unchanged |
-| 12 | Settings and appearance | Theme toggle, skin picker (soft default, butter, sapphire, emerald, amethyst) | Choice persists |
-| 13 | Motion and states | Press states, transitions, reduced-motion, lite mode | No layout shift, CLS < 0.05 |
-| 14 | Verification and PR | Screenshots at 4 widths x 2 themes, Lighthouse, checklist, docs | PR with before/after and honest perf notes |
+## 2. Design principles
+1. Calm study surface: one primary action per screen.
+2. Soft, tactile depth: neumorphic raised and inset surfaces, used sparingly (hero, primary cards).
+3. Information first: numbers (countdown, mastery, accuracy) are the hero, decoration is secondary.
+4. Exam-aware: every screen knows the active exam (NEET, SSC CGL, SBI PO, RRB NTPC, AAI JE ATC, JEE Main).
+5. Accessible by default: WCAG AA, 44px targets, reduced motion, lite mode, safe-area.
 
-## Part 1 scope (in progress)
-- `index.css`: `[data-accent="soft"]` tokens for light and dark (added).
-- `App.jsx`: skin default is `soft` for new and guest sessions; saved choices are kept (done).
-- Verify build and render. Screenshot light and dark at 390px.
+## 3. Foundation (Part 1)
+Tokens (both themes, single source file `src/design/tokens.css`, names `--ds-*`):
+- Color, light: canvas `#EEF1F6`, surface `#F5F7FA`, well `#E3E8F0`, ink `#121826`,
+  ink-2 `#3B4456`, muted `#5F6B7E` (AA on canvas), accent `#2F6BFF` (cobalt), accent-2 `#7FB8FF`
+  (sky), success `#1F9D62`, warning `#D97706`, danger `#D9434F`.
+- Color, dark: canvas `#15181F`, surface `#1C2029`, well `#12151B`, ink `#EEF1F7`,
+  ink-2 `#C4CBD8`, muted `#9AA3B5` (AA on canvas), accent `#7DB7FF`, accent-2 `#B8D9FF`,
+  success `#4ADE9A`, warning `#F5B54A`, danger `#FF7B84`.
+- Subject accents (A–E rhythm reused as color coding, not decoration): five hues kept AA on both themes.
+- Type: serif display (Instrument Serif) for names and big numerals only; UI sans (Plus Jakarta Sans);
+  numerals tabular. Scale 12/14/16/18/22/28/40/56. Hindi font fallback tested at each size.
+- Spacing 4pt grid. Radius: 12 chips, 20 cards, 28 hero, 999 pills.
+- Elevation: raised (light key + dark shadow), inset well, flat. Max two raised layers on one screen.
+- Motion tokens: 120/200/320 ms, ease-out standard. Reduced motion removes transform, keeps opacity.
+
+Icons: one line-icon set (Lucide), 2px, 24px grid, 20px inline.
+
+Avatars and illustrations (new, custom):
+- Avatar system: 12 original avatars (6 styles x 2 themes), built as flat-with-soft-shadow
+  characters. Exam archetypes (not real people). User picks one in Profile.
+- Illustrations: empty states (no test yet, no notes, no mistakes, offline) and the post-test hero.
+- Generated as options with `generate_image` (two candidates per request), user picks.
+
+## 4. Component library (Part 2)
+Button (primary, secondary, ghost, icon), Chip, Pill tabs (segmented), Card (raised, flat, well),
+Stat tile, Progress (bar, ring, runway), Day strip (7-day tubes), Countdown numeral,
+Avatar, Empty state, Sheet/Modal, Toast, Bottom nav item, Input, Toggle, Checkbox, Tooltip.
+Each component: light and dark story, focus ring, disabled, loading, Hindi overflow test.
+
+## 5. Information architecture (structure, not copy)
+Primary navigation (5 slots): Home, Practice, Revise, Progress, Profile.
+Secondary: Exams (switcher inside Home and Practice), Blitz and Focus (inside Practice),
+Settings (from Profile), Onboarding and auth (no change to logic).
+Every existing route and feature maps to one of these slots (Part 15 checklist).
+
+## 6. Screen blueprints
+- Home: greeting with serif name, countdown numeral with exam switcher, 7-day strip, one
+  primary action (next practice), readiness card (accuracy, mastery, streak), quick access
+  grid (Chapter sets, PYQ vault, Mock test, Flashcards, Notes, Mistakes), mentor/tip card.
+- Practice: exam picker, chapter sets, PYQ folders, Blitz and Focus entry, empty states.
+- CBT launchpad: visual chrome only (header, rules sheet, confirm). Timer and tick logic untouched.
+- Revise: segmented (Notes, Tricks, Mistakes, Flashcards), reader view with Hindi/English toggle.
+- Flashcards: card face, Know / Don't Know, progress well.
+- Progress: heatmap, tier ladder, subject mastery, post-test report (scorecard hero).
+- Profile: avatar picker, exam, language, theme, skin, data and reset actions.
+- Onboarding: sign-in, exam pick, goal date, avatar pick (visual only; logic unchanged).
+
+## 7. Parts and acceptance
+| # | Part | Output | Accept when |
+|---|------|--------|-------------|
+| 1 | Foundation | tokens file, type, elevation, icons, theme wiring | token audit passes both themes |
+| 2 | Components | library plus story page | each component passes light/dark, focus, Hindi |
+| 3 | Avatars and illustrations | 12 avatars, 4 empty-state illustrations (options) | user picks set |
+| 4 | Shell | bottom nav, header, drawer, safe-area | 44px targets, active state in both themes |
+| 5 | Home | new layout per section 6 | no overflow 360–1280, data unchanged |
+| 6 | Exams | exam switcher and cards | every exam selectable, no data change |
+| 7 | Practice and PYQ | chapter sets, PYQ folders | math and images render as before |
+| 8 | CBT chrome | launchpad, confirm, question chrome | timer and tick logic untouched |
+| 9 | Revise | segmented, reader | notes and tricks text unchanged |
+| 10 | Flashcards | card face, buttons | grading unchanged |
+| 11 | Progress | heatmap, ladder, subject mastery | charts use new palette, numbers unchanged |
+| 12 | Post-test report | scorecard hero and sections | numbers unchanged |
+| 13 | Profile, avatars, settings | avatar picker, theme, skin | choices persist |
+| 14 | Onboarding and motion | flows and states, reduced motion | CLS < 0.05, no layout shift |
+| 15 | Verification and PR | screenshots, feature parity, Lighthouse, PR | see section 8 |
+
+## 8. Verification
+- Widths 360, 390, 768, 1280 x light and dark x every screen above: no horizontal overflow.
+- Console errors: none. Hindi and English on every screen.
+- Feature parity checklist: every route and action from main is reachable (generated in Part 15).
+- Content diff: zero changes to content and data files (verified by git diff path list).
+- Lighthouse mobile before (main) and after, on same machine. Honest reporting; targets are
+  performance >= 95, LCP < 2 s, TBT < 150 ms, CLS < 0.05, INP < 100 ms, initial JS < 150 KB gzip per route.
+- Lint and tests as the repo provides. `validate:content` run with explicit path.
+
+## 9. Risks
+- Current performance is below target (Butter branch: 72 vs main 75). New foundation must include a
+  performance budget per part, not only at the end.
+- Hindi text widths are larger; test at 360 first.
+- Neumorphism loses contrast if overused; use it on at most two layers and keep ink AA.
+- Gold accents in shared components (motion.jsx ring, nav orb) must be re-tokenized in Parts 4 and 11.
+
+## 10. Decisions needed from user
+1. Approve the palette direction (cobalt on ivory, ice-blue on charcoal).
+2. Approve avatar style (flat-with-soft-shadow characters, 12 options).
+3. Approve the 5-slot navigation (Home, Practice, Revise, Progress, Profile).
