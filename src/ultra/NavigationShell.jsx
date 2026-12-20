@@ -93,7 +93,6 @@ export function UltraLeftOsRail({
             >
               {item.active && (
                 <motion.span
-                  layoutId="ultraOsRailActive"
                   transition={ULTRA_SPRINGS.fluid}
                   className="absolute inset-0 rounded-[16px] border"
                   style={{
@@ -195,7 +194,7 @@ export function UltraTopBar({
 
   return (
     <header
-      className="sticky top-0 z-30 border-b backdrop-blur-xl transition-colors"
+      className="sticky top-0 z-30 border-b transition-colors"
       style={{
         backgroundColor: isDark ? 'rgba(4, 5, 8, 0.86)' : 'rgba(244, 246, 250, 0.88)',
         borderColor: 'var(--rk-border)'
@@ -209,7 +208,7 @@ export function UltraTopBar({
       >
         <motion.div
           initial={{ width: 0 }}
-          animate={{ width: `${Math.max(5, pct)}%` }}
+          animate={{ width: `${pct}%` }}
           transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
           className="h-full"
           style={{
@@ -485,7 +484,6 @@ export function UltraMobileDock({
         {active && (
           <>
             <motion.span
-              layoutId="activeDockPill"
               transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
               className="absolute inset-x-1.5 inset-y-1 rounded-[16px]"
               style={{
@@ -496,7 +494,6 @@ export function UltraMobileDock({
               }}
             />
             <motion.span
-              layoutId="rkDockActiveBeam"
               transition={ULTRA_SPRINGS.fluid}
               className="absolute bottom-0.5 w-5 h-[3px] rounded-full"
               style={{

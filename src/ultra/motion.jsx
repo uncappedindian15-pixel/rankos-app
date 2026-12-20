@@ -170,29 +170,24 @@ export function EclipseHalo({ size = 112, isDark = true, children, className = '
       className={`relative inline-flex items-center justify-center shrink-0 ${className}`}
       style={{ width: size, height: size }}
     >
-      {/* Ambient outer corona breathing pulse */}
-      <motion.div
+      {/* Static halo: one paint, no permanent animation/compositor layer. */}
+      <div
         aria-hidden="true"
-        animate={{ scale: [1, 1.07, 1], opacity: [0.55, 0.92, 0.55] }}
-        transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
-        className="rk-ambient-motion absolute inset-[-6px] rounded-full pointer-events-none"
+        className="absolute inset-[-6px] rounded-full pointer-events-none"
         style={{
           background: isDark
-            ? 'radial-gradient(circle, rgba(230,190,115,0.42) 0%, rgba(230,190,115,0.08) 58%, transparent 74%)'
-            : 'radial-gradient(circle, rgba(37,87,245,0.28) 0%, rgba(184,136,48,0.08) 58%, transparent 74%)'
+            ? 'radial-gradient(circle, rgba(230,190,115,0.30) 0%, rgba(230,190,115,0.06) 58%, transparent 74%)'
+            : 'radial-gradient(circle, rgba(37,87,245,0.22) 0%, rgba(184,136,48,0.06) 58%, transparent 74%)'
         }}
       />
-      {/* Rotating orbital shimmer ring */}
-      <motion.div
+      <div
         aria-hidden="true"
-        animate={{ rotate: 360 }}
-        transition={{ duration: 14, repeat: Infinity, ease: 'linear' }}
-        className="rk-ambient-motion absolute inset-0 rounded-full pointer-events-none"
+        className="absolute inset-0 rounded-full pointer-events-none"
         style={{
           padding: 2,
           background: isDark
-            ? 'conic-gradient(from 0deg, rgba(250,234,172,0.95) 0deg, rgba(230,190,115,0.22) 115deg, rgba(250,234,172,0.85) 210deg, rgba(230,190,115,0.12) 310deg, rgba(250,234,172,0.95) 360deg)'
-            : 'conic-gradient(from 0deg, #2557F5 0deg, rgba(11,18,33,0.14) 120deg, #B88830 230deg, rgba(11,18,33,0.10) 320deg, #2557F5 360deg)',
+            ? 'conic-gradient(from 0deg, rgba(250,234,172,0.82), rgba(230,190,115,0.18) 120deg, rgba(250,234,172,0.65) 220deg, rgba(230,190,115,0.12) 320deg, rgba(250,234,172,0.82))'
+            : 'conic-gradient(from 0deg, #2557F5, rgba(11,18,33,0.12) 120deg, #B88830 230deg, rgba(11,18,33,0.08) 320deg, #2557F5)',
           WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
           WebkitMaskComposite: 'xor',
           maskComposite: 'exclude'
@@ -601,7 +596,7 @@ export function MissionRoadmap({ xp = 0, attempts = [], streak = 0, isDark = tru
       <div className="h-2 rounded-full overflow-hidden mb-5" style={{ backgroundColor: isDark ? 'rgba(229,186,105,0.12)' : 'rgba(14,27,43,0.09)' }}>
         <motion.div
           initial={{ width: 0 }}
-          animate={{ width: `${Math.max(4, pct)}%` }}
+          animate={{ width: `${pct}%` }}
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
           className="h-full rounded-full"
           style={{
@@ -664,11 +659,9 @@ export function MissionRoadmap({ xp = 0, attempts = [], streak = 0, isDark = tru
                 }
               >
                 {active && (
-                  <motion.span
+                  <span
                     aria-hidden="true"
-                    animate={{ scale: [1, 1.55, 1], opacity: [0.55, 0, 0.55] }}
-                    transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-                    className="rk-ambient-motion absolute inset-0 rounded-full border"
+                    className="absolute inset-0 rounded-full border opacity-40"
                     style={{ borderColor: isDark ? '#E6BE73' : '#2557F5' }}
                   />
                 )}

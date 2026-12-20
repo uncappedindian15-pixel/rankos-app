@@ -15,7 +15,7 @@ export function BrowserEnvBanner({ env, isDark, onDismiss }) {
         className="fixed inset-x-2 top-2 z-[70] mx-auto max-w-2xl"
       >
         <div
-          className="rounded-[16px] border px-3 py-2.5 shadow-2xl backdrop-blur-xl flex items-center gap-2.5"
+          className="rounded-[16px] border px-3 py-2.5 shadow-2xl flex items-center gap-2.5"
           style={{
             backgroundColor: isDark ? 'rgba(10, 13, 22, 0.94)' : 'rgba(255, 252, 246, 0.96)',
             borderColor: isDark ? 'rgba(230,190,115,0.42)' : 'rgba(37,87,245,0.22)',

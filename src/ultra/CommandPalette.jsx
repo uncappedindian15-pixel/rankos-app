@@ -267,7 +267,6 @@ export function UltraCommandPalette({
                     >
                       {active && (
                         <motion.span
-                          layoutId="ultraCmdActiveRow"
                           transition={ULTRA_SPRINGS.fluid}
                           className="absolute inset-0 rounded-[14px] border"
                           style={{
