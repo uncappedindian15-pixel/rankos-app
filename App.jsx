@@ -2427,7 +2427,7 @@ function createFreshUserProgress() {
 
 function createDefaultState() {
   return {
-    theme: 'dark',
+    theme: 'light',
     uiLang: 'en',
     liteMode: false,
     user: null,
