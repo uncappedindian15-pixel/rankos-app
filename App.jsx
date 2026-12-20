@@ -5080,7 +5080,7 @@ export default function App() {
                 onClick={(e) => e.stopPropagation()}
               >
                 {/* Top Profile + XP Tier + Target Exam Strip */}
-                <div className="navy-card rounded-none rounded-tr-[28px] p-5 space-y-3 shrink-0">
+                <div className="rk-soft-hero rounded-none rounded-tr-[28px] p-5 space-y-3 shrink-0">
                   <div className="flex items-start justify-between gap-2">
                     <button
                       type="button"
@@ -5095,15 +5095,15 @@ export default function App() {
                         </span>
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-extrabold text-white truncate group-hover:text-[#F8E1A6] transition-colors">{appState.user.displayName}</p>
-                        <p className="text-[11px] text-[#B6AFA3] truncate" title={appState.user.email || undefined}>{appState.user.email || 'Guest Mode'}</p>
+                        <p className="text-sm font-extrabold text-[var(--rk-ink)] truncate group-hover:text-[var(--rk-bento-accent)] transition-colors">{appState.user.displayName}</p>
+                        <p className="text-[11px] text-[var(--rk-muted)] truncate" title={appState.user.email || undefined}>{appState.user.email || 'Guest Mode'}</p>
                       </div>
                     </button>
                     <button
                       type="button"
                       onClick={() => { playTick(); setIsDrawerOpen(false); }}
                       aria-label="Close navigation drawer"
-                      className="w-8 h-8 rounded-full bg-white/10 text-white flex items-center justify-center shrink-0 hover:bg-white/20"
+                      className="w-8 h-8 rounded-full bg-[var(--rk-surface-2)] text-[var(--rk-ink)] flex items-center justify-center shrink-0 hover:bg-white/20"
                     >
                       <X size={15} />
                     </button>
@@ -5114,13 +5114,13 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => { playTick(); setIsDrawerOpen(false); setShowTargetPicker(true); }}
-                      className="w-full px-3 py-1.5 rounded-[12px] bg-white/[0.08] hover:bg-white/[0.14] border border-[#E6BE73]/30 flex items-center justify-between gap-2 text-[11px] transition-colors"
+                      className="w-full px-3 py-1.5 rounded-[12px] bg-[var(--rk-surface-2)] hover:bg-[var(--rk-surface-3)] border border-[var(--rk-border)] flex items-center justify-between gap-2 text-[11px] transition-colors"
                     >
-                      <span className="flex items-center gap-1.5 font-bold text-[#F6F7FB]">
-                        <Target size={12} className="text-[#E6BE73] shrink-0" />
+                      <span className="flex items-center gap-1.5 font-bold text-[var(--rk-ink)]">
+                        <Target size={12} className="text-[var(--rk-bento-accent)] shrink-0" />
                         <span className="break-words text-left">{targetExam.name}</span>
                       </span>
-                      <span className="text-[10px] font-bold text-[#E6BE73] shrink-0">Switch ›</span>
+                      <span className="text-[10px] font-bold text-[var(--rk-bento-accent)] shrink-0">Switch ›</span>
                     </button>
                   )}
 
@@ -6540,11 +6540,11 @@ function ExamDetailScreen({
                 </div>
 
                 {/* Short subject context — no syllabus banner or clipped metadata. */}
-                <div className="navy-card p-4 sm:p-5 space-y-2.5">
-                  <h2 className="font-display text-lg sm:text-xl font-extrabold text-white break-words leading-tight">
+                <div className="rk-soft-hero p-4 sm:p-5 space-y-2.5">
+                  <h2 className="font-display text-lg sm:text-xl font-extrabold text-[var(--rk-ink)] break-words leading-tight">
                     {activeMockSubjObj.name} · {formatCount(activeMockSubjObj.chapters.length, 'Chapter')} · {formatCount(subjTests.length, 'Set')} Live
                   </h2>
-                  <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                  <div className="w-full h-1.5 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
                     {subjPct > 0 && (
                       <div
                         className={`h-full rounded-full bg-gradient-to-r ${st.bar}`}
@@ -6638,18 +6638,37 @@ function ExamDetailScreen({
                                   const matchedTest = chTests.find((test) => extractChapterSetNumber(test) === slot.num) || null;
                                   const attempted = Boolean(matchedTest && attempts.some((attempt) => attempt.testId === matchedTest.id));
                                   return (
-                                    <motion.button
+                                    <div
                                       key={slot.num}
-                                      type="button"
-                                      disabled={!matchedTest}
-                                      whileTap={matchedTest ? { scale: 0.97 } : undefined}
-                                      onClick={() => { if (matchedTest) { playTick(); onStartTest(matchedTest, attempted ? 'timed' : 'practice'); } }}
-                                      className={`min-h-[68px] rounded-[14px] border p-3 text-left flex items-center justify-between gap-2 sm:flex-col sm:items-start sm:justify-between ${matchedTest ? 'bg-[var(--rk-surface-1)] border-[var(--rk-border-strong)] hover:border-[var(--rk-action-border)]' : 'bg-transparent border-dashed border-[var(--rk-border)] opacity-55'}`}
+                                      className={`min-h-[68px] rounded-[14px] border p-3 flex flex-col justify-between gap-2 ${matchedTest ? 'bg-[var(--rk-surface-1)] border-[var(--rk-border-strong)]' : 'bg-transparent border-dashed border-[var(--rk-border)] opacity-55'}`}
                                     >
-                                      <span className="font-mono-num text-[10px] font-extrabold text-[var(--rk-muted)]">Set {slot.num}</span>
-                                      <span className="text-xs font-extrabold text-[var(--rk-ink)] break-words">{slot.level}</span>
-                                      <span className={`text-[10px] font-bold ${matchedTest ? 'text-[var(--rk-action-ink)]' : 'text-[var(--rk-muted)]'}`}>{matchedTest ? `20 Q · ${attempted ? 'Retake' : 'Start'}` : '20 Q · Coming Soon'}</span>
-                                    </motion.button>
+                                      <div className="flex items-start justify-between gap-2">
+                                        <div className="min-w-0">
+                                          <span className="block font-mono-num text-[10px] font-extrabold text-[var(--rk-muted)]">Set {slot.num}</span>
+                                          <span className="block text-xs font-extrabold text-[var(--rk-ink)] break-words">{slot.level}</span>
+                                        </div>
+                                        <span className={`shrink-0 text-[10px] font-bold ${matchedTest ? 'text-[var(--rk-action-ink)]' : 'text-[var(--rk-muted)]'}`}>{matchedTest ? `20 Q · ${attempted ? 'Retake' : 'New'}` : '20 Q · Coming Soon'}</span>
+                                      </div>
+                                      {matchedTest && (
+                                        <div className="grid grid-cols-2 gap-2">
+                                          <button
+                                            type="button"
+                                            onClick={() => { playTick(); onStartTest(matchedTest, 'practice'); }}
+                                            className="rk-btn-secondary min-h-[40px] px-3 rounded-full rk-caption font-bold"
+                                          >
+                                            Practice
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={() => { playTick(); onStartTest(matchedTest, 'timed'); }}
+                                            className="rk-btn-primary min-h-[40px] px-3 rounded-full rk-caption font-bold flex items-center justify-center gap-1.5"
+                                          >
+                                            <Play size={12} fill="currentColor" />
+                                            <span>Timed mock</span>
+                                          </button>
+                                        </div>
+                                      )}
+                                    </div>
                                   );
                                 })}
                               </div>

@@ -664,40 +664,29 @@ export function KaizenDisciplineMonolith({ accuracy = 0, focusSessions = 0, stre
 export function AtmosphericQuoteCard({ tag, title, body, indexLabel, onPrev, onNext }) {
   return (
     <div
-      className="relative rounded-[24px] overflow-hidden border p-5 sm:p-6 min-h-[210px] flex flex-col justify-between"
+      className="rk-quote-card relative rounded-[24px] overflow-hidden border p-5 sm:p-6 min-h-[210px] flex flex-col justify-between"
       style={{
-        backgroundColor: '#07080D',
-        borderColor: 'rgba(229,186,105,0.26)',
-        color: '#FAF6EE',
+        background: 'linear-gradient(150deg, var(--rk-surface-1) 0%, var(--rk-bento-soft) 140%)',
+        borderColor: 'var(--rk-border)',
+        color: 'var(--rk-ink)',
         boxShadow: 'var(--rk-elev-2)'
       }}
     >
-      <img
-        src="/art/nova-quote-horizon.jpg"
-        alt=""
-        aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover object-right opacity-85 pointer-events-none"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background: 'linear-gradient(96deg, rgba(6,7,11,0.96) 0%, rgba(6,7,11,0.78) 58%, rgba(6,7,11,0.20) 100%)'
-        }}
-      />
-
       <div className="relative z-10 flex items-center justify-between gap-2">
-        <span className="text-2xl font-serif leading-none text-[#E5BA69]">&ldquo;</span>
-        <span className="rk-quote-tag px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-bold uppercase tracking-widest bg-[#E5BA69]/15 border border-[#E5BA69]/35 text-[#F8E1A6]">
+        <span aria-hidden="true" className="text-3xl font-serif leading-none" style={{ color: 'var(--rk-bento-accent)' }}>&ldquo;</span>
+        <span
+          className="rk-quote-tag px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-bold uppercase tracking-widest border"
+          style={{ background: 'var(--rk-bento-soft)', borderColor: 'var(--rk-border)', color: 'var(--rk-bento-accent)' }}
+        >
           {tag || 'DAILY CAPSULE'} · {indexLabel}
         </span>
       </div>
 
       <div className="relative z-10 my-3 max-w-md space-y-1.5">
-        <h3 className="font-display text-base sm:text-lg font-extrabold uppercase tracking-[0.02em] text-white leading-snug">
+        <h3 className="font-display text-base sm:text-lg font-extrabold uppercase tracking-[0.02em] leading-snug" style={{ color: 'var(--rk-ink)' }}>
           {title}
         </h3>
-        <p className="text-xs text-[#C6C0B4] leading-relaxed">
+        <p className="text-xs leading-relaxed" style={{ color: 'var(--rk-muted)' }}>
           {body}
         </p>
       </div>
@@ -706,14 +695,16 @@ export function AtmosphericQuoteCard({ tag, title, body, indexLabel, onPrev, onN
         <button
           type="button"
           onClick={onPrev}
-          className="h-8 px-3 rounded-full border border-white/15 bg-black/45 text-[11px] font-bold text-[#DDD5C6] hover:border-[#E5BA69]/50"
+          className="h-8 px-3 rounded-full border text-[11px] font-bold"
+          style={{ background: 'var(--rk-surface-2)', borderColor: 'var(--rk-border)', color: 'var(--rk-ink-2)' }}
         >
           Prev
         </button>
         <button
           type="button"
           onClick={onNext}
-          className="rk-quote-next h-8 px-3.5 rounded-full bg-[#E5BA69] text-[#090A0D] text-[11px] font-extrabold"
+          className="rk-quote-next h-8 px-3.5 rounded-full text-[11px] font-extrabold"
+          style={{ background: 'var(--rk-action)', color: 'var(--rk-action-text)' }}
         >
           Next Capsule →
         </button>
