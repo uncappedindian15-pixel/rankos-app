@@ -65,9 +65,9 @@ export function UltraLeftOsRail({
         title="RANKOS Command Center"
         className="w-12 h-12 rounded-[16px] flex items-center justify-center shrink-0 border"
         style={{
-          background: isDark ? '#0B0E15' : 'linear-gradient(145deg, #2557F5 0%, #0B1221 100%)',
-          borderColor: isDark ? 'rgba(230,190,115,0.65)' : 'rgba(37,87,245,0.28)',
-          boxShadow: isDark ? '0 0 22px -4px rgba(230,190,115,0.5)' : '0 10px 24px -6px rgba(37,87,245,0.55)'
+          background: isDark ? '#0B0E15' : 'var(--rk-nav-core-bg, linear-gradient(145deg, #2557F5 0%, #0B1221 100%))',
+          borderColor: isDark ? 'rgba(230,190,115,0.65)' : 'var(--rk-nav-core-border, rgba(37,87,245,0.28))',
+          boxShadow: isDark ? '0 0 22px -4px rgba(230,190,115,0.5)' : 'var(--rk-nav-core-shadow, 0 10px 24px -6px rgba(37,87,245,0.55))'
         }}
       >
         <UltraRankEmblem size={26} isDark={true} />
@@ -96,8 +96,8 @@ export function UltraLeftOsRail({
                   transition={ULTRA_SPRINGS.fluid}
                   className="absolute inset-0 rounded-[16px] border"
                   style={{
-                    backgroundColor: isDark ? 'rgba(230,190,115,0.14)' : 'rgba(37,87,245,0.10)',
-                    borderColor: isDark ? 'rgba(230,190,115,0.45)' : 'rgba(37,87,245,0.32)',
+                    backgroundColor: isDark ? 'rgba(230,190,115,0.14)' : 'var(--rk-nav-active-bg, rgba(37,87,245,0.10))',
+                    borderColor: isDark ? 'rgba(230,190,115,0.45)' : 'var(--rk-nav-active-border, rgba(37,87,245,0.32))',
                     boxShadow: isDark ? '0 0 16px -6px rgba(230,190,115,0.55)' : 'var(--rk-elev-1)'
                   }}
                 />
@@ -144,8 +144,8 @@ export function UltraLeftOsRail({
           aria-label="Open full navigation drawer"
           className="w-11 h-11 rounded-[14px] flex items-center justify-center border"
           style={{
-            backgroundColor: isDark ? '#141822' : '#0F1E30',
-            borderColor: isDark ? 'rgba(229,186,105,0.28)' : '#0F1E30',
+            backgroundColor: isDark ? '#141822' : 'var(--rk-nav-drawer-bg, #0F1E30)',
+            borderColor: isDark ? 'rgba(229,186,105,0.28)' : 'var(--rk-nav-drawer-bg, #0F1E30)',
             color: '#FAF6EE'
           }}
         >
@@ -214,7 +214,7 @@ export function UltraTopBar({
           style={{
             background: isDark
               ? 'linear-gradient(90deg, #B88830, #E6BE73, #FFF1C2)'
-              : 'linear-gradient(90deg, #0B1221, #2557F5, #6EA3FF)'
+              : 'var(--rk-nav-progress, linear-gradient(90deg, #0B1221, #2557F5, #6EA3FF))'
           }}
         />
       </div>
@@ -242,7 +242,7 @@ export function UltraTopBar({
             <div
               className="lg:hidden w-9 h-9 rounded-full flex items-center justify-center border shrink-0"
               style={{
-                backgroundColor: isDark ? '#0B0E15' : '#0B1221',
+                backgroundColor: isDark ? '#0B0E15' : 'var(--rk-nav-core-bg-solid, #0B1221)',
                 borderColor: isDark ? 'rgba(230,190,115,0.45)' : 'rgba(11,18,33,0.2)'
               }}
             >
@@ -632,8 +632,8 @@ export function UltraQuickLaunchSheet({
                 onClick={() => { onClose(); onResumeUnfinished(); }}
                 className="w-full p-3.5 rounded-[16px] flex items-center justify-between gap-3 text-left"
                 style={{
-                  backgroundColor: isDark ? 'rgba(229,186,105,0.16)' : '#0F1E30',
-                  border: isDark ? '1px solid rgba(229,186,105,0.45)' : '1px solid #0F1E30',
+                  backgroundColor: isDark ? 'rgba(229,186,105,0.16)' : 'var(--rk-nav-drawer-bg, #0F1E30)',
+                  border: isDark ? '1px solid rgba(229,186,105,0.45)' : '1px solid var(--rk-nav-drawer-bg, #0F1E30)',
                   color: '#FAF6EE'
                 }}
               >

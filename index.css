@@ -1448,3 +1448,21 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
   background: #F4C430;
   box-shadow: 0 16px 30px -14px rgba(244, 196, 48, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
+
+/* Butter: bottom nav and drawer accents (read by NavigationShell via CSS vars) */
+.rankos-root[data-accent="butter"] {
+  --rk-nav-core-bg: linear-gradient(145deg, #F4C430 0%, #E5A800 100%);
+  --rk-nav-core-border: rgba(200, 146, 14, 0.55);
+  --rk-nav-core-shadow: 0 12px 26px -8px rgba(242, 194, 48, 0.75);
+  --rk-nav-core-bg-solid: #103B3B;
+  --rk-nav-active-bg: rgba(242, 194, 48, 0.24);
+  --rk-nav-active-border: rgba(200, 146, 14, 0.50);
+  --rk-nav-drawer-bg: #103B3B;
+  --rk-nav-progress: linear-gradient(90deg, #C8920E, #F2C230, #FFE58A);
+}
+.rankos-root[data-accent="butter"] .rk-dock-center-orb {
+  background: linear-gradient(145deg, #F4C430 0%, #E5A800 100%);
+  color: #1A1606;
+  border: 2px solid #FFFBEE;
+  box-shadow: 0 12px 26px -8px rgba(242, 194, 48, 0.75);
+}
