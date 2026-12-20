@@ -242,3 +242,28 @@
   border: 1px solid transparent;
   box-shadow: 10px 10px 22px var(--ds-shadow-light), -10px -10px 22px var(--ds-shadow-lift);
 }
+
+/* ==================================================================
+   Part 5: Home. Bento tiles use one cobalt accent. Dark feature card
+   (daily capsule) keeps its photographic dark look, with cobalt/ice
+   accents instead of gold on the tag and the next button.
+   ================================================================== */
+.rankos-root[data-accent="soft"] {
+  --rk-bento-accent: var(--ds-accent);
+}
+.rankos-root[data-accent="soft"] .rk-bento-blue,
+.rankos-root[data-accent="soft"] .rk-bento-teal,
+.rankos-root[data-accent="soft"] .rk-bento-violet,
+.rankos-root[data-accent="soft"] .rk-bento-amber-rose {
+  --rk-bento-accent: var(--ds-accent);
+  --rk-bento-soft: color-mix(in srgb, var(--ds-accent) 12%, transparent);
+}
+.rankos-root[data-accent="soft"] .rk-quote-tag {
+  color: #BFD9FF !important;
+  border-color: rgba(127, 184, 255, 0.45) !important;
+  background-color: rgba(127, 184, 255, 0.14) !important;
+}
+.rankos-root[data-accent="soft"] .rk-quote-next {
+  background-color: #EEF1F7 !important;
+  color: #121826 !important;
+}

@@ -688,7 +688,7 @@ export function AtmosphericQuoteCard({ tag, title, body, indexLabel, onPrev, onN
 
       <div className="relative z-10 flex items-center justify-between gap-2">
         <span className="text-2xl font-serif leading-none text-[#E5BA69]">&ldquo;</span>
-        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-bold uppercase tracking-widest bg-[#E5BA69]/15 border border-[#E5BA69]/35 text-[#F8E1A6]">
+        <span className="rk-quote-tag px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-bold uppercase tracking-widest bg-[#E5BA69]/15 border border-[#E5BA69]/35 text-[#F8E1A6]">
           {tag || 'DAILY CAPSULE'} · {indexLabel}
         </span>
       </div>
@@ -713,7 +713,7 @@ export function AtmosphericQuoteCard({ tag, title, body, indexLabel, onPrev, onN
         <button
           type="button"
           onClick={onNext}
-          className="h-8 px-3.5 rounded-full bg-[#E5BA69] text-[#090A0D] text-[11px] font-extrabold"
+          className="rk-quote-next h-8 px-3.5 rounded-full bg-[#E5BA69] text-[#090A0D] text-[11px] font-extrabold"
         >
           Next Capsule →
         </button>
