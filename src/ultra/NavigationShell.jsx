@@ -30,7 +30,7 @@ export function UltraLeftOsRail({
       id: item.id,
       label: tUi[item.id] || item.label,
       icon: item.icon,
-      active: activeTab === item.id && !selectedExamId && !specialView,
+      active: activeTab === item.id && !specialView && (item.id === 'practice' || !selectedExamId),
       badge: item.id === 'revise' && mistakesCount > 0 ? mistakesCount : null,
       onClick: () => onSelectTab(item.id)
     })),
@@ -273,7 +273,7 @@ export function UltraTopBar({
           <nav aria-label="Tablet navigation" className="hidden md:flex lg:hidden items-center gap-1">
             {navTabs.map((item) => {
               const Icon = item.icon;
-              const active = activeTab === item.id && !selectedExamId && !specialView;
+              const active = activeTab === item.id && !specialView && (item.id === 'practice' || !selectedExamId);
               return (
                 <button
                   key={item.id}
@@ -310,11 +310,11 @@ export function UltraTopBar({
               type="button"
               whileTap={{ scale: 0.94 }}
               onClick={onSignIn}
-              className="rk-btn-primary h-9 px-2.5 sm:px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap"
+              className="rk-btn-primary h-9 w-9 sm:w-auto px-0 sm:px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap"
               title="Sign in to save progress"
             >
               <LogIn size={13} />
-              <span>Sign In</span>
+              <span className="hidden sm:inline">Sign In</span>
             </motion.button>
           )}
           {targetExam && (
@@ -322,11 +322,11 @@ export function UltraTopBar({
               type="button"
               whileTap={{ scale: 0.96 }}
               onClick={onOpenTargetPicker}
-              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-full text-xs font-bold border border-[var(--rk-border-strong)] bg-[var(--rk-surface-1)] text-[var(--rk-ink)] hover:border-[var(--rk-gold)] transition-colors max-w-[168px] shrink-0"
-              title="Change Target Exam"
+              className="inline-flex items-center gap-1 h-9 px-2 sm:px-3 rounded-full text-[10px] sm:text-xs font-bold border border-[var(--rk-border-strong)] bg-[var(--rk-surface-1)] text-[var(--rk-ink)] hover:border-[var(--rk-gold)] transition-colors max-w-[110px] sm:max-w-[168px] shrink-0 whitespace-normal"
+              title={`Switch active exam · ${targetExam.name}`}
             >
               <Target size={13} className="text-[var(--rk-terracotta)] shrink-0" />
-              <span className="truncate">{targetExam.short || targetExam.name}</span>
+              <span className="break-words text-left leading-tight">{targetExam.short || targetExam.name}</span>
               <ChevronDown size={13} className="text-[var(--rk-muted)] shrink-0" />
             </motion.button>
           )}
@@ -361,7 +361,7 @@ export function UltraTopBar({
             type="button"
             whileTap={{ scale: 0.92 }}
             onClick={onToggleUiLang}
-            className="rk-btn-secondary h-9 w-9 sm:w-[44px] rounded-full p-0 text-[11px] font-extrabold flex items-center justify-center shrink-0"
+            className="hidden sm:flex rk-btn-secondary h-9 w-9 sm:w-[44px] rounded-full p-0 text-[11px] font-extrabold items-center justify-center shrink-0"
             title="Switch Interface Language"
           >
             {uiLang === 'hi' ? 'EN' : 'हिं'}
@@ -469,7 +469,7 @@ export function UltraMobileDock({
 
   const renderDockTab = (item) => {
     const Icon = item.icon;
-    const active = activeTab === item.id && !selectedExamId && !specialView && !quickMenuOpen;
+    const active = activeTab === item.id && !specialView && (item.id === 'practice' || !selectedExamId) && !quickMenuOpen;
     return (
       <motion.button
         key={item.id}
@@ -615,7 +615,7 @@ export function UltraQuickLaunchSheet({
               <div className="flex items-center gap-2">
                 <Sparkles size={16} className="text-[var(--rk-gold)]" />
                 <h3 className="font-display text-base font-bold text-[var(--rk-ink)]">
-                  Quick Launch Command
+                  RANKOS Quick Study Tools
                 </h3>
               </div>
               <button
@@ -658,7 +658,7 @@ export function UltraQuickLaunchSheet({
               {[
                 { label: '60s Speed Blitz', sub: 'Combo XP arcade', icon: Zap, onClick: onLaunchBlitz },
                 { label: 'Focus Mode', sub: '25m deep sprint', icon: Timer, onClick: onOpenFocus },
-                { label: 'Mistake Vault', sub: `${formatCount(mistakesCount, 'saved question')}`, icon: RotateCcw, onClick: onGoRevise },
+                { label: 'Mistake Drill', sub: `${formatCount(mistakesCount, 'saved question')}`, icon: RotateCcw, onClick: onGoRevise },
                 { label: 'Leaderboard', sub: 'Weekly league', icon: Trophy, onClick: onOpenLeaderboard }
               ].map((action) => {
                 const Icon = action.icon;

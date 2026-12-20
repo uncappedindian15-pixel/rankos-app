@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, CheckCircle2, Sparkles, Target, ShieldAlert, Check } from 'lucide-react';
+import { X, CheckCircle2, Sparkles, Target, ShieldAlert, Check, Lock, ThumbsUp } from 'lucide-react';
 import { ULTRA_SPRINGS, EclipseHalo } from './motion';
 import { playTick, playChime } from './sound';
 
@@ -252,7 +252,7 @@ export function UltraAvatarShowcaseModal({
 // ================================================================
 // 3. CRYSTAL TARGET EXAM PICKER MODAL
 // ================================================================
-export function UltraTargetExamModal({ open, exams = [], targetExamId, isDark, onSelect, onClose }) {
+export function UltraTargetExamModal({ open, exams = [], targetExamId, userVotes = [], isDark, onSelect, onVote, onClose }) {
   return (
     <AnimatePresence>
       {open && (
@@ -294,8 +294,8 @@ export function UltraTargetExamModal({ open, exams = [], targetExamId, isDark, o
                   <Target size={15} />
                 </span>
                 <div>
-                  <h3 className="font-display text-base font-extrabold text-[var(--rk-ink)]">Select Target Exam</h3>
-                  <p className="text-[11px] text-[var(--rk-muted)]">Personalizes your Dashboard, Admit Pass &amp; Queue</p>
+                  <h3 className="font-display text-base font-extrabold text-[var(--rk-ink)]">Switch Active Exam</h3>
+                  <p className="text-[11px] text-[var(--rk-muted)]">Live exams open now · vote to unlock the rest</p>
                 </div>
               </div>
               <button type="button" onClick={onClose} className="rk-btn-secondary w-8 h-8 rounded-full flex items-center justify-center">
@@ -304,42 +304,52 @@ export function UltraTargetExamModal({ open, exams = [], targetExamId, isDark, o
             </div>
 
             <div className="overflow-y-auto p-3.5 space-y-2">
-              {exams.filter((e) => e.status === 'LIVE' || e.status === 'BETA').map((exam) => {
+              {exams.map((exam) => {
                 const selected = exam.id === targetExamId;
+                const isLive = exam.status === 'LIVE' || exam.status === 'BETA';
+                const voted = Array.isArray(userVotes) && userVotes.includes(exam.id);
                 return (
-                  <motion.button
+                  <motion.div
                     key={exam.id}
-                    type="button"
-                    whileTap={{ scale: 0.98 }}
+                    whileTap={isLive ? { scale: 0.98 } : undefined}
                     onClick={() => {
+                      if (!isLive) return;
                       playChime();
                       onSelect(exam);
                     }}
-                    className="w-full p-3.5 rounded-[18px] flex items-center justify-between gap-3 text-left border transition-all"
-                    style={
-                      selected
-                        ? {
-                            backgroundColor: isDark ? 'rgba(230,190,115,0.14)' : '#0B1221',
-                            borderColor: isDark ? '#E6BE73' : '#0B1221',
-                            color: isDark ? '#FAF8F4' : '#FFFFFF'
-                          }
-                        : {
-                            backgroundColor: 'var(--rk-surface-2)',
-                            borderColor: 'var(--rk-border)',
-                            color: 'var(--rk-ink)'
-                          }
-                    }
+                    role={isLive ? 'button' : undefined}
+                    tabIndex={isLive ? 0 : undefined}
+                    onKeyDown={(event) => {
+                      if (isLive && (event.key === 'Enter' || event.key === ' ')) {
+                        event.preventDefault();
+                        onSelect(exam);
+                      }
+                    }}
+                    className={`w-full p-3.5 rounded-[18px] flex items-center justify-between gap-3 text-left border transition-all ${isLive ? 'cursor-pointer' : 'opacity-90'}`}
+                    style={selected
+                      ? { backgroundColor: isDark ? 'rgba(230,190,115,0.14)' : '#0B1221', borderColor: isDark ? '#E6BE73' : '#0B1221', color: isDark ? '#FAF8F4' : '#FFFFFF' }
+                      : { backgroundColor: 'var(--rk-surface-2)', borderColor: 'var(--rk-border)', color: 'var(--rk-ink)' }}
                   >
-                    <div className="min-w-0">
-                      <p className="text-sm font-extrabold truncate">{exam.name}</p>
-                      <p className="text-xs opacity-70 truncate mt-0.5">{exam.fullName}</p>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-extrabold break-words">{exam.name}</p>
+                      <p className="text-xs opacity-70 break-words mt-0.5">{exam.fullName || exam.category}</p>
                     </div>
-                    {selected ? (
-                      <CheckCircle2 size={18} className={isDark ? 'text-[#E6BE73] shrink-0' : 'text-[#60A5FA] shrink-0'} />
-                    ) : (
-                      <span className="pill-mint text-[10px] font-mono-num font-bold px-2 py-0.5 rounded-full shrink-0">{exam.status}</span>
-                    )}
-                  </motion.button>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {selected && <CheckCircle2 size={18} className={isDark ? 'text-[#E6BE73]' : 'text-[#60A5FA]'} />}
+                      <span className={`text-[10px] font-mono-num font-bold px-2 py-0.5 rounded-full ${isLive ? 'pill-mint' : 'rk-pill-neutral'}`}>
+                        {isLive ? exam.status : <><Lock size={10} className="inline mr-1" />Coming Soon</>}
+                      </span>
+                      {!isLive && (
+                        <button
+                          type="button"
+                          onClick={(event) => { event.stopPropagation(); onVote?.(exam.id); }}
+                          className={`min-h-[34px] px-2.5 rounded-[10px] text-[10px] font-bold inline-flex items-center gap-1 ${voted ? 'rk-pill-gold' : 'rk-btn-secondary'}`}
+                        >
+                          <ThumbsUp size={11} />{voted ? 'Backed' : 'Vote'}
+                        </button>
+                      )}
+                    </div>
+                  </motion.div>
                 );
               })}
             </div>
