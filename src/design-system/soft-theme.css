@@ -258,15 +258,6 @@
   --rk-bento-accent: var(--ds-accent);
   --rk-bento-soft: color-mix(in srgb, var(--ds-accent) 12%, transparent);
 }
-.rankos-root[data-accent="soft"] .rk-quote-tag {
-  color: #BFD9FF !important;
-  border-color: rgba(127, 184, 255, 0.45) !important;
-  background-color: rgba(127, 184, 255, 0.14) !important;
-}
-.rankos-root[data-accent="soft"] .rk-quote-next {
-  background-color: #EEF1F7 !important;
-  color: #121826 !important;
-}
 
 /* Part 14: onboarding hero panels and accents (other skins keep their old hex fallbacks) */
 .rankos-root[data-accent="soft"] {
@@ -278,4 +269,15 @@
   --rk-onb-bg-dark: #101216;
   --rk-onb-panel-dark: #101216;
   --rk-onb-accent: #7DB7FF;
+}
+
+/* Soft hero panel: replaces the dark navy-card on Practice subject bar and the drawer profile strip.
+   Token-driven, so light (ivory + cobalt tint) and dark (charcoal + ice tint) both follow the theme.
+   Scorecard and flashcard back faces keep .navy-card on purpose (Part 11 decision). */
+.rk-soft-hero {
+  background: linear-gradient(150deg, var(--rk-surface-1) 0%, var(--rk-bento-soft) 150%);
+  border: 1px solid var(--rk-border);
+  border-radius: var(--rk-r-lg);
+  box-shadow: var(--rk-elev-2);
+  color: var(--rk-ink);
 }
