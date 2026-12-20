@@ -1513,3 +1513,7 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
   --rk-brief-head-glow: radial-gradient(320px 180px at 88% 15%, rgba(244, 196, 48, 0.16), transparent 80%);
   --rk-brief-title: #F6F1E3;
 }
+
+/* Butter Part 10: tier ladder active accent (read via var in motion.jsx) */
+.rankos-root[data-accent="butter"] { --rk-accent-blue: #0F5C5C; }
+.rankos-root[data-accent="butter"][data-theme="dark"] { --rk-accent-blue: #E6BE73; }
