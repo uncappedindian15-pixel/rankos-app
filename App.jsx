@@ -639,9 +639,13 @@ service cloud.firestore {
       allow read: if true;
       allow write: if request.auth != null && request.auth.uid == uid;
     }
+    match /question_reports/{reportId} {
+      allow create: if request.auth != null;
+      allow read, update, delete: if isOwner();
+    }
     match /{col}/{docId} {
-      allow read: if col in ['tests', 'test_meta', 'test_questions', 'notes', 'exam_config', 'exam_votes', 'question_reports'];
-      allow write: if isOwner() || (col == 'exam_votes' && request.auth != null) || (col == 'question_reports' && request.auth != null);
+      allow read: if col in ['tests', 'test_meta', 'test_questions', 'notes', 'exam_config', 'exam_votes'];
+      allow write: if isOwner() || (col == 'exam_votes' && request.auth != null);
     }
   }
 }`;
