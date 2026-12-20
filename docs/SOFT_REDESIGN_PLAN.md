@@ -1,6 +1,6 @@
 # RANKOS Soft redesign: foundation-first world-class plan (v2)
 
-Status: PLAN ONLY. No new screen work starts until this plan is approved.
+Status: Part 1 (foundation) DONE. Parts 2 onward pending, one at a time.
 Supersedes v1. The Soft tokens from commit e974ea4 and cockpit overrides from dd1c97a are
 temporary scaffolding and will be replaced by Part 1.
 

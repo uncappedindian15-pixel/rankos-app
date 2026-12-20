@@ -1,0 +1,179 @@
+/* ==================================================================
+   RANKOS Soft theme (Part 1 foundation, plan v2: docs/SOFT_REDESIGN_PLAN.md)
+   Single source for the Soft skin. Applies when data-accent="soft"
+   (default). Base tokens are --ds-*; existing --rk-* names are mapped
+   onto them so every component picks up the palette without logic edits.
+   Presentation only.
+   ================================================================== */
+
+.rankos-root[data-accent="soft"] {
+  /* Base palette, light */
+  --ds-canvas: #EEF1F6;
+  --ds-surface: #F5F7FA;
+  --ds-well: #E3E8F0;
+  --ds-ink: #121826;
+  --ds-ink-2: #3B4456;
+  --ds-muted: #5F6B7E;
+  --ds-accent: #2F6BFF;
+  --ds-accent-2: #7FB8FF;
+  --ds-success: #1F9D62;
+  --ds-warning: #D97706;
+  --ds-danger: #D9434F;
+  --ds-shadow-light: #C3CAD6;
+  --ds-shadow-lift: #FFFFFF;
+  --ds-shadow-well-dark: #C3CAD6;
+  --ds-shadow-well-lift: #FFFFFF;
+
+  /* Mapped to existing --rk-* names */
+  --rk-bg-0: var(--ds-canvas);
+  --rk-bg-1: var(--ds-canvas);
+  --rk-surface-1: var(--ds-surface);
+  --rk-surface-2: var(--ds-well);
+  --rk-surface-3: #D9DFE9;
+  --rk-ink: var(--ds-ink);
+  --rk-ink-2: var(--ds-ink-2);
+  --rk-muted: var(--ds-muted);
+  --rk-action: var(--ds-ink);
+  --rk-action-hover: #242A36;
+  --rk-action-text: #F4F6FA;
+  --rk-action-ink: #F4F6FA;
+  --rk-action-soft: rgba(47, 107, 255, 0.12);
+  --rk-action-border: rgba(47, 107, 255, 0.3);
+  --rk-terracotta: var(--ds-accent);
+  --rk-terracotta-deep: #1D4ED8;
+  --rk-terracotta-soft: rgba(47, 107, 255, 0.11);
+  --rk-terracotta-border: rgba(47, 107, 255, 0.28);
+  --rk-gold: var(--ds-accent);
+  --rk-gold-bright: var(--ds-accent-2);
+  --rk-gold-ink: #1D4ED8;
+  --rk-gold-soft: rgba(127, 184, 255, 0.22);
+  --rk-gold-border: rgba(47, 107, 255, 0.28);
+  --rk-success: var(--ds-success);
+  --rk-success-ink: #166534;
+  --rk-success-soft: #DCFCE7;
+  --rk-success-border: rgba(31, 157, 98, 0.28);
+  --rk-danger: var(--ds-danger);
+  --rk-danger-ink: #991B1B;
+  --rk-danger-soft: #FEE2E2;
+  --rk-danger-border: rgba(217, 67, 79, 0.28);
+  --rk-border: rgba(18, 24, 38, 0.06);
+  --rk-border-strong: rgba(18, 24, 38, 0.12);
+  --rk-glass-bg: rgba(238, 241, 246, 0.92);
+  --rk-glass-border: rgba(255, 255, 255, 0.6);
+  --rk-elev-1: 8px 8px 16px var(--ds-shadow-light), -8px -8px 16px var(--ds-shadow-lift);
+  --rk-elev-2: 12px 12px 26px var(--ds-shadow-light), -12px -12px 26px var(--ds-shadow-lift);
+  --rk-hero-dark-bg: #121826;
+  --rk-hero-dark-ink: #F4F6FA;
+  --rk-hero-dark-muted: #9AA3B5;
+  --rk-hero-dark-border: rgba(127, 184, 255, 0.3);
+}
+
+.rankos-root[data-accent="soft"][data-theme="dark"] {
+  /* Base palette, dark */
+  --ds-canvas: #15181F;
+  --ds-surface: #1C2029;
+  --ds-well: #12151B;
+  --ds-ink: #EEF1F7;
+  --ds-ink-2: #C4CBD8;
+  --ds-muted: #9AA3B5;
+  --ds-accent: #7DB7FF;
+  --ds-accent-2: #B8D9FF;
+  --ds-success: #4ADE9A;
+  --ds-warning: #F5B54A;
+  --ds-danger: #FF7B84;
+  --ds-shadow-light: #101216;
+  --ds-shadow-lift: #262B35;
+
+  --rk-bg-0: var(--ds-canvas);
+  --rk-bg-1: var(--ds-canvas);
+  --rk-surface-1: var(--ds-surface);
+  --rk-surface-2: var(--ds-well);
+  --rk-surface-3: #242934;
+  --rk-ink: var(--ds-ink);
+  --rk-ink-2: var(--ds-ink-2);
+  --rk-muted: var(--ds-muted);
+  --rk-action: var(--ds-ink);
+  --rk-action-hover: #FFFFFF;
+  --rk-action-text: #15181F;
+  --rk-action-ink: #15181F;
+  --rk-action-soft: rgba(125, 183, 255, 0.14);
+  --rk-action-border: rgba(125, 183, 255, 0.34);
+  --rk-terracotta: var(--ds-accent);
+  --rk-terracotta-deep: #5EA2F5;
+  --rk-terracotta-soft: rgba(125, 183, 255, 0.14);
+  --rk-terracotta-border: rgba(125, 183, 255, 0.32);
+  --rk-gold: var(--ds-accent);
+  --rk-gold-bright: var(--ds-accent-2);
+  --rk-gold-ink: var(--ds-accent-2);
+  --rk-gold-soft: rgba(125, 183, 255, 0.14);
+  --rk-gold-border: rgba(125, 183, 255, 0.3);
+  --rk-success: var(--ds-success);
+  --rk-danger: var(--ds-danger);
+  --rk-border: rgba(255, 255, 255, 0.06);
+  --rk-border-strong: rgba(255, 255, 255, 0.12);
+  --rk-glass-bg: rgba(28, 32, 41, 0.9);
+  --rk-glass-border: rgba(255, 255, 255, 0.06);
+  --rk-elev-1: 8px 8px 16px var(--ds-shadow-light), -8px -8px 16px var(--ds-shadow-lift);
+  --rk-elev-2: 12px 12px 26px var(--ds-shadow-light), -12px -12px 26px var(--ds-shadow-lift);
+  --rk-hero-dark-bg: #101216;
+  --rk-hero-dark-ink: #EEF1F7;
+  --rk-hero-dark-muted: #9AA3B5;
+  --rk-hero-dark-border: rgba(125, 183, 255, 0.3);
+}
+
+/* Raised and inset surfaces */
+.rankos-root[data-accent="soft"] .rk-surface,
+.rankos-root[data-accent="soft"] .rk-bento-card,
+.rankos-root[data-accent="soft"] .rk-pass-ticket {
+  background: var(--rk-bg-0);
+  border: 1px solid transparent;
+  box-shadow: var(--rk-elev-1);
+  border-radius: 24px;
+}
+.rankos-root[data-accent="soft"] .rk-surface-sunken,
+.rankos-root[data-accent="soft"] .rk-input {
+  background: var(--rk-bg-0);
+  box-shadow: inset 4px 4px 8px var(--ds-shadow-well-dark), inset -4px -4px 8px var(--ds-shadow-well-lift);
+  border: 1px solid transparent;
+}
+
+/* Exam cockpit: raised card (light) or charcoal card (dark). Temporary until Part 5. */
+.rankos-root[data-accent="soft"] .rk-cockpit-hero {
+  background: linear-gradient(160deg, var(--ds-canvas) 0%, var(--ds-canvas) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 10px 10px 22px var(--ds-shadow-light), -10px -10px 22px var(--ds-shadow-lift);
+  color: var(--ds-ink);
+}
+.rankos-root[data-accent="soft"][data-theme="dark"] .rk-cockpit-hero {
+  background: linear-gradient(160deg, #1E222B 0%, #181B23 100%);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 10px 10px 22px #101216, -10px -10px 22px #262B35;
+}
+.rankos-root[data-accent="soft"] .rk-cockpit-kpi {
+  border: 1px solid transparent;
+  background: var(--ds-canvas);
+  box-shadow: inset 4px 4px 8px var(--ds-shadow-well-dark), inset -4px -4px 8px var(--ds-shadow-well-lift);
+}
+.rankos-root[data-accent="soft"][data-theme="dark"] .rk-cockpit-kpi {
+  background: #15181F;
+  box-shadow: inset 4px 4px 8px #101216, inset -4px -4px 8px #262B35;
+}
+.rankos-root[data-accent="soft"] .rk-cockpit-cta {
+  color: #F4F6FA !important;
+  background: var(--ds-ink);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 8px 8px 18px #B9C1CE, -6px -6px 14px #FFFFFF;
+}
+.rankos-root[data-accent="soft"] .rk-cockpit-cta span,
+.rankos-root[data-accent="soft"] .rk-cockpit-cta svg {
+  color: #F4F6FA !important;
+}
+.rankos-root[data-accent="soft"][data-theme="dark"] .rk-cockpit-cta {
+  color: #15181F !important;
+  background: #EEF1F7;
+  box-shadow: 8px 8px 18px #101216, -6px -6px 14px #262B35;
+}
+.rankos-root[data-accent="soft"][data-theme="dark"] .rk-cockpit-cta span,
+.rankos-root[data-accent="soft"][data-theme="dark"] .rk-cockpit-cta svg {
+  color: #15181F !important;
+}
