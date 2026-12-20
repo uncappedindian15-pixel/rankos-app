@@ -2998,11 +2998,11 @@ export default function App() {
   const [accentSkin, setAccentSkin] = useState(() => {
     try {
       const saved = window.localStorage.getItem('rankos_accent_skin');
-      return ['butter', 'sapphire', 'emerald', 'amethyst'].includes(saved) ? saved : 'butter';
-    } catch { return 'butter'; }
+      return ['soft', 'butter', 'sapphire', 'emerald', 'amethyst'].includes(saved) ? saved : 'soft';
+    } catch { return 'soft'; }
   });
   const handleChangeAccentSkin = useCallback((skinId) => {
-    const next = ['sapphire', 'emerald', 'amethyst'].includes(skinId) ? skinId : 'sapphire';
+    const next = ['soft', 'butter', 'sapphire', 'emerald', 'amethyst'].includes(skinId) ? skinId : 'soft';
     setAccentSkin(next);
     try { window.localStorage.setItem('rankos_accent_skin', next); } catch {}
   }, []);
@@ -4910,8 +4910,8 @@ export default function App() {
                 accentSkin={accentSkin}
                 onChangeAccentSkin={(skinId) => {
                   handleChangeAccentSkin(skinId);
-                  const names = { sapphire: 'Sapphire & Gold', emerald: 'Rolex Emerald', amethyst: 'Amethyst Platinum' };
-                  showToast(`Skin switched · ${names[skinId] || 'Sapphire'}`, 'success');
+                  const names = { soft: 'Soft Ivory', butter: 'Butter Cream', sapphire: 'Sapphire & Gold', emerald: 'Rolex Emerald', amethyst: 'Amethyst Platinum' };
+                  showToast(`Skin switched · ${names[skinId] || 'Soft Ivory'}`, 'success');
                 }}
                 onToggleTheme={toggleTheme}
                 onToggleUiLang={toggleUiLang}

@@ -35,7 +35,7 @@ export function UltraLoginScreen({
           <div
             className="w-9 h-9 rounded-[12px] flex items-center justify-center border"
             style={{
-              backgroundColor: isDark ? '#0B0E15' : '#0B1221',
+              backgroundColor: isDark ? 'var(--rk-onb-bg-dark, #0B0E15)' : 'var(--rk-onb-bg, #0B1221)',
               borderColor: isDark ? 'rgba(230,190,115,0.45)' : 'rgba(11,18,33,0.2)'
             }}
           >
@@ -55,7 +55,7 @@ export function UltraLoginScreen({
           onClick={onToggleTheme}
           className="rk-btn-secondary h-9 px-3.5 rounded-full text-xs font-bold flex items-center gap-2"
         >
-          {isDark ? <Sun size={14} className="text-[#E6BE73]" /> : <Moon size={14} className="text-[#2557F5]" />}
+          {isDark ? <Sun size={14} className="text-[var(--rk-onb-accent,#E6BE73)]" /> : <Moon size={14} className="text-[#2557F5]" />}
           <span>{isDark ? 'Platinum Light' : 'NOVA Dark'}</span>
         </motion.button>
       </header>
@@ -75,7 +75,7 @@ export function UltraLoginScreen({
               spotlightColor="rgba(229, 186, 105, 0.18)"
               className="rounded-[24px] sm:rounded-[32px] border p-5 sm:p-8 lg:p-10 min-h-[214px] sm:min-h-[360px] lg:min-h-[520px] flex flex-col justify-between"
               style={{
-                backgroundColor: isDark ? '#06070B' : '#0F1E30',
+                backgroundColor: isDark ? 'var(--rk-onb-panel-dark, #06070B)' : 'var(--rk-onb-panel, #0F1E30)',
                 borderColor: isDark ? 'rgba(229,186,105,0.34)' : 'rgba(15,30,48,0.22)',
                 boxShadow: 'var(--rk-elev-2)'
               }}
@@ -104,7 +104,7 @@ export function UltraLoginScreen({
                   <Sparkles size={11} />
                   <span>Bilingual CBT · EN + हिंदी</span>
                 </span>
-                <span className="font-mono-num text-[10px] sm:text-xs font-bold text-[#E5BA69]">
+                <span className="font-mono-num text-[10px] sm:text-xs font-bold text-[var(--rk-onb-accent,#E5BA69)]">
                   120-Q · 60 FPS
                 </span>
               </div>
@@ -118,7 +118,7 @@ export function UltraLoginScreen({
                 </div>
                 <h1 className="font-display text-[23px] sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-[1.08] text-[#F8F5EE] uppercase italic">
                   The grind looks lonely before it looks{' '}
-                  <span className="text-[#E5BA69] not-italic">legendary.</span>
+                  <span className="text-[var(--rk-onb-accent,#E5BA69)] not-italic">legendary.</span>
                 </h1>
                 <p className="text-xs sm:text-[15px] text-[#C5BEB2] leading-relaxed max-w-md line-clamp-2 sm:line-clamp-none">
                   Real exam-interface PYQs, structured 5-Set Chapter Ladders, instant KaTeX solutions, and Mistake Vault mastery for India&apos;s toughest exams.
@@ -130,7 +130,7 @@ export function UltraLoginScreen({
                 <div className="flex-1 max-w-xs">
                   <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-widest text-[#B9B2A6] mb-1">
                     <span>Weekly Trajectory</span>
-                    <span className="font-mono-num text-[#E5BA69]">+83%</span>
+                    <span className="font-mono-num text-[var(--rk-onb-accent,#E5BA69)]">+83%</span>
                   </div>
                   <WeeklyCurveSpark points={[18, 28, 24, 44, 40, 62, 58, 83]} isDark={true} />
                 </div>
@@ -292,7 +292,7 @@ export function UltraOnboardingScreen({
             <div
               className="w-9 h-9 rounded-[12px] flex items-center justify-center border"
               style={{
-                backgroundColor: isDark ? '#0D1017' : '#0F1E30',
+                backgroundColor: isDark ? 'var(--rk-onb-panel-dark, #0D1017)' : 'var(--rk-onb-panel, #0F1E30)',
                 borderColor: isDark ? 'rgba(229,186,105,0.45)' : 'rgba(15,30,48,0.2)'
               }}
             >
@@ -316,7 +316,7 @@ export function UltraOnboardingScreen({
               className="rk-btn-secondary w-9 h-9 rounded-[12px] flex items-center justify-center"
               aria-label="Toggle theme"
             >
-              {isDark ? <Sun size={15} className="text-[#E5BA69]" /> : <Moon size={15} />}
+              {isDark ? <Sun size={15} className="text-[var(--rk-onb-accent,#E5BA69)]" /> : <Moon size={15} />}
             </motion.button>
             {isOwner && onOpenAdmin && (
               <button type="button" onClick={onOpenAdmin} className="rk-btn-secondary h-9 px-3 rounded-[12px] text-xs font-bold flex items-center gap-1.5">
@@ -414,7 +414,7 @@ export function UltraOnboardingScreen({
                   style={{
                     backgroundColor: 'var(--rk-surface-1)',
                     border: isSelected
-                      ? `2px solid ${isDark ? '#E5BA69' : '#0F1E30'}`
+                      ? `2px solid ${isDark ? 'var(--rk-onb-accent,#E5BA69)' : 'var(--rk-onb-panel,#0F1E30)'}`
                       : '1px solid var(--rk-border)',
                     boxShadow: isSelected ? 'var(--rk-elev-2)' : 'var(--rk-elev-1)'
                   }}

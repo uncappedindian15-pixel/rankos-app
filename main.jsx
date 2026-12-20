@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import './index.css';
 import './src/design-system/tokens.css';
+import './src/design-system/soft-theme.css';
 // Self-hosted fonts (replaces render-blocking Google Fonts). Only the latin and devanagari
 // subsets are imported: the stylesheet stays small, and each woff2 is downloaded only when
 // the browser actually renders glyphs from that subset (font-display: swap).
