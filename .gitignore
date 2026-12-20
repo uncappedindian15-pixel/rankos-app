@@ -3,3 +3,6 @@ dist/
 .vite/
 .env*
 !.env.example
+
+# Local design exploration screenshots (generated, not for git)
+design-explorations/*.png

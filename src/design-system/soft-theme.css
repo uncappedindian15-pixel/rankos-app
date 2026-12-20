@@ -13,7 +13,7 @@
   --ds-well: #E3E8F0;
   --ds-ink: #121826;
   --ds-ink-2: #3B4456;
-  --ds-muted: #5F6B7E;
+  --ds-muted: #4B5567;
   --ds-accent: #2F6BFF;
   --ds-accent-2: #7FB8FF;
   --ds-success: #1F9D62;
@@ -40,7 +40,7 @@
   --rk-action-ink: #1D4ED8;
   --rk-action-soft: rgba(47, 107, 255, 0.12);
   --rk-action-border: rgba(47, 107, 255, 0.3);
-  --rk-terracotta: var(--ds-accent);
+  --rk-terracotta: #1D4ED8;
   --rk-terracotta-deep: #1D4ED8;
   --rk-terracotta-soft: rgba(47, 107, 255, 0.11);
   --rk-terracotta-border: rgba(47, 107, 255, 0.28);
