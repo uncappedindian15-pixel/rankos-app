@@ -23,6 +23,7 @@ import {
 } from 'firebase/firestore';
 import { getISOWeekKey, getLocalDateKey } from '../shared/testUtils';
 import { offlineCache } from './offlineCache';
+import { fetchCatalogManifest, fetchPublicTest } from './r2Catalog';
 
 export const APP_CONFIG = {
   APP_NAME: 'RANKOS',
@@ -30,12 +31,12 @@ export const APP_CONFIG = {
   ONESIGNAL_APP_ID: 'd22489fd-5052-40ca-ae1b-dc6ad052da32',
   FIREBASE_ENABLED: true,
   FIREBASE_CONFIG: {
-    apiKey: 'AIzaSyD-TmU-FFl4rS8zC_Aw2DaPbvh45xtL5JI',
-    authDomain: 'rankos-app.firebaseapp.com',
-    projectId: 'rankos-app',
-    storageBucket: 'rankos-app.firebasestorage.app',
-    messagingSenderId: '679050512482',
-    appId: '1:679050512482:web:df82da73457f803491a93b'
+    apiKey: import.meta.env.VITE_FIREBASE_API_KEY || 'AIzaSyD-TmU-FFl4rS8zC_Aw2DaPbvh45xtL5JI',
+    authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || 'rankos-app.firebaseapp.com',
+    projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || 'rankos-app',
+    storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || 'rankos-app.firebasestorage.app',
+    messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '679050512482',
+    appId: import.meta.env.VITE_FIREBASE_APP_ID || '1:679050512482:web:df82da73457f803491a93b'
   }
 };
 
@@ -47,13 +48,39 @@ export const GUEST_ID_KEY = 'rankos_guest_id_v1';
 export const GUEST_HANDOFF_KEY = 'rankos_guest_handoff_v1';
 export const IS_LOCAL_DEV = typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname);
 export const IS_PREVIEW_HOST = IS_LOCAL_DEV || (typeof window !== 'undefined' && window.location.hostname.endsWith('.e2b.app'));
-const CATALOG_CACHE_KEY = 'rankos_firestore_catalog_cache_v2';
+const CATALOG_CACHE_KEY = 'rankos_catalog_cache_v3';
 const CATALOG_CACHE_TTL_MS = 15 * 60 * 1000;
+const PUBLIC_QUESTION_BLOCKED_KEYS = new Set([
+  'correct', 'correct_index', 'correctOption', 'correct_option', 'correctIndex',
+  'answer', 'answerKey', 'answer_key', 'answerIndex', 'answer_index',
+  'correctAnswer', 'correct_answer', 'correctAnswerIndex', 'solution', 'solutions',
+  'explanation', 'short_trick', 'exam_trap', 'shortTrick', 'examTrap'
+]);
 
-function detectDeviceType() {
-  if (typeof window === 'undefined') return 'Desktop';
-  const ua = navigator.userAgent || '';
-  return /android|iphone|ipad|ipod|mobile/i.test(ua) || window.innerWidth < 768 ? 'Mobile' : 'Desktop';
+function stripPrivateForFirestore(value) {
+  if (Array.isArray(value)) return value.map(stripPrivateForFirestore);
+  if (!value || typeof value !== 'object') return value;
+  const safe = {};
+  Object.entries(value).forEach(([key, nested]) => {
+    const normalized = String(key).replace(/[\s-]/g, '_');
+    if (PUBLIC_QUESTION_BLOCKED_KEYS.has(key)
+      || PUBLIC_QUESTION_BLOCKED_KEYS.has(normalized)
+      || /^(answer|correct)(_|$)/i.test(normalized)) return;
+    safe[key] = stripPrivateForFirestore(nested);
+  });
+  return safe;
+}
+
+function publicQuestionForFirestore(question = {}) {
+  return stripPrivateForFirestore(question);
+}
+
+function publicTestForFirestore(test = {}) {
+  const { questions, ...metadata } = test;
+  return {
+    ...stripPrivateForFirestore(metadata),
+    questions: Array.isArray(questions) ? questions.map(publicQuestionForFirestore) : []
+  };
 }
 
 // Safe Firebase App / Auth / Firestore Initialization (Vite HMR safe)
@@ -78,14 +105,13 @@ if (APP_CONFIG.FIREBASE_ENABLED) {
 // PRODUCTION AUTH & CLOUD FIRESTORE SERVICES
 // ================================================================
 const authService = {
+  isAdmin(user) {
+    return Boolean(user && !user.isDemo && user.provider === 'firebase_google' && user.isAdmin === true);
+  },
   isOwner(user) {
-    return Boolean(
-      user &&
-      !user.isDemo &&
-      user.provider === 'firebase_google' &&
-      typeof user.email === 'string' &&
-      user.email.trim().toLowerCase() === OWNER_EMAIL.toLowerCase()
-    );
+    // The UI may hide admin controls with this value, but the claim is also enforced by
+    // Firestore rules and every protected Vercel Function. Email is never sufficient.
+    return this.isAdmin(user);
   },
   normalizeFirebaseUser(fbUser) {
     if (!fbUser) return null;
@@ -108,6 +134,7 @@ const authService = {
       photoURL: fbUser.photoURL || '',
       photoInitial: firstName.charAt(0).toUpperCase(),
       provider: 'firebase_google',
+      isAdmin: false,
       isDemo: false
     };
   },
@@ -229,11 +256,21 @@ const authService = {
       throw err;
     }
   },
+  async withAdminClaim(fbUser, normalizedUser) {
+    if (!fbUser || !normalizedUser) return normalizedUser;
+    try {
+      const tokenResult = await fbUser.getIdTokenResult();
+      return { ...normalizedUser, isAdmin: tokenResult?.claims?.admin === true };
+    } catch {
+      return normalizedUser;
+    }
+  },
   async checkRedirectResult() {
     if (!firebaseAuth) return null;
     try {
       const result = await getRedirectResult(firebaseAuth);
-      return result?.user ? this.normalizeFirebaseUser(result.user) : null;
+      if (!result?.user) return null;
+      return this.withAdminClaim(result.user, this.normalizeFirebaseUser(result.user));
     } catch {
       return null;
     }
@@ -243,9 +280,18 @@ const authService = {
       callback(null);
       return () => {};
     }
-    return onAuthStateChanged(firebaseAuth, (fbUser) => {
-      callback(this.normalizeFirebaseUser(fbUser));
+    return onAuthStateChanged(firebaseAuth, async (fbUser) => {
+      const normalized = this.normalizeFirebaseUser(fbUser);
+      callback(await this.withAdminClaim(fbUser, normalized));
     });
+  },
+  async getIdToken(forceRefresh = false) {
+    if (!firebaseAuth?.currentUser) return null;
+    try {
+      return await firebaseAuth.currentUser.getIdToken(forceRefresh);
+    } catch {
+      return null;
+    }
   },
   async signOut() {
     if (firebaseAuth) {
@@ -342,6 +388,20 @@ const dbService = {
         return { ...cached, fromCache: true, cloudLive: true };
       }
     }
+    const r2Manifest = await fetchCatalogManifest({ forceRefresh });
+    if (r2Manifest?.tests?.length) {
+      const payload = {
+        tests: r2Manifest.tests,
+        notes: r2Manifest.notes || [],
+        examConfig: r2Manifest.examConfig || {},
+        voteCounts: r2Manifest.voteCounts || {},
+        votedByUid: r2Manifest.votedByUid || {},
+        globalSettings: r2Manifest.globalSettings || null,
+        catalogSource: 'r2'
+      };
+      this.writeCatalogCache(payload);
+      return { ...payload, fromCache: false, cloudLive: true };
+    }
     if (!firestoreDb) {
       return { tests: null, notes: null, examConfig: {}, voteCounts: {}, cloudLive: false };
     }
@@ -426,87 +486,34 @@ const dbService = {
       return { status: 'error', data: null, error: err };
     }
   },
+  // Client-side profile writes are deliberately limited to cosmetic preferences.
+  // Server-owned progress fields (xp, plan, attempts, mistakes, leaderboard) are written by Admin SDK APIs.
   async saveUserProfile(uid, profileData) {
     if (!firestoreDb || !uid || uid.startsWith('demo_')) return false;
     try {
-      const attemptsArr = Array.isArray(profileData.attempts) ? profileData.attempts : [];
-      const totalSolvedCount = attemptsArr.reduce((acc, a) => acc + (a.correct || 0) + (a.wrong || 0), 0);
-      const identityPatch = profileData.user
-        ? {
-            uid,
-            email: (profileData.user.email || '').trim().toLowerCase(),
-            displayName: profileData.user.displayName || profileData.user.firstName || 'Aspirant',
-            firstName: profileData.user.firstName || 'Aspirant',
-            photoURL: profileData.user.photoURL || ''
-          }
-        : { uid };
+      const targetExam = profileData.targetExamId || null;
+      const examDate = targetExam ? (profileData.examDates?.[targetExam] || null) : null;
       await setDoc(
         doc(firestoreDb, 'users', uid),
         {
-          ...identityPatch,
-          deviceType: detectDeviceType(),
-          targetExam: profileData.targetExamId || null,
-          hasSelectedExam: Boolean(profileData.hasSelectedExam),
-          xp: profileData.xp || 0,
-          weeklyXp: profileData.weeklyXp || 0,
-          weekKey: profileData.weekKey || getISOWeekKey(),
-          streak: profileData.streakDays || 0,
-          lastActiveDate: profileData.lastActiveDate || null,
-          focusSessionsCompleted: profileData.focusSessionsCompleted || 0,
-          testsCompletedCount: attemptsArr.length,
-          totalSolvedCount,
-          completedAttempts: attemptsArr.slice(0, 50),
-          savedMistakes: (profileData.mistakes || []).slice(0, 100),
-          masteredMistakeKeys: (profileData.masteredMistakeKeys || []).slice(0, 500),
-          mistakesClearedToday: profileData.mistakesClearedToday || 0,
-          mistakesClearedDate: profileData.mistakesClearedDate || null,
-          bookmarkedNotes: profileData.bookmarkedNotes || [],
-          dailyGoals: profileData.dailyGoals || [],
-          examDates: profileData.examDates || {},
-          uiLang: profileData.uiLang || 'en',
-          liteMode: Boolean(profileData.liteMode),
-          dailyGoalsDate: profileData.dailyGoalsDate || getLocalDateKey(),
-          avatarId: profileData.avatarId || 'sky_fox',
-          equippedBadgeId: profileData.equippedBadgeId || null,
-          bestBlitzXp: profileData.bestBlitzXp || 0,
-          cleanProfileV2: true,
-          updatedAt: serverTimestamp()
+          displayName: profileData.user?.displayName || profileData.user?.firstName || 'Aspirant',
+          avatar: profileData.avatarId || 'sky_fox',
+          accentSkin: profileData.accentSkin || 'sapphire',
+          targetExam,
+          examDate,
+          liteMode: Boolean(profileData.liteMode)
         },
         { merge: true }
       );
       return true;
     } catch (err) {
-      console.warn('[RANKOS] saveUserProfile fallback:', err);
+      console.warn('[RANKOS] cosmetic profile sync fallback:', err);
       return false;
     }
   },
-  async recordUserLogin(userObj, existingProfile = null) {
-    if (!firestoreDb || !userObj?.uid || userObj.isDemo) return false;
-    try {
-      const nowIso = new Date().toISOString();
-      const prevCount = typeof existingProfile?.loginCount === 'number' ? existingProfile.loginCount : 0;
-      const joinedAt = existingProfile?.joinedAt || nowIso;
-      await setDoc(
-        doc(firestoreDb, 'users', userObj.uid),
-        {
-          uid: userObj.uid,
-          email: (userObj.email || '').trim().toLowerCase(),
-          displayName: userObj.displayName || userObj.firstName || 'Aspirant',
-          firstName: userObj.firstName || 'Aspirant',
-          photoURL: userObj.photoURL || '',
-          deviceType: detectDeviceType(),
-          lastLoginAt: nowIso,
-          joinedAt,
-          loginCount: prevCount + 1,
-          updatedAt: serverTimestamp()
-        },
-        { merge: true }
-      );
-      return true;
-    } catch (err) {
-      console.warn('[RANKOS] recordUserLogin fallback:', err);
-      return false;
-    }
+  async recordUserLogin() {
+    // Login analytics and protected identity fields belong to the server; never write them from the browser.
+    return false;
   },
   async fetchAllUsers() {
     if (!firestoreDb) return { status: 'offline', users: [], error: 'Firestore not connected' };
@@ -573,19 +580,17 @@ const dbService = {
     );
     this.clearCatalogCache();
   },
-  async deleteUserAccountData(uid) {
-    if (!firestoreDb || !uid || uid.startsWith('demo_')) return true;
-    await Promise.all([
-      deleteDoc(doc(firestoreDb, 'users', uid)).catch(() => {}),
-      deleteDoc(doc(firestoreDb, 'leaderboard', uid)).catch(() => {})
-    ]);
-    return true;
+  async deleteUserAccountData() {
+    // Protected account deletion is handled by the authenticated server/admin workflow.
+    return false;
   },
 
   // Lazy-load full questions for split tests and warm an IndexedDB paper pack.
-  async fetchTestQuestions(testId, versionHash = 'latest') {
+  async fetchTestQuestions(testId, versionHash = 'latest', publicPath = null) {
     const cached = await offlineCache.getTestPack(testId, versionHash);
     if (cached?.questions?.length) return cached.questions;
+    const r2Test = await fetchPublicTest(testId, versionHash, publicPath);
+    if (r2Test?.questions?.length) return r2Test.questions;
     if (!firestoreDb) return null;
     try {
       const qSnap = await getDoc(doc(firestoreDb, 'test_questions', testId));
@@ -638,32 +643,9 @@ const dbService = {
     }
   },
 
-  // Public Leaderboard Sync: leaderboard/{uid} (tracks both Weekly XP & All-Time XP)
-  async syncLeaderboardEntry(user, { xp, weeklyXp, weekKey, accuracy, targetExam, avatarId, equippedBadgeId }) {
-    if (!firestoreDb || !user?.uid || user.isDemo) return false;
-    try {
-      await setDoc(
-        doc(firestoreDb, 'leaderboard', user.uid),
-        {
-          uid: user.uid,
-          name: user.displayName || user.firstName || 'Aspirant',
-          photoURL: user.photoURL || '',
-          avatarId: avatarId || 'sky_fox',
-          equippedBadgeId: equippedBadgeId || null,
-          xp: Math.max(0, Number(xp) || 0),
-          weeklyXp: Math.max(0, Number(weeklyXp) || 0),
-          weekKey: weekKey || getISOWeekKey(),
-          accuracy: Math.max(0, Math.min(100, Number(accuracy) || 0)),
-          targetExam: targetExam || 'SSC CGL',
-          updatedAt: serverTimestamp()
-        },
-        { merge: true }
-      );
-      return true;
-    } catch (err) {
-      console.warn('[RANKOS] syncLeaderboardEntry fallback:', err);
-      return false;
-    }
+  // Leaderboard writes are server-owned. Kept as a compatibility no-op for legacy callers.
+  async syncLeaderboardEntry() {
+    return false;
   },
   async fetchLeaderboard() {
     if (!firestoreDb) return null;
@@ -681,7 +663,7 @@ const dbService = {
   async castExamVote(examId, uid, referralUid = null) {
     if (!firestoreDb || !uid || uid.startsWith('demo_')) return false;
     try {
-      await setDoc(doc(firestoreDb, 'exam_votes', `${examId}_${uid}`), {
+      await setDoc(doc(firestoreDb, 'exam_votes', `${uid}_${examId}`), {
         examId,
         uid,
         referralUid: referralUid || null,
@@ -698,13 +680,14 @@ const dbService = {
   // Owner Admin Writes (immediately invalidate 15-min catalog cache)
   async saveTest(testObj) {
     if (!firestoreDb) throw new Error('Firestore not connected');
-    const { questions, ...meta } = testObj;
+    const safeTest = publicTestForFirestore(testObj);
+    const { questions, ...meta } = safeTest;
     await Promise.all([
       setDoc(doc(firestoreDb, 'test_meta', testObj.id), { ...meta, questionCount: (questions || []).length, updatedAt: serverTimestamp() }),
       setDoc(doc(firestoreDb, 'test_questions', testObj.id), { id: testObj.id, questions: questions || [], updatedAt: serverTimestamp() }),
-      // Backward compatibility for small tests (<40 questions)
+      // Backward compatibility for small tests (<40 questions), without publishing answer keys.
       (questions || []).length <= 40
-        ? setDoc(doc(firestoreDb, 'tests', testObj.id), { ...testObj, updatedAt: serverTimestamp() })
+        ? setDoc(doc(firestoreDb, 'tests', testObj.id), { ...safeTest, updatedAt: serverTimestamp() })
         : Promise.resolve()
     ]);
     this.clearCatalogCache();
@@ -741,7 +724,7 @@ const dbService = {
     if (!firestoreDb) throw new Error('Firestore not connected');
     const ops = [];
     tests.forEach((t) => {
-      ops.push(setDoc(doc(firestoreDb, 'tests', t.id), { ...t, updatedAt: serverTimestamp() }));
+      ops.push(setDoc(doc(firestoreDb, 'tests', t.id), { ...publicTestForFirestore(t), updatedAt: serverTimestamp() }));
     });
     notes.forEach((n) => {
       ops.push(setDoc(doc(firestoreDb, 'notes', n.id), { ...n, updatedAt: serverTimestamp() }));

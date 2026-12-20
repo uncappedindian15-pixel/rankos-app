@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Edit3, Trophy, Target, Sun, Moon, Globe, Zap, Bell, Download, LogIn,
   ChevronRight, Shield, LogOut, Trash2, RotateCcw, Award, AlertTriangle,
-  Sparkles, Check, ArrowRight, FileText, Palette, BarChart3
+  Sparkles, Check, ArrowRight, FileText, Palette, BarChart3, Crown
 } from 'lucide-react';
 import {
   ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, AnimatedNumber,
@@ -61,6 +61,7 @@ export function UltraProfileScreen({
   onOpenAvatarPicker,
   onEquipBadge,
   onOpenLeaderboard,
+  onOpenPassModal,
   onOpenLegal,
   onLaunchWeakDrill,
   onExportMyData,
@@ -122,6 +123,12 @@ export function UltraProfileScreen({
           onClick: onSignIn
         }]
       : []),
+    {
+      icon: Crown,
+      label: 'Unlock RANKOS Pass',
+      value: '₹199 · ₹449',
+      onClick: onOpenPassModal
+    },
     {
       icon: Target,
       label: 'Target Exam Pass',

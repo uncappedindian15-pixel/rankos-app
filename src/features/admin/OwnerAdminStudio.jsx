@@ -27,7 +27,8 @@ import {
   X,
   XCircle
 } from 'lucide-react';
-import { dbService, APP_CONFIG, OWNER_EMAIL } from '../../services/firebase';
+import { dbService, APP_CONFIG } from '../../services/firebase';
+import { ApiClientError, publishTestToR2 } from '../../services/apiClient';
 import { RichMathText, getBilingualText } from '../../shared/content.jsx';
 import { getLocalDateKey, getTestQuestionCount } from '../../shared/testUtils';
 
@@ -425,46 +426,57 @@ export function OwnerAdminStudio({
 
   const publishTest = async () => {
     if (!testValidation.valid || !testValidation.data) return;
-    if (cloudStatus !== 'live') {
-      showToast('Cloud Firestore offline — cannot publish live! Check connection/rules.', 'error');
-      return;
-    }
     const items = Array.isArray(testValidation.data) ? testValidation.data : [testValidation.data];
     setCloudBusy('publish-test');
     const publishedItems = [];
-    try {
-      for (let i = 0; i < items.length; i++) {
-        const item = items[i];
-        setUploadProgress({ current: i + 1, total: items.length, title: item.title });
-        await dbService.saveTest(item);
-        publishedItems.push(item);
-      }
+    const mergeLocalTests = (list) => {
       setAppState((prev) => {
         let next = [...prev.tests];
-        publishedItems.forEach((rawTest) => {
+        list.forEach((rawTest) => {
           const newTest = { ...rawTest, questionCount: (rawTest.questions || []).length };
           const exists = next.some((t) => t.id === newTest.id);
           next = exists ? next.map((t) => (t.id === newTest.id ? newTest : t)) : [newTest, ...next];
         });
         return { ...prev, tests: next };
       });
+    };
+    try {
+      // Preferred zero-trust path: the Admin SDK splits public/private artifacts and updates R2.
+      setUploadProgress({ current: 0, total: items.length, title: 'Preparing R2 CDN publish…' });
+      try {
+        await publishTestToR2(items.length === 1 ? items[0] : items);
+        publishedItems.push(...items);
+        mergeLocalTests(publishedItems);
+        const totalQs = publishedItems.reduce((acc, x) => acc + (x.questions?.length || 0), 0);
+        showToast(`Published ${publishedItems.length} test${publishedItems.length > 1 ? 's' : ''} (${totalQs.toLocaleString()} Qs) to R2 CDN!`, 'success');
+        setTestJsonText('');
+        setLoadedTestFile(null);
+        return;
+      } catch (apiError) {
+        if (apiError instanceof ApiClientError && ['AUTH_REQUIRED', 'TOKEN_EXPIRED', 'INVALID_TOKEN', 'ADMIN_REQUIRED'].includes(apiError.code)) {
+          throw apiError;
+        }
+        if (cloudStatus !== 'live') {
+          throw new Error('R2 CDN is not configured and the Firestore compatibility path is offline.');
+        }
+        showToast('R2 CDN is not configured yet — using the Firestore compatibility path.', 'info');
+      }
+
+      // Graceful Phase 3 fallback for an already-connected Firestore project.
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        setUploadProgress({ current: i + 1, total: items.length, title: item.title });
+        await dbService.saveTest(item);
+        publishedItems.push(item);
+      }
+      mergeLocalTests(publishedItems);
       const totalQs = publishedItems.reduce((acc, x) => acc + (x.questions?.length || 0), 0);
-      showToast(`Published ${publishedItems.length} test${publishedItems.length > 1 ? 's' : ''} (${totalQs.toLocaleString()} Qs) live to Firestore!`, 'success');
+      showToast(`Published ${publishedItems.length} test${publishedItems.length > 1 ? 's' : ''} (${totalQs.toLocaleString()} Qs) to Firestore compatibility storage.`, 'success');
       setTestJsonText('');
       setLoadedTestFile(null);
     } catch (err) {
-      if (publishedItems.length > 0) {
-        setAppState((prev) => {
-          let next = [...prev.tests];
-          publishedItems.forEach((rawTest) => {
-            const newTest = { ...rawTest, questionCount: (rawTest.questions || []).length };
-            const exists = next.some((t) => t.id === newTest.id);
-            next = exists ? next.map((t) => (t.id === newTest.id ? newTest : t)) : [newTest, ...next];
-          });
-          return { ...prev, tests: next };
-        });
-      }
-      showToast(`Upload paused after ${publishedItems.length}/${items.length}: ${err?.message || 'Check rules'}`, 'error');
+      if (publishedItems.length > 0) mergeLocalTests(publishedItems);
+      showToast(`Publish paused after ${publishedItems.length}/${items.length}: ${err?.message || 'Check server configuration'}`, 'error');
     } finally {
       setUploadProgress(null);
       setCloudBusy(null);
@@ -829,7 +841,6 @@ export function OwnerAdminStudio({
               <div className="space-y-2.5">
                 {userStats.filtered.map((u, idx) => {
                   const tier = getRankTier(u.xp);
-                  const isOwnerRow = u.email.toLowerCase() === OWNER_EMAIL.toLowerCase();
                   return (
                     <div key={u.id} className="rk-surface p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
@@ -846,7 +857,6 @@ export function OwnerAdminStudio({
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="text-[11px] font-extrabold opacity-50">#{idx + 1}</span>
                             <p className="text-sm font-extrabold truncate">{u.displayName}</p>
-                            {isOwnerRow && <span className="pill-ice text-[9px] font-extrabold px-2 py-0.5 rounded-full">Owner</span>}
                             <span className="pill-violet text-[10px] font-bold px-2 py-0.5 rounded-full">{u.targetExamName}</span>
                           </div>
                           <p className={`text-xs truncate ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{u.email}</p>
@@ -1237,8 +1247,8 @@ export function OwnerAdminStudio({
                 {cloudBusy === 'publish-test' && uploadProgress
                   ? `Uploading ${uploadProgress.current} / ${uploadProgress.total}...`
                   : bulkSummary?.isArray
-                    ? `Publish All ${bulkSummary.list.length} Tests Live`
-                    : 'Publish Live'}
+                    ? `Publish All ${bulkSummary.list.length} Tests to R2 CDN`
+                    : 'Publish to R2 CDN'}
               </span>
             </button>
           </div>
