@@ -30,6 +30,7 @@ import { offlineCache } from './src/services/offlineCache';
 import { ApiClientError, startServerTest, submitServerTest } from './src/services/apiClient';
 import { PassModal } from './src/features/billing/PassModal.jsx';
 import { RichMathText, getBilingualText, isValidBilingualSolutionField } from './src/shared/content.jsx';
+import { computeUserLevelStats, RANKOS_LEVEL_TIERS } from './src/shared/testUtils';
 import { ReviseSuperHub } from './src/features/revise/ReviseSuperHub.jsx';
 import { TestEngineScreen } from './src/features/cbt-engine/TestEngine.jsx';
 import { ScorecardScreen } from './src/features/scorecard/Scorecard.jsx';
@@ -811,12 +812,15 @@ function extractQuestionSubject(q, fallbackSubject = 'General') {
   return raw;
 }
 
-function getRankTier(xp = 0) {
-  if (xp >= 3000) return { level: 5, name: 'AIR League', min: 3000, next: 5000, progress: 100 };
-  if (xp >= 1500) return { level: 4, name: 'Topper', min: 1500, next: 3000, progress: Math.round(((xp - 1500) / 1500) * 100) };
-  if (xp >= 800) return { level: 3, name: 'Strategist', min: 800, next: 1500, progress: Math.round(((xp - 800) / 700) * 100) };
-  if (xp >= 300) return { level: 2, name: 'Contender', min: 300, next: 800, progress: Math.round(((xp - 300) / 500) * 100) };
-  return { level: 1, name: 'Starter', min: 0, next: 300, progress: Math.round((xp / 300) * 100) };
+function getRankTier(xp = 0, attempts = [], streak = 0) {
+  const stats = computeUserLevelStats(xp, attempts, streak);
+  return {
+    level: stats.level,
+    name: stats.levelName,
+    min: stats.levelFloorXp,
+    next: stats.levelNextXp,
+    progress: stats.levelProgressPct
+  };
 }
 
 function copyTextSafe(text) {
@@ -2572,13 +2576,12 @@ function AccuracyRing({ value = 0, size = 76, isDark = false, onDark = false }) 
   );
 }
 
-const RANK_JOURNEY_TIERS = [
-  { level: 1, name: 'Starter', short: 'Starter', xp: 0 },
-  { level: 2, name: 'Contender', short: 'Contender', xp: 300 },
-  { level: 3, name: 'Strategist', short: 'Strategist', xp: 800 },
-  { level: 4, name: 'Topper', short: 'Topper', xp: 1500 },
-  { level: 5, name: 'AIR League', short: 'AIR', xp: 3000 }
-];
+const RANK_JOURNEY_TIERS = RANKOS_LEVEL_TIERS.map((tier) => ({
+  level: tier.level,
+  name: tier.name,
+  short: tier.level === 5 ? 'AIR' : tier.name,
+  xp: tier.minXp
+}));
 
 function computeRankConduitProgress(xp = 0, rankTier) {
   const tier = rankTier || getRankTier(xp);
@@ -4160,7 +4163,10 @@ export default function App() {
     [appState.exams, appState.targetExamId]
   );
 
-  const rankTier = useMemo(() => getRankTier(appState.xp || 0), [appState.xp]);
+  const rankTier = useMemo(
+    () => getRankTier(appState.xp || 0, appState.attempts || [], appState.streakDays || 0),
+    [appState.xp, appState.attempts, appState.streakDays]
+  );
   const activeNavIndex = Math.max(0, NAV_TABS.findIndex((t) => t.id === activeTab));
   const rankosRoutePath = useMemo(() => buildRankosRoute({
     activeTab,
@@ -4689,7 +4695,6 @@ export default function App() {
                 appState={appState}
                 setAppState={setAppState}
                 targetExam={targetExam}
-                rankTier={rankTier}
                 isDark={isDark}
                 onOpenExam={(examId, tab = 'mock', folder = null) => {
                   setSelectedExamId(examId);
@@ -4724,10 +4729,6 @@ export default function App() {
                 showInstallBanner={hasNativeInstallPrompt && !isInstalledPwa && !installBannerDismissed}
                 onInstallApp={handleInstallApp}
                 onDismissInstallBanner={dismissInstallSheet}
-                onAllGoalsCelebration={() => {
-                  triggerConfetti();
-                  awardXp(40, 'Daily Sprint Complete');
-                }}
                 helpers={{
                   INITIAL_GK_CAPSULES,
                   getLocalDateKey,
@@ -4795,6 +4796,12 @@ export default function App() {
                   setExamInnerTab('notes');
                   setActiveNoteId(noteId);
                 }}
+                onExploreShortNotes={() => {
+                  setSelectedExamId(targetExam.id);
+                  setExamInnerTab('notes');
+                  setExamInitialFolder(null);
+                  setActiveNoteId(null);
+                }}
                 onPracticeMistakes={(filteredMistakes) => {
                   if (filteredMistakes.length === 0) return;
                   const virtualTest = {
@@ -4817,7 +4824,6 @@ export default function App() {
               <UltraProfileScreen
                 appState={appState}
                 isOwner={isOwner}
-                rankTier={rankTier}
                 targetExam={targetExam}
                 isDark={isDark}
                 uiLang={uiLang}
@@ -4995,9 +5001,9 @@ export default function App() {
                           <Edit3 size={9} />
                         </span>
                       </div>
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <p className="text-sm font-extrabold text-white truncate group-hover:text-[#F8E1A6] transition-colors">{appState.user.displayName}</p>
-                        <p className="text-[11px] text-[#B6AFA3] truncate">{appState.user.email}</p>
+                        <p className="text-[11px] text-[#B6AFA3] truncate" title={appState.user.email || undefined}>{appState.user.email || 'Guest Mode'}</p>
                       </div>
                     </button>
                     <button

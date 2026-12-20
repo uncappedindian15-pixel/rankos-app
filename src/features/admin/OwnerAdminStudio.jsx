@@ -30,7 +30,7 @@ import {
 import { dbService, APP_CONFIG } from '../../services/firebase';
 import { ApiClientError, publishTestToR2 } from '../../services/apiClient';
 import { RichMathText, getBilingualText } from '../../shared/content.jsx';
-import { getLocalDateKey, getTestQuestionCount } from '../../shared/testUtils';
+import { computeUserLevelStats, getLocalDateKey, getTestQuestionCount } from '../../shared/testUtils';
 
 function toTimestampMs(value) {
   if (!value) return 0;
@@ -59,11 +59,12 @@ function formatRelativeTime(value) {
 }
 
 function getRankTier(xp = 0) {
-  if (xp >= 3000) return { level: 5, name: 'AIR League', progress: 100 };
-  if (xp >= 1500) return { level: 4, name: 'Topper', progress: Math.round(((xp - 1500) / 1500) * 100) };
-  if (xp >= 800) return { level: 3, name: 'Strategist', progress: Math.round(((xp - 800) / 700) * 100) };
-  if (xp >= 300) return { level: 2, name: 'Contender', progress: Math.round(((xp - 300) / 500) * 100) };
-  return { level: 1, name: 'Starter', progress: Math.round((xp / 300) * 100) };
+  const stats = computeUserLevelStats(xp, [], 0);
+  return {
+    level: stats.level,
+    name: stats.levelName,
+    progress: stats.levelProgressPct
+  };
 }
 
 function copyTextSafe(text) {

@@ -11,7 +11,8 @@ import {
   Lightbulb,
   Play,
   RefreshCw,
-  RotateCcw
+  RotateCcw,
+  Bookmark
 } from 'lucide-react';
 import { playChime, playSoftTap, playSuccess, playTick } from '../../ultra/sound';
 import { SculptedEmptyState } from '../../ultra/motion';
@@ -32,6 +33,7 @@ export function ReviseSuperHub({
   showToast,
   onMasterMistake,
   onOpenNote,
+  onExploreShortNotes,
   onPracticeMistakes,
   isGuest = false,
   onRequireSignIn
@@ -590,6 +592,8 @@ export function ReviseSuperHub({
                 kicker="LIBRARY · BOOKMARKS"
                 title="No bookmarked chapters yet"
                 description="Open any chapter inside Exams → Notes and tap the bookmark icon to keep formula sheets one tap away."
+                actionLabel="Explore Short Notes"
+                onAction={onExploreShortNotes}
               />
             </div>
           )}
