@@ -29,6 +29,7 @@ import { ReviseSuperHub } from './src/features/revise/ReviseSuperHub.jsx';
 import { TestEngineScreen } from './src/features/cbt-engine/TestEngine.jsx';
 import { ScorecardScreen } from './src/features/scorecard/Scorecard.jsx';
 import { buildRankosRoute, currentRankosUrl, parseRankosRoute } from './src/services/router';
+import { AppStateProvider } from './src/app/AppStateContext.jsx';
 
 const LazyOwnerAdminStudio = React.lazy(() => import('./src/features/admin/OwnerAdminStudio.jsx'));
 import {
@@ -4013,6 +4014,7 @@ export default function App() {
       : 'default';
 
   return (
+    <AppStateProvider value={{ appState, setAppState }}>
     <MotionConfig reducedMotion={appState.liteMode ? 'always' : 'user'}>
     <div
       data-theme={appState.theme}
@@ -5091,6 +5093,7 @@ export default function App() {
       <DynamicIslandToast toast={toast} isDark={isDark} />
     </div>
     </MotionConfig>
+    </AppStateProvider>
   );
 }
 

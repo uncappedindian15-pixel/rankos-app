@@ -18,7 +18,7 @@ import {
   X,
   XCircle
 } from 'lucide-react';
-import { playChime, playSoftTap, playTick } from '../../ultra/sound';
+import { playChime, playSoftTap, playSuccess, playTick } from '../../ultra/sound';
 import { RichMathText, getBilingualText } from '../../shared/content.jsx';
 import { extractQuestionSubject, getEffectiveMarking } from '../../shared/testUtils';
 import { offlineCache, ACTIVE_TEST_KEY } from '../../services/offlineCache';
