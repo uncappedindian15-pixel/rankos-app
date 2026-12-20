@@ -3763,6 +3763,11 @@ export default function App() {
     });
   };
 
+  const clearActiveTestRecovery = () => {
+    try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
+    offlineCache.clearActiveTest();
+  };
+
   const handleCompleteTest = async (attemptObj) => {
     if (attemptObj?.__serverSubmit) {
       try {
@@ -3773,6 +3778,7 @@ export default function App() {
           tabSwitchCount: attemptObj.tabSwitchCount,
           attemptId: attemptObj.attemptId
         });
+        clearActiveTestRecovery();
         const verifiedAttempt = {
           ...(response.attempt || response.scorecard),
           serverVerified: true,

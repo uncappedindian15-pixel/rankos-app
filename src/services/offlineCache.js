@@ -125,6 +125,16 @@ export async function clearActiveTest() {
   }
 }
 
+export async function clearMistakeVault() {
+  if (!canUseIndexedDb()) return false;
+  try {
+    await del(MISTAKE_VAULT_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export const offlineCache = {
   makeTestPackKey,
   getTestPack,
@@ -137,6 +147,7 @@ export const offlineCache = {
   saveCatalogManifest,
   getMistakeVault,
   saveMistakeVault,
+  clearMistakeVault,
   getActiveTest,
   saveActiveTest,
   clearActiveTest

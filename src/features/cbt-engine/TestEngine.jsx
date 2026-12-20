@@ -304,14 +304,14 @@ export function TestEngineScreen({
   const finalizeSubmit = useCallback(() => {
     if (submittedRef.current) return;
     submittedRef.current = true;
-    offlineCache.clearActiveTest();
-    try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
     const now = Date.now();
     const finalQTimes = { ...questionTimes };
     if (currentQ) {
       finalQTimes[currentQ.id] = (finalQTimes[currentQ.id] || 0) + Math.max(1, Math.round((now - qEnteredAtRef.current) / 1000));
     }
     if (serverBacked) {
+      // Keep the recovery snapshot until the server confirms grading. A transient
+      // network failure must not erase a timed paper that can still be retried after reload.
       onSubmit({
         __serverSubmit: true,
         attemptId: `att_${Date.now()}`,
@@ -322,6 +322,8 @@ export function TestEngineScreen({
       });
       return;
     }
+    offlineCache.clearActiveTest();
+    try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
     const elapsedSec = Math.max(1, Math.round((now - startTimeRef.current) / 1000));
     let correct = 0;
     let wrong = 0;
