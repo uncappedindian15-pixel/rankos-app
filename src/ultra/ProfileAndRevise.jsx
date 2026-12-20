@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Edit3, Trophy, Target, Sun, Moon, Globe, Zap, Bell, Download,
+  Edit3, Trophy, Target, Sun, Moon, Globe, Zap, Bell, Download, LogIn,
   ChevronRight, Shield, LogOut, Trash2, RotateCcw, Award, AlertTriangle,
   Sparkles, Check, ArrowRight, FileText, Palette, BarChart3
 } from 'lucide-react';
@@ -51,6 +51,9 @@ export function UltraProfileScreen({
   onToggleLiteMode,
   isInstalledPwa,
   onInstallApp,
+  isGuest = false,
+  onSignIn,
+  isInAppBrowser = false,
   pushStatus,
   pushBusy,
   onTogglePush,
@@ -111,6 +114,14 @@ export function UltraProfileScreen({
   };
 
   const settingsRows = [
+    ...(isGuest
+      ? [{
+          icon: LogIn,
+          label: 'Save Progress & Sign In',
+          value: 'Google · optional',
+          onClick: onSignIn
+        }]
+      : []),
     {
       icon: Target,
       label: 'Target Exam Pass',
@@ -153,11 +164,11 @@ export function UltraProfileScreen({
       value: pushBusy ? 'Updating...' : pushStatus === 'enabled' ? 'Enabled' : 'Off',
       onClick: onTogglePush
     },
-    ...(!isInstalledPwa
+    ...(!isInstalledPwa && !isInAppBrowser
       ? [{
           icon: Download,
           label: 'Install RANKOS PWA',
-          value: 'Full Screen',
+          value: 'Install · 2MB',
           onClick: onInstallApp
         }]
       : []),
@@ -548,9 +559,9 @@ export function UltraProfileScreen({
           >
             <div className="flex items-center gap-3">
               <span className="w-8 h-8 rounded-[10px] pill-coral flex items-center justify-center">
-                <LogOut size={15} />
+                {isGuest ? <LogIn size={15} /> : <LogOut size={15} />}
               </span>
-              <span className="text-sm font-bold text-[var(--rk-danger-ink)]">Sign Out</span>
+              <span className="text-sm font-bold text-[var(--rk-danger-ink)]">{isGuest ? 'Sign In & Save Progress' : 'Sign Out'}</span>
             </div>
             <ChevronRight size={15} className="text-[var(--rk-danger-ink)]" />
           </button>

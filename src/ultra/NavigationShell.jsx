@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Menu, Search, Sun, Moon, ChevronDown, Zap, Timer, RotateCcw,
-  Play, Trophy, X, Sparkles, Shield, Target, Volume2, VolumeX
+  Play, Trophy, X, Sparkles, Shield, Target, Volume2, VolumeX, Download, LogIn
 } from 'lucide-react';
 import { ULTRA_SPRINGS, UltraRankEmblem, AnimatedNumber, computeRoadmapState } from './motion';
 import { isSoundEnabled, toggleSoundEnabled, playTick } from './sound';
@@ -180,7 +180,11 @@ export function UltraTopBar({
   onToggleAdmin,
   onOpenLeaderboard,
   onOpenAvatarPicker,
-  CharacterAvatarComponent
+  CharacterAvatarComponent,
+  isGuest = false,
+  onSignIn,
+  canInstall = false,
+  onInstallApp
 }) {
   const { pct } = computeRoadmapState(appState.xp || 0);
   const [soundOn, setSoundOn] = useState(() => isSoundEnabled());
@@ -287,6 +291,30 @@ export function UltraTopBar({
 
         {/* Right HUD Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {canInstall && (
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.94 }}
+              onClick={onInstallApp}
+              className="rk-btn-secondary h-9 px-2.5 sm:px-3 rounded-full text-[10px] sm:text-[11px] font-extrabold inline-flex items-center gap-1.5"
+              title="Install RANKOS · 2MB"
+            >
+              <Download size={13} />
+              <span>Install · 2MB</span>
+            </motion.button>
+          )}
+          {isGuest && (
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.94 }}
+              onClick={onSignIn}
+              className="rk-btn-primary h-9 px-2.5 sm:px-3 rounded-full text-[10px] sm:text-[11px] font-extrabold inline-flex items-center gap-1.5"
+              title="Sign in to save progress"
+            >
+              <LogIn size={13} />
+              <span>Sign In</span>
+            </motion.button>
+          )}
           {targetExam && (
             <motion.button
               type="button"

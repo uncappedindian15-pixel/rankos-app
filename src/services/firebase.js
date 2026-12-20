@@ -43,6 +43,8 @@ export const APP_NAME = APP_CONFIG.APP_NAME;
 export const OWNER_EMAIL = APP_CONFIG.OWNER_EMAIL;
 export const STORAGE_KEY = 'rankos_prod_state_v4';
 export const ACTIVE_TEST_KEY = 'rankos_active_test_v1';
+export const GUEST_ID_KEY = 'rankos_guest_id_v1';
+export const GUEST_HANDOFF_KEY = 'rankos_guest_handoff_v1';
 export const IS_LOCAL_DEV = typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname);
 export const IS_PREVIEW_HOST = IS_LOCAL_DEV || (typeof window !== 'undefined' && window.location.hostname.endsWith('.e2b.app'));
 const CATALOG_CACHE_KEY = 'rankos_firestore_catalog_cache_v2';
@@ -108,6 +110,82 @@ const authService = {
       provider: 'firebase_google',
       isDemo: false
     };
+  },
+  buildGuestUser() {
+    let uid = 'guest_local';
+    try {
+      uid = window.localStorage.getItem(GUEST_ID_KEY) || `guest_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+      window.localStorage.setItem(GUEST_ID_KEY, uid);
+    } catch {
+      // A stable-enough in-memory guest id is fine when storage is blocked.
+    }
+    return {
+      uid,
+      email: 'guest@local.rankos',
+      firstName: 'Guest',
+      displayName: 'Guest Aspirant',
+      photoURL: '',
+      photoInitial: 'G',
+      provider: 'guest_local',
+      isDemo: true,
+      isGuest: true
+    };
+  },
+  saveGuestHandoff({ state, activeTest = null, pendingAction = null } = {}) {
+    if (!state || typeof state !== 'object') return false;
+    const progress = {
+      targetExamId: state.targetExamId || null,
+      hasSelectedExam: Boolean(state.hasSelectedExam),
+      attempts: Array.isArray(state.attempts) ? state.attempts.slice(0, 50) : [],
+      mistakes: Array.isArray(state.mistakes) ? state.mistakes.slice(0, 100) : [],
+      masteredMistakeKeys: Array.isArray(state.masteredMistakeKeys) ? state.masteredMistakeKeys.slice(0, 500) : [],
+      mistakesClearedToday: state.mistakesClearedToday || 0,
+      mistakesClearedDate: state.mistakesClearedDate || null,
+      bookmarkedNotes: Array.isArray(state.bookmarkedNotes) ? state.bookmarkedNotes : [],
+      examDates: state.examDates || {},
+      dailyGoals: Array.isArray(state.dailyGoals) ? state.dailyGoals : [],
+      dailyGoalsDate: state.dailyGoalsDate || getLocalDateKey(),
+      streakDays: state.streakDays || 0,
+      lastActiveDate: state.lastActiveDate || null,
+      xp: state.xp || 0,
+      weeklyXp: state.weeklyXp || 0,
+      weekKey: state.weekKey || getISOWeekKey(),
+      focusSessionsCompleted: state.focusSessionsCompleted || 0,
+      bestBlitzXp: state.bestBlitzXp || 0,
+      avatarId: state.avatarId || 'sky_fox',
+      equippedBadgeId: state.equippedBadgeId || null,
+      userVotes: state.userVotes || {},
+      theme: state.theme || 'dark',
+      uiLang: state.uiLang || 'en',
+      liteMode: Boolean(state.liteMode)
+    };
+    const payload = { version: 1, savedAt: Date.now(), progress, activeTest, pendingAction };
+    try {
+      const serialized = JSON.stringify(payload);
+      window.sessionStorage?.setItem(GUEST_HANDOFF_KEY, serialized);
+      window.localStorage?.setItem(GUEST_HANDOFF_KEY, serialized);
+      return true;
+    } catch {
+      return false;
+    }
+  },
+  readGuestHandoff() {
+    try {
+      const raw = window.sessionStorage?.getItem(GUEST_HANDOFF_KEY) || window.localStorage?.getItem(GUEST_HANDOFF_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch {
+      return null;
+    }
+  },
+  clearGuestHandoff() {
+    try {
+      window.sessionStorage?.removeItem(GUEST_HANDOFF_KEY);
+      window.localStorage?.removeItem(GUEST_HANDOFF_KEY);
+    } catch {
+      // Best-effort cleanup only.
+    }
   },
   buildDemoUserFromEmail(email) {
     const clean = email.trim().toLowerCase();
