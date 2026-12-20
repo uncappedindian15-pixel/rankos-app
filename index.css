@@ -1466,3 +1466,24 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
   border: 2px solid #FFFBEE;
   box-shadow: 0 12px 26px -8px rgba(242, 194, 48, 0.75);
 }
+
+/* Butter Part 4: Home bento tiles, squircle tiles and buttons */
+.rankos-root[data-accent="butter"] .rk-bento-blue { --rk-bento-accent: #C8920E; --rk-bento-soft: rgba(242, 194, 48, 0.18); }
+.rankos-root[data-accent="butter"] .rk-bento-teal { --rk-bento-accent: #0F5C5C; --rk-bento-soft: rgba(15, 92, 92, 0.11); }
+.rankos-root[data-accent="butter"] .rk-bento-violet { --rk-bento-accent: #5C7A2E; --rk-bento-soft: rgba(92, 122, 46, 0.13); }
+.rankos-root[data-accent="butter"] .rk-bento-amber-rose { --rk-bento-accent: #C9583F; --rk-bento-soft: rgba(201, 88, 63, 0.12); }
+.rankos-root[data-accent="butter"][data-theme="dark"] .rk-bento-blue { --rk-bento-accent: #F4C430; --rk-bento-soft: rgba(244, 196, 48, 0.12); }
+.rankos-root[data-accent="butter"][data-theme="dark"] .rk-bento-teal { --rk-bento-accent: #4FC3B8; --rk-bento-soft: rgba(79, 195, 184, 0.12); }
+.rankos-root[data-accent="butter"][data-theme="dark"] .rk-bento-violet { --rk-bento-accent: #B7D36A; --rk-bento-soft: rgba(183, 211, 106, 0.12); }
+.rankos-root[data-accent="butter"][data-theme="dark"] .rk-bento-amber-rose { --rk-bento-accent: #F08A6E; --rk-bento-soft: rgba(240, 138, 110, 0.12); }
+
+.rankos-root[data-accent="butter"] .rk-hardware-squircle {
+  background: linear-gradient(145deg, #1A5C5C 0%, #103B3B 100%);
+  color: #FFFBEE;
+  border: 1px solid rgba(255, 251, 238, 0.14);
+  box-shadow: 0 10px 20px -10px rgba(16, 59, 59, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.rankos-root[data-accent="butter"][data-theme="dark"] .rk-hardware-squircle {
+  background: linear-gradient(145deg, #1E1F26 0%, #121319 100%);
+  color: #F6F1E3;
+}
