@@ -491,7 +491,7 @@ export function ReviseSuperHub({
                     {/* BACK FACE */}
                     <div className="flip-face flip-back navy-card p-5 sm:p-6 flex flex-col justify-between overflow-y-auto">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="rk-caption font-bold text-[#F3D999]">Formulas &amp; 10s Trick</span>
+                        <span className="rk-caption font-bold text-[var(--rk-gold-soft-fixed)]">Formulas &amp; 10s Trick</span>
                         <span className="rk-caption text-white/60">Tap to flip back</span>
                       </div>
                       <div className="space-y-2.5 my-auto">

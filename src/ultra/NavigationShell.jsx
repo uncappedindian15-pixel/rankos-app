@@ -65,7 +65,7 @@ export function UltraLeftOsRail({
         title="RANKOS Command Center"
         className="w-12 h-12 rounded-[16px] flex items-center justify-center shrink-0 border"
         style={{
-          background: isDark ? '#0B0E15' : 'var(--rk-nav-core-bg, linear-gradient(145deg, #2557F5 0%, #0B1221 100%))',
+          background: isDark ? 'var(--rk-nav-dark-core)' : 'var(--rk-nav-core-bg, linear-gradient(145deg, #2557F5 0%, #0B1221 100%))',
           borderColor: isDark ? 'rgba(230,190,115,0.65)' : 'var(--rk-nav-core-border, rgba(37,87,245,0.28))',
           boxShadow: isDark ? '0 0 22px -4px rgba(230,190,115,0.5)' : 'var(--rk-nav-core-shadow, 0 10px 24px -6px rgba(37,87,245,0.55))'
         }}
@@ -144,9 +144,9 @@ export function UltraLeftOsRail({
           aria-label="Open full navigation drawer"
           className="w-11 h-11 rounded-[14px] flex items-center justify-center border"
           style={{
-            backgroundColor: isDark ? '#141822' : 'var(--rk-nav-drawer-bg, #0F1E30)',
+            backgroundColor: isDark ? 'var(--rk-nav-dark-drawer)' : 'var(--rk-nav-drawer-bg, #0F1E30)',
             borderColor: isDark ? 'rgba(229,186,105,0.28)' : 'var(--rk-nav-drawer-bg, #0F1E30)',
-            color: '#FAF6EE'
+            color: 'var(--rk-cream-fixed)'
           }}
         >
           <Menu size={16} />
@@ -213,7 +213,7 @@ export function UltraTopBar({
           className="h-full w-full origin-left"
           style={{
             background: isDark
-              ? 'linear-gradient(90deg, #B88830, #E6BE73, #FFF1C2)'
+              ? 'linear-gradient(90deg, var(--rk-gold-deep), var(--rk-gold-fixed), var(--rk-gold-light))'
               : 'var(--rk-nav-progress, linear-gradient(90deg, #0B1221, #2557F5, #6EA3FF))'
           }}
         />
@@ -242,7 +242,7 @@ export function UltraTopBar({
             <div
               className="lg:hidden w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center border shrink-0"
               style={{
-                backgroundColor: isDark ? '#0B0E15' : 'var(--rk-nav-core-bg-solid, #0B1221)',
+                backgroundColor: isDark ? 'var(--rk-nav-dark-core)' : 'var(--rk-nav-core-bg-solid, #0B1221)',
                 borderColor: isDark ? 'rgba(230,190,115,0.45)' : 'rgba(11,18,33,0.2)'
               }}
             >
@@ -376,7 +376,7 @@ export function UltraTopBar({
             className="hidden sm:flex rk-btn-secondary w-9 h-9 rounded-full items-center justify-center shrink-0"
           >
             {soundOn ? (
-              <Volume2 size={14} className={isDark ? 'text-[#E6BE73]' : 'text-[#2557F5]'} />
+              <Volume2 size={14} className={isDark ? 'text-[var(--rk-gold-fixed)]' : 'text-[var(--rk-cobalt-fixed)]'} />
             ) : (
               <VolumeX size={14} className="opacity-55" />
             )}
@@ -401,7 +401,7 @@ export function UltraTopBar({
                 transition={{ duration: 0.18 }}
                 className="flex items-center justify-center"
               >
-                {isDark ? <Sun size={14} className="text-[#E6BE73]" /> : <Moon size={14} className="text-[#2557F5]" />}
+                {isDark ? <Sun size={14} className="text-[var(--rk-gold-fixed)]" /> : <Moon size={14} className="text-[var(--rk-cobalt-fixed)]" />}
               </motion.span>
             </AnimatePresence>
             <span className="hidden sm:inline">{isDark ? 'Light' : 'NOVA Dark'}</span>
@@ -634,18 +634,18 @@ export function UltraQuickLaunchSheet({
                 style={{
                   backgroundColor: isDark ? 'rgba(229,186,105,0.16)' : 'var(--rk-nav-drawer-bg, #0F1E30)',
                   border: isDark ? '1px solid rgba(229,186,105,0.45)' : '1px solid var(--rk-nav-drawer-bg, #0F1E30)',
-                  color: '#FAF6EE'
+                  color: 'var(--rk-cream-fixed)'
                 }}
               >
                 <div className="min-w-0">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#E5BA69]">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--rk-gold-strong)]">
                     Unfinished Paper Saved
                   </p>
                   <p className="text-sm font-bold truncate mt-0.5">
                     Resume {unfinishedTest.testTitle || 'Active Mock'}
                   </p>
                 </div>
-                <span className="w-9 h-9 rounded-full bg-[#E5BA69] text-[#090A0D] flex items-center justify-center shrink-0">
+                <span className="w-9 h-9 rounded-full bg-[var(--rk-gold-strong)] text-[var(--rk-night-fixed)] flex items-center justify-center shrink-0">
                   <Play size={16} fill="currentColor" />
                 </span>
               </motion.button>

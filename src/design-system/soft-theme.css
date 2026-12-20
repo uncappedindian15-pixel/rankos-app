@@ -1,3 +1,18 @@
+/* Fixed brand tones used by the drawer / nav in dark mode. Theme-independent. */
+:root {
+  --rk-nav-dark-core: #0B0E15;
+  --rk-nav-dark-drawer: #141822;
+  --rk-gold-fixed: #E6BE73;
+  --rk-gold-strong: #E5BA69;
+  --rk-gold-deep: #B88830;
+  --rk-gold-light: #FFF1C2;
+  --rk-gold-soft-fixed: #F3D999;
+  --rk-cream-fixed: #FAF6EE;
+  --rk-cobalt-fixed: #2557F5;
+  --rk-navy-fixed: #0B1221;
+  --rk-night-fixed: #090A0D;
+}
+
 /* ==================================================================
    RANKOS Soft theme (Part 1 foundation, plan v2: docs/SOFT_REDESIGN_PLAN.md)
    Single source for the Soft skin. Applies when data-accent="soft"
