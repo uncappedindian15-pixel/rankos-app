@@ -11,8 +11,8 @@ function getMotifKind(exam = {}) {
 }
 
 function CockpitMotif({ kind, isDark }) {
-  const line = isDark ? 'rgba(250,234,172,0.72)' : 'rgba(126,190,255,0.78)';
-  const soft = isDark ? 'rgba(230,190,115,0.30)' : 'rgba(126,190,255,0.24)';
+  const line = isDark ? 'rgba(250,234,172,0.72)' : 'rgba(15,92,92,0.62)';
+  const soft = isDark ? 'rgba(230,190,115,0.30)' : 'rgba(200,146,14,0.30)';
 
   if (kind === 'medical') {
     return (
@@ -85,60 +85,60 @@ export function ExamCockpitCard({
       <div className="relative z-10 space-y-4 sm:space-y-5">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 sm:gap-5">
           <div className="min-w-0">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.20em] text-[#8FD6FF]">Exam command cockpit</p>
-            <h1 id="exam-cockpit-title" className="font-display text-xl sm:text-2xl font-extrabold text-white mt-1 leading-tight break-words">
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.20em] text-[color:var(--rk-terracotta)]">Exam command cockpit</p>
+            <h1 id="exam-cockpit-title" className="font-display text-xl sm:text-2xl font-extrabold text-[color:var(--rk-ink)] mt-1 leading-tight break-words">
               Ready for the next set?
             </h1>
             <button
               type="button"
               onClick={onSwitchExam}
-              className="mt-3 max-w-full inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-1.5 text-[10px] sm:text-[11px] font-extrabold text-white/90 hover:bg-white/15"
+              className="mt-3 max-w-full inline-flex items-center gap-1.5 rounded-full border border-[color:var(--rk-border-strong)] bg-[color:var(--rk-surface-2)] px-2.5 py-1.5 text-[10px] sm:text-[11px] font-extrabold text-[color:var(--rk-ink)] hover:bg-[color:var(--rk-surface-3)]"
               title={examLabel}
             >
-              <Target size={12} className="shrink-0 text-[#FAEAAC]" />
+              <Target size={12} className="shrink-0 text-[color:var(--rk-gold)]" />
               <span className="break-words text-left leading-tight">{exam?.short || examLabel}</span>
             </button>
           </div>
           <div className="pt-0.5" aria-label={`${Math.round(Number(masteryPct) || 0)} percent exam mastery`}>
-            <AnimatedProgressRing percentage={masteryPct} size={94} strokeWidth={7} isDark label="MASTERY" />
+            <AnimatedProgressRing percentage={masteryPct} size={94} strokeWidth={7} isDark={isDark} label="MASTERY" />
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono-num font-bold text-white/70">
-          <button type="button" onClick={onSetDate} className="inline-flex items-center gap-1.5 hover:text-white">
-            <Calendar size={13} className="shrink-0 text-[#8FD6FF]" />
+        <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono-num font-bold text-[color:var(--rk-muted)]">
+          <button type="button" onClick={onSetDate} className="inline-flex items-center gap-1.5 hover:text-[color:var(--rk-ink)]">
+            <Calendar size={13} className="shrink-0 text-[color:var(--rk-terracotta)]" />
             <span>{countdown}</span>
           </button>
-          <span className="text-white/30">·</span>
+          <span className="text-[color:var(--rk-muted)] opacity-50">·</span>
           <span>{Math.round(Number(masteryPct) || 0)}% mastery tracked</span>
         </div>
 
         <div className="grid grid-cols-3 gap-2 sm:gap-3">
           <div className="rk-cockpit-kpi">
-            <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-white/60">Accuracy</p>
-            <p className="font-mono-num text-xl sm:text-2xl font-extrabold text-white mt-1">{Math.round(Number(accuracy) || 0)}%</p>
+            <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-[color:var(--rk-muted)]">Accuracy</p>
+            <p className="font-mono-num text-xl sm:text-2xl font-extrabold text-[color:var(--rk-ink)] mt-1">{Math.round(Number(accuracy) || 0)}%</p>
           </div>
           <div className="rk-cockpit-kpi">
-            <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-white/60">Today</p>
-            <p className="font-mono-num text-xl sm:text-2xl font-extrabold text-white mt-1">{dailyGoalDone}/{dailyGoalTotal}</p>
-            <p className="text-[9px] text-white/55 mt-0.5">sets complete</p>
+            <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-[color:var(--rk-muted)]">Today</p>
+            <p className="font-mono-num text-xl sm:text-2xl font-extrabold text-[color:var(--rk-ink)] mt-1">{dailyGoalDone}/{dailyGoalTotal}</p>
+            <p className="text-[9px] text-[color:var(--rk-muted)] mt-0.5">sets complete</p>
           </div>
           <div className="rk-cockpit-kpi">
-            <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-white/60">Streak</p>
-            <p className="font-mono-num text-xl sm:text-2xl font-extrabold text-white mt-1 flex items-center gap-1">{streakDays}<Flame size={15} className="text-[#F6C866]" /></p>
-            <p className="text-[9px] text-white/55 mt-0.5">{streakDays === 1 ? 'day' : 'days'}</p>
+            <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-[color:var(--rk-muted)]">Streak</p>
+            <p className="font-mono-num text-xl sm:text-2xl font-extrabold text-[color:var(--rk-ink)] mt-1 flex items-center gap-1">{streakDays}<Flame size={15} className="text-[color:var(--rk-gold)]" /></p>
+            <p className="text-[9px] text-[color:var(--rk-muted)] mt-0.5">{streakDays === 1 ? 'day' : 'days'}</p>
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-[10px] font-mono-num font-bold text-white/65">
+          <div className="flex items-center justify-between text-[10px] font-mono-num font-bold text-[color:var(--rk-muted)]">
             <span>Mastery runway</span>
             <span>{Math.round(Number(masteryPct) || 0)}%</span>
           </div>
-          <div className="h-2 rounded-full bg-white/10 overflow-hidden">
+          <div className="h-2 rounded-full bg-[color:var(--rk-surface-3)] overflow-hidden">
             <div
               aria-hidden="true"
-              className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#38BDF8] via-[#14B8A6] to-[#F6C866] transition-transform duration-300"
+              className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[color:var(--rk-terracotta)] to-[color:var(--rk-gold)] transition-transform duration-300"
               style={{ transform: `scaleX(${Math.min(1, Math.max(0, (Number(masteryPct) || 0) / 100))})` }}
             />
           </div>

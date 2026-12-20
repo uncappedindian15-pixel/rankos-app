@@ -969,15 +969,15 @@ export function TestEngineScreen({
             <div
               className="relative p-5 sm:p-6 border-b overflow-hidden"
               style={{
-                backgroundColor: '#05070D',
-                borderColor: 'rgba(230,190,115,0.22)'
+                backgroundColor: 'var(--rk-brief-head-bg, #05070D)',
+                borderColor: 'var(--rk-brief-head-border, rgba(230,190,115,0.22))'
               }}
             >
               <div
                 aria-hidden="true"
                 className="absolute inset-0 pointer-events-none"
                 style={{
-                  background: 'radial-gradient(320px 180px at 88% 15%, rgba(230,190,115,0.18), rgba(37,87,245,0.12) 55%, transparent 80%)'
+                  background: 'var(--rk-brief-head-glow, radial-gradient(320px 180px at 88% 15%, rgba(230,190,115,0.18), rgba(37,87,245,0.12) 55%, transparent 80%))'
                 }}
               />
               <div className="relative z-10 flex items-start justify-between gap-3">
@@ -986,7 +986,7 @@ export function TestEngineScreen({
                     <Sparkles size={10} />
                     <span>{mode === 'timed' ? 'CBT Exam Hall Launchpad' : 'Guided Practice Brief'}</span>
                   </span>
-                  <h2 className="font-display text-lg sm:text-xl font-extrabold text-white leading-snug">
+                  <h2 className="font-display text-lg sm:text-xl font-extrabold text-[color:var(--rk-brief-title,#FFFFFF)] leading-snug">
                     {test.title}
                   </h2>
                 </div>

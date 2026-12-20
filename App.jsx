@@ -2427,7 +2427,7 @@ function createFreshUserProgress() {
 
 function createDefaultState() {
   return {
-    theme: 'dark',
+    theme: 'light',
     uiLang: 'en',
     liteMode: false,
     user: null,
@@ -2998,8 +2998,8 @@ export default function App() {
   const [accentSkin, setAccentSkin] = useState(() => {
     try {
       const saved = window.localStorage.getItem('rankos_accent_skin');
-      return ['sapphire', 'emerald', 'amethyst'].includes(saved) ? saved : 'sapphire';
-    } catch { return 'sapphire'; }
+      return ['butter', 'sapphire', 'emerald', 'amethyst'].includes(saved) ? saved : 'butter';
+    } catch { return 'butter'; }
   });
   const handleChangeAccentSkin = useCallback((skinId) => {
     const next = ['sapphire', 'emerald', 'amethyst'].includes(skinId) ? skinId : 'sapphire';
@@ -6491,6 +6491,14 @@ function ExamDetailScreen({
                 </>
               ) : (
                 <div className="rk-surface p-8 text-center space-y-2">
+                  <svg viewBox="0 0 120 84" width="120" height="84" className="mx-auto" aria-hidden="true" focusable="false">
+                    <rect x="14" y="10" width="92" height="20" rx="10" fill="var(--rk-surface-3)" />
+                    <rect x="14" y="34" width="92" height="20" rx="10" fill="var(--rk-surface-3)" />
+                    <rect x="14" y="58" width="92" height="20" rx="10" fill="var(--rk-surface-3)" opacity="0.6" />
+                    <circle cx="92" cy="20" r="11" fill="var(--rk-action)" />
+                    <path d="M86.5 20.2l3.6 3.4 6-6.6" fill="none" stroke="var(--rk-action-text)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                    <rect x="24" y="17" width="34" height="6" rx="3" fill="var(--rk-muted)" opacity="0.35" />
+                  </svg>
                   <p className="font-display text-sm font-extrabold text-[var(--rk-ink)]">No Chapter-wise Tests published yet</p>
                   <p className="text-xs text-[var(--rk-muted)]">Upload a 5-Set Chapter JSON bundle from Admin Studio.</p>
                 </div>
@@ -6569,7 +6577,7 @@ function ExamDetailScreen({
                         key={f.id}
                         type="button"
                         onClick={() => { playTick(); setChapterPriorityFilter(f.id); }}
-                        className={`px-3.5 py-1.5 rounded-full text-[11px] font-extrabold whitespace-nowrap shrink-0 transition-all ${
+                        className={`px-3.5 py-1.5 rounded-full text-[11px] font-extrabold whitespace-nowrap shrink-0 transition-[transform,opacity,background-color,border-color,color,box-shadow] ${
                           chapterPriorityFilter === f.id ? 'rk-btn-primary' : 'rk-btn-secondary'
                         }`}
                       >
@@ -6802,7 +6810,7 @@ function ExamDetailScreen({
                       key={y}
                       type="button"
                       onClick={() => { playTick(); setPyqYear(y); }}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-all ${
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-[transform,opacity,background-color,border-color,color,box-shadow] ${
                         pyqYear === y ? 'rk-btn-primary' : 'rk-btn-secondary'
                       }`}
                     >
@@ -6982,7 +6990,7 @@ function ExamDetailScreen({
                           key={f}
                           type="button"
                           onClick={() => { playTick(); setNotePriorityFilter(f); }}
-                          className={`px-3.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 transition-all ${
+                          className={`px-3.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 transition-[transform,opacity,background-color,border-color,color,box-shadow] ${
                             notePriorityFilter === f ? 'rk-btn-primary' : 'rk-btn-secondary'
                           }`}
                         >

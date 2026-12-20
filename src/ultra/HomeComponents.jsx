@@ -65,7 +65,7 @@ export function HomeGreeting({ name, streakDays = 0, goalsDone = 0, goalsTotal =
           ) : (
             <>
               <p className="font-mono-num text-[56px] sm:text-[64px] font-extrabold leading-none text-[var(--rk-ink)] tabular-nums">{daysLeft}</p>
-              <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)] truncate max-w-[16ch]">
+              <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.16em] leading-snug text-[var(--rk-muted)] break-words max-w-[18ch]">
                 {daysLeft === 0 ? `${examName} is today` : `${daysLeft === 1 ? 'day' : 'days'} to ${examName}`}
               </p>
             </>

@@ -602,7 +602,7 @@ export function MissionRoadmap({ xp = 0, attempts = [], streak = 0, isDark = tru
           style={{
             background: isDark
               ? 'linear-gradient(90deg, #B88830 0%, #E6BE73 65%, #FFF2C6 100%)'
-              : 'linear-gradient(90deg, #0B1221 0%, #2557F5 68%, #6AA1FF 100%)'
+              : 'linear-gradient(90deg, #0B1221 0%, var(--rk-accent-blue, #2557F5) 68%, #6AA1FF 100%)'
           }}
         />
       </div>
@@ -622,7 +622,7 @@ export function MissionRoadmap({ xp = 0, attempts = [], streak = 0, isDark = tru
           transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
           style={{
             transformOrigin: 'left center',
-            backgroundColor: isDark ? '#E6BE73' : '#2557F5'
+            backgroundColor: isDark ? '#E6BE73' : 'var(--rk-accent-blue, #2557F5)'
           }}
           className="absolute top-[14px] left-[10%] right-[10%] h-[2px]"
         />
@@ -640,8 +640,8 @@ export function MissionRoadmap({ xp = 0, attempts = [], streak = 0, isDark = tru
                 style={
                   active
                     ? {
-                        backgroundColor: isDark ? '#E6BE73' : '#2557F5',
-                        borderColor: isDark ? '#FFF2C6' : '#2557F5',
+                        backgroundColor: isDark ? '#E6BE73' : 'var(--rk-accent-blue, #2557F5)',
+                        borderColor: isDark ? '#FFF2C6' : 'var(--rk-accent-blue, #2557F5)',
                         color: isDark ? '#06070B' : '#FFFFFF',
                         boxShadow: isDark ? '0 0 18px rgba(230,190,115,0.65)' : '0 4px 14px rgba(37,87,245,0.45)'
                       }
@@ -662,7 +662,7 @@ export function MissionRoadmap({ xp = 0, attempts = [], streak = 0, isDark = tru
                   <span
                     aria-hidden="true"
                     className="absolute inset-0 rounded-full border opacity-40"
-                    style={{ borderColor: isDark ? '#E6BE73' : '#2557F5' }}
+                    style={{ borderColor: isDark ? '#E6BE73' : 'var(--rk-accent-blue, #2557F5)' }}
                   />
                 )}
                 {done ? <Check size={12} strokeWidth={3} /> : tier.step}

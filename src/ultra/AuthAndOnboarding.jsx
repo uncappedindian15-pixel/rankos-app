@@ -410,7 +410,7 @@ export function UltraOnboardingScreen({
                   whileHover={{ y: -3, transition: ULTRA_SPRINGS.tap }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => setSelectedId(ex.id)}
-                  className="text-left p-5 rounded-[20px] transition-all relative overflow-hidden"
+                  className="text-left p-5 rounded-[20px] transition-[transform,opacity,background-color,border-color,color,box-shadow] relative overflow-hidden"
                   style={{
                     backgroundColor: 'var(--rk-surface-1)',
                     border: isSelected
@@ -532,10 +532,10 @@ export function UltraOnboardingScreen({
                       </div>
                       <div className="h-1.5 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
                         <motion.div
-                          initial={{ width: 0 }}
-                          animate={{ width: `${Math.max(8, pct)}%` }}
+                          initial={{ scaleX: 0 }}
+                          animate={{ scaleX: Math.min(1, Math.max(0, (Math.max(8, pct)) / 100)) }}
                           transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-                          className="h-full rounded-full"
+                          className="h-full w-full origin-left rounded-full"
                           style={{ backgroundColor: 'var(--rk-gold)' }}
                         />
                       </div>
