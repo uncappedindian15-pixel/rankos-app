@@ -23,11 +23,11 @@ async function apiRequest(path, body, { method = 'POST', auth = true } = {}) {
   } catch (error) {
     throw new ApiClientError('The secure service is unavailable right now.', { code: 'NETWORK_ERROR', payload: error });
   }
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok || payload?.ok === false) {
-    throw new ApiClientError(payload?.message || 'The secure service rejected this request.', {
+  const payload = await response.json().catch(() => null);
+  if (!response.ok || !payload || typeof payload !== 'object' || payload.ok !== true) {
+    throw new ApiClientError(payload?.message || 'The secure service is unavailable or rejected this request.', {
       status: response.status,
-      code: payload?.error || 'API_ERROR',
+      code: payload?.error || (response.ok ? 'INVALID_API_RESPONSE' : 'API_ERROR'),
       payload
     });
   }
