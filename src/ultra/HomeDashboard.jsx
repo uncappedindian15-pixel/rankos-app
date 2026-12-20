@@ -136,6 +136,18 @@ export function UltraHomeDashboard({
   );
   const doneCount = dailyGoals.filter((goal) => goal.done).length;
   // Same rule the Revise hub uses: a mistake is due once its nextReviewAt has passed.
+  // Last 7 local days (oldest → today) with mock counts, from existing attempt dates.
+  const weekActivity = useMemo(() => {
+    const days = [];
+    const now = new Date();
+    for (let i = 6; i >= 0; i -= 1) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      const key = getLocalDateKey(d);
+      const count = attempts.filter((a) => a.date && getLocalDateKey(new Date(a.date)) === key).length;
+      days.push({ key, count, today: i === 0, label: d.toLocaleDateString('en-US', { weekday: 'narrow' }) });
+    }
+    return days;
+  }, [attempts]);
   const dueRevisionCount = useMemo(
     () => (appState.mistakes || []).filter((m) => Number.isFinite(m.nextReviewAt) && m.nextReviewAt <= Date.now()).length,
     [appState.mistakes]
@@ -284,6 +296,7 @@ export function UltraHomeDashboard({
           goalsTotal={dailyGoals.length || 3}
           daysLeft={daysLeft}
           examName={safeExam.short || safeExam.name}
+          weekActivity={weekActivity}
         />
       </motion.section>
 
