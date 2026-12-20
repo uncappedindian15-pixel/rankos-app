@@ -1,0 +1,1111 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  AlertTriangle,
+  Bookmark,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Flag,
+  Grid,
+  Lightbulb,
+  Moon,
+  Play,
+  Sparkles,
+  Sun,
+  Timer,
+  X,
+  XCircle
+} from 'lucide-react';
+import { playChime, playSoftTap, playTick } from '../../ultra/sound';
+import { RichMathText, getBilingualText } from '../../shared/content.jsx';
+import { extractQuestionSubject, getEffectiveMarking } from '../../shared/testUtils';
+import { offlineCache, ACTIVE_TEST_KEY } from '../../services/offlineCache';
+import { QuestionPalette } from './QuestionPalette.jsx';
+import { StopwatchPill } from './StopwatchPill.jsx';
+
+const RK_SPRINGS = {
+  tap: { type: 'spring', stiffness: 520, damping: 32, mass: 0.6 },
+  layout: { type: 'spring', stiffness: 360, damping: 32, mass: 0.9 },
+  reward: { type: 'spring', stiffness: 180, damping: 20, mass: 1.0 }
+};
+
+export function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMistake, onExit, onSubmit, showToast, registerBackHandler, onBackDepthChange }) {
+  const { test, mode, resumeData } = session;
+  const questions = test.questions || [];
+  const marking = useMemo(() => getEffectiveMarking(test), [test]);
+  const marksPositive = marking.positive;
+  const marksNegative = marking.negative;
+
+  // Build subject/section groups so students can jump directly to any subject (GK, Reasoning, Quant, English, Physics, Maths...)
+  const { questionSubjects, subjectSections } = useMemo(() => {
+    const qSubs = questions.map((q) => extractQuestionSubject(q, test.subject || 'General'));
+    const order = [];
+    const map = {};
+    qSubs.forEach((sub, idx) => {
+      if (!map[sub]) {
+        map[sub] = [];
+        order.push(sub);
+      }
+      map[sub].push(idx);
+    });
+    return {
+      questionSubjects: qSubs,
+      subjectSections: order.map((name) => ({ name, indices: map[name] }))
+    };
+  }, [questions, test.subject]);
+
+  const hasMultipleSections = subjectSections.length > 1;
+  const [showStartBrief, setShowStartBrief] = useState(!resumeData);
+  const [activeSection, setActiveSection] = useState('All');
+  const [currentIndex, setCurrentIndex] = useState(resumeData?.currentIndex || 0);
+  const [answers, setAnswers] = useState(resumeData?.answers || {});
+  const [visited, setVisited] = useState(resumeData?.visited || { [questions[0]?.id]: true });
+  const [marked, setMarked] = useState(resumeData?.marked || {});
+  const [questionTimes, setQuestionTimes] = useState(resumeData?.questionTimes || {});
+  const [lang, setLang] = useState('en');
+  const [fontScale, setFontScale] = useState(1);
+
+  const endTimeRef = useRef(
+    resumeData?.endTimeMs && resumeData.endTimeMs > Date.now()
+      ? resumeData.endTimeMs
+      : Date.now() + test.duration_minutes * 60 * 1000
+  );
+  const [secondsLeft, setSecondsLeft] = useState(() =>
+    mode === 'timed'
+      ? (resumeData?.endTimeMs && resumeData.endTimeMs > Date.now()
+          ? Math.max(0, Math.ceil((resumeData.endTimeMs - Date.now()) / 1000))
+          : test.duration_minutes * 60)
+      : test.duration_minutes * 60
+  );
+  const [showPaletteMobile, setShowPaletteMobile] = useState(false);
+  const [showSubmitModal, setShowSubmitModal] = useState(false);
+  const [showExitModal, setShowExitModal] = useState(false);
+  const [slideDir, setSlideDir] = useState(1);
+  const [liveQSec, setLiveQSec] = useState(0);
+
+  const swipeStartRef = useRef(null);
+  const startTimeRef = useRef(resumeData?.startedAt || Date.now());
+  const qEnteredAtRef = useRef(Date.now());
+  const lastQIdRef = useRef(questions[resumeData?.currentIndex || 0]?.id);
+  const submittedRef = useRef(false);
+  const desktopPaletteBtnRefs = useRef({});
+  const mobilePaletteBtnRefs = useRef({});
+  const currentQ = questions[currentIndex];
+  const currentSubject = questionSubjects[currentIndex] || test.subject || 'General';
+
+  const visibleIndices = useMemo(() => {
+    if (activeSection === 'All' || !hasMultipleSections) {
+      return questions.map((_, i) => i);
+    }
+    const found = subjectSections.find((s) => s.name === activeSection);
+    return found ? found.indices : questions.map((_, i) => i);
+  }, [activeSection, hasMultipleSections, questions, subjectSections]);
+
+  const posInVisible = visibleIndices.indexOf(currentIndex);
+  const activeSectionIdx = subjectSections.findIndex((s) => s.name === activeSection);
+  const nextSectionObj = activeSection !== 'All' && activeSectionIdx >= 0 && activeSectionIdx < subjectSections.length - 1
+    ? subjectSections[activeSectionIdx + 1]
+    : null;
+
+  const handleBeginTest = () => {
+    const now = Date.now();
+    startTimeRef.current = now;
+    qEnteredAtRef.current = now;
+    if (mode === 'timed') {
+      endTimeRef.current = now + test.duration_minutes * 60 * 1000;
+      setSecondsLeft(test.duration_minutes * 60);
+    }
+    setShowStartBrief(false);
+  };
+
+  const handleSelectSection = (sectionName) => {
+    playTick();
+    setActiveSection(sectionName);
+    if (sectionName === 'All') return;
+    const sec = subjectSections.find((s) => s.name === sectionName);
+    if (sec && sec.indices.length > 0 && !sec.indices.includes(currentIndex)) {
+      setSlideDir(sec.indices[0] >= currentIndex ? 1 : -1);
+      setCurrentIndex(sec.indices[0]);
+    }
+  };
+
+  // Toggle option: clicking an already selected option cleanly DESELECTS it!
+  const handleToggleOption = useCallback((idx) => {
+    if (!currentQ) return;
+    setAnswers((prev) => {
+      if (prev[currentQ.id] === idx) {
+        playSoftTap();
+        const next = { ...prev };
+        delete next[currentQ.id];
+        return next;
+      }
+      playTick();
+      return { ...prev, [currentQ.id]: idx };
+    });
+  }, [currentQ]);
+
+  const handleGoPrev = useCallback(() => {
+    if (posInVisible > 0) {
+      playTick();
+      setSlideDir(-1);
+      setCurrentIndex(visibleIndices[posInVisible - 1]);
+    } else if (activeSection === 'All' && currentIndex > 0) {
+      playTick();
+      setSlideDir(-1);
+      setCurrentIndex(currentIndex - 1);
+    }
+  }, [posInVisible, visibleIndices, activeSection, currentIndex]);
+
+  const handleGoNext = useCallback(() => {
+    if (posInVisible >= 0 && posInVisible < visibleIndices.length - 1) {
+      playTick();
+      setSlideDir(1);
+      setCurrentIndex(visibleIndices[posInVisible + 1]);
+    } else if (nextSectionObj && nextSectionObj.indices.length > 0) {
+      playTick();
+      setSlideDir(1);
+      setActiveSection(nextSectionObj.name);
+      setCurrentIndex(nextSectionObj.indices[0]);
+    } else if (activeSection === 'All' && currentIndex < questions.length - 1) {
+      playTick();
+      setSlideDir(1);
+      setCurrentIndex(currentIndex + 1);
+    }
+  }, [posInVisible, visibleIndices, nextSectionObj, activeSection, currentIndex, questions.length]);
+
+  const handleCardTouchStart = (e) => {
+    const t = e.touches?.[0];
+    if (!t) return;
+    // Ignore swipes starting inside scrollable KaTeX display formulas
+    if (e.target?.closest?.('.katex-display')) {
+      swipeStartRef.current = null;
+      return;
+    }
+    swipeStartRef.current = { x: t.clientX, y: t.clientY, ts: Date.now() };
+  };
+
+  const handleCardTouchEnd = (e) => {
+    const start = swipeStartRef.current;
+    swipeStartRef.current = null;
+    if (!start) return;
+    const t = e.changedTouches?.[0];
+    if (!t) return;
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    const elapsed = Date.now() - start.ts;
+    if (elapsed < 550 && Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+      if (dx < 0) handleGoNext();
+      else handleGoPrev();
+    }
+  };
+
+  useEffect(() => {
+    const prevId = lastQIdRef.current;
+    const now = Date.now();
+    if (prevId && currentQ && prevId !== currentQ.id) {
+      const deltaSec = Math.max(0, Math.round((now - qEnteredAtRef.current) / 1000));
+      setQuestionTimes((prev) => ({ ...prev, [prevId]: (prev[prevId] || 0) + deltaSec }));
+      qEnteredAtRef.current = now;
+      lastQIdRef.current = currentQ.id;
+    }
+    if (currentQ) {
+      setLiveQSec(questionTimes[currentQ.id] || 0);
+    }
+  }, [currentQ]);
+
+  // Live Per-Question Stopwatch Pill (ticks smoothly every 1s during active exam)
+  useEffect(() => {
+    if (showStartBrief || showSubmitModal || showExitModal || !currentQ) return undefined;
+    const baseSec = questionTimes[currentQ.id] || 0;
+    const update = () => {
+      const elapsed = Math.max(0, Math.floor((Date.now() - qEnteredAtRef.current) / 1000));
+      setLiveQSec(baseSec + elapsed);
+    };
+    update();
+    const id = setInterval(update, 1000);
+    return () => clearInterval(id);
+  }, [currentQ, questionTimes, showStartBrief, showSubmitModal, showExitModal]);
+
+  // Auto-scroll active question button into view inside the desktop & mobile palettes
+  useEffect(() => {
+    const dBtn = desktopPaletteBtnRefs.current[currentIndex];
+    if (dBtn && typeof dBtn.scrollIntoView === 'function') {
+      dBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    if (showPaletteMobile) {
+      const t = setTimeout(() => {
+        const mBtn = mobilePaletteBtnRefs.current[currentIndex];
+        if (mBtn && typeof mBtn.scrollIntoView === 'function') {
+          mBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 60);
+      return () => clearTimeout(t);
+    }
+  }, [currentIndex, activeSection, showPaletteMobile]);
+
+  useEffect(() => {
+    if (submittedRef.current || showStartBrief) return;
+    const activeSnapshot = {
+      testId: test.id,
+      testTitle: test.title,
+      mode,
+      currentIndex,
+      answers,
+      visited,
+      marked,
+      questionTimes,
+      endTimeMs: mode === 'timed' ? endTimeRef.current : null,
+      startedAt: startTimeRef.current
+    };
+    try {
+      window.localStorage.setItem(ACTIVE_TEST_KEY, JSON.stringify(activeSnapshot));
+    } catch {}
+    offlineCache.saveActiveTest(activeSnapshot);
+  }, [test.id, test.title, mode, currentIndex, answers, visited, marked, questionTimes, showStartBrief]);
+
+  const finalizeSubmit = useCallback(() => {
+    if (submittedRef.current) return;
+    submittedRef.current = true;
+    offlineCache.clearActiveTest();
+    try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
+    const now = Date.now();
+    const finalQTimes = { ...questionTimes };
+    if (currentQ) {
+      finalQTimes[currentQ.id] = (finalQTimes[currentQ.id] || 0) + Math.max(1, Math.round((now - qEnteredAtRef.current) / 1000));
+    }
+    const elapsedSec = Math.max(1, Math.round((now - startTimeRef.current) / 1000));
+    let correct = 0;
+    let wrong = 0;
+    let skipped = 0;
+
+    questions.forEach((q) => {
+      const sel = answers[q.id];
+      if (sel === undefined || sel === null) skipped += 1;
+      else if (sel === q.correct_index) correct += 1;
+      else wrong += 1;
+    });
+
+    const rawScore = Number((correct * marksPositive - wrong * marksNegative).toFixed(2));
+    const maxScore = Number((questions.length * marksPositive).toFixed(2));
+    const attemptedCount = correct + wrong;
+    const accuracy = attemptedCount > 0 ? Math.round((correct / attemptedCount) * 100) : 0;
+    const avgTimeSec = Math.round(elapsedSec / Math.max(1, questions.length));
+    const scorePct = maxScore > 0 ? Math.max(0, Math.round((rawScore / maxScore) * 100)) : 0;
+
+    onSubmit({
+      id: `att_${Date.now()}`,
+      testId: test.id,
+      examId: test.exam_id,
+      subject: test.subject || 'General',
+      topic: test.topic || test.subject || 'General',
+      testTitle: test.title,
+      date: new Date().toISOString(),
+      score: rawScore,
+      maxScore,
+      scorePct,
+      marksPositive,
+      marksNegative,
+      correct,
+      wrong,
+      skipped,
+      accuracy,
+      avgTimeSec,
+      questionTimes: finalQTimes,
+      answers
+    });
+  }, [answers, currentQ, marksNegative, marksPositive, onSubmit, questionTimes, questions, test]);
+
+  useEffect(() => {
+    if (mode !== 'timed' || showStartBrief) return;
+    const syncTimer = () => {
+      const rem = Math.max(0, Math.ceil((endTimeRef.current - Date.now()) / 1000));
+      setSecondsLeft(rem);
+      if (rem <= 0) finalizeSubmit();
+    };
+    const interval = setInterval(syncTimer, 500);
+    document.addEventListener('visibilitychange', syncTimer);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', syncTimer);
+    };
+  }, [mode, showStartBrief, finalizeSubmit]);
+
+  useEffect(() => {
+    if (currentQ && !showStartBrief) setVisited((prev) => ({ ...prev, [currentQ.id]: true }));
+  }, [currentQ, showStartBrief]);
+
+  // Report internal sub-depth to App so Start Test Now & Palette/Modals get genuine user-activated hash entries
+  useEffect(() => {
+    if (!onBackDepthChange) return undefined;
+    const depth = (!showStartBrief ? 1 : 0) + (showPaletteMobile || showSubmitModal || showExitModal ? 1 : 0);
+    onBackDepthChange(depth);
+    return () => onBackDepthChange(0);
+  }, [onBackDepthChange, showStartBrief, showPaletteMobile, showSubmitModal, showExitModal]);
+
+  // Handle phone hardware Back inside Test Engine safely (never lose a live timed test accidentally!)
+  useEffect(() => {
+    if (!registerBackHandler) return undefined;
+    return registerBackHandler(() => {
+      if (showPaletteMobile) {
+        setShowPaletteMobile(false);
+        return true;
+      }
+      if (showSubmitModal) {
+        setShowSubmitModal(false);
+        return true;
+      }
+      if (showExitModal) {
+        setShowExitModal(false);
+        return true;
+      }
+      if (showStartBrief) {
+        onExit();
+        return true;
+      }
+      if (mode === 'timed') {
+        setShowExitModal(true);
+        return true;
+      }
+      onExit();
+      return true;
+    });
+  }, [registerBackHandler, showPaletteMobile, showSubmitModal, showExitModal, showStartBrief, mode, onExit]);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (showStartBrief || showSubmitModal || showExitModal || !currentQ) return;
+      if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      if (['1', '2', '3', '4'].includes(e.key)) handleToggleOption(Number(e.key) - 1);
+      else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'n') handleGoNext();
+      else if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'p') handleGoPrev();
+      else if (e.key.toLowerCase() === 'm') {
+        playTick();
+        setMarked((prev) => ({ ...prev, [currentQ.id]: !prev[currentQ.id] }));
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [currentQ, handleGoNext, handleGoPrev, handleToggleOption, showStartBrief, showSubmitModal, showExitModal]);
+
+  if (!currentQ) return null;
+
+  const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+  const secs = String(secondsLeft % 60).padStart(2, '0');
+  const isUrgent = mode === 'timed' && !showStartBrief && secondsLeft < 300;
+  const isCritical = mode === 'timed' && !showStartBrief && secondsLeft < 60;
+  const selectedOpt = answers[currentQ.id];
+  const isPracticeAnswered = mode === 'practice' && selectedOpt !== undefined;
+  const mistakeKey = `${test.id}__${currentQ.id}`;
+  const isSavedMistake = mistakes.some((m) => m.key === mistakeKey);
+  const attemptedCount = Object.keys(answers).length;
+  const markedCount = Object.values(marked).filter(Boolean).length;
+  const unattemptedCount = questions.length - attemptedCount;
+  const maxPossibleMarks = Number((questions.length * marksPositive).toFixed(2));
+  const isLastInAll = activeSection === 'All' && currentIndex >= questions.length - 1;
+  const isLastOverall = isLastInAll || (activeSection !== 'All' && posInVisible >= visibleIndices.length - 1 && !nextSectionObj);
+
+  const paletteCounts = useMemo(() => {
+    let ans = 0;
+    let mrk = 0;
+    let notAns = 0;
+    let notVis = 0;
+    questions.forEach((q) => {
+      const isAns = answers[q.id] !== undefined;
+      const isMrk = Boolean(marked[q.id]);
+      const isVis = Boolean(visited[q.id]);
+      if (isMrk) mrk += 1;
+      else if (isAns) ans += 1;
+      else if (isVis) notAns += 1;
+      else notVis += 1;
+    });
+    return { ans, mrk, notAns, notVis };
+  }, [questions, answers, marked, visited]);
+
+  const getPaletteStyle = (q) => {
+    const isCurrent = q.id === currentQ.id;
+    const isAns = answers[q.id] !== undefined;
+    const isMrk = Boolean(marked[q.id]);
+    const isVis = Boolean(visited[q.id]);
+    let base = 'bg-[var(--rk-surface-2)] text-[var(--rk-muted)] border-[var(--rk-border-strong)]';
+    if (isMrk) base = 'bg-[var(--rk-action)] text-[var(--rk-action-text)] border-[var(--rk-action)]';
+    else if (isAns) base = 'bg-[var(--rk-success)] text-white border-[var(--rk-success)]';
+    else if (isVis) base = 'bg-[var(--rk-danger)] text-white border-[var(--rk-danger)]';
+    return `${base} ${isCurrent ? 'ring-2 ring-[var(--rk-ink)] ring-offset-2 ring-offset-[var(--rk-surface-1)]' : ''}`;
+  };
+
+  return (
+    <div data-mood="calm" className="min-h-screen flex flex-col bg-[var(--rk-bg-0)] text-[var(--rk-ink)]">
+      {/* CALM MODE CBT HEADER (360px-SAFE, ZERO ORNAMENT) */}
+      <header className="sticky top-0 z-30 bg-[var(--rk-surface-1)] border-b border-[var(--rk-border-strong)]">
+        <div className="max-w-6xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => { playTick(); mode === 'timed' && !showStartBrief ? setShowExitModal(true) : onExit(); }}
+              aria-label="Exit test"
+              className="rk-btn-secondary min-h-[40px] px-3 rounded-[12px] rk-caption font-bold shrink-0"
+            >
+              Exit
+            </button>
+            <span className="hidden md:inline rk-body font-bold truncate max-w-[260px]">{test.title}</span>
+          </div>
+
+          {/* Dynamic Pressure Timer Pill: Calm Sapphire/Gold -> Gold (<5m) -> Pulse Critical (<60s) */}
+          <StopwatchPill mode={mode} secondsLeft={secondsLeft} showStartBrief={showStartBrief} />
+
+          {/* Fixed-width EN/HI toggle (zero layout jump) + Palette + Submit */}
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => { playTick(); setLang((l) => (l === 'en' ? 'hi' : 'en')); }}
+              aria-label={`Switch question language. Current: ${lang === 'en' ? 'English' : 'Hindi'}`}
+              className="rk-btn-secondary min-h-[40px] w-[62px] rounded-[12px] rk-caption font-bold flex items-center justify-center shrink-0"
+            >
+              {lang === 'en' ? 'EN · हिं' : 'हिं · EN'}
+            </button>
+            <button
+              type="button"
+              onClick={() => { playTick(); setShowPaletteMobile(true); }}
+              aria-label="Open Question Palette"
+              className="lg:hidden rk-btn-secondary min-h-[40px] min-w-[40px] px-2 rounded-[12px] flex items-center justify-center gap-1 shrink-0"
+            >
+              <Grid size={15} />
+              <span className="font-mono-num text-[11px] font-bold hidden xs:inline">{currentIndex + 1}/{questions.length}</span>
+            </button>
+            {mode === 'timed' && (
+              <button
+                type="button"
+                onClick={() => { playTick(); setShowSubmitModal(true); }}
+                className="rk-btn-primary min-h-[40px] px-3.5 rk-caption shrink-0"
+              >
+                Submit
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Section Switcher Bar (TCS iON / NTA CBT Fidelity) */}
+        {hasMultipleSections && (
+          <div className="border-t border-[var(--rk-border)] bg-[var(--rk-bg-0)]">
+            <div className="max-w-6xl mx-auto px-3 sm:px-4 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <button
+                type="button"
+                onClick={() => handleSelectSection('All')}
+                className={`min-h-[36px] px-3 rounded-[12px] rk-caption font-bold whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                  activeSection === 'All' ? 'rk-btn-primary' : 'rk-btn-secondary'
+                }`}
+              >
+                <span>All</span>
+                <span className="font-mono-num text-[11px] opacity-85">{attemptedCount}/{questions.length}</span>
+              </button>
+              {subjectSections.map((sec) => {
+                const secDone = sec.indices.filter((idx) => answers[questions[idx].id] !== undefined).length;
+                const isActiveSec = activeSection === sec.name;
+                const isCurrentHere = activeSection === 'All' && currentSubject === sec.name;
+                return (
+                  <button
+                    key={sec.name}
+                    type="button"
+                    onClick={() => handleSelectSection(sec.name)}
+                    className={`min-h-[36px] px-3 rounded-[12px] rk-caption font-bold whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                      isActiveSec
+                        ? 'rk-btn-primary'
+                        : isCurrentHere
+                          ? 'pill-ice'
+                          : 'rk-btn-secondary'
+                    }`}
+                  >
+                    <span>{sec.name}</span>
+                    <span className="font-mono-num text-[11px] opacity-85">{secDone}/{sec.indices.length}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Live Multi-Segment CBT Telemetry Micro-Ribbon (Answered · Marked · Remaining) */}
+        <div className="w-full h-[3px] bg-[var(--rk-border)] flex overflow-hidden">
+          <div
+            className="h-full transition-[width] duration-200"
+            style={{
+              width: `${Math.round((paletteCounts.ans / Math.max(1, questions.length)) * 100)}%`,
+              backgroundColor: 'var(--rk-success)'
+            }}
+          />
+          <div
+            className="h-full transition-[width] duration-200"
+            style={{
+              width: `${Math.round((paletteCounts.mrk / Math.max(1, questions.length)) * 100)}%`,
+              backgroundColor: 'var(--rk-terracotta)'
+            }}
+          />
+          <div
+            className="h-full transition-[width] duration-200"
+            style={{
+              width: `${Math.round((paletteCounts.notAns / Math.max(1, questions.length)) * 100)}%`,
+              backgroundColor: 'var(--rk-danger)'
+            }}
+          />
+        </div>
+      </header>
+
+      {/* MAIN CBT STAGE (Touch-Swipe Enabled on Mobile) */}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 pt-4 pb-28 grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div
+          className="lg:col-span-8 space-y-4 min-w-0"
+          onTouchStart={handleCardTouchStart}
+          onTouchEnd={handleCardTouchEnd}
+        >
+          <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={currentIndex}
+            initial={{ opacity: 0, x: slideDir * 22 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: slideDir * -22 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className={`rk-surface p-4 sm:p-6 space-y-4 min-w-0 ${lang === 'hi' ? 'rk-lang-hi' : ''}`}
+          >
+            {/* Question Metadata Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--rk-border)]">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="font-mono-num rk-caption font-bold px-2.5 py-1 rounded-[12px] bg-[var(--rk-surface-2)] text-[var(--rk-ink)] border border-[var(--rk-border-strong)]">
+                  Q {currentIndex + 1} / {questions.length}
+                </span>
+                <span className="rk-pill-neutral rk-caption font-bold px-2.5 py-1 rounded-[12px]">{currentSubject}</span>
+                <span className="pill-mint font-mono-num rk-caption font-bold px-2 py-1 rounded-[12px]">+{marksPositive}</span>
+                <span className={`${marksNegative > 0 ? 'pill-coral' : 'rk-pill-neutral'} font-mono-num rk-caption font-bold px-2 py-1 rounded-[12px]`}>
+                  {marksNegative > 0 ? `-${marksNegative}` : '0'}
+                </span>
+                <span
+                  title={liveQSec >= 60 ? 'Over 60s spent on this question — consider pacing' : 'Time spent on current question'}
+                  className={`font-mono-num rk-caption font-bold px-2 py-1 rounded-[12px] inline-flex items-center gap-1 transition-colors ${
+                    liveQSec >= 60 ? 'rk-pill-gold' : 'rk-pill-neutral'
+                  }`}
+                >
+                  <Timer size={11} />
+                  <span>{Math.floor(liveQSec / 60)}:{String(liveQSec % 60).padStart(2, '0')}</span>
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => { playTick(); setFontScale((s) => (s === 0.92 ? 1 : s === 1 ? 1.14 : 0.92)); }}
+                  aria-label="Cycle question font size"
+                  className="rk-btn-secondary min-h-[36px] min-w-[36px] px-2 rounded-[12px] font-mono-num rk-caption font-bold"
+                >
+                  {fontScale > 1 ? 'A+' : fontScale < 1 ? 'A-' : 'A'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { playTick(); onToggleTheme(); }}
+                  aria-label="Toggle Light or Dark Theme"
+                  className="rk-btn-secondary min-h-[36px] min-w-[36px] rounded-[12px] flex items-center justify-center"
+                >
+                  {isDark ? <Sun size={14} /> : <Moon size={14} />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    isSavedMistake ? playSoftTap() : playChime();
+                    onToggleMistake(test.id, test.exam_id, currentSubject, currentQ);
+                    showToast(isSavedMistake ? 'Removed from Mistake Vault' : 'Saved to Mistake Vault', 'info');
+                  }}
+                  aria-label={isSavedMistake ? 'Remove from Mistake Vault' : 'Save to Mistake Vault'}
+                  className={`min-h-[36px] px-2.5 rounded-[12px] rk-caption font-bold flex items-center gap-1 ${isSavedMistake ? 'pill-coral' : 'rk-btn-secondary'}`}
+                >
+                  <Bookmark size={13} />
+                  <span>{isSavedMistake ? 'Saved' : 'Save'}</span>
+                </button>
+              </div>
+            </div>
+
+            {currentQ.pyq_tag && (
+              <p className="rk-caption font-mono-num font-semibold text-[var(--rk-muted)]">{currentQ.pyq_tag}</p>
+            )}
+
+            {/* Question Stem — KaTeX Overflow Safe */}
+            <div
+              className="font-semibold text-[var(--rk-ink)] space-y-3 whitespace-pre-line min-w-0 max-w-full overflow-x-auto"
+              style={{ fontSize: `${15 * fontScale}px`, lineHeight: lang === 'hi' ? 1.72 : 1.56 }}
+            >
+              <RichMathText text={currentQ.question[lang] || currentQ.question.en} />
+              {currentQ.image_url && (
+                <img
+                  src={currentQ.image_url}
+                  alt="Question diagram"
+                  className="max-h-60 rounded-[12px] border border-[var(--rk-border-strong)] object-contain bg-white p-2"
+                />
+              )}
+            </div>
+
+            {/* Options — Large Min 52px Tap Targets, KaTeX Overflow Safe */}
+            <div className="space-y-2.5 pt-1" role="radiogroup" aria-label="Answer options">
+              {(currentQ.options[lang] || currentQ.options.en).map((opt, idx) => {
+                const isSelected = selectedOpt === idx;
+                const isCorrect = idx === currentQ.correct_index;
+                let stateClass = 'bg-[var(--rk-surface-1)] border-[var(--rk-border-strong)] hover:bg-[var(--rk-surface-2)]';
+                if (isPracticeAnswered) {
+                  if (isCorrect) stateClass = 'pill-mint border-[var(--rk-success)]';
+                  else if (isSelected && !isCorrect) stateClass = 'pill-coral border-[var(--rk-danger)]';
+                } else if (isSelected) {
+                  stateClass = 'bg-[var(--rk-action-soft)] border-[var(--rk-action)] text-[var(--rk-ink)]';
+                }
+                return (
+                  <motion.button
+                    key={idx}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    whileTap={{ scale: 0.985 }}
+                    transition={RK_SPRINGS.tap}
+                    onClick={() => handleToggleOption(idx)}
+                    className={`w-full min-h-[54px] px-3.5 py-3 rounded-[14px] border text-left flex items-center gap-3 transition-colors ${stateClass}`}
+                    style={{ fontSize: `${14.5 * fontScale}px`, lineHeight: lang === 'hi' ? 1.68 : 1.5 }}
+                  >
+                    <span
+                      className={`w-8 h-8 rounded-[10px] font-mono-num rk-caption font-bold flex items-center justify-center shrink-0 border ${
+                        isSelected
+                          ? 'bg-[var(--rk-action)] text-[var(--rk-action-text)] border-[var(--rk-action)]'
+                          : 'bg-[var(--rk-surface-2)] text-[var(--rk-ink)] border-[var(--rk-border-strong)]'
+                      }`}
+                    >
+                      {String.fromCharCode(65 + idx)}
+                    </span>
+                    <span className="font-medium flex-1 min-w-0 overflow-x-auto">
+                      <RichMathText text={opt} />
+                    </span>
+                    {isPracticeAnswered && isCorrect && <CheckCircle2 size={18} className="text-[var(--rk-success)] shrink-0" />}
+                    {isPracticeAnswered && isSelected && !isCorrect && <XCircle size={18} className="text-[var(--rk-danger)] shrink-0" />}
+                  </motion.button>
+                );
+              })}
+            </div>
+
+            {/* Subtle Desktop Keyboard Pro Keycaps */}
+            <div className="hidden lg:flex items-center justify-between gap-2 pt-3 border-t border-[var(--rk-border)] text-[11px] text-[var(--rk-muted)]">
+              <div className="flex items-center gap-3">
+                <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded border border-[var(--rk-border-strong)] bg-[var(--rk-surface-2)] font-mono-num text-[10px]">1–4</kbd> Select Option</span>
+                <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded border border-[var(--rk-border-strong)] bg-[var(--rk-surface-2)] font-mono-num text-[10px]">N / P</kbd> Next / Prev</span>
+                <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded border border-[var(--rk-border-strong)] bg-[var(--rk-surface-2)] font-mono-num text-[10px]">M</kbd> Mark Review</span>
+              </div>
+              <span className="font-mono-num font-bold">{attemptedCount}/{questions.length} Answered</span>
+            </div>
+          </motion.div>
+          </AnimatePresence>
+
+          {/* Instant Solution Cards (Practice Mode) */}
+          {isPracticeAnswered && (
+            <div className={`space-y-3 ${lang === 'hi' ? 'rk-lang-hi' : ''}`}>
+              <div className="pill-mint rounded-[20px] p-4 space-y-1">
+                <div className="flex items-center gap-1.5 rk-caption font-bold">
+                  <Lightbulb size={14} />
+                  <span>{lang === 'hi' ? '10-सेकंड शॉर्ट ट्रिक' : '10-Second Short Trick'}</span>
+                </div>
+                <p className="rk-body font-semibold min-w-0 overflow-x-auto">
+                  <RichMathText text={getBilingualText(currentQ.solution.short_trick, lang)} />
+                </p>
+              </div>
+              <div className="rk-surface p-4 space-y-1">
+                <p className="rk-caption font-bold text-[var(--rk-action-ink)]">
+                  {lang === 'hi' ? 'विस्तृत हल' : 'Step-by-Step Solution'}
+                </p>
+                <p className="rk-body text-[var(--rk-ink-2)] min-w-0 overflow-x-auto">
+                  <RichMathText text={getBilingualText(currentQ.solution.detailed, lang)} />
+                </p>
+              </div>
+              <div className="pill-coral rounded-[20px] p-4 space-y-1">
+                <div className="flex items-center gap-1.5 rk-caption font-bold">
+                  <AlertTriangle size={14} />
+                  <span>{lang === 'hi' ? 'सामान्य परीक्षा जाल' : 'Common Exam Trap'}</span>
+                </div>
+                <p className="rk-body font-semibold min-w-0 overflow-x-auto">
+                  <RichMathText text={getBilingualText(currentQ.solution.exam_trap, lang)} />
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Sticky CBT Question Palette (120-Question Ready) */}
+        <aside className="hidden lg:block lg:col-span-4">
+          <QuestionPalette
+            questions={questions}
+            visibleIndices={visibleIndices}
+            currentIndex={currentIndex}
+            answers={answers}
+            marked={marked}
+            getPaletteStyle={getPaletteStyle}
+            onSelect={setCurrentIndex}
+            activeSection={activeSection}
+            paletteCounts={paletteCounts}
+            marksPositive={marksPositive}
+            marksNegative={marksNegative}
+          />
+        </aside>
+      </main>
+
+      {/* THUMB-REACHABLE CBT BOTTOM BAR (ALL TARGETS >= 48px) */}
+      <footer
+        className="fixed bottom-0 inset-x-0 z-30 rk-glass-dock border-t border-[var(--rk-border-strong)]"
+        style={{ paddingBottom: 'max(8px, env(safe-area-inset-bottom))' }}
+      >
+        <div className="max-w-6xl mx-auto px-3 sm:px-4 pt-2 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                playSoftTap();
+                setAnswers((prev) => { const next = { ...prev }; delete next[currentQ.id]; return next; });
+              }}
+              className="rk-btn-secondary min-h-[48px] px-3 sm:px-4 rounded-[12px] rk-caption font-bold"
+            >
+              Clear
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                playTick();
+                setMarked((prev) => ({ ...prev, [currentQ.id]: !prev[currentQ.id] }));
+              }}
+              aria-pressed={Boolean(marked[currentQ.id])}
+              className={`min-h-[48px] px-3 sm:px-4 rounded-[12px] rk-caption font-bold flex items-center gap-1.5 border ${
+                marked[currentQ.id]
+                  ? 'bg-[var(--rk-action-soft)] border-[var(--rk-action)] text-[var(--rk-action-ink)]'
+                  : 'rk-btn-secondary'
+              }`}
+            >
+              <Flag size={15} />
+              <span>{marked[currentQ.id] ? 'Marked' : 'Mark'}</span>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-1.5 flex-1 sm:flex-none justify-end">
+            <button
+              type="button"
+              disabled={posInVisible <= 0}
+              onClick={handleGoPrev}
+              aria-label="Previous question"
+              className="rk-btn-secondary min-h-[48px] min-w-[48px] px-3 rounded-[12px] rk-caption font-bold disabled:opacity-40 flex items-center justify-center"
+            >
+              <ChevronLeft size={18} />
+              <span className="hidden sm:inline ml-0.5">Prev</span>
+            </button>
+
+            {!isLastOverall ? (
+              <button
+                type="button"
+                onClick={handleGoNext}
+                className="rk-btn-primary min-h-[48px] px-4 sm:px-6 rk-body font-bold flex-1 sm:flex-none flex items-center justify-center gap-1 whitespace-nowrap"
+              >
+                <span>{posInVisible >= visibleIndices.length - 1 && nextSectionObj ? `Next: ${nextSectionObj.name}` : 'Save & Next'}</span>
+                <ChevronRight size={16} />
+              </button>
+            ) : mode === 'timed' ? (
+              <button
+                type="button"
+                onClick={() => setShowSubmitModal(true)}
+                className="rk-btn-primary min-h-[48px] px-5 rk-body font-bold flex-1 sm:flex-none"
+              >
+                Finish Test
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onExit}
+                className="rk-btn-primary min-h-[48px] px-5 rk-body font-bold flex-1 sm:flex-none"
+              >
+                Done
+              </button>
+            )}
+          </div>
+        </div>
+      </footer>
+
+      {/* Cinematic Pre-Test Exam Hall Admit Launchpad */}
+      <AnimatePresence>
+      {showStartBrief && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.93, y: 16 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 8 }}
+            transition={RK_SPRINGS.layout}
+            className="w-full max-w-md rounded-[28px] overflow-hidden border"
+            style={{
+              backgroundColor: isDark ? '#0B0E15' : '#FFFFFF',
+              borderColor: isDark ? 'rgba(230,190,115,0.34)' : 'rgba(11,18,33,0.14)',
+              boxShadow: 'var(--rk-elev-2)'
+            }}
+          >
+            {/* Dark Obsidian Top Admit Banner */}
+            <div
+              className="relative p-5 sm:p-6 border-b overflow-hidden"
+              style={{
+                backgroundColor: '#05070D',
+                borderColor: 'rgba(230,190,115,0.22)'
+              }}
+            >
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background: 'radial-gradient(320px 180px at 88% 15%, rgba(230,190,115,0.18), rgba(37,87,245,0.12) 55%, transparent 80%)'
+                }}
+              />
+              <div className="relative z-10 flex items-start justify-between gap-3">
+                <div className="space-y-1.5 min-w-0">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold uppercase tracking-[0.16em] bg-[#E6BE73]/15 text-[#FAEAAC] border border-[#E6BE73]/30">
+                    <Sparkles size={10} />
+                    <span>{mode === 'timed' ? 'CBT Exam Hall Launchpad' : 'Guided Practice Brief'}</span>
+                  </span>
+                  <h2 className="font-display text-lg sm:text-xl font-extrabold text-white leading-snug">
+                    {test.title}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={onExit}
+                  aria-label="Close brief"
+                  className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            </div>
+
+            <div className="p-5 sm:p-6 space-y-5">
+              {/* 4 Sculpted Marking & Duration Telemetry Cards */}
+              <div className="grid grid-cols-2 gap-3">
+                <div className="pill-mint rounded-[16px] p-3.5">
+                  <p className="text-[10px] font-bold uppercase tracking-wider opacity-80">Correct Answer</p>
+                  <p className="font-mono-num text-2xl font-extrabold mt-0.5">+{marksPositive}</p>
+                </div>
+                <div className={`${marksNegative > 0 ? 'pill-coral' : 'rk-pill-neutral'} rounded-[16px] p-3.5`}>
+                  <p className="text-[10px] font-bold uppercase tracking-wider opacity-80">Negative Marking</p>
+                  <p className="font-mono-num text-2xl font-extrabold mt-0.5">
+                    {marksNegative > 0 ? `-${marksNegative}` : '0'}
+                  </p>
+                </div>
+                <div className="rk-surface-sunken p-3.5">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)]">Paper Blueprint</p>
+                  <p className="font-mono-num text-sm font-extrabold text-[var(--rk-ink)] mt-1">{questions.length} Qs · {maxPossibleMarks}M</p>
+                </div>
+                <div className="rk-surface-sunken p-3.5">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)]">Duration</p>
+                  <p className="font-mono-num text-sm font-extrabold text-[var(--rk-ink)] mt-1">{mode === 'timed' ? `${test.duration_minutes} mins` : 'Untimed'}</p>
+                </div>
+              </div>
+
+              {hasMultipleSections && (
+                <div className="space-y-2">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)]">Sections Included</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {subjectSections.map((sec) => (
+                      <span key={sec.name} className="rk-pill-terracotta px-2.5 py-1 rounded-full text-[11px] font-bold">
+                        {sec.name} <span className="font-mono-num opacity-80">({sec.indices.length})</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="rounded-[14px] px-3.5 py-2.5 bg-[var(--rk-surface-2)] border border-[var(--rk-border)] text-[11px] text-[var(--rk-muted)] leading-relaxed">
+                Tap a selected option again to clear it. Desktop pro keys: <span className="font-mono-num font-bold text-[var(--rk-ink)]">1–4</span> options · <span className="font-mono-num font-bold text-[var(--rk-ink)]">N/P</span> navigate · <span className="font-mono-num font-bold text-[var(--rk-ink)]">M</span> mark.
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-1">
+                <button type="button" onClick={onExit} className="rk-btn-secondary min-h-[48px] px-4 text-xs font-bold">Cancel</button>
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.96 }}
+                  onClick={() => { playChime(); handleBeginTest(); }}
+                  className="rk-btn-primary min-h-[48px] px-6 text-sm font-bold flex items-center gap-2"
+                >
+                  <Play size={14} fill="currentColor" />
+                  <span>{mode === 'timed' ? 'Enter Exam Hall →' : 'Start Practice →'}</span>
+                </motion.button>
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+      </AnimatePresence>
+
+      {/* Mobile 120-Question CBT Palette Drawer (Spring Animated) */}
+      <AnimatePresence>
+      {showPaletteMobile && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16 }}
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-end"
+          onClick={() => setShowPaletteMobile(false)}
+        >
+          <motion.div
+            initial={{ x: '100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '100%' }}
+            transition={{ type: 'spring', stiffness: 380, damping: 36, mass: 0.85 }}
+            className="bg-[var(--rk-surface-1)] border-l border-[var(--rk-border-strong)] w-[320px] max-w-[90vw] h-full p-4 flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="shrink-0 space-y-3 pb-3 border-b border-[var(--rk-border)]">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h3 className="font-display text-[17px] font-bold">Question Palette</h3>
+                  <p className="font-mono-num rk-caption text-[var(--rk-muted)]">
+                    +{marksPositive} / {marksNegative > 0 ? `-${marksNegative}` : '0'} · {questions.length} Qs
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowPaletteMobile(false)}
+                  aria-label="Close Question Palette"
+                  className="w-10 h-10 rounded-[12px] rk-btn-secondary flex items-center justify-center"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              {hasMultipleSections && (
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectSection('All')}
+                    className={`min-h-[36px] px-3 rounded-[12px] rk-caption font-bold whitespace-nowrap shrink-0 ${activeSection === 'All' ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
+                  >
+                    All ({questions.length})
+                  </button>
+                  {subjectSections.map((sec) => (
+                    <button
+                      key={sec.name}
+                      type="button"
+                      onClick={() => handleSelectSection(sec.name)}
+                      className={`min-h-[36px] px-3 rounded-[12px] rk-caption font-bold whitespace-nowrap shrink-0 ${activeSection === sec.name ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
+                    >
+                      {sec.name} ({sec.indices.length})
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Scrollable 5-column 120-Q Grid */}
+            <div className="flex-1 overflow-y-auto min-h-0 py-3 pr-1">
+              <div className="grid grid-cols-5 gap-2">
+                {visibleIndices.map((qIdx) => {
+                  const q = questions[qIdx];
+                  const isAnsAndMrk = Boolean(marked[q.id]) && answers[q.id] !== undefined;
+                  return (
+                    <button
+                      key={q.id}
+                      ref={(el) => { mobilePaletteBtnRefs.current[qIdx] = el; }}
+                      type="button"
+                      onClick={() => {
+                        playTick();
+                        setSlideDir(qIdx >= currentIndex ? 1 : -1);
+                        setCurrentIndex(qIdx);
+                        setShowPaletteMobile(false);
+                      }}
+                      aria-label={`Jump to question ${qIdx + 1}`}
+                      className={`rk-palette-cell relative min-h-[44px] rounded-[12px] border font-mono-num rk-caption font-bold flex items-center justify-center ${getPaletteStyle(q)}`}
+                    >
+                      <span>{qIdx + 1}</span>
+                      {isAnsAndMrk && (
+                        <span className="w-2 h-2 rounded-full bg-[var(--rk-success)] ring-1 ring-white absolute top-1 right-1" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 4 Official CBT States Legend */}
+            <div className="grid grid-cols-2 gap-2 rk-caption font-semibold pt-3 border-t border-[var(--rk-border)] shrink-0">
+              <div className="flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-[4px] bg-[var(--rk-success)]" /> Answered ({paletteCounts.ans})</div>
+              <div className="flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-[4px] bg-[var(--rk-danger)]" /> Not Answered ({paletteCounts.notAns})</div>
+              <div className="flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-[4px] bg-[var(--rk-action)]" /> Marked ({paletteCounts.mrk})</div>
+              <div className="flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-[4px] bg-[var(--rk-surface-2)] border border-[var(--rk-border-strong)]" /> Not Visited ({paletteCounts.notVis})</div>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+      </AnimatePresence>
+
+      {/* Enhanced Visual Pre-Submit Summary Modal */}
+      {showSubmitModal && (
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="modal-pop rk-glass-modal w-full max-w-md p-6 space-y-5">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-muted)]">Pre-Submit Check</p>
+                <h3 className="font-display text-xl font-extrabold text-[var(--rk-ink)] mt-0.5">Ready to Submit Test?</h3>
+              </div>
+              <span className="rk-pill-gold px-2.5 py-1 rounded-full font-mono-num text-xs font-extrabold">
+                {Math.round((attemptedCount / Math.max(1, questions.length)) * 100)}% Filled
+              </span>
+            </div>
+
+            {/* Proportional Breakdown Bar */}
+            <div className="w-full h-2.5 rounded-full overflow-hidden flex bg-[var(--rk-surface-2)]">
+              <div style={{ width: `${Math.round((attemptedCount / Math.max(1, questions.length)) * 100)}%`, backgroundColor: 'var(--rk-success)' }} />
+              <div style={{ width: `${Math.round((markedCount / Math.max(1, questions.length)) * 100)}%`, backgroundColor: 'var(--rk-terracotta)' }} />
+            </div>
+
+            <div className="grid grid-cols-3 gap-2.5 text-center">
+              <div className="pill-mint rounded-[14px] p-3">
+                <p className="font-mono-num text-2xl font-extrabold">{attemptedCount}</p>
+                <p className="rk-caption font-semibold">Answered</p>
+              </div>
+              <div className="pill-coral rounded-[14px] p-3">
+                <p className="font-mono-num text-2xl font-extrabold">{unattemptedCount}</p>
+                <p className="rk-caption font-semibold">Skipped</p>
+              </div>
+              <div className="rk-pill-terracotta rounded-[14px] p-3">
+                <p className="font-mono-num text-2xl font-extrabold">{markedCount}</p>
+                <p className="rk-caption font-semibold">Marked</p>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2.5 pt-1">
+              <button type="button" onClick={() => setShowSubmitModal(false)} className="rk-btn-secondary min-h-[46px] px-4 rk-caption font-bold">Resume Paper</button>
+              <button type="button" onClick={() => { playSuccess(); finalizeSubmit(); }} className="rk-btn-primary min-h-[46px] px-5 rk-body font-bold">Submit &amp; Score</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Exit Confirmation Modal */}
+      {showExitModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="modal-pop rk-glass-modal w-full max-w-sm p-6 space-y-4">
+            <h3 className="rk-display-sm">Leave this test?</h3>
+            <p className="rk-body text-[var(--rk-muted)]">Your current timed attempt will not be scored if you exit now.</p>
+            <div className="flex justify-end gap-2 pt-1">
+              <button type="button" onClick={() => setShowExitModal(false)} className="rk-btn-secondary min-h-[48px] px-4 rk-caption font-bold">Stay</button>
+              <button
+                type="button"
+                onClick={() => { try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {} offlineCache.clearActiveTest(); onExit(); }}
+                className="min-h-[48px] px-5 rounded-[12px] rk-body font-bold text-white bg-[var(--rk-danger)]"
+              >
+                Exit Test
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ================================================================

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
-  ArrowRight, BookOpen, FileText, Lock, Search, Sparkles, ThumbsUp, Compass, Target, Play
+  ArrowRight, BookOpen, FileText, Lock, Search, Share2, Sparkles, ThumbsUp, Compass, Target, Play
 } from 'lucide-react';
 import { ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM } from './motion';
 import { playTick } from './sound';
@@ -18,7 +18,8 @@ export function UltraExamsDirectory({
   userVotes,
   isDark,
   onVote,
-  onOpenExam
+  onOpenExam,
+  onShareReferral
 }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
@@ -320,6 +321,17 @@ export function UltraExamsDirectory({
                       <ThumbsUp size={13} />
                       <span>{voted ? 'Backed ✓' : 'Vote'}</span>
                     </motion.button>
+                    {onShareReferral && (
+                      <button
+                        type="button"
+                        onClick={() => onShareReferral(exam.id)}
+                        className="min-h-[40px] w-10 rounded-[12px] rk-btn-secondary flex items-center justify-center shrink-0"
+                        aria-label={`Share ${exam.name} referral link`}
+                        title="Share referral link"
+                      >
+                        <Share2 size={14} />
+                      </button>
+                    )}
                   </div>
 
                   <div>
