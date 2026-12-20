@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import './index.css';
+import './src/design-system/tokens.css';
 // Self-hosted fonts (replaces render-blocking Google Fonts). Each weight CSS is split into
 // unicode-range subsets, so the browser only downloads glyph files it actually renders.
 import '@fontsource/plus-jakarta-sans/400.css';
