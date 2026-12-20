@@ -298,18 +298,19 @@ export function UltraHomeDashboard({
       </AnimatePresence>
 
       {showInstallBanner && (
-        <motion.div variants={BENTO_ITEM} className="rk-surface px-4 py-3 flex items-center justify-between gap-3">
+        <motion.div variants={BENTO_ITEM} className="sm:hidden rk-surface px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-[var(--rk-gold-border)]">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="rk-hardware-squircle w-8 h-8 flex items-center justify-center shrink-0">
-              <Download size={14} />
+            <span className="rk-hardware-squircle w-9 h-9 flex items-center justify-center shrink-0">
+              <Download size={15} />
             </span>
-            <p className="text-xs sm:text-sm font-semibold text-[var(--rk-ink)] truncate">
-              Install RANKOS as a native full-screen 60fps CBT app
-            </p>
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-[var(--rk-ink)]">Install RANKOS App</p>
+              <p className="text-[11px] sm:text-xs text-[var(--rk-muted)] mt-0.5">2 MB · Full-screen &amp; offline</p>
+            </div>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
-            <button type="button" onClick={onInstallApp} className="rk-btn-primary h-8 px-3 text-xs">Install</button>
-            <button type="button" onClick={onDismissInstallBanner} className="rk-btn-secondary w-8 h-8 flex items-center justify-center"><X size={13} /></button>
+            <button type="button" onClick={onInstallApp} className="rk-btn-primary h-9 px-4 text-xs font-extrabold">Install</button>
+            <button type="button" onClick={onDismissInstallBanner} aria-label="Dismiss install card" className="rk-btn-secondary w-9 h-9 flex items-center justify-center shrink-0"><X size={13} /></button>
           </div>
         </motion.div>
       )}
@@ -609,7 +610,7 @@ export function UltraHomeDashboard({
               </h2>
             </div>
             <span className="rk-pill-gold px-2.5 py-1 rounded-full text-[11px] font-mono-num font-bold">
-              {attempts.length} Mocks
+              {attempts.length} {attempts.length === 1 ? 'Mock' : 'Mocks'}
             </span>
           </div>
 

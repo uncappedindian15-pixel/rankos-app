@@ -2924,6 +2924,13 @@ export default function App() {
   const [isInstalledPwa, setIsInstalledPwa] = useState(() => browserEnv.isStandalone);
   const [installSheetOpen, setInstallSheetOpen] = useState(false);
   const installSheetShownRef = useRef(false);
+  const [installBannerDismissed, setInstallBannerDismissed] = useState(() => {
+    try {
+      return Number(window.localStorage.getItem('rankos_install_dismissed_until_v1') || 0) > Date.now();
+    } catch {
+      return false;
+    }
+  });
   const [showIosInstallModal, setShowIosInstallModal] = useState(false);
   const [guestAuthSheet, setGuestAuthSheet] = useState(null);
   const guestAuthIntentRef = useRef(null);
@@ -3086,10 +3093,12 @@ export default function App() {
       }
       event.preventDefault();
       installPromptRef.current = event;
+      window.__rankosInstallPrompt = event;
       setInstallPromptReady(true);
     };
     const onAppInstalled = () => {
       installPromptRef.current = null;
+      window.__rankosInstallPrompt = null;
       setInstallPromptReady(false);
       setInstallSheetOpen(false);
       setIsInstalledPwa(true);
@@ -3104,6 +3113,7 @@ export default function App() {
   }, [browserEnv.isInAppBrowser, showToast]);
 
   const canShowInstallSheet = !isInstalledPwa && !browserEnv.isInAppBrowser;
+  const hasNativeInstallPrompt = typeof window !== 'undefined' && Boolean(window.__rankosInstallPrompt);
   const isInstallDismissed = useCallback(() => {
     try {
       return Number(window.localStorage.getItem('rankos_install_dismissed_until_v1') || 0) > Date.now();
@@ -3119,6 +3129,7 @@ export default function App() {
       // Best effort — the in-memory guard still prevents repeat prompts this session.
     }
     installSheetShownRef.current = true;
+    setInstallBannerDismissed(true);
     setInstallSheetOpen(false);
   }, []);
 
@@ -3307,11 +3318,13 @@ export default function App() {
       requestInstallSheet(true);
       return;
     }
-    const promptEvent = installPromptRef.current;
+    const promptEvent = installPromptRef.current
+      || (typeof window !== 'undefined' ? window.__rankosInstallPrompt : null);
     if (promptEvent) {
       promptEvent.prompt();
       const choice = await promptEvent.userChoice.catch(() => null);
       installPromptRef.current = null;
+      window.__rankosInstallPrompt = null;
       setInstallPromptReady(false);
       if (choice?.outcome === 'accepted') {
         showToast('Installing RANKOS...', 'success');
@@ -4433,6 +4446,7 @@ export default function App() {
               }
             }}
             className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 pt-5 pb-32"
+            style={{ paddingBottom: 'calc(8rem + env(safe-area-inset-bottom))' }}
           >
             {isOwner && isAdminMode ? (
               <React.Suspense
@@ -4608,7 +4622,7 @@ export default function App() {
     offlineCache.clearActiveTest();
                   setUnfinishedTest(null);
                 }}
-                showInstallBanner={false}
+                showInstallBanner={hasNativeInstallPrompt && !isInstalledPwa && !installBannerDismissed}
                 onInstallApp={handleInstallApp}
                 onDismissInstallBanner={dismissInstallSheet}
                 onAllGoalsCelebration={() => {
