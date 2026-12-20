@@ -281,7 +281,7 @@ export function UltraOnboardingScreen({
     <div data-theme={isDark ? 'dark' : 'light'} className="rankos-root min-h-screen pb-28">
       {/* Top Bar */}
       <header
-        className="sticky top-0 z-30 border-b backdrop-blur-xl"
+        className="sticky top-0 z-30 border-b"
         style={{
           backgroundColor: isDark ? 'rgba(6,7,11,0.9)' : 'rgba(243,239,232,0.92)',
           borderColor: 'var(--rk-border)'
@@ -385,7 +385,6 @@ export function UltraOnboardingScreen({
                   >
                     {active && (
                       <motion.span
-                        layoutId="onboardingCatPill"
                         transition={ULTRA_SPRINGS.fluid}
                         className="absolute inset-0 rounded-full bg-[var(--rk-action)]"
                       />

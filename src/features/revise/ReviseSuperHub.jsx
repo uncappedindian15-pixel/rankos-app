@@ -146,7 +146,6 @@ export function ReviseSuperHub({
             >
               {active && (
                 <motion.span
-                  layoutId="ultraReviseSegPill"
                   transition={RK_SPRINGS.layout}
                   className="absolute inset-0 rounded-[12px] bg-[var(--rk-action)]"
                 />
@@ -274,7 +273,6 @@ export function ReviseSuperHub({
                   return (
                     <motion.div
                       key={item.key}
-                      layout={!reducedMotion}
                       initial={reducedMotion ? false : { opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={reducedMotion ? { opacity: 0 } : { opacity: 0, x: 40 }}

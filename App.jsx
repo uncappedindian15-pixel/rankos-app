@@ -10,7 +10,6 @@ import { UltraHomeDashboard } from './src/ultra/HomeDashboard';
 import { UltraExamsDirectory } from './src/ultra/ExamsExperience';
 import { UltraFocusTimerScreen, UltraSpeedBlitzScreen, UltraLeaderboardScreen } from './src/ultra/ArcadeAndFocus';
 import { UltraProfileScreen } from './src/ultra/ProfileAndRevise';
-import { UltraBootSplash } from './src/ultra/BootSplash';
 import { UltraCommandPalette } from './src/ultra/CommandPalette';
 import { DynamicIslandToast, UltraAvatarShowcaseModal, UltraTargetExamModal, UltraConfirmModal } from './src/ultra/CollectorOverlays';
 import { AnimatedProgressRing, ScrollToTopPill, SculptedEmptyState } from './src/ultra/motion';
@@ -2903,11 +2902,6 @@ const NAV_TABS = [
   { id: 'insights', label: 'Stats', icon: BarChart3 }
 ];
 
-const BOOT_SESSION_FLAG = '__rankosInitialBootDone';
-function hasCompletedBootInThisDocument() {
-  return typeof window !== 'undefined' && window[BOOT_SESSION_FLAG] === true;
-}
-
 export default function App() {
   const browserEnv = useMemo(() => getBrowserEnv(), []);
   const [appState, setAppState] = useState(() => {
@@ -2920,7 +2914,8 @@ export default function App() {
           const goalsFresh = saved.dailyGoalsDate === todayKey && Array.isArray(saved.dailyGoals) && saved.dailyGoals.length > 0
             ? saved.dailyGoals
             : getFreshDailyGoals();
-          return { ...createDefaultState(), ...saved, user: saved.user || guestUser, dailyGoals: goalsFresh, dailyGoalsDate: todayKey };
+          const persistedUser = saved.user?.isGuest || saved.user?.isDemo ? saved.user : guestUser;
+          return { ...createDefaultState(), ...saved, user: persistedUser, dailyGoals: goalsFresh, dailyGoalsDate: todayKey };
         })()
       : { ...createDefaultState(), user: guestUser };
 
@@ -2939,23 +2934,16 @@ export default function App() {
     return baseState;
   });
 
-  // Firebase Auth & Cloud Firestore Live Status
-  // Keep the one initial splash visible until the first Auth callback (or the 1.5s safety timeout).
+  // Firebase Auth & Cloud Firestore Live Status.
+  // The HTML shell owns the only startup splash; React is guest-first and paints
+  // the app immediately instead of mounting a second splash over it.
   const [authChecking, setAuthChecking] = useState(true);
-  const [initialBootDone, setInitialBootDone] = useState(() => hasCompletedBootInThisDocument());
-  const hasBootedRef = useRef(hasCompletedBootInThisDocument());
+  const [initialBootDone, setInitialBootDone] = useState(true);
   const initialAuthResolvedRef = useRef(false);
   const authUidRef = useRef(null);
   const bootTimeoutRef = useRef(null);
   const catalogHydratedRef = useRef(false);
   const finishInitialBoot = useCallback(() => {
-    if (hasBootedRef.current) {
-      setInitialBootDone(true);
-      setAuthChecking(false);
-      return;
-    }
-    hasBootedRef.current = true;
-    if (typeof window !== 'undefined') window[BOOT_SESSION_FLAG] = true;
     setInitialBootDone(true);
     setAuthChecking(false);
   }, []);
@@ -4238,6 +4226,33 @@ export default function App() {
     [appState.exams, appState.targetExamId]
   );
 
+  const resolvedSelectedExam = useMemo(() => {
+    if (!selectedExamId) return null;
+    const exact = appState.exams.find((exam) => exam.id === selectedExamId);
+    if (exact) return exact;
+    // Catalog refreshes can briefly replace the exam array. Keep the workspace
+    // on a real exam instead of rendering a false loading/dead-end surface.
+    return appState.exams.length > 0 ? targetExam : null;
+  }, [appState.exams, selectedExamId, targetExam]);
+  const resolvedSelectedExamId = resolvedSelectedExam?.id || null;
+
+  useEffect(() => {
+    if (activeTab !== 'practice' || selectedExamId || appState.exams.length === 0) return;
+    const nextExamId = appState.targetExamId
+      || appState.exams.find((exam) => exam.status === 'LIVE')?.id
+      || appState.exams[0]?.id;
+    if (nextExamId) {
+      setSelectedExamId(nextExamId);
+      setExamInnerTab('mock');
+    }
+  }, [activeTab, appState.exams, appState.targetExamId, selectedExamId]);
+
+  useEffect(() => {
+    if (selectedExamId && resolvedSelectedExamId && selectedExamId !== resolvedSelectedExamId) {
+      setSelectedExamId(resolvedSelectedExamId);
+    }
+  }, [selectedExamId, resolvedSelectedExamId]);
+
   const rankTier = useMemo(
     () => getRankTier(appState.xp || 0, appState.attempts || [], appState.streakDays || 0),
     [appState.xp, appState.attempts, appState.streakDays]
@@ -4292,14 +4307,16 @@ export default function App() {
     guestAuthSheet
   );
 
+  // One history level represents one visible surface, not every piece of
+  // React state. An exam workspace is one level (Practice + selected exam),
+  // which prevents Android Back from landing in a phantom intermediate page.
   let currentNavDepth = 0;
   if (appState.user) {
-    if (activeTab !== 'home') currentNavDepth += 1;
-    if (selectedExamId) currentNavDepth += 1;
-    if (specialView) currentNavDepth += 1;
-    if (isOwner && isAdminMode) currentNavDepth += 1;
-    if (scorecardAttempt) currentNavDepth += 1;
-    if (activeSession) currentNavDepth += 1;
+    if (activeSession || scorecardAttempt) currentNavDepth = selectedExamId ? 2 : 1;
+    else if (isOwner && isAdminMode) currentNavDepth = 1;
+    else if (specialView) currentNavDepth = 1;
+    else if (selectedExamId) currentNavDepth = 1;
+    else if (activeTab !== 'home') currentNavDepth = 1;
     currentNavDepth += childBackDepth;
     if (isDrawerOpen) currentNavDepth += 1;
     if (hasGlobalModalOpen) currentNavDepth += 1;
@@ -4356,11 +4373,9 @@ export default function App() {
     if (typeof subBackHandlerRef.current === 'function') {
       // If user jumped directly from Home via a 1-tap shortcut (so history popped straight back to idx 0)
       // and is NOT in an active test, return cleanly to Home so 1 tap forward = 1 back press!
-      if (targetHistoryIdx === 0 && !activeSession && !scorecardAttempt && selectedExamId && activeTab === 'home') {
-        setSelectedExamId(null);
-        setExamInitialFolder(null);
-        setActiveNoteId(null);
-        setChildBackDepth(0);
+      if (targetHistoryIdx <= 0 && !activeSession && !scorecardAttempt && selectedExamId) {
+        resetSubviewState();
+        setActiveTab('home');
         return true;
       }
       const childHandled = subBackHandlerRef.current();
@@ -4377,17 +4392,18 @@ export default function App() {
       return true;
     }
     if (isOwner && isAdminMode) {
-      setIsAdminMode(false);
+      resetSubviewState();
+      setActiveTab('home');
       return true;
     }
     if (specialView) {
-      setSpecialView(null);
+      resetSubviewState();
+      setActiveTab('home');
       return true;
     }
     if (selectedExamId) {
-      setSelectedExamId(null);
-      setExamInitialFolder(null);
-      setActiveNoteId(null);
+      resetSubviewState();
+      setActiveTab('home');
       return true;
     }
     if (appState.user && activeTab !== 'home') {
@@ -4416,13 +4432,17 @@ export default function App() {
     }
 
     if (currentNavDepth > historyDepthRef.current) {
-      // Push the current semantic route (not a hash-only pseudo route) so deep links remain shareable.
-      // The hash still gives Android Chrome/PWA a unique entry for each forward step.
-      const nextDepth = historyDepthRef.current + 1;
-      const nextSeq = historySeqRef.current + 1;
-      historyDepthRef.current = nextDepth;
-      historySeqRef.current = nextSeq;
-      window.history.pushState({ rankosIdx: nextDepth, seq: nextSeq, rankosRoute: true }, '', `${rankosRoutePath}#r${nextSeq}`);
+      // A dock shortcut can move from Home straight to an exam workspace. Push
+      // every semantic level, not just one, so the next Android Back lands on
+      // a real state instead of re-rendering the same page or a blank frame.
+      const stepsForward = currentNavDepth - historyDepthRef.current;
+      for (let step = 0; step < stepsForward; step += 1) {
+        const nextDepth = historyDepthRef.current + 1;
+        const nextSeq = historySeqRef.current + 1;
+        historyDepthRef.current = nextDepth;
+        historySeqRef.current = nextSeq;
+        window.history.pushState({ rankosIdx: nextDepth, seq: nextSeq, rankosRoute: true }, '', `${rankosRoutePath}#r${nextSeq}`);
+      }
     } else if (currentNavDepth < historyDepthRef.current) {
       // User clicked an inbuilt Back button or Home tab -> keep browser history 100% synced!
       const stepsBack = historyDepthRef.current - currentNavDepth;
@@ -4506,10 +4526,8 @@ export default function App() {
       <ConfettiBurst active={showConfetti && !appState.liteMode} />
       <BrowserEnvBanner env={browserEnv} isDark={isDark} />
 
-      {/* One initial auth-aware splash only. Profile/catalog sync never covers the shell again. */}
-      {!initialBootDone ? (
-        <UltraBootSplash isDark={isDark} />
-      ) : !appState.user ? (
+      {/* Guest-first shell: the HTML preboot is the only startup splash. */}
+      {!appState.user ? (
         <div className="min-h-[100dvh]" aria-hidden="true" />
       ) : !appState.hasSelectedExam && !isGuestUser && !(isOwner && isAdminMode) ? (
         <UltraOnboardingScreen
@@ -4606,10 +4624,10 @@ export default function App() {
             onToggleUiLang={toggleUiLang}
             onToggleTheme={toggleTheme}
             onToggleAdmin={() => {
-              setIsAdminMode((prev) => !prev);
-              setSpecialView(null);
-              setSelectedExamId(null);
-              setActiveNoteId(null);
+              const nextAdminMode = !isAdminMode;
+              resetSubviewState();
+              setIsAdminMode(nextAdminMode);
+              if (!nextAdminMode) setActiveTab('home');
             }}
             onOpenLeaderboard={handleOpenLeaderboard}
             onOpenAvatarPicker={() => setShowAvatarPicker(true)}
@@ -4620,17 +4638,15 @@ export default function App() {
             onInstallApp={handleInstallApp}
           />
 
-          {/* Main Content Area — native 160ms spring page choreography */}
-          <AnimatePresence mode="wait">
+          {/* Main Content Area — no exit gap on route changes, so Android never sees a white frame. */}
           <motion.main
-            key={`${activeTab}_${specialView || ''}_${selectedExamId || ''}_${isAdminMode ? 'admin' : 'user'}`}
-            initial={{ opacity: 0, y: 10 }}
+            key={`${activeTab}_${specialView || ''}_${resolvedSelectedExamId || ''}_${isAdminMode ? 'admin' : 'user'}`}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
             onAnimationStart={() => {
               if (typeof window !== 'undefined' && window.scrollY > 120) {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                window.scrollTo({ top: 0, behavior: 'auto' });
               }
             }}
             data-scroll-container="active"
@@ -4676,7 +4692,7 @@ export default function App() {
                 tests={appState.tests}
                 targetExam={targetExam}
                 isDark={isDark}
-                onBack={() => setSpecialView(null)}
+                onBack={() => { resetSubviewState(); setActiveTab('home'); }}
                 RichMathTextComponent={RichMathText}
                 getBilingualText={getBilingualText}
                 onAwardXp={(xpWon) => {
@@ -4706,7 +4722,7 @@ export default function App() {
                 rankTier={rankTier}
                 targetExam={targetExam}
                 isDark={isDark}
-                onBack={() => setSpecialView(null)}
+                onBack={() => { resetSubviewState(); setActiveTab('home'); }}
                 onLaunchBlitz={() => setSpecialView('blitz')}
                 helpers={{ getISOWeekKey, getWeeklyResetCountdown }}
                 CharacterAvatarComponent={CharacterAvatar}
@@ -4715,7 +4731,7 @@ export default function App() {
               <UltraFocusTimerScreen
                 sessionsCompleted={appState.focusSessionsCompleted || 0}
                 isDark={isDark}
-                onBack={() => setSpecialView(null)}
+                onBack={() => { resetSubviewState(); setActiveTab('home'); }}
                 onSessionComplete={() => {
                   setAppState((prev) => ({
                     ...prev,
@@ -4727,13 +4743,13 @@ export default function App() {
                   showToast('Focus session complete! +25 XP earned', 'success');
                 }}
               />
-            ) : selectedExamId ? (
+            ) : resolvedSelectedExamId ? (
               <ExamDetailScreen
-                exam={appState.exams.find((e) => e.id === selectedExamId)}
+                exam={resolvedSelectedExam}
                 registerBackHandler={registerBackHandler}
                 onBackDepthChange={setChildBackDepth}
-                tests={appState.tests.filter((t) => t.exam_id === selectedExamId)}
-                notes={appState.notes.filter((n) => n.exam_id === selectedExamId)}
+                tests={appState.tests.filter((t) => t.exam_id === resolvedSelectedExamId)}
+                notes={appState.notes.filter((n) => n.exam_id === resolvedSelectedExamId)}
                 attempts={appState.attempts}
                 bookmarkedNotes={appState.bookmarkedNotes}
                 onToggleBookmark={handleToggleBookmarkNote}
@@ -4747,14 +4763,10 @@ export default function App() {
                 activeNoteId={activeNoteId}
                 setActiveNoteId={setActiveNoteId}
                 isDark={isDark}
-                onBack={() => {
-                  setSelectedExamId(null);
-                  setExamInitialFolder(null);
-                  setActiveNoteId(null);
-                }}
+                onBack={() => selectPrimaryTab('home')}
                 onStartTest={(test, mode) => startTestSession(test, mode, 'exam')}
                 onViewAttempt={(attempt) => setScorecardAttempt(attempt)}
-                onNotify={() => showToast(`We’ll notify you when ${appState.exams.find((item) => item.id === selectedExamId)?.name || targetExam?.name || 'this exam'} papers go live.`, 'info')}
+                onNotify={() => showToast(`We’ll notify you when ${resolvedSelectedExam?.name || targetExam?.name || 'this exam'} papers go live.`, 'info')}
                 onNoteReadComplete={() => {
                   setAppState((prev) => ({
                     ...prev,
@@ -4972,10 +4984,10 @@ export default function App() {
               />
             ) : activeTab === 'practice' ? (
               <SculptedEmptyState
-                icon={RefreshCw}
-                kicker="PRACTICE · SYNCING"
-                title="The exam workspace is still loading"
-                description="Your catalog is syncing in the background. Return home and try Practice again once an exam is available."
+                icon={Target}
+                kicker="PRACTICE"
+                title="Choose an exam to start practicing"
+                description="Your target-exam context is preserved. Open Home to switch exams or try Practice again when the catalog is available."
                 actionLabel="Open Home"
                 onAction={() => selectPrimaryTab('home')}
               />
@@ -4990,7 +5002,6 @@ export default function App() {
               />
             )}
           </motion.main>
-          </AnimatePresence>
 
           {/* 5-SLOT FLOATING MOBILE DOCK WITH ELEVATED CENTER RANKOS ORB + QUICK LAUNCH SHEET */}
           {!isAdminMode && (
@@ -5621,7 +5632,10 @@ function ExamDetailScreen({
   const [noteFontScale, setNoteFontScale] = useState(1);
   const [noteScrollPct, setNoteScrollPct] = useState(0);
 
-  const chapterRegistry = exam ? EXAM_CHAPTER_REGISTRY[exam.id] || null : null;
+  const chapterRegistry = useMemo(
+    () => (exam ? EXAM_CHAPTER_REGISTRY[exam.id] || null : null),
+    [exam?.id]
+  );
 
   useEffect(() => {
     if (!activeNoteId) {
@@ -5724,42 +5738,44 @@ function ExamDetailScreen({
     }
   }, [exam?.id, innerTab, initialFolder]);
 
-  if (!exam) {
-    return (
-      <SculptedEmptyState
-        icon={RefreshCw}
-        kicker="PRACTICE · SYNCING"
-        title="Practice is getting the exam workspace ready"
-        description="Your exam catalog is still syncing. Nothing was lost — return home and try Practice again in a moment."
-        actionLabel="Open Home"
-        onAction={() => { playTick(); onBack?.(); }}
-      />
-    );
-  }
-
   const activeNote = activeNoteId ? notes.find((n) => n.id === activeNoteId) : null;
 
   // STRICT SEPARATION: Mock Tests NEVER show PYQs!
-  const mockOnlyTests = tests.filter((t) => t.category === 'Mock');
-  const fullMocks = mockOnlyTests.filter((t) => getMockType(t) === 'full');
-  const chapterMocks = mockOnlyTests.filter((t) => getMockType(t) === 'chapter').sort((a, b) => {
-    const sDiff = extractChapterSetNumber(a) - extractChapterSetNumber(b);
-    return sDiff !== 0 ? sDiff : compareSubjectWisePyqs(a, b);
-  });
+  const attemptedTestIds = useMemo(
+    () => new Set(attempts.map((attempt) => attempt.testId).filter(Boolean)),
+    [attempts]
+  );
+  const mockOnlyTests = useMemo(() => tests.filter((test) => test.category === 'Mock'), [tests]);
+  const fullMocks = useMemo(
+    () => mockOnlyTests.filter((test) => getMockType(test) === 'full'),
+    [mockOnlyTests]
+  );
+  const chapterMocks = useMemo(
+    () => mockOnlyTests
+      .filter((test) => getMockType(test) === 'chapter')
+      .sort((a, b) => {
+        const sDiff = extractChapterSetNumber(a) - extractChapterSetNumber(b);
+        return sDiff !== 0 ? sDiff : compareSubjectWisePyqs(a, b);
+      }),
+    [mockOnlyTests]
+  );
 
   // PYQ Folders: Full Official Shifts vs Subject-wise PYQ Sets
-  const pyqTests = tests.filter((t) => t.category === 'PYQ');
-  const fullPyqTests = pyqTests.filter((t) => !isSubjectWisePyq(t)).sort(compareFullPyqs);
-  const subjectWisePyqTests = pyqTests.filter((t) => isSubjectWisePyq(t)).sort(compareSubjectWisePyqs);
+  const pyqTests = useMemo(() => tests.filter((test) => test.category === 'PYQ'), [tests]);
+  const fullPyqTests = useMemo(() => pyqTests.filter((test) => !isSubjectWisePyq(test)).sort(compareFullPyqs), [pyqTests]);
+  const subjectWisePyqTests = useMemo(() => pyqTests.filter((test) => isSubjectWisePyq(test)).sort(compareSubjectWisePyqs), [pyqTests]);
 
-  const countAttemptedIn = (list) => list.filter((t) => attempts.some((a) => a.testId === t.id)).length;
+  const countAttemptedIn = useCallback(
+    (list) => list.filter((test) => attemptedTestIds.has(test.id)).length,
+    [attemptedTestIds]
+  );
 
-  const buildSubjectGroups = (list) => {
+  const buildSubjectGroups = useCallback((list) => {
     const map = {};
-    list.forEach((t) => {
-      const s = t.subject || 'General';
-      if (!map[s]) map[s] = [];
-      map[s].push(t);
+    list.forEach((test) => {
+      const subject = test.subject || 'General';
+      if (!map[subject]) map[subject] = [];
+      map[subject].push(test);
     });
     return Object.keys(map)
       .sort((a, b) => {
@@ -5774,15 +5790,40 @@ function ExamDetailScreen({
         items: map[subject],
         doneCount: countAttemptedIn(map[subject])
       }));
-  };
+  }, [countAttemptedIn]);
 
-  const pyqSubjectGroups = buildSubjectGroups(subjectWisePyqTests);
-  const dynamicMockSubjectGroups = buildSubjectGroups(chapterMocks);
+  const pyqSubjectGroups = useMemo(() => buildSubjectGroups(subjectWisePyqTests), [buildSubjectGroups, subjectWisePyqTests]);
+  const dynamicMockSubjectGroups = useMemo(() => buildSubjectGroups(chapterMocks), [buildSubjectGroups, chapterMocks]);
 
-  const fullPyqYears = ['All', ...Array.from(new Set(fullPyqTests.map((t) => String(t.year)))).sort((a, b) => Number(b) - Number(a))];
-  const filteredFullPyqs = fullPyqTests.filter((t) => (pyqYear === 'All' ? true : String(t.year) === pyqYear));
-  const activePyqSubjectItems = pyqSubject ? (pyqSubjectGroups.find((g) => g.subject === pyqSubject)?.items || []) : [];
-  const activeDynamicMockItems = mockSubject ? (dynamicMockSubjectGroups.find((g) => g.subject === mockSubject)?.items || []) : [];
+  const fullPyqYears = useMemo(
+    () => ['All', ...Array.from(new Set(fullPyqTests.map((test) => String(test.year)))).sort((a, b) => Number(b) - Number(a))],
+    [fullPyqTests]
+  );
+  const filteredFullPyqs = useMemo(
+    () => fullPyqTests.filter((test) => (pyqYear === 'All' ? true : String(test.year) === pyqYear)),
+    [fullPyqTests, pyqYear]
+  );
+  const activePyqSubjectItems = useMemo(
+    () => pyqSubject ? (pyqSubjectGroups.find((group) => group.subject === pyqSubject)?.items || []) : [],
+    [pyqSubject, pyqSubjectGroups]
+  );
+  const activeDynamicMockItems = useMemo(
+    () => mockSubject ? (dynamicMockSubjectGroups.find((group) => group.subject === mockSubject)?.items || []) : [],
+    [mockSubject, dynamicMockSubjectGroups]
+  );
+
+  if (!exam) {
+    return (
+      <SculptedEmptyState
+        icon={Target}
+        kicker="PRACTICE"
+        title="Choose an exam to start practicing"
+        description="The current exam context is unavailable, but your progress is safe. Return Home to choose another target exam."
+        actionLabel="Back to Home"
+        onAction={() => { playTick(); onBack?.(); }}
+      />
+    );
+  }
 
   // Registry helpers for structured exams (e.g., AAI JE ATC 83 chapters)
   const totalRegistryChapters = chapterRegistry
@@ -5937,7 +5978,7 @@ function ExamDetailScreen({
           <div
             className="h-full transition-[width] duration-150"
             style={{
-              width: `${Math.max(4, noteScrollPct)}%`,
+              width: `${noteScrollPct}%`,
               background: isDark
                 ? 'linear-gradient(90deg, #B88830, #E6BE73, #FFF2C6)'
                 : 'linear-gradient(90deg, #0B1221, #2557F5, #6AA1FF)'
@@ -6162,9 +6203,6 @@ function ExamDetailScreen({
         const bRank = subjectOrder.indexOf(b.subject.name);
         return Number(b.isLive) - Number(a.isLive) || (aRank === -1 ? 99 : aRank) - (bRank === -1 ? 99 : bRank) || a.subject.name.localeCompare(b.subject.name);
       });
-    const visibleSubjectCards = subjectCards.slice(0, 3);
-    const additionalSubjectCards = subjectCards.slice(3);
-
     const selectSubject = (subjectName) => {
       if (!subjectName) return;
       playTick();
@@ -6189,8 +6227,8 @@ function ExamDetailScreen({
     };
 
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {visibleSubjectCards.map(({ subject, liveCount, doneCount, totalTarget, isLive, pct }) => {
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+        {subjectCards.map(({ subject, liveCount, doneCount, totalTarget, isLive, pct }) => {
           const accent = getSubjectAccent(subject.name);
           const Icon = getSubjectIcon(subject.name);
           const weightage = String(subject.marks || '').replace(/\s*Marks?/i, 'M');
@@ -6202,7 +6240,8 @@ function ExamDetailScreen({
               whileHover={{ y: -2 }}
               transition={RK_SPRINGS.tap}
               onClick={() => selectSubject(subject.name)}
-              className={`rk-crystal-block min-h-[116px] p-4 text-left flex flex-col justify-between gap-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rk-terracotta)] ${isLive ? '' : 'opacity-65'}`}
+              aria-label={`${subject.name} — ${isLive ? `${liveCount} live` : 'Coming soon'}`}
+              className={`rk-crystal-block min-h-[124px] p-3.5 sm:p-4 text-left flex flex-col justify-between gap-3.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rk-terracotta)] ${isLive ? '' : 'opacity-65'}`}
             >
               <div className="flex items-center justify-between gap-3 min-w-0">
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -6215,7 +6254,7 @@ function ExamDetailScreen({
               </div>
               <div className="space-y-1.5">
                 <div className="h-1.5 w-full rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
-                  {isLive && <div className={`h-full rounded-full bg-gradient-to-r ${accent.bar} transition-[width] duration-300`} style={{ width: `${Math.max(5, pct)}%` }} />}
+                  {isLive && pct > 0 && <div className={`h-full rounded-full bg-gradient-to-r ${accent.bar} transition-[width] duration-300`} style={{ width: `${pct}%` }} />}
                 </div>
                 <div className="flex items-center justify-between gap-2 text-[10px] font-mono-num font-bold text-[var(--rk-muted)]">
                   <span>{formatCount(subject.chapters.length, 'Chapter')}</span>
@@ -6226,22 +6265,7 @@ function ExamDetailScreen({
             </motion.button>
           );
         })}
-        {additionalSubjectCards.length > 0 && (
-          <div className="sm:col-span-2 flex items-center gap-2.5 rounded-[18px] border border-[var(--rk-border)] bg-[var(--rk-surface-2)] p-3">
-            <span className="text-[11px] font-bold text-[var(--rk-muted)] whitespace-nowrap">More subjects</span>
-            <select
-              defaultValue=""
-              aria-label="Choose another subject"
-              onChange={(event) => selectSubject(event.target.value)}
-              className="rk-input min-w-0 flex-1 rounded-full px-3 py-2 text-xs font-bold"
-            >
-              <option value="">Choose another subject</option>
-              {additionalSubjectCards.map(({ subject, isLive }) => (
-                <option key={subject.name} value={subject.name}>{subject.name}{isLive ? ' · Live' : ''}</option>
-              ))}
-            </select>
-          </div>
-        )}
+
       </div>
     );
   };
@@ -6326,7 +6350,6 @@ function ExamDetailScreen({
             >
               {active && (
                 <motion.span
-                  layoutId="activePracticeSegmentPill"
                   transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                   className="absolute inset-0 rounded-full"
                   style={{ backgroundColor: 'var(--rk-action)' }}
@@ -6338,14 +6361,12 @@ function ExamDetailScreen({
         })}
       </div>
 
-      {/* Spring-Sliding Drill-Down Stage: Mocks | PYQs | Notes */}
-      <AnimatePresence mode="wait" initial={false}>
+      {/* Drill-Down Stage: keep the previous surface mounted during state changes. */}
       <motion.div
         key={`${innerTab}|${mockSegment || ''}|${mockSubject || ''}|${pyqFolder || ''}|${pyqSubject || ''}|${noteSubject || ''}`}
-        initial={{ opacity: 0, y: 10 }}
+        initial={false}
         animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -8 }}
-        transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
       >
       {/* ============================================================
           TAB 1: MOCK TESTS (STRICT ZERO PYQs — WEIGHTAGE-WISE CHAPTER LADDER)
@@ -6445,7 +6466,7 @@ function ExamDetailScreen({
                         <div className="space-y-1">
                           <div className="w-full h-1.5 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
                             {pct > 0 && (
-                              <div className={`h-full rounded-full bg-gradient-to-r ${st.bar}`} style={{ width: `${Math.max(6, pct)}%` }} />
+                              <div className={`h-full rounded-full bg-gradient-to-r ${st.bar}`} style={{ width: `${pct}%` }} />
                             )}
                           </div>
                           <p className="font-mono-num text-[10px] font-bold text-[var(--rk-muted)]">
@@ -6511,7 +6532,7 @@ function ExamDetailScreen({
                     {subjPct > 0 && (
                       <div
                         className={`h-full rounded-full bg-gradient-to-r ${st.bar}`}
-                        style={{ width: `${Math.max(4, subjPct)}%` }}
+                        style={{ width: `${subjPct}%` }}
                       />
                     )}
                   </div>
@@ -6580,7 +6601,7 @@ function ExamDetailScreen({
                                 const setTest = chTests.find((test) => extractChapterSetNumber(test) === setNum) || chTests[setNum - 1];
                                 const isDone = Boolean(setTest && attempts.some((attempt) => attempt.testId === setTest.id));
                                 const isLive = Boolean(setTest);
-                                return <span key={setNum} title={`Set ${setNum}`} className={`w-2.5 h-2.5 rounded-full border ${isDone ? 'bg-[var(--rk-gold)] border-[var(--rk-gold)]' : isLive ? 'bg-[var(--rk-action)] border-[var(--rk-action)]' : 'bg-transparent border-[var(--rk-border-strong)]'}`} />;
+                                return <span key={setNum} title={`Set ${setNum}${isDone ? ' completed' : isLive ? ' available' : ' coming soon'}`} className={`w-2.5 h-2.5 rounded-full border ${isDone ? 'bg-[var(--rk-gold)] border-[var(--rk-gold)]' : isLive ? 'bg-transparent border-[var(--rk-action)]' : 'bg-transparent border-[var(--rk-border-strong)]'}`} />;
                               })}
                             </div>
                             <span className="font-mono-num text-[11px] font-bold text-[var(--rk-muted)] shrink-0">{chDone}/5</span>
@@ -6694,7 +6715,7 @@ function ExamDetailScreen({
                             <div
                               className="h-full rounded-full"
                               style={{
-                                width: `${Math.max(6, fullPct)}%`,
+                                width: `${fullPct}%`,
                                 background: isDark ? 'linear-gradient(90deg, #B88830, #E6BE73)' : 'linear-gradient(90deg, #0B1221, #2557F5)'
                               }}
                             />
@@ -6736,7 +6757,7 @@ function ExamDetailScreen({
                             <div
                               className="h-full rounded-full"
                               style={{
-                                width: `${Math.max(6, subjPct)}%`,
+                                width: `${subjPct}%`,
                                 background: isDark ? 'linear-gradient(90deg, #B88830, #E6BE73)' : 'linear-gradient(90deg, #0B1221, #2557F5)'
                               }}
                             />
@@ -6837,7 +6858,7 @@ function ExamDetailScreen({
                         <div className="space-y-1">
                           <div className="w-full h-1.5 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
                             {pct > 0 && (
-                              <div className={`h-full rounded-full bg-gradient-to-r ${st.bar}`} style={{ width: `${Math.max(6, pct)}%` }} />
+                              <div className={`h-full rounded-full bg-gradient-to-r ${st.bar}`} style={{ width: `${pct}%` }} />
                             )}
                           </div>
                           <p className="font-mono-num text-[10px] font-bold text-[var(--rk-muted)]">
@@ -7054,7 +7075,6 @@ function ExamDetailScreen({
         )
       )}
       </motion.div>
-      </AnimatePresence>
     </div>
   );
 }

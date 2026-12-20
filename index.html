@@ -56,12 +56,11 @@
       .rk-preboot-bar::after {
         content: ""; position: absolute; inset: 0 auto 0 -60%; width: 60%; border-radius: 99px;
         background: linear-gradient(90deg, transparent, #E6BE73, #FFF2C6, transparent);
-        animation: rkBootSlide 1.25s ease-in-out infinite;
+        left: 20%;
       }
       html.rk-pre-light .rk-preboot-bar::after {
         background: linear-gradient(90deg, transparent, #0B1221, #2557F5, transparent);
       }
-      @keyframes rkBootSlide { to { left: 120%; } }
     </style>
     <script>
       try {

@@ -110,7 +110,6 @@ export function UltraExamsDirectory({
             >
               {active && (
                 <motion.span
-                  layoutId="ultraExamsCatPill"
                   transition={ULTRA_SPRINGS.fluid}
                   className="absolute inset-0 rounded-full bg-[var(--rk-action)]"
                 />
@@ -212,7 +211,7 @@ export function UltraExamsDirectory({
                     <div className="h-1.5 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
                       <motion.div
                         initial={{ width: 0 }}
-                        animate={{ width: doneCount > 0 ? `${Math.max(5, masteryPct)}%` : '0%' }}
+                        animate={{ width: doneCount > 0 ? `${masteryPct}%` : '0%' }}
                         transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
                         className="h-full rounded-full"
                         style={{

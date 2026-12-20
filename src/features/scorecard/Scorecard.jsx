@@ -673,7 +673,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
                           {sec.scorePct > 0 && (
                             <div
                               className="h-full rounded-[12px]"
-                              style={{ width: `${Math.max(4, sec.scorePct)}%`, backgroundColor: barColor }}
+                              style={{ width: `${sec.scorePct}%`, backgroundColor: barColor }}
                             />
                           )}
                         </div>
@@ -714,7 +714,6 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
                         >
                           {active && (
                             <motion.span
-                              layoutId="ultraScorecardFilterPill"
                               transition={RK_SPRINGS.layout}
                               className="absolute inset-0 rounded-full"
                               style={{ backgroundColor: 'var(--rk-action)' }}

@@ -128,6 +128,11 @@ export function UltraHomeDashboard({
     : 0;
   const masteredTestCount = new Set(examAttempts.map((attempt) => attempt.testId)).size;
   const masteryPct = examTests.length > 0 ? Math.min(100, Math.round((masteredTestCount / examTests.length) * 100)) : 0;
+  const bookmarkedNotes = Array.isArray(appState.bookmarkedNotes) ? appState.bookmarkedNotes : [];
+  const bookmarkedExamNoteCount = useMemo(
+    () => examNotes.filter((note) => bookmarkedNotes.includes(note.id)).length,
+    [examNotes, bookmarkedNotes]
+  );
   const doneCount = dailyGoals.filter((goal) => goal.done).length;
   const levelStats = useMemo(() => computeUserLevelStats(appState.xp || 0, attempts, streakDays), [appState.xp, attempts, streakDays]);
   const todayKey = getLocalDateKey();
@@ -234,12 +239,15 @@ export function UltraHomeDashboard({
     {
       label: 'Notes & Mistakes',
       count: examNotes.length + appState.mistakes.length,
-      done: examNotes.filter((note) => appState.bookmarkedNotes.includes(note.id)).length,
-      total: examNotes.length + appState.mistakes.length,
+      done: bookmarkedExamNoteCount,
+      total: examNotes.length,
       unit: 'item',
       icon: NotebookPen,
       accent: 'amber-rose',
       onClick: () => (appState.mistakes.length > 0 ? onGoRevise() : onOpenExam(safeExam.id, 'notes')),
+      progressLabel: examNotes.length > 0
+        ? `${bookmarkedExamNoteCount}/${examNotes.length} notes saved`
+        : `${formatCount(appState.mistakes.length, 'mistake')} to review`,
       detail: `${formatCount(examNotes.length, 'note')} · ${formatCount(appState.mistakes.length, 'mistake')}`
     }
   ];
@@ -296,6 +304,7 @@ export function UltraHomeDashboard({
         {bentoItems.map((item) => {
           const Icon = item.icon;
           const progress = item.total > 0 ? Math.min(100, Math.round((item.done / item.total) * 100)) : 0;
+          const progressLabel = item.progressLabel || (item.total > 0 ? `${item.done}/${item.total} complete` : 'No sets live yet');
           return (
             <motion.button
               key={item.label}
@@ -314,10 +323,10 @@ export function UltraHomeDashboard({
                 <p className="text-sm font-extrabold text-[var(--rk-ink)] break-words leading-tight">{item.label}</p>
                 <p className="font-mono-num text-lg font-extrabold mt-1 text-[var(--rk-ink)]">{formatCount(item.count, item.unit)}</p>
                 <div className="mt-2 space-y-1.5">
-                  <div className="h-1.5 w-full rounded-full bg-[var(--rk-surface-3)] overflow-hidden" aria-label={`${item.done} of ${item.total} complete`}>
-                    {progress > 0 && <span className="block h-full rounded-full rk-bento-progress" style={{ width: `${Math.max(5, progress)}%` }} />}
+                  <div className="h-1.5 w-full rounded-full bg-[var(--rk-surface-3)] overflow-hidden" aria-label={progressLabel}>
+                    {progress > 0 && <span className="block h-full rounded-full rk-bento-progress" style={{ width: `${progress}%` }} />}
                   </div>
-                  <p className="text-[10px] font-mono-num font-bold text-[var(--rk-muted)] break-words">{item.total > 0 ? `${item.done}/${item.total} complete` : 'No sets live yet'}</p>
+                  <p className="text-[10px] font-mono-num font-bold text-[var(--rk-muted)] break-words">{progressLabel}</p>
                 </div>
                 <p className="text-[10px] text-[var(--rk-muted)] mt-1 break-words">{item.detail}</p>
               </div>

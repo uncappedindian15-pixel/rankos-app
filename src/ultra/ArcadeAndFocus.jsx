@@ -128,7 +128,6 @@ export function UltraFocusTimerScreen({ sessionsCompleted, isDark, onBack, onSes
               >
                 {active && (
                   <motion.span
-                    layoutId="ultraFocusPreset"
                     transition={ULTRA_SPRINGS.fluid}
                     className="absolute inset-0 rounded-full bg-[#E5BA69]"
                   />
@@ -143,13 +142,11 @@ export function UltraFocusTimerScreen({ sessionsCompleted, isDark, onBack, onSes
         <div className="relative z-10 flex items-center justify-center py-2">
           <div className="relative" style={{ width: size, height: size }}>
             {running && (
-              <motion.div
+              <div
                 aria-hidden="true"
-                animate={{ scale: [1, 1.08, 1], opacity: [0.35, 0.72, 0.35] }}
-                transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-                className="rk-ambient-motion absolute inset-[-10px] rounded-full pointer-events-none"
+                className="absolute inset-[-10px] rounded-full pointer-events-none opacity-60"
                 style={{
-                  background: 'radial-gradient(circle, rgba(229,186,105,0.34) 0%, transparent 70%)'
+                  background: 'radial-gradient(circle, rgba(229,186,105,0.28) 0%, transparent 70%)'
                 }}
               />
             )}
@@ -760,7 +757,6 @@ export function UltraLeaderboardScreen({
                   >
                     {active && (
                       <motion.span
-                        layoutId="ultraLeaderboardScopePill"
                         transition={ULTRA_SPRINGS.layout}
                         className="absolute inset-0 rounded-full bg-[#E6BE73]"
                       />

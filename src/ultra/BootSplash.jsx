@@ -63,8 +63,9 @@ export function UltraBootSplash({ isDark = true }) {
         {/* Rotating Eclipse Halo + Precision Crystal Emblem */}
         <EclipseHalo size={108} isDark={isDark}>
           <motion.div
-            animate={{ scale: [1, 1.04, 1] }}
-            transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
+            initial={{ scale: 0.98 }}
+            animate={{ scale: 1 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="w-[82px] h-[82px] rounded-[26px] flex items-center justify-center border"
             style={{
               background: isDark
@@ -136,8 +137,9 @@ export function UltraBootSplash({ isDark = true }) {
         >
           <motion.div
             aria-hidden="true"
-            animate={{ x: ['-100%', '220%'] }}
-            transition={{ duration: 1.35, repeat: Infinity, ease: [0.4, 0, 0.2, 1] }}
+            initial={{ x: '-100%' }}
+            animate={{ x: '140%' }}
+            transition={{ duration: 0.7, ease: [0.4, 0, 0.2, 1] }}
             className="absolute top-0 bottom-0 w-1/2 rounded-full"
             style={{
               background: isDark

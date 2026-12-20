@@ -28,9 +28,10 @@ export function TiltSpotlightCard({
   const rotateX = useTransform(smoothY, [0, 1], [maxTilt, -maxTilt]);
   const rotateY = useTransform(smoothX, [0, 1], [-maxTilt, maxTilt]);
 
-  const [spot, setSpot] = useState({ x: 50, y: 50, active: false });
+  const spotRef = useRef(null);
 
   const handleMove = (e) => {
+    if (e.pointerType === 'touch') return;
     const el = ref.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -38,13 +39,16 @@ export function TiltSpotlightCard({
     const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
     mx.set(px);
     my.set(py);
-    setSpot({ x: px * 100, y: py * 100, active: true });
+    if (spotRef.current) {
+      spotRef.current.style.opacity = '1';
+      spotRef.current.style.background = `radial-gradient(360px circle at ${px * 100}% ${py * 100}%, ${spotlightColor}, transparent 68%)`;
+    }
   };
 
   const handleLeave = () => {
     mx.set(0.5);
     my.set(0.5);
-    setSpot((s) => ({ ...s, active: false }));
+    if (spotRef.current) spotRef.current.style.opacity = '0';
   };
 
   return (
@@ -63,12 +67,10 @@ export function TiltSpotlightCard({
       >
         {/* Dynamic Specular Cursor Spotlight */}
         <div
+          ref={spotRef}
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-300"
-          style={{
-            opacity: spot.active ? 1 : 0,
-            background: `radial-gradient(360px circle at ${spot.x}% ${spot.y}%, ${spotlightColor}, transparent 68%)`
-          }}
+          style={{ opacity: 0 }}
         />
         {children}
       </motion.div>
@@ -354,10 +356,8 @@ export function CrystalCircuitEngine({ targetExam, fullCount, subjCount, mockCou
 
         {/* Center 3D Stacked Crystal Core Engine Cube (Desktop — Directly Image 2 Centerpiece!) */}
         <div className="hidden lg:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none">
-          <motion.div
-            animate={{ scale: [1, 1.035, 1] }}
-            transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
-            className="rk-ambient-motion p-3 rounded-[26px]"
+          <div
+            className="p-3 rounded-[26px]"
             style={{
               background: isDark
                 ? 'linear-gradient(145deg, rgba(229,186,105,0.18), rgba(10,12,18,0.92))'
@@ -384,7 +384,7 @@ export function CrystalCircuitEngine({ targetExam, fullCount, subjCount, mockCou
                 ENGINE
               </span>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
 
@@ -462,7 +462,7 @@ export function SummitDioramaStage({ xp = 0, targetExam, isDark, onExplorePath }
 
           {/* Top-Left Floating Expedition Sign */}
           <div
-            className="absolute top-4 left-4 z-10 px-3.5 py-2 rounded-[14px] backdrop-blur-md border"
+            className="absolute top-4 left-4 z-10 px-3.5 py-2 rounded-[14px] border"
             style={{
               backgroundColor: isDark ? 'rgba(8,10,16,0.84)' : 'rgba(255,255,255,0.92)',
               borderColor: isDark ? 'rgba(230,190,115,0.38)' : 'rgba(11,18,33,0.12)'
@@ -548,7 +548,7 @@ export function SummitDioramaStage({ xp = 0, targetExam, isDark, onExplorePath }
             <div className="h-2 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
               <motion.div
                 initial={{ width: 0 }}
-                animate={{ width: `${Math.max(6, pct)}%` }}
+                animate={{ width: `${pct}%` }}
                 transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
                 className="h-full rounded-full"
                 style={{
@@ -596,13 +596,13 @@ export function KaizenDisciplineMonolith({ accuracy = 0, focusSessions = 0, stre
         src="/art/nova-warrior-stage.jpg"
         alt=""
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover object-center opacity-88 pointer-events-none"
+        className="absolute inset-y-0 right-0 w-[58%] h-full object-cover object-center opacity-55 pointer-events-none"
       />
       <div
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none"
         style={{
-          background: 'linear-gradient(180deg, rgba(5,6,10,0.45) 0%, rgba(5,6,10,0.32) 42%, rgba(5,6,10,0.95) 100%)'
+          background: 'linear-gradient(90deg, #06070B 0%, rgba(6,7,11,0.98) 42%, rgba(6,7,11,0.62) 74%, rgba(6,7,11,0.28) 100%)'
         }}
       />
 
@@ -626,7 +626,7 @@ export function KaizenDisciplineMonolith({ accuracy = 0, focusSessions = 0, stre
             ].map((st) => (
               <div
                 key={st.label}
-                className="px-3 py-1.5 rounded-[12px] bg-black/55 backdrop-blur-md border border-[#E5BA69]/25 w-[108px]"
+                className="px-3 py-1.5 rounded-[12px] bg-[#090B12]/95 border border-[#E5BA69]/25 w-[108px]"
               >
                 <p className="text-[8px] font-mono-num uppercase tracking-[0.18em] text-[#A8A194]">
                   {st.label}
@@ -641,7 +641,7 @@ export function KaizenDisciplineMonolith({ accuracy = 0, focusSessions = 0, stre
           type="button"
           whileTap={{ scale: 0.94 }}
           onClick={onStartFocus}
-          className="px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-[#E5BA69]/45 text-[10px] font-bold uppercase tracking-widest text-[#F8E1A6] hover:bg-[#E5BA69]/20"
+          className="px-3 py-1.5 rounded-full bg-[#090B12]/95 border border-[#E5BA69]/45 text-[10px] font-bold uppercase tracking-widest text-[#F8E1A6] hover:bg-[#E5BA69]/20"
         >
           Lock In →
         </motion.button>
