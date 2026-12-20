@@ -267,3 +267,15 @@
   background-color: #EEF1F7 !important;
   color: #121826 !important;
 }
+
+/* Part 14: onboarding hero panels and accents (other skins keep their old hex fallbacks) */
+.rankos-root[data-accent="soft"] {
+  --rk-onb-bg: #121826;
+  --rk-onb-panel: #121826;
+  --rk-onb-accent: #7DB7FF;
+}
+.rankos-root[data-accent="soft"][data-theme="dark"] {
+  --rk-onb-bg-dark: #101216;
+  --rk-onb-panel-dark: #101216;
+  --rk-onb-accent: #7DB7FF;
+}
