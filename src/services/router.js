@@ -1,0 +1,53 @@
+function cleanPath(pathname = '/') {
+  const value = String(pathname || '/').replace(/\/+/g, '/').replace(/\/+$/, '');
+  return value || '/';
+}
+
+export function parseRankosRoute(pathname = '/', search = '') {
+  const path = cleanPath(pathname);
+  const params = new URLSearchParams(search || '');
+  const segments = path.split('/').filter(Boolean).map((segment) => decodeURIComponent(segment));
+  const mode = params.get('mode') === 'practice' ? 'practice' : 'timed';
+
+  if (segments.length === 0) return { name: 'home' };
+  if (segments[0] === 'exams' && segments.length === 1) return { name: 'exams' };
+  if (segments[0] === 'revise' && segments.length === 1) return { name: 'revise' };
+  if (segments[0] === 'leaderboard' && segments.length === 1) return { name: 'leaderboard' };
+  if (segments[0] === 'profile' && segments.length === 1) return { name: 'profile' };
+  if (segments[0] === 'admin' && segments.length === 1) return { name: 'admin' };
+  if (segments[0] === 'live-mock' && segments[1]) return { name: 'live-mock', mockId: segments[1], mode };
+  if (segments[0] === 'exam' && segments[1] && segments[2] === 'test' && segments[3]) {
+    return { name: 'test', examId: segments[1], testId: segments[3], mode };
+  }
+  if (segments[0] === 'exam' && segments[1]) return { name: 'exam', examId: segments[1] };
+  return { name: 'home' };
+}
+
+export function buildRankosRoute({
+  activeTab = 'home',
+  selectedExamId = null,
+  activeSession = null,
+  specialView = null,
+  isAdminMode = false,
+  isOwner = false
+} = {}) {
+  if (isOwner && isAdminMode) return '/admin';
+  if (activeSession?.test?.id) {
+    const examId = activeSession.test.exam_id || selectedExamId || 'exams';
+    const mode = activeSession.mode === 'practice' ? 'practice' : 'timed';
+    return `/exam/${encodeURIComponent(examId)}/test/${encodeURIComponent(activeSession.test.id)}?mode=${mode}`;
+  }
+  if (specialView === 'leaderboard') return '/leaderboard';
+  if (specialView === 'blitz') return '/home?view=blitz';
+  if (specialView === 'focus') return '/home?view=focus';
+  if (selectedExamId) return `/exam/${encodeURIComponent(selectedExamId)}`;
+  if (activeTab === 'exams') return '/exams';
+  if (activeTab === 'revise') return '/revise';
+  if (activeTab === 'insights') return '/profile';
+  return '/';
+}
+
+export function currentRankosUrl() {
+  if (typeof window === 'undefined') return '/';
+  return `${window.location.pathname}${window.location.search}`;
+}

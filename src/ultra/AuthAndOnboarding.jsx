@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Check, Flame, Globe, Lock, ShieldCheck, Sparkles, Sun, Moon,
+  ArrowRight, Check, Flame, Globe, Lock, Share2, ShieldCheck, Sparkles, Sun, Moon,
   ThumbsUp, LogOut, Shield, BookOpen, FileText, Compass, Play
 } from 'lucide-react';
 import {
@@ -245,6 +245,7 @@ export function UltraOnboardingScreen({
   isDark,
   onToggleTheme,
   onVote,
+  onShareReferral,
   onConfirmExam,
   onOpenAdmin,
   onSignOut
@@ -503,18 +504,25 @@ export function UltraOnboardingScreen({
                           {ex.fullName || ex.tagline || 'Full bilingual PYQs & 5-Set chapter ladder'}
                         </p>
                       </div>
-                      <motion.button
-                        type="button"
-                        whileTap={{ scale: 0.92 }}
-                        transition={ULTRA_SPRINGS.bounce}
-                        onClick={() => onVote(ex.id)}
-                        className={`min-h-[38px] px-3.5 rounded-[12px] text-xs font-bold flex items-center gap-1.5 shrink-0 ${
-                          voted ? 'rk-pill-gold' : 'rk-btn-secondary'
-                        }`}
-                      >
-                        <ThumbsUp size={13} />
-                        <span>{voted ? 'Backed' : 'Vote'}</span>
-                      </motion.button>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <motion.button
+                          type="button"
+                          whileTap={{ scale: 0.92 }}
+                          transition={ULTRA_SPRINGS.bounce}
+                          onClick={() => onVote(ex.id)}
+                          className={`min-h-[38px] px-3.5 rounded-[12px] text-xs font-bold flex items-center gap-1.5 ${
+                            voted ? 'rk-pill-gold' : 'rk-btn-secondary'
+                          }`}
+                        >
+                          <ThumbsUp size={13} />
+                          <span>{voted ? 'Backed' : 'Vote'}</span>
+                        </motion.button>
+                        {onShareReferral && (
+                          <button type="button" onClick={() => onShareReferral(ex.id)} className="w-10 min-h-[38px] rounded-[12px] rk-btn-secondary flex items-center justify-center" aria-label={`Share ${ex.name} referral link`}>
+                            <Share2 size={14} />
+                          </button>
+                        )}
+                      </div>
                     </div>
 
                     <div>
