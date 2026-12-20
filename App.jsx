@@ -6721,7 +6721,7 @@ function ExamDetailScreen({
                       <div>
                         <h3 className="font-display text-lg font-extrabold text-[var(--rk-ink)]">Subject-wise PYQs</h3>
                         <p className="text-xs text-[var(--rk-muted)] mt-0.5">
-                          {pyqSubjectGroups.length > 0 ? `${pyqSubjectGroups.length} Subjects · Focused sectional sets` : 'Focused sectional sets by subject'}
+                          {pyqSubjectGroups.length > 0 ? `${pyqSubjectGroups.length} Subjects · Focused subject sets` : 'Focused subject sets by subject'}
                         </p>
                       </div>
                       <div className="space-y-1.5 pt-2.5 border-t border-[var(--rk-border)]">
