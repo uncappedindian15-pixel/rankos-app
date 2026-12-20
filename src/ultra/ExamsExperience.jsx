@@ -163,10 +163,10 @@ export function UltraExamsDirectory({
                 }}
                 className="rk-pass-ticket text-left flex flex-col justify-between p-5 group cursor-pointer focus:outline-none"
                 style={isTarget ? {
-                  borderColor: isDark ? 'rgba(230,190,115,0.55)' : 'rgba(37,87,245,0.45)',
+                  borderColor: isDark ? 'rgba(230,190,115,0.55)' : 'var(--rk-exam-target-border, rgba(37,87,245,0.45))',
                   boxShadow: isDark
                     ? 'inset 0 1px 0 rgba(250,234,172,0.28), 0 16px 36px -14px rgba(230,190,115,0.2)'
-                    : 'inset 0 1px 0 rgba(255,255,255,1), 0 16px 36px -14px rgba(37,87,245,0.18)'
+                    : 'var(--rk-exam-target-shadow, inset 0 1px 0 rgba(255,255,255,1), 0 16px 36px -14px rgba(37,87,245,0.18))'
                 } : undefined}
               >
                 <div>
@@ -217,7 +217,7 @@ export function UltraExamsDirectory({
                         style={{
                           background: isDark
                             ? 'linear-gradient(90deg, #B88830, #E6BE73, #FFF2CC)'
-                            : 'linear-gradient(90deg, #0B1221, #2557F5)'
+                            : 'var(--rk-exam-progress, linear-gradient(90deg, #0B1221, #2557F5))'
                         }}
                       />
                     </div>
@@ -350,7 +350,7 @@ export function UltraExamsDirectory({
                         style={{
                           background: isDark
                             ? 'linear-gradient(90deg, #B88830, #E6BE73)'
-                            : 'linear-gradient(90deg, #0B1221, #2557F5)'
+                            : 'var(--rk-exam-progress, linear-gradient(90deg, #0B1221, #2557F5))'
                         }}
                       />
                     </div>
