@@ -1,7 +1,11 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { motion, AnimatePresence, MotionConfig, useReducedMotion, useMotionValue, useTransform } from 'framer-motion';
 import { UltraLeftOsRail, UltraTopBar, UltraMobileDock, UltraQuickLaunchSheet } from './src/ultra/NavigationShell';
-import { UltraLoginScreen, UltraOnboardingScreen } from './src/ultra/AuthAndOnboarding';
+import { UltraOnboardingScreen } from './src/ultra/AuthAndOnboarding';
+import { GuestAuthSheet } from './src/ultra/GuestAuthSheet';
+import { InstallBottomSheet } from './src/ultra/InstallBottomSheet';
+import { BrowserEnvBanner } from './src/ultra/BrowserEnvBanner';
+import { getBrowserEnv } from './src/utils/browserEnv';
 import { UltraHomeDashboard } from './src/ultra/HomeDashboard';
 import { UltraExamsDirectory } from './src/ultra/ExamsExperience';
 import { UltraFocusTimerScreen, UltraSpeedBlitzScreen, UltraLeaderboardScreen } from './src/ultra/ArcadeAndFocus';
@@ -20,8 +24,7 @@ import {
   IS_LOCAL_DEV,
   IS_PREVIEW_HOST,
   authService,
-  dbService,
-  firebaseAuth
+  dbService
 } from './src/services/firebase';
 import { offlineCache } from './src/services/offlineCache';
 import { RichMathText, getBilingualText, isValidBilingualSolutionField } from './src/shared/content.jsx';
@@ -68,6 +71,7 @@ import {
   Download,
   RotateCcw,
   LogOut,
+  LogIn,
   ThumbsUp,
   Play,
   Pause,
@@ -2419,6 +2423,56 @@ function createDefaultState() {
   };
 }
 
+function mergeGuestProgressIntoState(baseState, handoff) {
+  const guest = handoff?.progress;
+  if (!guest || typeof guest !== 'object') return baseState;
+  const remoteAttempts = Array.isArray(baseState.attempts) ? baseState.attempts : [];
+  const guestAttempts = Array.isArray(guest.attempts) ? guest.attempts : [];
+  const attemptIds = new Set(remoteAttempts.map((attempt) => attempt?.id).filter(Boolean));
+  const mergedAttempts = [
+    ...remoteAttempts,
+    ...guestAttempts.filter((attempt) => !attemptIds.has(attempt?.id))
+  ].slice(0, 50);
+  const remoteMistakes = Array.isArray(baseState.mistakes) ? baseState.mistakes : [];
+  const guestMistakes = Array.isArray(guest.mistakes) ? guest.mistakes : [];
+  const mistakeMap = new Map(remoteMistakes.map((mistake) => [mistake.key, mistake]));
+  guestMistakes.forEach((mistake) => {
+    if (mistake?.key && !mistakeMap.has(mistake.key)) mistakeMap.set(mistake.key, mistake);
+  });
+  const remoteVotes = baseState.userVotes && typeof baseState.userVotes === 'object' ? baseState.userVotes : {};
+  const guestVotes = guest.userVotes && typeof guest.userVotes === 'object' ? guest.userVotes : {};
+
+  return {
+    ...baseState,
+    targetExamId: baseState.targetExamId || guest.targetExamId || null,
+    hasSelectedExam: Boolean(baseState.hasSelectedExam || guest.hasSelectedExam),
+    attempts: mergedAttempts,
+    mistakes: Array.from(mistakeMap.values()).slice(0, 100),
+    masteredMistakeKeys: Array.from(new Set([...(baseState.masteredMistakeKeys || []), ...(guest.masteredMistakeKeys || [])])).slice(0, 500),
+    mistakesClearedToday: Math.max(baseState.mistakesClearedToday || 0, guest.mistakesClearedToday || 0),
+    mistakesClearedDate: baseState.mistakesClearedDate || guest.mistakesClearedDate || null,
+    bookmarkedNotes: Array.from(new Set([...(baseState.bookmarkedNotes || []), ...(guest.bookmarkedNotes || [])])),
+    examDates: { ...(guest.examDates || {}), ...(baseState.examDates || {}) },
+    dailyGoals: Array.isArray(baseState.dailyGoals) && baseState.dailyGoals.some((goal) => goal.done)
+      ? baseState.dailyGoals
+      : (guest.dailyGoals || baseState.dailyGoals),
+    dailyGoalsDate: baseState.dailyGoalsDate || guest.dailyGoalsDate,
+    streakDays: Math.max(baseState.streakDays || 0, guest.streakDays || 0),
+    lastActiveDate: baseState.lastActiveDate || guest.lastActiveDate || null,
+    xp: Math.max(baseState.xp || 0, guest.xp || 0),
+    weeklyXp: Math.max(baseState.weeklyXp || 0, guest.weeklyXp || 0),
+    weekKey: baseState.weekKey || guest.weekKey,
+    focusSessionsCompleted: Math.max(baseState.focusSessionsCompleted || 0, guest.focusSessionsCompleted || 0),
+    bestBlitzXp: Math.max(baseState.bestBlitzXp || 0, guest.bestBlitzXp || 0),
+    avatarId: baseState.avatarId !== 'sky_fox' ? baseState.avatarId : (guest.avatarId || baseState.avatarId),
+    equippedBadgeId: baseState.equippedBadgeId || guest.equippedBadgeId || null,
+    userVotes: { ...guestVotes, ...remoteVotes },
+    theme: guest.theme || baseState.theme,
+    uiLang: guest.uiLang || baseState.uiLang,
+    liteMode: typeof guest.liteMode === 'boolean' ? guest.liteMode : baseState.liteMode
+  };
+}
+
 // ================================================================
 // CUSTOM SVG EMBLEM, GOOGLE ICON, ACCURACY RING & CONFETTI BURST
 // ================================================================
@@ -2841,20 +2895,23 @@ const NAV_TABS = [
 ];
 
 export default function App() {
+  const browserEnv = useMemo(() => getBrowserEnv(), []);
   const [appState, setAppState] = useState(() => {
     const saved = dbService.loadLocal();
+    const guestUser = authService.buildGuestUser();
     if (saved && typeof saved === 'object') {
       const todayKey = getLocalDateKey();
       const goalsFresh = saved.dailyGoalsDate === todayKey && Array.isArray(saved.dailyGoals) && saved.dailyGoals.length > 0
         ? saved.dailyGoals
         : getFreshDailyGoals();
-      return { ...createDefaultState(), ...saved, dailyGoals: goalsFresh, dailyGoalsDate: todayKey };
+      return { ...createDefaultState(), ...saved, user: saved.user || guestUser, dailyGoals: goalsFresh, dailyGoalsDate: todayKey };
     }
-    return createDefaultState();
+    return { ...createDefaultState(), user: guestUser };
   });
 
   // Firebase Auth & Cloud Firestore Live Status
-  const [authChecking, setAuthChecking] = useState(APP_CONFIG.FIREBASE_ENABLED && Boolean(firebaseAuth));
+  // Guest mode renders immediately; Firebase auth hydrates in the background.
+  const [authChecking, setAuthChecking] = useState(false);
   const [googleSigningIn, setGoogleSigningIn] = useState(false);
   const [sandboxAuthFallback, setSandboxAuthFallback] = useState(false);
   const [cloudStatus, setCloudStatus] = useState('checking'); // 'checking' | 'live' | 'fallback'
@@ -2862,17 +2919,20 @@ export default function App() {
   const [profileReadyUid, setProfileReadyUid] = useState(null);
   const [profileLoadError, setProfileLoadError] = useState(false);
   const [legalModal, setLegalModal] = useState(null); // null | 'privacy' | 'terms'
-  const [installPrompt, setInstallPrompt] = useState(null);
-  const [isInstalledPwa, setIsInstalledPwa] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  });
+  const installPromptRef = useRef(null);
+  const [installPromptReady, setInstallPromptReady] = useState(false);
+  const [isInstalledPwa, setIsInstalledPwa] = useState(() => browserEnv.isStandalone);
+  const [installSheetOpen, setInstallSheetOpen] = useState(false);
+  const installSheetShownRef = useRef(false);
   const [showIosInstallModal, setShowIosInstallModal] = useState(false);
-  const [installBannerDismissed, setInstallBannerDismissed] = useState(false);
-  const isIosDevice = useMemo(() => {
-    if (typeof navigator === 'undefined') return false;
-    return /iphone|ipad|ipod/i.test(navigator.userAgent || '');
-  }, []);
+  const [guestAuthSheet, setGuestAuthSheet] = useState(null);
+  const guestAuthIntentRef = useRef(null);
+  const pendingAuthIntentRef = useRef(null);
+  const guestActionHandledRef = useRef(false);
+  const [guestActionRequest, setGuestActionRequest] = useState(null);
+  const guestActionNonceRef = useRef(0);
+  const [visitCount, setVisitCount] = useState(0);
+  const isIosDevice = browserEnv.isIos;
   const [unfinishedTest, setUnfinishedTest] = useState(() => {
     try {
       const raw = window.localStorage.getItem(ACTIVE_TEST_KEY);
@@ -2920,12 +2980,13 @@ export default function App() {
   const initialRouteRef = useRef(initialRoute);
   const routeHydratedRef = useRef(false);
   const pendingDeepRouteRef = useRef(null);
+  const guestResumeStartedRef = useRef(null);
 
   useEffect(() => {
     const onKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        if (appState.user && appState.hasSelectedExam && !activeSession) {
+        if (appState.user && !activeSession) {
           setShowQuickSearch((v) => !v);
         }
       }
@@ -3016,12 +3077,21 @@ export default function App() {
   }, [unfinishedTest]);
 
   useEffect(() => {
-    const onBeforeInstall = (e) => {
-      e.preventDefault();
-      setInstallPrompt(e);
+    if (typeof window === 'undefined') return undefined;
+    const onBeforeInstall = (event) => {
+      // Android WebViews expose a partial install API that cannot complete the prompt.
+      if (browserEnv.isInAppBrowser) {
+        event.preventDefault();
+        return;
+      }
+      event.preventDefault();
+      installPromptRef.current = event;
+      setInstallPromptReady(true);
     };
     const onAppInstalled = () => {
-      setInstallPrompt(null);
+      installPromptRef.current = null;
+      setInstallPromptReady(false);
+      setInstallSheetOpen(false);
       setIsInstalledPwa(true);
       showToast('RANKOS installed on your device!', 'success');
     };
@@ -3031,9 +3101,50 @@ export default function App() {
       window.removeEventListener('beforeinstallprompt', onBeforeInstall);
       window.removeEventListener('appinstalled', onAppInstalled);
     };
-  }, [showToast]);
+  }, [browserEnv.isInAppBrowser, showToast]);
 
-  const canPromptInstall = !isInstalledPwa && (Boolean(installPrompt) || isIosDevice);
+  const canShowInstallSheet = !isInstalledPwa && !browserEnv.isInAppBrowser;
+  const isInstallDismissed = useCallback(() => {
+    try {
+      return Number(window.localStorage.getItem('rankos_install_dismissed_until_v1') || 0) > Date.now();
+    } catch {
+      return false;
+    }
+  }, []);
+
+  const dismissInstallSheet = useCallback(() => {
+    try {
+      window.localStorage.setItem('rankos_install_dismissed_until_v1', String(Date.now() + 7 * 86400000));
+    } catch {
+      // Best effort — the in-memory guard still prevents repeat prompts this session.
+    }
+    installSheetShownRef.current = true;
+    setInstallSheetOpen(false);
+  }, []);
+
+  const requestInstallSheet = useCallback((force = false) => {
+    if (!canShowInstallSheet || (!force && (isInstallDismissed() || installSheetShownRef.current))) return;
+    installSheetShownRef.current = true;
+    setInstallSheetOpen(true);
+  }, [canShowInstallSheet, isInstallDismissed]);
+
+  useEffect(() => {
+    if (visitCount !== 2 || !canShowInstallSheet || isInstallDismissed() || installSheetShownRef.current) return undefined;
+    const timer = window.setTimeout(() => requestInstallSheet(), 900);
+    return () => window.clearTimeout(timer);
+  }, [canShowInstallSheet, isInstallDismissed, requestInstallSheet, visitCount]);
+
+  // Count browser visits, not React renders. The second visit is one of the two intentional install moments.
+  useEffect(() => {
+    try {
+      const previous = Number(window.localStorage.getItem('rankos_visit_count_v1') || 0);
+      const next = previous + 1;
+      window.localStorage.setItem('rankos_visit_count_v1', String(next));
+      setVisitCount(next);
+    } catch {
+      setVisitCount(1);
+    }
+  }, []);
 
   // ================================================================
   // ONESIGNAL WEB PUSH NOTIFICATIONS (SDK v16 — PWA SAFE SCOPE)
@@ -3188,23 +3299,37 @@ export default function App() {
   }, [pushBusy, pushStatus, isIosDevice, isInstalledPwa, showToast, syncPushStatusFromSdk]);
 
   const handleInstallApp = async () => {
-    if (installPrompt) {
-      installPrompt.prompt();
-      const choice = await installPrompt.userChoice.catch(() => null);
+    if (browserEnv.isInAppBrowser) {
+      showToast('Tap ⋮ → Open in Chrome to install RANKOS', 'info');
+      return;
+    }
+    if (isIosDevice) {
+      requestInstallSheet(true);
+      return;
+    }
+    const promptEvent = installPromptRef.current;
+    if (promptEvent) {
+      promptEvent.prompt();
+      const choice = await promptEvent.userChoice.catch(() => null);
+      installPromptRef.current = null;
+      setInstallPromptReady(false);
       if (choice?.outcome === 'accepted') {
-        setInstallPrompt(null);
         showToast('Installing RANKOS...', 'success');
       }
       return;
     }
-    if (isIosDevice) {
-      setShowIosInstallModal(true);
-      return;
-    }
-    showToast('Open Chrome menu (⋮) -> tap "Install app" or "Add to Home screen"', 'info');
+    requestInstallSheet(true);
   };
 
   const isOwner = authService.isOwner(appState.user);
+  const isGuestUser = Boolean(appState.user?.isGuest || appState.user?.provider === 'guest_local');
+
+  const issueGuestAction = useCallback((intent) => {
+    if (!intent?.action || guestActionHandledRef.current) return;
+    guestActionHandledRef.current = true;
+    setGuestActionRequest({ ...intent, nonce: guestActionNonceRef.current + 1 });
+    guestActionNonceRef.current += 1;
+  }, []);
 
   // Sync Catalog (tests, notes, exam_config, exam_votes) with 15-min localStorage cache
   const refreshCloudCatalog = useCallback(async (forceRefresh = false) => {
@@ -3248,13 +3373,16 @@ export default function App() {
     const unsub = authService.onAuthChange(async (fbUser) => {
       if (!mounted) return;
       if (fbUser) {
-        // Start with a clean slate for this account until its Firestore profile loads
+        const guestHandoff = authService.readGuestHandoff();
+        pendingAuthIntentRef.current = guestHandoff?.pendingAction || null;
+        // Start with a clean slate for this account until its Firestore profile loads,
+        // then merge the local guest progress back in without dropping attempts or answers.
         setProfileReadyUid(null);
-        setAppState((prev) => ({
+        setAppState((prev) => mergeGuestProgressIntoState({
           ...prev,
           ...createFreshUserProgress(),
           user: fbUser
-        }));
+        }, guestHandoff));
         setSandboxAuthFallback(false);
         setProfileLoadError(false);
         const profileRes = await dbService.fetchUserProfile(fbUser.uid);
@@ -3276,13 +3404,13 @@ export default function App() {
 
             if (hadLeakedDemo && realAttempts.length === 0) {
               const cleanFresh = createFreshUserProgress();
-              setAppState((prev) => ({
+              setAppState((prev) => mergeGuestProgressIntoState({
                 ...prev,
                 ...cleanFresh,
                 targetExamId: chosenExamFlag ? remoteProfile.targetExam : null,
                 hasSelectedExam: chosenExamFlag,
                 user: fbUser
-              }));
+              }, guestHandoff));
               dbService.saveUserProfile(fbUser.uid, {
                 ...cleanFresh,
                 user: fbUser,
@@ -3294,7 +3422,7 @@ export default function App() {
               const cleanMistakes = hadLeakedDemo
                 ? rawMistakes.filter((m) => m.key !== 'ssc-cgl-tier1-pyq-1__ssc-q6' && m.key !== 'aai-je-atc-pyq-1__atc-q1')
                 : rawMistakes;
-              setAppState((prev) => ({
+              setAppState((prev) => mergeGuestProgressIntoState({
                 ...prev,
                 targetExamId: chosenExamFlag ? remoteProfile.targetExam : null,
                 hasSelectedExam: chosenExamFlag,
@@ -3320,7 +3448,7 @@ export default function App() {
                 dailyGoals: remoteProfile.dailyGoalsDate === todayKey && Array.isArray(remoteProfile.dailyGoals) && remoteProfile.dailyGoals.length > 0
                   ? remoteProfile.dailyGoals
                   : getFreshDailyGoals()
-              }));
+              }, guestHandoff));
             }
           }
           dbService.recordUserLogin(fbUser, remoteProfile);
@@ -3329,7 +3457,12 @@ export default function App() {
         refreshCloudCatalog(false);
       } else {
         setProfileReadyUid(null);
-        setAppState((prev) => (prev.user?.isDemo ? prev : { ...prev, ...createFreshUserProgress(), user: null }));
+        setAppState((prev) => (prev.user?.isDemo ? prev : {
+          ...prev,
+          ...createFreshUserProgress(),
+          user: authService.buildGuestUser()
+        }));
+        refreshCloudCatalog(false);
       }
       setAuthChecking(false);
     });
@@ -3407,17 +3540,68 @@ export default function App() {
     setIsDrawerOpen(false);
   };
 
+  const handleGuestRequireSignIn = useCallback((intent = {}) => {
+    if (!isGuestUser) return;
+    const action = intent.action || intent.reason || 'submit';
+    const nextIntent = { action, snapshot: intent.snapshot || null };
+    guestAuthIntentRef.current = nextIntent;
+    guestActionHandledRef.current = false;
+    authService.saveGuestHandoff({
+      state: appState,
+      activeTest: nextIntent.snapshot,
+      pendingAction: nextIntent
+    });
+    setGuestAuthSheet({ reason: action });
+  }, [appState, isGuestUser]);
+
+  const closeGuestAuthSheet = useCallback(() => {
+    guestAuthIntentRef.current = null;
+    pendingAuthIntentRef.current = null;
+    guestActionHandledRef.current = false;
+    authService.clearGuestHandoff();
+    setGuestAuthSheet(null);
+  }, []);
+
+  const handleOpenLeaderboard = () => {
+    clearOverlayViews();
+    setSpecialView('leaderboard');
+  };
+
+  const handleExportMyData = () => {
+    if (isGuestUser) {
+      handleGuestRequireSignIn({ action: 'backup' });
+      return;
+    }
+    downloadJsonFile(`rankos-my-data-${getLocalDateKey()}.json`, {
+      user: { email: appState.user?.email, name: appState.user?.displayName },
+      exportedAt: new Date().toISOString(),
+      xp: appState.xp,
+      weeklyXp: appState.weeklyXp,
+      streakDays: appState.streakDays,
+      attempts: appState.attempts,
+      mistakes: appState.mistakes,
+      bookmarkedNotes: appState.bookmarkedNotes
+    });
+    showToast('Your personal data exported (.json)', 'success');
+  };
+
   const handleGoogleSignIn = async () => {
     if (googleSigningIn) return;
+    const pendingIntent = guestAuthIntentRef.current;
+    if (isGuestUser) {
+      authService.saveGuestHandoff({
+        state: appState,
+        activeTest: pendingIntent?.snapshot || null,
+        pendingAction: pendingIntent || null
+      });
+    }
     setGoogleSigningIn(true);
     try {
       const userObj = await authService.signInWithGoogle();
       if (userObj) {
         setAppState((prev) => ({ ...prev, user: userObj }));
-        setActiveTab('home');
-        clearOverlayViews();
-        setActiveSession(null);
-        setScorecardAttempt(null);
+        if (pendingIntent) issueGuestAction(pendingIntent);
+        setGuestAuthSheet(null);
         showToast(`Signed in as ${userObj.firstName}`, 'success');
       }
     } catch (err) {
@@ -3443,27 +3627,67 @@ export default function App() {
       return;
     }
     const userObj = authService.buildDemoUserFromEmail(clean);
-    setAppState((prev) => ({ ...prev, ...createFreshUserProgress(), user: userObj }));
+    const pendingIntent = guestAuthIntentRef.current;
+    setAppState((prev) => ({ ...prev, user: userObj }));
     setCloudStatus('fallback');
     setShowGoogleModal(false);
+    setGuestAuthSheet(null);
     setCustomEmailInput('');
     setCustomEmailError('');
-    setActiveTab('home');
-    clearOverlayViews();
-    setActiveSession(null);
-    setScorecardAttempt(null);
+    if (pendingIntent) issueGuestAction(pendingIntent);
+    authService.clearGuestHandoff();
     showToast(`Demo Preview: Welcome, ${userObj.firstName}`, 'success');
   };
 
+  useEffect(() => {
+    if (!appState.user || isGuestUser || !pendingAuthIntentRef.current) return;
+    const intent = pendingAuthIntentRef.current;
+    pendingAuthIntentRef.current = null;
+    issueGuestAction(intent);
+    guestAuthIntentRef.current = null;
+    setGuestAuthSheet(null);
+    authService.clearGuestHandoff();
+  }, [appState.user, isGuestUser, issueGuestAction]);
+
+  useEffect(() => {
+    const action = guestActionRequest;
+    if (!action || !appState.user || isGuestUser || action.action === 'submit') return;
+
+    if (action.action === 'leaderboard') {
+      clearOverlayViews();
+      setSpecialView('leaderboard');
+      showToast('Signed in — your leaderboard profile is ready.', 'success');
+    } else if (action.action === 'mistakes') {
+      showToast('Signed in — Mistake Vault sync is now enabled.', 'success');
+    } else if (action.action === 'signin') {
+      showToast('Signed in — your local progress is now protected.', 'success');
+    } else if (action.action === 'backup') {
+      downloadJsonFile(`rankos-my-data-${getLocalDateKey()}.json`, {
+        user: { email: appState.user?.email, name: appState.user?.displayName },
+        exportedAt: new Date().toISOString(),
+        xp: appState.xp,
+        weeklyXp: appState.weeklyXp,
+        streakDays: appState.streakDays,
+        attempts: appState.attempts,
+        mistakes: appState.mistakes,
+        bookmarkedNotes: appState.bookmarkedNotes
+      });
+      showToast('Signed in — your personal backup is downloading.', 'success');
+    }
+
+    setGuestActionRequest((current) => (current?.nonce === action.nonce ? null : current));
+  }, [appState, guestActionRequest, isGuestUser, showToast]);
+
   const handleSignOut = async () => {
     await authService.signOut();
+    authService.clearGuestHandoff();
     setProfileReadyUid(null);
-    setAppState((prev) => ({ ...prev, ...createFreshUserProgress(), user: null }));
+    setAppState((prev) => ({ ...prev, ...createFreshUserProgress(), user: authService.buildGuestUser() }));
     clearOverlayViews();
     setActiveSession(null);
     setScorecardAttempt(null);
     setActiveTab('home');
-    showToast('Signed out cleanly', 'info');
+    showToast('Signed out cleanly — guest mode is ready', 'info');
   };
 
   const handleRequestSignOut = () => {
@@ -3565,6 +3789,11 @@ export default function App() {
   };
 
   const handleCompleteTest = (attemptObj) => {
+    if (isGuestUser) {
+      handleGuestRequireSignIn({ action: 'submit' });
+      return;
+    }
+    const isFirstCompletedTest = (appState.attempts || []).length === 0;
     const earnedXp = 50 + (attemptObj.correct || 0) * 10;
     const curWeek = getISOWeekKey();
     const matchedTest = appState.tests.find((t) => t.id === attemptObj.testId) || activeSession?.test;
@@ -3636,6 +3865,7 @@ export default function App() {
     } else {
       showToast(`Submitted • +${earnedXp} XP${wrongSuffix}`, 'success');
     }
+    if (isFirstCompletedTest) requestInstallSheet();
   };
 
   const startTestSession = async (test, mode = 'timed', returnTo = 'exam', resumeData = null) => {
@@ -3658,6 +3888,16 @@ export default function App() {
     setSpecialView(null);
     setActiveSession({ test: readyTest, mode, returnTo, resumeData });
   };
+
+  useEffect(() => {
+    const action = guestActionRequest;
+    if (!action?.snapshot || action.action !== 'submit' || !appState.user || isGuestUser || activeSession) return;
+    if (guestResumeStartedRef.current === action.nonce) return;
+    const test = appState.tests.find((item) => item.id === action.snapshot.testId);
+    if (!test) return;
+    guestResumeStartedRef.current = action.nonce;
+    startTestSession(test, action.snapshot.mode || 'timed', 'home', action.snapshot);
+  }, [activeSession, appState.tests, appState.user, guestActionRequest, isGuestUser]);
 
   const applyRankosRoute = useCallback((route) => {
     if (!route) return;
@@ -3731,19 +3971,20 @@ export default function App() {
       setSelectedExamId(route.examId || test?.exam_id || null);
       if (test) {
         pendingDeepRouteRef.current = route;
-        startTestSession(test, route.mode || 'timed', 'exam').finally(() => {
+        const resumeData = unfinishedTest?.testId === test.id ? unfinishedTest : null;
+        startTestSession(test, route.mode || 'timed', 'exam', resumeData).finally(() => {
           pendingDeepRouteRef.current = null;
         });
       } else {
         pendingDeepRouteRef.current = route;
       }
     }
-  }, [appState.tests, isOwner, startTestSession]);
+  }, [appState.tests, isOwner, startTestSession, unfinishedTest]);
 
   useEffect(() => {
     const route = initialRouteRef.current;
     if (routeHydratedRef.current || !appState.user) return;
-    const needsExamSelection = route.name !== 'home' && route.name !== 'admin' && !appState.hasSelectedExam;
+    const needsExamSelection = route.name !== 'home' && route.name !== 'admin' && !appState.hasSelectedExam && !isGuestUser;
     if (needsExamSelection && route.name !== 'test' && route.name !== 'live-mock') return;
     if ((route.name === 'test' || route.name === 'live-mock') && !appState.tests.some((item) => item.id === (route.testId || route.mockId))) return;
     if (route.name === 'admin' && !isOwner) {
@@ -3752,7 +3993,7 @@ export default function App() {
     }
     applyRankosRoute(route);
     routeHydratedRef.current = true;
-  }, [appState.user, appState.hasSelectedExam, appState.tests, isOwner, applyRankosRoute]);
+  }, [appState.user, appState.hasSelectedExam, appState.tests, isOwner, isGuestUser, applyRankosRoute]);
 
   const handleSelectOnboardingExam = (examId) => {
     const picked = appState.exams.find((e) => e.id === examId);
@@ -3823,11 +4064,13 @@ export default function App() {
     showTargetPicker ||
     legalModal ||
     showIosInstallModal ||
-    showGoogleModal
+    showGoogleModal ||
+    installSheetOpen ||
+    guestAuthSheet
   );
 
   let currentNavDepth = 0;
-  if (appState.user && appState.hasSelectedExam) {
+  if (appState.user) {
     if (activeTab !== 'home') currentNavDepth += 1;
     if (selectedExamId) currentNavDepth += 1;
     if (specialView) currentNavDepth += 1;
@@ -3873,6 +4116,14 @@ export default function App() {
       setCustomEmailError('');
       return true;
     }
+    if (guestAuthSheet) {
+      closeGuestAuthSheet();
+      return true;
+    }
+    if (installSheetOpen) {
+      dismissInstallSheet();
+      return true;
+    }
     if (isDrawerOpen) {
       setIsDrawerOpen(false);
       return true;
@@ -3916,7 +4167,7 @@ export default function App() {
       setActiveNoteId(null);
       return true;
     }
-    if (appState.user && appState.hasSelectedExam && activeTab !== 'home') {
+    if (appState.user && activeTab !== 'home') {
       setActiveTab('home');
       return true;
     }
@@ -4030,6 +4281,7 @@ export default function App() {
     >
 
       <ConfettiBurst active={showConfetti && !appState.liteMode} />
+      <BrowserEnvBanner env={browserEnv} isDark={isDark} />
 
       {/* AUTH SESSION CHECKING OR PROFILE LOADING: DIRECTIONAL SPLASH */}
       {profileLoadError && appState.user ? (
@@ -4053,17 +4305,8 @@ export default function App() {
       ) : authChecking || (appState.user && !appState.user.isDemo && profileReadyUid !== appState.user.uid) ? (
         <UltraBootSplash isDark={isDark} />
       ) : !appState.user ? (
-        <UltraLoginScreen
-          isDark={isDark}
-          onToggleTheme={toggleTheme}
-          onGoogleSignIn={handleGoogleSignIn}
-          signingIn={googleSigningIn}
-          showDemoFallback={IS_PREVIEW_HOST || (IS_LOCAL_DEV && sandboxAuthFallback)}
-          onOpenDemoPicker={() => setShowGoogleModal(true)}
-          onOpenLegal={(which) => setLegalModal(which)}
-          GoogleGIconComponent={GoogleGIcon}
-        />
-      ) : !appState.hasSelectedExam && !(isOwner && isAdminMode) ? (
+        <UltraBootSplash isDark={isDark} />
+      ) : !appState.hasSelectedExam && !isGuestUser && !(isOwner && isAdminMode) ? (
         <UltraOnboardingScreen
           user={appState.user}
           exams={appState.exams}
@@ -4092,6 +4335,10 @@ export default function App() {
           onExit={() => setActiveSession(null)}
           onSubmit={handleCompleteTest}
           showToast={showToast}
+          isGuest={isGuestUser}
+          onRequireSignIn={handleGuestRequireSignIn}
+          guestAction={guestActionRequest}
+          onGuestActionConsumed={(nonce) => setGuestActionRequest((current) => (current?.nonce === nonce ? null : current))}
         />
       ) : scorecardAttempt ? (
         /* POST-TEST SCORECARD & SOLUTIONS */
@@ -4129,7 +4376,7 @@ export default function App() {
               }}
               onLaunchBlitz={() => { clearOverlayViews(); setSpecialView('blitz'); }}
               onOpenFocus={() => { clearOverlayViews(); setSpecialView('focus'); }}
-              onOpenLeaderboard={() => { clearOverlayViews(); setSpecialView('leaderboard'); }}
+              onOpenLeaderboard={handleOpenLeaderboard}
               onOpenDrawer={() => setIsDrawerOpen(true)}
             />
           )}
@@ -4163,12 +4410,13 @@ export default function App() {
               setSelectedExamId(null);
               setActiveNoteId(null);
             }}
-            onOpenLeaderboard={() => {
-              clearOverlayViews();
-              setSpecialView('leaderboard');
-            }}
+            onOpenLeaderboard={handleOpenLeaderboard}
             onOpenAvatarPicker={() => setShowAvatarPicker(true)}
             CharacterAvatarComponent={CharacterAvatar}
+            isGuest={isGuestUser}
+            onSignIn={() => handleGuestRequireSignIn({ action: 'signin' })}
+            canInstall={canShowInstallSheet}
+            onInstallApp={handleInstallApp}
           />
 
           {/* Main Content Area — native 160ms spring page choreography */}
@@ -4339,7 +4587,7 @@ export default function App() {
                 onViewAttempt={(attempt) => setScorecardAttempt(attempt)}
                 onGoRevise={() => setActiveTab('revise')}
                 onLaunchBlitz={() => setSpecialView('blitz')}
-                onOpenLeaderboard={() => setSpecialView('leaderboard')}
+                onOpenLeaderboard={handleOpenLeaderboard}
                 onOpenFocus={() => setSpecialView('focus')}
                 onOpenTargetPicker={() => setShowTargetPicker(true)}
                 globalAnnouncement={globalAnnouncement && globalAnnouncement.active && globalAnnouncement.id !== dismissedAnnouncementId ? globalAnnouncement : null}
@@ -4360,9 +4608,9 @@ export default function App() {
     offlineCache.clearActiveTest();
                   setUnfinishedTest(null);
                 }}
-                showInstallBanner={canPromptInstall && !installBannerDismissed}
+                showInstallBanner={false}
                 onInstallApp={handleInstallApp}
-                onDismissInstallBanner={() => setInstallBannerDismissed(true)}
+                onDismissInstallBanner={dismissInstallSheet}
                 onAllGoalsCelebration={() => {
                   triggerConfetti();
                   awardXp(40, 'Daily Sprint Complete');
@@ -4405,6 +4653,8 @@ export default function App() {
                 setSegment={setReviseSegment}
                 isDark={isDark}
                 showToast={showToast}
+                isGuest={isGuestUser}
+                onRequireSignIn={handleGuestRequireSignIn}
                 onMasterMistake={(itemKey) => {
                   const todayKey = getLocalDateKey();
                   const alreadyRewarded = (appState.masteredMistakeKeys || []).includes(itemKey);
@@ -4469,13 +4719,16 @@ export default function App() {
                 onToggleLiteMode={toggleLiteMode}
                 isInstalledPwa={isInstalledPwa}
                 onInstallApp={handleInstallApp}
+                isGuest={isGuestUser}
+                onSignIn={() => handleGuestRequireSignIn({ action: 'signin' })}
+                isInAppBrowser={browserEnv.isInAppBrowser}
                 pushStatus={pushStatus}
                 pushBusy={pushBusy}
                 onTogglePush={handleTogglePushNotifications}
                 onOpenTargetPicker={() => setShowTargetPicker(true)}
                 onOpenAvatarPicker={() => setShowAvatarPicker(true)}
                 onEquipBadge={handleEquipBadge}
-                onOpenLeaderboard={() => setSpecialView('leaderboard')}
+                onOpenLeaderboard={handleOpenLeaderboard}
                 onOpenLegal={(which) => setLegalModal(which)}
                 helpers={{ computeUserBadges, CHARACTER_AVATARS }}
                 CharacterAvatarComponent={CharacterAvatar}
@@ -4503,19 +4756,7 @@ export default function App() {
                     questions: qs
                   }, 'practice', 'insights');
                 }}
-                onExportMyData={() => {
-                  downloadJsonFile(`rankos-my-data-${getLocalDateKey()}.json`, {
-                    user: { email: appState.user?.email, name: appState.user?.displayName },
-                    exportedAt: new Date().toISOString(),
-                    xp: appState.xp,
-                    weeklyXp: appState.weeklyXp,
-                    streakDays: appState.streakDays,
-                    attempts: appState.attempts,
-                    mistakes: appState.mistakes,
-                    bookmarkedNotes: appState.bookmarkedNotes
-                  });
-                  showToast('Your personal data exported (.json)', 'success');
-                }}
+                onExportMyData={handleExportMyData}
                 onDeleteAccount={() => {
                   setConfirmDialog({
                     title: 'Delete My Account & Data?',
@@ -4539,7 +4780,7 @@ export default function App() {
                     }
                   });
                 }}
-                onSignOut={handleRequestSignOut}
+                onSignOut={isGuestUser ? () => handleGuestRequireSignIn({ action: 'signin' }) : handleRequestSignOut}
                 onResetProgress={handleResetDemoConfirm}
               />
             )}
@@ -4579,7 +4820,7 @@ export default function App() {
                 onLaunchBlitz={() => { clearOverlayViews(); setSpecialView('blitz'); }}
                 onOpenFocus={() => { clearOverlayViews(); setSpecialView('focus'); }}
                 onGoRevise={() => { clearOverlayViews(); setActiveTab('revise'); }}
-                onOpenLeaderboard={() => { clearOverlayViews(); setSpecialView('leaderboard'); }}
+                onOpenLeaderboard={handleOpenLeaderboard}
                 onOpenTargetPicker={() => setShowTargetPicker(true)}
               />
             </>
@@ -4769,7 +5010,7 @@ export default function App() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => { playTick(); clearOverlayViews(); setSpecialView('leaderboard'); }}
+                      onClick={() => { playTick(); handleOpenLeaderboard(); }}
                       className={`w-full px-3 py-2.5 rounded-[14px] flex items-center justify-between gap-2 text-xs font-bold transition-colors border ${
                         specialView === 'leaderboard'
                           ? 'bg-[var(--rk-surface-2)] border-[var(--rk-border-strong)] text-[var(--rk-ink)]'
@@ -4828,7 +5069,7 @@ export default function App() {
 
                 {/* Drawer Bottom Footer */}
                 <div className="p-3.5 border-t border-[var(--rk-border)] space-y-2 shrink-0">
-                  {!isInstalledPwa && (
+                  {!isInstalledPwa && !browserEnv.isInAppBrowser && (
                     <button
                       type="button"
                       onClick={() => { setIsDrawerOpen(false); handleInstallApp(); }}
@@ -4858,11 +5099,11 @@ export default function App() {
                   </div>
                   <button
                     type="button"
-                    onClick={handleRequestSignOut}
+                    onClick={isGuestUser ? () => handleGuestRequireSignIn({ action: 'signin' }) : handleRequestSignOut}
                     className="rk-btn-secondary w-full py-2.5 rounded-full text-xs font-extrabold flex items-center justify-center gap-1.5"
                   >
-                    <LogOut size={14} />
-                    <span>Sign Out</span>
+                    {isGuestUser ? <LogIn size={14} /> : <LogOut size={14} />}
+                    <span>{isGuestUser ? 'Sign In & Save Progress' : 'Sign Out'}</span>
                   </button>
                 </div>
               </motion.aside>
@@ -5092,6 +5333,29 @@ export default function App() {
 
       {/* FLOATING BACK-TO-TOP GLASS PILL (hidden during live CBT paper) */}
       {!activeSession && <ScrollToTopPill />}
+
+      <InstallBottomSheet
+        open={installSheetOpen}
+        isDark={isDark}
+        isIos={isIosDevice}
+        hasPrompt={installPromptReady}
+        onInstall={async () => {
+          await handleInstallApp();
+          if (!isIosDevice) setInstallSheetOpen(false);
+        }}
+        onDismiss={dismissInstallSheet}
+      />
+      <GuestAuthSheet
+        open={Boolean(guestAuthSheet)}
+        reason={guestAuthSheet?.reason || 'submit'}
+        isDark={isDark}
+        signingIn={googleSigningIn}
+        isInAppBrowser={browserEnv.isInAppBrowser}
+        chromeIntentUrl={browserEnv.chromeIntentUrl}
+        onGoogleSignIn={handleGoogleSignIn}
+        onClose={closeGuestAuthSheet}
+        GoogleGIconComponent={GoogleGIcon}
+      />
 
       {/* APPLE DYNAMIC ISLAND ANIMATED TOAST CAPSULE */}
       <DynamicIslandToast toast={toast} isDark={isDark} />

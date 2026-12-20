@@ -31,7 +31,22 @@ const RK_SPRINGS = {
   reward: { type: 'spring', stiffness: 180, damping: 20, mass: 1.0 }
 };
 
-export function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onToggleMistake, onExit, onSubmit, showToast, registerBackHandler, onBackDepthChange }) {
+export function TestEngineScreen({
+  session,
+  isDark,
+  onToggleTheme,
+  mistakes,
+  onToggleMistake,
+  onExit,
+  onSubmit,
+  showToast,
+  registerBackHandler,
+  onBackDepthChange,
+  isGuest = false,
+  onRequireSignIn,
+  guestAction,
+  onGuestActionConsumed
+}) {
   const { test, mode, resumeData } = session;
   const questions = test.questions || [];
   const marking = useMemo(() => getEffectiveMarking(test), [test]);
@@ -228,6 +243,41 @@ export function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onT
     return () => clearInterval(id);
   }, [currentQ, questionTimes, showStartBrief, showSubmitModal, showExitModal]);
 
+  const buildActiveSnapshot = useCallback(() => ({
+    testId: test.id,
+    testTitle: test.title,
+    mode,
+    currentIndex,
+    answers,
+    visited,
+    marked,
+    questionTimes,
+    endTimeMs: mode === 'timed' ? endTimeRef.current : null,
+    startedAt: startTimeRef.current
+  }), [answers, currentIndex, marked, mode, questionTimes, test.id, test.title, visited]);
+
+  const persistActiveSnapshotNow = useCallback(() => {
+    const snapshot = buildActiveSnapshot();
+    try {
+      window.localStorage.setItem(ACTIVE_TEST_KEY, JSON.stringify(snapshot));
+    } catch {
+      // IndexedDB remains the recovery path when localStorage is unavailable.
+    }
+    offlineCache.saveActiveTest(snapshot);
+    return snapshot;
+  }, [buildActiveSnapshot]);
+
+  const requestSubmit = useCallback(() => {
+    if (isGuest) {
+      const snapshot = persistActiveSnapshotNow();
+      setShowSubmitModal(false);
+      onRequireSignIn?.({ action: 'submit', snapshot });
+      showToast?.('Sign in to save your score and unlock full analysis.', 'info');
+      return;
+    }
+    setShowSubmitModal(true);
+  }, [isGuest, onRequireSignIn, persistActiveSnapshotNow, showToast]);
+
   // Auto-scroll active question button into view inside the desktop & mobile palettes
   useEffect(() => {
     const dBtn = desktopPaletteBtnRefs.current[currentIndex];
@@ -247,23 +297,8 @@ export function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onT
 
   useEffect(() => {
     if (submittedRef.current || showStartBrief) return;
-    const activeSnapshot = {
-      testId: test.id,
-      testTitle: test.title,
-      mode,
-      currentIndex,
-      answers,
-      visited,
-      marked,
-      questionTimes,
-      endTimeMs: mode === 'timed' ? endTimeRef.current : null,
-      startedAt: startTimeRef.current
-    };
-    try {
-      window.localStorage.setItem(ACTIVE_TEST_KEY, JSON.stringify(activeSnapshot));
-    } catch {}
-    offlineCache.saveActiveTest(activeSnapshot);
-  }, [test.id, test.title, mode, currentIndex, answers, visited, marked, questionTimes, showStartBrief]);
+    persistActiveSnapshotNow();
+  }, [persistActiveSnapshotNow, showStartBrief]);
 
   const finalizeSubmit = useCallback(() => {
     if (submittedRef.current) return;
@@ -317,12 +352,33 @@ export function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onT
     });
   }, [answers, currentQ, marksNegative, marksPositive, onSubmit, questionTimes, questions, test]);
 
+  const consumedGuestActionRef = useRef(null);
+  const guestExpiryPromptedRef = useRef(false);
+  useEffect(() => {
+    if (!guestAction || guestAction.action !== 'submit' || submittedRef.current) return;
+    if (consumedGuestActionRef.current === guestAction.nonce) return;
+    consumedGuestActionRef.current = guestAction.nonce;
+    setShowSubmitModal(false);
+    playSuccess();
+    finalizeSubmit();
+    onGuestActionConsumed?.(guestAction.nonce);
+  }, [finalizeSubmit, guestAction, onGuestActionConsumed]);
+
   useEffect(() => {
     if (mode !== 'timed' || showStartBrief) return;
     const syncTimer = () => {
       const rem = Math.max(0, Math.ceil((endTimeRef.current - Date.now()) / 1000));
       setSecondsLeft(rem);
-      if (rem <= 0) finalizeSubmit();
+      if (rem <= 0) {
+        if (isGuest) {
+          if (!guestExpiryPromptedRef.current) {
+            guestExpiryPromptedRef.current = true;
+            requestSubmit();
+          }
+        } else {
+          finalizeSubmit();
+        }
+      }
     };
     const interval = setInterval(syncTimer, 500);
     document.addEventListener('visibilitychange', syncTimer);
@@ -330,7 +386,7 @@ export function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onT
       clearInterval(interval);
       document.removeEventListener('visibilitychange', syncTimer);
     };
-  }, [mode, showStartBrief, finalizeSubmit]);
+  }, [mode, showStartBrief, finalizeSubmit, isGuest, requestSubmit]);
 
   useEffect(() => {
     if (currentQ && !showStartBrief) setVisited((prev) => ({ ...prev, [currentQ.id]: true }));
@@ -477,7 +533,7 @@ export function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onT
             {mode === 'timed' && (
               <button
                 type="button"
-                onClick={() => { playTick(); setShowSubmitModal(true); }}
+                onClick={() => { playTick(); requestSubmit(); }}
                 className="rk-btn-primary min-h-[40px] px-3.5 rk-caption shrink-0"
               >
                 Submit
@@ -807,7 +863,7 @@ export function TestEngineScreen({ session, isDark, onToggleTheme, mistakes, onT
             ) : mode === 'timed' ? (
               <button
                 type="button"
-                onClick={() => setShowSubmitModal(true)}
+                onClick={requestSubmit}
                 className="rk-btn-primary min-h-[48px] px-5 rk-body font-bold flex-1 sm:flex-none"
               >
                 Finish Test

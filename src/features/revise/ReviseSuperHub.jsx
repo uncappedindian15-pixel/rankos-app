@@ -3,6 +3,7 @@ import { motion, AnimatePresence, useMotionValue, useReducedMotion, useTransform
 import {
   AlertTriangle,
   ArrowRight,
+  Cloud,
   Award,
   Check,
   CheckCircle2,
@@ -22,7 +23,19 @@ const RK_SPRINGS = {
   reward: { type: 'spring', stiffness: 180, damping: 20, mass: 1.0 }
 };
 
-export function ReviseSuperHub({ appState, setAppState, segment, setSegment, isDark, showToast, onMasterMistake, onOpenNote, onPracticeMistakes }) {
+export function ReviseSuperHub({
+  appState,
+  setAppState,
+  segment,
+  setSegment,
+  isDark,
+  showToast,
+  onMasterMistake,
+  onOpenNote,
+  onPracticeMistakes,
+  isGuest = false,
+  onRequireSignIn
+}) {
   const { mistakes, exams, notes, bookmarkedNotes } = appState;
   const [examFilter, setExamFilter] = useState('All');
   const [subjectFilter, setSubjectFilter] = useState('All');
@@ -157,16 +170,33 @@ export function ReviseSuperHub({ appState, setAppState, segment, setSegment, isD
                   Clear each mistake to lock in <span className="font-mono-num font-bold text-[var(--rk-gold-ink)]">+15 XP</span> and close gaps before exam day.
                 </p>
               </div>
-              {filteredMistakes.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => onPracticeMistakes(filteredMistakes)}
-                  className="rk-btn-primary min-h-[44px] px-4 rk-caption font-bold flex items-center gap-1.5"
-                >
-                  <Play size={13} fill="currentColor" />
-                  <span>Drill Queue ({filteredMistakes.length})</span>
-                </button>
-              )}
+              <div className="flex items-center gap-2 flex-wrap justify-end">
+                {filteredMistakes.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => onPracticeMistakes(filteredMistakes)}
+                    className="rk-btn-primary min-h-[44px] px-4 rk-caption font-bold flex items-center gap-1.5"
+                  >
+                    <Play size={13} fill="currentColor" />
+                    <span>Drill Queue ({filteredMistakes.length})</span>
+                  </button>
+                )}
+                {isGuest ? (
+                  <button
+                    type="button"
+                    onClick={() => onRequireSignIn?.({ action: 'mistakes' })}
+                    className="rk-btn-secondary min-h-[44px] px-3.5 rounded-full rk-caption font-bold flex items-center gap-1.5"
+                  >
+                    <Cloud size={14} />
+                    <span>Sync Vault</span>
+                  </button>
+                ) : (
+                  <span className="rk-pill-mint min-h-[36px] px-3 rounded-full rk-caption font-bold inline-flex items-center gap-1.5">
+                    <Cloud size={13} />
+                    <span>Cloud synced</span>
+                  </span>
+                )}
+              </div>
             </div>
 
             <div className="space-y-1.5">
