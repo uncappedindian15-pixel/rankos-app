@@ -1,6 +1,7 @@
 # RANKOS Soft redesign: foundation-first world-class plan (v2)
 
-Status: Part 1 (foundation) and Part 2 (components) DONE. Parts 3 onward pending, one at a time.
+Status: Parts 1 (foundation), 2 (components) and 3 (avatars, illustrations) DONE. Parts 4 onward pending, one at a time.
+Part 3 deviation: avatars and illustrations are code (SVG in src/design-system/soft-avatars.jsx), not generated images. Reason: one consistent style, tiny size, tokens-aligned colours. Known: empty-state tile stays light in dark mode (fix in Part 14).
 Supersedes v1. The Soft tokens from commit e974ea4 and cockpit overrides from dd1c97a are
 temporary scaffolding and will be replaced by Part 1.
 

@@ -21,6 +21,7 @@ import '../src/design-system/soft-theme.css';
 import { Card, Button, Chip, Skeleton, ProgressRing, EmptyState, StatTile, SegmentedControl } from '../src/design-system/index.jsx';
 import { ProgressBar, DayStrip, Avatar, Toggle, Checkbox, TextField, Sheet, Toast } from '../src/design-system/soft-components.jsx';
 import { Flame } from 'lucide-react';
+import { AVATARS, AvatarArt, EmptyArt } from '../src/design-system/soft-avatars.jsx';
 
 const params = new URLSearchParams(window.location.search);
 const THEME = params.get('theme') === 'dark' ? 'dark' : 'light';
@@ -92,6 +93,27 @@ function Story() {
             </div>
           </div>
           <DayStrip days={days} />
+        </Section>
+
+        <Section title="Avatars (12, original)">
+          <div className="grid grid-cols-4 gap-3">
+            {AVATARS.map((a) => (
+              <div key={a.id} className="flex flex-col items-center gap-1.5">
+                <span className="block w-[64px] h-[64px] rounded-full overflow-hidden shadow-[var(--rk-elev-1)]">
+                  <AvatarArt skin={a.skin} hair={a.hair} hairColor={a.hairColor} acc={a.acc} outfit={a.outfit} bg={a.bg} />
+                </span>
+                <span className="text-[11px] font-bold text-[var(--rk-muted)] text-center leading-tight">{a.label}</span>
+              </div>
+            ))}
+          </div>
+        </Section>
+
+        <Section title="Empty-state illustrations">
+          <div className="grid grid-cols-4 gap-3">
+            {['no-test', 'no-notes', 'no-mistakes', 'offline'].map((k) => (
+              <div key={k} className="w-full aspect-square rounded-[22px] overflow-hidden"><EmptyArt kind={k} /></div>
+            ))}
+          </div>
         </Section>
 
         <Section title="Avatar">
