@@ -18,6 +18,8 @@ function greetingPrefix(date = new Date()) {
 export function HomeGreeting({ name, streakDays = 0, goalsDone = 0, goalsTotal = 3, daysLeft = null, examName = 'your exam', weekActivity = [] }) {
   const reduce = useReducedMotion();
   const raw = String(name || '').trim().split(/\s+/)[0] || '';
+  // name === undefined/null means the user has not hydrated yet: show a neutral skeleton, never the 'Aspirant' fallback.
+  const notHydrated = name === undefined || name === null;
   const first = raw && raw.toLowerCase() !== 'guest' ? raw : 'Aspirant';
   const pct = goalsTotal > 0 ? Math.round((goalsDone / goalsTotal) * 100) : 0;
   const maxCount = Math.max(1, ...weekActivity.map((d) => d.count));
@@ -55,7 +57,9 @@ export function HomeGreeting({ name, streakDays = 0, goalsDone = 0, goalsTotal =
         className="mt-1 text-[44px] sm:text-[52px] leading-[0.95] text-[var(--rk-ink)] break-words"
         style={{ fontFamily: "'Instrument Serif', 'Noto Sans Devanagari', serif", fontStyle: 'italic', fontWeight: 400 }}
       >
-        {first}
+        {notHydrated ? (
+          <span aria-hidden="true" className="inline-block h-[40px] w-40 sm:w-52 rounded-xl bg-[var(--rk-surface-3)] align-middle" />
+        ) : first}
       </h1>
 
       <div className="mt-4 grid grid-cols-[auto_1fr] gap-x-5 gap-y-4 items-end">

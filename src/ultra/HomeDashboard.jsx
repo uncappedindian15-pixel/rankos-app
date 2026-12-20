@@ -33,6 +33,7 @@ function getMockType(test, getTestQuestionCount) {
 // Exam-first Home command center. It intentionally keeps one cockpit, one smart
 // queue, and one knowledge capsule so the first screen answers "what next?".
 export function UltraHomeDashboard({
+  hydrated = true,
   appState,
   setAppState,
   targetExam,
@@ -266,7 +267,7 @@ export function UltraHomeDashboard({
       progressLabel: examNotes.length > 0
         ? `${bookmarkedExamNoteCount}/${examNotes.length} notes saved`
         : `${formatCount(appState.mistakes.length, 'mistake')} to review`,
-      detail: `${formatCount(examNotes.length, 'note')} · ${formatCount(appState.mistakes.length, 'mistake')}`
+      detail: `${formatCount(examNotes.length, 'note')} written · ${formatCount(appState.mistakes.length, 'mistake')}`
     }
   ];
 
@@ -290,7 +291,7 @@ export function UltraHomeDashboard({
 
       <motion.section variants={BENTO_ITEM} aria-label="Greeting">
         <HomeGreeting
-          name={appState.user?.displayName}
+          name={hydrated ? appState.user?.displayName : undefined}
           streakDays={streakDays}
           goalsDone={doneCount}
           goalsTotal={dailyGoals.length || 3}

@@ -130,9 +130,9 @@ export function ReviseSuperHub({
       {/* Animated Segmented Control */}
       <div className="rk-surface-sunken p-1.5 rounded-[16px] grid grid-cols-3 gap-1 max-w-lg">
         {[
-          { id: 'mistakes', label: `Mistakes · ${formatCount(mistakes.length, 'item')}` },
+          { id: 'mistakes', label: `Mistakes (${mistakes.length})` },
           { id: 'flashcards', label: 'Flashcards' },
-          { id: 'saved', label: `Saved · ${formatCount(savedNotesList.length, 'note')}` }
+          { id: 'saved', label: `Saved (${savedNotesList.length})` }
         ].map((seg) => {
           const active = segment === seg.id;
           return (
@@ -150,7 +150,7 @@ export function ReviseSuperHub({
                   className="absolute inset-0 rounded-[12px] bg-[var(--rk-action)]"
                 />
               )}
-              <span className="relative z-10">{seg.label}</span>
+              <span className="relative z-10 whitespace-nowrap">{seg.label}</span>
             </button>
           );
         })}
