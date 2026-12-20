@@ -143,7 +143,7 @@ export function UltraExamsDirectory({
             const doneCount = doneSet.size;
             const masteryPct = tCount > 0 ? Math.min(100, Math.round((doneCount / tCount) * 100)) : 0;
             const isTarget = targetExamId === exam.id;
-            const code = (exam.short || (exam.name === 'NEET UG' ? 'NEET' : exam.name) || 'EX').toUpperCase().slice(0, 6);
+            const code = (exam.short || (exam.name === 'NEET UG' ? 'NEET' : exam.name) || 'EX').toUpperCase();
 
             return (
               <motion.div
@@ -171,7 +171,7 @@ export function UltraExamsDirectory({
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
-                    <span className="rk-hardware-squircle w-11 h-11 flex items-center justify-center font-display text-[10px] font-extrabold tracking-tight whitespace-nowrap shrink-0">
+                    <span className="rk-hardware-squircle min-w-[44px] max-w-[64px] min-h-[44px] px-1.5 py-1 flex items-center justify-center text-center font-display text-[10px] font-extrabold leading-[1.1] tracking-tight whitespace-normal break-words shrink-0">
                       {code}
                     </span>
                     <div className="flex items-center gap-1.5 flex-wrap justify-end">

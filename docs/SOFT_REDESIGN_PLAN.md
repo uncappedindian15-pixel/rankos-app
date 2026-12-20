@@ -1,6 +1,6 @@
 # RANKOS Soft redesign: foundation-first world-class plan (v2)
 
-Status: Parts 1 to 5 DONE (Home: bento accents unified to cobalt, capsule card accents soft; hero and cockpit kept). Parts 6 onward pending, one at a time.
+Status: Parts 1 to 5 DONE (Home: bento accents unified to cobalt, capsule card accents soft; hero and cockpit kept). Part 6 DONE (Exams: exam code badge no longer clips, e.g. JEE MAIN; cards and filters already soft). Parts 7 onward pending, one at a time.
 Part 4 decision (change from 5-slot idea): dock keeps 4 tabs (Home, Practice, Revise, Stats) plus the centre quick-launch key, because it is an existing feature entry point (Blitz, Focus, Mistake drill, Leaderboard). Profile stays reached from the header avatar. Tab id 'insights' and label 'Stats' are unchanged.
 Part 3 deviation: avatars and illustrations are code (SVG in src/design-system/soft-avatars.jsx), not generated images. Reason: one consistent style, tiny size, tokens-aligned colours. Known: empty-state tile stays light in dark mode (fix in Part 14).
 Supersedes v1. The Soft tokens from commit e974ea4 and cockpit overrides from dd1c97a are
