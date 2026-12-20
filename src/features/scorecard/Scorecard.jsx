@@ -320,7 +320,8 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
       }
       const bucket = map[sub];
       bucket.total += 1;
-      bucket.timeSec += questionTimes?.[q.id] || 0;
+      const qSeconds = Number(questionTimes?.[q.id]);
+      bucket.timeSec += Number.isFinite(qSeconds) ? Math.max(0, qSeconds) : 0;
       const sel = answers?.[q.id];
       if (sel === undefined || sel === null) bucket.skipped += 1;
       else if (sel === q.correct_index) bucket.correct += 1;
@@ -416,7 +417,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
     : questions.filter((q) => {
         const sel = answers[q.id];
         if (filter === 'Correct') return sel === q.correct_index;
-        if (filter === 'Wrong') return sel !== undefined && sel !== q.correct_index;
+        if (filter === 'Wrong') return sel !== undefined && sel !== null && sel !== q.correct_index;
         if (filter === 'Skipped') return sel === undefined || sel === null;
         return true;
       }));
