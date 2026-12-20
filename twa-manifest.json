@@ -1,0 +1,19 @@
+{
+  "packageId": "com.rankos.app",
+  "host": "rankos-app-gamma.vercel.app",
+  "name": "RANKOS — Exam Intelligence",
+  "launcherName": "RANKOS",
+  "display": "standalone",
+  "startUrl": "/",
+  "webManifestUrl": "https://rankos-app-gamma.vercel.app/manifest.json",
+  "iconUrl": "https://rankos-app-gamma.vercel.app/icon-512.png",
+  "maskableIconUrl": "https://rankos-app-gamma.vercel.app/icon-maskable-512.png",
+  "themeColor": "#05070D",
+  "navigationColor": "#05070D",
+  "backgroundColor": "#05070D",
+  "splashScreenFadeOutDuration": 300,
+  "orientation": "portrait",
+  "fallbackType": "customtabs",
+  "enableNotifications": true,
+  "fullScopeUrl": "https://rankos-app-gamma.vercel.app/"
+}

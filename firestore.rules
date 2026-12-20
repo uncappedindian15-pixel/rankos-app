@@ -1,0 +1,130 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function changedOnly(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    match /users/{uid} {
+      // Admin SDK creates/updates operational fields such as xp, plan and entitlements.
+      allow read: if isSelf(uid) || isAdmin();
+      allow create: if isAdmin() || (isSelf(uid)
+        && request.resource.data.keys().hasOnly([
+          'displayName', 'avatar', 'accentSkin', 'targetExam', 'examDate', 'liteMode'
+        ]));
+      allow update: if isAdmin() || (isSelf(uid) && changedOnly([
+        'displayName', 'avatar', 'accentSkin', 'targetExam', 'examDate', 'liteMode'
+      ]));
+      allow delete: if isAdmin();
+    }
+
+    match /attempts/{attemptId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
+    match /mistake_vault/{mistakeId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
+    match /leaderboard/{uid} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /active_sessions/{sessionId} {
+      allow read, write: if false;
+    }
+
+    match /payment_events/{paymentId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /creator_commissions/{commissionId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /test_private/{testId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /test_keys/{testId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /private_tests/{testId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Public catalog metadata and legacy public test documents remain readable.
+    // New publishing uses R2 public artifacts; answer keys are never written there.
+    match /test_meta/{testId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /tests/{testId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Kept for migration compatibility with old public Firestore test packs.
+    // New answer keys are stored in test_private and R2 private storage.
+    match /test_questions/{testId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /notes/{noteId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /exam_config/{examId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /exam_votes/{voteId} {
+      allow read: if true;
+      allow create: if signedIn()
+        && voteId == request.auth.uid + '_' + request.resource.data.examId
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['examId', 'uid', 'referralUid', 'createdAt']);
+      allow update, delete: if false;
+    }
+
+    match /question_reports/{reportId} {
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+          'reportId', 'testId', 'questionId', 'uid', 'issueType', 'message', 'status', 'createdAt'
+        ]);
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /app_settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Everything not explicitly listed above is denied by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -260,25 +260,34 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
     { name: 'Skipped', value: attempt.skipped, color: '#94A3B8' }
   ];
 
-  const [loadedQuestions, setLoadedQuestions] = useState(() => (Array.isArray(test?.questions) ? test.questions : []));
+  const testQuestions = useMemo(() => (Array.isArray(test?.questions) ? test.questions : []), [test?.questions]);
+  const attemptQuestions = useMemo(() => (Array.isArray(attempt?.questions) ? attempt.questions : []), [attempt?.questions]);
+  const testHasAnswerKeys = testQuestions.some((question) => Number.isInteger(question?.correct_index));
+  const [loadedQuestions, setLoadedQuestions] = useState(() => (
+    testHasAnswerKeys ? testQuestions : attemptQuestions.length > 0 ? attemptQuestions : testQuestions
+  ));
   const [loadingSolutions, setLoadingSolutions] = useState(false);
 
   useEffect(() => {
-    if (Array.isArray(test?.questions) && test.questions.length > 0) {
-      setLoadedQuestions(test.questions);
+    if (testHasAnswerKeys && testQuestions.length > 0) {
+      setLoadedQuestions(testQuestions);
+      return;
+    }
+    if (attemptQuestions.length > 0) {
+      setLoadedQuestions(attemptQuestions);
       return;
     }
     if (!attempt?.testId) return;
     let active = true;
     setLoadingSolutions(true);
     const versionHash = test?.versionHash || test?.contentHash || test?.updatedAt?.seconds || 'latest';
-    dbService.fetchTestQuestions(attempt.testId, versionHash).then((qs) => {
+    dbService.fetchTestQuestions(attempt.testId, versionHash, test?.publicPath).then((qs) => {
       if (!active) return;
       if (Array.isArray(qs) && qs.length > 0) setLoadedQuestions(qs);
       setLoadingSolutions(false);
     });
     return () => { active = false; };
-  }, [test, attempt?.testId]);
+  }, [attempt?.testId, attemptQuestions, test, testHasAnswerKeys, testQuestions]);
 
   const questions = loadedQuestions;
   const subjectBreakdown = useMemo(() => {

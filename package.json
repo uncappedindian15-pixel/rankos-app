@@ -10,7 +10,9 @@
     "validate:content": "node scripts/validate-question-bank.mjs"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1194.0",
     "firebase": "^10.14.1",
+    "firebase-admin": "^14.7.0",
     "framer-motion": "^11.11.17",
     "idb-keyval": "^6.3.0",
     "lucide-react": "^0.454.0",

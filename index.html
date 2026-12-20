@@ -65,8 +65,9 @@
     </style>
     <script>
       try {
-        var raw = localStorage.getItem('rankos_app_v1');
-        if (raw && raw.indexOf('"theme":"light"') !== -1) document.documentElement.classList.add('rk-pre-light');
+        var raw = localStorage.getItem('rankos_prod_state_v4') || localStorage.getItem('rankos_app_v1');
+        var parsed = raw ? JSON.parse(raw) : null;
+        if (parsed && parsed.theme === 'light') document.documentElement.classList.add('rk-pre-light');
       } catch (e) {}
     </script>
   </head>

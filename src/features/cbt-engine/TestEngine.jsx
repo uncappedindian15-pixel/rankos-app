@@ -47,7 +47,7 @@ export function TestEngineScreen({
   guestAction,
   onGuestActionConsumed
 }) {
-  const { test, mode, resumeData } = session;
+  const { test, mode, resumeData, serverBacked = false } = session;
   const questions = test.questions || [];
   const marking = useMemo(() => getEffectiveMarking(test), [test]);
   const marksPositive = marking.positive;
@@ -105,6 +105,7 @@ export function TestEngineScreen({
   const qEnteredAtRef = useRef(Date.now());
   const lastQIdRef = useRef(questions[resumeData?.currentIndex || 0]?.id);
   const submittedRef = useRef(false);
+  const tabSwitchCountRef = useRef(0);
   const desktopPaletteBtnRefs = useRef({});
   const mobilePaletteBtnRefs = useRef({});
   const currentQ = questions[currentIndex];
@@ -303,13 +304,26 @@ export function TestEngineScreen({
   const finalizeSubmit = useCallback(() => {
     if (submittedRef.current) return;
     submittedRef.current = true;
-    offlineCache.clearActiveTest();
-    try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
     const now = Date.now();
     const finalQTimes = { ...questionTimes };
     if (currentQ) {
       finalQTimes[currentQ.id] = (finalQTimes[currentQ.id] || 0) + Math.max(1, Math.round((now - qEnteredAtRef.current) / 1000));
     }
+    if (serverBacked) {
+      // Keep the recovery snapshot until the server confirms grading. A transient
+      // network failure must not erase a timed paper that can still be retried after reload.
+      onSubmit({
+        __serverSubmit: true,
+        attemptId: `att_${Date.now()}`,
+        testId: test.id,
+        responses: answers,
+        perQuestionSeconds: finalQTimes,
+        tabSwitchCount: tabSwitchCountRef.current
+      });
+      return;
+    }
+    offlineCache.clearActiveTest();
+    try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
     const elapsedSec = Math.max(1, Math.round((now - startTimeRef.current) / 1000));
     let correct = 0;
     let wrong = 0;
@@ -329,7 +343,7 @@ export function TestEngineScreen({
     const avgTimeSec = Math.round(elapsedSec / Math.max(1, questions.length));
     const scorePct = maxScore > 0 ? Math.max(0, Math.round((rawScore / maxScore) * 100)) : 0;
 
-    onSubmit({
+    const fallbackAttempt = {
       id: `att_${Date.now()}`,
       testId: test.id,
       examId: test.exam_id,
@@ -349,8 +363,9 @@ export function TestEngineScreen({
       avgTimeSec,
       questionTimes: finalQTimes,
       answers
-    });
-  }, [answers, currentQ, marksNegative, marksPositive, onSubmit, questionTimes, questions, test]);
+    };
+    onSubmit(fallbackAttempt);
+  }, [answers, currentQ, marksNegative, marksPositive, mode, onSubmit, questionTimes, questions, serverBacked, test]);
 
   const consumedGuestActionRef = useRef(null);
   const guestExpiryPromptedRef = useRef(false);
@@ -387,6 +402,17 @@ export function TestEngineScreen({
       document.removeEventListener('visibilitychange', syncTimer);
     };
   }, [mode, showStartBrief, finalizeSubmit, isGuest, requestSubmit]);
+
+  useEffect(() => {
+    if (mode !== 'timed') return undefined;
+    const handleVisibility = () => {
+      if (!showStartBrief && document.visibilityState === 'hidden') {
+        tabSwitchCountRef.current += 1;
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, [mode, showStartBrief]);
 
   useEffect(() => {
     if (currentQ && !showStartBrief) setVisited((prev) => ({ ...prev, [currentQ.id]: true }));
@@ -452,7 +478,7 @@ export function TestEngineScreen({
   const isUrgent = mode === 'timed' && !showStartBrief && secondsLeft < 300;
   const isCritical = mode === 'timed' && !showStartBrief && secondsLeft < 60;
   const selectedOpt = answers[currentQ.id];
-  const isPracticeAnswered = mode === 'practice' && selectedOpt !== undefined;
+  const isPracticeAnswered = mode === 'practice' && selectedOpt !== undefined && Number.isInteger(currentQ?.correct_index);
   const mistakeKey = `${test.id}__${currentQ.id}`;
   const isSavedMistake = mistakes.some((m) => m.key === mistakeKey);
   const attemptedCount = Object.keys(answers).length;
@@ -860,13 +886,13 @@ export function TestEngineScreen({
                 <span>{posInVisible >= visibleIndices.length - 1 && nextSectionObj ? `Next: ${nextSectionObj.name}` : 'Save & Next'}</span>
                 <ChevronRight size={16} />
               </button>
-            ) : mode === 'timed' ? (
+            ) : mode === 'timed' || serverBacked ? (
               <button
                 type="button"
                 onClick={requestSubmit}
                 className="rk-btn-primary min-h-[48px] px-5 rk-body font-bold flex-1 sm:flex-none"
               >
-                Finish Test
+                {mode === 'timed' ? 'Finish Test' : 'Finish Practice'}
               </button>
             ) : (
               <button

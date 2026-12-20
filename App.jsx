@@ -27,6 +27,8 @@ import {
   dbService
 } from './src/services/firebase';
 import { offlineCache } from './src/services/offlineCache';
+import { ApiClientError, startServerTest, submitServerTest } from './src/services/apiClient';
+import { PassModal } from './src/features/billing/PassModal.jsx';
 import { RichMathText, getBilingualText, isValidBilingualSolutionField } from './src/shared/content.jsx';
 import { ReviseSuperHub } from './src/features/revise/ReviseSuperHub.jsx';
 import { TestEngineScreen } from './src/features/cbt-engine/TestEngine.jsx';
@@ -93,7 +95,6 @@ import {
   Share2,
   Calendar,
   Newspaper,
-  WifiOff,
   Cpu,
   Globe,
   Scale,
@@ -628,29 +629,23 @@ function downloadCsvFile(filename, headers, rows) {
 const OWNER_FIRESTORE_RULES_SNIPPET = `rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isOwner() {
-      return request.auth != null && request.auth.token.email == '${OWNER_EMAIL}';
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+    match /users/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create: if isAdmin() || (signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['displayName', 'avatar', 'accentSkin', 'targetExam', 'examDate', 'liteMode']));
+      allow update: if isAdmin() || (signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'avatar', 'accentSkin', 'targetExam', 'examDate', 'liteMode']));
     }
-    match /users/{userId} {
-      allow read: if (request.auth != null && request.auth.uid == userId) || isOwner();
-      allow write: if request.auth != null && request.auth.uid == userId;
-    }
-    match /app_settings/{docId} {
-      allow read: if true;
-      allow write: if isOwner();
-    }
-    match /leaderboard/{uid} {
-      allow read: if true;
-      allow write: if request.auth != null && request.auth.uid == uid;
-    }
-    match /question_reports/{reportId} {
-      allow create: if request.auth != null;
-      allow read, update, delete: if isOwner();
-    }
-    match /{col}/{docId} {
-      allow read: if col in ['tests', 'test_meta', 'test_questions', 'notes', 'exam_config', 'exam_votes'];
-      allow write: if isOwner() || (col == 'exam_votes' && request.auth != null);
-    }
+    match /leaderboard/{uid} { allow read: if true; allow write: if isAdmin(); }
+    match /attempts/{attemptId} { allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid); allow write: if isAdmin(); }
+    match /mistake_vault/{mistakeId} { allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid); allow write: if isAdmin(); }
+    match /question_reports/{reportId} { allow create: if signedIn() && request.resource.data.uid == request.auth.uid; allow read, update, delete: if isAdmin(); }
+    match /exam_votes/{voteId} { allow read: if true; allow create: if signedIn() && request.resource.data.uid == request.auth.uid; }
+    match /app_settings/{settingId} { allow read: if true; allow write: if isAdmin(); }
+    match /test_private/{testId} { allow read, write: if isAdmin(); }
+    match /{collection}/{docId} { allow read: if collection in ['tests', 'test_meta', 'test_questions', 'notes', 'exam_config']; allow write: if isAdmin(); }
   }
 }`;
 
@@ -2894,24 +2889,62 @@ const NAV_TABS = [
   { id: 'insights', label: 'Insights', icon: BarChart3 }
 ];
 
+const BOOT_SESSION_FLAG = '__rankosInitialBootDone';
+function hasCompletedBootInThisDocument() {
+  return typeof window !== 'undefined' && window[BOOT_SESSION_FLAG] === true;
+}
+
 export default function App() {
   const browserEnv = useMemo(() => getBrowserEnv(), []);
   const [appState, setAppState] = useState(() => {
     const saved = dbService.loadLocal();
+    const cachedCatalog = dbService.readCatalogCache();
     const guestUser = authService.buildGuestUser();
-    if (saved && typeof saved === 'object') {
-      const todayKey = getLocalDateKey();
-      const goalsFresh = saved.dailyGoalsDate === todayKey && Array.isArray(saved.dailyGoals) && saved.dailyGoals.length > 0
-        ? saved.dailyGoals
-        : getFreshDailyGoals();
-      return { ...createDefaultState(), ...saved, user: saved.user || guestUser, dailyGoals: goalsFresh, dailyGoalsDate: todayKey };
+    const baseState = saved && typeof saved === 'object'
+      ? (() => {
+          const todayKey = getLocalDateKey();
+          const goalsFresh = saved.dailyGoalsDate === todayKey && Array.isArray(saved.dailyGoals) && saved.dailyGoals.length > 0
+            ? saved.dailyGoals
+            : getFreshDailyGoals();
+          return { ...createDefaultState(), ...saved, user: saved.user || guestUser, dailyGoals: goalsFresh, dailyGoalsDate: todayKey };
+        })()
+      : { ...createDefaultState(), user: guestUser };
+
+    // Use the synchronous local catalog cache for the first paint. The network/IndexedDB
+    // refresh continues after auth resolves and never needs to cover the home screen.
+    if (Array.isArray(cachedCatalog?.tests) && cachedCatalog.tests.length > 0) {
+      return {
+        ...baseState,
+        tests: cachedCatalog.tests,
+        notes: Array.isArray(cachedCatalog.notes) && cachedCatalog.notes.length > 0 ? cachedCatalog.notes : baseState.notes,
+        gkCapsules: Array.isArray(cachedCatalog.globalSettings?.gkCapsules) && cachedCatalog.globalSettings.gkCapsules.length > 0
+          ? cachedCatalog.globalSettings.gkCapsules
+          : baseState.gkCapsules
+      };
     }
-    return { ...createDefaultState(), user: guestUser };
+    return baseState;
   });
 
   // Firebase Auth & Cloud Firestore Live Status
-  // Guest mode renders immediately; Firebase auth hydrates in the background.
-  const [authChecking, setAuthChecking] = useState(false);
+  // Keep the one initial splash visible until the first Auth callback (or the 1.5s safety timeout).
+  const [authChecking, setAuthChecking] = useState(true);
+  const [initialBootDone, setInitialBootDone] = useState(() => hasCompletedBootInThisDocument());
+  const hasBootedRef = useRef(hasCompletedBootInThisDocument());
+  const initialAuthResolvedRef = useRef(false);
+  const authUidRef = useRef(null);
+  const bootTimeoutRef = useRef(null);
+  const catalogHydratedRef = useRef(false);
+  const finishInitialBoot = useCallback(() => {
+    if (hasBootedRef.current) {
+      setInitialBootDone(true);
+      setAuthChecking(false);
+      return;
+    }
+    hasBootedRef.current = true;
+    if (typeof window !== 'undefined') window[BOOT_SESSION_FLAG] = true;
+    setInitialBootDone(true);
+    setAuthChecking(false);
+  }, []);
   const [googleSigningIn, setGoogleSigningIn] = useState(false);
   const [sandboxAuthFallback, setSandboxAuthFallback] = useState(false);
   const [cloudStatus, setCloudStatus] = useState('checking'); // 'checking' | 'live' | 'fallback'
@@ -2919,6 +2952,7 @@ export default function App() {
   const [profileReadyUid, setProfileReadyUid] = useState(null);
   const [profileLoadError, setProfileLoadError] = useState(false);
   const [legalModal, setLegalModal] = useState(null); // null | 'privacy' | 'terms'
+  const [passModalOpen, setPassModalOpen] = useState(false);
   const installPromptRef = useRef(null);
   const [installPromptReady, setInstallPromptReady] = useState(false);
   const [isInstalledPwa, setIsInstalledPwa] = useState(() => browserEnv.isStandalone);
@@ -3082,6 +3116,30 @@ export default function App() {
     });
     return () => { mounted = false; };
   }, [unfinishedTest]);
+
+  // IndexedDB is asynchronous, so hydrate it as soon as possible when localStorage
+  // did not already provide a catalog for the first authenticated/guest paint.
+  useEffect(() => {
+    let mounted = true;
+    const localCatalog = dbService.readCatalogCache();
+    if (Array.isArray(localCatalog?.tests) && localCatalog.tests.length > 0) {
+      catalogHydratedRef.current = true;
+      return () => { mounted = false; };
+    }
+    offlineCache.getCatalogManifest().then((manifest) => {
+      if (!mounted || catalogHydratedRef.current || !Array.isArray(manifest?.tests) || manifest.tests.length === 0) return;
+      catalogHydratedRef.current = true;
+      setAppState((prev) => ({
+        ...prev,
+        tests: manifest.tests,
+        notes: Array.isArray(manifest.notes) && manifest.notes.length > 0 ? manifest.notes : prev.notes,
+        gkCapsules: Array.isArray(manifest.globalSettings?.gkCapsules) && manifest.globalSettings.gkCapsules.length > 0
+          ? manifest.globalSettings.gkCapsules
+          : prev.gkCapsules
+      }));
+    });
+    return () => { mounted = false; };
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -3352,6 +3410,7 @@ export default function App() {
       return;
     }
     setCloudStatus('live');
+    if (Array.isArray(res.tests) && res.tests.length > 0) catalogHydratedRef.current = true;
     setAppState((prev) => {
       const nextTests = Array.isArray(res.tests) && res.tests.length > 0 ? res.tests : prev.tests;
       const nextNotes = Array.isArray(res.notes) && res.notes.length > 0 ? res.notes : prev.notes;
@@ -3374,117 +3433,151 @@ export default function App() {
     }
   }, []);
 
-  // Load Redirect Result & Listen to Real Firebase Auth Session
+  // Load the first Firebase Auth result before leaving the single initial splash.
+  // Profile/catalog reads remain background work after the shell is visible.
   useEffect(() => {
     let mounted = true;
-    authService.checkRedirectResult().then((redirectUser) => {
-      if (mounted && redirectUser) {
-        setAppState((prev) => ({ ...prev, user: redirectUser }));
+    const resolveInitialAuth = () => {
+      if (initialAuthResolvedRef.current) return;
+      initialAuthResolvedRef.current = true;
+      if (bootTimeoutRef.current) {
+        window.clearTimeout(bootTimeoutRef.current);
+        bootTimeoutRef.current = null;
       }
-    });
+    };
+
+    bootTimeoutRef.current = window.setTimeout(() => {
+      if (!mounted || initialAuthResolvedRef.current) return;
+      initialAuthResolvedRef.current = true;
+      bootTimeoutRef.current = null;
+      setAppState((prev) => ({
+        ...prev,
+        user: prev.user || authService.buildGuestUser()
+      }));
+      // Offline/slow-auth safety valve: guest-first access still opens after 1.5s.
+      finishInitialBoot();
+    }, 1500);
 
     const unsub = authService.onAuthChange(async (fbUser) => {
       if (!mounted) return;
+      resolveInitialAuth();
+      if (fbUser && authUidRef.current === fbUser.uid) {
+        // A later callback may only contain the hydrated admin claim. Update the
+        // identity without restarting profile/catalog hydration or the boot sequence.
+        setAppState((prev) => ({ ...prev, user: fbUser }));
+        return;
+      }
+      authUidRef.current = fbUser?.uid || null;
+
       if (fbUser) {
         const guestHandoff = authService.readGuestHandoff();
         pendingAuthIntentRef.current = guestHandoff?.pendingAction || null;
-        // Start with a clean slate for this account until its Firestore profile loads,
-        // then merge the local guest progress back in without dropping attempts or answers.
         setProfileReadyUid(null);
+        // Preserve the local cached stats/catalog for the first authenticated paint.
+        // Remote profile hydration below replaces them silently when it arrives.
         setAppState((prev) => mergeGuestProgressIntoState({
           ...prev,
-          ...createFreshUserProgress(),
           user: fbUser
         }, guestHandoff));
         setSandboxAuthFallback(false);
         setProfileLoadError(false);
-        const profileRes = await dbService.fetchUserProfile(fbUser.uid);
-        if (mounted) {
-          if (profileRes.status === 'error') {
-            // CRITICAL SAFETY FIX: Do NOT set profileReadyUid and do NOT overwrite cloud progress on network error!
-            setProfileLoadError(true);
-            setAuthChecking(false);
-            return;
-          }
-          const remoteProfile = profileRes.status === 'found' ? profileRes.data : null;
-          if (remoteProfile) {
-            const rawAttempts = Array.isArray(remoteProfile.completedAttempts) ? remoteProfile.completedAttempts : [];
-            const realAttempts = rawAttempts.filter((a) => !String(a?.id || '').startsWith('demo_att_'));
-            const hadLeakedDemo = !remoteProfile.cleanProfileV2 && rawAttempts.length > realAttempts.length;
-            const chosenExamFlag = Boolean(remoteProfile.hasSelectedExam && remoteProfile.targetExam);
-            const curWeek = getISOWeekKey();
-            const todayKey = getLocalDateKey();
+        finishInitialBoot();
 
-            if (hadLeakedDemo && realAttempts.length === 0) {
-              const cleanFresh = createFreshUserProgress();
-              setAppState((prev) => mergeGuestProgressIntoState({
-                ...prev,
-                ...cleanFresh,
-                targetExamId: chosenExamFlag ? remoteProfile.targetExam : null,
-                hasSelectedExam: chosenExamFlag,
-                user: fbUser
-              }, guestHandoff));
-              dbService.saveUserProfile(fbUser.uid, {
-                ...cleanFresh,
-                user: fbUser,
-                targetExamId: chosenExamFlag ? remoteProfile.targetExam : null,
-                hasSelectedExam: chosenExamFlag
-              });
-            } else {
-              const rawMistakes = Array.isArray(remoteProfile.savedMistakes) ? remoteProfile.savedMistakes : [];
-              const cleanMistakes = hadLeakedDemo
-                ? rawMistakes.filter((m) => m.key !== 'ssc-cgl-tier1-pyq-1__ssc-q6' && m.key !== 'aai-je-atc-pyq-1__atc-q1')
-                : rawMistakes;
-              setAppState((prev) => mergeGuestProgressIntoState({
-                ...prev,
-                targetExamId: chosenExamFlag ? remoteProfile.targetExam : null,
-                hasSelectedExam: chosenExamFlag,
-                xp: typeof remoteProfile.xp === 'number' ? remoteProfile.xp : 0,
-                weeklyXp: remoteProfile.weekKey === curWeek && typeof remoteProfile.weeklyXp === 'number' ? remoteProfile.weeklyXp : 0,
-                weekKey: curWeek,
-                streakDays: typeof remoteProfile.streak === 'number' ? remoteProfile.streak : 0,
-                lastActiveDate: remoteProfile.lastActiveDate || null,
-                focusSessionsCompleted: typeof remoteProfile.focusSessionsCompleted === 'number' ? remoteProfile.focusSessionsCompleted : 0,
-                attempts: realAttempts,
-                mistakes: cleanMistakes,
-                masteredMistakeKeys: Array.isArray(remoteProfile.masteredMistakeKeys) ? remoteProfile.masteredMistakeKeys : [],
-                mistakesClearedToday: remoteProfile.mistakesClearedDate === todayKey ? (remoteProfile.mistakesClearedToday || 0) : 0,
-                mistakesClearedDate: remoteProfile.mistakesClearedDate || null,
-                bookmarkedNotes: Array.isArray(remoteProfile.bookmarkedNotes) ? remoteProfile.bookmarkedNotes : [],
-                examDates: remoteProfile.examDates && typeof remoteProfile.examDates === 'object' ? remoteProfile.examDates : {},
-                uiLang: remoteProfile.uiLang === 'hi' ? 'hi' : prev.uiLang,
-                liteMode: typeof remoteProfile.liteMode === 'boolean' ? remoteProfile.liteMode : prev.liteMode,
-                avatarId: remoteProfile.avatarId || 'sky_fox',
-                equippedBadgeId: remoteProfile.equippedBadgeId || null,
-                bestBlitzXp: typeof remoteProfile.bestBlitzXp === 'number' ? remoteProfile.bestBlitzXp : 0,
-                dailyGoalsDate: todayKey,
-                dailyGoals: remoteProfile.dailyGoalsDate === todayKey && Array.isArray(remoteProfile.dailyGoals) && remoteProfile.dailyGoals.length > 0
-                  ? remoteProfile.dailyGoals
-                  : getFreshDailyGoals()
-              }, guestHandoff));
-            }
-          }
-          dbService.recordUserLogin(fbUser, remoteProfile);
-          setProfileReadyUid(fbUser.uid);
+        // Start catalog sync immediately, but never use it as a full-screen gate.
+        void refreshCloudCatalog(false);
+        const profileRes = await dbService.fetchUserProfile(fbUser.uid);
+        if (!mounted) return;
+        if (profileRes.status === 'error') {
+          // Keep the cached home visible. Do not overwrite local progress on a network error.
+          setProfileLoadError(true);
+          return;
         }
-        refreshCloudCatalog(false);
+        const remoteProfile = profileRes.status === 'found' ? profileRes.data : null;
+        if (remoteProfile) {
+          const rawAttempts = Array.isArray(remoteProfile.completedAttempts) ? remoteProfile.completedAttempts : [];
+          const realAttempts = rawAttempts.filter((a) => !String(a?.id || '').startsWith('demo_att_'));
+          const hadLeakedDemo = !remoteProfile.cleanProfileV2 && rawAttempts.length > realAttempts.length;
+          const chosenExamFlag = Boolean(remoteProfile.targetExam || (remoteProfile.hasSelectedExam && remoteProfile.targetExam));
+          const remoteExamDates = remoteProfile.examDates && typeof remoteProfile.examDates === 'object'
+            ? remoteProfile.examDates
+            : remoteProfile.targetExam && remoteProfile.examDate
+              ? { [remoteProfile.targetExam]: remoteProfile.examDate }
+              : {};
+          const curWeek = getISOWeekKey();
+          const todayKey = getLocalDateKey();
+
+          if (hadLeakedDemo && realAttempts.length === 0) {
+            const cleanFresh = createFreshUserProgress();
+            setAppState((prev) => mergeGuestProgressIntoState({
+              ...prev,
+              ...cleanFresh,
+              targetExamId: chosenExamFlag ? remoteProfile.targetExam : null,
+              hasSelectedExam: chosenExamFlag,
+              user: fbUser
+            }, guestHandoff));
+            dbService.saveUserProfile(fbUser.uid, {
+              ...cleanFresh,
+              user: fbUser,
+              targetExamId: chosenExamFlag ? remoteProfile.targetExam : null,
+              hasSelectedExam: chosenExamFlag
+            });
+          } else {
+            const rawMistakes = Array.isArray(remoteProfile.savedMistakes) ? remoteProfile.savedMistakes : [];
+            const cleanMistakes = hadLeakedDemo
+              ? rawMistakes.filter((m) => m.key !== 'ssc-cgl-tier1-pyq-1__ssc-q6' && m.key !== 'aai-je-atc-pyq-1__atc-q1')
+              : rawMistakes;
+            setAppState((prev) => mergeGuestProgressIntoState({
+              ...prev,
+              targetExamId: chosenExamFlag ? remoteProfile.targetExam : null,
+              hasSelectedExam: chosenExamFlag,
+              xp: typeof remoteProfile.xp === 'number' ? remoteProfile.xp : prev.xp,
+              weeklyXp: remoteProfile.weekKey === curWeek && typeof remoteProfile.weeklyXp === 'number' ? remoteProfile.weeklyXp : prev.weeklyXp,
+              weekKey: curWeek,
+              streakDays: typeof remoteProfile.streak === 'number' ? remoteProfile.streak : prev.streakDays,
+              lastActiveDate: remoteProfile.lastActiveDate || prev.lastActiveDate,
+              focusSessionsCompleted: typeof remoteProfile.focusSessionsCompleted === 'number' ? remoteProfile.focusSessionsCompleted : prev.focusSessionsCompleted,
+              attempts: realAttempts,
+              mistakes: cleanMistakes,
+              masteredMistakeKeys: Array.isArray(remoteProfile.masteredMistakeKeys) ? remoteProfile.masteredMistakeKeys : prev.masteredMistakeKeys,
+              mistakesClearedToday: remoteProfile.mistakesClearedDate === todayKey ? (remoteProfile.mistakesClearedToday || 0) : 0,
+              mistakesClearedDate: remoteProfile.mistakesClearedDate || null,
+              bookmarkedNotes: Array.isArray(remoteProfile.bookmarkedNotes) ? remoteProfile.bookmarkedNotes : prev.bookmarkedNotes,
+              examDates: remoteExamDates,
+              uiLang: remoteProfile.uiLang === 'hi' ? 'hi' : prev.uiLang,
+              liteMode: typeof remoteProfile.liteMode === 'boolean' ? remoteProfile.liteMode : prev.liteMode,
+              avatarId: remoteProfile.avatarId || remoteProfile.avatar || prev.avatarId || 'sky_fox',
+              equippedBadgeId: remoteProfile.equippedBadgeId || prev.equippedBadgeId || null,
+              bestBlitzXp: typeof remoteProfile.bestBlitzXp === 'number' ? remoteProfile.bestBlitzXp : prev.bestBlitzXp,
+              dailyGoalsDate: todayKey,
+              dailyGoals: remoteProfile.dailyGoalsDate === todayKey && Array.isArray(remoteProfile.dailyGoals) && remoteProfile.dailyGoals.length > 0
+                ? remoteProfile.dailyGoals
+                : getFreshDailyGoals()
+            }, guestHandoff));
+          }
+        }
+        dbService.recordUserLogin(fbUser, remoteProfile);
+        setProfileReadyUid(fbUser.uid);
       } else {
         setProfileReadyUid(null);
+        // A first-time visitor becomes Guest after the auth check; keep any cached guest progress.
         setAppState((prev) => (prev.user?.isDemo ? prev : {
           ...prev,
-          ...createFreshUserProgress(),
           user: authService.buildGuestUser()
         }));
-        refreshCloudCatalog(false);
+        finishInitialBoot();
+        void refreshCloudCatalog(false);
       }
-      setAuthChecking(false);
     });
 
     return () => {
       mounted = false;
+      if (bootTimeoutRef.current) {
+        window.clearTimeout(bootTimeoutRef.current);
+        bootTimeoutRef.current = null;
+      }
       unsub();
     };
-  }, [refreshCloudCatalog]);
+  }, [finishInitialBoot, refreshCloudCatalog]);
 
   // Debounced Student Profile Sync to Firestore users/{uid} (only after profile load finishes)
   const profileSyncTimerRef = useRef(null);
@@ -3492,7 +3585,7 @@ export default function App() {
     if (!appState.user || appState.user.isDemo || cloudStatus !== 'live' || profileLoadError || profileReadyUid !== appState.user.uid) return;
     if (profileSyncTimerRef.current) clearTimeout(profileSyncTimerRef.current);
     profileSyncTimerRef.current = setTimeout(() => {
-      dbService.saveUserProfile(appState.user.uid, appState);
+      dbService.saveUserProfile(appState.user.uid, { ...appState, accentSkin });
     }, 900);
     return () => {
       if (profileSyncTimerRef.current) clearTimeout(profileSyncTimerRef.current);
@@ -3500,26 +3593,10 @@ export default function App() {
   }, [
     appState.user,
     appState.targetExamId,
-    appState.hasSelectedExam,
-    appState.xp,
-    appState.weeklyXp,
-    appState.weekKey,
-    appState.streakDays,
-    appState.lastActiveDate,
-    appState.focusSessionsCompleted,
-    appState.attempts,
-    appState.mistakes,
-    appState.masteredMistakeKeys,
-    appState.mistakesClearedToday,
     appState.examDates,
-    appState.uiLang,
     appState.liteMode,
-    appState.bookmarkedNotes,
-    appState.dailyGoals,
-    appState.dailyGoalsDate,
     appState.avatarId,
-    appState.equippedBadgeId,
-    appState.bestBlitzXp,
+    accentSkin,
     cloudStatus,
     profileLoadError,
     profileReadyUid
@@ -3720,18 +3797,6 @@ export default function App() {
   const handleSelectAvatar = (avatarId) => {
     const chosen = CHARACTER_AVATARS.find((a) => a.id === avatarId);
     setAppState((prev) => ({ ...prev, avatarId }));
-    if (appState.user && !appState.user.isDemo && cloudStatus === 'live') {
-      const curWeek = getISOWeekKey();
-      dbService.syncLeaderboardEntry(appState.user, {
-        xp: appState.xp || 0,
-        weeklyXp: appState.weekKey === curWeek ? (appState.weeklyXp || 0) : 0,
-        weekKey: curWeek,
-        accuracy: appState.attempts[0]?.accuracy || 0,
-        targetExam: targetExam?.name || 'SSC CGL',
-        avatarId,
-        equippedBadgeId: appState.equippedBadgeId || null
-      });
-    }
     setShowAvatarPicker(false);
     showToast(`Avatar switched to ${chosen ? chosen.name : 'New Character'}!`, 'success');
   };
@@ -3740,18 +3805,6 @@ export default function App() {
     const nextBadge = appState.equippedBadgeId === badgeId ? null : badgeId;
     const meta = ACHIEVEMENT_BADGES.find((b) => b.id === nextBadge);
     setAppState((prev) => ({ ...prev, equippedBadgeId: nextBadge }));
-    if (appState.user && !appState.user.isDemo && cloudStatus === 'live') {
-      const curWeek = getISOWeekKey();
-      dbService.syncLeaderboardEntry(appState.user, {
-        xp: appState.xp || 0,
-        weeklyXp: appState.weekKey === curWeek ? (appState.weeklyXp || 0) : 0,
-        weekKey: curWeek,
-        accuracy: appState.attempts[0]?.accuracy || 0,
-        targetExam: targetExam?.name || 'SSC CGL',
-        avatarId: appState.avatarId || 'sky_fox',
-        equippedBadgeId: nextBadge
-      });
-    }
     showToast(meta ? `Equipped "${meta.name}" badge on Leaderboard!` : 'Badge unequipped', 'success');
   };
 
@@ -3801,15 +3854,61 @@ export default function App() {
     });
   };
 
-  const handleCompleteTest = (attemptObj) => {
+  const clearActiveTestRecovery = () => {
+    try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
+    offlineCache.clearActiveTest();
+  };
+
+  const handleCompleteTest = async (attemptObj) => {
+    if (attemptObj?.__serverSubmit) {
+      try {
+        const response = await submitServerTest({
+          testId: attemptObj.testId,
+          responses: attemptObj.responses,
+          perQuestionSeconds: attemptObj.perQuestionSeconds,
+          tabSwitchCount: attemptObj.tabSwitchCount,
+          attemptId: attemptObj.attemptId
+        });
+        clearActiveTestRecovery();
+        const verifiedAttempt = {
+          ...(response.attempt || response.scorecard),
+          serverVerified: true,
+          earnedXp: response.earnedXp || response.attempt?.earnedXp || 0
+        };
+        handleCompleteTest(verifiedAttempt);
+      } catch (error) {
+        const hardSecurityErrors = new Set(['TEST_EXPIRED', 'TEST_SESSION_REQUIRED', 'ENTITLEMENT_REQUIRED', 'AUTH_REQUIRED', 'TOKEN_EXPIRED', 'INVALID_TOKEN']);
+        if (hardSecurityErrors.has(error?.code)) {
+          showToast(error?.message || 'Secure submission was rejected.', 'error');
+        } else if (attemptObj.fallbackAttempt) {
+          // The app remains usable in local/preview deployments until server env vars are populated.
+          showToast('Secure grading is unavailable — using local fallback for this preview.', 'info');
+          handleCompleteTest(attemptObj.fallbackAttempt);
+        } else {
+          showToast(error?.message || 'Could not submit this paper. Please retry.', 'error');
+        }
+      }
+      return;
+    }
     if (isGuestUser) {
       handleGuestRequireSignIn({ action: 'submit' });
       return;
     }
     const isFirstCompletedTest = (appState.attempts || []).length === 0;
-    const earnedXp = 50 + (attemptObj.correct || 0) * 10;
+    const earnedXp = typeof attemptObj.earnedXp === 'number' ? attemptObj.earnedXp : 50 + (attemptObj.correct || 0) * 10;
     const curWeek = getISOWeekKey();
-    const matchedTest = appState.tests.find((t) => t.id === attemptObj.testId) || activeSession?.test;
+    const catalogTest = appState.tests.find((t) => t.id === attemptObj.testId) || activeSession?.test;
+    const verifiedQuestions = Array.isArray(attemptObj.questions) ? attemptObj.questions : [];
+    const matchedTest = catalogTest && catalogTest.questions?.some((q) => Number.isInteger(q?.correct_index))
+      ? catalogTest
+      : verifiedQuestions.length > 0
+        ? { ...(catalogTest || {}), questions: verifiedQuestions }
+        : catalogTest;
+    const historyAttempt = { ...attemptObj };
+    delete historyAttempt.questions;
+    delete historyAttempt.subjectBreakdown;
+    delete historyAttempt.slowestQuestions;
+    delete historyAttempt.records;
     let autoSavedWrong = 0;
 
     try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
@@ -3850,26 +3949,13 @@ export default function App() {
         xp: (prev.xp || 0) + earnedXp,
         weeklyXp: baseWeekly + earnedXp,
         weekKey: curWeek,
-        attempts: [attemptObj, ...prev.attempts],
+        attempts: [historyAttempt, ...prev.attempts],
         mistakes: [...addedMistakes, ...prev.mistakes],
         dailyGoals: prev.dailyGoals.map((g) => (g.id === 'g1' ? { ...g, done: true } : g))
       };
     });
     setActiveSession(null);
     setScorecardAttempt({ ...attemptObj, earnedXp });
-    if (appState.user && !appState.user.isDemo) {
-      const nextXp = (appState.xp || 0) + earnedXp;
-      const nextWeekly = (appState.weekKey === curWeek ? (appState.weeklyXp || 0) : 0) + earnedXp;
-      dbService.syncLeaderboardEntry(appState.user, {
-        xp: nextXp,
-        weeklyXp: nextWeekly,
-        weekKey: curWeek,
-        accuracy: attemptObj.accuracy,
-        targetExam: targetExam?.name || 'SSC CGL',
-        avatarId: appState.avatarId || 'sky_fox',
-        equippedBadgeId: appState.equippedBadgeId || null
-      });
-    }
     const scorePct = Math.round((attemptObj.score / Math.max(1, attemptObj.maxScore)) * 100);
     const wrongSuffix = autoSavedWrong > 0 ? ` • ${autoSavedWrong} wrong auto-saved to Vault` : '';
     if (scorePct >= 75) {
@@ -3883,23 +3969,63 @@ export default function App() {
 
   const startTestSession = async (test, mode = 'timed', returnTo = 'exam', resumeData = null) => {
     let readyTest = test;
-    if (!Array.isArray(test.questions) || test.questions.length === 0) {
+    let serverBacked = false;
+    let serverLaunch = null;
+
+    const isPaidTest = Boolean(test.isPaid || test.is_paid || test.paid);
+    const hasClientAnswerKeys = Array.isArray(test.questions)
+      && test.questions.some((question) => Number.isInteger(question?.correct_index));
+    const requiresServer = mode !== 'practice' || isPaidTest || !hasClientAnswerKeys;
+    if (requiresServer && isGuestUser && (isPaidTest || !hasClientAnswerKeys)) {
+      handleGuestRequireSignIn({ action: 'signin' });
+      showToast('Sign in to unlock this secure paper.', 'info');
+      return;
+    }
+
+    // Ask the zero-trust function first for authenticated timed/live papers and paid practice.
+    // This prevents a legacy cached Firestore pack containing answer_index/correct_index from
+    // entering a server-backed session. Free practice keeps the existing local/offline path.
+    if (requiresServer && !isGuestUser) {
+      try {
+        serverLaunch = await startServerTest(test.id, mode);
+        serverBacked = Boolean(serverLaunch?.ok);
+        if (serverLaunch?.test?.questions?.length) {
+          readyTest = { ...test, ...serverLaunch.test, questions: serverLaunch.test.questions };
+        }
+      } catch (error) {
+        if (error instanceof ApiClientError && error.code === 'ENTITLEMENT_REQUIRED') {
+          showToast('This paper needs an active RANKOS Pass.', 'info');
+          return;
+        }
+        if (isPaidTest || !hasClientAnswerKeys) {
+          showToast('Secure grading is not configured yet for this paper.', 'info');
+          return;
+        }
+        // Preview/local deployments continue with the seeded client path until server env vars are populated.
+        serverLaunch = null;
+      }
+    }
+
+    if (!Array.isArray(readyTest.questions) || readyTest.questions.length === 0) {
       showToast('Loading test questions...', 'info');
       const versionHash = test.versionHash || test.contentHash || test.updatedAt?.seconds || 'latest';
-      const loadedQs = await dbService.fetchTestQuestions(test.id, versionHash);
-      if (!loadedQs || loadedQs.length === 0) {
-        showToast('Could not load questions. Check internet connection.', 'error');
-        return;
+      const loadedQs = await dbService.fetchTestQuestions(test.id, versionHash, test.publicPath);
+      if (loadedQs && loadedQs.length > 0) {
+        readyTest = { ...readyTest, questions: loadedQs, questionCount: loadedQs.length };
+        setAppState((prev) => ({
+          ...prev,
+          tests: prev.tests.map((t) => (t.id === test.id ? { ...t, questions: loadedQs, questionCount: loadedQs.length } : t))
+        }));
       }
-      readyTest = { ...test, questions: loadedQs, questionCount: loadedQs.length };
-      setAppState((prev) => ({
-        ...prev,
-        tests: prev.tests.map((t) => (t.id === test.id ? { ...t, questions: loadedQs, questionCount: loadedQs.length } : t))
-      }));
+    }
+
+    if (!readyTest.questions?.length) {
+      showToast('Could not load questions. Check internet connection.', 'error');
+      return;
     }
     setScorecardAttempt(null);
     setSpecialView(null);
-    setActiveSession({ test: readyTest, mode, returnTo, resumeData });
+    setActiveSession({ test: readyTest, mode, returnTo, resumeData, serverBacked });
   };
 
   useEffect(() => {
@@ -3996,7 +4122,7 @@ export default function App() {
 
   useEffect(() => {
     const route = initialRouteRef.current;
-    if (routeHydratedRef.current || !appState.user) return;
+    if (routeHydratedRef.current || !initialBootDone || authChecking || !appState.user) return;
     const needsExamSelection = route.name !== 'home' && route.name !== 'admin' && !appState.hasSelectedExam && !isGuestUser;
     if (needsExamSelection && route.name !== 'test' && route.name !== 'live-mock') return;
     if ((route.name === 'test' || route.name === 'live-mock') && !appState.tests.some((item) => item.id === (route.testId || route.mockId))) return;
@@ -4006,7 +4132,7 @@ export default function App() {
     }
     applyRankosRoute(route);
     routeHydratedRef.current = true;
-  }, [appState.user, appState.hasSelectedExam, appState.tests, isOwner, isGuestUser, applyRankosRoute]);
+  }, [appState.user, appState.hasSelectedExam, appState.tests, isOwner, isGuestUser, initialBootDone, authChecking, applyRankosRoute]);
 
   const handleSelectOnboardingExam = (examId) => {
     const picked = appState.exams.find((e) => e.id === examId);
@@ -4296,29 +4422,11 @@ export default function App() {
       <ConfettiBurst active={showConfetti && !appState.liteMode} />
       <BrowserEnvBanner env={browserEnv} isDark={isDark} />
 
-      {/* AUTH SESSION CHECKING OR PROFILE LOADING: DIRECTIONAL SPLASH */}
-      {profileLoadError && appState.user ? (
-        <div className="login-canvas min-h-[100dvh] flex flex-col items-center justify-center p-6">
-          <div className="rk-glass-modal max-w-sm w-full p-6 text-center space-y-4">
-            <div className="w-12 h-12 rounded-[12px] pill-coral mx-auto flex items-center justify-center">
-              <WifiOff size={22} />
-            </div>
-            <div className="space-y-1.5">
-              <h2 className="font-display text-lg font-bold">Connection interrupted</h2>
-              <p className="rk-caption text-[var(--rk-muted)]">
-                Could not reach cloud sync. Your local XP, streak, and mocks are safe — retry when network returns.
-              </p>
-            </div>
-            <div className="flex justify-center gap-2.5 pt-1">
-              <button type="button" onClick={handleSignOut} className="rk-btn-secondary min-h-[44px] px-4 rounded-full rk-caption font-bold">Sign Out</button>
-              <button type="button" onClick={() => window.location.reload()} className="rk-btn-primary min-h-[44px] px-5 rounded-full rk-caption">Retry Sync</button>
-            </div>
-          </div>
-        </div>
-      ) : authChecking || (appState.user && !appState.user.isDemo && profileReadyUid !== appState.user.uid) ? (
+      {/* One initial auth-aware splash only. Profile/catalog sync never covers the shell again. */}
+      {!initialBootDone ? (
         <UltraBootSplash isDark={isDark} />
       ) : !appState.user ? (
-        <UltraBootSplash isDark={isDark} />
+        <div className="min-h-[100dvh]" aria-hidden="true" />
       ) : !appState.hasSelectedExam && !isGuestUser && !(isOwner && isAdminMode) ? (
         <UltraOnboardingScreen
           user={appState.user}
@@ -4507,18 +4615,6 @@ export default function App() {
                     showToast(`+${xpWon} XP • 60-Sec Speed Blitz`, 'success');
                   }
                   if (xpWon >= 60) triggerConfetti();
-                  if (appState.user && !appState.user.isDemo && xpWon > 0) {
-                    const nextWeekly = (appState.weekKey === curWeek ? (appState.weeklyXp || 0) : 0) + xpWon;
-                    dbService.syncLeaderboardEntry(appState.user, {
-                      xp: (appState.xp || 0) + xpWon,
-                      weeklyXp: nextWeekly,
-                      weekKey: curWeek,
-                      accuracy: appState.attempts[0]?.accuracy || 0,
-                      targetExam: targetExam?.name || 'SSC CGL',
-                      avatarId: appState.avatarId || 'sky_fox',
-                      equippedBadgeId: appState.equippedBadgeId || null
-                    });
-                  }
                 }}
               />
             ) : specialView === 'leaderboard' ? (
@@ -4743,6 +4839,7 @@ export default function App() {
                 onOpenAvatarPicker={() => setShowAvatarPicker(true)}
                 onEquipBadge={handleEquipBadge}
                 onOpenLeaderboard={handleOpenLeaderboard}
+                onOpenPassModal={() => setPassModalOpen(true)}
                 onOpenLegal={(which) => setLegalModal(which)}
                 helpers={{ computeUserBadges, CHARACTER_AVATARS }}
                 CharacterAvatarComponent={CharacterAvatar}
@@ -4779,7 +4876,9 @@ export default function App() {
                     danger: true,
                     onConfirm: async () => {
                       try {
-                        if (appState.user?.uid) await dbService.deleteUserAccountData(appState.user.uid);
+                        const cloudDeleted = appState.user?.uid
+                          ? await dbService.deleteUserAccountData(appState.user.uid)
+                          : false;
                         try {
                           window.localStorage.removeItem(STORAGE_KEY);
                           window.localStorage.removeItem(ACTIVE_TEST_KEY);
@@ -4787,7 +4886,12 @@ export default function App() {
                         } catch {}
                         setConfirmDialog(null);
                         await handleSignOut();
-                        showToast('Account data deleted cleanly', 'info');
+                        showToast(
+                          cloudDeleted
+                            ? 'Account data deleted cleanly'
+                            : 'Local data cleared. Secure cloud erasure needs the server deletion workflow.',
+                          'info'
+                        );
                       } catch (err) {
                         showToast(`Could not delete cloud data: ${err?.message || 'Error'}`, 'error');
                       }
@@ -5347,6 +5451,18 @@ export default function App() {
 
       {/* FLOATING BACK-TO-TOP GLASS PILL (hidden during live CBT paper) */}
       {!activeSession && <ScrollToTopPill />}
+
+      <PassModal
+        open={passModalOpen}
+        onClose={() => setPassModalOpen(false)}
+        appState={appState}
+        isDark={isDark}
+        showToast={showToast}
+        onRequireSignIn={(intent) => {
+          if (isGuestUser) handleGuestRequireSignIn(intent);
+          else setShowGoogleModal(true);
+        }}
+      />
 
       <InstallBottomSheet
         open={installSheetOpen}
