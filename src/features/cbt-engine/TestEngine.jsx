@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   AlertTriangle,
@@ -30,6 +30,53 @@ const RK_SPRINGS = {
   layout: { type: 'spring', stiffness: 360, damping: 32, mass: 0.9 },
   reward: { type: 'spring', stiffness: 180, damping: 20, mass: 1.0 }
 };
+
+/*
+ * Isolated timer displays. Each owns its own interval and re-renders only itself.
+ * Timing source of truth is unchanged: the exam end time lives in endTimeRef, the
+ * per-question clock reads qEnteredAtRef + the stored question time. Expiry and
+ * auto-submit remain in TestEngineScreen (see its timer effect).
+ */
+const ExamClock = memo(function ExamClock({ mode, showStartBrief, endTimeRef }) {
+  const [secondsLeft, setSecondsLeft] = useState(() =>
+    mode === 'timed' ? Math.max(0, Math.ceil((endTimeRef.current - Date.now()) / 1000)) : 0
+  );
+  useEffect(() => {
+    if (mode !== 'timed' || showStartBrief) return undefined;
+    const sync = () => setSecondsLeft(Math.max(0, Math.ceil((endTimeRef.current - Date.now()) / 1000)));
+    sync();
+    const id = setInterval(sync, 500);
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, [mode, showStartBrief, endTimeRef]);
+  return <StopwatchPill mode={mode} secondsLeft={secondsLeft} showStartBrief={showStartBrief} />;
+});
+
+const QuestionTimePill = memo(function QuestionTimePill({ baseSec, enteredAtRef, paused }) {
+  const [sec, setSec] = useState(baseSec);
+  useEffect(() => {
+    if (paused) return undefined;
+    const update = () => setSec(baseSec + Math.max(0, Math.floor((Date.now() - enteredAtRef.current) / 1000)));
+    update();
+    const id = setInterval(update, 1000);
+    return () => clearInterval(id);
+  }, [baseSec, enteredAtRef, paused]);
+  const over = sec >= 60;
+  return (
+    <span
+      title={over ? 'Over 60s spent on this question — consider pacing' : 'Time spent on current question'}
+      className={`font-mono-num rk-caption font-bold px-2 py-1 rounded-[12px] inline-flex items-center gap-1 transition-colors ${
+        over ? 'rk-pill-gold' : 'rk-pill-neutral'
+      }`}
+    >
+      <Timer size={11} />
+      <span>{Math.floor(sec / 60)}:{String(sec % 60).padStart(2, '0')}</span>
+    </span>
+  );
+});
 
 export function TestEngineScreen({
   session,
@@ -88,18 +135,10 @@ export function TestEngineScreen({
       ? resumeData.endTimeMs
       : Date.now() + test.duration_minutes * 60 * 1000
   );
-  const [secondsLeft, setSecondsLeft] = useState(() =>
-    mode === 'timed'
-      ? (resumeData?.endTimeMs && resumeData.endTimeMs > Date.now()
-          ? Math.max(0, Math.ceil((resumeData.endTimeMs - Date.now()) / 1000))
-          : test.duration_minutes * 60)
-      : test.duration_minutes * 60
-  );
   const [showPaletteMobile, setShowPaletteMobile] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [showExitModal, setShowExitModal] = useState(false);
   const [slideDir, setSlideDir] = useState(1);
-  const [liveQSec, setLiveQSec] = useState(0);
 
   const swipeStartRef = useRef(null);
   const startTimeRef = useRef(resumeData?.startedAt || Date.now());
@@ -131,8 +170,7 @@ export function TestEngineScreen({
     startTimeRef.current = now;
     qEnteredAtRef.current = now;
     if (mode === 'timed') {
-      endTimeRef.current = now + test.duration_minutes * 60 * 1000;
-      setSecondsLeft(test.duration_minutes * 60);
+      endTimeRef.current = now + test.duration_minutes * 60 * 1000; // ExamClock re-syncs from this ref
     }
     setShowStartBrief(false);
   };
@@ -227,23 +265,8 @@ export function TestEngineScreen({
       qEnteredAtRef.current = now;
       lastQIdRef.current = currentQ.id;
     }
-    if (currentQ) {
-      setLiveQSec(questionTimes[currentQ.id] || 0);
-    }
   }, [currentQ]);
 
-  // Live Per-Question Stopwatch Pill (ticks smoothly every 1s during active exam)
-  useEffect(() => {
-    if (showStartBrief || showSubmitModal || showExitModal || !currentQ) return undefined;
-    const baseSec = questionTimes[currentQ.id] || 0;
-    const update = () => {
-      const elapsed = Math.max(0, Math.floor((Date.now() - qEnteredAtRef.current) / 1000));
-      setLiveQSec(baseSec + elapsed);
-    };
-    update();
-    const id = setInterval(update, 1000);
-    return () => clearInterval(id);
-  }, [currentQ, questionTimes, showStartBrief, showSubmitModal, showExitModal]);
 
   const buildActiveSnapshot = useCallback(() => {
     const nextQuestionTimes = { ...questionTimes };
@@ -400,7 +423,6 @@ export function TestEngineScreen({
     if (mode !== 'timed' || showStartBrief) return;
     const syncTimer = () => {
       const rem = Math.max(0, Math.ceil((endTimeRef.current - Date.now()) / 1000));
-      setSecondsLeft(rem);
       if (rem <= 0) {
         if (isGuest) {
           if (!guestExpiryPromptedRef.current) {
@@ -486,10 +508,6 @@ export function TestEngineScreen({
 
   if (!currentQ) return null;
 
-  const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
-  const secs = String(secondsLeft % 60).padStart(2, '0');
-  const isUrgent = mode === 'timed' && !showStartBrief && secondsLeft < 300;
-  const isCritical = mode === 'timed' && !showStartBrief && secondsLeft < 60;
   const selectedOpt = answers[currentQ.id];
   const isPracticeAnswered = mode === 'practice' && selectedOpt !== undefined && Number.isInteger(currentQ?.correct_index);
   const mistakeKey = `${test.id}__${currentQ.id}`;
@@ -548,7 +566,7 @@ export function TestEngineScreen({
           </div>
 
           {/* Dynamic Pressure Timer Pill: Calm Sapphire/Gold -> Gold (<5m) -> Pulse Critical (<60s) */}
-          <StopwatchPill mode={mode} secondsLeft={secondsLeft} showStartBrief={showStartBrief} />
+          <ExamClock mode={mode} showStartBrief={showStartBrief} endTimeRef={endTimeRef} />
 
           {/* Fixed-width EN/HI toggle (zero layout jump) + Palette + Submit */}
           <div className="flex items-center gap-1.5 shrink-0">
@@ -683,15 +701,12 @@ export function TestEngineScreen({
                 <span className={`${marksNegative > 0 ? 'pill-coral' : 'rk-pill-neutral'} font-mono-num rk-caption font-bold px-2 py-1 rounded-[12px]`}>
                   {marksNegative > 0 ? `-${marksNegative}` : '0'}
                 </span>
-                <span
-                  title={liveQSec >= 60 ? 'Over 60s spent on this question — consider pacing' : 'Time spent on current question'}
-                  className={`font-mono-num rk-caption font-bold px-2 py-1 rounded-[12px] inline-flex items-center gap-1 transition-colors ${
-                    liveQSec >= 60 ? 'rk-pill-gold' : 'rk-pill-neutral'
-                  }`}
-                >
-                  <Timer size={11} />
-                  <span>{Math.floor(liveQSec / 60)}:{String(liveQSec % 60).padStart(2, '0')}</span>
-                </span>
+                <QuestionTimePill
+                  key={currentQ.id}
+                  baseSec={questionTimes[currentQ.id] || 0}
+                  enteredAtRef={qEnteredAtRef}
+                  paused={Boolean(showStartBrief || showSubmitModal || showExitModal)}
+                />
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0">
