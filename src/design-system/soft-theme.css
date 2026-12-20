@@ -181,3 +181,64 @@
 .rankos-root[data-accent="soft"][data-theme="dark"] .rk-cockpit-cta svg {
   color: #15181F !important;
 }
+
+/* ==================================================================
+   Part 4: navigation shell (dock, centre quick-launch key, desktop rail)
+   Read by NavigationShell through existing --rk-nav-* vars and classes.
+   ================================================================== */
+.rankos-root[data-accent="soft"] {
+  --rk-nav-core-bg: linear-gradient(145deg, #1F2633 0%, #121826 100%);
+  --rk-nav-core-border: rgba(255, 255, 255, 0.5);
+  --rk-nav-core-shadow: 8px 8px 18px #B9C1CE, -6px -6px 14px #FFFFFF;
+  --rk-nav-core-bg-solid: #121826;
+  --rk-nav-active-bg: rgba(47, 107, 255, 0.12);
+  --rk-nav-active-border: rgba(47, 107, 255, 0.3);
+  --rk-nav-drawer-bg: var(--ds-canvas);
+  --rk-nav-progress: linear-gradient(90deg, #2F6BFF, #7FB8FF);
+}
+.rankos-root[data-accent="soft"][data-theme="dark"] {
+  --rk-nav-core-bg: linear-gradient(145deg, #F4F6FA 0%, #C4CBD8 100%);
+  --rk-nav-core-border: rgba(255, 255, 255, 0.2);
+  --rk-nav-core-shadow: 8px 8px 18px #101216, -6px -6px 14px #262B35;
+  --rk-nav-core-bg-solid: #EEF1F7;
+  --rk-nav-active-bg: rgba(125, 183, 255, 0.14);
+  --rk-nav-active-border: rgba(125, 183, 255, 0.34);
+  --rk-nav-drawer-bg: var(--ds-surface);
+  --rk-nav-progress: linear-gradient(90deg, #7DB7FF, #B8D9FF);
+}
+
+/* Floating bottom dock: raised canvas pill, no glass blur */
+.rankos-root[data-accent="soft"] .rk-glass-dock {
+  background: var(--ds-canvas);
+  border: 1px solid transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 10px 10px 22px var(--ds-shadow-light), -10px -10px 22px var(--ds-shadow-lift);
+}
+.rankos-root[data-accent="soft"] .rk-dock-scrim {
+  background: linear-gradient(180deg, rgba(238, 241, 246, 0) 0%, rgba(238, 241, 246, 0.8) 60%, var(--ds-canvas) 100%);
+}
+.rankos-root[data-accent="soft"][data-theme="dark"] .rk-dock-scrim {
+  background: linear-gradient(180deg, rgba(21, 24, 31, 0) 0%, rgba(21, 24, 31, 0.8) 60%, var(--ds-canvas) 100%);
+}
+
+/* Centre quick-launch key: charcoal raised key (light) / ice key (dark) */
+.rankos-root[data-accent="soft"] .rk-dock-center-orb {
+  background: linear-gradient(145deg, #1F2633 0%, #121826 100%);
+  color: #F4F6FA;
+  border: 2px solid #FFFFFF;
+  box-shadow: 8px 8px 18px #B9C1CE, -6px -6px 14px #FFFFFF;
+}
+.rankos-root[data-accent="soft"][data-theme="dark"] .rk-dock-center-orb {
+  background: linear-gradient(145deg, #232833 0%, #1C2029 100%);
+  color: #7DB7FF;
+  border: 1.5px solid rgba(125, 183, 255, 0.45);
+  box-shadow: 8px 8px 18px #101216, -6px -6px 14px #262B35, 0 0 22px -4px rgba(125, 183, 255, 0.35);
+}
+
+/* Desktop rail: raised canvas column */
+.rankos-root[data-accent="soft"] .rk-os-rail {
+  background: var(--ds-canvas);
+  border: 1px solid transparent;
+  box-shadow: 10px 10px 22px var(--ds-shadow-light), -10px -10px 22px var(--ds-shadow-lift);
+}

@@ -1,6 +1,7 @@
 # RANKOS Soft redesign: foundation-first world-class plan (v2)
 
-Status: Parts 1 (foundation), 2 (components) and 3 (avatars, illustrations) DONE. Parts 4 onward pending, one at a time.
+Status: Parts 1 to 4 DONE. Parts 5 onward pending, one at a time.
+Part 4 decision (change from 5-slot idea): dock keeps 4 tabs (Home, Practice, Revise, Stats) plus the centre quick-launch key, because it is an existing feature entry point (Blitz, Focus, Mistake drill, Leaderboard). Profile stays reached from the header avatar. Tab id 'insights' and label 'Stats' are unchanged.
 Part 3 deviation: avatars and illustrations are code (SVG in src/design-system/soft-avatars.jsx), not generated images. Reason: one consistent style, tiny size, tokens-aligned colours. Known: empty-state tile stays light in dark mode (fix in Part 14).
 Supersedes v1. The Soft tokens from commit e974ea4 and cockpit overrides from dd1c97a are
 temporary scaffolding and will be replaced by Part 1.
