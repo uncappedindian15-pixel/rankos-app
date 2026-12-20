@@ -155,7 +155,7 @@ export function SegmentedControl({ options, value, onChange, label = 'View' }) {
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(o.value)}
             className={cx(
-              'rk-press rk-focus-ring min-h-[36px] px-3.5 rounded-full text-[13px] font-bold whitespace-nowrap',
+              'rk-press rk-focus-ring min-h-[44px] px-3.5 rounded-full text-[13px] font-bold whitespace-nowrap',
               selected ? 'bg-[var(--rk-action)] text-[var(--rk-action-text)]' : 'text-[var(--rk-muted)]'
             )}
           >

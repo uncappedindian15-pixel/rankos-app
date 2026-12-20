@@ -37,6 +37,7 @@
   --rk-action-hover: #242A36;
   --rk-action-text: #F4F6FA;
   --rk-action-ink: #F4F6FA;
+  --rk-action-ink: #1D4ED8;
   --rk-action-soft: rgba(47, 107, 255, 0.12);
   --rk-action-border: rgba(47, 107, 255, 0.3);
   --rk-terracotta: var(--ds-accent);
@@ -83,6 +84,8 @@
   --ds-danger: #FF7B84;
   --ds-shadow-light: #101216;
   --ds-shadow-lift: #262B35;
+  --ds-shadow-well-dark: #101216;
+  --ds-shadow-well-lift: #262B35;
 
   --rk-bg-0: var(--ds-canvas);
   --rk-bg-1: var(--ds-canvas);
@@ -96,6 +99,7 @@
   --rk-action-hover: #FFFFFF;
   --rk-action-text: #15181F;
   --rk-action-ink: #15181F;
+  --rk-action-ink: #7DB7FF;
   --rk-action-soft: rgba(125, 183, 255, 0.14);
   --rk-action-border: rgba(125, 183, 255, 0.34);
   --rk-terracotta: var(--ds-accent);
