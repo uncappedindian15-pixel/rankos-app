@@ -110,7 +110,7 @@ function normalizeQuestionKey(question = {}, index) {
   };
 }
 
-export function normalizeAnswerKey(data = {}) {
+function normalizeAnswerKey(data = {}) {
   const questions = Array.isArray(data) ? data : data.questions;
   if (!Array.isArray(questions)) return null;
   return {

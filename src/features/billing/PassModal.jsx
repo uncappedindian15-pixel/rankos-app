@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { Check, Crown, Lock, ShieldCheck, X, Zap } from 'lucide-react';
 import { createRazorpayOrder, loadRazorpayCheckout } from '../../services/apiClient';
 
@@ -86,14 +86,14 @@ export function PassModal({ open, onClose, appState, isDark, showToast, onRequir
   return (
     <AnimatePresence>
       {open && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4"
           onClick={onClose}
         >
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 32, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.98 }}
@@ -146,8 +146,8 @@ export function PassModal({ open, onClose, appState, isDark, showToast, onRequir
               </label>
               <div className="rounded-xl bg-[var(--rk-surface-2)] p-3 text-xs text-[var(--rk-muted)] flex items-start gap-2"><ShieldCheck size={15} className="text-[var(--rk-success)] shrink-0 mt-0.5" /><span>Payment confirmation and expiry are server-controlled. Never share a UPI PIN or secret key.</span></div>
             </div>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

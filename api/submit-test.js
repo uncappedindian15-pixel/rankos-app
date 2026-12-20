@@ -1,7 +1,17 @@
 import crypto from 'node:crypto';
-import { ApiError, asFiniteNumber, cleanId, methodGuard, readJson, requireObject, sendError, sendJson } from './_lib/http.js';
+import { z } from 'zod';
+import { enforceRateLimit } from './_lib/rateLimit.js';
+import { ApiError, asFiniteNumber, cleanId, methodGuard, parseInput, readJson, requireObject, sendError, sendJson } from './_lib/http.js';
 import { requireAdminDb, Timestamp, verifyAuth } from './_lib/firebaseAdmin.js';
 import { assertAnswerKey, effectiveMarking, loadPrivateAnswerKey, loadPublicTest, loadTestMetadata, normalizeSubject } from './_lib/testData.js';
+
+const submitSchema = z.object({
+  testId: z.string().trim().min(1).max(180),
+  attemptId: z.string().max(180).optional(),
+  responses: z.record(z.unknown()).optional(),
+  perQuestionSeconds: z.record(z.unknown()).optional(),
+  tabSwitchCount: z.number().finite().min(0).max(10000).optional()
+}).passthrough();
 
 function timestampMs(value) {
   if (!value) return 0;
@@ -226,8 +236,9 @@ function attemptSummary(attempt) {
 export default async function handler(req, res) {
   if (!methodGuard(req, res)) return;
   try {
+    if (!(await enforceRateLimit(req, res, { name: 'submit-test', limit: 30, windowSeconds: 60 }))) return;
     const decodedToken = await verifyAuth(req);
-    const body = requireObject(await readJson(req));
+    const body = parseInput(submitSchema, requireObject(await readJson(req)));
     const testId = cleanId(body.testId, 'testId');
     const responses = normalizedResponses(body.responses);
     const perQuestionSeconds = numberTimeMap(body.perQuestionSeconds);
@@ -343,7 +354,7 @@ export default async function handler(req, res) {
 
     if (transactionResult.duplicate) {
       const duplicateAttempt = clientAttempt(transactionResult.attempt);
-      sendJson(res, 200, { ok: true, duplicate: true, attempt: duplicateAttempt, scorecard: duplicateAttempt });
+      sendJson(res, 200, { ok: true, duplicate: true, attempt: duplicateAttempt, scorecard: duplicateAttempt }, req);
       return;
     }
     const responseAttempt = clientAttempt(transactionResult.attempt);
@@ -352,9 +363,9 @@ export default async function handler(req, res) {
       attempt: responseAttempt,
       scorecard: responseAttempt,
       earnedXp
-    });
+    }, req);
   } catch (error) {
-    sendError(res, error);
+    sendError(res, error, req);
   }
 }
 

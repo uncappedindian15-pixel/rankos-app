@@ -1,6 +1,6 @@
 import React from 'react';
 import { ExternalLink, MoreVertical, ShieldAlert, X } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { ULTRA_SPRINGS } from './motion';
 
 export function BrowserEnvBanner({ env, isDark, onDismiss }) {
@@ -8,7 +8,7 @@ export function BrowserEnvBanner({ env, isDark, onDismiss }) {
 
   return (
     <AnimatePresence>
-      <motion.div
+      <m.div
         initial={{ opacity: 0, y: -14 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -14 }}
@@ -29,7 +29,7 @@ export function BrowserEnvBanner({ env, isDark, onDismiss }) {
             For 1-Tap Google Login &amp; App Install, tap <MoreVertical size={13} className="inline-block align-[-2px] mx-0.5" /> and select <strong>Open in Chrome</strong>.
           </p>
           {env.chromeIntentUrl && env.isAndroid && (
-            <motion.a
+            <m.a
               whileTap={{ scale: 0.94 }}
               transition={ULTRA_SPRINGS.tap}
               href={env.chromeIntentUrl}
@@ -37,7 +37,7 @@ export function BrowserEnvBanner({ env, isDark, onDismiss }) {
             >
               <ExternalLink size={12} />
               <span className="hidden sm:inline">Open Chrome</span>
-            </motion.a>
+            </m.a>
           )}
           {onDismiss && (
             <button type="button" onClick={onDismiss} aria-label="Dismiss browser guidance" className="w-7 h-7 rounded-full rk-btn-secondary flex items-center justify-center shrink-0">
@@ -45,7 +45,7 @@ export function BrowserEnvBanner({ env, isDark, onDismiss }) {
             </button>
           )}
         </div>
-      </motion.div>
+      </m.div>
     </AnimatePresence>
   );
 }

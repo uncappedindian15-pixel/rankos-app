@@ -1,3 +1,5 @@
+import { ZodError } from 'zod';
+
 export class ApiError extends Error {
   constructor(status, code, message, details = undefined) {
     super(message);
@@ -8,21 +10,33 @@ export class ApiError extends Error {
   }
 }
 
-export function applyCors(res) {
-  const origin = process.env.ALLOWED_ORIGIN
-    || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '*');
-  res.setHeader('Access-Control-Allow-Origin', origin);
-  res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, X-Razorpay-Signature');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+function allowedOrigins() {
+  const configured = [process.env.ALLOWED_ORIGINS, process.env.ALLOWED_ORIGIN, process.env.APP_URL]
+    .filter(Boolean)
+    .flatMap((value) => String(value).split(','))
+    .map((value) => value.trim().replace(/\/$/, ''))
+    .filter(Boolean);
+  if (process.env.VERCEL_URL) configured.push(`https://${process.env.VERCEL_URL}`);
+  return new Set(configured);
+}
+
+function applyCors(req, res) {
+  const origin = req?.headers?.origin;
+  const allowlist = allowedOrigins();
+  if (origin && allowlist.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, X-Razorpay-Signature');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  }
   res.setHeader('Vary', 'Origin');
 }
 
-export function sendJson(res, status, payload) {
-  applyCors(res);
+export function sendJson(res, status, payload, req = null) {
+  applyCors(req, res);
   res.status(status).json(payload);
 }
 
-export function sendError(res, error) {
+export function sendError(res, error, req = null) {
   const apiError = error instanceof ApiError
     ? error
     : new ApiError(500, 'INTERNAL_ERROR', 'Something went wrong. Please retry.');
@@ -34,18 +48,23 @@ export function sendError(res, error) {
     error: apiError.code || 'INTERNAL_ERROR',
     message: apiError.message || 'Something went wrong. Please retry.',
     ...(apiError.details ? { details: apiError.details } : {})
-  });
+  }, req);
 }
 
 export function methodGuard(req, res, methods = ['POST']) {
+  const origin = req?.headers?.origin;
+  if (origin && !allowedOrigins().has(origin)) {
+    sendError(res, new ApiError(403, 'ORIGIN_NOT_ALLOWED', 'Request origin is not allowed.'), req);
+    return false;
+  }
   if (req.method === 'OPTIONS') {
-    applyCors(res);
+    applyCors(req, res);
     res.status(204).end();
     return false;
   }
   if (!methods.includes(req.method)) {
     res.setHeader('Allow', methods.join(', '));
-    sendError(res, new ApiError(405, 'METHOD_NOT_ALLOWED', `Use ${methods.join(' or ')} for this endpoint.`));
+    sendError(res, new ApiError(405, 'METHOD_NOT_ALLOWED', `Use ${methods.join(' or ')} for this endpoint.`), req);
     return false;
   }
   return true;
@@ -88,6 +107,17 @@ export function requireObject(value, label = 'Request') {
   return value;
 }
 
+export function parseInput(schema, value) {
+  try {
+    return schema.parse(value);
+  } catch (error) {
+    if (error instanceof ZodError) {
+      throw new ApiError(400, 'INVALID_REQUEST', 'Request input is invalid.');
+    }
+    throw error;
+  }
+}
+
 export function cleanId(value, label = 'id') {
   const id = String(value || '').trim();
   if (!id || id.length > 180 || !/^[a-zA-Z0-9._:-]+$/.test(id)) {
@@ -99,8 +129,4 @@ export function cleanId(value, label = 'id') {
 export function asFiniteNumber(value, fallback = 0) {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : fallback;
-}
-
-export function bool(value) {
-  return value === true || value === 'true' || value === 1 || value === '1';
 }

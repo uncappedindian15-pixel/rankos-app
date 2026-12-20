@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import { motion, AnimatePresence, MotionConfig, useReducedMotion, useMotionValue, useTransform } from 'framer-motion';
+import { m, AnimatePresence, MotionConfig, useReducedMotion, useMotionValue, useTransform } from 'framer-motion';
 import { UltraLeftOsRail, UltraTopBar, UltraMobileDock, UltraQuickLaunchSheet } from './src/ultra/NavigationShell';
 import { UltraOnboardingScreen } from './src/ultra/AuthAndOnboarding';
 import { BrowserEnvBanner } from './src/ultra/BrowserEnvBanner';
+import { NetworkStatus } from './src/ultra/NetworkStatus';
 import { getBrowserEnv } from './src/utils/browserEnv';
 import { UltraHomeDashboard } from './src/ultra/HomeDashboard';
 import { AnimatedProgressRing, ScrollToTopPill, SculptedEmptyState } from './src/ultra/motion';
@@ -2568,7 +2569,7 @@ function AccuracyRing({ value = 0, size = 76, isDark = false, onDark = false }) 
     <div className="relative inline-flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
         <circle cx={size / 2} cy={size / 2} r={radius} stroke={trackColor} strokeWidth={stroke} fill="none" />
-        <motion.circle
+        <m.circle
           cx={size / 2}
           cy={size / 2}
           r={radius}
@@ -2652,7 +2653,7 @@ function RankConduit({
     return (
       <div className="w-full px-6 pt-0 pointer-events-none" aria-hidden="true">
         <div className="relative h-[3px] w-full rounded-full overflow-hidden bg-[var(--rk-border)]">
-          <motion.div
+          <m.div
             className="h-full w-full origin-left rounded-full"
             style={{ backgroundColor: 'var(--rk-gold)' }}
             initial={reduced ? false : { scaleX: 0 }}
@@ -2720,7 +2721,7 @@ function RankConduit({
           />
 
           {/* Achieved gold rising conduit */}
-          <motion.path
+          <m.path
             d={fullPath}
             fill="none"
             stroke={goldStroke}
@@ -2753,7 +2754,7 @@ function RankConduit({
           })}
 
           {/* Leading Active Position Marker */}
-          <motion.g
+          <m.g
             initial={reduced ? false : { opacity: 0, scale: 0.6 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={RK_SPRINGS.reward}
@@ -2761,7 +2762,7 @@ function RankConduit({
           >
             <circle cx={activePt.x} cy={activePt.y} r="7.5" fill={goldStroke} fillOpacity="0.22" />
             <circle cx={activePt.x} cy={activePt.y} r="4" fill={goldStroke} />
-          </motion.g>
+          </m.g>
         </svg>
 
         {/* Tier Labels */}
@@ -3595,7 +3596,14 @@ export default function App() {
     if (!appState.user || appState.user.isDemo || cloudStatus !== 'live' || profileLoadError || profileReadyUid !== appState.user.uid) return;
     if (profileSyncTimerRef.current) clearTimeout(profileSyncTimerRef.current);
     profileSyncTimerRef.current = setTimeout(() => {
-      dbService.saveUserProfile(appState.user.uid, { ...appState, accentSkin });
+      dbService.saveUserProfile(appState.user.uid, {
+        user: appState.user,
+        targetExamId: appState.targetExamId,
+        examDates: appState.examDates,
+        liteMode: appState.liteMode,
+        avatarId: appState.avatarId,
+        accentSkin
+      });
     }, 900);
     return () => {
       if (profileSyncTimerRef.current) clearTimeout(profileSyncTimerRef.current);
@@ -3814,10 +3822,13 @@ export default function App() {
     }
 
     setGuestActionRequest((current) => (current?.nonce === action.nonce ? null : current));
-  }, [appState, guestActionRequest, isGuestUser, showToast]);
+  }, [appState, guestActionRequest, isGuestUser, showToast, clearOverlayViews]);
 
   const handleSignOut = async () => {
     await authService.signOut();
+    // Do not leave account-specific study snapshots in shared-device IndexedDB after logout.
+    await Promise.all([offlineCache.clearActiveTest(), offlineCache.clearMistakeVault()]);
+    try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
     authService.clearGuestHandoff();
     setProfileReadyUid(null);
     setAppState((prev) => ({ ...prev, ...createFreshUserProgress(), user: authService.buildGuestUser() }));
@@ -4015,7 +4026,7 @@ export default function App() {
     if (isFirstCompletedTest) requestInstallSheet();
   };
 
-  const startTestSession = async (test, mode = 'timed', returnTo = 'exam', resumeData = null) => {
+  const startTestSession = useCallback(async (test, mode = 'timed', returnTo = 'exam', resumeData = null) => {
     let readyTest = test;
     let serverBacked = false;
     let serverLaunch = null;
@@ -4074,7 +4085,7 @@ export default function App() {
     setScorecardAttempt(null);
     setSpecialView(null);
     setActiveSession({ test: readyTest, mode, returnTo, resumeData, serverBacked });
-  };
+  }, [isGuestUser, handleGuestRequireSignIn, showToast]);
 
   useEffect(() => {
     const action = guestActionRequest;
@@ -4084,7 +4095,7 @@ export default function App() {
     if (!test) return;
     guestResumeStartedRef.current = action.nonce;
     startTestSession(test, action.snapshot.mode || 'timed', 'home', action.snapshot);
-  }, [activeSession, appState.tests, appState.user, guestActionRequest, isGuestUser]);
+  }, [activeSession, appState.tests, appState.user, guestActionRequest, isGuestUser, startTestSession]);
 
   const applyRankosRoute = useCallback((route) => {
     if (!route) return;
@@ -4537,6 +4548,7 @@ export default function App() {
     >
 
       <ConfettiBurst active={showConfetti && !appState.liteMode} />
+      <NetworkStatus />
       <BrowserEnvBanner env={browserEnv} isDark={isDark} />
 
       {/* Guest-first shell: the HTML preboot is the only startup splash. */}
@@ -4652,7 +4664,7 @@ export default function App() {
           />
 
           {/* Main Content Area — no exit gap on route changes, so Android never sees a white frame. */}
-          <motion.main
+          <m.main
             key={`${activeTab}_${specialView || ''}_${resolvedSelectedExamId || ''}_${isAdminMode ? 'admin' : 'user'}`}
             initial={false}
             animate={{ opacity: 1, y: 0 }}
@@ -5015,7 +5027,7 @@ export default function App() {
                 onAction={() => selectPrimaryTab('home')}
               />
             )}
-          </motion.main>
+          </m.main>
 
           {/* 5-SLOT FLOATING MOBILE DOCK WITH ELEVATED CENTER RANKOS ORB + QUICK LAUNCH SHEET */}
           {!isAdminMode && (
@@ -5055,7 +5067,7 @@ export default function App() {
           {/* UPPER-LEFT FULL SLIDE-OUT CRYSTAL NAVIGATION DRAWER */}
           <AnimatePresence>
           {isDrawerOpen && (
-            <motion.div
+            <m.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -5063,7 +5075,7 @@ export default function App() {
               className="fixed inset-0 z-50 bg-black/65 backdrop-blur-md flex"
               onClick={() => setIsDrawerOpen(false)}
             >
-              <motion.aside
+              <m.aside
                 initial={{ x: -320 }}
                 animate={{ x: 0 }}
                 exit={{ x: -320 }}
@@ -5333,8 +5345,8 @@ export default function App() {
                     <span>{isGuestUser ? 'Sign In & Save Progress' : 'Sign Out'}</span>
                   </button>
                 </div>
-              </motion.aside>
-            </motion.div>
+              </m.aside>
+            </m.div>
           )}
           </AnimatePresence>
         </div>
@@ -5648,7 +5660,7 @@ function ExamDetailScreen({
 
   const chapterRegistry = useMemo(
     () => (exam ? EXAM_CHAPTER_REGISTRY[exam.id] || null : null),
-    [exam?.id]
+    [exam]
   );
 
   useEffect(() => {
@@ -6091,7 +6103,7 @@ function ExamDetailScreen({
         {/* Concept Editorial Cards */}
         <div className="space-y-4" style={{ fontSize: `${15 * noteFontScale}px` }}>
           {activeNote.sections.map((sec, idx) => (
-            <motion.article
+            <m.article
               key={idx}
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
@@ -6156,12 +6168,12 @@ function ExamDetailScreen({
                   <RichMathText text={sec.exam_trap} />
                 </p>
               </div>
-            </motion.article>
+            </m.article>
           ))}
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
-          <motion.button
+          <m.button
             type="button"
             whileTap={{ scale: 0.95 }}
             onClick={() => {
@@ -6173,7 +6185,7 @@ function ExamDetailScreen({
           >
             <CheckCircle2 size={16} />
             <span>Mark Chapter Revised (+20 XP)</span>
-          </motion.button>
+          </m.button>
           {linkedChapter && (
             <button
               type="button"
@@ -6247,7 +6259,7 @@ function ExamDetailScreen({
           const Icon = getSubjectIcon(subject.name);
           const weightage = String(subject.marks || '').replace(/\s*Marks?/i, 'M');
           return (
-            <motion.button
+            <m.button
               key={subject.name}
               type="button"
               whileTap={{ scale: 0.97 }}
@@ -6276,7 +6288,7 @@ function ExamDetailScreen({
                 </div>
                 {isLive && <p className="text-[10px] font-mono-num font-bold text-[var(--rk-muted)]">{doneCount}/{totalTarget} complete</p>}
               </div>
-            </motion.button>
+            </m.button>
           );
         })}
 
@@ -6341,7 +6353,7 @@ function ExamDetailScreen({
         ].map((tab) => {
           const active = tab.id === 'pyq' ? innerTab === 'pyq' : innerTab === 'mock' && effectiveMockSegment === tab.id;
           return (
-            <motion.button
+            <m.button
               key={tab.id}
               type="button"
               whileTap={{ scale: 0.97 }}
@@ -6363,20 +6375,20 @@ function ExamDetailScreen({
               }`}
             >
               {active && (
-                <motion.span
+                <m.span
                   transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                   className="absolute inset-0 rounded-full"
                   style={{ backgroundColor: 'var(--rk-action)' }}
                 />
               )}
               <span className="relative z-10">{tab.label}</span>
-            </motion.button>
+            </m.button>
           );
         })}
       </div>
 
       {/* Drill-Down Stage: keep the previous surface mounted during state changes. */}
-      <motion.div
+      <m.div
         key={`${innerTab}|${mockSegment || ''}|${mockSubject || ''}|${pyqFolder || ''}|${pyqSubject || ''}|${noteSubject || ''}`}
         initial={false}
         animate={{ opacity: 1, y: 0 }}
@@ -6603,7 +6615,7 @@ function ExamDetailScreen({
 
                     return (
                       <div key={ch.slug} className="space-y-1.5">
-                        <motion.button
+                        <m.button
                           type="button"
                           whileTap={{ scale: 0.97 }}
                           onClick={() => { playTick(); setMockChapterSlug(isExpanded ? null : ch.slug); }}
@@ -6628,11 +6640,11 @@ function ExamDetailScreen({
                             </div>
                             <span className="font-mono-num text-[11px] font-bold text-[var(--rk-muted)] shrink-0">{chDone}/5</span>
                           </div>
-                        </motion.button>
+                        </m.button>
 
                         <AnimatePresence initial={false}>
                           {isExpanded && (
-                            <motion.div
+                            <m.div
                               initial={{ opacity: 0, height: 0, y: -4 }}
                               animate={{ opacity: 1, height: 'auto', y: 0 }}
                               exit={{ opacity: 0, height: 0, y: -4 }}
@@ -6678,7 +6690,7 @@ function ExamDetailScreen({
                                   );
                                 })}
                               </div>
-                            </motion.div>
+                            </m.div>
                           )}
                         </AnimatePresence>
                       </div>
@@ -6723,7 +6735,7 @@ function ExamDetailScreen({
                 const subjPct = subjectWisePyqTests.length > 0 ? Math.round((subjDone / subjectWisePyqTests.length) * 100) : 0;
                 return (
                   <>
-                    <motion.button
+                    <m.button
                       type="button"
                       whileHover={{ y: -2 }}
                       whileTap={{ scale: 0.985 }}
@@ -6763,9 +6775,9 @@ function ExamDetailScreen({
                           )}
                         </div>
                       </div>
-                    </motion.button>
+                    </m.button>
 
-                    <motion.button
+                    <m.button
                       type="button"
                       whileHover={{ y: -2 }}
                       whileTap={{ scale: 0.985 }}
@@ -6805,7 +6817,7 @@ function ExamDetailScreen({
                           )}
                         </div>
                       </div>
-                    </motion.button>
+                    </m.button>
                   </>
                 );
               })()}
@@ -6881,7 +6893,7 @@ function ExamDetailScreen({
                     const st = getSubjectAccent(g.subject);
                     const pct = Math.round((g.doneCount / Math.max(1, g.items.length)) * 100);
                     return (
-                      <motion.button
+                      <m.button
                         key={g.subject}
                         type="button"
                         whileHover={{ y: -2 }}
@@ -6906,7 +6918,7 @@ function ExamDetailScreen({
                             {g.doneCount}/{g.items.length} Done
                           </p>
                         </div>
-                      </motion.button>
+                      </m.button>
                     );
                   })}
                 </div>
@@ -7115,7 +7127,7 @@ function ExamDetailScreen({
           </div>
         )
       )}
-      </motion.div>
+      </m.div>
     </div>
   );
 }

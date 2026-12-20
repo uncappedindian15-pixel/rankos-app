@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Clock } from 'lucide-react';
 
 export function StopwatchPill({ mode, secondsLeft = 0, showStartBrief = false }) {
@@ -11,7 +11,7 @@ export function StopwatchPill({ mode, secondsLeft = 0, showStartBrief = false })
   const isUrgent = !showStartBrief && secondsLeft < 300;
   const isCritical = !showStartBrief && secondsLeft < 60;
   return (
-    <motion.div
+    <m.div
       role="timer"
       aria-live={isUrgent ? 'polite' : 'off'}
       animate={isCritical ? { scale: [1, 1.05, 1] } : { scale: 1 }}
@@ -26,7 +26,7 @@ export function StopwatchPill({ mode, secondsLeft = 0, showStartBrief = false })
     >
       <Clock size={14} />
       <span>{mins}:{secs}</span>
-    </motion.div>
+    </m.div>
   );
 }
 

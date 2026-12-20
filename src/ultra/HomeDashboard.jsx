@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { m, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight,
   Bell,
@@ -130,11 +130,10 @@ export function UltraHomeDashboard({
     : 0;
   const masteredTestCount = new Set(examAttempts.map((attempt) => attempt.testId)).size;
   const masteryPct = examTests.length > 0 ? Math.min(100, Math.round((masteredTestCount / examTests.length) * 100)) : 0;
-  const bookmarkedNotes = Array.isArray(appState.bookmarkedNotes) ? appState.bookmarkedNotes : [];
-  const bookmarkedExamNoteCount = useMemo(
-    () => examNotes.filter((note) => bookmarkedNotes.includes(note.id)).length,
-    [examNotes, bookmarkedNotes]
-  );
+  const bookmarkedExamNoteCount = useMemo(() => {
+    const bookmarkedNotes = Array.isArray(appState.bookmarkedNotes) ? appState.bookmarkedNotes : [];
+    return examNotes.filter((note) => bookmarkedNotes.includes(note.id)).length;
+  }, [examNotes, appState.bookmarkedNotes]);
   const doneCount = dailyGoals.filter((goal) => goal.done).length;
   // Same rule the Revise hub uses: a mistake is due once its nextReviewAt has passed.
   // Last 7 local days (oldest → today) with mock counts, from existing attempt dates.
@@ -148,7 +147,7 @@ export function UltraHomeDashboard({
       days.push({ key, count, today: i === 0, label: d.toLocaleDateString('en-US', { weekday: 'narrow' }) });
     }
     return days;
-  }, [attempts]);
+  }, [attempts, getLocalDateKey]);
   const dueRevisionCount = useMemo(
     () => (appState.mistakes || []).filter((m) => Number.isFinite(m.nextReviewAt) && m.nextReviewAt <= Date.now()).length,
     [appState.mistakes]
@@ -159,7 +158,7 @@ export function UltraHomeDashboard({
     .filter((attempt) => attempt.date && getLocalDateKey(new Date(attempt.date)) === todayKey)
     .reduce((sum, attempt) => sum + (Number(attempt.correct) || 0) + (Number(attempt.wrong) || 0), 0);
 
-  const makeQueueItem = (test, badge) => {
+  const makeQueueItem = useCallback((test, badge) => {
     const marking = getEffectiveMarking(test);
     return {
       id: test.id,
@@ -169,7 +168,7 @@ export function UltraHomeDashboard({
       meta: `${formatCount(getTestQuestionCount(test), 'question', 'questions')} · ${formatCount(test.duration_minutes || 0, 'minute')} · +${marking.positive}/${marking.negative > 0 ? `-${marking.negative}` : '0'}`,
       test
     };
-  };
+  }, [getEffectiveMarking, getTestQuestionCount, formatCleanTestTitle, safeExam.name]);
 
   const upNextQueue = useMemo(() => {
     const queue = [];
@@ -189,7 +188,7 @@ export function UltraHomeDashboard({
       if (alternate) queue.push(makeQueueItem(alternate, 'Next chapter set'));
     }
     return queue.slice(0, 3);
-  }, [unattemptedChapterSets, unattemptedOfficialPyqs, appState.mistakes.length, safeExam.name, getEffectiveMarking, getTestQuestionCount, formatCleanTestTitle]);
+  }, [unattemptedChapterSets, unattemptedOfficialPyqs, appState.mistakes.length, makeQueueItem]);
 
   const firstQueueTest = upNextQueue.find((item) => item.kind === 'test')?.test || null;
   const primaryTest = firstQueueTest || unattemptedChapterSets[0] || unattemptedOfficialPyqs[0] || chapterSets[0] || officialPyqs[0] || subjectPyqs[0] || fullMocks[0] || null;
@@ -272,24 +271,24 @@ export function UltraHomeDashboard({
   ];
 
   return (
-    <motion.div variants={BENTO_CONTAINER} initial="hidden" animate="show" className="space-y-5 sm:space-y-6 pb-10">
+    <m.div variants={BENTO_CONTAINER} initial="hidden" animate="show" className="space-y-5 sm:space-y-6 pb-10">
       <AnimatePresence>
         {(globalAnnouncement?.message || globalAnnouncement?.text) && (
-          <motion.div variants={BENTO_ITEM} initial="hidden" animate="show" exit={{ opacity: 0, height: 0 }} className="rk-surface px-4 py-3 flex items-center justify-between gap-3 border-[var(--rk-gold-border)]">
+          <m.div variants={BENTO_ITEM} initial="hidden" animate="show" exit={{ opacity: 0, height: 0 }} className="rk-surface px-4 py-3 flex items-center justify-between gap-3 border-[var(--rk-gold-border)]">
             <div className="flex items-center gap-2.5 min-w-0"><Bell size={15} className="text-[var(--rk-gold)] shrink-0" /><p className="text-xs sm:text-sm font-semibold text-[var(--rk-ink)] break-words">{globalAnnouncement.message || globalAnnouncement.text}</p></div>
             <button type="button" onClick={onDismissAnnouncement} className="text-[var(--rk-muted)] hover:text-[var(--rk-ink)] shrink-0" aria-label="Dismiss announcement"><X size={15} /></button>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 
       {showInstallBanner && (
-        <motion.div variants={BENTO_ITEM} className="sm:hidden rk-surface px-4 py-3.5 flex items-center justify-between gap-3 border-[var(--rk-gold-border)]">
+        <m.div variants={BENTO_ITEM} className="sm:hidden rk-surface px-4 py-3.5 flex items-center justify-between gap-3 border-[var(--rk-gold-border)]">
           <div className="flex items-center gap-2.5 min-w-0"><span className="rk-hardware-squircle w-9 h-9 flex items-center justify-center shrink-0"><Download size={15} /></span><div className="min-w-0"><p className="text-sm font-bold text-[var(--rk-ink)]">Install RANKOS App</p><p className="text-[11px] text-[var(--rk-muted)] mt-0.5">2 MB · Full-screen &amp; offline</p></div></div>
           <div className="flex items-center gap-1.5 shrink-0"><button type="button" onClick={onInstallApp} className="rk-btn-primary h-9 px-4 text-xs font-extrabold">Install</button><button type="button" onClick={onDismissInstallBanner} className="w-9 h-9 rounded-full rk-btn-secondary flex items-center justify-center" aria-label="Dismiss install prompt"><X size={14} /></button></div>
-        </motion.div>
+        </m.div>
       )}
 
-      <motion.section variants={BENTO_ITEM} aria-label="Greeting">
+      <m.section variants={BENTO_ITEM} aria-label="Greeting">
         <HomeGreeting
           name={hydrated ? appState.user?.displayName : undefined}
           streakDays={streakDays}
@@ -299,19 +298,19 @@ export function UltraHomeDashboard({
           examName={safeExam.short || safeExam.name}
           weekActivity={weekActivity}
         />
-      </motion.section>
+      </m.section>
 
       {unfinishedTest ? (
-        <motion.section variants={BENTO_ITEM}>
+        <m.section variants={BENTO_ITEM}>
           <ContinueCard
             title={formatCleanTestTitle(unfinishedTest.testTitle || 'Unfinished paper', safeExam.name)}
             questionNumber={Number.isInteger(unfinishedTest.currentIndex) ? unfinishedTest.currentIndex + 1 : null}
             onResume={() => { playTick(); onResumeUnfinished?.(); }}
           />
-        </motion.section>
+        </m.section>
       ) : null}
 
-      <motion.section variants={BENTO_ITEM} className="space-y-3">
+      <m.section variants={BENTO_ITEM} className="space-y-3">
         <ExamCockpitCard
           exam={safeExam}
           isDark={isDark}
@@ -333,25 +332,25 @@ export function UltraHomeDashboard({
         </div>
         <AnimatePresence>
           {editingDate && (
-            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="rk-surface p-4 flex flex-wrap items-center justify-between gap-3 overflow-hidden">
+            <m.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="rk-surface p-4 flex flex-wrap items-center justify-between gap-3 overflow-hidden">
               <div className="min-w-0"><p className="text-xs font-extrabold text-[var(--rk-ink)] flex items-center gap-2"><Calendar size={14} className="text-[var(--rk-terracotta)]" /> Target exam date</p><p className="text-[11px] text-[var(--rk-muted)] mt-0.5">Countdown and daily pace update instantly.</p></div>
               <div className="flex items-center gap-2 flex-wrap"><input aria-label="Target exam date" type="date" value={dateDraft} onChange={(event) => setDateDraft(event.target.value)} className="rk-input h-9 px-3 text-xs font-mono-num" /><button type="button" onClick={saveExamDate} className="rk-btn-primary h-9 px-4 rounded-full text-xs">Save</button>{examDates[safeExam.id] && <button type="button" onClick={clearExamDate} className="rk-btn-secondary h-9 px-3 rounded-full text-xs text-[var(--rk-danger)]">Clear</button>}<button type="button" onClick={() => setEditingDate(false)} className="rk-btn-secondary h-9 px-3 rounded-full text-xs">Close</button></div>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
-      </motion.section>
+      </m.section>
 
-      <motion.section variants={BENTO_ITEM}>
+      <m.section variants={BENTO_ITEM}>
         <RevisionDueCard count={dueRevisionCount} onOpen={() => { playTick(); onGoRevise(); }} />
-      </motion.section>
+      </m.section>
 
-      <motion.section variants={BENTO_ITEM} aria-label="Study bento" className="grid grid-cols-2 gap-2.5 sm:gap-3">
+      <m.section variants={BENTO_ITEM} aria-label="Study bento" className="grid grid-cols-2 gap-2.5 sm:gap-3">
         {bentoItems.map((item) => {
           const Icon = item.icon;
           const progress = item.total > 0 ? Math.min(100, Math.round((item.done / item.total) * 100)) : 0;
           const progressLabel = item.progressLabel || (item.total > 0 ? `${item.done}/${item.total} complete` : 'No sets live yet');
           return (
-            <motion.button
+            <m.button
               key={item.label}
               type="button"
               whileTap={{ scale: 0.97 }}
@@ -375,12 +374,12 @@ export function UltraHomeDashboard({
                 </div>
                 <p className="text-[10px] text-[var(--rk-muted)] mt-1 break-words">{item.detail}</p>
               </div>
-            </motion.button>
+            </m.button>
           );
         })}
-      </motion.section>
+      </m.section>
 
-      <motion.section variants={BENTO_ITEM} className="rk-surface overflow-hidden">
+      <m.section variants={BENTO_ITEM} className="rk-surface overflow-hidden">
         <div className="px-4 sm:px-5 py-4 border-b border-[var(--rk-border)] flex items-center justify-between gap-2">
           <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-muted)]">Smart queue</p><h2 className="font-display text-lg font-bold text-[var(--rk-ink)] mt-0.5">Up Next</h2></div>
           <button type="button" onClick={() => onOpenExam(safeExam.id, 'mock', 'chapter')} className="text-xs font-bold text-[var(--rk-terracotta)] hover:underline flex items-center gap-1 shrink-0">Practice <ArrowRight size={14} /></button>
@@ -389,17 +388,17 @@ export function UltraHomeDashboard({
           {upNextQueue.length === 0 ? <div className="p-6 text-center text-xs text-[var(--rk-muted)]">You have cleared every queued item. Open Practice for the full catalog.</div> : upNextQueue.map((item, index) => (
             <div key={item.id} className="rk-scroll-list-item px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[var(--rk-surface-2)]/60 transition-colors">
               <div className="flex items-center gap-3 min-w-0"><span className="font-mono-num text-xs font-extrabold text-[var(--rk-muted)] w-5 shrink-0">{String(index + 1).padStart(2, '0')}</span><div className="min-w-0"><div className="flex items-center gap-2 flex-wrap"><span className="rk-pill-terracotta px-2 py-0.5 rounded-md text-[10px] font-bold uppercase whitespace-nowrap">{item.badge}</span></div><h3 className="text-sm font-bold text-[var(--rk-ink)] break-words leading-snug mt-1">{item.title}</h3><p className="text-[11px] font-mono-num text-[var(--rk-muted)]">{item.meta}</p></div></div>
-              <motion.button type="button" whileTap={{ scale: 0.94 }} onClick={() => item.kind === 'mistakes' ? onGoRevise() : onStartTest(item.test, 'timed')} className="rk-btn-primary h-9 px-3.5 text-xs flex items-center gap-1.5 shrink-0"><Play size={11} fill="currentColor" /><span>{item.kind === 'mistakes' ? 'Drill' : 'Start'}</span></motion.button>
+              <m.button type="button" whileTap={{ scale: 0.94 }} onClick={() => item.kind === 'mistakes' ? onGoRevise() : onStartTest(item.test, 'timed')} className="rk-btn-primary h-9 px-3.5 text-xs flex items-center gap-1.5 shrink-0"><Play size={11} fill="currentColor" /><span>{item.kind === 'mistakes' ? 'Drill' : 'Start'}</span></m.button>
             </div>
           ))}
         </div>
-      </motion.section>
+      </m.section>
 
       {currentGk && (
-        <motion.section variants={BENTO_ITEM} aria-label="Knowledge capsule">
+        <m.section variants={BENTO_ITEM} aria-label="Knowledge capsule">
           <AtmosphericQuoteCard tag={currentGk.tag} title={currentGk.title} body={currentGk.summary || currentGk.fact} indexLabel={`${(gkIndex % capsuleCount) + 1}/${capsuleCount}`} onPrev={() => setGkIndex((index) => (index - 1 + capsuleCount) % capsuleCount)} onNext={() => setGkIndex((index) => (index + 1) % capsuleCount)} />
-        </motion.section>
+        </m.section>
       )}
-    </motion.div>
+    </m.div>
   );
 }

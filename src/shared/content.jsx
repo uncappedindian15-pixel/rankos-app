@@ -12,8 +12,7 @@ function ensureKatexLoaded() {
   if (katexLoadState === 'loading') return false;
   katexLoadState = 'loading';
 
-  const notifyReady = () => {
-    katexLoadState = 'ready';
+  const notifyListeners = () => {
     katexListeners.forEach((listener) => {
       try {
         listener();
@@ -21,6 +20,14 @@ function ensureKatexLoaded() {
         // Ignore a stale listener.
       }
     });
+  };
+  const notifyReady = () => {
+    katexLoadState = 'ready';
+    notifyListeners();
+  };
+  const notifyFailure = () => {
+    katexLoadState = 'idle';
+    notifyListeners();
   };
 
   if (!document.getElementById('rankos-katex-css')) {
@@ -40,6 +47,11 @@ function ensureKatexLoaded() {
         notifyReady();
       }
     }, 150);
+    existingScript.addEventListener('error', () => {
+      clearInterval(poll);
+      existingScript.remove();
+      notifyFailure();
+    }, { once: true });
     setTimeout(() => clearInterval(poll), 6000);
     return false;
   }
@@ -49,6 +61,10 @@ function ensureKatexLoaded() {
   script.src = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js';
   script.async = true;
   script.onload = notifyReady;
+  script.onerror = () => {
+    script.remove();
+    notifyFailure();
+  };
   document.head.appendChild(script);
   return false;
 }
@@ -73,27 +89,27 @@ export function RichMathText({ text, className = '' }) {
   const html = useMemo(() => {
     if (!text || typeof text !== 'string') return '';
     const katexApi = typeof window !== 'undefined' ? window.katex : null;
-    if (!hasMath || !katexApi || typeof katexApi.renderToString !== 'function') return null;
+    if (!hasMath || !katexReady || !katexApi || typeof katexApi.renderToString !== 'function') return null;
     const esc = (value) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const tokens = text.split(/(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^$\n]+?\$)/g);
     return tokens.map((token) => {
       if ((token.startsWith('$$') && token.endsWith('$$') && token.length > 4) || (token.startsWith('\\[') && token.endsWith('\\]') && token.length > 4)) {
         try {
-          return katexApi.renderToString(token.slice(2, -2), { displayMode: true, throwOnError: false });
+          return katexApi.renderToString(token.slice(2, -2), { displayMode: true, throwOnError: false, trust: false, maxExpand: 1000 });
         } catch {
           return esc(token);
         }
       }
       if (token.startsWith('\\(') && token.endsWith('\\)') && token.length > 4) {
         try {
-          return katexApi.renderToString(token.slice(2, -2), { displayMode: false, throwOnError: false });
+          return katexApi.renderToString(token.slice(2, -2), { displayMode: false, throwOnError: false, trust: false, maxExpand: 1000 });
         } catch {
           return esc(token);
         }
       }
       if (token.startsWith('$') && token.endsWith('$') && token.length > 2) {
         try {
-          return katexApi.renderToString(token.slice(1, -1), { displayMode: false, throwOnError: false });
+          return katexApi.renderToString(token.slice(1, -1), { displayMode: false, throwOnError: false, trust: false, maxExpand: 1000 });
         } catch {
           return esc(token);
         }

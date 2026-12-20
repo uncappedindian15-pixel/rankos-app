@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import {
   Edit3, Trophy, Target, Sun, Moon, Globe, Zap, Bell, Download, LogIn,
   ChevronRight, Shield, LogOut, Trash2, RotateCcw, Award, AlertTriangle,
@@ -223,7 +223,7 @@ export function UltraProfileScreen({
   ];
 
   return (
-    <motion.div
+    <m.div
       variants={BENTO_CONTAINER}
       initial="hidden"
       animate="show"
@@ -263,7 +263,7 @@ export function UltraProfileScreen({
       {/* ================================================================
           ROW 1: 3D HOLOGRAPHIC COLLECTOR FOIL SLAB (Profile Identity Card)
          ================================================================ */}
-      <motion.section variants={BENTO_ITEM}>
+      <m.section variants={BENTO_ITEM}>
         <TiltSpotlightCard
           maxTilt={4}
           spotlightColor={
@@ -280,7 +280,7 @@ export function UltraProfileScreen({
           }}
         >
           <img
-            src="/art/nova-avatar-halo.jpg"
+            src="/art/nova-avatar-halo.webp"
             alt=""
             aria-hidden="true"
             className="absolute inset-0 w-full h-full object-cover object-center opacity-25 pointer-events-none"
@@ -307,7 +307,7 @@ export function UltraProfileScreen({
 
           <div className="relative z-10 flex flex-col items-center">
             {/* Character Avatar framed inside Rotating Golden Eclipse Halo! */}
-            <motion.button
+            <m.button
               type="button"
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.96 }}
@@ -327,7 +327,7 @@ export function UltraProfileScreen({
               <span className="absolute bottom-1 right-1 w-8 h-8 rounded-full bg-[#E6BE73] text-[#090A0D] border-2 border-[#07080D] flex items-center justify-center shadow-lg">
                 <Edit3 size={13} />
               </span>
-            </motion.button>
+            </m.button>
 
             {/* Display Name + Motto + Level Plaque */}
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-[0.04em] uppercase text-[#FAF6EE] mt-4">
@@ -359,7 +359,7 @@ export function UltraProfileScreen({
                 <span className="text-[#E6BE73]">{levelStats.next ? `${xpToNextLevel} XP to Lvl ${levelNum + 1}` : 'AIR LEAGUE'}</span>
               </div>
               <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
-                <motion.div
+                <m.div
                   initial={{ scaleX: 0 }}
                   animate={{ scaleX: Math.min(1, Math.max(0, (Math.max(levelProgressPct > 0 ? 6 : 0, levelProgressPct)) / 100)) }}
                   transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
@@ -388,12 +388,12 @@ export function UltraProfileScreen({
             </div>
           </div>
         </TiltSpotlightCard>
-      </motion.section>
+      </m.section>
 
       {/* ================================================================
           ROW 2: MISSION ROADMAP
          ================================================================ */}
-      <motion.div variants={BENTO_ITEM}>
+      <m.div variants={BENTO_ITEM}>
         <MissionRoadmap
           xp={appState.xp || 0}
           attempts={attempts}
@@ -401,7 +401,7 @@ export function UltraProfileScreen({
           isDark={isDark}
           onAction={onOpenLeaderboard}
         />
-      </motion.div>
+      </m.div>
 
       {/* ================================================================
           ROW 2.5: 12-WEEK (84-DAY) STUDY CONSISTENCY HEATMAP
@@ -428,7 +428,7 @@ export function UltraProfileScreen({
       {/* ================================================================
           ROW 3: HONEST SUBJECT STRENGTH BARS (Weakest-First + Fix Next!)
          ================================================================ */}
-      <motion.section variants={BENTO_ITEM} className="rk-surface p-5 sm:p-6 space-y-4">
+      <m.section variants={BENTO_ITEM} className="rk-surface p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between gap-2">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-terracotta)]">
@@ -477,7 +477,7 @@ export function UltraProfileScreen({
                         {s.accuracy}%
                       </span>
                       {onLaunchWeakDrill && s.accuracy < 75 && (
-                        <motion.button
+                        <m.button
                           type="button"
                           whileTap={{ scale: 0.94 }}
                           onClick={() => onLaunchWeakDrill(s.name)}
@@ -485,12 +485,12 @@ export function UltraProfileScreen({
                         >
                           <span>Fix next</span>
                           <ArrowRight size={11} />
-                        </motion.button>
+                        </m.button>
                       )}
                     </div>
                   </div>
                   <div className="h-2 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
-                    <motion.div
+                    <m.div
                       initial={{ scaleX: 0 }}
                       animate={{ scaleX: Math.min(1, Math.max(0, (Math.max(4, s.accuracy)) / 100)) }}
                       transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
@@ -503,12 +503,12 @@ export function UltraProfileScreen({
             })}
           </div>
         )}
-      </motion.section>
+      </m.section>
 
       {/* ================================================================
           ROW 4: COLLECTIBLE ACHIEVEMENT MEDALLIONS
          ================================================================ */}
-      <motion.section variants={BENTO_ITEM} className="rk-surface p-5 sm:p-6 space-y-4">
+      <m.section variants={BENTO_ITEM} className="rk-surface p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between gap-2">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-gold-ink)] flex items-center gap-1">
@@ -529,7 +529,7 @@ export function UltraProfileScreen({
             const pct = getBadgeProgressPct(b);
             const equipped = appState.equippedBadgeId === b.id;
             return (
-              <motion.div
+              <m.div
                 key={b.id}
                 whileHover={{ y: -2, transition: ULTRA_SPRINGS.tap }}
                 className="p-3.5 sm:p-4 rounded-[18px] border flex flex-col justify-between gap-2.5 sm:gap-3 transition-colors"
@@ -552,7 +552,7 @@ export function UltraProfileScreen({
                   </span>
 
                   {b.unlocked && (
-                    <motion.button
+                    <m.button
                       type="button"
                       whileTap={{ scale: 0.92 }}
                       onClick={() => { equipped ? playTick() : playChime(); onEquipBadge(equipped ? null : b.id); }}
@@ -562,7 +562,7 @@ export function UltraProfileScreen({
                     >
                       {equipped && <Check size={10} />}
                       <span>{equipped ? 'Equipped' : 'Equip'}</span>
-                    </motion.button>
+                    </m.button>
                   )}
                 </div>
 
@@ -594,16 +594,16 @@ export function UltraProfileScreen({
                     )}
                   </div>
                 </div>
-              </motion.div>
+              </m.div>
             );
           })}
         </div>
-      </motion.section>
+      </m.section>
 
       {/* ================================================================
           ROW 5: NOVA COMMAND SETTINGS MENU (Image 1 Left Navigation Style!)
          ================================================================ */}
-      <motion.section variants={BENTO_ITEM} className="rk-surface overflow-hidden">
+      <m.section variants={BENTO_ITEM} className="rk-surface overflow-hidden">
         <div className="px-5 py-3.5 border-b border-[var(--rk-border)]">
           <p className="text-[10px] font-bold uppercase tracking-[0.20em] text-[var(--rk-muted)]">
             Command Controls & Account
@@ -614,7 +614,7 @@ export function UltraProfileScreen({
           {settingsRows.map((row) => {
             const Icon = row.icon;
             return (
-              <motion.button
+              <m.button
                 key={row.label}
                 type="button"
                 whileHover={{ x: 2 }}
@@ -634,7 +634,7 @@ export function UltraProfileScreen({
                   <span className="text-xs font-mono-num text-[var(--rk-muted)]">{row.value}</span>
                   <ChevronRight size={15} className="text-[var(--rk-muted)]" />
                 </div>
-              </motion.button>
+              </m.button>
             );
           })}
 
@@ -653,10 +653,10 @@ export function UltraProfileScreen({
             <ChevronRight size={15} className="text-[var(--rk-danger-ink)]" />
           </button>
         </div>
-      </motion.section>
+      </m.section>
 
       {/* Collapsible Danger Zone */}
-      <motion.div variants={BENTO_ITEM} className="rk-surface p-4">
+      <m.div variants={BENTO_ITEM} className="rk-surface p-4">
         <button
           type="button"
           onClick={() => setShowDangerZone((v) => !v)}
@@ -671,7 +671,7 @@ export function UltraProfileScreen({
 
         <AnimatePresence>
           {showDangerZone && (
-            <motion.div
+            <m.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
@@ -693,10 +693,10 @@ export function UltraProfileScreen({
                 <Trash2 size={13} />
                 <span>Delete Account & Cloud Data</span>
               </button>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   );
 }

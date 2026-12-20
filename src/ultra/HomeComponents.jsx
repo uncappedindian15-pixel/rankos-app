@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { m, useReducedMotion } from 'framer-motion';
 import { Flame, RotateCcw, Layers, ArrowRight } from 'lucide-react';
 import { ProgressRing, Card } from '../design-system';
 
@@ -37,14 +37,14 @@ export function HomeGreeting({ name, streakDays = 0, goalsDone = 0, goalsTotal =
         <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--rk-muted)]">{greetingPrefix()}</p>
         <div className="flex items-center gap-2 shrink-0">
           <div className="flex items-center gap-1.5 h-8 px-2.5 rounded-full border border-[var(--rk-gold-border)] bg-[var(--rk-surface-2)]" aria-label={`${streakDays} day streak`}>
-            <motion.span
+            <m.span
               aria-hidden="true"
               className="inline-flex origin-bottom"
               animate={reduce || streakDays === 0 ? undefined : { scale: [1, 1.12, 1], rotate: [0, -4, 0] }}
               transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
             >
               <Flame size={14} className="text-[var(--rk-gold)]" />
-            </motion.span>
+            </m.span>
             <span className="font-mono-num text-[13px] font-extrabold text-[var(--rk-ink)]">{streakDays}</span>
           </div>
           <ProgressRing value={pct} size={40} stroke={4} label={`Daily goals ${goalsDone} of ${goalsTotal} done`}>

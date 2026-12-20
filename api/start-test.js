@@ -1,6 +1,10 @@
+import { z } from 'zod';
+import { enforceRateLimit } from './_lib/rateLimit.js';
 import { requireAdminDb, Timestamp, verifyAuth } from './_lib/firebaseAdmin.js';
-import { ApiError, cleanId, methodGuard, readJson, requireObject, sendError, sendJson } from './_lib/http.js';
+import { ApiError, cleanId, methodGuard, parseInput, readJson, requireObject, sendError, sendJson } from './_lib/http.js';
 import { loadPublicTest, loadTestMetadata, sanitizePublicTest, testPublicUrl } from './_lib/testData.js';
+
+const startSchema = z.object({ testId: z.string().trim().min(1).max(180), mode: z.enum(['timed', 'practice']).optional() }).passthrough();
 
 function timestampMs(value) {
   if (!value) return 0;
@@ -41,8 +45,9 @@ function sessionId(uid, testId) {
 export default async function handler(req, res) {
   if (!methodGuard(req, res)) return;
   try {
+    if (!(await enforceRateLimit(req, res, { name: 'start-test', limit: 30, windowSeconds: 60 }))) return;
     const decodedToken = await verifyAuth(req);
-    const body = requireObject(await readJson(req));
+    const body = parseInput(startSchema, requireObject(await readJson(req)));
     const testId = cleanId(body.testId, 'testId');
     const db = requireAdminDb();
     const metadata = await loadTestMetadata(testId, db);
@@ -90,8 +95,8 @@ export default async function handler(req, res) {
       durationMinutes,
       publicUrl: testPublicUrl(testId, metadata.publicPath),
       test: sanitized
-    });
+    }, req);
   } catch (error) {
-    sendError(res, error);
+    sendError(res, error, req);
   }
 }

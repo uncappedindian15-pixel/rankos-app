@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { ArrowRight, ArrowUp, Calendar, FileText, Flame, Sparkles, Check, Compass } from 'lucide-react';
 import { playTick } from './sound';
 import { computeUserLevelStats, RANKOS_LEVEL_TIERS, formatCount } from '../shared/testUtils';
@@ -108,7 +108,7 @@ export function AnimatedNumber({ value = 0, duration = 240, decimals = 0, prefix
 // ================================================================
 export function MotionStage({ children, className = '', mood }) {
   return (
-    <motion.div
+    <m.div
       data-mood={mood}
       variants={BENTO_CONTAINER}
       initial="hidden"
@@ -116,12 +116,12 @@ export function MotionStage({ children, className = '', mood }) {
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
 export function BentoCard({ children, className = '', onClick, interactive = false, as = 'div', style }) {
-  const Component = as === 'button' ? motion.button : motion.div;
+  const Component = as === 'button' ? m.button : m.div;
   return (
     <Component
       type={as === 'button' ? 'button' : undefined}
@@ -245,7 +245,7 @@ export function AnimatedProgressRing({
           stroke={isDark ? 'rgba(250,234,172,0.30)' : 'rgba(14,27,43,0.10)'}
           strokeWidth={strokeWidth}
         />
-        <motion.circle
+        <m.circle
           cx={size / 2}
           cy={size / 2}
           r={r}
@@ -302,7 +302,7 @@ export function WeeklyCurveSpark({ points = [], isDark = true }) {
 
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-11 overflow-visible" aria-hidden="true">
-      <motion.path
+      <m.path
         d={d}
         fill="none"
         stroke={stroke}
@@ -314,7 +314,7 @@ export function WeeklyCurveSpark({ points = [], isDark = true }) {
         transition={{ duration: 1.0, ease: [0.22, 1, 0.36, 1] }}
       />
       {coords.map((p, i) => (
-        <motion.circle
+        <m.circle
           key={i}
           cx={p.x}
           cy={p.y}
@@ -444,7 +444,7 @@ export function InteractiveTrendChart({ data = [], isDark = true, height = 74 })
         <path d={areaPath} fill={`url(#${gradId})`} />
 
         {/* Animated Bezier trend line */}
-        <motion.path
+        <m.path
           d={linePath}
           fill="none"
           stroke={accent}
@@ -535,7 +535,7 @@ export function ScrollToTopPill() {
   return (
     <AnimatePresence>
       {visible && (
-        <motion.button
+        <m.button
           type="button"
           initial={{ opacity: 0, y: 18, scale: 0.88 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -556,7 +556,7 @@ export function ScrollToTopPill() {
         >
           <ArrowUp size={14} className="text-[var(--rk-terracotta)]" />
           <span className="hidden sm:inline">Top</span>
-        </motion.button>
+        </m.button>
       )}
     </AnimatePresence>
   );
@@ -594,7 +594,7 @@ export function MissionRoadmap({ xp = 0, attempts = [], streak = 0, isDark = tru
 
       {/* Animated Gold Progress Beam */}
       <div className="h-2 rounded-full overflow-hidden mb-5" style={{ backgroundColor: isDark ? 'rgba(229,186,105,0.12)' : 'rgba(14,27,43,0.09)' }}>
-        <motion.div
+        <m.div
           initial={{ width: 0 }}
           animate={{ width: `${pct}%` }}
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
@@ -615,7 +615,7 @@ export function MissionRoadmap({ xp = 0, attempts = [], streak = 0, isDark = tru
           className="absolute top-[14px] left-[10%] right-[10%] h-[2px]"
           style={{ backgroundColor: isDark ? 'rgba(230,190,115,0.16)' : 'rgba(11,18,33,0.11)' }}
         />
-        <motion.div
+        <m.div
           aria-hidden="true"
           initial={{ scaleX: 0 }}
           animate={{ scaleX: Math.min(1, idx / (RANK_ROADMAP_TIERS.length - 1)) }}
@@ -632,7 +632,7 @@ export function MissionRoadmap({ xp = 0, attempts = [], streak = 0, isDark = tru
           const active = i === idx;
           return (
             <div key={tier.step} className="relative z-10 flex flex-col items-center text-center">
-              <motion.div
+              <m.div
                 initial={{ scale: 0.7, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ delay: 0.08 * i, ...ULTRA_SPRINGS.bounce }}
@@ -666,7 +666,7 @@ export function MissionRoadmap({ xp = 0, attempts = [], streak = 0, isDark = tru
                   />
                 )}
                 {done ? <Check size={12} strokeWidth={3} /> : tier.step}
-              </motion.div>
+              </m.div>
               <span className={`text-[10px] font-bold mt-2 leading-tight truncate max-w-full ${active ? 'text-[var(--rk-ink)]' : 'text-[var(--rk-muted)]'}`}>
                 {tier.name}
               </span>
@@ -685,7 +685,7 @@ export function MissionRoadmap({ xp = 0, attempts = [], streak = 0, isDark = tru
           <span className="text-[11px] text-[var(--rk-muted)]">
             Active Tier: <strong className="text-[var(--rk-ink)]">{current.name}</strong> ({Math.round(xp).toLocaleString()} XP)
           </span>
-          <motion.button
+          <m.button
             type="button"
             whileTap={{ scale: 0.96 }}
             onClick={onAction}
@@ -693,7 +693,7 @@ export function MissionRoadmap({ xp = 0, attempts = [], streak = 0, isDark = tru
           >
             <span>Leaderboard</span>
             <ArrowRight size={12} />
-          </motion.button>
+          </m.button>
         </div>
       )}
     </div>
@@ -721,7 +721,7 @@ export function ExamAdmitPass({
   const bars = [2, 1, 3, 1, 2, 2, 1, 3, 1, 1, 2, 3, 1, 2, 1, 2, 3, 1, 2];
 
   return (
-    <motion.div
+    <m.div
       variants={BENTO_ITEM}
       whileHover={{ y: -2, transition: ULTRA_SPRINGS.tap }}
       className="rk-pass-ticket grid grid-cols-1 sm:grid-cols-12"
@@ -797,7 +797,7 @@ export function ExamAdmitPass({
 
         {onCta && (
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
-            <motion.button
+            <m.button
               type="button"
               whileTap={{ scale: 0.97 }}
               transition={ULTRA_SPRINGS.tap}
@@ -806,7 +806,7 @@ export function ExamAdmitPass({
             >
               <span>{ctaLabel}</span>
               <ArrowRight size={15} />
-            </motion.button>
+            </m.button>
           </div>
         )}
       </div>
@@ -817,7 +817,7 @@ export function ExamAdmitPass({
         style={{ backgroundColor: '#0B1221' }}
       >
         <img
-          src={isDark ? '/art/nova-hero-eclipse.jpg' : '/art/platinum-pass-horizon.jpg'}
+          src={isDark ? '/art/nova-hero-eclipse.webp' : '/art/platinum-pass-horizon.webp'}
           alt=""
           aria-hidden="true"
           className="absolute inset-0 w-full h-full object-cover object-center opacity-95 pointer-events-none"
@@ -855,7 +855,7 @@ export function ExamAdmitPass({
           </p>
         </div>
       </div>
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -907,14 +907,14 @@ export function SculptedEmptyState({
         </p>
       )}
       {actionLabel && onAction && (
-        <motion.button
+        <m.button
           type="button"
           whileTap={{ scale: 0.95 }}
           onClick={() => { playTick(); onAction(); }}
           className="relative z-10 mt-1.5 rk-btn-primary h-10 px-5 rounded-full text-xs font-bold inline-flex items-center gap-1.5"
         >
           <span>{actionLabel}</span>
-        </motion.button>
+        </m.button>
       )}
     </div>
   );

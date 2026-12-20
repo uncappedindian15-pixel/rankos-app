@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Share2, Flame, Target, Clock, BarChart3, Lightbulb, Trophy } from 'lucide-react';
 import { Card, Chip, Button, ProgressRing, EmptyState, StatTile, SegmentedControl } from '../../design-system';
 import { computeUserLevelStats, formatCount } from '../../shared/testUtils';
@@ -104,8 +104,8 @@ function TrendChart({ points, metric, label }) {
             </text>
           </g>
         ))}
-        <motion.path d={area} fill="var(--rk-action)" opacity={0.12} initial={{ opacity: 0 }} animate={{ opacity: 0.12 }} transition={{ duration: 0.5 }} />
-        <motion.path
+        <m.path d={area} fill="var(--rk-action)" opacity={0.12} initial={{ opacity: 0 }} animate={{ opacity: 0.12 }} transition={{ duration: 0.5 }} />
+        <m.path
           d={d}
           fill="none"
           stroke="var(--rk-action)"
@@ -158,7 +158,7 @@ function RadarChart({ subjects }) {
         const [px, py] = pt(i, 100);
         return <line key={i} x1={cx} y1={cy} x2={px} y2={py} stroke="var(--rk-border)" />;
       })}
-      <motion.polygon
+      <m.polygon
         points={poly}
         fill="var(--rk-action)"
         fillOpacity={0.18}
@@ -432,7 +432,7 @@ export function ProgressHub({ attempts = [], streakDays = 0, xp = 0, isDark = tr
                     aria-valuemax={100}
                     aria-valuenow={Math.round(s.avgScore)}
                   >
-                    <motion.div
+                    <m.div
                       className="h-full rounded-full bg-[var(--rk-action)] origin-left"
                       style={{ width: '100%' }}
                       initial={{ scaleX: 0 }}

@@ -1,10 +1,10 @@
 import { del, get, set } from 'idb-keyval';
 
 export const ACTIVE_TEST_KEY = 'rankos_active_test_v1';
-export const MISTAKE_VAULT_KEY = 'rankos_mistake_vault_v1';
-export const TEST_PACK_PREFIX = 'rankos:test-pack:';
-export const PUBLIC_TEST_PREFIX = 'rankos:public-test:';
-export const CATALOG_MANIFEST_KEY = 'rankos:catalog-manifest:v1';
+const MISTAKE_VAULT_KEY = 'rankos_mistake_vault_v1';
+const TEST_PACK_PREFIX = 'rankos:test-pack:';
+const PUBLIC_TEST_PREFIX = 'rankos:public-test:';
+const CATALOG_MANIFEST_KEY = 'rankos:catalog-manifest:v1';
 
 function canUseIndexedDb() {
   return typeof indexedDB !== 'undefined';
@@ -152,5 +152,3 @@ export const offlineCache = {
   saveActiveTest,
   clearActiveTest
 };
-
-export default offlineCache;

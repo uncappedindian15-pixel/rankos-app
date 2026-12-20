@@ -169,8 +169,8 @@ export function OwnerAdminStudio({
 
   const validExamIds = useMemo(() => appState.exams.map((e) => e.id), [appState.exams]);
   const effectiveTestRaw = loadedTestFile ? loadedTestFile.raw : testJsonText;
-  const testValidation = useMemo(() => validateTestJson(effectiveTestRaw, validExamIds), [effectiveTestRaw, validExamIds]);
-  const noteValidation = useMemo(() => validateNoteJson(noteJsonText, validExamIds), [noteJsonText, validExamIds]);
+  const testValidation = useMemo(() => validateTestJson(effectiveTestRaw, validExamIds), [effectiveTestRaw, validExamIds, validateTestJson]);
+  const noteValidation = useMemo(() => validateNoteJson(noteJsonText, validExamIds), [noteJsonText, validExamIds, validateNoteJson]);
 
   const loadAllUsers = useCallback(async () => {
     setUsersStatus('loading');

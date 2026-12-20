@@ -1,5 +1,9 @@
-import { ApiError, cleanId, methodGuard, readJson, requireObject, sendError, sendJson } from './_lib/http.js';
+import { z } from 'zod';
+import { enforceRateLimit } from './_lib/rateLimit.js';
+import { ApiError, cleanId, methodGuard, parseInput, readJson, requireObject, sendError, sendJson } from './_lib/http.js';
 import { verifyAuth } from './_lib/firebaseAdmin.js';
+
+const orderSchema = z.object({ plan: z.enum(['sprint_3m', 'annual_12m']), creatorCode: z.string().max(64).optional() }).strict();
 
 const PLANS = {
   sprint_3m: { name: 'Exam Sprint · 3 Months', amount: 19900, durationDays: 90 },
@@ -20,8 +24,9 @@ function allowedCreatorCodes() {
 export default async function handler(req, res) {
   if (!methodGuard(req, res)) return;
   try {
+    if (!(await enforceRateLimit(req, res, { name: 'create-order', limit: 10, windowSeconds: 60 }))) return;
     const decodedToken = await verifyAuth(req);
-    const body = requireObject(await readJson(req));
+    const body = parseInput(orderSchema, requireObject(await readJson(req)));
     const planId = cleanId(body.plan, 'plan');
     const plan = PLANS[planId];
     if (!plan) throw new ApiError(400, 'INVALID_PLAN', 'Choose a valid RANKOS pass.');
@@ -43,6 +48,7 @@ export default async function handler(req, res) {
         Authorization: `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString('base64')}`,
         'Content-Type': 'application/json'
       },
+      signal: AbortSignal.timeout(10_000),
       body: JSON.stringify({
         amount,
         currency: 'INR',
@@ -69,8 +75,8 @@ export default async function handler(req, res) {
       durationDays: plan.durationDays,
       keyId,
       creatorCode: validCreatorCode
-    });
+    }, req);
   } catch (error) {
-    sendError(res, error);
+    sendError(res, error, req);
   }
 }

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { m, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   ChevronLeft, Play, Pause, RotateCcw, Flame, Zap, Trophy, Crown,
   Sparkles, Clock, Award, CheckCircle2, XCircle
@@ -55,7 +55,7 @@ export function UltraFocusTimerScreen({ sessionsCompleted, isDark, onBack, onSes
   const dashOffset = circ * (1 - progress);
 
   return (
-    <motion.div
+    <m.div
       data-mood="calm"
       variants={BENTO_CONTAINER}
       initial="hidden"
@@ -63,8 +63,8 @@ export function UltraFocusTimerScreen({ sessionsCompleted, isDark, onBack, onSes
       className="max-w-xl mx-auto space-y-6 pb-8"
     >
       {/* Top Bar */}
-      <motion.div variants={BENTO_ITEM} className="flex items-center justify-between gap-2">
-        <motion.button
+      <m.div variants={BENTO_ITEM} className="flex items-center justify-between gap-2">
+        <m.button
           type="button"
           whileTap={{ scale: 0.94 }}
           onClick={onBack}
@@ -72,15 +72,15 @@ export function UltraFocusTimerScreen({ sessionsCompleted, isDark, onBack, onSes
         >
           <ChevronLeft size={15} />
           <span>Back</span>
-        </motion.button>
+        </m.button>
         <span className="rk-pill-gold px-3.5 py-1.5 rounded-full text-xs font-mono-num font-bold flex items-center gap-1.5">
           <Flame size={13} />
           <span>{formatCount(sessionsCompleted, 'session')} Done</span>
         </span>
-      </motion.div>
+      </m.div>
 
       {/* Atmospheric Eclipse Timer Stage */}
-      <motion.div
+      <m.div
         variants={BENTO_ITEM}
         className="relative rounded-[32px] overflow-hidden border p-6 sm:p-10 text-center space-y-6"
         style={{
@@ -91,7 +91,7 @@ export function UltraFocusTimerScreen({ sessionsCompleted, isDark, onBack, onSes
         }}
       >
         <img
-          src="/art/nova-hero-eclipse.jpg"
+          src="/art/nova-hero-eclipse.webp"
           alt=""
           aria-hidden="true"
           className="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none"
@@ -127,7 +127,7 @@ export function UltraFocusTimerScreen({ sessionsCompleted, isDark, onBack, onSes
                 }`}
               >
                 {active && (
-                  <motion.span
+                  <m.span
                     transition={ULTRA_SPRINGS.fluid}
                     className="absolute inset-0 rounded-full bg-[#E5BA69]"
                   />
@@ -165,7 +165,7 @@ export function UltraFocusTimerScreen({ sessionsCompleted, isDark, onBack, onSes
                 stroke="rgba(229,186,105,0.16)"
                 strokeWidth={stroke}
               />
-              <motion.circle
+              <m.circle
                 cx={size / 2}
                 cy={size / 2}
                 r={r}
@@ -191,7 +191,7 @@ export function UltraFocusTimerScreen({ sessionsCompleted, isDark, onBack, onSes
 
         {/* Controls */}
         <div className="relative z-10 flex items-center justify-center gap-3">
-          <motion.button
+          <m.button
             type="button"
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.94 }}
@@ -201,9 +201,9 @@ export function UltraFocusTimerScreen({ sessionsCompleted, isDark, onBack, onSes
           >
             {running ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />}
             <span>{running ? 'Pause Sprint' : 'Start Focus'}</span>
-          </motion.button>
+          </m.button>
 
-          <motion.button
+          <m.button
             type="button"
             whileTap={{ scale: 0.92, rotate: -90 }}
             transition={ULTRA_SPRINGS.bounce}
@@ -212,14 +212,14 @@ export function UltraFocusTimerScreen({ sessionsCompleted, isDark, onBack, onSes
             className="w-12 h-12 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 text-[#FAF6EE] flex items-center justify-center"
           >
             <RotateCcw size={17} />
-          </motion.button>
+          </m.button>
         </div>
 
         <p className="relative z-10 text-xs italic text-[#B6AFA3]">
           &ldquo;Discipline is choosing between what you want now and what you want most.&rdquo;
         </p>
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   );
 }
 
@@ -346,14 +346,14 @@ export function UltraSpeedBlitzScreen({
   const accuracy = attemptsCount > 0 ? Math.round((hits / attemptsCount) * 100) : 0;
 
   return (
-    <motion.div
+    <m.div
       variants={BENTO_CONTAINER}
       initial="hidden"
       animate="show"
       className="max-w-2xl mx-auto space-y-5 pb-8"
     >
       <div className="flex items-center justify-between gap-2">
-        <motion.button
+        <m.button
           type="button"
           whileTap={{ scale: 0.94 }}
           onClick={onBack}
@@ -361,7 +361,7 @@ export function UltraSpeedBlitzScreen({
         >
           <ChevronLeft size={15} />
           <span>Back</span>
-        </motion.button>
+        </m.button>
 
         <div className="flex items-center gap-2">
           <button
@@ -379,7 +379,7 @@ export function UltraSpeedBlitzScreen({
 
       <AnimatePresence mode="wait">
         {phase === 'ready' && (
-          <motion.div
+          <m.div
             key="ready"
             initial={{ opacity: 0, y: 16, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -393,7 +393,7 @@ export function UltraSpeedBlitzScreen({
               boxShadow: 'var(--rk-elev-2)'
             }}
           >
-            <img src="/art/nova-streak-ember.jpg" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none" />
+            <img src="/art/nova-streak-ember.webp" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none" />
             <div className="relative z-10 flex flex-col items-center space-y-4">
               <EclipseHalo size={88} isDark={true}>
                 <Zap size={34} className="text-[#E5BA69]" fill="currentColor" />
@@ -409,7 +409,7 @@ export function UltraSpeedBlitzScreen({
                   Chain consecutive correct answers for <strong className="text-[#E5BA69]">2×</strong> and <strong className="text-[#E5BA69]">3×</strong> XP multipliers. Pool loaded from {targetExam.name}.
                 </p>
               </div>
-              <motion.button
+              <m.button
                 type="button"
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.95 }}
@@ -418,13 +418,13 @@ export function UltraSpeedBlitzScreen({
               >
                 <Zap size={17} fill="currentColor" />
                 <span>Ignite 60s Blitz</span>
-              </motion.button>
+              </m.button>
             </div>
-          </motion.div>
+          </m.div>
         )}
 
         {phase === 'playing' && currentQ && (
-          <motion.div
+          <m.div
             key="playing"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -439,7 +439,7 @@ export function UltraSpeedBlitzScreen({
                 </span>
               </div>
 
-              <motion.div
+              <m.div
                 key={combo}
                 initial={{ scale: 1.35 }}
                 animate={{ scale: 1 }}
@@ -448,7 +448,7 @@ export function UltraSpeedBlitzScreen({
               >
                 <Flame size={13} />
                 <span>Combo {combo} · {multiplier}× XP</span>
-              </motion.div>
+              </m.div>
 
               <span className="font-mono-num text-xs font-bold text-[var(--rk-muted)]">
                 {hits}/{attemptsCount} Hits
@@ -457,7 +457,7 @@ export function UltraSpeedBlitzScreen({
 
             {/* Smooth Progress Countdown Rail */}
             <div className="h-2 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
-              <motion.div
+              <m.div
                 animate={{ width: `${(timeLeft / 60) * 100}%` }}
                 transition={{ duration: 0.5, ease: 'linear' }}
                 className="h-full rounded-full"
@@ -469,7 +469,7 @@ export function UltraSpeedBlitzScreen({
 
             {/* Animated Question Card with Combo Aura */}
             <AnimatePresence mode="wait">
-              <motion.div
+              <m.div
                 key={qIdx}
                 initial={{ opacity: 0, x: 24 }}
                 animate={{
@@ -532,7 +532,7 @@ export function UltraSpeedBlitzScreen({
                       else if (isPicked && !isRightOpt) optTone = 'pill-coral border border-[var(--rk-danger)]';
                     }
                     return (
-                      <motion.button
+                      <m.button
                         key={idx}
                         type="button"
                         whileTap={{ scale: 0.98 }}
@@ -552,17 +552,17 @@ export function UltraSpeedBlitzScreen({
                         </span>
                         {flashState && isRightOpt && <CheckCircle2 size={16} className="text-[var(--rk-success)] shrink-0" />}
                         {flashState && isPicked && !isRightOpt && <XCircle size={16} className="text-[var(--rk-danger)] shrink-0" />}
-                      </motion.button>
+                      </m.button>
                     );
                   })}
                 </div>
-              </motion.div>
+              </m.div>
             </AnimatePresence>
-          </motion.div>
+          </m.div>
         )}
 
         {phase === 'summary' && (
-          <motion.div
+          <m.div
             key="summary"
             initial={{ opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -597,18 +597,18 @@ export function UltraSpeedBlitzScreen({
             </div>
 
             <div className="flex items-center justify-center gap-3">
-              <motion.button type="button" whileTap={{ scale: 0.96 }} onClick={startBlitz} className="rk-btn-primary min-h-[48px] px-6 text-sm flex items-center gap-2">
+              <m.button type="button" whileTap={{ scale: 0.96 }} onClick={startBlitz} className="rk-btn-primary min-h-[48px] px-6 text-sm flex items-center gap-2">
                 <Zap size={15} />
                 <span>Play Again</span>
-              </motion.button>
+              </m.button>
               <button type="button" onClick={onBack} className="rk-btn-secondary min-h-[48px] px-5 text-sm font-bold">
                 Dashboard
               </button>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -691,25 +691,25 @@ export function UltraLeaderboardScreen({
         ];
 
   return (
-    <motion.div
+    <m.div
       variants={BENTO_CONTAINER}
       initial="hidden"
       animate="show"
       className="max-w-3xl mx-auto space-y-5 pb-8"
     >
       <div className="flex items-center justify-between gap-2">
-        <motion.button type="button" whileTap={{ scale: 0.94 }} onClick={() => { playTick(); onBack(); }} className="rk-btn-secondary min-h-[42px] px-4 rounded-full text-xs font-bold flex items-center gap-1.5">
+        <m.button type="button" whileTap={{ scale: 0.94 }} onClick={() => { playTick(); onBack(); }} className="rk-btn-secondary min-h-[42px] px-4 rounded-full text-xs font-bold flex items-center gap-1.5">
           <ChevronLeft size={15} />
           <span>Back</span>
-        </motion.button>
-        <motion.button type="button" whileTap={{ scale: 0.95 }} onClick={() => { playTick(); onLaunchBlitz(); }} className="rk-btn-primary min-h-[42px] px-4 rounded-full text-xs flex items-center gap-1.5">
+        </m.button>
+        <m.button type="button" whileTap={{ scale: 0.95 }} onClick={() => { playTick(); onLaunchBlitz(); }} className="rk-btn-primary min-h-[42px] px-4 rounded-full text-xs flex items-center gap-1.5">
           <Zap size={13} />
           <span>Earn XP Now</span>
-        </motion.button>
+        </m.button>
       </div>
 
       {/* Olympic Obsidian Podium Stage */}
-      <motion.div
+      <m.div
         variants={BENTO_ITEM}
         className="rounded-[28px] p-5 sm:p-6 border relative overflow-hidden space-y-5"
         style={{
@@ -756,7 +756,7 @@ export function UltraLeaderboardScreen({
                     }`}
                   >
                     {active && (
-                      <motion.span
+                      <m.span
                         transition={ULTRA_SPRINGS.layout}
                         className="absolute inset-0 rounded-full bg-[#E6BE73]"
                       />
@@ -807,7 +807,7 @@ export function UltraLeaderboardScreen({
                   };
 
               return (
-                <motion.div
+                <m.div
                   key={p.id}
                   initial={reducedMotion ? false : { opacity: 0, y: 24 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -849,7 +849,7 @@ export function UltraLeaderboardScreen({
                   >
                     {Math.round(p.xp).toLocaleString('en-IN')} XP
                   </span>
-                </motion.div>
+                </m.div>
               );
             })}
           </div>
@@ -863,14 +863,14 @@ export function UltraLeaderboardScreen({
                 Need <strong className="font-mono-num text-[#FAEAAC]">{xpGapToAhead.toLocaleString()} XP</strong> to pass{' '}
                 <strong className="text-white">{aheadPlayer.name}</strong> (Rank #{myRank - 1})
               </span>
-              <motion.button
+              <m.button
                 type="button"
                 whileTap={{ scale: 0.94 }}
                 onClick={() => { playTick(); onLaunchBlitz(); }}
                 className="px-3 py-1.5 rounded-full bg-[#E6BE73] text-[#06070B] text-[11px] font-extrabold shrink-0"
               >
                 Chase →
-              </motion.button>
+              </m.button>
             </>
           ) : (
             <span className="text-emerald-300 font-bold flex items-center gap-2">
@@ -879,17 +879,17 @@ export function UltraLeaderboardScreen({
             </span>
           )}
         </div>
-      </motion.div>
+      </m.div>
 
       {/* Remaining Aspirant Rows */}
-      <motion.div variants={BENTO_ITEM} className="rk-scroll-list rk-surface divide-y divide-[var(--rk-border)] overflow-hidden">
+      <m.div variants={BENTO_ITEM} className="rk-scroll-list rk-surface divide-y divide-[var(--rk-border)] overflow-hidden">
         {rest.length === 0 ? (
           <div className="p-6 text-center text-xs text-[var(--rk-muted)]">
             Complete a timed paper or 60s Blitz to climb higher in the weekly league!
           </div>
         ) : (
           rest.map((r, i) => (
-            <motion.div
+            <m.div
               key={r.id}
               initial={reducedMotion ? false : { opacity: 0, x: -8 }}
               animate={{ opacity: 1, x: 0 }}
@@ -913,10 +913,10 @@ export function UltraLeaderboardScreen({
               <span className="font-mono-num text-sm font-extrabold text-[var(--rk-gold-ink)]">
                 {Math.round(r.xp).toLocaleString('en-IN')} XP
               </span>
-            </motion.div>
+            </m.div>
           ))
         )}
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   );
 }

@@ -1,4 +1,5 @@
 import React from 'react';
+import { LazyMotion, domAnimation } from 'framer-motion';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import './index.css';
@@ -88,7 +89,9 @@ if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <ErrorBoundary>
-      <App />
+      <LazyMotion features={domAnimation}>
+        <App />
+      </LazyMotion>
     </ErrorBoundary>
   </React.StrictMode>
 );

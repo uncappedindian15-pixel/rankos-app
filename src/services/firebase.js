@@ -44,8 +44,8 @@ export const APP_NAME = APP_CONFIG.APP_NAME;
 export const OWNER_EMAIL = APP_CONFIG.OWNER_EMAIL;
 export const STORAGE_KEY = 'rankos_prod_state_v4';
 export const ACTIVE_TEST_KEY = 'rankos_active_test_v1';
-export const GUEST_ID_KEY = 'rankos_guest_id_v1';
-export const GUEST_HANDOFF_KEY = 'rankos_guest_handoff_v1';
+const GUEST_ID_KEY = 'rankos_guest_id_v1';
+const GUEST_HANDOFF_KEY = 'rankos_guest_handoff_v1';
 export const IS_LOCAL_DEV = typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname);
 export const IS_PREVIEW_HOST = IS_LOCAL_DEV || (typeof window !== 'undefined' && window.location.hostname.endsWith('.e2b.app'));
 const CATALOG_CACHE_KEY = 'rankos_catalog_cache_v3';
@@ -413,39 +413,25 @@ const dbService = {
       return { tests: null, notes: null, examConfig: {}, voteCounts: {}, cloudLive: false };
     }
     try {
-      const [testsSnap, metaSnap, notesSnap, configSnap, votesSnap, globalSettingsSnap] = await Promise.all([
-        getDocs(collection(firestoreDb, 'tests')),
-        getDocs(collection(firestoreDb, 'test_meta')),
-        getDocs(collection(firestoreDb, 'notes')),
-        getDocs(collection(firestoreDb, 'exam_config')),
-        getDocs(collection(firestoreDb, 'exam_votes')),
+      const [metaSnap, notesSnap, configSnap, votesSnap, globalSettingsSnap] = await Promise.all([
+        getDocs(query(collection(firestoreDb, 'test_meta'), limit(1000))),
+        getDocs(query(collection(firestoreDb, 'notes'), limit(1000))),
+        getDocs(query(collection(firestoreDb, 'exam_config'), limit(200))),
+        getDocs(query(collection(firestoreDb, 'exam_votes'), limit(2000))),
         getDoc(doc(firestoreDb, 'app_settings', 'global')).catch(() => null)
       ]);
       const globalSettings = globalSettingsSnap && globalSettingsSnap.exists() ? globalSettingsSnap.data() : null;
 
+      // test_meta contains only public catalog fields. Never fetch raw `tests` documents,
+      // since legacy question arrays may carry answer keys or full solutions.
       const testsMap = new Map();
-      testsSnap.docs.forEach((d) => {
-        const data = d.data();
-        const qs = Array.isArray(data.questions) ? data.questions : [];
-        testsMap.set(d.id, {
-          id: d.id,
-          ...data,
-          questions: qs,
-          questionCount: qs.length > 0 ? qs.length : (data.questionCount || 0)
-        });
-      });
       metaSnap.docs.forEach((d) => {
         const meta = d.data();
-        const existing = testsMap.get(d.id);
-        const existingQs = existing && Array.isArray(existing.questions) ? existing.questions : [];
         testsMap.set(d.id, {
-          ...(existing || {}),
           ...meta,
           id: d.id,
-          questions: existingQs,
-          questionCount: typeof meta.questionCount === 'number' && meta.questionCount > 0
-            ? meta.questionCount
-            : (existingQs.length || existing?.questionCount || 0)
+          questions: [],
+          questionCount: Number(meta.questionCount) || 0
         });
       });
 
@@ -598,24 +584,9 @@ const dbService = {
     if (cached?.questions?.length) return cached.questions;
     const r2Test = await fetchPublicTest(testId, versionHash, publicPath);
     if (r2Test?.questions?.length) return r2Test.questions;
-    if (!firestoreDb) return null;
-    try {
-      const qSnap = await getDoc(doc(firestoreDb, 'test_questions', testId));
-      if (qSnap.exists() && Array.isArray(qSnap.data().questions)) {
-        const questions = qSnap.data().questions;
-        await offlineCache.saveTestPack(testId, versionHash, questions);
-        return questions;
-      }
-      const legacySnap = await getDoc(doc(firestoreDb, 'tests', testId));
-      if (legacySnap.exists() && Array.isArray(legacySnap.data().questions)) {
-        const questions = legacySnap.data().questions;
-        await offlineCache.saveTestPack(testId, versionHash, questions);
-        return questions;
-      }
-      return null;
-    } catch {
-      return null;
-    }
+    // Raw legacy Firestore question collections are Admin-only. If R2 is unavailable,
+    // the authenticated start-test API is the secure delivery path; never bypass it here.
+    return null;
   },
 
   async reportQuestionIssue({ testId, questionId, uid = null, issueType = 'content', message = '' } = {}) {
@@ -730,9 +701,21 @@ const dbService = {
   async uploadStarterSeedPacks(exams, tests, notes) {
     if (!firestoreDb) throw new Error('Firestore not connected');
     const ops = [];
-    tests.forEach((t) => {
-      ops.push(setDoc(doc(firestoreDb, 'tests', t.id), { ...publicTestForFirestore(t), updatedAt: serverTimestamp() }));
-    });
+        tests.forEach((t) => {
+          const safeTest = publicTestForFirestore(t);
+          const { questions = [], ...publicMeta } = safeTest;
+          ops.push(setDoc(doc(firestoreDb, 'test_meta', t.id), {
+            ...publicMeta,
+            questionCount: questions.length,
+            updatedAt: serverTimestamp()
+          }));
+          ops.push(setDoc(doc(firestoreDb, 'test_questions', t.id), {
+            id: t.id,
+            questions,
+            updatedAt: serverTimestamp()
+          }));
+          ops.push(setDoc(doc(firestoreDb, 'tests', t.id), { ...safeTest, updatedAt: serverTimestamp() }));
+        });
     notes.forEach((n) => {
       ops.push(setDoc(doc(firestoreDb, 'notes', n.id), { ...n, updatedAt: serverTimestamp() }));
     });
@@ -750,4 +733,4 @@ const dbService = {
   }
 };
 
-export { authService, dbService, firebaseAuth, firestoreDb };
+export { authService, dbService };

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import {
   Menu, Search, Sun, Moon, ChevronDown, Zap, Timer, RotateCcw,
   Play, Trophy, X, Sparkles, Shield, Target, Volume2, VolumeX, Download, LogIn
@@ -56,7 +56,7 @@ export function UltraLeftOsRail({
       className="hidden lg:flex flex-col items-center justify-between fixed left-4 top-4 bottom-4 z-40 w-[76px] py-3.5 rounded-[28px] rk-os-rail"
     >
       {/* Top Signature Emblem Medallion */}
-      <motion.button
+      <m.button
         type="button"
         whileHover={{ scale: 1.07, rotate: 6 }}
         whileTap={{ scale: 0.92 }}
@@ -71,14 +71,14 @@ export function UltraLeftOsRail({
         }}
       >
         <UltraRankEmblem size={26} isDark={true} />
-      </motion.button>
+      </m.button>
 
       {/* Center Tactile Squircles */}
       <nav className="flex flex-col items-center gap-2 w-full px-2">
         {railItems.map((item) => {
           const Icon = item.icon;
           return (
-            <motion.button
+            <m.button
               key={item.id}
               type="button"
               whileHover={{ scale: 1.06 }}
@@ -92,7 +92,7 @@ export function UltraLeftOsRail({
               }`}
             >
               {item.active && (
-                <motion.span
+                <m.span
                   transition={ULTRA_SPRINGS.fluid}
                   className="absolute inset-0 rounded-[16px] border"
                   style={{
@@ -117,14 +117,14 @@ export function UltraLeftOsRail({
                   {item.label}
                 </span>
               </span>
-            </motion.button>
+            </m.button>
           );
         })}
       </nav>
 
       {/* Bottom Trophy + Menu Drawer Squircles */}
       <div className="flex flex-col items-center gap-2">
-        <motion.button
+        <m.button
           type="button"
           whileHover={{ scale: 1.06 }}
           whileTap={{ scale: 0.92 }}
@@ -135,8 +135,8 @@ export function UltraLeftOsRail({
           }`}
         >
           <Trophy size={16} />
-        </motion.button>
-        <motion.button
+        </m.button>
+        <m.button
           type="button"
           whileTap={{ scale: 0.92 }}
           onClick={onOpenDrawer}
@@ -150,7 +150,7 @@ export function UltraLeftOsRail({
           }}
         >
           <Menu size={16} />
-        </motion.button>
+        </m.button>
       </div>
     </aside>
   );
@@ -206,7 +206,7 @@ export function UltraTopBar({
         className="w-full h-[2px] overflow-hidden"
         style={{ backgroundColor: isDark ? 'rgba(230,190,115,0.10)' : 'rgba(11,18,33,0.06)' }}
       >
-        <motion.div
+        <m.div
           initial={{ scaleX: 0 }}
           animate={{ scaleX: Math.min(1, Math.max(0, (pct) / 100)) }}
           transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
@@ -222,7 +222,7 @@ export function UltraTopBar({
       <div className="w-full max-w-full lg:max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3 overflow-x-hidden">
         {/* Left: Mobile Menu + Circular Brand Mark (hidden on lg+ where Left OS Rail lives) */}
         <div className="flex items-center gap-2 shrink-0 min-w-0">
-          <motion.button
+          <m.button
             type="button"
             whileTap={{ scale: 0.92 }}
             transition={ULTRA_SPRINGS.tap}
@@ -231,7 +231,7 @@ export function UltraTopBar({
             className="lg:hidden rk-btn-secondary w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-[12px] flex items-center justify-center shrink-0"
           >
             <Menu size={17} />
-          </motion.button>
+          </m.button>
 
           <button
             type="button"
@@ -293,7 +293,7 @@ export function UltraTopBar({
         {/* Right HUD Controls */}
         <div className="flex items-center gap-1.5 shrink-0">
           {canInstall && (
-            <motion.button
+            <m.button
               type="button"
               whileTap={{ scale: 0.94 }}
               onClick={onInstallApp}
@@ -302,10 +302,10 @@ export function UltraTopBar({
             >
               <Download size={13} />
               <span>Install · 2MB</span>
-            </motion.button>
+            </m.button>
           )}
           {isGuest && (
-            <motion.button
+            <m.button
               type="button"
               whileTap={{ scale: 0.94 }}
               onClick={onSignIn}
@@ -314,10 +314,10 @@ export function UltraTopBar({
             >
               <LogIn size={13} />
               <span className="hidden sm:inline">Sign In</span>
-            </motion.button>
+            </m.button>
           )}
           {targetExam && (
-            <motion.button
+            <m.button
               type="button"
               whileTap={{ scale: 0.96 }}
               onClick={onOpenTargetPicker}
@@ -327,11 +327,11 @@ export function UltraTopBar({
               <Target size={13} className="text-[var(--rk-terracotta)] shrink-0" />
               <span className="break-words text-left leading-tight">{targetExam.short || targetExam.name}</span>
               <ChevronDown size={13} className="text-[var(--rk-muted)] shrink-0" />
-            </motion.button>
+            </m.button>
           )}
 
           {/* Live XP Pill */}
-          <motion.button
+          <m.button
             type="button"
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.95 }}
@@ -341,10 +341,10 @@ export function UltraTopBar({
           >
             <Trophy size={13} />
             <AnimatedNumber value={appState.xp || 0} suffix=" XP" />
-          </motion.button>
+          </m.button>
 
           {/* Search */}
-          <motion.button
+          <m.button
             type="button"
             whileTap={{ scale: 0.92 }}
             onClick={onOpenSearch}
@@ -353,10 +353,10 @@ export function UltraTopBar({
             title="Search (Ctrl+K)"
           >
             <Search size={15} />
-          </motion.button>
+          </m.button>
 
           {/* Bilingual EN / हिं */}
-          <motion.button
+          <m.button
             type="button"
             whileTap={{ scale: 0.92 }}
             onClick={onToggleUiLang}
@@ -364,10 +364,10 @@ export function UltraTopBar({
             title="Switch Interface Language"
           >
             {uiLang === 'hi' ? 'EN' : 'हिं'}
-          </motion.button>
+          </m.button>
 
           {/* Tactile Micro-Sound Toggle (Desktop/Tablet header; also accessible in Profile Settings) */}
-          <motion.button
+          <m.button
             type="button"
             whileTap={{ scale: 0.92 }}
             onClick={handleToggleSound}
@@ -380,10 +380,10 @@ export function UltraTopBar({
             ) : (
               <VolumeX size={14} className="opacity-55" />
             )}
-          </motion.button>
+          </m.button>
 
           {/* Prominent Dual-Theme Pill Switcher: Platinum Sapphire <-> NOVA Obsidian */}
-          <motion.button
+          <m.button
             type="button"
             whileTap={{ scale: 0.94 }}
             transition={ULTRA_SPRINGS.bounce}
@@ -393,7 +393,7 @@ export function UltraTopBar({
             title={isDark ? 'Switch to Platinum Light' : 'Switch to NOVA Obsidian Dark'}
           >
             <AnimatePresence mode="wait" initial={false}>
-              <motion.span
+              <m.span
                 key={isDark ? 'sun' : 'moon'}
                 initial={{ opacity: 0, rotate: -45, scale: 0.6 }}
                 animate={{ opacity: 1, rotate: 0, scale: 1 }}
@@ -402,14 +402,14 @@ export function UltraTopBar({
                 className="flex items-center justify-center"
               >
                 {isDark ? <Sun size={14} className="text-[var(--rk-gold-fixed)]" /> : <Moon size={14} className="text-[var(--rk-cobalt-fixed)]" />}
-              </motion.span>
+              </m.span>
             </AnimatePresence>
             <span className="hidden sm:inline">{isDark ? 'Light' : 'NOVA Dark'}</span>
-          </motion.button>
+          </m.button>
 
           {/* Owner Admin Studio */}
           {isOwner && (
-            <motion.button
+            <m.button
               type="button"
               whileTap={{ scale: 0.94 }}
               onClick={onToggleAdmin}
@@ -420,12 +420,12 @@ export function UltraTopBar({
             >
               <Shield size={13} />
               <span className="hidden xl:inline">{isAdminMode ? 'Exit Studio' : 'Studio'}</span>
-            </motion.button>
+            </m.button>
           )}
 
           {/* Avatar Trigger */}
           {CharacterAvatarComponent && (
-            <motion.button
+            <m.button
               type="button"
               whileTap={{ scale: 0.92 }}
               onClick={onOpenAvatarPicker}
@@ -440,7 +440,7 @@ export function UltraTopBar({
                 size={32}
                 fallbackInitial={appState.user?.photoInitial || 'A'}
               />
-            </motion.button>
+            </m.button>
           )}
         </div>
       </div>
@@ -470,7 +470,7 @@ export function UltraMobileDock({
     const Icon = item.icon;
     const active = activeTab === item.id && !specialView && (item.id === 'practice' || !selectedExamId) && !quickMenuOpen;
     return (
-      <motion.button
+      <m.button
         key={item.id}
         type="button"
         whileTap={{ scale: 0.97 }}
@@ -483,7 +483,7 @@ export function UltraMobileDock({
       >
         {active && (
           <>
-            <motion.span
+            <m.span
               transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
               className="absolute inset-x-1.5 inset-y-1 rounded-[16px]"
               style={{
@@ -493,7 +493,7 @@ export function UltraMobileDock({
                   : 'inset 0 1px 0 rgba(255,255,255,0.9)'
               }}
             />
-            <motion.span
+            <m.span
               transition={ULTRA_SPRINGS.fluid}
               className="absolute bottom-0.5 w-5 h-[3px] rounded-full"
               style={{
@@ -503,7 +503,7 @@ export function UltraMobileDock({
             />
           </>
         )}
-        <motion.span
+        <m.span
           animate={{ y: active ? -1.5 : 0, scale: active ? 1.05 : 1 }}
           transition={ULTRA_SPRINGS.tap}
           className="relative z-10 flex flex-col items-center"
@@ -517,8 +517,8 @@ export function UltraMobileDock({
           <span className="text-[10px] font-bold mt-1 leading-none">
             {tUi[item.id] || item.label}
           </span>
-        </motion.span>
-      </motion.button>
+        </m.span>
+      </m.button>
     );
   };
 
@@ -535,7 +535,7 @@ export function UltraMobileDock({
 
         {/* CENTER ELEVATED EMBLEM ORB */}
         <div className="flex items-center justify-center -mt-6">
-          <motion.button
+          <m.button
             type="button"
             whileHover={{ scale: 1.07 }}
             whileTap={{ scale: 0.97 }}
@@ -551,7 +551,7 @@ export function UltraMobileDock({
             ) : (
               <UltraRankEmblem size={28} isDark={true} />
             )}
-          </motion.button>
+          </m.button>
         </div>
 
           {rightTabs.map(renderDockTab)}
@@ -580,7 +580,7 @@ export function UltraQuickLaunchSheet({
   return (
     <AnimatePresence>
       {open && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -588,7 +588,7 @@ export function UltraQuickLaunchSheet({
           className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-end justify-center p-0 sm:p-4 sm:items-center"
           onClick={onClose}
         >
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 80, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 90, scale: 0.98 }}
@@ -626,7 +626,7 @@ export function UltraQuickLaunchSheet({
             </div>
 
             {unfinishedTest && (
-              <motion.button
+              <m.button
                 type="button"
                 whileTap={{ scale: 0.97 }}
                 onClick={() => { onClose(); onResumeUnfinished(); }}
@@ -648,7 +648,7 @@ export function UltraQuickLaunchSheet({
                 <span className="w-9 h-9 rounded-full bg-[var(--rk-gold-strong)] text-[var(--rk-night-fixed)] flex items-center justify-center shrink-0">
                   <Play size={16} fill="currentColor" />
                 </span>
-              </motion.button>
+              </m.button>
             )}
 
             <div className="grid grid-cols-2 gap-2.5">
@@ -660,7 +660,7 @@ export function UltraQuickLaunchSheet({
               ].map((action) => {
                 const Icon = action.icon;
                 return (
-                  <motion.button
+                  <m.button
                     key={action.label}
                     type="button"
                     whileHover={{ y: -2 }}
@@ -676,7 +676,7 @@ export function UltraQuickLaunchSheet({
                       <p className="text-xs font-bold text-[var(--rk-ink)]">{action.label}</p>
                       <p className="text-[11px] text-[var(--rk-muted)] mt-0.5">{action.sub}</p>
                     </div>
-                  </motion.button>
+                  </m.button>
                 );
               })}
             </div>
@@ -689,8 +689,8 @@ export function UltraQuickLaunchSheet({
               <Target size={14} className="text-[var(--rk-terracotta)]" />
               <span>Switch Target Exam</span>
             </button>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

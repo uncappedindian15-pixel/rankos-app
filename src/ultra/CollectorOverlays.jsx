@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { X, CheckCircle2, Sparkles, Target, ShieldAlert, Check, Lock, ThumbsUp } from 'lucide-react';
 import { ULTRA_SPRINGS, EclipseHalo } from './motion';
 import { playTick, playChime } from './sound';
@@ -20,7 +20,7 @@ export function DynamicIslandToast({ toast, isDark }) {
   return (
     <AnimatePresence>
       {toast && (
-        <motion.div
+        <m.div
           key={`${toast.message}-${toast.type}`}
           role="status"
           aria-live="polite"
@@ -54,7 +54,7 @@ export function DynamicIslandToast({ toast, isDark }) {
               {toast.message}
             </span>
             {/* Smooth Auto-Drain Micro-Hairline */}
-            <motion.span
+            <m.span
               aria-hidden="true"
               initial={{ scaleX: 1 }}
               animate={{ scaleX: 0 }}
@@ -63,7 +63,7 @@ export function DynamicIslandToast({ toast, isDark }) {
               className="absolute bottom-0 left-0 right-0 h-[2px] opacity-80"
             />
           </div>
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   );
@@ -92,7 +92,7 @@ export function UltraAvatarShowcaseModal({
   return (
     <AnimatePresence>
       {open && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -100,7 +100,7 @@ export function UltraAvatarShowcaseModal({
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-5 bg-black/70 backdrop-blur-md"
           onClick={onClose}
         >
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 80, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 90, scale: 0.98 }}
@@ -143,14 +143,14 @@ export function UltraAvatarShowcaseModal({
               />
               <div className="relative z-10 shrink-0">
                 <EclipseHalo size={92} isDark={true}>
-                  <motion.div
+                  <m.div
                     key={activeMeta?.id}
                     initial={{ scale: 0.85, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     transition={ULTRA_SPRINGS.bounce}
                   >
                     <CharacterAvatarComponent avatarId={activeMeta?.id} size={78} />
-                  </motion.div>
+                  </m.div>
                 </EclipseHalo>
               </div>
 
@@ -187,7 +187,7 @@ export function UltraAvatarShowcaseModal({
                 const selected = previewId === av.id;
                 const equipped = currentAvatarId === av.id;
                 return (
-                  <motion.button
+                  <m.button
                     key={av.id}
                     type="button"
                     whileTap={{ scale: 0.96 }}
@@ -219,7 +219,7 @@ export function UltraAvatarShowcaseModal({
                         <Check size={11} strokeWidth={3} />
                       </span>
                     )}
-                  </motion.button>
+                  </m.button>
                 );
               })}
             </div>
@@ -229,7 +229,7 @@ export function UltraAvatarShowcaseModal({
               <span className="text-xs font-semibold text-[var(--rk-muted)] truncate">
                 {previewId === currentAvatarId ? 'Currently equipped' : `Ready to equip ${activeMeta?.name}`}
               </span>
-              <motion.button
+              <m.button
                 type="button"
                 whileTap={{ scale: 0.95 }}
                 onClick={() => {
@@ -240,10 +240,10 @@ export function UltraAvatarShowcaseModal({
               >
                 <CheckCircle2 size={14} />
                 <span>{previewId === currentAvatarId ? 'Done' : 'Equip Character'}</span>
-              </motion.button>
+              </m.button>
             </div>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   );
@@ -256,14 +256,14 @@ export function UltraTargetExamModal({ open, exams = [], targetExamId, userVotes
   return (
     <AnimatePresence>
       {open && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-md"
           onClick={onClose}
         >
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 72, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 80, scale: 0.98 }}
@@ -309,7 +309,7 @@ export function UltraTargetExamModal({ open, exams = [], targetExamId, userVotes
                 const isLive = exam.status === 'LIVE' || exam.status === 'BETA';
                 const voted = Array.isArray(userVotes) && userVotes.includes(exam.id);
                 return (
-                  <motion.div
+                  <m.div
                     key={exam.id}
                     whileTap={isLive ? { scale: 0.98 } : undefined}
                     onClick={() => {
@@ -349,12 +349,12 @@ export function UltraTargetExamModal({ open, exams = [], targetExamId, userVotes
                         </button>
                       )}
                     </div>
-                  </motion.div>
+                  </m.div>
                 );
               })}
             </div>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   );
@@ -367,14 +367,14 @@ export function UltraConfirmModal({ dialog, isDark, onCancel }) {
   return (
     <AnimatePresence>
       {dialog && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-md"
           onClick={onCancel}
         >
-          <motion.div
+          <m.div
             initial={{ opacity: 0, scale: 0.94, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 8 }}
@@ -416,8 +416,8 @@ export function UltraConfirmModal({ dialog, isDark, onCancel }) {
                 {dialog.confirmLabel || 'Confirm'}
               </button>
             </div>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

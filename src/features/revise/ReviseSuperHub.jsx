@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { motion, AnimatePresence, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
+import { m, AnimatePresence, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
 import {
   AlertTriangle,
   ArrowRight,
@@ -145,7 +145,7 @@ export function ReviseSuperHub({
               }`}
             >
               {active && (
-                <motion.span
+                <m.span
                   transition={RK_SPRINGS.layout}
                   className="absolute inset-0 rounded-[12px] bg-[var(--rk-action)]"
                 />
@@ -207,7 +207,7 @@ export function ReviseSuperHub({
                 <span>{masteryPct}%</span>
               </div>
               <div className="w-full h-2.5 rounded-[12px] bg-[var(--rk-surface-2)] overflow-hidden">
-                <motion.div
+                <m.div
                   className="h-full origin-left rounded-[12px]"
                   style={{ backgroundColor: 'var(--rk-gold)' }}
                   initial={false}
@@ -271,7 +271,7 @@ export function ReviseSuperHub({
                   const ex = exams.find((e) => e.id === item.examId);
                   const isTrickOpen = Boolean(revealedTricks[item.key]);
                   return (
-                    <motion.div
+                    <m.div
                       key={item.key}
                       initial={reducedMotion ? false : { opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -354,7 +354,7 @@ export function ReviseSuperHub({
                             return `Snooze · ${formatDayCount(snoozeDays)}`;
                           })()}
                         </button>
-                        <motion.button
+                        <m.button
                           type="button"
                           whileTap={{ scale: 0.96 }}
                           transition={RK_SPRINGS.tap}
@@ -367,9 +367,9 @@ export function ReviseSuperHub({
                         >
                           <Check size={15} strokeWidth={3} />
                           <span>Mark Mastered (+15 XP)</span>
-                        </motion.button>
+                        </m.button>
                       </div>
-                    </motion.div>
+                    </m.div>
                   );
                 })}
               </AnimatePresence>
@@ -424,20 +424,20 @@ export function ReviseSuperHub({
                 )}
 
                 {/* Directional Swipe Feedback Overlays */}
-                <motion.div
+                <m.div
                   style={{ opacity: knowOpacity }}
                   className="pointer-events-none absolute top-4 right-4 z-20 pill-mint px-3 py-1.5 rounded-[12px] rk-caption font-bold"
                 >
                   Know it ✓
-                </motion.div>
-                <motion.div
+                </m.div>
+                <m.div
                   style={{ opacity: reviewOpacity }}
                   className="pointer-events-none absolute top-4 left-4 z-20 pill-coral px-3 py-1.5 rounded-[12px] rk-caption font-bold"
                 >
                   Review again
-                </motion.div>
+                </m.div>
 
-                <motion.div
+                <m.div
                   key={currentCard.id}
                   initial={{ opacity: 0, scale: 0.94, y: 12 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -509,7 +509,7 @@ export function ReviseSuperHub({
                       </div>
                     </div>
                   </div>
-                </motion.div>
+                </m.div>
               </div>
 
               {/* Accessible Full-Height Know / Don't Know Buttons (min 48px) */}
