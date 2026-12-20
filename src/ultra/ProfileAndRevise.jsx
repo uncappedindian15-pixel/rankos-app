@@ -10,12 +10,25 @@ import {
   EclipseHalo, MissionRoadmap, SculptedEmptyState
 } from './motion';
 import { TiltSpotlightCard } from './WarPrimitives';
+import { Sheet } from '../design-system/soft-components.jsx';
 import { isSoundEnabled, toggleSoundEnabled, playChime, playTick } from './sound';
 import { StudyConsistencyHeatmap } from './StudyHeatmap';
 import { ProgressHub } from '../app/lazyScreens.jsx';
 import { computeUserLevelStats, formatCount } from '../shared/testUtils';
 
 const ACCENT_SKINS = [
+  {
+    id: 'soft',
+    name: 'Soft Ivory',
+    sub: 'Neumorphic · Cobalt on ivory',
+    swatches: ['#2F6BFF', '#EEF1F6', '#121826']
+  },
+  {
+    id: 'butter',
+    name: 'Butter Cream',
+    sub: 'Cream · Gold · Teal',
+    swatches: ['#F2C230', '#FFFDF5', '#0F5C5C']
+  },
   {
     id: 'sapphire',
     name: 'Sapphire & Gold',
@@ -77,6 +90,7 @@ export function UltraProfileScreen({
   const { user, attempts = [], tests = [] } = appState;
   const [showDangerZone, setShowDangerZone] = useState(false);
   const [soundOn, setSoundOn] = useState(() => isSoundEnabled());
+  const [skinSheetOpen, setSkinSheetOpen] = useState(false);
 
   const badges = useMemo(() => computeUserBadges(appState), [appState, computeUserBadges]);
   const unlockedCount = badges.filter((b) => b.unlocked).length;
@@ -151,6 +165,12 @@ export function UltraProfileScreen({
       onClick: onToggleTheme
     },
     {
+      icon: Palette,
+      label: 'Colour skin',
+      value: (ACCENT_SKINS.find((k) => k.id === accentSkin) || ACCENT_SKINS[0]).name,
+      onClick: () => setSkinSheetOpen(true)
+    },
+    {
       icon: Globe,
       label: 'Interface Language',
       value: uiLang === 'hi' ? 'हिंदी (Hindi)' : 'English',
@@ -209,6 +229,37 @@ export function UltraProfileScreen({
       animate="show"
       className="max-w-4xl mx-auto space-y-6 pb-8"
     >
+      <Sheet open={skinSheetOpen} onClose={() => setSkinSheetOpen(false)} title="Colour skin">
+        <p className="text-[13px] text-[var(--rk-muted)] mb-3">Pick a look. Your progress is unaffected.</p>
+        <div role="radiogroup" aria-label="Colour skin" className="flex flex-col gap-2">
+          {ACCENT_SKINS.map((k) => {
+            const selected = accentSkin === k.id;
+            return (
+              <button
+                key={k.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => { setSkinSheetOpen(false); onChangeAccentSkin && onChangeAccentSkin(k.id); }}
+                className={`rk-press rk-focus-ring min-h-[56px] w-full flex items-center gap-3 px-3.5 rounded-[18px] text-left border ${
+                  selected ? 'border-[var(--rk-action-border)] bg-[var(--rk-action-soft)]' : 'border-[var(--rk-border)] bg-[var(--rk-surface-2)]'
+                }`}
+              >
+                <span className="flex -space-x-1.5 shrink-0" aria-hidden="true">
+                  {k.swatches.map((c) => (
+                    <span key={c} className="w-5 h-5 rounded-full border-2 border-[var(--rk-surface-1)]" style={{ background: c }} />
+                  ))}
+                </span>
+                <span className="flex-1 min-w-0">
+                  <span className="block text-[14px] font-extrabold text-[var(--rk-ink)] truncate">{k.name}</span>
+                  <span className="block text-[12px] text-[var(--rk-muted)] truncate">{k.sub}</span>
+                </span>
+                {selected ? <Check size={16} className="text-[var(--rk-action-ink)] shrink-0" aria-hidden="true" /> : null}
+              </button>
+            );
+          })}
+        </div>
+      </Sheet>
       {/* ================================================================
           ROW 1: 3D HOLOGRAPHIC COLLECTOR FOIL SLAB (Profile Identity Card)
          ================================================================ */}
