@@ -4674,7 +4674,7 @@ export default function App() {
               }
             }}
             data-scroll-container="active"
-            className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 pt-5 pb-32"
+            className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-32"
             style={{ paddingBottom: 'calc(8rem + env(safe-area-inset-bottom))' }}
           >
             {isOwner && isAdminMode ? (
