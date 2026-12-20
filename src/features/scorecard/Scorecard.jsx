@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Bookmark, BookmarkCheck, CheckCircle2, ChevronLeft, Flag, Share2, XCircle } from 'lucide-react';
 import { AnimatedProgressRing } from '../../ultra/motion';
 import { playChime, playSoftTap, playTick } from '../../ultra/sound';
