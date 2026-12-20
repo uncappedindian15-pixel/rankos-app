@@ -24,6 +24,7 @@ import { RichMathText, getBilingualText, isValidBilingualSolutionField } from '.
 import { computeUserLevelStats, RANKOS_LEVEL_TIERS, formatCount } from './src/shared/testUtils';
 import { buildRankosRoute, currentRankosUrl, parseRankosRoute } from './src/services/router';
 import { AppStateProvider } from './src/app/AppStateContext.jsx';
+import { AvatarArt, AVATARS } from './src/design-system/soft-avatars';
 // Lazy route/overlay boundaries (see src/app/lazyScreens.jsx). Same names and props as before.
 import {
   UltraExamsDirectory,
@@ -767,46 +768,34 @@ function getUserInitials(name = '') {
   return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
 }
 
-function CharacterAvatar({ avatarId, size = 44, fallbackInitial = 'A', className = '' }) {
-  const [imgFailed, setImgFailed] = useState(false);
-  const meta = CHARACTER_AVATARS.find((a) => a.id === avatarId);
+// Stored avatarId values from the old collector set keep working: each maps to a Soft avatar.
+const LEGACY_AVATAR_MAP = {
+  chai_panda: 'focus', sky_fox: 'sprinter', cyber_ronin: 'strategist', cosmo_cat: 'explorer',
+  scholar_owl: 'night-owl', volt_mech: 'coder', blaze_falcon: 'topper', zen_shiba: 'calm',
+  alpha_wolf: 'analyst', royal_knight: 'mentor'
+};
 
-  if (!meta || imgFailed) {
+function CharacterAvatar({ avatarId, size = 44, fallbackInitial = 'A', className = '' }) {
+  const softId = LEGACY_AVATAR_MAP[avatarId] || avatarId;
+  const avatar = AVATARS.find((a) => a.id === softId) || null;
+  const fontSize = Math.max(12, Math.round(size * 0.4));
+  if (!avatar) {
     return (
       <div
-        className={`rounded-full flex items-center justify-center font-extrabold text-white shrink-0 border border-white/20 ${className}`}
-        style={{
-          width: size,
-          height: size,
-          fontSize: Math.max(12, Math.round(size * 0.4)),
-          background: meta
-            ? `linear-gradient(145deg, ${meta.bg[0]}, ${meta.bg[1]})`
-            : 'linear-gradient(145deg, #2557F5, #0B1221)'
-        }}
+        className={`rounded-full flex items-center justify-center font-extrabold shrink-0 border border-[var(--rk-border)] bg-[var(--rk-surface-2)] text-[var(--rk-ink)] ${className}`}
+        style={{ width: size, height: size, fontSize }}
       >
         {fallbackInitial}
       </div>
     );
   }
-
   return (
     <div
-      className={`relative rounded-full overflow-hidden shrink-0 shadow-lg ${className}`}
-      style={{
-        width: size,
-        height: size,
-        backgroundColor: meta.bg[0],
-        border: `1.5px solid ${meta.accent}66`,
-        boxShadow: `0 6px 18px -6px rgba(0,0,0,0.65), inset 0 0 0 1px rgba(255,255,255,0.14)`
-      }}
+      className={`relative rounded-full overflow-hidden shrink-0 ${className}`}
+      style={{ width: size, height: size, boxShadow: 'var(--rk-elev-1)' }}
+      title={avatar.label}
     >
-      <img
-        src={`/avatars/${meta.id}.jpg`}
-        alt={meta.name}
-        loading="lazy"
-        onError={() => setImgFailed(true)}
-        className="w-full h-full object-cover object-center select-none pointer-events-none"
-      />
+      <AvatarArt skin={avatar.skin} hair={avatar.hair} hairColor={avatar.hairColor} acc={avatar.acc} outfit={avatar.outfit} bg={avatar.bg} />
     </div>
   );
 }
