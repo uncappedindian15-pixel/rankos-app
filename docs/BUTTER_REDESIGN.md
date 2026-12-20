@@ -52,7 +52,7 @@ progress hub, heatmap palette), PWA manifest colours.
 - Not verified: live-data and non-zero progress states, Scorecard after a real attempt, admin studio,
   Hindi-language layouts at 360px, and reduced-motion and lite-mode behaviour in a browser.
 
-## Performance (Lighthouse 13 mobile preset, simulated throttling, same environment)
+## Performance (Lighthouse mobile preset, simulated throttling, same machine for both builds)
 | Metric | main (before) | Butter branch (after) | Target |
 |---|---|---|---|
 | Performance | 75 | 72 | >= 95 |
@@ -64,13 +64,13 @@ progress hub, heatmap palette), PWA manifest colours.
 | TBT | 140 ms | 230 ms | < 150 ms |
 | FCP | 2.9 s | 3.0 s | — |
 | Entry JS (gzip) | 96.37 kB | 96.74 kB | < 150 kB per route |
-| Firebase chunk (gzip) | 103.48 kB | 103.48 kB | lazy, out of initial route |
+| Firebase chunk (gzip) | 103.48 kB | 103.48 kB | separate chunk (loaded-route check not done) |
 | CSS (gzip) | — | 20.47 kB | — |
 
 Honest read: the performance, LCP and TBT targets are not met. The branch is slightly slower
-than main in this test (performance -3, TBT +90 ms). Likely contributors: additional CSS and
+than main in this test (performance -3, TBT +90 ms). Likely contributors (not profiled): additional CSS and
 decorative layers, and the nav blur. Next steps: profile TBT on the Home route, defer
-non-critical decorative SVG and motion, and remove the Firebase chunk from the first paint path.
+non-critical decorative SVG and motion, and confirm the Firebase chunk is off the first-paint path.
 
 ## Test checklist
 - [ ] Home light and dark at 360, 390, 768, 1280 px: no overflow.
