@@ -2889,6 +2889,11 @@ const NAV_TABS = [
   { id: 'insights', label: 'Insights', icon: BarChart3 }
 ];
 
+const BOOT_SESSION_FLAG = '__rankosInitialBootDone';
+function hasCompletedBootInThisDocument() {
+  return typeof window !== 'undefined' && window[BOOT_SESSION_FLAG] === true;
+}
+
 export default function App() {
   const browserEnv = useMemo(() => getBrowserEnv(), []);
   const [appState, setAppState] = useState(() => {
@@ -2923,14 +2928,20 @@ export default function App() {
   // Firebase Auth & Cloud Firestore Live Status
   // Keep the one initial splash visible until the first Auth callback (or the 1.5s safety timeout).
   const [authChecking, setAuthChecking] = useState(true);
-  const [initialBootDone, setInitialBootDone] = useState(false);
-  const hasBootedRef = useRef(false);
+  const [initialBootDone, setInitialBootDone] = useState(() => hasCompletedBootInThisDocument());
+  const hasBootedRef = useRef(hasCompletedBootInThisDocument());
   const initialAuthResolvedRef = useRef(false);
+  const authUidRef = useRef(null);
   const bootTimeoutRef = useRef(null);
   const catalogHydratedRef = useRef(false);
   const finishInitialBoot = useCallback(() => {
-    if (hasBootedRef.current) return;
+    if (hasBootedRef.current) {
+      setInitialBootDone(true);
+      setAuthChecking(false);
+      return;
+    }
     hasBootedRef.current = true;
+    if (typeof window !== 'undefined') window[BOOT_SESSION_FLAG] = true;
     setInitialBootDone(true);
     setAuthChecking(false);
   }, []);
@@ -3450,6 +3461,13 @@ export default function App() {
     const unsub = authService.onAuthChange(async (fbUser) => {
       if (!mounted) return;
       resolveInitialAuth();
+      if (fbUser && authUidRef.current === fbUser.uid) {
+        // A later callback may only contain the hydrated admin claim. Update the
+        // identity without restarting profile/catalog hydration or the boot sequence.
+        setAppState((prev) => ({ ...prev, user: fbUser }));
+        return;
+      }
+      authUidRef.current = fbUser?.uid || null;
 
       if (fbUser) {
         const guestHandoff = authService.readGuestHandoff();

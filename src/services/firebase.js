@@ -280,9 +280,16 @@ const authService = {
       callback(null);
       return () => {};
     }
-    return onAuthStateChanged(firebaseAuth, async (fbUser) => {
+    return onAuthStateChanged(firebaseAuth, (fbUser) => {
       const normalized = this.normalizeFirebaseUser(fbUser);
-      callback(await this.withAdminClaim(fbUser, normalized));
+      // Firebase has already resolved the persisted session at this point. Deliver the
+      // user immediately so the initial shell does not wait on a token-claim round trip.
+      callback(normalized);
+      if (!fbUser || !normalized) return;
+      // Admin claim hydration is a second, non-blocking update for protected controls.
+      void this.withAdminClaim(fbUser, normalized).then((claimed) => {
+        if (claimed?.isAdmin !== normalized.isAdmin) callback(claimed);
+      });
     });
   },
   async getIdToken(forceRefresh = false) {
