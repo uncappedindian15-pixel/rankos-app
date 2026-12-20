@@ -12,6 +12,7 @@ import {
 import { TiltSpotlightCard } from './WarPrimitives';
 import { isSoundEnabled, toggleSoundEnabled, playChime, playTick } from './sound';
 import { StudyConsistencyHeatmap } from './StudyHeatmap';
+import { ProgressHub } from '../app/lazyScreens.jsx';
 import { computeUserLevelStats, formatCount } from '../shared/testUtils';
 
 const ACCENT_SKINS = [
@@ -359,6 +360,18 @@ export function UltraProfileScreen({
         streakDays={appState.streakDays || 0}
         lastActiveDate={appState.lastActiveDate}
         isDark={isDark}
+      />
+
+      {/* ================================================================
+          ROW 2.6: MY PROGRESS HUB (trends, subject mastery, focus next, share card)
+          Read-only over existing attempt records. Lazy-loaded.
+         ================================================================ */}
+      <ProgressHub
+        attempts={attempts}
+        streakDays={appState.streakDays || 0}
+        xp={appState.xp || 0}
+        isDark={isDark}
+        uiLang={uiLang}
       />
 
       {/* ================================================================

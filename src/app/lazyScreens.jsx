@@ -100,3 +100,9 @@ export const UltraConfirmModal = withSuspense(
   named(() => import('../ultra/CollectorOverlays.jsx'), 'UltraConfirmModal'),
   noFallback
 );
+
+// "My Progress" hub: charts and analytics only load when the profile is opened.
+export const ProgressHub = withSuspense(
+  named(() => import('../features/progress/ProgressHub.jsx'), 'ProgressHub'),
+  <div aria-busy="true" className="rk-skeleton h-72 w-full" />
+);
