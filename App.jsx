@@ -6577,7 +6577,7 @@ function ExamDetailScreen({
                         key={f.id}
                         type="button"
                         onClick={() => { playTick(); setChapterPriorityFilter(f.id); }}
-                        className={`px-3.5 py-1.5 rounded-full text-[11px] font-extrabold whitespace-nowrap shrink-0 transition-all ${
+                        className={`px-3.5 py-1.5 rounded-full text-[11px] font-extrabold whitespace-nowrap shrink-0 transition-[transform,opacity,background-color,border-color,color,box-shadow] ${
                           chapterPriorityFilter === f.id ? 'rk-btn-primary' : 'rk-btn-secondary'
                         }`}
                       >
@@ -6810,7 +6810,7 @@ function ExamDetailScreen({
                       key={y}
                       type="button"
                       onClick={() => { playTick(); setPyqYear(y); }}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-all ${
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-[transform,opacity,background-color,border-color,color,box-shadow] ${
                         pyqYear === y ? 'rk-btn-primary' : 'rk-btn-secondary'
                       }`}
                     >
@@ -6990,7 +6990,7 @@ function ExamDetailScreen({
                           key={f}
                           type="button"
                           onClick={() => { playTick(); setNotePriorityFilter(f); }}
-                          className={`px-3.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 transition-all ${
+                          className={`px-3.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 transition-[transform,opacity,background-color,border-color,color,box-shadow] ${
                             notePriorityFilter === f ? 'rk-btn-primary' : 'rk-btn-secondary'
                           }`}
                         >

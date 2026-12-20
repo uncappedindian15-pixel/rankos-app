@@ -207,10 +207,10 @@ export function UltraTopBar({
         style={{ backgroundColor: isDark ? 'rgba(230,190,115,0.10)' : 'rgba(11,18,33,0.06)' }}
       >
         <motion.div
-          initial={{ width: 0 }}
-          animate={{ width: `${pct}%` }}
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: Math.min(1, Math.max(0, (pct) / 100)) }}
           transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-          className="h-full"
+          className="h-full w-full origin-left"
           style={{
             background: isDark
               ? 'linear-gradient(90deg, #B88830, #E6BE73, #FFF1C2)'

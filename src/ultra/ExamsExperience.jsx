@@ -210,10 +210,10 @@ export function UltraExamsDirectory({
                     </div>
                     <div className="h-1.5 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
                       <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: doneCount > 0 ? `${masteryPct}%` : '0%' }}
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: doneCount > 0 ? Math.min(1, Math.max(0, masteryPct / 100)) : 0 }}
                         transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-                        className="h-full rounded-full"
+                        className="h-full w-full origin-left rounded-full"
                         style={{
                           background: isDark
                             ? 'linear-gradient(90deg, #B88830, #E6BE73, #FFF2CC)'
@@ -343,10 +343,10 @@ export function UltraExamsDirectory({
                     </div>
                     <div className="h-2 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
                       <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${Math.max(8, pct)}%` }}
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: Math.min(1, Math.max(0, (Math.max(8, pct)) / 100)) }}
                         transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                        className="h-full rounded-full"
+                        className="h-full w-full origin-left rounded-full"
                         style={{
                           background: isDark
                             ? 'linear-gradient(90deg, #B88830, #E6BE73)'

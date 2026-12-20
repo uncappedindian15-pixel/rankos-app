@@ -594,7 +594,7 @@ export function OwnerAdminStudio({
             key={t.id}
             type="button"
             onClick={() => setAdminTab(t.id)}
-            className={`py-2 px-4 rounded-full text-xs font-extrabold whitespace-nowrap shrink-0 transition-all ${
+            className={`py-2 px-4 rounded-full text-xs font-extrabold whitespace-nowrap shrink-0 transition-[transform,opacity,background-color,border-color,color,box-shadow] ${
               adminTab === t.id ? 'rk-btn-primary' : 'rk-btn-secondary'
             }`}
           >
@@ -1230,7 +1230,7 @@ export function OwnerAdminStudio({
                 </div>
                 <div className="w-full h-2 rounded-full rk-input overflow-hidden p-0.5">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-sky-400 via-blue-500 to-emerald-400 transition-all duration-300"
+                    className="h-full rounded-full bg-gradient-to-r from-sky-400 via-blue-500 to-emerald-400 transition-[transform,opacity,background-color,border-color,color,box-shadow] duration-300"
                     style={{ width: `${Math.round((uploadProgress.current / uploadProgress.total) * 100)}%` }}
                   />
                 </div>
@@ -1715,7 +1715,7 @@ export function OwnerAdminStudio({
                             setCloudBusy(null);
                           }
                         }}
-                        className={`px-2 py-1 rounded-full text-[10px] font-extrabold transition-all ${
+                        className={`px-2 py-1 rounded-full text-[10px] font-extrabold transition-[transform,opacity,background-color,border-color,color,box-shadow] ${
                           ex.status === st ? (st === 'LIVE' ? 'pill-mint' : st === 'BETA' ? 'pill-butter' : 'bg-slate-700 text-white') : 'opacity-45 hover:opacity-80'
                         }`}
                       >

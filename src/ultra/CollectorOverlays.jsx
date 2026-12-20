@@ -195,7 +195,7 @@ export function UltraAvatarShowcaseModal({
                       playTick();
                       setPreviewId(av.id);
                     }}
-                    className="p-2.5 rounded-[18px] flex items-center gap-3 text-left border transition-all"
+                    className="p-2.5 rounded-[18px] flex items-center gap-3 text-left border transition-[transform,opacity,background-color,border-color,color,box-shadow]"
                     style={
                       selected
                         ? {
@@ -325,7 +325,7 @@ export function UltraTargetExamModal({ open, exams = [], targetExamId, userVotes
                         onSelect(exam);
                       }
                     }}
-                    className={`w-full p-3.5 rounded-[18px] flex items-center justify-between gap-3 text-left border transition-all ${isLive ? 'cursor-pointer' : 'opacity-90'}`}
+                    className={`w-full p-3.5 rounded-[18px] flex items-center justify-between gap-3 text-left border transition-[transform,opacity,background-color,border-color,color,box-shadow] ${isLive ? 'cursor-pointer' : 'opacity-90'}`}
                     style={selected
                       ? { backgroundColor: isDark ? 'rgba(230,190,115,0.14)' : '#0B1221', borderColor: isDark ? '#E6BE73' : '#0B1221', color: isDark ? '#FAF8F4' : '#FFFFFF' }
                       : { backgroundColor: 'var(--rk-surface-2)', borderColor: 'var(--rk-border)', color: 'var(--rk-ink)' }}

@@ -309,10 +309,10 @@ export function UltraProfileScreen({
               </div>
               <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
                 <motion.div
-                  initial={{ width: 0 }}
-                  animate={{ width: `${Math.max(levelProgressPct > 0 ? 6 : 0, levelProgressPct)}%` }}
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: Math.min(1, Math.max(0, (Math.max(levelProgressPct > 0 ? 6 : 0, levelProgressPct)) / 100)) }}
                   transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-                  className="h-full rounded-full"
+                  className="h-full w-full origin-left rounded-full"
                   style={{ background: 'linear-gradient(90deg, #B88830, #E6BE73, #FFF2C6)' }}
                 />
               </div>
@@ -440,10 +440,10 @@ export function UltraProfileScreen({
                   </div>
                   <div className="h-2 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
                     <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${Math.max(4, s.accuracy)}%` }}
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: Math.min(1, Math.max(0, (Math.max(4, s.accuracy)) / 100)) }}
                       transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-                      className="h-full rounded-full"
+                      className="h-full w-full origin-left rounded-full"
                       style={{ backgroundColor: tone }}
                     />
                   </div>
@@ -532,7 +532,7 @@ export function UltraProfileScreen({
                   <div className="h-1.5 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
                     {pct > 0 && (
                       <div
-                        className="h-full rounded-full transition-all duration-500"
+                        className="h-full rounded-full transition-[transform,opacity,background-color,border-color,color,box-shadow] duration-500"
                         style={{
                           width: `${pct}%`,
                           background: b.unlocked
