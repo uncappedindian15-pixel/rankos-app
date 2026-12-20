@@ -2998,8 +2998,8 @@ export default function App() {
   const [accentSkin, setAccentSkin] = useState(() => {
     try {
       const saved = window.localStorage.getItem('rankos_accent_skin');
-      return ['butter', 'sapphire', 'emerald', 'amethyst'].includes(saved) ? saved : 'butter';
-    } catch { return 'butter'; }
+      return ['soft', 'butter', 'sapphire', 'emerald', 'amethyst'].includes(saved) ? saved : 'soft';
+    } catch { return 'soft'; }
   });
   const handleChangeAccentSkin = useCallback((skinId) => {
     const next = ['sapphire', 'emerald', 'amethyst'].includes(skinId) ? skinId : 'sapphire';
