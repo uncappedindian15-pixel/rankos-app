@@ -15,8 +15,8 @@ overflow on those three routes is verified only by the 390px screenshots.
 ## Overflow matrix (final)
 96 combinations: widths 360/390/768/1280 x routes / /exams /practice /revise /insights /profile x light/dark x EN/Hindi.
 Result: overflow 0 px everywhere, page errors 0, root theme matched the requested theme every time.
-Hindi screenshots at 360px (Home, Exams) show nav labels and cards without clipping. Hindi coverage is partial:
-much of the body copy (e.g. "Set your NEET date", "Filter exams...") is still English. Not a layout bug, a content gap.
+Hindi screenshots at 360px (Home, Exams) show nav labels and cards without clipping. Hindi coverage is partial. DECISION (user, final): Hindi content is NOT to be translated in this redesign; body copy stays as is:
+much of the body copy (e.g. "Set your NEET date", "Filter exams...") is still English. This is a content decision, not a layout bug. Do not raise it again as a defect.
 
 ## Lighthouse (mobile preset, simulated throttling, same machine)
 | Metric | main (before) | Soft branch (after) | Target |
