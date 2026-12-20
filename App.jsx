@@ -5411,11 +5411,12 @@ export default function App() {
               </button>
 
               <div className="pt-3 mt-3 border-t border-[var(--rk-border)]">
-                <label className="block text-xs font-semibold mb-2 text-[var(--rk-muted)]">
+                <label htmlFor="custom-login-email" className="block text-xs font-semibold mb-2 text-[var(--rk-muted)]">
                   Or test any custom email
                 </label>
                 <div className="flex gap-2">
                   <input
+                    id="custom-login-email"
                     type="email"
                     value={customEmailInput}
                     onChange={(e) => {
@@ -5465,10 +5466,11 @@ export default function App() {
 
       {/* DPDP COMPLIANCE: PRIVACY POLICY & TERMS MODAL */}
       {legalModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-md" onClick={() => setLegalModal(null)}>
-          <div className="modal-pop rk-glass-modal w-full max-w-lg max-h-[82vh] flex flex-col p-6" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-md">
+          <button type="button" aria-label="Close legal dialog" onClick={() => setLegalModal(null)} className="absolute inset-0 w-full h-full cursor-default" />
+          <div role="dialog" aria-modal="true" aria-labelledby="legal-modal-title" tabIndex={-1} className="modal-pop rk-glass-modal relative z-10 w-full max-w-lg max-h-[82vh] flex flex-col p-6">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="font-display text-base font-extrabold flex items-center gap-2 text-[var(--rk-ink)]">
+              <h3 id="legal-modal-title" className="font-display text-base font-extrabold flex items-center gap-2 text-[var(--rk-ink)]">
                 <Scale size={16} className="text-[var(--rk-terracotta)]" />
                 <span>{legalModal === 'privacy' ? 'Privacy Policy (DPDP Compliant)' : 'Terms of Service'}</span>
               </h3>
@@ -5499,10 +5501,11 @@ export default function App() {
 
       {/* iOS SAFARI INSTALL GUIDE MODAL */}
       {showIosInstallModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-md" onClick={() => setShowIosInstallModal(false)}>
-          <div className="modal-pop rk-glass-modal w-full max-w-sm p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-md">
+          <button type="button" aria-label="Close install guide" onClick={() => setShowIosInstallModal(false)} className="absolute inset-0 w-full h-full cursor-default" />
+          <div role="dialog" aria-modal="true" aria-labelledby="ios-install-title" tabIndex={-1} className="modal-pop rk-glass-modal relative z-10 w-full max-w-sm p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-base font-extrabold flex items-center gap-2 text-[var(--rk-ink)]">
+              <h3 id="ios-install-title" className="font-display text-base font-extrabold flex items-center gap-2 text-[var(--rk-ink)]">
                 <Smartphone size={16} className="text-[var(--rk-terracotta)]" />
                 <span>Install RANKOS on iPhone</span>
               </h3>

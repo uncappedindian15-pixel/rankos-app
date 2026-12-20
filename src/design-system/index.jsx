@@ -143,7 +143,7 @@ export function SegmentedControl({ options, value, onChange, label = 'View' }) {
     onChange(next.value);
   };
   return (
-    <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className="inline-flex max-w-full overflow-x-auto rounded-full bg-[var(--rk-surface-2)] border border-[var(--rk-border)] p-1 gap-1">
+    <div role="tablist" tabIndex={0} aria-label={label} onKeyDown={onKeyDown} className="inline-flex max-w-full overflow-x-auto rounded-full bg-[var(--rk-surface-2)] border border-[var(--rk-border)] p-1 gap-1">
       {options.map((o) => {
         const selected = o.value === value;
         return (

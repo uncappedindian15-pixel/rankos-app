@@ -1154,6 +1154,7 @@ export function OwnerAdminStudio({
             >
               <input
                 type="file"
+                aria-label="Upload JSON test or test bundle"
                 accept=".json,application/json"
                 className="hidden"
                 onChange={(e) => {
@@ -1790,24 +1791,24 @@ export function QuickEditModal({ editingItem, setEditingItem, onSave, saving = f
           </div>
           <div className="overflow-y-auto space-y-3 pr-1 flex-1">
             <div>
-              <label className="text-[11px] font-bold uppercase opacity-75">Question (English)</label>
-              <textarea value={q.question.en} onChange={(e) => updateQ((x) => { x.question.en = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
+              <label htmlFor="quick-question-en" className="text-[11px] font-bold uppercase opacity-75">Question (English)</label>
+              <textarea id="quick-question-en" value={q.question.en} onChange={(e) => updateQ((x) => { x.question.en = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
             </div>
             <div>
-              <label className="text-[11px] font-bold uppercase opacity-75">Question (Hindi)</label>
-              <textarea value={q.question.hi} onChange={(e) => updateQ((x) => { x.question.hi = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
+              <label htmlFor="quick-question-hi" className="text-[11px] font-bold uppercase opacity-75">Question (Hindi)</label>
+              <textarea id="quick-question-hi" value={q.question.hi} onChange={(e) => updateQ((x) => { x.question.hi = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {q.options.en.map((opt, oi) => (
                 <div key={oi}>
-                  <label className="text-[11px] font-bold opacity-75">Option {String.fromCharCode(65 + oi)} (EN)</label>
-                  <input type="text" value={opt} onChange={(e) => updateQ((x) => { x.options.en[oi] = e.target.value; })} className="rk-input w-full rounded-xl px-3 py-2 text-xs mt-1" />
+                  <label htmlFor={`quick-option-${oi}`} className="text-[11px] font-bold opacity-75">Option {String.fromCharCode(65 + oi)} (EN)</label>
+                  <input id={`quick-option-${oi}`} type="text" value={opt} onChange={(e) => updateQ((x) => { x.options.en[oi] = e.target.value; })} className="rk-input w-full rounded-xl px-3 py-2 text-xs mt-1" />
                 </div>
               ))}
             </div>
             <div>
-              <label className="text-[11px] font-bold uppercase opacity-75">Correct Option</label>
-              <select value={q.correct_index} onChange={(e) => updateQ((x) => { x.correct_index = Number(e.target.value); })} className="rk-input rounded-full px-3.5 py-2 text-xs font-bold ml-3">
+              <label htmlFor="quick-correct-option" className="text-[11px] font-bold uppercase opacity-75">Correct Option</label>
+              <select id="quick-correct-option" value={q.correct_index} onChange={(e) => updateQ((x) => { x.correct_index = Number(e.target.value); })} className="rk-input rounded-full px-3.5 py-2 text-xs font-bold ml-3">
                 {[0, 1, 2, 3].map((i) => <option key={i} value={i}>Option {String.fromCharCode(65 + i)}</option>)}
               </select>
             </div>
@@ -1818,20 +1819,20 @@ export function QuickEditModal({ editingItem, setEditingItem, onSave, saving = f
                 return (
                   <div key={solKey} className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div>
-                      <label className="text-[11px] font-bold uppercase opacity-75">{labelMap[solKey]} (EN)</label>
-                      <textarea value={val.en || ''} onChange={(e) => updateQ((x) => { x.solution[solKey].en = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
+                      <label htmlFor={`quick-solution-${solKey}-en`} className="text-[11px] font-bold uppercase opacity-75">{labelMap[solKey]} (EN)</label>
+                      <textarea id={`quick-solution-${solKey}-en`} value={val.en || ''} onChange={(e) => updateQ((x) => { x.solution[solKey].en = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
                     </div>
                     <div>
-                      <label className="text-[11px] font-bold uppercase opacity-75">{labelMap[solKey]} (HI)</label>
-                      <textarea value={val.hi || ''} onChange={(e) => updateQ((x) => { x.solution[solKey].hi = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
+                      <label htmlFor={`quick-solution-${solKey}-hi`} className="text-[11px] font-bold uppercase opacity-75">{labelMap[solKey]} (HI)</label>
+                      <textarea id={`quick-solution-${solKey}-hi`} value={val.hi || ''} onChange={(e) => updateQ((x) => { x.solution[solKey].hi = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
                     </div>
                   </div>
                 );
               }
               return (
                 <div key={solKey}>
-                  <label className="text-[11px] font-bold uppercase opacity-75">{labelMap[solKey]}</label>
-                  <textarea value={val || ''} onChange={(e) => updateQ((x) => { x.solution[solKey] = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
+                  <label htmlFor={`quick-solution-${solKey}`} className="text-[11px] font-bold uppercase opacity-75">{labelMap[solKey]}</label>
+                  <textarea id={`quick-solution-${solKey}`} value={val || ''} onChange={(e) => updateQ((x) => { x.solution[solKey] = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
                 </div>
               );
             })}
@@ -1866,20 +1867,20 @@ export function QuickEditModal({ editingItem, setEditingItem, onSave, saving = f
         </div>
         <div className="overflow-y-auto space-y-3 pr-1 flex-1">
           <div>
-            <label className="text-[11px] font-bold uppercase opacity-75">Heading</label>
-            <input type="text" value={sec.heading} onChange={(e) => updateSec((x) => { x.heading = e.target.value; })} className="rk-input w-full rounded-xl px-3 py-2 text-xs mt-1" />
+            <label htmlFor="quick-section-heading" className="text-[11px] font-bold uppercase opacity-75">Heading</label>
+            <input id="quick-section-heading" type="text" value={sec.heading} onChange={(e) => updateSec((x) => { x.heading = e.target.value; })} className="rk-input w-full rounded-xl px-3 py-2 text-xs mt-1" />
           </div>
           <div>
-            <label className="text-[11px] font-bold uppercase opacity-75">Core Concept</label>
-            <textarea value={sec.core_concept} onChange={(e) => updateSec((x) => { x.core_concept = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
+            <label htmlFor="quick-section-concept" className="text-[11px] font-bold uppercase opacity-75">Core Concept</label>
+            <textarea id="quick-section-concept" value={sec.core_concept} onChange={(e) => updateSec((x) => { x.core_concept = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
           </div>
           <div>
-            <label className="text-[11px] font-bold uppercase opacity-75">10-Second Short Trick</label>
-            <textarea value={sec.short_trick} onChange={(e) => updateSec((x) => { x.short_trick = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
+            <label htmlFor="quick-section-short-trick" className="text-[11px] font-bold uppercase opacity-75">10-Second Short Trick</label>
+            <textarea id="quick-section-short-trick" value={sec.short_trick} onChange={(e) => updateSec((x) => { x.short_trick = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
           </div>
           <div>
-            <label className="text-[11px] font-bold uppercase opacity-75">Common Exam Trap</label>
-            <textarea value={sec.exam_trap} onChange={(e) => updateSec((x) => { x.exam_trap = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
+            <label htmlFor="quick-section-exam-trap" className="text-[11px] font-bold uppercase opacity-75">Common Exam Trap</label>
+            <textarea id="quick-section-exam-trap" value={sec.exam_trap} onChange={(e) => updateSec((x) => { x.exam_trap = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
           </div>
         </div>
         <div className="flex justify-end gap-2 pt-4 mt-2 border-t border-slate-200/60 dark:border-slate-700/60">
