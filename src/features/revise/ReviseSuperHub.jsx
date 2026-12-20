@@ -11,11 +11,13 @@ import {
   Lightbulb,
   Play,
   RefreshCw,
-  RotateCcw
+  RotateCcw,
+  Bookmark
 } from 'lucide-react';
 import { playChime, playSoftTap, playSuccess, playTick } from '../../ultra/sound';
 import { SculptedEmptyState } from '../../ultra/motion';
 import { RichMathText, getBilingualText } from '../../shared/content.jsx';
+import { formatCount, formatDayCount } from '../../shared/testUtils';
 
 const RK_SPRINGS = {
   tap: { type: 'spring', stiffness: 520, damping: 32, mass: 0.6 },
@@ -32,6 +34,7 @@ export function ReviseSuperHub({
   showToast,
   onMasterMistake,
   onOpenNote,
+  onExploreShortNotes,
   onPracticeMistakes,
   isGuest = false,
   onRequireSignIn
@@ -127,9 +130,9 @@ export function ReviseSuperHub({
       {/* Animated Segmented Control */}
       <div className="rk-surface-sunken p-1.5 rounded-[16px] grid grid-cols-3 gap-1 max-w-lg">
         {[
-          { id: 'mistakes', label: `Mistakes (${mistakes.length})` },
+          { id: 'mistakes', label: `Mistakes · ${formatCount(mistakes.length, 'item')}` },
           { id: 'flashcards', label: 'Flashcards' },
-          { id: 'saved', label: `Saved (${savedNotesList.length})` }
+          { id: 'saved', label: `Saved · ${formatCount(savedNotesList.length, 'note')}` }
         ].map((seg) => {
           const active = segment === seg.id;
           return (
@@ -137,7 +140,7 @@ export function ReviseSuperHub({
               key={seg.id}
               type="button"
               onClick={() => setSegment(seg.id)}
-              className={`relative min-h-[44px] px-2 rounded-[12px] rk-caption font-bold transition-colors truncate ${
+              className={`rk-tab-transition relative min-h-[44px] px-2 rounded-[12px] rk-caption font-bold truncate ${
                 active ? 'text-[var(--rk-action-text)]' : 'text-[var(--rk-muted)] hover:text-[var(--rk-ink)]'
               }`}
             >
@@ -164,7 +167,7 @@ export function ReviseSuperHub({
                 <p className="font-display text-[17px] font-bold">
                   {mistakes.length === 0
                     ? 'Queue cleared'
-                    : `${mistakes.length} mistake${mistakes.length > 1 ? 's' : ''} left in queue`}
+                    : `${formatCount(mistakes.length, 'mistake')} left in queue`}
                 </p>
                 <p className="rk-caption text-[var(--rk-muted)]">
                   Clear each mistake to lock in <span className="font-mono-num font-bold text-[var(--rk-gold-ink)]">+15 XP</span> and close gaps before exam day.
@@ -178,7 +181,7 @@ export function ReviseSuperHub({
                     className="rk-btn-primary min-h-[44px] px-4 rk-caption font-bold flex items-center gap-1.5"
                   >
                     <Play size={13} fill="currentColor" />
-                    <span>Drill Queue ({filteredMistakes.length})</span>
+                    <span>Drill Queue · {formatCount(filteredMistakes.length, 'mistake')}</span>
                   </button>
                 )}
                 {isGuest ? (
@@ -291,7 +294,7 @@ export function ReviseSuperHub({
                           </span>
                         </div>
                         <span className="font-mono-num rk-caption text-[var(--rk-muted)]">
-                          Next: {(item.intervalDays || 1)}d
+                          Next: {formatDayCount(item.intervalDays || 1)}
                         </span>
                       </div>
 
@@ -344,11 +347,14 @@ export function ReviseSuperHub({
                                   : m
                               )
                             }));
-                            showToast(`Scheduled next review in ${nextInterval} days`, 'info');
+                            showToast(`Scheduled next review in ${formatDayCount(nextInterval)}`, 'info');
                           }}
                           className="rk-btn-secondary min-h-[44px] px-3.5 rounded-full rk-caption font-bold"
                         >
-                          Snooze ({(item.intervalDays || 1) === 1 ? '3d' : item.intervalDays === 3 ? '7d' : '14d'})
+                          {(() => {
+                            const snoozeDays = (item.intervalDays || 1) === 1 ? 3 : item.intervalDays === 3 ? 7 : 14;
+                            return `Snooze · ${formatDayCount(snoozeDays)}`;
+                          })()}
                         </button>
                         <motion.button
                           type="button"
@@ -379,7 +385,7 @@ export function ReviseSuperHub({
         <div className="max-w-xl mx-auto space-y-4">
           <div className="flex items-center justify-between gap-2">
             <span className="font-mono-num rk-caption font-bold rk-pill-gold px-3 py-1 rounded-[12px]">
-              {gotItIds.length} / {allCards.length} mastered
+              {formatCount(gotItIds.length, 'card')} / {formatCount(allCards.length, 'card')} mastered
             </span>
             {gotItIds.length > 0 && (
               <button
@@ -535,7 +541,7 @@ export function ReviseSuperHub({
               </div>
               <h3 className="font-display text-[18px] font-bold">Flashcard deck complete</h3>
               <p className="rk-body text-[var(--rk-muted)]">
-                You mastered all <span className="font-mono-num font-bold text-[var(--rk-ink)]">{allCards.length}</span> formula cards.
+                You mastered all <span className="font-mono-num font-bold text-[var(--rk-ink)]">{formatCount(allCards.length, 'formula card')}</span>.
               </p>
               <button
                 type="button"
@@ -565,11 +571,11 @@ export function ReviseSuperHub({
                     <span className="rk-pill-neutral rk-caption font-bold px-2.5 py-0.5 rounded-[12px]">
                       {ex ? ex.name : note.exam_id} · {note.subject}
                     </span>
-                    <span className="font-mono-num rk-caption text-[var(--rk-muted)]">{note.estimated_read_mins}m read</span>
+                    <span className="font-mono-num rk-caption text-[var(--rk-muted)]">{formatCount(note.estimated_read_mins, 'min')} read</span>
                   </div>
                   <h3 className="rk-body-lg font-bold">{note.chapter}</h3>
                   <p className="rk-caption text-[var(--rk-muted)]">
-                    <span className="font-mono-num font-bold">{note.sections.length}</span> revision cards
+                    {formatCount(note.sections.length, 'revision card')}
                   </p>
                 </div>
                 <button
@@ -590,6 +596,8 @@ export function ReviseSuperHub({
                 kicker="LIBRARY · BOOKMARKS"
                 title="No bookmarked chapters yet"
                 description="Open any chapter inside Exams → Notes and tap the bookmark icon to keep formula sheets one tap away."
+                actionLabel="Explore Short Notes"
+                onAction={onExploreShortNotes}
               />
             </div>
           )}

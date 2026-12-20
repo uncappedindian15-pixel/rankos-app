@@ -724,9 +724,17 @@ html, body {
 }
 
 /* iOS 26 / VisionOS Multi-Layer Liquid Glass Floating Mobile Dock */
+.rk-dock-scrim {
+  background: linear-gradient(180deg, rgba(244, 246, 250, 0) 0%, rgba(244, 246, 250, 0.72) 58%, var(--rk-bg-0) 100%);
+}
+
+[data-theme="dark"] .rk-dock-scrim {
+  background: linear-gradient(180deg, rgba(4, 5, 8, 0) 0%, rgba(4, 5, 8, 0.76) 58%, var(--rk-bg-0) 100%);
+}
+
 .rk-glass-dock,
 .glass-dock {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(242, 246, 254, 0.84) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(242, 246, 254, 0.93) 100%);
   backdrop-filter: blur(26px) saturate(175%);
   -webkit-backdrop-filter: blur(26px) saturate(175%);
   border: 1px solid rgba(255, 255, 255, 0.92);
@@ -739,12 +747,28 @@ html, body {
 
 [data-theme="dark"] .rk-glass-dock,
 [data-theme="dark"] .glass-dock {
-  background: linear-gradient(180deg, rgba(18, 23, 35, 0.88) 0%, rgba(7, 9, 15, 0.94) 100%);
+  background: linear-gradient(180deg, rgba(18, 23, 35, 0.94) 0%, rgba(7, 9, 15, 0.98) 100%);
   border: 1px solid var(--rk-glass-border);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.16),
     inset 0 -1px 0 rgba(0, 0, 0, 0.85),
     0 26px 52px -14px rgba(0, 0, 0, 0.96);
+}
+
+/* Keep scrolling lists matte and composited; reserve blur for sticky chrome, the dock, and modal layers. */
+.rk-scroll-list,
+.rk-scroll-list-item {
+  contain: layout;
+}
+
+.rk-gpu-tap,
+.rk-tab-transition {
+  will-change: transform, opacity;
+  transform: translateZ(0);
+}
+
+.rk-tab-transition {
+  transition: transform var(--rk-dur-tap) var(--rk-ease), opacity var(--rk-dur-tap) var(--rk-ease), color var(--rk-dur-tap) var(--rk-ease), background-color var(--rk-dur-tap) var(--rk-ease);
 }
 
 .rk-glass-modal,
@@ -1080,6 +1104,19 @@ button, a, [role="button"] {
   .rk-crystal-block {
     contain: layout style;
   }
+  .rk-scroll-list [class*="backdrop-blur"] {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+@media (max-width: 767px), (prefers-reduced-motion: reduce) {
+  .rk-ambient-motion {
+    animation: none !important;
+  }
+  .rk-scroll-list-item {
+    will-change: auto;
+  }
 }
 
 @media (max-width: 639px) {
@@ -1093,14 +1130,14 @@ button, a, [role="button"] {
 .rankos-root[data-lite="true"] {
   background-image: none !important;
 }
-.rankos-root[data-lite="true"] .rk-glass-dock,
-.rankos-root[data-lite="true"] .glass-dock,
-.rankos-root[data-lite="true"] .rk-glass-modal,
-.rankos-root[data-lite="true"] .frosted-modal,
 .rankos-root[data-lite="true"] .rk-os-rail {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   background: var(--rk-surface-1) !important;
+}
+.rankos-root[data-lite="true"] .rk-ambient-motion,
+.rankos-root[data-lite="true"] .rk-shimmer {
+  animation: none !important;
 }
 .rankos-root[data-lite="true"] .rk-glass-hero,
 .rankos-root[data-lite="true"] .login-glass-card {

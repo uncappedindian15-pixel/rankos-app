@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { ULTRA_SPRINGS, AnimatedNumber, computeRoadmapState, RANK_ROADMAP_TIERS } from './motion';
 import { playTick } from './sound';
+import { formatCount } from '../shared/testUtils';
 
 // ================================================================
 // 1. REAL 3D TILT + CURSOR SPOTLIGHT CARD (Zero-Generic Tactile Physics)
@@ -148,7 +149,7 @@ export function RankosPrimeMetalCard({
           <div className="text-right shrink-0">
             <p className="text-[9px] uppercase tracking-[0.2em] text-[#8E877A]">Exam Window</p>
             <p className="font-mono-num text-xs font-bold text-[#FAF6EE]">
-              {daysLeft !== null && daysLeft !== undefined ? `${daysLeft}D LEFT` : '2026/27'}
+              {daysLeft !== null && daysLeft !== undefined ? `${formatCount(daysLeft, 'day').toUpperCase()} LEFT` : '2026/27'}
             </p>
           </div>
           <div className="flex items-center shrink-0" aria-hidden="true">
@@ -183,7 +184,7 @@ export function RankosPrimeMetalCard({
             { label: 'Sprint', icon: Play, onClick: onStartSprint },
             { label: 'Blitz', icon: Zap, onClick: onLaunchBlitz },
             { label: 'Focus', icon: Timer, onClick: onOpenFocus },
-            { label: `Vault (${mistakesCount})`, icon: RotateCcw, onClick: onGoRevise }
+            { label: `Vault · ${formatCount(mistakesCount, 'mistake')}`, icon: RotateCcw, onClick: onGoRevise }
           ].map((act) => {
             const Icon = act.icon;
             return (
@@ -221,7 +222,7 @@ export function CrystalCircuitEngine({ targetExam, fullCount, subjCount, mockCou
       pos: 'tl',
       title: 'FULL PYQS',
       subtitle: 'Own authentic exam speed & shift difficulty.',
-      bullets: [`${fullCount} official shift papers`, 'Exact marking & negative rules', 'Bilingual EN + हिंदी instant flip'],
+      bullets: [`${formatCount(fullCount, 'official shift paper')}`, 'Exact marking & negative rules', 'Bilingual EN + हिंदी instant flip'],
       icon: FileText,
       onClick: () => onOpenModule('pyq', 'full')
     },
@@ -230,7 +231,7 @@ export function CrystalCircuitEngine({ targetExam, fullCount, subjCount, mockCou
       pos: 'tr',
       title: 'SUBJECT PYQS',
       subtitle: 'Master high-weightage chapters before low-yield ones.',
-      bullets: [`${subjCount} topic-wise drills`, 'High / Medium / Low yield tags', 'Instant KaTeX worked solutions'],
+      bullets: [`${formatCount(subjCount, 'topic-wise drill')}`, 'High / Medium / Low yield tags', 'Instant KaTeX worked solutions'],
       icon: Target,
       onClick: () => onOpenModule('pyq', 'subject')
     },
@@ -239,7 +240,7 @@ export function CrystalCircuitEngine({ targetExam, fullCount, subjCount, mockCou
       pos: 'bl',
       title: '5-SET LADDERS',
       subtitle: 'Climb from Foundation to Exam-Day pressure.',
-      bullets: [`${mockCount} structured mock sets`, 'Set 1 → Set 5 progressive curve', 'Zero chapter overwhelm'],
+      bullets: [`${formatCount(mockCount, 'structured mock set')}`, 'Set 1 → Set 5 progressive curve', 'Zero chapter overwhelm'],
       icon: Layers,
       onClick: () => onOpenModule('mock', null)
     },
@@ -248,7 +249,7 @@ export function CrystalCircuitEngine({ targetExam, fullCount, subjCount, mockCou
       pos: 'br',
       title: 'SHORT NOTES',
       subtitle: 'Lock in formulas, traps & last-week revision.',
-      bullets: [`${noteCount} curated formula guides`, 'One-tap bookmarking', '+20 XP per chapter revised'],
+      bullets: [`${formatCount(noteCount, 'curated formula guide')}`, 'One-tap bookmarking', '+20 XP per chapter revised'],
       icon: BookOpen,
       onClick: () => onOpenModule('notes', null)
     }
@@ -356,7 +357,7 @@ export function CrystalCircuitEngine({ targetExam, fullCount, subjCount, mockCou
           <motion.div
             animate={{ scale: [1, 1.035, 1] }}
             transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
-            className="p-3 rounded-[26px]"
+            className="rk-ambient-motion p-3 rounded-[26px]"
             style={{
               background: isDark
                 ? 'linear-gradient(145deg, rgba(229,186,105,0.18), rgba(10,12,18,0.92))'

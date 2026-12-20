@@ -30,6 +30,7 @@ import { offlineCache } from './src/services/offlineCache';
 import { ApiClientError, startServerTest, submitServerTest } from './src/services/apiClient';
 import { PassModal } from './src/features/billing/PassModal.jsx';
 import { RichMathText, getBilingualText, isValidBilingualSolutionField } from './src/shared/content.jsx';
+import { computeUserLevelStats, RANKOS_LEVEL_TIERS, formatCount } from './src/shared/testUtils';
 import { ReviseSuperHub } from './src/features/revise/ReviseSuperHub.jsx';
 import { TestEngineScreen } from './src/features/cbt-engine/TestEngine.jsx';
 import { ScorecardScreen } from './src/features/scorecard/Scorecard.jsx';
@@ -564,16 +565,27 @@ function formatCleanTestTitle(title, examName) {
     const escaped = examName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     clean = clean.replace(new RegExp(`^${escaped}\s*[-—:•]?\s*`, 'i'), '');
   }
-  clean = clean.replace(/\s*\(Full\s+\d+\s*Qs\)\s*$/i, '').replace(/\s*\(\d+\s*Qs\)\s*$/i, '').trim();
+  clean = clean
+    .replace(/\s*\((?:Full\s+)?(?:\d+|[A-Za-z]+)\s*Qs\)\s*$/i, '')
+    .replace(/\s*\((?:Full\s+)?(?:\d+|[A-Za-z]+)\s*Questions?\)\s*$/i, '')
+    .trim();
   return clean || String(title || '').trim();
 }
 
 function getTestAttemptSummary(testId, attempts = []) {
   const list = attempts.filter((a) => a.testId === testId);
-  if (list.length === 0) return { attempted: false, count: 0, bestAttempt: null, latestAttempt: null, bestPct: 0 };
+  if (list.length === 0) return { attempted: false, count: 0, bestAttempt: null, latestAttempt: null, bestPct: null };
   const latestAttempt = list[0];
-  const bestAttempt = list.reduce((best, cur) => (cur.score > best.score ? cur : best), list[0]);
-  const bestPct = Math.max(0, Math.round((bestAttempt.score / Math.max(1, bestAttempt.maxScore)) * 100));
+  const scoreValue = (attempt) => {
+    const score = Number(attempt?.score);
+    return Number.isFinite(score) ? score : Number.NEGATIVE_INFINITY;
+  };
+  const bestAttempt = list.reduce((best, cur) => (scoreValue(cur) > scoreValue(best) ? cur : best), list[0]);
+  const score = Number(bestAttempt?.score);
+  const maxScore = Number(bestAttempt?.maxScore);
+  const bestPct = Number.isFinite(score) && Number.isFinite(maxScore) && maxScore > 0
+    ? Math.max(0, Math.round((score / maxScore) * 100))
+    : null;
   return { attempted: true, count: list.length, bestAttempt, latestAttempt, bestPct };
 }
 
@@ -811,12 +823,15 @@ function extractQuestionSubject(q, fallbackSubject = 'General') {
   return raw;
 }
 
-function getRankTier(xp = 0) {
-  if (xp >= 3000) return { level: 5, name: 'AIR League', min: 3000, next: 5000, progress: 100 };
-  if (xp >= 1500) return { level: 4, name: 'Topper', min: 1500, next: 3000, progress: Math.round(((xp - 1500) / 1500) * 100) };
-  if (xp >= 800) return { level: 3, name: 'Strategist', min: 800, next: 1500, progress: Math.round(((xp - 800) / 700) * 100) };
-  if (xp >= 300) return { level: 2, name: 'Contender', min: 300, next: 800, progress: Math.round(((xp - 300) / 500) * 100) };
-  return { level: 1, name: 'Starter', min: 0, next: 300, progress: Math.round((xp / 300) * 100) };
+function getRankTier(xp = 0, attempts = [], streak = 0) {
+  const stats = computeUserLevelStats(xp, attempts, streak);
+  return {
+    level: stats.level,
+    name: stats.levelName,
+    min: stats.levelFloorXp,
+    next: stats.levelNextXp,
+    progress: stats.levelProgressPct
+  };
 }
 
 function copyTextSafe(text) {
@@ -870,7 +885,7 @@ function getGreetingPrefix() {
 // ================================================================
 const INITIAL_EXAMS = [
   // Medical & Engineering (NEET & JEE) — 3 Exams
-  { id: 'neet-ug', name: 'NEET UG', fullName: 'National Eligibility cum Entrance Test (Medical)', category: 'Medical & Engg', status: 'LIVE', votes: 214, accent: '#10B981' },
+  { id: 'neet-ug', name: 'NEET UG', short: 'NEET', fullName: 'National Eligibility cum Entrance Test (Medical)', category: 'Medical & Engg', status: 'LIVE', votes: 214, accent: '#10B981' },
   { id: 'jee-main', name: 'JEE Main', fullName: 'Joint Entrance Examination (NITs, IIITs & GFTIs)', category: 'Medical & Engg', status: 'LIVE', votes: 198, accent: '#6366F1' },
   { id: 'jee-advanced', name: 'JEE Advanced', fullName: 'Joint Entrance Examination for IITs', category: 'Medical & Engg', status: 'COMING_SOON', votes: 147, accent: '#8B5CF6' },
 
@@ -2572,13 +2587,12 @@ function AccuracyRing({ value = 0, size = 76, isDark = false, onDark = false }) 
   );
 }
 
-const RANK_JOURNEY_TIERS = [
-  { level: 1, name: 'Starter', short: 'Starter', xp: 0 },
-  { level: 2, name: 'Contender', short: 'Contender', xp: 300 },
-  { level: 3, name: 'Strategist', short: 'Strategist', xp: 800 },
-  { level: 4, name: 'Topper', short: 'Topper', xp: 1500 },
-  { level: 5, name: 'AIR League', short: 'AIR', xp: 3000 }
-];
+const RANK_JOURNEY_TIERS = RANKOS_LEVEL_TIERS.map((tier) => ({
+  level: tier.level,
+  name: tier.name,
+  short: tier.level === 5 ? 'AIR' : tier.name,
+  xp: tier.minXp
+}));
 
 function computeRankConduitProgress(xp = 0, rankTier) {
   const tier = rankTier || getRankTier(xp);
@@ -2821,7 +2835,7 @@ function WeeklyActivityStrip({ attempts = [], streakDays = 0, isDark = false }) 
           <div className="min-w-0">
             <p className="rk-body font-bold truncate">Last 7 days</p>
             <p className="rk-caption text-[var(--rk-muted)] truncate">
-              <span className="font-mono-num font-bold text-[var(--rk-ink)]">{streakDays}d</span> streak · <span className="font-mono-num font-bold text-[var(--rk-ink)]">{weekSolved}</span> Qs solved
+              <span className="font-mono-num font-bold text-[var(--rk-ink)]">{formatCount(streakDays, 'day')}</span> streak · <span className="font-mono-num font-bold text-[var(--rk-ink)]">{formatCount(weekSolved, 'question', 'questions')}</span> solved
             </p>
           </div>
         </div>
@@ -4160,7 +4174,10 @@ export default function App() {
     [appState.exams, appState.targetExamId]
   );
 
-  const rankTier = useMemo(() => getRankTier(appState.xp || 0), [appState.xp]);
+  const rankTier = useMemo(
+    () => getRankTier(appState.xp || 0, appState.attempts || [], appState.streakDays || 0),
+    [appState.xp, appState.attempts, appState.streakDays]
+  );
   const activeNavIndex = Math.max(0, NAV_TABS.findIndex((t) => t.id === activeTab));
   const rankosRoutePath = useMemo(() => buildRankosRoute({
     activeTab,
@@ -4457,6 +4474,10 @@ export default function App() {
           mistakes={appState.mistakes}
           onToggleMistake={handleToggleMistake}
           onExit={() => setActiveSession(null)}
+          onSaveExit={(snapshot) => {
+            setUnfinishedTest(snapshot || null);
+            setActiveSession(null);
+          }}
           onSubmit={handleCompleteTest}
           showToast={showToast}
           isGuest={isGuestUser}
@@ -4556,6 +4577,7 @@ export default function App() {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }
             }}
+            data-scroll-container="active"
             className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 pt-5 pb-32"
             style={{ paddingBottom: 'calc(8rem + env(safe-area-inset-bottom))' }}
           >
@@ -4689,7 +4711,6 @@ export default function App() {
                 appState={appState}
                 setAppState={setAppState}
                 targetExam={targetExam}
-                rankTier={rankTier}
                 isDark={isDark}
                 onOpenExam={(examId, tab = 'mock', folder = null) => {
                   setSelectedExamId(examId);
@@ -4724,10 +4745,6 @@ export default function App() {
                 showInstallBanner={hasNativeInstallPrompt && !isInstalledPwa && !installBannerDismissed}
                 onInstallApp={handleInstallApp}
                 onDismissInstallBanner={dismissInstallSheet}
-                onAllGoalsCelebration={() => {
-                  triggerConfetti();
-                  awardXp(40, 'Daily Sprint Complete');
-                }}
                 helpers={{
                   INITIAL_GK_CAPSULES,
                   getLocalDateKey,
@@ -4795,6 +4812,12 @@ export default function App() {
                   setExamInnerTab('notes');
                   setActiveNoteId(noteId);
                 }}
+                onExploreShortNotes={() => {
+                  setSelectedExamId(targetExam.id);
+                  setExamInnerTab('notes');
+                  setExamInitialFolder(null);
+                  setActiveNoteId(null);
+                }}
                 onPracticeMistakes={(filteredMistakes) => {
                   if (filteredMistakes.length === 0) return;
                   const virtualTest = {
@@ -4817,7 +4840,6 @@ export default function App() {
               <UltraProfileScreen
                 appState={appState}
                 isOwner={isOwner}
-                rankTier={rankTier}
                 targetExam={targetExam}
                 isDark={isDark}
                 uiLang={uiLang}
@@ -4995,9 +5017,9 @@ export default function App() {
                           <Edit3 size={9} />
                         </span>
                       </div>
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <p className="text-sm font-extrabold text-white truncate group-hover:text-[#F8E1A6] transition-colors">{appState.user.displayName}</p>
-                        <p className="text-[11px] text-[#B6AFA3] truncate">{appState.user.email}</p>
+                        <p className="text-[11px] text-[#B6AFA3] truncate" title={appState.user.email || undefined}>{appState.user.email || 'Guest Mode'}</p>
                       </div>
                     </button>
                     <button
@@ -5030,7 +5052,7 @@ export default function App() {
                       LVL {rankTier.level} • {rankTier.name} • {(appState.xp || 0).toLocaleString()} XP
                     </span>
                     <span className="bg-[#E6BE73]/20 text-[#F8E1A6] px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0 font-mono-num">
-                      <Flame size={11} /> {appState.streakDays}d
+                      <Flame size={11} /> {formatCount(appState.streakDays, 'day')}
                     </span>
                   </div>
                   <div className="w-full h-1.5 rounded-full bg-white/15 overflow-hidden">
@@ -5755,16 +5777,21 @@ function ExamDetailScreen({
                 Set {ladderMeta.num} · {test.set_level || ladderMeta.level}
               </span>
             )}
-            {summary.attempted && (
+            {summary.attempted && summary.bestAttempt && (
               <span className="rk-pill-gold font-mono-num rk-caption font-bold px-2.5 py-0.5 rounded-[12px] inline-flex items-center gap-1 shrink-0">
                 <Check size={11} strokeWidth={3} />
-                <span>{summary.bestAttempt.score}/{summary.bestAttempt.maxScore} ({summary.bestPct}%)</span>
+                <span>
+                  {Number.isFinite(Number(summary.bestAttempt.score)) ? Number(summary.bestAttempt.score) : '—'}
+                  /
+                  {Number.isFinite(Number(summary.bestAttempt.maxScore)) ? Number(summary.bestAttempt.maxScore) : '—'}
+                  {typeof summary.bestPct === 'number' && Number.isFinite(summary.bestPct) ? ` (${summary.bestPct}%)` : ''}
+                </span>
               </span>
             )}
           </div>
           <h3 className="rk-body-lg font-bold leading-snug">{cleanTitle}</h3>
           <p className="font-mono-num rk-caption text-[var(--rk-muted)]">
-            {getTestQuestionCount(test)} Qs · {test.duration_minutes}m · +{mk.positive} / {mk.negative > 0 ? `-${mk.negative}` : '0'}
+            {formatCount(getTestQuestionCount(test), 'question', 'questions')} · {test.duration_minutes}m · +{mk.positive} / {mk.negative > 0 ? `-${mk.negative}` : '0'}
           </p>
           {showTopic && (
             <p className="rk-caption text-[var(--rk-muted)] truncate">{test.topic}</p>
@@ -6048,7 +6075,7 @@ function ExamDetailScreen({
       <div className="space-y-2.5">
         <div className="flex items-center justify-between px-1">
           <p className="text-xs font-extrabold uppercase tracking-wider opacity-75">{title}</p>
-          <span className="pill-ice text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">{badge}</span>
+          <span className="pill-ice text-[10px] font-extrabold px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0">{badge}</span>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-2 gap-3">
           {list.map((s) => {
@@ -6099,17 +6126,17 @@ function ExamDetailScreen({
               >
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className={`font-mono-num text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${
+                    className={`font-mono-num text-[10px] font-extrabold px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 ${
                       isLive ? 'pill-mint' : 'rk-pill-neutral'
                     }`}
                   >
                     {isLive
                       ? isMockMode
-                        ? `LIVE · ${liveCount} Sets`
+                        ? `LIVE · ${formatCount(liveCount, 'Set')}`
                         : `LIVE · ${liveCount}/${s.chapters.length}`
                       : 'Coming Soon'}
                   </span>
-                  <span className="font-mono-num text-[10px] font-bold text-[var(--rk-muted)] shrink-0">
+                  <span className="font-mono-num text-[10px] font-bold text-[var(--rk-muted)] whitespace-nowrap shrink-0">
                     {s.marks}
                   </span>
                 </div>
@@ -6118,7 +6145,7 @@ function ExamDetailScreen({
                     {s.name}
                   </h3>
                   <p className="text-[11px] font-medium mt-0.5 truncate text-[var(--rk-muted)]">
-                    {s.chapters.length} Chapters · {highCount} High-Yield
+                    {formatCount(s.chapters.length, 'Chapter')} · {formatCount(highCount, 'High-Yield chapter')}
                   </p>
                 </div>
                 <div className="space-y-1.5">
@@ -6140,10 +6167,10 @@ function ExamDetailScreen({
                       {isMockMode
                         ? isLive
                           ? `${doneCount}/${liveCount} Done`
-                          : `${plannedTotal} Sets Syllabus`
+                          : `${formatCount(plannedTotal, 'Set')} Syllabus`
                         : isLive
-                          ? `${liveCount} Notes Ready`
-                          : `${s.chapters.length} Chapters Syllabus`}
+                          ? `${formatCount(liveCount, 'Note')} Ready`
+                          : `${formatCount(s.chapters.length, 'Chapter')} Syllabus`}
                     </span>
                     <ChevronRight size={13} className="text-[var(--rk-muted)] shrink-0" />
                   </div>
@@ -6181,7 +6208,7 @@ function ExamDetailScreen({
   return (
     <div className="space-y-4 sm:space-y-5">
       {/* Ultra Pro Max Exam Cockpit Header — Single Clean Non-Wrapping Row on Mobile */}
-      <div className="rk-surface p-3.5 sm:p-5 flex items-center justify-between gap-3">
+      <div className="rk-surface p-3.5 sm:p-5 flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
           <button
             type="button"
@@ -6196,11 +6223,11 @@ function ExamDetailScreen({
               <h1 className="font-display text-[17px] sm:text-2xl font-extrabold tracking-tight text-[var(--rk-ink)] truncate">
                 {exam.name}
               </h1>
-              <span className="pill-mint text-[9px] sm:text-[10px] font-mono-num font-extrabold uppercase px-2 py-0.5 rounded-full shrink-0">
+              <span className="pill-mint text-[9px] sm:text-[10px] font-mono-num font-extrabold uppercase px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
                 {exam.status}
               </span>
             </div>
-            <p className="text-[11px] sm:text-xs font-medium text-[var(--rk-muted)] truncate mt-0.5">
+            <p className="text-[11px] sm:text-xs font-medium text-[var(--rk-muted)] mt-0.5 leading-relaxed break-words">
               {chapterRegistry?.patternTag || exam.fullName}
             </p>
           </div>
@@ -6235,7 +6262,7 @@ function ExamDetailScreen({
               key={tab.id}
               type="button"
               onClick={() => { playTick(); setInnerTab(tab.id); }}
-              className={`relative py-2.5 rounded-full text-xs sm:text-sm font-bold transition-colors ${
+              className={`rk-tab-transition relative py-2.5 rounded-full text-xs sm:text-sm font-bold ${
                 active ? 'text-[var(--rk-action-text)]' : 'text-[var(--rk-muted)] hover:text-[var(--rk-ink)]'
               }`}
             >
@@ -6288,7 +6315,7 @@ function ExamDetailScreen({
                       <FolderOpen size={22} />
                     </div>
                     <span className="bg-emerald-500/20 text-emerald-300 text-[11px] font-mono-num font-extrabold px-2.5 py-1 rounded-full">
-                      {chapterRegistry ? `${totalRegistryChapters} Chapters` : `${chapterMocks.length} Live`}
+                      {chapterRegistry ? formatCount(totalRegistryChapters, 'Chapter') : `${formatCount(chapterMocks.length, 'Set')} Live`}
                     </span>
                   </div>
                   <div>
@@ -6302,7 +6329,7 @@ function ExamDetailScreen({
                   <div className="flex items-center justify-between text-xs font-bold pt-2.5 border-t border-white/10">
                     <span className="text-[#E6BE73]">
                       {chapterMocks.length > 0
-                        ? `${chapterMocks.length} Sets Live · ${countAttemptedIn(chapterMocks)} Done`
+                        ? `${formatCount(chapterMocks.length, 'Set')} Live · ${countAttemptedIn(chapterMocks)} Done`
                         : chapterRegistry ? '6 Subjects · High-Yield First' : 'Ready for upload'}
                     </span>
                     <ChevronRight size={15} className="text-[#E6BE73]" />
@@ -6539,9 +6566,9 @@ function ExamDetailScreen({
                     </div>
                     <div className="text-right shrink-0">
                       <p className="font-mono-num text-sm font-extrabold text-emerald-300">
-                        {subjTests.length > 0 ? `${subjTests.length} Sets Live` : 'Syllabus Ready'}
+                        {subjTests.length > 0 ? `${formatCount(subjTests.length, 'Set')} Live` : 'Syllabus Ready'}
                       </p>
-                      <p className="font-mono-num text-[10px] text-slate-300">{subjDone} Done · 5 Sets/Ch</p>
+                      <p className="font-mono-num text-[10px] text-slate-300">{subjDone} Done · 5 Sets/Chapter</p>
                     </div>
                   </div>
                   <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
@@ -6615,13 +6642,13 @@ function ExamDetailScreen({
                               {String(ch.num).padStart(2, '0')}
                             </span>
                             <span
-                              className={`rk-caption font-bold px-2.5 py-0.5 rounded-[12px] ${
+                              className={`rk-caption font-bold px-2.5 py-0.5 rounded-[12px] whitespace-nowrap ${
                                 isHigh ? 'pill-coral' : isLow ? 'rk-pill-neutral' : 'pill-ice'
                               }`}
                             >
                               {isHigh ? 'High Weightage' : ch.priority}
                             </span>
-                            <span className="font-mono-num rk-caption font-bold px-2 py-0.5 rounded-[12px] rk-pill-gold">
+                            <span className="font-mono-num rk-caption font-bold px-2 py-0.5 rounded-[12px] rk-pill-gold whitespace-nowrap">
                               {ch.pyqs}
                             </span>
                             {ch.cls && (
@@ -7121,14 +7148,14 @@ function ExamDetailScreen({
                 <div className="rk-surface p-4 flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-display text-sm font-extrabold text-[var(--rk-ink)] truncate">
-                      Chapter-wise Short Notes ({totalRegistryChapters} Ch)
+                      Chapter-wise Short Notes ({formatCount(totalRegistryChapters, 'chapter')})
                     </p>
                     <p className="text-[11px] text-[var(--rk-muted)] mt-0.5">
                       Formula sheets, 10s tricks &amp; exam traps synced with syllabus
                     </p>
                   </div>
                   <span className="pill-mint font-mono-num text-[11px] font-extrabold px-3 py-1 rounded-full shrink-0">
-                    {notes.length} Live
+                    {formatCount(notes.length, 'note')} Live
                   </span>
                 </div>
                 {renderRegistrySubjectGrid('notes')}
@@ -7205,11 +7232,11 @@ function ExamDetailScreen({
                                   Class {ch.cls}
                                 </span>
                               )}
-                              <span className="rk-pill-gold font-mono-num text-[10px] font-extrabold px-2 py-0.5 rounded-full">{ch.pyqs}</span>
+                              <span className="rk-pill-gold font-mono-num text-[10px] font-extrabold px-2 py-0.5 rounded-full whitespace-nowrap">{ch.pyqs}</span>
                             </div>
                             <h3 className="font-display text-sm sm:text-base font-extrabold text-[var(--rk-ink)] leading-snug">{ch.name}</h3>
                             <p className="text-[11px] text-[var(--rk-muted)] line-clamp-1">
-                              {ch.note ? `${ch.note.sections.length} revision cards · ${ch.note.estimated_read_mins} min read` : `Focus: ${ch.focus}`}
+                              {ch.note ? `${formatCount(ch.note.sections.length, 'revision card')} · ${formatCount(ch.note.estimated_read_mins, 'min')} read` : `Focus: ${ch.focus}`}
                             </p>
                           </div>
 

@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { playChime, playSoftTap, playSuccess, playTick } from '../../ultra/sound';
 import { RichMathText, getBilingualText } from '../../shared/content.jsx';
-import { extractQuestionSubject, getEffectiveMarking } from '../../shared/testUtils';
+import { extractQuestionSubject, getEffectiveMarking, formatCount } from '../../shared/testUtils';
 import { offlineCache, ACTIVE_TEST_KEY } from '../../services/offlineCache';
 import { QuestionPalette } from './QuestionPalette.jsx';
 import { StopwatchPill } from './StopwatchPill.jsx';
@@ -38,6 +38,7 @@ export function TestEngineScreen({
   mistakes,
   onToggleMistake,
   onExit,
+  onSaveExit,
   onSubmit,
   showToast,
   registerBackHandler,
@@ -244,18 +245,25 @@ export function TestEngineScreen({
     return () => clearInterval(id);
   }, [currentQ, questionTimes, showStartBrief, showSubmitModal, showExitModal]);
 
-  const buildActiveSnapshot = useCallback(() => ({
-    testId: test.id,
-    testTitle: test.title,
-    mode,
-    currentIndex,
-    answers,
-    visited,
-    marked,
-    questionTimes,
-    endTimeMs: mode === 'timed' ? endTimeRef.current : null,
-    startedAt: startTimeRef.current
-  }), [answers, currentIndex, marked, mode, questionTimes, test.id, test.title, visited]);
+  const buildActiveSnapshot = useCallback(() => {
+    const nextQuestionTimes = { ...questionTimes };
+    if (currentQ && !showStartBrief) {
+      const liveSeconds = Math.max(0, Math.round((Date.now() - qEnteredAtRef.current) / 1000));
+      nextQuestionTimes[currentQ.id] = (nextQuestionTimes[currentQ.id] || 0) + liveSeconds;
+    }
+    return {
+      testId: test.id,
+      testTitle: test.title,
+      mode,
+      currentIndex,
+      answers,
+      visited,
+      marked,
+      questionTimes: nextQuestionTimes,
+      endTimeMs: mode === 'timed' ? endTimeRef.current : null,
+      startedAt: startTimeRef.current
+    };
+  }, [answers, currentIndex, currentQ, marked, mode, questionTimes, showStartBrief, test.id, test.title, visited]);
 
   const persistActiveSnapshotNow = useCallback(() => {
     const snapshot = buildActiveSnapshot();
@@ -267,6 +275,15 @@ export function TestEngineScreen({
     offlineCache.saveActiveTest(snapshot);
     return snapshot;
   }, [buildActiveSnapshot]);
+
+  const requestExit = useCallback(() => {
+    if (showStartBrief) {
+      onExit();
+      return;
+    }
+    persistActiveSnapshotNow();
+    setShowExitModal(true);
+  }, [onExit, persistActiveSnapshotNow, showStartBrief]);
 
   const requestSubmit = useCallback(() => {
     if (isGuest) {
@@ -446,14 +463,10 @@ export function TestEngineScreen({
         onExit();
         return true;
       }
-      if (mode === 'timed') {
-        setShowExitModal(true);
-        return true;
-      }
-      onExit();
+      requestExit();
       return true;
     });
-  }, [registerBackHandler, showPaletteMobile, showSubmitModal, showExitModal, showStartBrief, mode, onExit]);
+  }, [registerBackHandler, showPaletteMobile, showSubmitModal, showExitModal, showStartBrief, onExit, requestExit]);
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -525,13 +538,13 @@ export function TestEngineScreen({
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
-              onClick={() => { playTick(); mode === 'timed' && !showStartBrief ? setShowExitModal(true) : onExit(); }}
+              onClick={() => { playTick(); requestExit(); }}
               aria-label="Exit test"
               className="rk-btn-secondary min-h-[40px] px-3 rounded-[12px] rk-caption font-bold shrink-0"
             >
               Exit
             </button>
-            <span className="hidden md:inline rk-body font-bold truncate max-w-[260px]">{test.title}</span>
+            <span className="hidden sm:inline text-xs sm:text-sm font-bold truncate max-w-[260px]" title={test.title}>{test.title}</span>
           </div>
 
           {/* Dynamic Pressure Timer Pill: Calm Sapphire/Gold -> Gold (<5m) -> Pulse Critical (<60s) */}
@@ -563,6 +576,15 @@ export function TestEngineScreen({
                 className="rk-btn-primary min-h-[40px] px-3.5 rk-caption shrink-0"
               >
                 Submit
+              </button>
+            )}
+            {mode === 'practice' && !showStartBrief && (
+              <button
+                type="button"
+                onClick={() => { playTick(); requestSubmit(); }}
+                className="rk-btn-primary min-h-[40px] px-3.5 rk-caption shrink-0"
+              >
+                Finish
               </button>
             )}
           </div>
@@ -729,7 +751,7 @@ export function TestEngineScreen({
               {(currentQ.options[lang] || currentQ.options.en).map((opt, idx) => {
                 const isSelected = selectedOpt === idx;
                 const isCorrect = idx === currentQ.correct_index;
-                let stateClass = 'bg-[var(--rk-surface-1)] border-[var(--rk-border-strong)] hover:bg-[var(--rk-surface-2)]';
+                let stateClass = 'bg-[var(--rk-surface-2)] border-[var(--rk-border-strong)] text-[var(--rk-ink)] hover:bg-[var(--rk-surface-3)]';
                 if (isPracticeAnswered) {
                   if (isCorrect) stateClass = 'pill-mint border-[var(--rk-success)]';
                   else if (isSelected && !isCorrect) stateClass = 'pill-coral border-[var(--rk-danger)]';
@@ -745,7 +767,7 @@ export function TestEngineScreen({
                     whileTap={{ scale: 0.985 }}
                     transition={RK_SPRINGS.tap}
                     onClick={() => handleToggleOption(idx)}
-                    className={`w-full min-h-[54px] px-3.5 py-3 rounded-[14px] border text-left flex items-center gap-3 transition-colors ${stateClass}`}
+                    className={`rk-gpu-tap w-full min-h-[54px] px-3.5 py-3 rounded-[14px] border text-left flex items-center gap-3 transition-colors ${stateClass}`}
                     style={{ fontSize: `${14.5 * fontScale}px`, lineHeight: lang === 'hi' ? 1.68 : 1.5 }}
                   >
                     <span
@@ -886,7 +908,7 @@ export function TestEngineScreen({
                 <span>{posInVisible >= visibleIndices.length - 1 && nextSectionObj ? `Next: ${nextSectionObj.name}` : 'Save & Next'}</span>
                 <ChevronRight size={16} />
               </button>
-            ) : mode === 'timed' || serverBacked ? (
+            ) : mode === 'timed' || mode === 'practice' || serverBacked ? (
               <button
                 type="button"
                 onClick={requestSubmit}
@@ -979,7 +1001,7 @@ export function TestEngineScreen({
                 </div>
                 <div className="rk-surface-sunken p-3.5">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)]">Paper Blueprint</p>
-                  <p className="font-mono-num text-sm font-extrabold text-[var(--rk-ink)] mt-1">{questions.length} Qs · {maxPossibleMarks}M</p>
+                  <p className="font-mono-num text-sm font-extrabold text-[var(--rk-ink)] mt-1">{formatCount(questions.length, 'question', 'questions')} · {maxPossibleMarks}M</p>
                 </div>
                 <div className="rk-surface-sunken p-3.5">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)]">Duration</p>
@@ -1046,7 +1068,7 @@ export function TestEngineScreen({
                 <div>
                   <h3 className="font-display text-[17px] font-bold">Question Palette</h3>
                   <p className="font-mono-num rk-caption text-[var(--rk-muted)]">
-                    +{marksPositive} / {marksNegative > 0 ? `-${marksNegative}` : '0'} · {questions.length} Qs
+                    +{marksPositive} / {marksNegative > 0 ? `-${marksNegative}` : '0'} · {formatCount(questions.length, 'question', 'questions')}
                   </p>
                 </div>
                 <button
@@ -1167,20 +1189,28 @@ export function TestEngineScreen({
         </div>
       )}
 
-      {/* Exit Confirmation Modal */}
+      {/* Exit Confirmation Modal — progress is intentionally retained for both CBT modes */}
       {showExitModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="leave-test-title">
           <div className="modal-pop rk-glass-modal w-full max-w-sm p-6 space-y-4">
-            <h3 className="rk-display-sm">Leave this test?</h3>
-            <p className="rk-body text-[var(--rk-muted)]">Your current timed attempt will not be scored if you exit now.</p>
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-muted)]">{mode === 'timed' ? 'Timed CBT' : 'Practice CBT'}</p>
+              <h3 id="leave-test-title" className="rk-display-sm mt-1">Leave test?</h3>
+            </div>
+            <p className="rk-body text-[var(--rk-muted)]">Your progress is auto-saved</p>
             <div className="flex justify-end gap-2 pt-1">
-              <button type="button" onClick={() => setShowExitModal(false)} className="rk-btn-secondary min-h-[48px] px-4 rk-caption font-bold">Stay</button>
+              <button type="button" onClick={() => setShowExitModal(false)} className="rk-btn-secondary min-h-[48px] px-4 rk-caption font-bold">Continue Test</button>
               <button
                 type="button"
-                onClick={() => { try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {} offlineCache.clearActiveTest(); onExit(); }}
-                className="min-h-[48px] px-5 rounded-[12px] rk-body font-bold text-white bg-[var(--rk-danger)]"
+                onClick={() => {
+                  const snapshot = persistActiveSnapshotNow();
+                  setShowExitModal(false);
+                  onSaveExit?.(snapshot);
+                  if (!onSaveExit) onExit(snapshot);
+                }}
+                className="rk-btn-primary min-h-[48px] px-5 rk-body font-bold"
               >
-                Exit Test
+                Save &amp; Exit
               </button>
             </div>
           </div>

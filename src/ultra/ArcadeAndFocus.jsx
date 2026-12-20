@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   ChevronLeft, Play, Pause, RotateCcw, Flame, Zap, Trophy, Crown,
   Sparkles, Clock, Award, CheckCircle2, XCircle
 } from 'lucide-react';
 import { ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, AnimatedNumber, EclipseHalo } from './motion';
 import { playTick, playCombo, playSoftTap, playSuccess } from './sound';
+import { formatCount } from '../shared/testUtils';
 
 // ================================================================
 // 1. ULTRA PRO MAX FOCUS MODE TIMER (Image 1 Eclipse Focus Ring!)
@@ -74,7 +75,7 @@ export function UltraFocusTimerScreen({ sessionsCompleted, isDark, onBack, onSes
         </motion.button>
         <span className="rk-pill-gold px-3.5 py-1.5 rounded-full text-xs font-mono-num font-bold flex items-center gap-1.5">
           <Flame size={13} />
-          <span>{sessionsCompleted} Sessions Done</span>
+          <span>{formatCount(sessionsCompleted, 'session')} Done</span>
         </span>
       </motion.div>
 
@@ -146,7 +147,7 @@ export function UltraFocusTimerScreen({ sessionsCompleted, isDark, onBack, onSes
                 aria-hidden="true"
                 animate={{ scale: [1, 1.08, 1], opacity: [0.35, 0.72, 0.35] }}
                 transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute inset-[-10px] rounded-full pointer-events-none"
+                className="rk-ambient-motion absolute inset-[-10px] rounded-full pointer-events-none"
                 style={{
                   background: 'radial-gradient(circle, rgba(229,186,105,0.34) 0%, transparent 70%)'
                 }}
@@ -620,6 +621,7 @@ export function UltraSpeedBlitzScreen({
 export function UltraLeaderboardScreen({
   appState,
   cloudLeaderboard = [],
+  cloudStatus = 'checking',
   rankTier,
   targetExam,
   isDark,
@@ -631,31 +633,36 @@ export function UltraLeaderboardScreen({
   const { getISOWeekKey, getWeeklyResetCountdown } = helpers;
   const [boardScope, setBoardScope] = useState('weekly');
   const [examFilter, setExamFilter] = useState('all');
+  const reducedMotion = useReducedMotion();
+  const safeNumber = (value, fallback = 0) => {
+    const numeric = Number(value);
+    return Number.isFinite(numeric) ? numeric : fallback;
+  };
 
   const curWeek = getISOWeekKey();
-  const latestAcc = appState.attempts[0]?.accuracy || 0;
-  const myWeeklyXp = appState.weekKey === curWeek ? (appState.weeklyXp || 0) : 0;
+  const latestAcc = Math.min(100, Math.max(0, safeNumber(appState.attempts[0]?.accuracy)));
+  const myWeeklyXp = appState.weekKey === curWeek ? Math.max(0, safeNumber(appState.weeklyXp)) : 0;
   const resetCountdown = useMemo(() => getWeeklyResetCountdown(), [getWeeklyResetCountdown]);
 
   const rows = useMemo(() => {
     const me = {
       id: appState.user.uid || 'me',
-      name: `${appState.user.firstName} (You)`,
+      name: `${appState.user.firstName || appState.user.displayName || 'You'} (You)`,
       exam: targetExam.name,
-      xp: boardScope === 'weekly' ? myWeeklyXp : (appState.xp || 0),
+      xp: boardScope === 'weekly' ? myWeeklyXp : Math.max(0, safeNumber(appState.xp)),
       accuracy: latestAcc,
-      initial: appState.user.photoInitial,
+      initial: appState.user.photoInitial || (appState.user.firstName || 'Y').charAt(0).toUpperCase(),
       avatarId: appState.avatarId || 'sky_fox',
       isMe: true
     };
     const peers = (cloudLeaderboard || [])
       .filter((r) => r.uid !== appState.user.uid)
-      .map((r) => ({
-        id: r.uid || r.id,
+      .map((r, index) => ({
+        id: r.uid || r.id || `peer-${index}`,
         name: r.name || 'Aspirant',
         exam: r.targetExam || 'SSC CGL',
-        xp: boardScope === 'weekly' ? (r.weekKey === curWeek ? (r.weeklyXp || 0) : 0) : (r.xp || 0),
-        accuracy: r.accuracy || 0,
+        xp: boardScope === 'weekly' ? (r.weekKey === curWeek ? Math.max(0, safeNumber(r.weeklyXp)) : 0) : Math.max(0, safeNumber(r.xp)),
+        accuracy: Math.min(100, Math.max(0, safeNumber(r.accuracy))),
         initial: (r.name || 'A').charAt(0).toUpperCase(),
         avatarId: r.avatarId || null,
         isMe: false
@@ -724,8 +731,8 @@ export function UltraLeaderboardScreen({
           }}
         />
 
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
-          <div>
+        <div className="relative z-10 flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
             <p className="text-[10px] font-bold uppercase tracking-[0.20em] text-[#E6BE73] flex items-center gap-1.5">
               <Crown size={13} />
               <span>RANKOS League · Resets {resetCountdown}</span>
@@ -733,9 +740,12 @@ export function UltraLeaderboardScreen({
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">
               Your Standing: <span className="text-[#E6BE73] font-mono-num">#{myRank}</span>
             </h1>
+            <p className="text-[11px] text-white/60 mt-1">
+              {cloudStatus === 'live' ? 'Live cloud standings' : cloudStatus === 'checking' ? 'Syncing standings…' : 'Local preview standings'}
+            </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap justify-end max-w-full">
             <div className="inline-flex p-1 rounded-full bg-white/10 gap-1 border border-white/10">
               {['weekly', 'alltime'].map((sc) => {
                 const active = boardScope === sc;
@@ -744,7 +754,7 @@ export function UltraLeaderboardScreen({
                     key={sc}
                     type="button"
                     onClick={() => { playTick(); setBoardScope(sc); }}
-                    className={`relative px-3.5 h-8 rounded-full text-xs font-bold transition-colors ${
+                    className={`rk-tab-transition relative px-3.5 h-8 rounded-full text-xs font-bold whitespace-nowrap ${
                       active ? 'text-[#06070B]' : 'text-white/75 hover:text-white'
                     }`}
                   >
@@ -803,9 +813,9 @@ export function UltraLeaderboardScreen({
               return (
                 <motion.div
                   key={p.id}
-                  initial={{ opacity: 0, y: 24 }}
+                  initial={reducedMotion ? false : { opacity: 0, y: 24 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.06 * slot, ...ULTRA_SPRINGS.bounce }}
+                  transition={reducedMotion ? undefined : { delay: 0.06 * slot, ...ULTRA_SPRINGS.bounce }}
                   className={`rounded-[22px] p-3 sm:p-4 text-center border flex flex-col items-center justify-end gap-2 ${
                     isFirst ? 'min-h-[196px] pb-5' : isSecond ? 'min-h-[164px]' : 'min-h-[148px]'
                   } ${p.isMe ? 'ring-2 ring-[#E6BE73]' : ''}`}
@@ -841,7 +851,7 @@ export function UltraLeaderboardScreen({
                       isFirst ? 'text-[#FAEAAC]' : 'text-white/90'
                     }`}
                   >
-                    {p.xp.toLocaleString()} XP
+                    {Math.round(p.xp).toLocaleString('en-IN')} XP
                   </span>
                 </motion.div>
               );
@@ -876,7 +886,7 @@ export function UltraLeaderboardScreen({
       </motion.div>
 
       {/* Remaining Aspirant Rows */}
-      <motion.div variants={BENTO_ITEM} className="rk-surface divide-y divide-[var(--rk-border)] overflow-hidden">
+      <motion.div variants={BENTO_ITEM} className="rk-scroll-list rk-surface divide-y divide-[var(--rk-border)] overflow-hidden">
         {rest.length === 0 ? (
           <div className="p-6 text-center text-xs text-[var(--rk-muted)]">
             Complete a timed paper or 60s Blitz to climb higher in the weekly league!
@@ -885,10 +895,10 @@ export function UltraLeaderboardScreen({
           rest.map((r, i) => (
             <motion.div
               key={r.id}
-              initial={{ opacity: 0, x: -8 }}
+              initial={reducedMotion ? false : { opacity: 0, x: -8 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: Math.min(0.4, i * 0.03) }}
-              className={`px-4 py-3 flex items-center justify-between gap-3 ${
+              transition={reducedMotion ? undefined : { delay: Math.min(0.4, i * 0.03) }}
+              className={`rk-scroll-list-item px-4 py-3 flex items-center justify-between gap-3 ${
                 r.isMe ? 'bg-[var(--rk-gold-soft)]' : ''
               }`}
             >
@@ -905,7 +915,7 @@ export function UltraLeaderboardScreen({
                 </div>
               </div>
               <span className="font-mono-num text-sm font-extrabold text-[var(--rk-gold-ink)]">
-                {r.xp.toLocaleString()} XP
+                {Math.round(r.xp).toLocaleString('en-IN')} XP
               </span>
             </motion.div>
           ))

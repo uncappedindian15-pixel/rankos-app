@@ -9,6 +9,7 @@ import {
   UltraRankEmblem, MissionRoadmap, ExamAdmitPass, WeeklyCurveSpark
 } from './motion';
 import { TiltSpotlightCard } from './WarPrimitives';
+import { formatCount } from '../shared/testUtils';
 
 // ================================================================
 // ULTRA PRO MAX LOGIN SCREEN (NOVA Obsidian Dark <-> Platinum Sapphire Light)
@@ -420,8 +421,8 @@ export function UltraOnboardingScreen({
                   }}
                 >
                   <div className="flex items-start justify-between gap-2 mb-3">
-                    <span className="rk-hardware-squircle w-10 h-10 flex items-center justify-center text-sm font-display font-bold">
-                      {(ex.short || ex.name || 'EX').slice(0, 3)}
+                    <span className="rk-hardware-squircle w-10 h-10 flex items-center justify-center text-[10px] font-display font-bold tracking-tight whitespace-nowrap">
+                      {(ex.short || (ex.name === 'NEET UG' ? 'NEET' : ex.name) || 'EX').slice(0, 6)}
                     </span>
                     <span
                       className={`w-6 h-6 rounded-full flex items-center justify-center border transition-colors ${
@@ -446,10 +447,10 @@ export function UltraOnboardingScreen({
 
                   <div className="flex items-center gap-3 mt-4 pt-3 border-t border-[var(--rk-border)] text-[11px] font-mono-num text-[var(--rk-muted)]">
                     <span className="flex items-center gap-1">
-                      <FileText size={12} /> {tCount} tests
+                      <FileText size={12} /> {formatCount(tCount, 'test')}
                     </span>
                     <span className="flex items-center gap-1">
-                      <BookOpen size={12} /> {nCount} notes
+                      <BookOpen size={12} /> {formatCount(nCount, 'note')}
                     </span>
                   </div>
                 </motion.button>

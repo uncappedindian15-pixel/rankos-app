@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { ULTRA_SPRINGS } from './motion';
 import { playTick } from './sound';
+import { formatCount } from '../shared/testUtils';
 
 // ================================================================
 // RAYCAST / SPOTLIGHT ⌘K COMMAND PALETTE
@@ -114,7 +115,7 @@ export function UltraCommandPalette({
           kind: t.category || 'Mock',
           icon: Sparkles,
           title: t.title,
-          sub: `${qCount} Qs · ${t.duration_minutes}m`,
+          sub: `${formatCount(qCount, 'question', 'questions')} · ${t.duration_minutes}m`,
           action: () => onStartTest(t, 'practice')
         });
       }
@@ -127,7 +128,7 @@ export function UltraCommandPalette({
           kind: 'Note',
           icon: FileText,
           title: n.chapter,
-          sub: `${n.subject} · ${n.estimated_read_mins}m read`,
+          sub: `${n.subject} · ${formatCount(n.estimated_read_mins, 'min')} read`,
           action: () => onJumpTool('note', { examId: n.exam_id, noteId: n.id })
         });
       }

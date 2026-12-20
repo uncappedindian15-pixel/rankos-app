@@ -12,6 +12,7 @@ import {
 import { TiltSpotlightCard } from './WarPrimitives';
 import { isSoundEnabled, toggleSoundEnabled, playChime, playTick } from './sound';
 import { StudyConsistencyHeatmap } from './StudyHeatmap';
+import { computeUserLevelStats, formatCount } from '../shared/testUtils';
 
 const ACCENT_SKINS = [
   {
@@ -40,7 +41,6 @@ const ACCENT_SKINS = [
 export function UltraProfileScreen({
   appState,
   isOwner,
-  rankTier,
   targetExam,
   isDark,
   uiLang,
@@ -81,26 +81,34 @@ export function UltraProfileScreen({
   const unlockedCount = badges.filter((b) => b.unlocked).length;
   const currentAvatar = CHARACTER_AVATARS.find((a) => a.id === (appState.avatarId || 'sky_fox')) || CHARACTER_AVATARS[0];
   const totalXp = appState.xp || 0;
-  const levelNum = Math.max(1, Math.floor(totalXp / 150) + 1);
-  const levelFloorXp = (levelNum - 1) * 150;
-  const levelNextXp = levelNum * 150;
-  const levelProgressPct = Math.min(100, Math.round(((totalXp - levelFloorXp) / 150) * 100));
-  const xpToNextLevel = Math.max(1, levelNextXp - totalXp);
+  const levelStats = useMemo(
+    () => computeUserLevelStats(totalXp, attempts, appState.streakDays || 0),
+    [totalXp, attempts, appState.streakDays]
+  );
+  const levelNum = levelStats.level;
+  const levelFloorXp = levelStats.levelFloorXp;
+  const levelNextXp = levelStats.levelNextXp;
+  const levelProgressPct = levelStats.levelProgressPct;
+  const xpToNextLevel = levelStats.xpToNextLevel;
 
   const subjectBars = useMemo(() => {
     const map = {};
     attempts.forEach((a) => {
       const matchedTest = tests.find((t) => t.id === a.testId);
       const sub = matchedTest?.subject || a.subject || 'General';
+      const correct = Number(a.correct);
+      const wrong = Number(a.wrong);
+      const safeCorrect = Number.isFinite(correct) && correct >= 0 ? correct : 0;
+      const safeWrong = Number.isFinite(wrong) && wrong >= 0 ? wrong : 0;
       if (!map[sub]) map[sub] = { correct: 0, attempted: 0 };
-      map[sub].correct += a.correct || 0;
-      map[sub].attempted += (a.correct || 0) + (a.wrong || 0);
+      map[sub].correct += safeCorrect;
+      map[sub].attempted += safeCorrect + safeWrong;
     });
     return Object.entries(map)
       .map(([name, val]) => ({
         name,
         accuracy: val.attempted > 0 ? Math.round((val.correct / val.attempted) * 100) : 0,
-        attempted: val.attempted
+        attempted: Number.isFinite(val.attempted) ? val.attempted : 0
       }))
       .sort((a, b) => a.accuracy - b.accuracy);
   }, [attempts, tests]);
@@ -280,7 +288,7 @@ export function UltraProfileScreen({
             <div className="mt-3.5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#E6BE73]/55 bg-[#E6BE73]/12 text-[#FAEAAC] text-xs font-mono-num font-extrabold tracking-widest uppercase">
               <span>Level {levelNum}</span>
               <span className="opacity-45">·</span>
-              <span>{rankTier?.name || 'Starter'}</span>
+              <span>{levelStats.levelName}</span>
               {appState.equippedBadgeId && (() => {
                 const eq = badges.find((b) => b.id === appState.equippedBadgeId);
                 return eq ? (
@@ -295,8 +303,8 @@ export function UltraProfileScreen({
             {/* Live XP-to-Next-Level Progress Beam */}
             <div className="w-full max-w-xs mt-4 space-y-1.5">
               <div className="flex items-center justify-between text-[10px] font-mono-num font-bold text-[#B8B0A2]">
-                <span>{totalXp - levelFloorXp} / 150 XP</span>
-                <span className="text-[#E6BE73]">{xpToNextLevel} XP to Lvl {levelNum + 1}</span>
+                <span>{levelStats.next ? `${Math.max(0, totalXp - levelFloorXp)} / ${levelNextXp - levelFloorXp} XP` : 'MAX TIER'}</span>
+                <span className="text-[#E6BE73]">{levelStats.next ? `${xpToNextLevel} XP to Lvl ${levelNum + 1}` : 'AIR LEAGUE'}</span>
               </div>
               <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
                 <motion.div
@@ -334,7 +342,13 @@ export function UltraProfileScreen({
           ROW 2: MISSION ROADMAP
          ================================================================ */}
       <motion.div variants={BENTO_ITEM}>
-        <MissionRoadmap xp={appState.xp || 0} isDark={isDark} onAction={onOpenLeaderboard} />
+        <MissionRoadmap
+          xp={appState.xp || 0}
+          attempts={attempts}
+          streak={appState.streakDays || 0}
+          isDark={isDark}
+          onAction={onOpenLeaderboard}
+        />
       </motion.div>
 
       {/* ================================================================
@@ -388,9 +402,11 @@ export function UltraProfileScreen({
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <span className="text-sm font-bold text-[var(--rk-ink)] truncate">{s.name}</span>
-                      <span className="text-[11px] font-mono-num text-[var(--rk-muted)]">
-                        ({s.attempted} Qs)
-                      </span>
+                      {s.attempted > 0 && (
+                        <span className="text-[11px] font-mono-num text-[var(--rk-muted)]">
+                          ({formatCount(s.attempted, 'question', 'questions')})
+                        </span>
+                      )}
                     </div>
                     <div className="flex items-center gap-2.5 shrink-0">
                       <span className="font-mono-num text-xs font-extrabold" style={{ color: tone }}>

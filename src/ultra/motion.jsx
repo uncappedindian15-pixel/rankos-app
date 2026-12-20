@@ -2,6 +2,7 @@ import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, ArrowUp, Calendar, FileText, Flame, Sparkles, Check, Compass } from 'lucide-react';
 import { playTick } from './sound';
+import { computeUserLevelStats, RANKOS_LEVEL_TIERS, formatCount } from '../shared/testUtils';
 
 // ================================================================
 // RANKOS ULTRA PRO MAX — MOTION SPRINGS & CHOREOGRAPHY
@@ -36,62 +37,58 @@ export const BENTO_ITEM = {
   }
 };
 
-export const RANK_ROADMAP_TIERS = [
-  { step: 1, name: 'Starter', short: 'Foundation', minXp: 0 },
-  { step: 2, name: 'Cadet', short: 'Consistency', minXp: 400 },
-  { step: 3, name: 'Navigator', short: 'Precision', minXp: 1200 },
-  { step: 4, name: 'Wing Cmdr', short: 'Mastery', minXp: 2500 },
-  { step: 5, name: 'Air Marshal', short: 'Legendary', minXp: 5000 }
-];
+export const RANK_ROADMAP_TIERS = RANKOS_LEVEL_TIERS.map((tier) => ({
+  step: tier.level,
+  name: tier.name,
+  short: tier.short,
+  minXp: tier.minXp
+}));
 
 export function computeRoadmapState(xp = 0) {
-  const safeXp = Math.max(0, Number(xp) || 0);
-  let idx = 0;
-  for (let i = 0; i < RANK_ROADMAP_TIERS.length; i++) {
-    if (safeXp >= RANK_ROADMAP_TIERS[i].minXp) idx = i;
-  }
+  const levelStats = computeUserLevelStats(xp, [], 0);
+  const idx = Math.max(0, levelStats.level - 1);
   const current = RANK_ROADMAP_TIERS[idx];
   const next = RANK_ROADMAP_TIERS[idx + 1] || null;
-  const span = next ? Math.max(1, next.minXp - current.minXp) : 1;
-  const inTier = next ? Math.min(1, (safeXp - current.minXp) / span) : 1;
-  const pct = next
-    ? Math.min(100, Math.round(((idx + inTier) / (RANK_ROADMAP_TIERS.length - 1)) * 100))
-    : 100;
   return {
     idx,
     current,
     next,
-    pct,
-    toNext: next ? Math.max(0, next.minXp - safeXp) : 0
+    pct: next ? levelStats.overallProgressPct : 100,
+    toNext: levelStats.xpToNextLevel
   };
 }
 
 // ================================================================
 // SMOOTH NUMBER ROLL-UP (RAF easeOutQuart, tabular-nums)
 // ================================================================
-export function AnimatedNumber({ value = 0, duration = 700, decimals = 0, prefix = '', suffix = '', className = '' }) {
-  const [display, setDisplay] = useState(0);
-  const prevRef = useRef(0);
+export function AnimatedNumber({ value = 0, duration = 240, decimals = 0, prefix = '', suffix = '', className = '' }) {
+  const initialValue = Number(value) || 0;
+  const [display, setDisplay] = useState(initialValue);
+  const displayRef = useRef(initialValue);
 
   useEffect(() => {
-    const startVal = prevRef.current;
+    const startVal = displayRef.current;
     const endVal = Number(value) || 0;
-    if (Math.abs(endVal - startVal) < 0.001) {
+    const safeDuration = Math.min(300, Math.max(0, Number(duration) || 0));
+    if (Math.abs(endVal - startVal) < 0.001 || safeDuration === 0) {
+      displayRef.current = endVal;
       setDisplay(endVal);
-      return;
+      return undefined;
     }
+
     let rafId = 0;
     const t0 = performance.now();
     const tick = (now) => {
       const elapsed = now - t0;
-      const p = Math.min(1, elapsed / duration);
+      const p = Math.min(1, elapsed / safeDuration);
       const eased = 1 - Math.pow(1 - p, 4);
-      const val = startVal + (endVal - startVal) * eased;
-      setDisplay(val);
+      const nextDisplay = startVal + (endVal - startVal) * eased;
+      displayRef.current = nextDisplay;
+      setDisplay(nextDisplay);
       if (p < 1) {
         rafId = requestAnimationFrame(tick);
       } else {
-        prevRef.current = endVal;
+        displayRef.current = endVal;
         setDisplay(endVal);
       }
     };
@@ -178,7 +175,7 @@ export function EclipseHalo({ size = 112, isDark = true, children, className = '
         aria-hidden="true"
         animate={{ scale: [1, 1.07, 1], opacity: [0.55, 0.92, 0.55] }}
         transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute inset-[-6px] rounded-full pointer-events-none"
+        className="rk-ambient-motion absolute inset-[-6px] rounded-full pointer-events-none"
         style={{
           background: isDark
             ? 'radial-gradient(circle, rgba(230,190,115,0.42) 0%, rgba(230,190,115,0.08) 58%, transparent 74%)'
@@ -190,7 +187,7 @@ export function EclipseHalo({ size = 112, isDark = true, children, className = '
         aria-hidden="true"
         animate={{ rotate: 360 }}
         transition={{ duration: 14, repeat: Infinity, ease: 'linear' }}
-        className="absolute inset-0 rounded-full pointer-events-none"
+        className="rk-ambient-motion absolute inset-0 rounded-full pointer-events-none"
         style={{
           padding: 2,
           background: isDark
@@ -232,11 +229,17 @@ export function AnimatedProgressRing({
 
   return (
     <div className="relative inline-flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
+      <svg
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        className="-rotate-90"
+        style={isDark ? { filter: 'drop-shadow(0 0 3px rgba(250,234,172,0.22))' } : undefined}
+      >
         <defs>
           <linearGradient id={uid} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor={isDark ? '#FAEAAC' : '#2557F5'} />
-            <stop offset="100%" stopColor={isDark ? '#C69842' : '#0B1221'} />
+            <stop offset="0%" stopColor={isDark ? '#FFF4C7' : '#2557F5'} />
+            <stop offset="100%" stopColor={isDark ? '#E6BE73' : '#0B1221'} />
           </linearGradient>
         </defs>
         <circle
@@ -244,7 +247,7 @@ export function AnimatedProgressRing({
           cy={size / 2}
           r={r}
           fill="none"
-          stroke={isDark ? 'rgba(229,186,105,0.14)' : 'rgba(14,27,43,0.10)'}
+          stroke={isDark ? 'rgba(250,234,172,0.30)' : 'rgba(14,27,43,0.10)'}
           strokeWidth={strokeWidth}
         />
         <motion.circle
@@ -271,10 +274,10 @@ export function AnimatedProgressRing({
               : size <= 92
               ? 'text-[18px]'
               : 'text-[22px]'
-          } font-extrabold leading-none text-[var(--rk-ink)]`}
+          } font-extrabold leading-none ${isDark ? 'text-[#FFF4C7]' : 'text-[var(--rk-ink)]'}`}
         />
         {label && size > 68 && (
-          <span className="text-[9px] font-bold tracking-[0.14em] uppercase mt-1 text-[var(--rk-muted)]">
+          <span className={`text-[9px] font-bold tracking-[0.14em] uppercase mt-1 ${isDark ? 'text-white/75' : 'text-[var(--rk-muted)]'}`}>
             {label}
           </span>
         )}
@@ -505,13 +508,33 @@ export function InteractiveTrendChart({ data = [], isDark = true, height = 74 })
 export function ScrollToTopPill() {
   const [visible, setVisible] = useState(false);
 
+  const getActiveScrollContainer = () => {
+    if (typeof document === 'undefined') return null;
+    const marked = document.querySelector('[data-scroll-container="active"]');
+    if (marked) {
+      const styles = window.getComputedStyle(marked);
+      const canScroll = marked.scrollHeight > marked.clientHeight + 8
+        && ['auto', 'scroll'].includes(styles.overflowY);
+      if (canScroll) return marked;
+    }
+    return document.scrollingElement || document.documentElement;
+  };
+
   useEffect(() => {
     const onScroll = () => {
-      setVisible(window.scrollY > 520);
+      const target = getActiveScrollContainer();
+      const top = target === document.documentElement || target === document.body
+        ? window.scrollY
+        : target?.scrollTop || 0;
+      setVisible(top > 520);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('scroll', onScroll, { passive: true, capture: true });
     onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      document.removeEventListener('scroll', onScroll, true);
+    };
   }, []);
 
   return (
@@ -526,10 +549,15 @@ export function ScrollToTopPill() {
           transition={ULTRA_SPRINGS.tap}
           onClick={() => {
             playTick();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            const target = getActiveScrollContainer();
+            if (target && typeof target.scrollTo === 'function') {
+              target.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
           }}
           aria-label="Scroll back to top"
-          className="fixed bottom-24 right-4 lg:bottom-7 lg:right-7 z-30 rk-glass-dock h-10 px-3.5 rounded-full border border-[var(--rk-border-strong)] flex items-center gap-1.5 text-xs font-extrabold text-[var(--rk-ink)] shadow-lg"
+          className="rk-gpu-tap fixed bottom-24 mb-3 right-4 lg:bottom-7 lg:right-7 lg:mb-0 z-30 rk-glass-dock h-10 px-3.5 rounded-full border border-[var(--rk-border-strong)] flex items-center gap-1.5 text-xs font-extrabold text-[var(--rk-ink)] shadow-lg"
         >
           <ArrowUp size={14} className="text-[var(--rk-terracotta)]" />
           <span className="hidden sm:inline">Top</span>
@@ -542,8 +570,13 @@ export function ScrollToTopPill() {
 // ================================================================
 // MISSION ROADMAP (Image 1 Bottom "CURRENT MISSION / 1-2-3-4-5")
 // ================================================================
-export function MissionRoadmap({ xp = 0, isDark = true, compact = false, title, onAction }) {
-  const { idx, current, next, pct, toNext } = computeRoadmapState(xp);
+export function MissionRoadmap({ xp = 0, attempts = [], streak = 0, isDark = true, compact = false, title, onAction }) {
+  const levelStats = computeUserLevelStats(xp, attempts, streak);
+  const idx = Math.max(0, levelStats.level - 1);
+  const current = RANK_ROADMAP_TIERS[idx];
+  const next = RANK_ROADMAP_TIERS[idx + 1] || null;
+  const pct = next ? levelStats.levelProgressPct : 100;
+  const toNext = levelStats.xpToNextLevel;
 
   return (
     <div className={`rk-surface ${compact ? 'p-4' : 'p-5 sm:p-6'} relative overflow-hidden`}>
@@ -635,7 +668,7 @@ export function MissionRoadmap({ xp = 0, isDark = true, compact = false, title, 
                     aria-hidden="true"
                     animate={{ scale: [1, 1.55, 1], opacity: [0.55, 0, 0.55] }}
                     transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-                    className="absolute inset-0 rounded-full border"
+                    className="rk-ambient-motion absolute inset-0 rounded-full border"
                     style={{ borderColor: isDark ? '#E6BE73' : '#2557F5' }}
                   />
                 )}
@@ -680,13 +713,17 @@ export function MissionRoadmap({ xp = 0, isDark = true, compact = false, title, 
 export function ExamAdmitPass({
   exam,
   daysLeft,
+  dailyPace = null,
   testCount = 0,
+  paperCount = null,
   noteCount = 0,
   ctaLabel = 'Start Next Paper',
   onCta,
   onSwitchExam,
+  onOpenDatePicker,
   isDark = false
 }) {
+  const displayedPaperCount = paperCount === null ? testCount : paperCount;
   const code = (exam?.short || exam?.name || 'EXAM').toUpperCase().slice(0, 10);
   const bars = [2, 1, 3, 1, 2, 2, 1, 3, 1, 1, 2, 3, 1, 2, 1, 2, 3, 1, 2];
 
@@ -711,7 +748,7 @@ export function ExamAdmitPass({
             <button
               type="button"
               onClick={onSwitchExam}
-              className="text-[11px] font-bold text-[var(--rk-muted)] hover:text-[var(--rk-ink)] underline underline-offset-4"
+              className="min-w-[108px] whitespace-nowrap px-3 py-1.5 rounded-full border border-[var(--rk-border-strong)] text-[11px] font-bold text-[var(--rk-muted)] hover:text-[var(--rk-ink)] hover:border-[var(--rk-gold)] transition-colors"
             >
               Switch Target
             </button>
@@ -729,22 +766,29 @@ export function ExamAdmitPass({
 
         {/* Ticket Metadata Trio */}
         <div className="grid grid-cols-3 gap-2 pt-3 border-t border-dashed border-[var(--rk-border-strong)]">
-          <div>
-            <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)]">
-              <Calendar size={11} className="text-[var(--rk-terracotta)]" />
+          <button
+            type="button"
+            onClick={onOpenDatePicker}
+            className="min-w-0 text-left rounded-[10px] px-1.5 py-1 -mx-1.5 hover:bg-[var(--rk-surface-2)] transition-colors"
+            aria-label="Set target exam date"
+          >
+            <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)] whitespace-nowrap">
+              <Calendar size={11} className="text-[var(--rk-terracotta)] shrink-0" />
               <span>Countdown</span>
-            </div>
-            <p className="font-mono-num text-sm font-extrabold text-[var(--rk-ink)] mt-0.5">
-              {daysLeft !== null && daysLeft !== undefined ? `${daysLeft}d left` : 'Active'}
-            </p>
-          </div>
+            </span>
+            <span className="font-mono-num text-sm font-extrabold text-[var(--rk-ink)] mt-0.5 block truncate">
+              {daysLeft !== null && daysLeft !== undefined
+                ? `${formatCount(daysLeft, 'day')}${dailyPace ? ` · ${formatCount(dailyPace, 'paper')}/day` : ' · —/day'}`
+                : dailyPace ? `${formatCount(dailyPace, 'paper')}/day` : 'Set date · —/day'}
+            </span>
+          </button>
           <div>
             <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)]">
               <FileText size={11} className="text-[var(--rk-terracotta)]" />
               <span>Papers</span>
             </div>
             <p className="font-mono-num text-sm font-extrabold text-[var(--rk-ink)] mt-0.5">
-              {testCount} {testCount === 1 ? 'Mock' : 'Mocks'}
+              {formatCount(displayedPaperCount, 'Paper', 'Papers')}
             </p>
           </div>
           <div>
@@ -753,7 +797,7 @@ export function ExamAdmitPass({
               <span>Notes</span>
             </div>
             <p className="font-mono-num text-sm font-extrabold text-[var(--rk-ink)] mt-0.5">
-              {noteCount} {noteCount === 1 ? 'Guide' : 'Guides'}
+              {formatCount(noteCount, 'Guide', 'Guides')}
             </p>
           </div>
         </div>
