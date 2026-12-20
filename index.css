@@ -1517,3 +1517,13 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
 /* Butter Part 10: tier ladder active accent (read via var in motion.jsx) */
 .rankos-root[data-accent="butter"] { --rk-accent-blue: #0F5C5C; }
 .rankos-root[data-accent="butter"][data-theme="dark"] { --rk-accent-blue: #E6BE73; }
+
+/* Butter Part 11: study heatmap light palette (gold to teal) */
+.rankos-root[data-accent="butter"] {
+  --rk-heat-1: rgba(242, 194, 48, 0.30);
+  --rk-heat-2: rgba(242, 194, 48, 0.62);
+  --rk-heat-3: rgba(200, 146, 14, 0.86);
+  --rk-heat-4: #103B3B;
+  --rk-heat-glow: 0 0 8px rgba(200, 146, 14, 0.35);
+  --rk-heat-today: #103B3B;
+}

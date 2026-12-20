@@ -118,10 +118,10 @@ export function StudyConsistencyHeatmap({ attempts = [], streakDays = 0, lastAct
     ];
     const lightPalette = [
       'rgba(11,18,33,0.06)',
-      'rgba(37,87,245,0.22)',
-      'rgba(37,87,245,0.46)',
-      'rgba(37,87,245,0.74)',
-      '#0B1221'
+      'var(--rk-heat-1, rgba(37,87,245,0.22))',
+      'var(--rk-heat-2, rgba(37,87,245,0.46))',
+      'var(--rk-heat-3, rgba(37,87,245,0.74))',
+      'var(--rk-heat-4, #0B1221)'
     ];
     const bg = isDark ? darkPalette[level] : lightPalette[level];
     return {
@@ -130,12 +130,12 @@ export function StudyConsistencyHeatmap({ attempts = [], streakDays = 0, lastAct
         level >= 4
           ? isDark
             ? '0 0 10px rgba(230,190,115,0.55)'
-            : '0 0 8px rgba(37,87,245,0.35)'
+            : 'var(--rk-heat-glow, 0 0 8px rgba(37,87,245,0.35))'
           : undefined,
       outline: isToday
         ? isDark
           ? '1.5px solid #FAEAAC'
-          : '1.5px solid #2557F5'
+          : '1.5px solid var(--rk-heat-today, #2557F5)'
         : undefined
     };
   };
