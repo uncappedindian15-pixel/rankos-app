@@ -5,6 +5,11 @@
  * Only the public anon key ever reaches the browser — never a service_role key.
  */
 import { createClient, type AuthSession, type AuthUser, type SupabaseClient } from '@supabase/supabase-js';
+import { resetPostLoginViewportGuard } from '../utils/viewportGuard.js';
+
+// Capture the redirect marker before createClient's detectSessionInUrl can consume
+// OAuth callback parameters. App startup reads this in-memory value after auth settles.
+export const BOOTED_FROM_OAUTH = /[?&#](code|access_token|refresh_token)=/.test(window.location.href);
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -125,6 +130,7 @@ export function onAuthStateChange(callback: (user: AuthUser | null, event: strin
 }
 
 export async function signOut(): Promise<void> {
+  resetPostLoginViewportGuard();
   if (!client) return;
   try {
     await client.auth.signOut();

@@ -12,12 +12,24 @@ test('Android viewport rescue does not replace OAuth callback URLs', async () =>
   assert.match(main, /window\.location\.replace\(window\.location\.href\)/);
 });
 
-test('service worker precaches no legacy artwork or avatars (v4)', async () => {
+test('captures OAuth boot state before Supabase client initialization and declares mobile viewport bounds', async () => {
+  const supabase = await readFile(new URL('src/lib/supabase.ts', root), 'utf8');
+  const html = await readFile(new URL('index.html', root), 'utf8');
+  const css = await readFile(new URL('index.css', root), 'utf8');
+  const captureIndex = supabase.indexOf('export const BOOTED_FROM_OAUTH = /[?&#](code|access_token|refresh_token)=/.test(window.location.href)');
+  const clientIndex = supabase.indexOf('client = createClient(');
+  assert.ok(captureIndex >= 0 && captureIndex < clientIndex);
+  assert.match(html, /name="viewport" content="width=device-width, initial-scale=1\.0, minimum-scale=1\.0, viewport-fit=cover"/);
+  assert.match(css, /html, body\s*\{[^}]*width:\s*100%;[^}]*max-width:\s*100%;[^}]*overflow-x:\s*clip;/s);
+  assert.match(css, /#root\s*\{[^}]*width:\s*100%;[^}]*max-width:\s*100%;[^}]*overflow-x:\s*clip;/s);
+});
+
+test('service worker precaches no legacy artwork or avatars (v5)', async () => {
   const worker = await readFile(new URL('sw.js', root), 'utf8');
   assert.doesNotMatch(worker, /\/art\//);
   assert.doesNotMatch(worker, /\/avatars\//);
   assert.doesNotMatch(worker, /doctor-in-making/);
-  assert.match(worker, /rankvolt-v4-prod/);
+  assert.match(worker, /rankvolt-v5-prod/);
   assert.match(worker, /url\.pathname === '\/'/);
   assert.match(worker, /oauthQueryKeys\.some/);
 });

@@ -1,7 +1,7 @@
 // RankVolt shell cache — bump on release; activation purges every other
 // cache so installed PWAs take the latest shell after an update.
-// v4-prod: callback navigations bypass the worker so OAuth params survive.
-const CACHE_NAME = 'rankvolt-v4-prod';
+// v5-prod: includes post-OAuth viewport recovery; callback navigations bypass the worker.
+const CACHE_NAME = 'rankvolt-v5-prod';
 const SHELL_URLS = [
   '/',
   '/index.html',

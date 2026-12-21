@@ -12,7 +12,8 @@ import { classifyCompletion } from '../core/rank.js';
 import { resolveAccess, subscriptionState } from '../core/pass.js';
 import { idbKeys, idbDel, TEST_PAYLOAD_PREFIX, NOTES_CACHE_KEY } from '../lib/idbCache.ts';
 import { getPassSettings, fetchMySubscription, openRazorpayCheckout } from '../data/passService.js';
-import { isOwnerEmail } from '../lib/supabase.ts';
+import { BOOTED_FROM_OAUTH, isOwnerEmail } from '../lib/supabase.ts';
+import { repairPostLoginViewport } from '../utils/viewportGuard.js';
 import { PaywallModal } from '../features/pass/PaywallModal.jsx';
 import { getEffectiveMarking, getTestQuestionCount } from '../core/marking.js';
 import { EXAM_CHAPTER_REGISTRY } from '../core/syllabi.js';
@@ -921,6 +922,11 @@ export default function App() {
         } catch { /* history may be unavailable in embedded browsers */ }
       }
       resolveInitialAuth();
+      if (result?.session?.user && !authError && !oauthError) {
+        // Session initialization has completed, and the helper independently
+        // verifies that Supabase persisted this exact token before navigating.
+        repairPostLoginViewport(result.session, BOOTED_FROM_OAUTH);
+      }
     };
 
     const authInitialization = authService.initializeAuth();
