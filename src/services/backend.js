@@ -262,12 +262,17 @@ const authService = {
   normalizeFirebaseUser(authUser) {
     return this.normalizeUser(authUser);
   },
-  async signInWithGoogle() {
-    // Google OAuth — full-page redirect flow; session settles via detectSessionInUrl.
+  async signInWithGoogle(options = {}) {
+    // Android installed PWAs can resume the OAuth callback in a separate Chrome
+    // tab. In that case, return the URL to the caller so the PWA stays alive and
+    // receives the new Supabase session through its cross-tab auth channel.
+    const oauthResult = await supabaseSignInWithGoogle(options);
+    if (options.skipBrowserRedirect) return oauthResult;
+
+    // Full-page redirect flow; session settles via detectSessionInUrl.
     // signInWithOAuth returns { provider, url } — NEVER treat that as a user
     // object (it has no email/uid and crashed renders with
     // "Cannot read properties of undefined (reading 'toLowerCase')").
-    await supabaseSignInWithGoogle();
     const session = await getAuthSession();
     return session?.user ? this.normalizeUser(session.user) : null;
   },

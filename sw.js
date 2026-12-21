@@ -1,8 +1,7 @@
 // RankVolt shell cache — bump on release; activation purges every other
-// cache (so legacy rankos-* / rankvolt-v1..v4 shell caches are deleted on
-// first activate and phones pick up RankVolt 2.0 immediately).
-// v2-prod (Phase 5): no art/avatar precaching (deleted assets, Phase 1).
-const CACHE_NAME = 'rankvolt-v2-prod';
+// cache so installed PWAs take the latest shell after an update.
+// v3-prod: refresh the installed PWA shell for the OAuth handoff fix.
+const CACHE_NAME = 'rankvolt-v3-prod';
 const SHELL_URLS = [
   '/',
   '/index.html',
