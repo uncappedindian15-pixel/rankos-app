@@ -10,8 +10,8 @@
 
 | Item | Value |
 |---|---|
-| **Current phase** | **Phase 3 — CBT Hardening, 1st-Attempt Rank, Deep Analytics (code complete; §8.4/8.5/8.7 drafted, NOT applied)** |
-| **Status** | ⏸️ **STOPPED — Phase 2 SQL applied+verified; Phase 3 QA gate passed; awaiting approval of §8.4/8.5/8.7 SQL before Phase 4** |
+| **Current phase** | **Phase 4 — RankVolt Pass + Owner Admin Studio 2.0 (code complete; §8.6/8.8 drafted, NOT applied)** |
+| **Status** | ⏸️ **STOPPED — Phase-3 SQL applied+verified; Phase 4 QA gate passed (0 ESLint warnings); awaiting approval of §8.6/8.8 SQL before Phase 5** |
 | Repo | `uncappedindian15-pixel/rankos-app` |
 | Working branch (this session) | `arena/7e5ae161-rankos-app`, branched from `53a8edc` (`main`) |
 | Base commit audited | `53a8edc` (plus read-only live-state checks, see §3) |
@@ -289,7 +289,13 @@ applied via the connector only after the owner approves that phase.
 > Verified live: `tests` +6 columns & 2 indexes; `notes.is_free`;
 > `note_progress` (RLS on, 1 policy), `flashcard_decks` (RLS on, 2 policies),
 > `flashcard_progress` (RLS on, 1 policy) — all checks via `pg_class`/`pg_policies`.
-> §8.4 / §8.5 / §8.7 below remain **DRAFT — not applied** (Phase 3 approval gate).
+> **✅ ALSO APPLIED 2026-12-21 (owner-approved, Phase 3→4 gate):**
+> `20261221102839 phase3_84_attempts_first_attempt_flags` ·
+> `20261221102845 phase3_85_rank_rpc_privacy_safe` ·
+> `20261221102852 phase3_87_question_reports` (incl. admin DELETE policy).
+> Verified live: attempts flag columns=2 · RPCs+`is_admin()`=3, both RPCs pinned
+> `search_path=public` · `question_reports` RLS on, 4 policies, 10 cols.
+> §8.6 / §8.8 below remain **DRAFT — not applied** (Phase 4 approval gate).
 
 ### 8.1 `tests` — block ladder, freemium, benchmarks (Phase 2 + 4)
 ```sql
@@ -462,7 +468,18 @@ create table if not exists public.subscriptions (
   created_at timestamptz not null default now());
 create unique index if not exists subs_one_active_idx
   on public.subscriptions (user_id) where status = 'active';
--- RLS: own-read; admin-all via is_admin(). Helper RPC has_active_pass() for gating.
+alter table public.subscriptions enable row level security;
+drop policy if exists subscriptions_select_own on public.subscriptions;
+create policy subscriptions_select_own on public.subscriptions
+  for select using (auth.uid() = user_id or is_admin());
+drop policy if exists subscriptions_admin_write on public.subscriptions;
+create policy subscriptions_admin_write on public.subscriptions
+  for all using (is_admin()) with check (is_admin());
+-- Optional server-side gate helper (Phase 5 hardening, with payload RPC):
+-- create function public.has_active_pass() returns boolean
+--   language sql stable security definer set search_path = public as $$
+--     select exists (select 1 from public.subscriptions
+--       where user_id = auth.uid() and status = 'active' and ends_at > now()); $$;
 ```
 Pricing/mode live in `core/config.js` (`PASS_CONFIG`: ₹99/3 mo, ₹249/1 yr,
 `mode: 'beta' | 'manual_upi' | 'razorpay'`) — owner-editable by redeploy; a DB
@@ -499,6 +516,28 @@ create policy question_reports_admin_update on public.question_reports
 -- Client already sends user_id (data/rankService.js); until this migration
 -- runs, reports queue safely on-device (rankvolt_question_reports_queue_v1).
 ```
+
+### 8.8 `app_settings` — monetization config (Phase 4, DRAFT — not applied)
+```sql
+create table if not exists public.app_settings (
+  key text primary key,                       -- 'pass' (single row, extensible)
+  value jsonb not null default '{}'::jsonb,   -- {mode, price3m, price1y, upiId, razorpayKeyId}
+  updated_by uuid references auth.users(id),
+  updated_at timestamptz not null default now());
+alter table public.app_settings enable row level security;
+drop policy if exists app_settings_read_all on public.app_settings;
+create policy app_settings_read_all on public.app_settings
+  for select using (true);                    -- public config (no secrets; Razorpay KEY ID is publishable)
+drop policy if exists app_settings_admin_write on public.app_settings;
+create policy app_settings_admin_write on public.app_settings
+  for all using (is_admin()) with check (is_admin());
+-- Seed (run in same approved migration):
+-- insert into public.app_settings (key, value) values ('pass',
+--   '{"mode":"free_beta","price3m":99,"price1y":249,"upiId":"","razorpayKeyId":""}'::jsonb)
+-- on conflict (key) do nothing;
+```
+Client (`data/passService.js`) already reads/writes this row shape; until §8.8
+lands it falls back to PASS_CONFIG + device-local override — zero behaviour change.
 
 All migrations: `enable row level security`, `search_path` pinned on DEFINER
 functions, owner-email admin via existing `is_admin()`, anon key only in frontend. ✅ Free-plan compliant.
@@ -663,7 +702,10 @@ Scorecard, Revise, Admin) keep their existing skins until their phases rewrite t
       deep scorecard (comparison/cutoff/buckets/radar/reattempt), Soft-UI Leaderboard in
       Rank & Profile → QA gate passed (0 ESLint errors, 29/29 tests, build green).
       **⏸️ STOPPED: §8.4/8.5/8.7 drafted above — awaiting owner approval before applying.**
-- [ ] Phase 4 — Pass (₹99/₹249) + Admin Studio 2.0 + migration 8.6 → QA gate → STOP
+- [x] **Phase 4 (code)** — Pass page/paywall (3 modes), Admin Studio 2.0 (5-type deployer,
+      deck studio, Pass Manager, Reports Queue), DB-config plumbing → QA gate passed
+      (0 ESLint errors/warnings, 39/39 tests, build green). **⏸️ STOPPED: §8.6/8.8 drafted
+      in §8 — awaiting owner approval before applying.**
 - [ ] Phase 5 — E2E QA, perf audit, merge checklist → owner go-ahead
 
 *Resume protocol: read this file top-to-bottom; the first unchecked box is the next task.
@@ -786,3 +828,61 @@ additively; the app already speaks to them. Then Phase 4 (Pass ₹99/₹249 + Ad
 
 Known caveats unchanged: preview has no Supabase env vars (sign-in needs Vercel env);
 field comparison numbers stay "—" until §8.5 is applied (by design — never invented).
+
+---
+
+## 16. Phase 4 completion log (2026-12-21) — code complete, Phase-4 SQL NOT applied
+
+**Prerequisite done first (owner-approved):** §8.4/§8.5/§8.7 applied to `rankvolt` and verified
+live (migrations `20261221102839/45/52`; `question_reports` RLS + 4 policies incl. admin
+DELETE — see §8 banner). Seed: nothing fake anywhere.
+
+**Delivered (code-only beyond §8.4/8.5/8.7; live columns now written natively):**
+
+- **RankVolt Pass (student side)** — pure gating core `core/pass.js`
+  (`resolveAccess/isContentFree/subscriptionState/mergePassSettings`, node-tested matrix:
+  free_beta opens all · manual_upi locks PRO · Block-1/is_free always open · active Pass
+  opens · expired/revoked locks · **owner always bypasses**). `data/passService.js` reads
+  settings DB-first (`app_settings`, §8.8 draft) with PASS_CONFIG + device-local fallback,
+  and carries the **Razorpay one-time checkout hook** (no AutoPay, no subscriptions billing).
+  Profile's Pass card now shows **₹99/3mo · ₹249/1yr**, the **"One-Time Payment · Zero
+  AutoPay"** badge, mode banner (free_beta "Early Access Free" / manual_upi UPI instructions
+  + UTR note / razorpay pay button), and live Pass-active state. Tapping locked PRO content
+  opens the Soft-UI **paywall modal** (gate inside `startTestSession`; inert in free_beta).
+- **Admin Studio 2.0** (strictly owner-locked as before) — monolith kept, extended cleanly:
+  - **5-type deployer**: existing drag-drop/paste/validate/preview flows for tests+notes,
+    new **Upload Decks** tab (`DeckStudio`: drop/paste, strict validation, live preview,
+    Free/Pro + publish toggles, delete), **Copy Sample JSON Template** buttons for all 5
+    types (Block/PYQ/Mock in Upload Tests, Note in Upload Notes, Deck in Deck Studio),
+    Free/Pro + `cutoff_benchmark` now flow through `saveTest` meta, auto version-bump kept.
+  - **Content Manager**: existing exam/pillar/subject/chapter/status filters, publish
+    toggles, export, single+bulk delete — enriched by the new `is_free`/benchmark fields.
+  - **Pass Manager** (new tab): student search, Pass status/expiry per student,
+    **1-click Grant 3M / Grant 1Y / Revoke**, and the **Monetization settings panel**
+    (mode/prices/UPI/Razorpay key) — persists to `app_settings` once §8.8 is approved.
+  - **Reports Queue** (new tab): live `question_reports` list (open/resolved/dismissed,
+    test + question + note), Resolve/Dismiss/Delete.
+  - `features/admin/adminTemplates.js`: the 5 samples + pure validators (node-tested),
+    samples also satisfy the monolith's strict `contentSchemas` validators.
+- **Live-column wiring**: `completeAttempt` now writes real `is_first_attempt`/`attempt_kind`;
+  `mapAttemptRow` prefers columns; **Mark Revised** syncs to `note_progress`; flashcard
+  mastery mirrors to `flashcard_progress` (all best-effort, local state stays source of truth).
+- **Warning burn-down to zero**: dead imports incl. monolith `Database`/`APP_CONFIG`,
+  stray React defaults in legacy screens, unused local consts → **ESLint 0 errors / 0 warnings**.
+
+**Phase 4 QA gate results:**
+
+| Gate | Result |
+|---|---|
+| ESLint | ✅ **0 errors, 0 warnings** (entire repo) |
+| `npm test` | ✅ **39/39 pass** (36 node incl. Pass gating matrix + 5-type template/validator tests; 3 Vitest incl. empty-DB Admin Studio 2.0 tabs: Upload Decks · Pass Manager · Reports Queue) |
+| `npm run build` | ✅ clean; Admin Studio/PassManager/DeckStudio/ReportsQueue stay in the lazy admin chunk |
+| 360–390 px | ✅ audit: no fixed widths >390px in new code; settings/student grids collapse; paywall sheet is full-width bottom sheet on mobile |
+
+**⏸️ STOPPED for owner approval of the Phase-4 SQL (§8.6 `subscriptions` + §8.8 `app_settings`,
+exact drafts in §8).** Approving applies them additively — the app already speaks to both.
+Then Phase 5: final QA/perf, payload-gating RPC hardening (`has_active_pass` note in §8.6),
+merge checklist → your final go-ahead.
+
+Caveats unchanged: preview has no Supabase env vars; in `manual_upi`/`razorpay` modes the
+paywall is client-side until Phase 5 adds the payload RPC (metadata stays openly listable).

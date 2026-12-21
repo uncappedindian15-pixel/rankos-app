@@ -95,3 +95,97 @@ export function saveFlashProgress(progress) {
 export function cardKey(deck, index) {
   return `${deck?.slug || deck?.id || 'deck'}#${index}`;
 }
+
+// ---------------------------------------------------------------------------
+// Admin writes + server progress mirror (Phase 4; tables live since §8.3)
+// ---------------------------------------------------------------------------
+
+function deckToRow(deck, { bumpVersion = false } = {}) {
+  return {
+    exam_id: deck.exam_id,
+    slug: deck.slug,
+    title: deck.title,
+    subject: deck.subject || null,
+    category: ['formula', 'vocab', 'gk'].includes(deck.category) ? deck.category : 'formula',
+    cards_json: Array.isArray(deck.cards) ? deck.cards : [],
+    is_free: deck.is_free === true,
+    is_published: deck.is_published !== false,
+    ...(bumpVersion ? { version: (Number(deck.version) || 1) + 1 } : {}),
+  };
+}
+
+/** Upsert a deck by (exam_id, slug). Returns { ok, error? }. */
+export async function saveDeck(deck) {
+  const client = getSupabase();
+  if (!client || !deck?.slug || !deck?.exam_id) return { ok: false, error: 'Supabase unavailable or deck incomplete.' };
+  try {
+    const { data: existing } = await client
+      .from('flashcard_decks')
+      .select('id,version')
+      .eq('exam_id', deck.exam_id)
+      .eq('slug', deck.slug)
+      .maybeSingle();
+    const row = deckToRow({ ...deck, version: existing?.version }, { bumpVersion: Boolean(existing) });
+    const { error } = existing
+      ? await client.from('flashcard_decks').update(row).eq('id', existing.id)
+      : await client.from('flashcard_decks').insert(row);
+    if (error) return { ok: false, error: error.message };
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err?.message || 'Save failed.' };
+  }
+}
+
+/** Fetch ALL decks incl. unpublished (Admin manager). */
+export async function fetchAllDecks() {
+  const client = getSupabase();
+  if (!client) return [];
+  try {
+    const { data, error } = await client
+      .from('flashcard_decks')
+      .select('*')
+      .order('exam_id', { ascending: true })
+      .order('created_at', { ascending: true });
+    if (error) return [];
+    return (data || []).map(mapDeckRow);
+  } catch {
+    return [];
+  }
+}
+
+export async function setDeckPublished(deck, published) {
+  return saveDeck({ ...deck, is_published: published });
+}
+
+export async function setDeckFree(deck, isFree) {
+  return saveDeck({ ...deck, is_free: isFree });
+}
+
+export async function deleteDeck(deck) {
+  const client = getSupabase();
+  if (!client || !deck?.id) return { ok: false, error: 'Supabase unavailable.' };
+  try {
+    const { error } = await client.from('flashcard_decks').delete().eq('id', deck.id);
+    return error ? { ok: false, error: error.message } : { ok: true };
+  } catch (err) {
+    return { ok: false, error: err?.message || 'Delete failed.' };
+  }
+}
+
+/** Best-effort mirror of local mastery into flashcard_progress (own rows). */
+export async function syncDeckProgress(deck, index, status) {
+  const client = getSupabase();
+  if (!client || !deck?.id) return false;
+  try {
+    const { data: sessionData } = await client.auth.getSession();
+    const uid = sessionData?.session?.user?.id;
+    if (!uid) return false;
+    const { error } = await client.from('flashcard_progress').upsert(
+      { user_id: uid, deck_id: deck.id, card_key: cardKey(deck, index), status },
+      { onConflict: 'user_id,deck_id,card_key' }
+    );
+    return !error;
+  } catch {
+    return false;
+  }
+}

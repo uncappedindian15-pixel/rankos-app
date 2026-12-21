@@ -6,7 +6,6 @@
 import { idbGet, idbSet, idbDel, idbClearAll, getCatalogManifest as readManifest, setCatalogManifest as writeManifest } from '../lib/idbCache';
 
 export const ACTIVE_TEST_KEY = 'rankvolt_active_test_v1';
-const MISTAKE_VAULT_KEY = 'rankvolt_mistake_vault_v1';
 
 async function safeGet(key) {
   try {

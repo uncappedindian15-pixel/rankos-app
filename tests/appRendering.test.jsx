@@ -231,6 +231,20 @@ describe('logged-in + empty DB → every tab renders crash-free', () => {
     await screen.findByText('Admin Studio', undefined, { timeout: 5000 });
     noCrash();
 
+    // Phase 4: Admin Studio 2.0 new tabs render crash-free on empty DB.
+    fireEvent.click(await screen.findByText('Upload Decks'));
+    await screen.findByText('Flashcard Deck Deployer', undefined, { timeout: 5000 });
+    noCrash();
+
+    fireEvent.click(await screen.findByText('Pass Manager'));
+    await screen.findByText(/Monetization Mode & Pricing/, undefined, { timeout: 5000 });
+    await screen.findByText(/One-Time Payment · Zero AutoPay/);
+    noCrash();
+
+    fireEvent.click(await screen.findByText('Reports Queue'));
+    await screen.findByText('No open reports', undefined, { timeout: 5000 });
+    noCrash();
+
     // Still zero crashes after the full tour.
     expect(screen.queryByText('Something went wrong')).toBeNull();
   }, 30000);

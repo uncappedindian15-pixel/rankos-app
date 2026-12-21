@@ -155,7 +155,9 @@ function mapAttemptRow(row) {
     wrong: Number(row.wrong_count) || 0,
     skipped: Number(row.unattempted_count) || 0,
     accuracy: Number(row.accuracy) || 0,
-    timeTakenSec: Number(row.time_taken_sec) || 0
+    timeTakenSec: Number(row.time_taken_sec) || 0,
+    isFirstAttempt: typeof row.is_first_attempt === 'boolean' ? row.is_first_attempt : extra.isFirstAttempt,
+    attemptKind: typeof row.attempt_kind === 'string' ? row.attempt_kind : extra.attemptKind
   };
 }
 
@@ -622,7 +624,11 @@ const dbService = {
         time_taken_sec: Number(attempt.timeTakenSec) || Number(attempt.avgTimeSec ? attempt.avgTimeSec * (Number(attempt.correct || 0) + Number(attempt.wrong || 0) + Number(attempt.skipped || 0)) : 0) || 0,
         remaining_sec: null,
         answers_json: answersJson,
-        completed_at: new Date().toISOString()
+        completed_at: new Date().toISOString(),
+        // Phase 4: §8.4 columns are live — write them natively too
+        is_first_attempt: attempt.isFirstAttempt === true,
+        attempt_kind: ['official', 'reattempt', 'practice', 'sprint', 'mistake_drill'].includes(attempt.attemptKind)
+          ? attempt.attemptKind : 'official'
       };
 
       let targetId = attemptDbId;
@@ -651,6 +657,30 @@ const dbService = {
       return true;
     } catch (err) {
       console.warn('[RankVolt] completeAttempt fallback:', err);
+      return false;
+    }
+  },
+
+  /** Mirror a Mark-Revised toggle into `public.note_progress` (own rows). */
+  async syncNoteProgress({ noteId = null, revised = true } = {}) {
+    const client = sb();
+    if (!client || !noteId) return false;
+    try {
+      const { data: sessionData } = await client.auth.getSession();
+      const uid = sessionData?.session?.user?.id;
+      if (!uid) return false;
+      if (revised) {
+        const { error } = await client.from('note_progress').upsert(
+          { user_id: uid, note_id: noteId }, { onConflict: 'user_id,note_id' });
+        if (error) console.warn('[RankVolt] syncNoteProgress upsert:', error.message);
+      } else {
+        const { error } = await client.from('note_progress').delete()
+          .eq('user_id', uid).eq('note_id', noteId);
+        if (error) console.warn('[RankVolt] syncNoteProgress delete:', error.message);
+      }
+      return true;
+    } catch (err) {
+      console.warn('[RankVolt] syncNoteProgress fallback:', err);
       return false;
     }
   },
@@ -844,7 +874,17 @@ const dbService = {
       negative_marks: Number(testObj.negative_marks ?? testObj.marks_negative ?? 0),
       sections_meta: Array.isArray(testObj.sections_meta) ? testObj.sections_meta : [],
       version: nextVersion,
-      is_published: testObj.is_published !== false
+      is_published: testObj.is_published !== false,
+      // Phase 4: block ladder + freemium + benchmark (columns live since §8.1)
+      content_type: testObj.content_type || (String(testObj.category || '') === 'PYQ'
+        ? (testObj.pyq_type === 'subject_wise' ? 'pyq_subject' : 'pyq_full')
+        : (testObj.mock_type === 'full' ? 'mock_full' : 'block')),
+      block_number: typeof testObj.block_number === 'number' ? testObj.block_number
+        : (() => { const m = String(testObj.id || slug).match(/[-_ ]set[-_ ]?(\d)/i) || String(testObj.id || slug).match(/[-_ ]b(\d)(?:[-_]|$)/i); return m ? Number(m[1]) : null; })(),
+      paper: testObj.paper ?? null,
+      track: testObj.track ?? null,
+      is_free: testObj.is_free === true,
+      cutoff_benchmark: typeof testObj.cutoff_benchmark === 'number' ? testObj.cutoff_benchmark : null
     };
 
     let rowId;

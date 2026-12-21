@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState, useCallback } from 'react';
+import { useEffect, useMemo, useState, useCallback } from 'react';
 import { m } from 'framer-motion';
 import { Share2, Flame, Target, Clock, BarChart3, Lightbulb, Trophy } from 'lucide-react';
 import { Card, Chip, Button, ProgressRing, EmptyState, StatTile, SegmentedControl } from '../../design-system';

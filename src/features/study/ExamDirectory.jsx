@@ -2,7 +2,6 @@
  * RankVolt — All Exams directory (Phase 1). Lists ONLY the 5 v2 exams.
  * Replaces the deleted UltraExamsDirectory (28-exam picker).
  */
-import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { EXAMS } from '../../core/exams.js';
 import { playTick } from '../../shared/sound.js';

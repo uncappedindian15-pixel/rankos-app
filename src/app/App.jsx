@@ -8,6 +8,10 @@ import { ScrollToTopPill, SculptedEmptyState, AppToast } from '../design-system/
 import { playTick } from '../shared/sound.js';
 import { EXAMS, EXAM_IDS } from '../core/exams.js';
 import { classifyCompletion } from '../core/rank.js';
+import { resolveAccess } from '../core/pass.js';
+import { getPassSettings, fetchMySubscription, openRazorpayCheckout } from '../data/passService.js';
+import { isOwnerEmail } from '../lib/supabase.ts';
+import { PaywallModal } from '../features/pass/PaywallModal.jsx';
 import { getEffectiveMarking, getTestQuestionCount } from '../core/marking.js';
 import { EXAM_CHAPTER_REGISTRY } from '../core/syllabi.js';
 import { isSubjectWisePyq, compareFullPyqs, compareSubjectWisePyqs, formatCleanTestTitle, getTestAttemptSummary, extractQuestionSubject } from '../core/examHelpers.js';
@@ -603,6 +607,17 @@ export default function App() {
   // Active Test / Practice Engine State
   const [activeSession, setActiveSession] = useState(null);
   const [scorecardAttempt, setScorecardAttempt] = useState(null);
+  const [passSettings, setPassSettings] = useState({ mode: 'free_beta', price3m: 99, price1y: 249, upiId: '', razorpayKeyId: '' });
+  const [mySubscription, setMySubscription] = useState(null);
+  const [paywallTest, setPaywallTest] = useState(null); // locked test awaiting Pass (Phase 4)
+
+  useEffect(() => {
+    let alive = true;
+    getPassSettings().then(({ settings }) => { if (alive) setPassSettings(settings); });
+    const uid = appState.user?.uid;
+    if (uid) fetchMySubscription(uid).then((sub) => { if (alive) setMySubscription(sub); });
+    return () => { alive = false; };
+  }, [appState.user?.uid]);
   const initialRoute = useMemo(() => {
     if (typeof window === 'undefined') return { name: 'home' };
     return parseRankvoltRoute(window.location.pathname, window.location.search);
@@ -1168,6 +1183,7 @@ export default function App() {
   };
 
   const handleToggleRevised = (noteId) => {
+    const wasRevised = (appState.revisedNotes || []).includes(noteId);
     setAppState((prev) => {
       const exists = (prev.revisedNotes || []).includes(noteId);
       return {
@@ -1175,6 +1191,7 @@ export default function App() {
         revisedNotes: exists ? prev.revisedNotes.filter((id) => id !== noteId) : [...(prev.revisedNotes || []), noteId]
       };
     });
+    if (appState.user) void dbService.syncNoteProgress({ noteId, revised: !wasRevised });
   };
 
   const handleJumpToChapterBlocks = useCallback((examId, subjectName, chapterSlug = null) => {
@@ -1280,6 +1297,18 @@ export default function App() {
   };
 
   const startTestSession = useCallback(async (test, mode = 'timed', returnTo = 'exam', resumeData = null) => {
+    // Phase 4 paywall gate: PRO content locks cleanly in manual_upi/razorpay
+    // modes; free_beta (default) and the owner always pass through.
+    const access = resolveAccess({
+      mode: passSettings.mode,
+      isOwner: isOwnerEmail(appState.user?.email),
+      test,
+      subscription: mySubscription
+    });
+    if (!access.unlocked) {
+      setPaywallTest(test);
+      return;
+    }
     let readyTest = test;
 
     // Load questions on demand: idbCache `test_payload_${id}` (version-checked)
@@ -1310,7 +1339,7 @@ export default function App() {
       attemptDbId = await dbService.beginAttempt(test.id);
     }
     setActiveSession({ test: readyTest, mode, returnTo, resumeData, serverBacked: false, attemptDbId });
-  }, [appState.user?.uid, showToast]);
+  }, [appState.user?.uid, appState.user?.email, mySubscription, passSettings.mode, showToast]);
 
 
   const applyRankvoltRoute = useCallback((route) => {
@@ -2537,6 +2566,20 @@ export default function App() {
 
       {/* FLOATING BACK-TO-TOP GLASS PILL (hidden during live CBT paper) */}
       {!activeSession && <ScrollToTopPill />}
+      <PaywallModal
+        testTitle={paywallTest ? (paywallTest.title || 'PRO paper') : null}
+        settings={passSettings}
+        onClose={() => setPaywallTest(null)}
+        showToast={showToast}
+        onPayOnline={(plan) => {
+          void openRazorpayCheckout({ plan, settings: passSettings, user: { name: appState.user?.displayName || '', email: appState.user?.email || '' } })
+            .then((res) => {
+              if (res.ok) showToast('Payment received — your Pass is activating.', 'success');
+              else if (res.reason === 'not_configured') showToast('Online checkout opens soon — founding prices locked.', 'info');
+              else showToast('Checkout cancelled — no charge made.', 'info');
+            });
+        }}
+      />
 
       <InstallSheet
         open={installSheetOpen}

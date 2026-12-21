@@ -6,12 +6,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Sun, Moon, Languages, Zap, Download, RotateCcw, LogOut,
-  Target, Award, FileJson, ShieldAlert, Trophy,
+  Target, Award, FileJson, ShieldAlert, Trophy, ShieldCheck,
 } from 'lucide-react';
+import { getPassSettings, fetchMySubscription, openRazorpayCheckout } from '../../data/passService.js';
+import { subscriptionState } from '../../core/pass.js';
+import { isOwnerEmail } from '../../lib/supabase.ts';
 import { fetchTestLeaderboard, fetchTestRankStats } from '../../data/rankService.js';
 import { DEFENCE_BADGES, DefenceBadge } from '../../design-system/avatarBadges.jsx';
 import { ProgressHub } from '../progress/ProgressHub.jsx';
-import { playTick } from '../../shared/sound.js';
+import { playTick, playSuccess } from '../../shared/sound.js';
 
 function Row({ icon: Icon, title, sub, children }) {
   return (
@@ -37,7 +40,7 @@ export function ProfileScreen({
   const user = appState?.user || {};
   const displayName = user.displayName || user.full_name || user.name || 'Aspirant';
   const [whatsapp, setWhatsapp] = useState(appState?.whatsappNumber || '');
-  const attempts = Array.isArray(appState?.attempts) ? appState.attempts : [];
+  const attempts = useMemo(() => (Array.isArray(appState?.attempts) ? appState.attempts : []), [appState?.attempts]);
 
   // ---- 1st-Attempt Leaderboard (Phase 3) ---------------------------------
   // Privacy-safe: rows carry rank + name + badge + score/time ONLY (the §8.5
@@ -55,12 +58,30 @@ export function ProfileScreen({
       pool[0] ||
       null
     );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [targetExam?.id, appState?.tests]);
+  }, [targetExam?.id, appState?.tests, attempts]);
 
   const [lbRows, setLbRows] = useState([]);
   const [lbMyStats, setLbMyStats] = useState(null);
   const [lbLoading, setLbLoading] = useState(false);
+
+  // ---- RankVolt Pass (Phase 4) -------------------------------------------
+  const [passSettings, setPassSettings] = useState({ mode: 'free_beta', price3m: 99, price1y: 249, upiId: '', razorpayKeyId: '' });
+  const [mySubscription, setMySubscription] = useState(null);
+  const [passNote, setPassNote] = useState('');
+  const userId = user.uid || user.id || null;
+
+  useEffect(() => {
+    let alive = true;
+    getPassSettings().then(({ settings }) => { if (alive) setPassSettings(settings); });
+    if (userId) {
+      fetchMySubscription(userId).then((sub) => { if (alive) setMySubscription(sub); });
+    }
+    return () => { alive = false; };
+  }, [userId]);
+
+  const passState = subscriptionState(mySubscription);
+  const passActive = passState.status === 'active' || isOwnerEmail(user.email);
+  const passMode = passSettings.mode || 'free_beta';
 
   useEffect(() => {
     let alive = true;
@@ -102,11 +123,70 @@ export function ProfileScreen({
       <section className="rk-raised overflow-hidden" aria-label="Target exam">
         <div className="px-4 pt-4 pb-2 flex items-center justify-between gap-2">
           <h2 className="font-display text-base font-extrabold" style={{ color: 'var(--rk-ink)' }}>Target Exam Pass</h2>
-          <span className="rk-chip-soft" data-active="true"><Award size={13} aria-hidden="true" /> Free Beta</span>
+          <span className="rk-chip-soft" data-active="true"><Award size={13} aria-hidden="true" /> {passActive ? 'Active' : passMode === 'free_beta' ? 'Free Beta' : 'RankVolt Pass'}</span>
         </div>
-        <div className="px-4 pb-4">
+        <div className="px-4 pb-4 space-y-3">
           <p className="text-sm font-bold" style={{ color: 'var(--rk-ink)' }}>{targetExam ? `${targetExam.name} — ${targetExam.tagline}` : 'No exam selected'}</p>
-          <button type="button" onClick={() => { playTick(); onOpenTargetPicker?.(); }} className="rk-btn-secondary rk-press rk-focus-ring w-full min-h-[46px] rounded-full text-sm font-extrabold mt-3 inline-flex items-center justify-center gap-2">
+
+          {passActive ? (
+            <p className="pill-mint rounded-full px-4 py-2.5 text-center text-xs font-extrabold">
+              Pass Active{passState.endsAt ? ` · till ${new Date(passState.endsAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}` : ''}{passState.daysLeft > 0 ? ` · ${passState.daysLeft} days left` : ''}
+            </p>
+          ) : passMode === 'free_beta' ? (
+            <p className="pill-mint rounded-full px-4 py-2.5 text-center text-xs font-extrabold">
+              Early Access Free — every mock, block, PYQ, note & deck is open during launch beta.
+            </p>
+          ) : null}
+
+          {!passActive && (
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="rk-inset rounded-[var(--rk-r-md)] p-3.5 text-center space-y-0.5">
+                <p className="font-mono-num text-xl font-extrabold" style={{ color: 'var(--rk-ink)' }}>₹{passSettings.price3m}</p>
+                <p className="text-[11px] font-bold" style={{ color: 'var(--rk-muted)' }}>3 Months</p>
+              </div>
+              <div className="rk-raised rounded-[var(--rk-r-md)] p-3.5 text-center space-y-0.5" style={{ outline: '2px solid var(--rk-accent)' }}>
+                <p className="font-mono-num text-xl font-extrabold" style={{ color: 'var(--rk-ink)' }}>₹{passSettings.price1y}</p>
+                <p className="text-[11px] font-bold" style={{ color: 'var(--rk-muted)' }}>1 Year · best value</p>
+              </div>
+            </div>
+          )}
+
+          <p className="pill-mint rounded-full px-4 py-2 text-center text-[11px] font-extrabold flex items-center justify-center gap-1.5">
+            <ShieldCheck size={14} aria-hidden="true" /> One-Time Payment · Zero AutoPay · All 5 exams covered
+          </p>
+
+          {!passActive && passMode === 'manual_upi' && (
+            <div className="rk-inset rounded-[var(--rk-r-md)] p-3.5 space-y-1">
+              {passSettings.upiId ? (
+                <>
+                  <p className="text-xs font-extrabold break-all" style={{ color: 'var(--rk-ink)' }}>Pay via UPI: {passSettings.upiId}</p>
+                  <p className="text-[11px] font-bold" style={{ color: 'var(--rk-muted)' }}>Use any UPI app, then share your UTR number — your Pass activates in 1 click.</p>
+                </>
+              ) : (
+                <p className="text-[11px] font-bold" style={{ color: 'var(--rk-muted)' }}>UPI payments open shortly at founding prices above.</p>
+              )}
+            </div>
+          )}
+
+          {!passActive && passMode === 'razorpay' && (
+            <button
+              type="button"
+              onClick={async () => {
+                playTick();
+                const res = await openRazorpayCheckout({ plan: 'pass_3m', settings: passSettings, user: { name: displayName, email: user.email || '' } });
+                if (res.ok) { playSuccess(); setPassNote('Payment received — your Pass is activating.'); }
+                else if (res.reason === 'not_configured') setPassNote('Online checkout opens soon — founding prices are locked for you.');
+                else setPassNote('Checkout was cancelled — no charge made.');
+              }}
+              className="rk-btn-primary rk-press rk-focus-ring w-full min-h-[48px] rounded-full text-sm font-extrabold"
+            >
+              Pay online securely
+            </button>
+          )}
+
+          {passNote ? <p className="text-[11px] font-bold text-center" style={{ color: 'var(--rk-muted)' }} role="status">{passNote}</p> : null}
+
+          <button type="button" onClick={() => { playTick(); onOpenTargetPicker?.(); }} className="rk-btn-secondary rk-press rk-focus-ring w-full min-h-[46px] rounded-full text-sm font-extrabold inline-flex items-center justify-center gap-2">
             <Target size={15} aria-hidden="true" /> Change target exam
           </button>
         </div>

@@ -33,7 +33,7 @@ import { AnimatedProgressRing, CatalogEmptyState, SculptedEmptyState } from '../
 import { RichMathText } from '../../shared/content.jsx';
 import { formatCount } from '../../shared/testUtils.js';
 import { playTick, playChime, playSuccess } from '../../shared/sound.js';
-import { fetchDecks, loadFlashProgress, saveFlashProgress, cardKey } from '../../data/decks.js';
+import { fetchDecks, loadFlashProgress, saveFlashProgress, cardKey, syncDeckProgress } from '../../data/decks.js';
 
 // ---------------------------------------------------------------------------
 // Small shared bits
@@ -967,6 +967,7 @@ function FlashcardsPillar({ exam, showToast }) {
     const next = { ...progress, [key]: status };
     setProgress(next);
     saveFlashProgress(next);
+    void syncDeckProgress(activeDeck, index, status); // best-effort server mirror (§8.3 live)
     if (status === 'known') playSuccess(); else playTick();
     setFlipped(false);
     if (index + 1 < activeDeck.cards.length) {
