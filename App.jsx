@@ -95,7 +95,6 @@ import {
   FileText,
   Zap,
   RefreshCw,
-  Award,
   TrendingUp,
   Timer,
   Menu,
@@ -682,7 +681,7 @@ function getWeeklyResetCountdown() {
 }
 
 // ================================================================
-// 10 SCULPTED 3D COLLECTOR CHARACTER AVATARS & 8 ACHIEVEMENT BADGES
+// 10 SCULPTED COLLECTOR CHARACTER AVATARS
 // ================================================================
 const CHARACTER_AVATARS = [
   { id: 'chai_panda', name: 'Chai Ninja', title: 'Midnight Grinder', accent: '#E6BE73', bg: ['#0B1221', '#1E293B'] },
@@ -696,70 +695,6 @@ const CHARACTER_AVATARS = [
   { id: 'alpha_wolf', name: 'Thunder Wolf', title: 'Pack Leader', accent: '#3B82F6', bg: ['#070C19', '#142959'] },
   { id: 'royal_knight', name: 'Grandmaster', title: 'AIR Strategist', accent: '#E6BE73', bg: ['#070A12', '#1B2236'] }
 ];
-
-const ACHIEVEMENT_BADGES = [
-  { id: 'first_flight', name: 'First Flight', desc: 'Complete your 1st mock or PYQ', icon: 'rocket', tone: 'pill-mint' },
-  { id: 'sniper_90', name: '90% Sniper', desc: 'Hit 90%+ accuracy in any test', icon: 'target', tone: 'pill-ice' },
-  { id: 'streak_7', name: '7-Day Fire', desc: 'Maintain a 7-day study streak', icon: 'flame', tone: 'pill-butter' },
-  { id: 'century_club', name: 'Century Club', desc: 'Solve 100+ questions total', icon: 'award', tone: 'pill-violet' },
-  { id: 'vault_hunter', name: 'Vault Hunter', desc: 'Master 10+ saved mistakes', icon: 'shield', tone: 'pill-coral' },
-  { id: 'blitz_king', name: 'Blitz King', desc: 'Earn 60+ XP in one 60s Blitz', icon: 'zap', tone: 'pill-butter' },
-  { id: 'shift_warrior', name: 'Shift Warrior', desc: 'Finish a full 100+ Qs paper', icon: 'crown', tone: 'pill-violet' },
-  { id: 'deep_focus', name: 'Zen Focus', desc: 'Complete 3+ Focus sessions', icon: 'brain', tone: 'pill-mint' }
-];
-
-function computeUserBadges(state) {
-  const attempts = state.attempts || [];
-  const totalSolved = attempts.reduce((acc, a) => acc + (a.correct || 0) + (a.wrong || 0), 0);
-  const maxAccuracy = attempts.reduce((m, a) => Math.max(m, a.accuracy || 0), 0);
-  const maxPaperQs = attempts.reduce((m, a) => Math.max(m, (a.correct || 0) + (a.wrong || 0) + (a.skipped || 0)), 0);
-  const masteredCount = (state.masteredMistakeKeys || []).length;
-  const streak = state.streakDays || 0;
-  const blitzBest = state.bestBlitzXp || 0;
-  const focusDone = state.focusSessionsCompleted || 0;
-
-  return ACHIEVEMENT_BADGES.map((b) => {
-    let unlocked = false;
-    let progress = '';
-    if (b.id === 'first_flight') {
-      unlocked = attempts.length >= 1;
-      progress = `${Math.min(1, attempts.length)}/1 test`;
-    } else if (b.id === 'sniper_90') {
-      unlocked = maxAccuracy >= 90;
-      progress = `${maxAccuracy}% / 90%`;
-    } else if (b.id === 'streak_7') {
-      unlocked = streak >= 7;
-      progress = `${Math.min(7, streak)}/7 days`;
-    } else if (b.id === 'century_club') {
-      unlocked = totalSolved >= 100;
-      progress = `${Math.min(100, totalSolved)}/100 Qs`;
-    } else if (b.id === 'vault_hunter') {
-      unlocked = masteredCount >= 10;
-      progress = `${Math.min(10, masteredCount)}/10 cleared`;
-    } else if (b.id === 'blitz_king') {
-      unlocked = blitzBest >= 60;
-      progress = `${Math.min(60, blitzBest)}/60 XP`;
-    } else if (b.id === 'shift_warrior') {
-      unlocked = maxPaperQs >= 100;
-      progress = unlocked ? 'Completed' : '0/1 full paper';
-    } else if (b.id === 'deep_focus') {
-      unlocked = focusDone >= 3;
-      progress = `${Math.min(3, focusDone)}/3 sessions`;
-    }
-    return { ...b, unlocked, progress };
-  });
-}
-
-function BadgeGlyph({ icon, size = 13 }) {
-  if (icon === 'target') return <Target size={size} />;
-  if (icon === 'flame') return <Flame size={size} />;
-  if (icon === 'award') return <Award size={size} />;
-  if (icon === 'shield') return <Shield size={size} />;
-  if (icon === 'zap') return <Zap size={size} />;
-  if (icon === 'crown') return <Crown size={size} />;
-  if (icon === 'brain') return <Brain size={size} />;
-  return <Sparkles size={size} />;
-}
 
 // Two-letter initials from a display name (e.g. "Pratik Singh" -> "PS"); falls back to one letter.
 function getUserInitials(name = '') {
@@ -779,6 +714,7 @@ const LEGACY_AVATAR_MAP = {
 function CharacterAvatar({ avatarId, size = 44, fallbackInitial = 'A', className = '' }) {
   const softId = LEGACY_AVATAR_MAP[avatarId] || avatarId;
   const avatar = AVATARS.find((a) => a.id === softId) || null;
+  const [imgFailed, setImgFailed] = useState(false);
   const fontSize = Math.max(12, Math.round(size * 0.4));
   if (!avatar) {
     return (
@@ -796,7 +732,17 @@ function CharacterAvatar({ avatarId, size = 44, fallbackInitial = 'A', className
       style={{ width: size, height: size, boxShadow: 'var(--rk-elev-1)' }}
       title={avatar.label}
     >
-      <AvatarArt skin={avatar.skin} hair={avatar.hair} hairColor={avatar.hairColor} acc={avatar.acc} outfit={avatar.outfit} bg={avatar.bg} />
+      {avatar.img && !imgFailed ? (
+        <img
+          src={avatar.img}
+          alt=""
+          aria-hidden="true"
+          className="w-full h-full object-cover"
+          onError={() => setImgFailed(true)}
+        />
+      ) : (
+        <AvatarArt skin={avatar.skin} hair={avatar.hair} hairColor={avatar.hairColor} acc={avatar.acc} outfit={avatar.outfit} bg={avatar.bg} />
+      )}
     </div>
   );
 }
@@ -2418,7 +2364,6 @@ function createFreshUserProgress() {
     focusSessionsCompleted: 0,
     bestBlitzXp: 0,
     avatarId: 'sky_fox',
-    equippedBadgeId: null,
     baseSolvedOffset: 0
   };
 }
@@ -2480,7 +2425,6 @@ function mergeGuestProgressIntoState(baseState, handoff) {
     focusSessionsCompleted: Math.max(baseState.focusSessionsCompleted || 0, guest.focusSessionsCompleted || 0),
     bestBlitzXp: Math.max(baseState.bestBlitzXp || 0, guest.bestBlitzXp || 0),
     avatarId: baseState.avatarId !== 'sky_fox' ? baseState.avatarId : (guest.avatarId || baseState.avatarId),
-    equippedBadgeId: baseState.equippedBadgeId || guest.equippedBadgeId || null,
     userVotes: { ...guestVotes, ...remoteVotes },
     theme: guest.theme || baseState.theme,
     uiLang: guest.uiLang || baseState.uiLang,
@@ -2993,17 +2937,6 @@ export default function App() {
   });
 
   // Navigation & Drawer State
-  const [accentSkin, setAccentSkin] = useState(() => {
-    try {
-      const saved = window.localStorage.getItem('rankos_accent_skin');
-      return ['soft', 'butter', 'sapphire', 'emerald', 'amethyst'].includes(saved) ? saved : 'soft';
-    } catch { return 'soft'; }
-  });
-  const handleChangeAccentSkin = useCallback((skinId) => {
-    const next = ['soft', 'butter', 'sapphire', 'emerald', 'amethyst'].includes(skinId) ? skinId : 'soft';
-    setAccentSkin(next);
-    try { window.localStorage.setItem('rankos_accent_skin', next); } catch {}
-  }, []);
   const [activeTab, setActiveTab] = useState('home'); // 'home' | 'practice' | 'revise' | 'insights' (exams remains a direct catalog route)
   const [reviseSegment, setReviseSegment] = useState('mistakes'); // 'mistakes' | 'flashcards' | 'saved'
   const [specialView, setSpecialView] = useState(null); // null | 'blitz' | 'leaderboard' | 'focus'
@@ -3557,7 +3490,6 @@ export default function App() {
               uiLang: remoteProfile.uiLang === 'hi' ? 'hi' : prev.uiLang,
               liteMode: typeof remoteProfile.liteMode === 'boolean' ? remoteProfile.liteMode : prev.liteMode,
               avatarId: remoteProfile.avatarId || remoteProfile.avatar || prev.avatarId || 'sky_fox',
-              equippedBadgeId: remoteProfile.equippedBadgeId || prev.equippedBadgeId || null,
               bestBlitzXp: typeof remoteProfile.bestBlitzXp === 'number' ? remoteProfile.bestBlitzXp : prev.bestBlitzXp,
               dailyGoalsDate: todayKey,
               dailyGoals: remoteProfile.dailyGoalsDate === todayKey && Array.isArray(remoteProfile.dailyGoals) && remoteProfile.dailyGoals.length > 0
@@ -3602,7 +3534,7 @@ export default function App() {
         examDates: appState.examDates,
         liteMode: appState.liteMode,
         avatarId: appState.avatarId,
-        accentSkin
+        accentSkin: 'soft' // Soft Ivory is the only colour skin
       });
     }, 900);
     return () => {
@@ -3614,7 +3546,6 @@ export default function App() {
     appState.examDates,
     appState.liteMode,
     appState.avatarId,
-    accentSkin,
     cloudStatus,
     profileLoadError,
     profileReadyUid
@@ -3858,13 +3789,6 @@ export default function App() {
     setAppState((prev) => ({ ...prev, avatarId }));
     setShowAvatarPicker(false);
     showToast(`Avatar switched to ${chosen ? chosen.name : 'New Character'}!`, 'success');
-  };
-
-  const handleEquipBadge = (badgeId) => {
-    const nextBadge = appState.equippedBadgeId === badgeId ? null : badgeId;
-    const meta = ACHIEVEMENT_BADGES.find((b) => b.id === nextBadge);
-    setAppState((prev) => ({ ...prev, equippedBadgeId: nextBadge }));
-    showToast(meta ? `Equipped "${meta.name}" badge on Leaderboard!` : 'Badge unequipped', 'success');
   };
 
   const handleVoteExam = (examId) => {
@@ -4540,7 +4464,7 @@ export default function App() {
     <MotionConfig reducedMotion={appState.liteMode ? 'always' : 'user'}>
     <div
       data-theme={appState.theme}
-      data-accent={accentSkin}
+      data-accent="soft"
       data-lite={appState.liteMode ? "true" : "false"}
       data-lang={uiLang}
       data-mood={currentMood}
@@ -4925,12 +4849,6 @@ export default function App() {
                 targetExam={targetExam}
                 isDark={isDark}
                 uiLang={uiLang}
-                accentSkin={accentSkin}
-                onChangeAccentSkin={(skinId) => {
-                  handleChangeAccentSkin(skinId);
-                  const names = { soft: 'Soft Ivory', butter: 'Butter Cream', sapphire: 'Sapphire & Gold', emerald: 'Rolex Emerald', amethyst: 'Amethyst Platinum' };
-                  showToast(`Skin switched · ${names[skinId] || 'Soft Ivory'}`, 'success');
-                }}
                 onToggleTheme={toggleTheme}
                 onToggleUiLang={toggleUiLang}
                 onToggleLiteMode={toggleLiteMode}
@@ -4944,13 +4862,11 @@ export default function App() {
                 onTogglePush={handleTogglePushNotifications}
                 onOpenTargetPicker={() => setShowTargetPicker(true)}
                 onOpenAvatarPicker={() => setShowAvatarPicker(true)}
-                onEquipBadge={handleEquipBadge}
                 onOpenLeaderboard={handleOpenLeaderboard}
                 onOpenPassModal={() => setPassModalOpen(true)}
                 onOpenLegal={(which) => setLegalModal(which)}
-                helpers={{ computeUserBadges, CHARACTER_AVATARS }}
+                helpers={{ CHARACTER_AVATARS }}
                 CharacterAvatarComponent={CharacterAvatar}
-                BadgeGlyphComponent={BadgeGlyph}
                 onLaunchWeakDrill={(weakTopic) => {
                   const qs = appState.tests
                     .filter((t) => (t.topic || t.subject || 'General') === weakTopic || t.subject === weakTopic)

@@ -97,7 +97,8 @@ export function ReviseSuperHub({
 
   const savedNotesList = notes.filter((n) => bookmarkedNotes.includes(n.id));
   const totalVault = mistakes.length + masteredCountSession;
-  const masteryPct = totalVault > 0 ? Math.round((masteredCountSession / totalVault) * 100) : 100;
+  // Empty vault (nothing ever cleared) reads 0%, not a misleading 100%.
+  const masteryPct = totalVault > 0 ? Math.round((masteredCountSession / totalVault) * 100) : 0;
 
   const handleFlashcardKnow = useCallback(() => {
     if (!currentCard) return;
@@ -211,7 +212,7 @@ export function ReviseSuperHub({
                   className="h-full origin-left rounded-[12px]"
                   style={{ backgroundColor: 'var(--rk-gold)' }}
                   initial={false}
-                  animate={{ scaleX: Math.max(0.04, masteryPct / 100) }}
+                  animate={{ scaleX: masteryPct / 100 }}
                   transition={RK_SPRINGS.layout}
                 />
               </div>

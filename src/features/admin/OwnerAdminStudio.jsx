@@ -261,7 +261,6 @@ export function OwnerAdminStudio({
         displayName: u.displayName || u.firstName || (hasSyncedEmail ? u.email.split('@')[0] : 'Student'),
         firstName: u.firstName || 'Student',
         avatarId: u.avatarId || 'sky_fox',
-        equippedBadgeId: u.equippedBadgeId || null,
         targetExamId: u.targetExam || null,
         targetExamName: examObj ? examObj.name : (u.targetExam || 'Not Selected'),
         xp: Number(u.xp) || 0,

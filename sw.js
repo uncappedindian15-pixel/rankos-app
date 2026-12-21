@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rankos-shell-v19';
+const CACHE_NAME = 'rankos-shell-v20';
 const SHELL_URLS = [
   '/',
   '/index.html',
@@ -15,6 +15,19 @@ const SHELL_URLS = [
   '/art/nova-warrior-stage.webp',
   '/art/nova-avatar-halo.webp',
   '/art/platinum-summit-diorama.webp',
+  // Anime avatar portraits (precached so profile/picker avatars work offline).
+  '/avatars/focus.webp',
+  '/avatars/night-owl.webp',
+  '/avatars/topper.webp',
+  '/avatars/explorer.webp',
+  '/avatars/bookworm.webp',
+  '/avatars/sprinter.webp',
+  '/avatars/analyst.webp',
+  '/avatars/mentor.webp',
+  '/avatars/calm.webp',
+  '/avatars/strategist.webp',
+  '/avatars/coder.webp',
+  '/avatars/doctor-in-making.webp',
 ];
 
 self.addEventListener('install', (event) => {

@@ -2,52 +2,18 @@ import React, { useMemo, useState } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import {
   Edit3, Trophy, Target, Sun, Moon, Globe, Zap, Bell, Download, LogIn,
-  ChevronRight, Shield, LogOut, Trash2, RotateCcw, Award, AlertTriangle,
-  Sparkles, Check, ArrowRight, FileText, Palette, BarChart3, Crown
+  ChevronRight, Shield, LogOut, Trash2, RotateCcw, AlertTriangle,
+  Sparkles, ArrowRight, FileText, BarChart3, Crown
 } from 'lucide-react';
 import {
-  ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, AnimatedNumber,
+  BENTO_CONTAINER, BENTO_ITEM, AnimatedNumber,
   EclipseHalo, MissionRoadmap, SculptedEmptyState
 } from './motion';
 import { TiltSpotlightCard } from './WarPrimitives';
-import { Sheet } from '../design-system/soft-components.jsx';
-import { isSoundEnabled, toggleSoundEnabled, playChime, playTick } from './sound';
+import { isSoundEnabled, toggleSoundEnabled, playTick } from './sound';
 import { StudyConsistencyHeatmap } from './StudyHeatmap';
 import { ProgressHub } from '../app/lazyScreens.jsx';
 import { computeUserLevelStats, formatCount } from '../shared/testUtils';
-
-const ACCENT_SKINS = [
-  {
-    id: 'soft',
-    name: 'Soft Ivory',
-    sub: 'Neumorphic · Cobalt on ivory',
-    swatches: ['#2F6BFF', '#EEF1F6', '#121826']
-  },
-  {
-    id: 'butter',
-    name: 'Butter Cream',
-    sub: 'Cream · Gold · Teal',
-    swatches: ['#F2C230', '#FFFDF5', '#0F5C5C']
-  },
-  {
-    id: 'sapphire',
-    name: 'Sapphire & Gold',
-    sub: 'Royal Cobalt · Champagne',
-    swatches: ['#2557F5', '#E6BE73', '#0B1221']
-  },
-  {
-    id: 'emerald',
-    name: 'Rolex Emerald',
-    sub: 'Deep Emerald · Titanium',
-    swatches: ['#047857', '#34D399', '#CBD5E1']
-  },
-  {
-    id: 'amethyst',
-    name: 'Amethyst Platinum',
-    sub: 'Midnight Violet · Platinum',
-    swatches: ['#6D28D9', '#A78BFA', '#E0E7FF']
-  }
-];
 
 // ================================================================
 // ULTRA PRO MAX PROFILE & INSIGHTS (Image 1 Top-Left "MY PROFILE"!)
@@ -58,8 +24,6 @@ export function UltraProfileScreen({
   targetExam,
   isDark,
   uiLang,
-  accentSkin = 'sapphire',
-  onChangeAccentSkin,
   onToggleTheme,
   onToggleUiLang,
   onToggleLiteMode,
@@ -73,7 +37,6 @@ export function UltraProfileScreen({
   onTogglePush,
   onOpenTargetPicker,
   onOpenAvatarPicker,
-  onEquipBadge,
   onOpenLeaderboard,
   onOpenPassModal,
   onOpenLegal,
@@ -83,17 +46,13 @@ export function UltraProfileScreen({
   onSignOut,
   onResetProgress,
   helpers,
-  CharacterAvatarComponent,
-  BadgeGlyphComponent
+  CharacterAvatarComponent
 }) {
-  const { computeUserBadges, CHARACTER_AVATARS } = helpers;
+  const { CHARACTER_AVATARS } = helpers;
   const { user, attempts = [], tests = [] } = appState;
   const [showDangerZone, setShowDangerZone] = useState(false);
   const [soundOn, setSoundOn] = useState(() => isSoundEnabled());
-  const [skinSheetOpen, setSkinSheetOpen] = useState(false);
 
-  const badges = useMemo(() => computeUserBadges(appState), [appState, computeUserBadges]);
-  const unlockedCount = badges.filter((b) => b.unlocked).length;
   const currentAvatar = CHARACTER_AVATARS.find((a) => a.id === (appState.avatarId || 'sky_fox')) || CHARACTER_AVATARS[0];
   const totalXp = appState.xp || 0;
   const levelStats = useMemo(
@@ -128,15 +87,6 @@ export function UltraProfileScreen({
       .sort((a, b) => a.accuracy - b.accuracy);
   }, [attempts, tests]);
 
-  const getBadgeProgressPct = (b) => {
-    if (b.unlocked) return 100;
-    const match = String(b.progress || '').match(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);
-    if (!match) return 0;
-    const cur = parseFloat(match[1]);
-    const goal = Math.max(1, parseFloat(match[2]));
-    return cur <= 0 ? 0 : Math.min(99, Math.max(6, Math.round((cur / goal) * 100)));
-  };
-
   const settingsRows = [
     ...(isGuest
       ? [{
@@ -163,12 +113,6 @@ export function UltraProfileScreen({
       label: 'Appearance Theme',
       value: isDark ? 'Soft Charcoal' : 'Soft Ivory',
       onClick: onToggleTheme
-    },
-    {
-      icon: Palette,
-      label: 'Colour skin',
-      value: (ACCENT_SKINS.find((k) => k.id === accentSkin) || ACCENT_SKINS[0]).name,
-      onClick: () => setSkinSheetOpen(true)
     },
     {
       icon: Globe,
@@ -229,50 +173,13 @@ export function UltraProfileScreen({
       animate="show"
       className="max-w-4xl mx-auto space-y-6 pb-8"
     >
-      <Sheet open={skinSheetOpen} onClose={() => setSkinSheetOpen(false)} title="Colour skin">
-        <p className="text-[13px] text-[var(--rk-muted)] mb-3">Pick a look. Your progress is unaffected.</p>
-        <div role="radiogroup" aria-label="Colour skin" className="flex flex-col gap-2">
-          {ACCENT_SKINS.map((k) => {
-            const selected = accentSkin === k.id;
-            return (
-              <button
-                key={k.id}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                onClick={() => { setSkinSheetOpen(false); onChangeAccentSkin && onChangeAccentSkin(k.id); }}
-                className={`rk-press rk-focus-ring min-h-[56px] w-full flex items-center gap-3 px-3.5 rounded-[18px] text-left border ${
-                  selected ? 'border-[var(--rk-action-border)] bg-[var(--rk-action-soft)]' : 'border-[var(--rk-border)] bg-[var(--rk-surface-2)]'
-                }`}
-              >
-                <span className="flex -space-x-1.5 shrink-0" aria-hidden="true">
-                  {k.swatches.map((c) => (
-                    <span key={c} className="w-5 h-5 rounded-full border-2 border-[var(--rk-surface-1)]" style={{ background: c }} />
-                  ))}
-                </span>
-                <span className="flex-1 min-w-0">
-                  <span className="block text-[14px] font-extrabold text-[var(--rk-ink)] truncate">{k.name}</span>
-                  <span className="block text-[12px] text-[var(--rk-muted)] truncate">{k.sub}</span>
-                </span>
-                {selected ? <Check size={16} className="text-[var(--rk-action-ink)] shrink-0" aria-hidden="true" /> : null}
-              </button>
-            );
-          })}
-        </div>
-      </Sheet>
       {/* ================================================================
           ROW 1: 3D HOLOGRAPHIC COLLECTOR FOIL SLAB (Profile Identity Card)
          ================================================================ */}
       <m.section variants={BENTO_ITEM}>
         <TiltSpotlightCard
           maxTilt={4}
-          spotlightColor={
-            accentSkin === 'emerald'
-              ? 'rgba(52, 211, 153, 0.20)'
-              : accentSkin === 'amethyst'
-              ? 'rgba(167, 139, 250, 0.22)'
-              : 'rgba(230, 190, 115, 0.20)'
-          }
+          spotlightColor="rgba(230, 190, 115, 0.20)"
           className="rk-foil-slab p-6 sm:p-8 text-center"
           style={{
             backgroundColor: isDark ? '#07080D' : '#0D1729',
@@ -289,11 +196,8 @@ export function UltraProfileScreen({
             aria-hidden="true"
             className="absolute inset-0 pointer-events-none"
             style={{
-              background: accentSkin === 'emerald'
-                ? 'radial-gradient(circle at 50% 22%, rgba(52,211,153,0.18) 0%, rgba(5,10,9,0.95) 68%)'
-                : accentSkin === 'amethyst'
-                ? 'radial-gradient(circle at 50% 22%, rgba(167,139,250,0.20) 0%, rgba(9,7,18,0.95) 68%)'
-                : 'radial-gradient(circle at 50% 22%, rgba(230,190,115,0.18) 0%, rgba(6,7,11,0.94) 68%)'
+              background:
+                'radial-gradient(circle at 50% 22%, rgba(230,190,115,0.18) 0%, rgba(6,7,11,0.94) 68%)'
             }}
           />
 
@@ -341,15 +245,6 @@ export function UltraProfileScreen({
               <span>Level {levelNum}</span>
               <span className="opacity-45">·</span>
               <span>{levelStats.levelName}</span>
-              {appState.equippedBadgeId && (() => {
-                const eq = badges.find((b) => b.id === appState.equippedBadgeId);
-                return eq ? (
-                  <>
-                    <span className="opacity-45">·</span>
-                    <span className="text-white">{eq.name}</span>
-                  </>
-                ) : null;
-              })()}
             </div>
 
             {/* Live XP-to-Next-Level Progress Beam */}
@@ -506,106 +401,11 @@ export function UltraProfileScreen({
       </m.section>
 
       {/* ================================================================
-          ROW 4: COLLECTIBLE ACHIEVEMENT MEDALLIONS
-         ================================================================ */}
-      <m.section variants={BENTO_ITEM} className="rk-surface p-5 sm:p-6 space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-gold-ink)] flex items-center gap-1">
-              <Sparkles size={11} />
-              <span>Achievements</span>
-            </p>
-            <h2 className="font-display text-lg font-bold text-[var(--rk-ink)] mt-0.5">
-              Collectible Badges
-            </h2>
-          </div>
-          <span className="rk-pill-gold px-3 py-1 rounded-full text-xs font-mono-num font-bold">
-            {unlockedCount}/{badges.length} Unlocked
-          </span>
-        </div>
-
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
-          {badges.map((b) => {
-            const pct = getBadgeProgressPct(b);
-            const equipped = appState.equippedBadgeId === b.id;
-            return (
-              <m.div
-                key={b.id}
-                whileHover={{ y: -2, transition: ULTRA_SPRINGS.tap }}
-                className="p-3.5 sm:p-4 rounded-[18px] border flex flex-col justify-between gap-2.5 sm:gap-3 transition-colors"
-                style={{
-                  backgroundColor: b.unlocked ? 'var(--rk-surface-1)' : 'var(--rk-surface-2)',
-                  borderColor: equipped
-                    ? 'var(--rk-gold)'
-                    : b.unlocked
-                    ? 'var(--rk-gold-border)'
-                    : 'var(--rk-border)'
-                }}
-              >
-                <div className="flex items-start justify-between gap-1.5">
-                  <span
-                    className={`w-9 h-9 sm:w-10 sm:h-10 rounded-[12px] flex items-center justify-center shrink-0 ${
-                      b.unlocked ? 'rk-pill-gold' : 'rk-pill-neutral opacity-65'
-                    }`}
-                  >
-                    {BadgeGlyphComponent ? <BadgeGlyphComponent icon={b.icon} size={17} /> : <Award size={17} />}
-                  </span>
-
-                  {b.unlocked && (
-                    <m.button
-                      type="button"
-                      whileTap={{ scale: 0.92 }}
-                      onClick={() => { equipped ? playTick() : playChime(); onEquipBadge(equipped ? null : b.id); }}
-                      className={`px-2 py-1 rounded-full text-[9px] sm:text-[10px] font-bold flex items-center gap-0.5 ${
-                        equipped ? 'rk-btn-primary' : 'rk-btn-secondary'
-                      }`}
-                    >
-                      {equipped && <Check size={10} />}
-                      <span>{equipped ? 'Equipped' : 'Equip'}</span>
-                    </m.button>
-                  )}
-                </div>
-
-                <div>
-                  <h3 className={`text-xs sm:text-sm font-extrabold leading-snug ${b.unlocked ? 'text-[var(--rk-ink)]' : 'text-[var(--rk-muted)]'}`}>
-                    {b.name}
-                  </h3>
-                  <p className="text-[10px] sm:text-[11px] text-[var(--rk-muted)] mt-0.5 leading-snug line-clamp-2">
-                    {b.desc}
-                  </p>
-                </div>
-
-                <div>
-                  <div className="flex items-center justify-between text-[9px] sm:text-[10px] font-mono-num text-[var(--rk-muted)] mb-1">
-                    <span className="truncate">{b.unlocked ? 'Earned' : (b.progress || 'Locked')}</span>
-                    <span className="shrink-0">{pct}%</span>
-                  </div>
-                  <div className="h-1.5 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
-                    {pct > 0 && (
-                      <div
-                        className="h-full rounded-full transition-[transform,opacity,background-color,border-color,color,box-shadow] duration-500"
-                        style={{
-                          width: `${pct}%`,
-                          background: b.unlocked
-                            ? 'linear-gradient(90deg, #B88830, #E6BE73)'
-                            : 'var(--rk-terracotta)'
-                        }}
-                      />
-                    )}
-                  </div>
-                </div>
-              </m.div>
-            );
-          })}
-        </div>
-      </m.section>
-
-      {/* ================================================================
           ROW 5: NOVA COMMAND SETTINGS MENU (Image 1 Left Navigation Style!)
          ================================================================ */}
       <m.section variants={BENTO_ITEM} className="rk-surface overflow-hidden">
         <div className="px-5 py-3.5 border-b border-[var(--rk-border)]">
-          <p className="text-[10px] font-bold uppercase tracking-[0.20em] text-[var(--rk-muted)]">
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-muted)]">
             Command Controls & Account
           </p>
         </div>
