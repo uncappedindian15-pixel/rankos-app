@@ -9,7 +9,7 @@ import {
   Shield, Zap, X, Check, WifiOff, Compass, Smartphone,
 } from 'lucide-react';
 import { EXAMS } from '../core/exams.js';
-import { DEFENCE_BADGES, DefenceBadge, MonogramAvatar } from '../design-system/avatarBadges.jsx';
+import { MonogramAvatar, getUserInitials } from '../design-system/avatarBadges.jsx';
 import { playTick } from '../shared/sound.js';
 
 export function RankvoltMark({ size = 34 }) {
@@ -139,9 +139,9 @@ export function TopBar({
             type="button"
             onClick={() => { playTick(); onOpenAvatarPicker?.(); }}
             className="rk-press rk-focus-ring rounded-full shrink-0"
-            aria-label="Your avatar. Tap to change badge."
+            aria-label="Your initials shield. Tap to change identity."
           >
-            <CharacterAvatarComponent avatarId={appState?.avatarId} fallbackInitial={(user.displayName || user.full_name || user.name || 'A').charAt(0)} size={40} />
+            <CharacterAvatarComponent avatarId={appState?.avatarId} name={user.displayName || user.full_name || user.name || ''} fallbackInitial={getUserInitials(user.displayName || user.full_name || user.name || '')} size={40} />
           </button>
         ) : null}
       </div>
@@ -212,7 +212,7 @@ export function MobileDock({ navTabs, activeTab, selectedExamId, mistakesCount =
       <div className="grid grid-cols-4 max-w-lg mx-auto px-2 pt-1.5 pb-2">
         {(navTabs || []).map((tab) => {
           const Icon = tab.icon || TAB_ICONS[tab.id] || Home;
-          const active = activeTab === tab.id || (Boolean(selectedExamId) && tab.id === 'practice');
+          const active = activeTab === tab.id;
           return (
             <button
               key={tab.id}
@@ -317,30 +317,15 @@ export function AvatarBadgePicker({ open, currentAvatarId, onSelect, onClose, us
   return (
     <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/55 p-3">
       <button type="button" aria-label="Close badge picker" onClick={onClose} className="absolute inset-0 cursor-default" />
-      <div role="dialog" aria-modal="true" aria-label="Choose your badge" className="rv-dialog rk-surface rk-raised w-full max-w-lg p-5 space-y-4">
+      <div role="dialog" aria-modal="true" aria-label="Choose your initials shield" className="rv-dialog rk-surface rk-raised w-full max-w-sm p-5 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="font-display text-base font-extrabold" style={{ color: 'var(--rk-ink)' }}>Your badge</h3>
-          <button type="button" onClick={onClose} aria-label="Close badge picker" className="rk-btn-secondary rk-press rk-focus-ring w-10 h-10 rounded-full flex items-center justify-center"><X size={16} /></button>
+          <h3 className="font-display text-base font-extrabold" style={{ color: 'var(--rk-ink)' }}>Your identity shield</h3>
+          <button type="button" onClick={onClose} aria-label="Close identity picker" className="rk-btn-secondary rk-press rk-focus-ring w-10 h-10 rounded-full flex items-center justify-center"><X size={16} /></button>
         </div>
-        <div className="grid grid-cols-3 gap-2.5">
-          <button type="button" onClick={() => { playTick(); onSelect?.('monogram'); }} className="rk-press rk-focus-ring rk-inset min-h-[76px] rounded-[var(--rk-r-md)] flex flex-col items-center justify-center gap-1.5 p-2" aria-pressed={!currentAvatarId || currentAvatarId === 'monogram'}>
-            <MonogramAvatar name={userName} size={42} />
-            <span className="text-[10px] font-extrabold" style={{ color: 'var(--rk-ink-2)' }}>Initials</span>
-          </button>
-          {DEFENCE_BADGES.map((badge) => (
-            <button
-              key={badge.id} type="button"
-              onClick={() => { playTick(); onSelect?.(badge.id); }}
-              className="rk-press rk-focus-ring rk-inset min-h-[76px] rounded-[var(--rk-r-md)] flex flex-col items-center justify-center gap-1.5 p-2"
-              aria-pressed={currentAvatarId === badge.id}
-              aria-label={`${badge.name} badge — ${badge.sub}`}
-            >
-              <DefenceBadge badgeId={badge.id} size={42} />
-              <span className="text-[10px] font-extrabold" style={{ color: 'var(--rk-ink-2)' }}>{badge.name}</span>
-            </button>
-          ))}
-        </div>
-        <p className="text-[11px] text-center" style={{ color: 'var(--rk-muted)' }}>Lightweight vector badges — no photos, works offline.</p>
+        <button type="button" onClick={() => { playTick(); onSelect?.('monogram'); }} className="rk-press rk-focus-ring rk-inset w-full min-h-[92px] rounded-[var(--rk-r-md)] flex items-center justify-center gap-3 p-3" aria-pressed={!currentAvatarId || currentAvatarId === 'monogram'}>
+          <MonogramAvatar name={userName} size={56} />
+          <span className="text-left"><span className="block text-sm font-extrabold" style={{ color: 'var(--rk-ink)' }}>Use your initials</span><span className="block text-xs" style={{ color: 'var(--rk-muted)' }}>A typographic RankVolt monogram. No photos or characters.</span></span>
+        </button>
       </div>
     </div>
   );

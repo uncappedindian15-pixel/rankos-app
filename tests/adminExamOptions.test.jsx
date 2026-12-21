@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { EXAMS, SYLLABUS_SUMMARY, needsExamSelection } from '../src/core/exams.js';
 import { getAdminExamOptions } from '../src/features/admin/adminExamOptions.js';
 import { MissionCockpit } from '../src/features/home/MissionCockpit.jsx';
@@ -33,6 +33,33 @@ describe('exam-driven admin selectors and session routing', () => {
       unmount();
     }
   });
+  it('renders empty-data Home in light and dark mode for all five exams', () => {
+    for (const theme of ['light', 'dark']) {
+      for (const exam of EXAMS) {
+        const opened = [];
+        const { container, unmount } = render(
+          <div className="rankvolt-root" data-design="voltage" data-theme={theme}>
+            <MissionCockpit
+              appState={{ tests: [], attempts: [], mistakes: [], dailyGoals: [], streakDays: 0, targetExamId: exam.id }}
+              targetExam={exam} setAppState={() => {}} onOpenExam={(...args) => opened.push(args)} onOpenPass={() => {}}
+            />
+          </div>
+        );
+        expect(container.querySelector('.rankvolt-root')?.dataset.theme).toBe(theme);
+        expect(screen.getByRole('region', { name: 'Officer command' })).toBeTruthy();
+        expect(screen.getByRole('region', { name: 'Study pillars' })).toBeTruthy();
+        expect(screen.getByLabelText('Subject readiness preview')).toBeTruthy();
+        expect(screen.getByRole('button', { name: /20-Q Blocks/ })).toBeTruthy();
+        expect(screen.getByRole('button', { name: /spaced-repetition flashcards/i })).toBeTruthy();
+        expect(screen.getByRole('button', { name: /RankVolt Pass offers/ })).toBeTruthy();
+        fireEvent.click(screen.getByRole('button', { name: /spaced-repetition flashcards/i }));
+        expect(opened.at(-1)).toEqual([exam.id, 'cards']);
+        expect(document.body.textContent).not.toMatch(/NaN|Infinity/);
+        unmount();
+      }
+    }
+  });
+
   it('filters Stats data by either camelCase or snake_case exam ids and uses recorded duration', () => {
     render(<ProgressHub attempts={[
       { id: 'current', examId: EXAMS[0].id, testTitle: 'Selected exam run', scorePct: 74, accuracy: 80, correct: 8, wrong: 2, skipped: 0, timeTakenSec: 3600, date: '2026-02-01T10:00:00Z' },

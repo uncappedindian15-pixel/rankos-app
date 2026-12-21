@@ -14,7 +14,7 @@ const NOW = Date.parse('2026-12-21T00:00:00Z');
 const activeSub = { plan: 'pass_3m', status: 'active', ends_at: '2027-02-21T00:00:00.000Z' };
 const expiredSub = { plan: 'pass_3m', status: 'active', ends_at: '2026-11-01T00:00:00.000Z' };
 const proTest = { is_free: false, content_type: 'block', block_number: 3 };
-const freeBlock1 = { is_free: false, content_type: 'block', block_number: 1 };
+const freeBlock1 = { is_free: true, content_type: 'block', block_number: 1, chapter_number: 1 };
 const freeFlagged = { is_free: true, content_type: 'mock_full' };
 
 test('mode normalization: beta aliases → free_beta, unknown → free_beta (safe default)', () => {
@@ -33,7 +33,15 @@ test('isContentFree: is_free flag + Block-1 starter', () => {
   assert.equal(isContentFree(proTest), false);
   assert.equal(isContentFree({ is_free: false }), false);
   assert.equal(isContentFree(null), false);
-  assert.equal(isContentFree({ block_number: '1' }), true);
+  assert.equal(isContentFree({ content_type: 'block', block_number: '1', chapter_number: 1 }), true);
+  assert.equal(isContentFree({ content_type: 'block', block_number: 1, chapter_number: 6 }), false);
+  assert.equal(isContentFree({ content_type: 'mock_full', mock_number: 1 }), true);
+  assert.equal(isContentFree({ content_type: 'mock_full', mock_number: 2 }), false);
+  assert.equal(isContentFree({ content_type: 'pyq_full', starter_paper: true }), true);
+  assert.equal(isContentFree({ content_type: 'deck', deck_number: 2 }), true);
+  assert.equal(isContentFree({ content_type: 'deck', deck_number: 3 }), false);
+  assert.equal(isContentFree({ content_type: 'note', chapter_number: 5, sections: [] }), true);
+  assert.equal(isContentFree({ content_type: 'note', chapter_number: 6, sections: [] }), false);
 });
 
 test('resolveAccess gating matrix', () => {

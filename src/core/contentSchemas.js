@@ -160,6 +160,30 @@ export function validateSingleTestObject(obj, validExamIds) {
     return { valid: false, error: `"duration_minutes" must be positive.`, data: null };
   }
   const normalized = { ...obj };
+  const hasAccessOverride = typeof normalized.is_free === 'boolean';
+  const derivedType = normalized.content_type || (normalized.category === 'PYQ'
+    ? (normalized.pyq_type === 'subject_wise' ? 'pyq_subject' : 'pyq_full')
+    : (normalized.mock_type === 'full' ? 'mock_full' : 'block'));
+  normalized.content_type = derivedType;
+  if (normalized.block_number === undefined && (normalized.set_number || normalized.id)) {
+    const match = String(normalized.id || '').match(/(?:set|b)[-_ ]?(\d+)/i);
+    normalized.block_number = Number(normalized.set_number) || (match ? Number(match[1]) : undefined);
+  }
+  if (!Number(normalized.chapter_number || normalized.chapter_index) && normalized.content_type === 'block') {
+    const registry = EXAM_CHAPTER_REGISTRY[normalized.exam_id];
+    const subject = registry?.subjects?.find((entry) => normalizeChapterKey(entry.name) === normalizeChapterKey(normalized.subject));
+    const chapter = subject?.chapters?.find((entry) => matchItemToChapter(normalized, entry, subject.name));
+    if (chapter) normalized.chapter_number = subject.chapters.findIndex((entry) => entry.slug === chapter.slug) + 1;
+  }
+  normalized.is_free_override = hasAccessOverride;
+  if (normalized.is_free === undefined) {
+    const itemNumber = Number(normalized.mock_number || normalized.paper_number || normalized.pyq_number) || Number(String(normalized.title || normalized.id || '').match(/(?:mock|paper|pyq)[-_ #]*(\d+)/i)?.[1]) || null;
+    normalized.is_free = derivedType === 'block'
+      ? Number(normalized.block_number) === 1 && Number(normalized.chapter_number || normalized.chapter_index + 1) <= 5
+      : derivedType.startsWith('pyq')
+        ? normalized.starter_paper === true || itemNumber === 1
+        : derivedType === 'mock_full' ? itemNumber === 1 : false;
+  }
   const defaultScheme = getMarkingScheme(normalized.exam_id) || { positive: 1, negative: 0 };
   if (normalized.marks_positive === undefined || normalized.marks_positive === null) normalized.marks_positive = defaultScheme.positive;
   if (normalized.marks_negative === undefined || normalized.marks_negative === null) normalized.marks_negative = defaultScheme.negative;
@@ -208,6 +232,7 @@ export function expandChapterBundleToTests(bundleObj, validExamIds) {
   const reg = EXAM_CHAPTER_REGISTRY[examId];
   let resolvedSlug = String(bundleObj.chapter_slug || '').trim().toLowerCase();
   let resolvedChapterName = chapterName;
+  let chapterNumber = Number(bundleObj.chapter_number || bundleObj.chapterNumber) || null;
   if (reg) {
     const subjObj = reg.subjects.find((s) => normalizeChapterKey(s.name) === normalizeChapterKey(subject));
     if (subjObj) {
@@ -215,6 +240,7 @@ export function expandChapterBundleToTests(bundleObj, validExamIds) {
       if (matchedCh) {
         resolvedSlug = matchedCh.slug;
         resolvedChapterName = matchedCh.name;
+        chapterNumber = chapterNumber || subjObj.chapters.findIndex((chapter) => chapter.slug === matchedCh.slug) + 1;
       }
     }
   }
@@ -241,6 +267,7 @@ export function expandChapterBundleToTests(bundleObj, validExamIds) {
       title: s?.title || `${resolvedChapterName} — Set ${typeof s?.set_number === 'number' ? s.set_number : idx + 1} (${s?.level || CHAPTER_SET_LADDER[idx]?.level || 'Practice'})`,
       id: s?.id || `${examId}-${subjSlug}-${resolvedSlug}-set-${typeof s?.set_number === 'number' ? s.set_number : idx + 1}`,
       duration_minutes: typeof s?.duration_minutes === 'number' && s.duration_minutes > 0 ? s.duration_minutes : defaultDuration,
+      is_free: s?.is_free,
       questions: s?.questions
     }));
   } else if (Array.isArray(bundleObj.questions) && bundleObj.questions.length > 0) {
@@ -278,7 +305,11 @@ export function expandChapterBundleToTests(bundleObj, validExamIds) {
       chapter: resolvedChapterName,
       chapter_slug: resolvedSlug,
       set_number: s.setNum,
-      set_level: s.level,
+      block_number: s.setNum,
+      chapter_number: chapterNumber,
+      content_type: category === 'PYQ' ? (bundleObj.pyq_type === 'subject_wise' ? 'pyq_subject' : 'pyq_full') : (mockType === 'full' ? 'mock_full' : 'block'),
+      is_free: typeof s.is_free === 'boolean' ? s.is_free : (typeof bundleObj.is_free === 'boolean' ? bundleObj.is_free : (category === 'Mock' && mockType !== 'full' ? chapterNumber !== null && chapterNumber <= 5 && s.setNum === 1 : false)),
+      is_free_override: typeof s.is_free === 'boolean' || typeof bundleObj.is_free === 'boolean',
       year,
       duration_minutes: s.duration_minutes,
       marks_positive: marksPositive,
@@ -372,28 +403,76 @@ export function validateSingleNoteObject(obj, validExamIds) {
   return { valid: true, error: null, data: obj };
 }
 
+function slugifyNotePart(value) {
+  return String(value || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'chapter';
+}
+
+function normalizeBulkNoteRecord(record, parent, index) {
+  const examId = record.exam_id || record.examId || parent.exam_id || parent.examId || '';
+  const subject = record.subject || parent.subject || '';
+  const chapterNumber = Number(record.chapter_number ?? record.chapterNumber ?? record.chapter_index + 1 ?? index + 1) || index + 1;
+  const chapterTitle = record.chapterTitle || record.chapter_title || record.title || record.chapter || `Chapter ${chapterNumber}`;
+  const chapterSlug = record.chapter_slug || record.chapterSlug || record.slug || slugifyNotePart(chapterTitle);
+  const rawSections = Array.isArray(record.sections) ? record.sections : null;
+  const formulas = Array.isArray(record.formulas) ? record.formulas : (record.formulas ? [record.formulas] : []);
+  const asText = (value) => Array.isArray(value) ? value.filter(Boolean).join('\n') : (typeof value === 'string' ? value : '');
+  const sections = rawSections || [{
+    heading: record.heading || chapterTitle,
+    core_concept: asText(record.summary || record.core_concept),
+    formulas,
+    short_trick: asText(record.tricks || record.short_trick),
+    exam_trap: asText(record.pyqTraps || record.pyq_traps || record.exam_trap),
+  }];
+  return {
+    ...record,
+    id: record.id || `${slugifyNotePart(examId)}-${slugifyNotePart(subject)}-ch${chapterNumber}-${slugifyNotePart(chapterTitle)}`,
+    slug: record.slug || record.id || `${slugifyNotePart(examId)}-${slugifyNotePart(subject)}-ch${chapterNumber}-${slugifyNotePart(chapterTitle)}`,
+    exam_id: examId,
+    subject,
+    chapter: chapterTitle,
+    chapter_slug: chapterSlug,
+    chapter_number: chapterNumber,
+    content_type: 'note',
+    estimated_read_mins: Number(record.estimated_read_mins || record.estimatedReadMins) || 5,
+    is_free: typeof record.is_free === 'boolean' ? record.is_free : chapterNumber <= 5,
+    sections,
+  };
+}
+
 export function validateNoteJson(rawStr, validExamIds) {
-  if (!rawStr || !rawStr.trim()) return { valid: false, error: 'Paste or upload a Notes JSON file to validate.', data: null };
+  if (!rawStr || !rawStr.trim()) return { valid: false, error: 'Paste or upload a Notes JSON file to validate.', data: null, errors: [] };
   let obj;
   try {
     obj = JSON.parse(rawStr);
   } catch (e) {
-    return { valid: false, error: `JSON Syntax Error: ${e.message}`, data: null };
+    return { valid: false, error: `JSON Syntax Error: ${e.message}`, data: null, errors: [] };
   }
-  if (Array.isArray(obj)) {
-    if (obj.length === 0) return { valid: false, error: 'Bulk notes array cannot be empty.', data: null };
+  let records = obj;
+  if (!Array.isArray(obj) && obj && typeof obj === 'object' && Array.isArray(obj.chapters)) {
+    records = obj.chapters.map((chapter, index) => normalizeBulkNoteRecord(chapter, obj, index));
+  } else if (Array.isArray(obj)) {
+    records = obj.map((record, index) => (
+      record?.summary || record?.chapterTitle || record?.chapterNumber || record?.chapter_number
+        ? normalizeBulkNoteRecord(record, obj, index)
+        : record
+    ));
+  }
+  if (Array.isArray(records)) {
+    if (records.length === 0) return { valid: false, error: 'Bulk notes array cannot be empty.', data: null, errors: [] };
     const validated = [];
+    const errors = [];
     const seenIds = new Set();
-    for (let i = 0; i < obj.length; i++) {
-      const res = validateSingleNoteObject(obj[i], validExamIds);
-      if (!res.valid) return { valid: false, error: `Note #${i + 1} (${obj[i]?.id || 'unnamed'}) -> ${res.error}`, data: null };
-      if (seenIds.has(res.data.id)) return { valid: false, error: `Duplicate note id "${res.data.id}".`, data: null };
+    for (let i = 0; i < records.length; i++) {
+      const res = validateSingleNoteObject(records[i], validExamIds);
+      if (!res.valid) { errors.push({ index: i, chapter: records[i]?.chapter || records[i]?.chapterTitle || `Chapter ${i + 1}`, error: res.error }); continue; }
+      if (seenIds.has(res.data.id)) { errors.push({ index: i, chapter: res.data.chapter, error: `Duplicate note id "${res.data.id}".` }); continue; }
       seenIds.add(res.data.id);
       validated.push(res.data);
     }
-    return { valid: true, error: null, data: validated };
+    return { valid: errors.length === 0 && validated.length > 0, error: errors.length ? errors.map((entry) => `${entry.chapter}: ${entry.error}`).join(' · ') : null, data: validated, errors };
   }
-  return validateSingleNoteObject(obj, validExamIds);
+  const result = validateSingleNoteObject(records, validExamIds);
+  return { ...result, errors: result.valid ? [] : [{ index: 0, chapter: records?.chapter || 'Note', error: result.error }] };
 }
 
 // ================================================================

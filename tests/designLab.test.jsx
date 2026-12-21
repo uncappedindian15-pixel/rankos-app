@@ -9,7 +9,8 @@ describe('isolated design lab prototype', () => {
     const { container } = render(<DesignLab />);
     expect(container.querySelector('.design-lab').classList.contains('concept-voltage')).toBe(true);
     expect(container.querySelector('.design-lab').classList.contains('theme-dark')).toBe(true);
-    expect(screen.getByRole('img', { name: /Aviation aspirant tracking/ }).getAttribute('src')).toBe('/voltage-flightdeck.png');
+    expect(container.querySelector('.voltage-target-grid')).toBeTruthy();
+    expect(screen.queryByRole('img', { name: /Aviation aspirant tracking/ })).toBeNull();
     for (const name of ['Flightline', 'Field Notes', 'Voltage', 'Orbit', 'Formation']) {
       expect(screen.getByRole('tab', { name: new RegExp(name) })).toBeTruthy();
     }

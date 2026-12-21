@@ -686,7 +686,7 @@ export function TestEngineScreen({
           onTouchStart={handleCardTouchStart}
           onTouchEnd={handleCardTouchEnd}
         >
-          <AnimatePresence mode="wait" initial={false}>
+          <AnimatePresence initial={false}>
           <m.div
             key={currentIndex}
             initial={{ opacity: 0, x: slideDir * 22 }}

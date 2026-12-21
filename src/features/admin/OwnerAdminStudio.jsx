@@ -26,6 +26,7 @@ import { PassManager } from './PassManager.jsx';
 import { ReportsQueue } from './ReportsQueue.jsx';
 import { templateToString } from './adminTemplates.js';
 import { EXAMS } from '../../core/exams.js';
+import { applyNoteAccessOverrides } from '../../core/noteBulk.js';
 import { getAdminExamOptions } from './adminExamOptions.js';
 import { RichMathText, getBilingualText } from '../../shared/content.jsx';
 import { playTick } from '../../shared/sound.js';
@@ -116,7 +117,8 @@ export function OwnerAdminStudio({
   registerBackHandler,
   onBackDepthChange,
   adminData = {},
-  CharacterAvatarComponent
+  CharacterAvatarComponent,
+  onPreviewAsFreeStudent
 }) {
   const {
     EXAM_CHAPTER_REGISTRY = {},
@@ -140,6 +142,7 @@ export function OwnerAdminStudio({
   const [previewTestIdx, setPreviewTestIdx] = useState(0);
   const [uploadProgress, setUploadProgress] = useState(null); // { current, total, title }
   const [noteJsonText, setNoteJsonText] = useState('');
+  const [noteFreeOverrides, setNoteFreeOverrides] = useState({});
   const [helperExamId, setHelperExamId] = useState('aai-je-atc');
   const [helperSubj, setHelperSubj] = useState('Physics');
   const [helperChSlug, setHelperChSlug] = useState('electromagnetic-waves');
@@ -158,6 +161,23 @@ export function OwnerAdminStudio({
   const effectiveTestRaw = loadedTestFile ? loadedTestFile.raw : testJsonText;
   const testValidation = useMemo(() => validateTestJson(effectiveTestRaw, validExamIds), [effectiveTestRaw, validExamIds, validateTestJson]);
   const noteValidation = useMemo(() => validateNoteJson(noteJsonText, validExamIds), [noteJsonText, validExamIds, validateNoteJson]);
+  const notePreviewRows = useMemo(() => {
+    if (!noteValidation.data) return [];
+    const rows = Array.isArray(noteValidation.data) ? noteValidation.data : [noteValidation.data];
+    const registry = getAdminExamOptions(helperExamId, EXAM_CHAPTER_REGISTRY);
+    const subject = registry.subjects.find((entry) => entry.name === helperSubj) || registry.subjects[0];
+    const chapterTagged = rows.map((note) => {
+      const chapterIndex = subject.chapters.findIndex((chapter) =>
+        chapter.slug === (note.chapter_slug || note.chapter) || chapter.name === note.chapter || chapter.slug === helperChSlug
+      );
+      const chapterNumber = Number(note.chapter_number || note.chapterNumber) || (chapterIndex >= 0 ? chapterIndex + 1 : 1);
+      return { ...note, chapter_number: chapterNumber, content_type: 'note' };
+    });
+    return applyNoteAccessOverrides(chapterTagged, noteFreeOverrides).map((note, index) => ({
+      ...note,
+      _overrideKey: `${note.id || index}:${index}`,
+    }));
+  }, [noteValidation, helperExamId, helperSubj, helperChSlug, noteFreeOverrides, EXAM_CHAPTER_REGISTRY]);
 
   const loadAllUsers = useCallback(async () => {
     setUsersStatus('loading');
@@ -323,7 +343,23 @@ export function OwnerAdminStudio({
 
   const publishTest = async () => {
     if (!testValidation.valid || !testValidation.data) return;
-    const items = Array.isArray(testValidation.data) ? testValidation.data : [testValidation.data];
+    const items = (Array.isArray(testValidation.data) ? testValidation.data : [testValidation.data]).map((item) => ({ ...item }));
+    const hasFreeStarter = new Set((appState.tests || []).filter((test) => test.is_free === true).map((test) => `${test.exam_id}:${test.category === 'PYQ' ? 'pyq' : test.content_type === 'mock_full' ? 'mock' : ''}`));
+    const assignedInBatch = new Set();
+    items.forEach((item) => {
+      if (item.is_free_override) return;
+      const starterType = item.category === 'PYQ' && item.pyq_type !== 'subject_wise'
+        ? 'pyq'
+        : item.content_type === 'mock_full' || item.mock_type === 'full' ? 'mock' : null;
+      if (!starterType) return;
+      const key = `${item.exam_id}:${starterType}`;
+      if (!hasFreeStarter.has(key) && !assignedInBatch.has(key)) {
+        item.is_free = true;
+        assignedInBatch.add(key);
+      } else {
+        item.is_free = false;
+      }
+    });
     if (cloudStatus !== 'live') {
       showToast('Supabase offline — cannot publish live. Check your connection.', 'error');
       return;
@@ -371,14 +407,14 @@ export function OwnerAdminStudio({
       showToast('Supabase offline — cannot publish live. Check your connection.', 'error');
       return;
     }
-    const items = Array.isArray(noteValidation.data) ? noteValidation.data : [noteValidation.data];
+    const items = notePreviewRows.map(({ _overrideKey, ...note }) => note);
     setCloudBusy('publish-note');
     const published = [];
     try {
-      for (let i = 0; i < items.length; i++) {
-        const canonical = await dbService.saveNote(items[i]);
-        published.push(canonical);
-      }
+      setUploadProgress({ current: items.length, total: items.length, title: 'Batch upsert Notes' });
+      const canonicalNotes = await dbService.saveNotesBatch(items);
+      const bySlug = new Map(canonicalNotes.map((note) => [note.slug, note]));
+      published.push(...items.map((note) => ({ ...note, ...(bySlug.get(note.slug) || {}) })));
       setAppState((prev) => {
         let next = [...prev.notes];
         published.forEach((n) => {
@@ -394,6 +430,7 @@ export function OwnerAdminStudio({
         'success'
       );
       setNoteJsonText('');
+      setNoteFreeOverrides({});
       void onRefreshCloud(true);
     } catch (err) {
       showToast(`Note publish failed: ${err?.message || 'Check Supabase RLS (owner sign-in required)'}`, 'error');
@@ -1075,18 +1112,16 @@ export function OwnerAdminStudio({
         const atcReg = getAdminExamOptions(helperExamId, EXAM_CHAPTER_REGISTRY);
         const subjObj = atcReg.subjects.find((s) => s.name === helperSubj) || atcReg.subjects[0];
         const chObj = subjObj.chapters.find((c) => c.slug === helperChSlug) || subjObj.chapters[0];
-        const noteList = noteValidation.valid && noteValidation.data
-          ? (Array.isArray(noteValidation.data) ? noteValidation.data : [noteValidation.data])
-          : [];
+        const noteList = notePreviewRows;
         return (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <div className="lg:col-span-7 rk-surface p-5 space-y-4">
               <div className="p-3.5 rounded-2xl pill-ice space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-extrabold uppercase tracking-wider">AAI ATC Chapter Notes Helper (Single or Bulk Array)</span>
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider">Bulk Chapter Notes JSON Studio</span>
                   <button
                     type="button"
-                    onClick={() => { playTick(); const sample = JSON.parse(templateToString('note')); sample.exam_id = helperExamId; sample.subject = subjObj.name; sample.chapter = chObj.slug; copyTextSafe(JSON.stringify(sample, null, 2)).then(() => showToast('Exam-specific Short Note sample JSON copied.', 'success')); }}
+                    onClick={() => { playTick(); const sample = { examId: helperExamId, subject: subjObj.name, chapters: subjObj.chapters.map((chapter, index) => ({ chapterNumber: index + 1, chapterTitle: chapter.name, summary: 'Add the concise concept summary here.', formulas: [], tricks: 'Add a quick recall trick.', pyqTraps: 'Add an exam-specific PYQ trap.' })) }; copyTextSafe(JSON.stringify(sample, null, 2)).then(() => showToast('Multi-chapter Notes JSON template copied.', 'success')); }}
                     className="text-[10px] font-extrabold bg-white/70 dark:bg-slate-900/60 px-2 py-0.5 rounded-full"
                   >
                     Copy Note Template
@@ -1160,6 +1195,32 @@ export function OwnerAdminStudio({
                   </span>
                 </div>
               )}
+              {noteList.length > 0 || noteValidation.errors?.length ? (
+                <div className="rk-inset rounded-2xl p-3 space-y-2.5">
+                  <div className="flex flex-wrap justify-between gap-2 text-[11px] font-extrabold">
+                    <span>{noteList.length + (noteValidation.errors?.length || 0)} chapters detected</span>
+                    <span className="text-emerald-700">{noteList.filter((note) => note.is_free).length} FREE</span>
+                    <span className="text-amber-700">{noteList.filter((note) => !note.is_free).length} PRO</span>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-[11px]">
+                      <thead><tr><th className="p-2">Chapter</th><th className="p-2">Default Access</th><th className="p-2">Override FREE</th></tr></thead>
+                      <tbody>
+                        {noteList.map((note) => (
+                          <tr key={note._overrideKey} className="border-t border-[var(--rk-border)]">
+                            <td className="p-2">{note.chapter_number}. {note.chapter}</td>
+                            <td className="p-2 font-extrabold">{note.is_free ? 'FREE' : 'PRO 🔒'}</td>
+                            <td className="p-2"><input type="checkbox" checked={note.is_free} aria-label={`Mark ${note.chapter} free`} onChange={(event) => setNoteFreeOverrides((previous) => ({ ...previous, [note._overrideKey]: event.target.checked }))} /></td>
+                          </tr>
+                        ))}
+                        {(noteValidation.errors || []).map((error) => (
+                          <tr key={`error-${error.index}`} className="border-t border-rose-300 text-rose-700"><td className="p-2">{error.chapter}</td><td className="p-2" colSpan={2}>Invalid: {error.error}</td></tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ) : null}
               <button type="button" disabled={!noteValidation.valid || cloudBusy === 'publish-note'} onClick={publishNote} className="rk-btn-primary w-full py-3 text-sm flex items-center justify-center gap-2 disabled:opacity-45">
                 {cloudBusy === 'publish-note' && <Loader2 size={15} className="animate-spin" />}
                 <span>
@@ -1459,7 +1520,7 @@ export function OwnerAdminStudio({
       )}
 
       {adminTab === 'pass' && (
-        <PassManager showToast={showToast} />
+        <PassManager showToast={showToast} onPreviewAsFreeStudent={onPreviewAsFreeStudent} />
       )}
 
       {adminTab === 'reports' && (

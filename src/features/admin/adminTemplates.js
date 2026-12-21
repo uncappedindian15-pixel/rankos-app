@@ -114,7 +114,8 @@ export function validateSingleDeckObject(obj, validExamIds) {
       return { valid: false, error: `Card ${i + 1}: needs "front" and "back" (string or {en, hi}).` };
     }
   }
-  return { valid: true, error: null, data: obj };
+  const deckNumber = Number(obj.deck_number || obj.deckNumber) || Number(String(obj.slug || obj.title).match(/(?:deck|set)[-_ #]*(\d+)/i)?.[1]) || null;
+  return { valid: true, error: null, data: { ...obj, content_type: 'deck', ...(deckNumber ? { deck_number: deckNumber } : {}) } };
 }
 
 export function validateDeckJson(rawStr, validExamIds) {
@@ -123,6 +124,7 @@ export function validateDeckJson(rawStr, validExamIds) {
   const list = Array.isArray(parsed.value) ? parsed.value : [parsed.value];
   if (list.length === 0) return { valid: false, error: 'Deck array cannot be empty.', data: null };
   const seen = new Set();
+  const deckCounts = new Map();
   const validated = [];
   for (let i = 0; i < list.length; i++) {
     const res = validateSingleDeckObject(list[i], validExamIds);
@@ -130,7 +132,9 @@ export function validateDeckJson(rawStr, validExamIds) {
     const key = `${res.data.exam_id}__${res.data.slug}`;
     if (seen.has(key)) return { valid: false, error: `Duplicate deck "${key}".`, data: null };
     seen.add(key);
-    validated.push(res.data);
+    const deckNumber = res.data.deck_number || (deckCounts.get(res.data.exam_id) || 0) + 1;
+    deckCounts.set(res.data.exam_id, Math.max(deckCounts.get(res.data.exam_id) || 0, deckNumber));
+    validated.push({ ...res.data, deck_number: deckNumber, is_free: typeof res.data.is_free === 'boolean' ? res.data.is_free : deckNumber <= 2 });
   }
   return { valid: true, error: null, data: validated };
 }
@@ -224,7 +228,8 @@ export const SAMPLE_TEMPLATES = {
       year: 2024,
       shift_label: 'Shift 1',
       duration_minutes: 150,
-      is_free: false,
+      is_free: true,
+      starter_paper: true,
       cutoff_benchmark: 380,
       questions: [
         sampleQuestion('q1', 'Which organelle is known as the powerhouse of the cell?', 'किस कोशिकांग को कोशिका का पावरहाउस कहा जाता है?',
@@ -245,7 +250,8 @@ export const SAMPLE_TEMPLATES = {
       topic: 'Full Mock',
       year: 2026,
       duration_minutes: 120,
-      is_free: false,
+      is_free: true,
+      mock_number: 1,
       cutoff_benchmark: 165,
       questions: [
         sampleQuestion('q1', 'If x : 3 = 12 : 18, then x equals:', 'यदि x : 3 = 12 : 18 है, तो x बराबर है:',
@@ -281,6 +287,7 @@ export const SAMPLE_TEMPLATES = {
       title: 'AFCAT Formula Sprint',
       subject: 'Numerical Ability',
       category: 'formula',
+      deck_number: 1,
       is_free: true,
       cards: [
         { front: 'Sum of first n natural numbers?', back: 'Sₙ = n(n+1)/2' },
