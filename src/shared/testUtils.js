@@ -107,11 +107,11 @@ export function extractQuestionSubject(q, fallbackSubject = 'General') {
   const rawExplicit = q?.section || q?.subject;
   let raw = typeof rawExplicit === 'string' && rawExplicit.trim() ? rawExplicit.trim() : '';
   if (!raw && typeof q?.pyq_tag === 'string' && q.pyq_tag.includes('•')) {
-    const parts = q.pyq_tag.split('•').map((part) => part.trim()).filter(Boolean);
+    const parts = String(q.pyq_tag ?? '').split('•').map((part) => part.trim()).filter(Boolean);
     if (parts.length > 1) raw = parts[parts.length - 1];
   }
   if (!raw && typeof q?.id === 'string') {
-    const lowerId = q.id.toLowerCase();
+    const lowerId = String(q.id ?? '').toLowerCase();
     if (/-gk\d+$/.test(lowerId)) raw = 'GK';
     else if (/-gi\d+$/.test(lowerId)) raw = 'Reasoning';
     else if (/-qa\d+$/.test(lowerId)) raw = 'Quant';

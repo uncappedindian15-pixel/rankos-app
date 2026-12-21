@@ -251,7 +251,7 @@ export function OwnerAdminStudio({
       .sort((a, b) => b[1] - a[1])
       .slice(0, 6);
 
-    const q = userSearch.trim().toLowerCase();
+    const q = String(userSearch ?? '').trim().toLowerCase();
     const filtered = normalized
       .filter((u) => {
         if (userFilter === 'today' && !u.isActiveToday) return false;
@@ -447,7 +447,7 @@ export function OwnerAdminStudio({
   };
 
   const manageFilterMatch = (item) => {
-    const q = manageQuery.trim().toLowerCase();
+    const q = String(manageQuery ?? '').trim().toLowerCase();
     if (q) {
       const hay = `${item.title || ''} ${item.exam_id || ''} ${item.subject || ''} ${item.chapter || ''} ${item.slug || ''}`.toLowerCase();
       if (!hay.includes(q)) return false;
@@ -769,7 +769,7 @@ export function OwnerAdminStudio({
                     <div key={u.id} className="rk-surface p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="relative shrink-0">
-                          <CharacterAvatar avatarId={u.avatarId} size={44} fallbackInitial={u.displayName.charAt(0).toUpperCase()} />
+                          <CharacterAvatar avatarId={u.avatarId} size={44} fallbackInitial={String(u.displayName ?? '').charAt(0).toUpperCase()} />
                           {u.isActiveToday && (
                             <span
                               title="Active today"

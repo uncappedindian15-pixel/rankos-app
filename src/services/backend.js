@@ -167,6 +167,53 @@ function mapMistakeRow(row) {
 }
 
 // ---------------------------------------------------------------------------
+// PROFILE ROW ADAPTER (single snake_case → camelCase normalization layer)
+// ---------------------------------------------------------------------------
+// Every DB row read by the UI passes through here once; App code only ever
+// sees camelCase fields (selected_exam → selectedExam, full_name → displayName,
+// whatsapp_number → whatsappNumber, …). Fields that live in local state today
+// are exposed as null so the UI's typeof/Array guards keep local values —
+// they are never read as undefined mid-hydration.
+function mapProfileRow(profile, extras = {}) {
+  const selectedExam = profile?.selected_exam || null;
+  const avatarId = profile?.avatar_id || 'avatar_1';
+  return {
+    uid: profile?.id || null,
+    email: profile?.email || '',
+    fullName: profile?.full_name || '',
+    displayName: profile?.full_name || '',
+    avatarId,
+    avatar: avatarId,
+    selectedExam,
+    targetExam: selectedExam,
+    hasSelectedExam: Boolean(selectedExam),
+    whatsappNumber: profile?.whatsapp_number || '',
+    totalXp: Number(profile?.total_xp) || 0,
+    badges: Array.isArray(profile?.badges) ? profile.badges : [],
+    xp: typeof extras.xp === 'number' ? extras.xp : Number(profile?.total_xp) || 0,
+    completedAttempts: Array.isArray(extras.completedAttempts) ? extras.completedAttempts : [],
+    savedMistakes: Array.isArray(extras.savedMistakes) ? extras.savedMistakes : [],
+    // Local-progress mirrors — null means "no cloud value, keep local".
+    weeklyXp: null,
+    weekKey: null,
+    streak: null,
+    lastActiveDate: null,
+    examDates: null,
+    examDate: null,
+    focusSessionsCompleted: null,
+    masteredMistakeKeys: null,
+    mistakesClearedToday: null,
+    mistakesClearedDate: null,
+    bookmarkedNotes: null,
+    uiLang: null,
+    liteMode: null,
+    bestBlitzXp: null,
+    dailyGoals: null,
+    dailyGoalsDate: null,
+    cleanProfileV2: null
+  };
+}
+
 // AUTH SERVICE
 // ---------------------------------------------------------------------------
 
@@ -182,7 +229,7 @@ const authService = {
     if (!authUser) return null;
     const email = String(authUser.email || '').trim().toLowerCase();
     const meta = authUser.user_metadata || {};
-    const rawName = meta.full_name || meta.name || meta.avatar_name || email.split('@')[0] || 'Aspirant';
+    const rawName = String(meta.full_name || meta.name || meta.avatar_name || email.split('@')[0] || 'Aspirant');
     const nameParts = rawName.trim().split(/\s+/).filter(Boolean);
     const parsedFirst = nameParts.length > 1 && nameParts[0].toLowerCase() === 'the'
       ? nameParts[1]
@@ -282,7 +329,7 @@ const authService = {
     }
   },
   buildDemoUserFromEmail(email) {
-    const clean = email.trim().toLowerCase();
+    const clean = String(email ?? '').trim().toLowerCase();
     const prefix = clean.split('@')[0] || 'aspirant';
     const parts = prefix.replace(/[._-]+/g, ' ').split(' ').filter(Boolean);
     const firstName = isOwnerEmail(clean)
@@ -306,7 +353,12 @@ const authService = {
   },
   async signInWithGoogle() {
     // Google OAuth — full-page redirect flow; session settles via detectSessionInUrl.
-    return supabaseSignInWithGoogle();
+    // signInWithOAuth returns { provider, url } — NEVER treat that as a user
+    // object (it has no email/uid and crashed renders with
+    // "Cannot read properties of undefined (reading 'toLowerCase')").
+    await supabaseSignInWithGoogle();
+    const session = await getAuthSession();
+    return session?.user ? this.normalizeUser(session.user) : null;
   },
   async checkRedirectResult() {
     const session = await getAuthSession();
@@ -523,16 +575,7 @@ const dbService = {
       const completedAttempts = (attemptsRes.data || []).map(mapAttemptRow);
       const savedMistakes = (mistakesRes.data || []).map(mapMistakeRow);
 
-      const data = {
-        ...profile,
-        xp,
-        completedAttempts,
-        savedMistakes,
-        targetExam: profile.selected_exam || null,
-        hasSelectedExam: Boolean(profile.selected_exam),
-        avatarId: profile.avatar_id || 'avatar_1',
-        displayName: profile.full_name || ''
-      };
+      const data = mapProfileRow(profile, { xp, completedAttempts, savedMistakes });
       return { status: 'found', data };
     } catch (err) {
       console.warn('[RankVolt] fetchUserProfile network error:', err);

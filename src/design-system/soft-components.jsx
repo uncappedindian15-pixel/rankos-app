@@ -58,7 +58,7 @@ export function DayStrip({ days = [], label = 'Last 7 days' }) {
 /* ---------- Avatar ----------
    children: an SVG or emoji-free illustration. Falls back to initials. Min 44px when interactive. */
 export function Avatar({ name = '', children, size = 56, ring = false, className = '' }) {
-  const initials = name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
+  const initials = String(name ?? '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
   return (
     <span
       role="img"

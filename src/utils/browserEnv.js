@@ -17,7 +17,7 @@ export function getChromeIntentUrl(href) {
 
 export function getBrowserEnv(userAgent = readUserAgent()) {
   const ua = String(userAgent || '');
-  const lower = ua.toLowerCase();
+  const lower = String(ua ?? '').toLowerCase();
   const isTelegram = /telegram/i.test(ua);
   const isInstagram = /instagram/i.test(ua);
   const isFacebook = /fban|fbav|fb_iab|fb4a/i.test(ua);

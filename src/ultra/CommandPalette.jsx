@@ -41,7 +41,7 @@ export function UltraCommandPalette({
   }, [open]);
 
   const results = useMemo(() => {
-    const term = q.trim().toLowerCase();
+    const term = String(q ?? '').trim().toLowerCase();
     const tools = [
       { id: 'tool-blitz', kind: 'Tool', icon: Zap, title: '60-Sec Speed Blitz', sub: 'Rapid-fire combo XP arcade', action: () => onJumpTool('blitz') },
       { id: 'tool-focus', kind: 'Tool', icon: Clock, title: 'Focus Timer (Pomodoro)', sub: '25m / 50m deep focus blocks (+25 XP)', action: () => onJumpTool('focus') },
@@ -66,11 +66,11 @@ export function UltraCommandPalette({
 
     const matched = [];
     tools.forEach((t) => {
-      if (t.title.toLowerCase().includes(term) || t.sub.toLowerCase().includes(term)) matched.push(t);
+      if (String(t.title ?? '').toLowerCase().includes(term) || String(t.sub ?? '').toLowerCase().includes(term)) matched.push(t);
     });
     exams.forEach((ex) => {
       if (
-        ex.name.toLowerCase().includes(term) ||
+        String(ex.name ?? '').toLowerCase().includes(term) ||
         String(ex.fullName || '').toLowerCase().includes(term) ||
         String(ex.category || '').toLowerCase().includes(term)
       ) {
@@ -90,9 +90,9 @@ export function UltraCommandPalette({
       reg.subjects.forEach((s) => {
         s.chapters.forEach((ch) => {
           if (
-            ch.name.toLowerCase().includes(term) ||
+            String(ch.name ?? '').toLowerCase().includes(term) ||
             String(ch.focus || '').toLowerCase().includes(term) ||
-            s.name.toLowerCase().includes(term)
+            String(s.name ?? '').toLowerCase().includes(term)
           ) {
             matched.push({
               id: `ch-${s.name}-${ch.slug}`,

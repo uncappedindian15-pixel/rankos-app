@@ -1,6 +1,6 @@
 // RankVolt shell cache — bump on release; activation purges every other
 // cache including legacy `rankos-*` entries from the old brand.
-const CACHE_NAME = 'rankvolt-v1';
+const CACHE_NAME = 'rankvolt-v2';
 const SHELL_URLS = [
   '/',
   '/index.html',
