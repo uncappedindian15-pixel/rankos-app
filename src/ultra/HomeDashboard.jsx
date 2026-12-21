@@ -12,7 +12,6 @@ import {
   X
 } from 'lucide-react';
 import { BENTO_CONTAINER, BENTO_ITEM } from './motion';
-import { AtmosphericQuoteCard } from './WarPrimitives';
 import { ExamCockpitCard } from './ExamCockpitCard';
 import { computeUserLevelStats, formatCount } from '../shared/testUtils';
 import { playChime, playSoftTap, playTick } from './sound';
@@ -56,7 +55,6 @@ export function UltraHomeDashboard({
   helpers
 }) {
   const {
-    INITIAL_GK_CAPSULES,
     getLocalDateKey,
     isSubjectWisePyq,
     compareFullPyqs,
@@ -73,10 +71,8 @@ export function UltraHomeDashboard({
     notes = [],
     dailyGoals = [],
     streakDays = 0,
-    gkCapsules = INITIAL_GK_CAPSULES,
     examDates = {}
   } = appState;
-  const [gkIndex, setGkIndex] = useState(0);
   const [editingDate, setEditingDate] = useState(false);
   const [dateDraft, setDateDraft] = useState(examDates[safeExam.id] || '');
 
@@ -195,8 +191,6 @@ export function UltraHomeDashboard({
 
   const firstQueueTest = upNextQueue.find((item) => item.kind === 'test')?.test || null;
   const primaryTest = firstQueueTest || unattemptedChapterSets[0] || unattemptedOfficialPyqs[0] || chapterSets[0] || officialPyqs[0] || subjectPyqs[0] || fullMocks[0] || null;
-  const capsuleCount = Array.isArray(gkCapsules) ? gkCapsules.length : 0;
-  const currentGk = capsuleCount > 0 ? gkCapsules[gkIndex % capsuleCount] : null;
 
   const launchPrimary = () => {
     if (unfinishedTest) {
@@ -396,11 +390,6 @@ export function UltraHomeDashboard({
         })}
       </m.section>
 
-      {currentGk && (
-        <m.section variants={BENTO_ITEM} aria-label="Knowledge capsule">
-          <AtmosphericQuoteCard tag={currentGk.tag} title={currentGk.title} body={currentGk.summary || currentGk.fact} indexLabel={`${(gkIndex % capsuleCount) + 1}/${capsuleCount}`} onPrev={() => setGkIndex((index) => (index - 1 + capsuleCount) % capsuleCount)} onNext={() => setGkIndex((index) => (index + 1) % capsuleCount)} />
-        </m.section>
-      )}
     </m.div>
   );
 }

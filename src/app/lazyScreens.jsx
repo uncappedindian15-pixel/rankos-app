@@ -34,6 +34,10 @@ const noFallback = null;
 const named = (loader, key) => lazy(() => loader().then((m) => ({ default: m[key] })));
 
 // Heavy full screens
+export const UltraHomeDashboard = withSuspense(
+  named(() => import('../ultra/HomeDashboard.jsx'), 'UltraHomeDashboard'),
+  <ScreenFallback />
+);
 export const TestEngineScreen = withSuspense(
   named(() => import('../features/cbt-engine/TestEngine.jsx'), 'TestEngineScreen'),
   <ScreenFallback />
@@ -74,10 +78,6 @@ export const UltraCommandPalette = withSuspense(
 );
 export const PassModal = withSuspense(
   named(() => import('../features/billing/PassModal.jsx'), 'PassModal'),
-  noFallback
-);
-export const GuestAuthSheet = withSuspense(
-  named(() => import('../ultra/GuestAuthSheet.jsx'), 'GuestAuthSheet'),
   noFallback
 );
 export const InstallBottomSheet = withSuspense(

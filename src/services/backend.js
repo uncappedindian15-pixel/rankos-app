@@ -34,8 +34,6 @@ export const APP_NAME = APP_CONFIG.APP_NAME;
 export { OWNER_EMAIL };
 export const STORAGE_KEY = 'rankvolt_prod_state_v1';
 export const ACTIVE_TEST_KEY = 'rankvolt_active_test_v1';
-const GUEST_ID_KEY = 'rankvolt_guest_id_v1';
-const GUEST_HANDOFF_KEY = 'rankvolt_guest_handoff_v1';
 const CATALOG_CACHE_KEY = 'rankvolt_catalog_cache_v1';
 const CATALOG_CACHE_TTL_MS = 15 * 60 * 1000;
 
@@ -220,7 +218,7 @@ function mapProfileRow(profile, extras = {}) {
 const authService = {
   isAdmin(user) {
     // Owner-only, derived from the locked owner email (matches is_admin() RLS).
-    return Boolean(user && !user.isDemo && !user.isGuest && isOwnerEmail(user.email));
+    return Boolean(user && isOwnerEmail(user.email));
   },
   isOwner(user) {
     return this.isAdmin(user);
@@ -251,105 +249,6 @@ const authService = {
   // Back-compat alias used by older call sites.
   normalizeFirebaseUser(authUser) {
     return this.normalizeUser(authUser);
-  },
-  buildGuestUser() {
-    let uid = 'guest_local';
-    try {
-      uid = window.localStorage.getItem(GUEST_ID_KEY) || `guest_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
-      window.localStorage.setItem(GUEST_ID_KEY, uid);
-    } catch {
-      // A stable-enough in-memory guest id is fine when storage is blocked.
-    }
-    return {
-      uid,
-      email: 'guest@local.rankvolt',
-      firstName: 'Guest',
-      displayName: 'Guest Aspirant',
-      photoURL: '',
-      photoInitial: 'G',
-      provider: 'guest_local',
-      isDemo: true,
-      isGuest: true
-    };
-  },
-  saveGuestHandoff({ state, activeTest = null, pendingAction = null } = {}) {
-    if (!state || typeof state !== 'object') return false;
-    const progress = {
-      targetExamId: state.targetExamId || null,
-      hasSelectedExam: Boolean(state.hasSelectedExam),
-      attempts: Array.isArray(state.attempts) ? state.attempts.slice(0, 50) : [],
-      mistakes: Array.isArray(state.mistakes) ? state.mistakes.slice(0, 100) : [],
-      masteredMistakeKeys: Array.isArray(state.masteredMistakeKeys) ? state.masteredMistakeKeys.slice(0, 500) : [],
-      mistakesClearedToday: state.mistakesClearedToday || 0,
-      mistakesClearedDate: state.mistakesClearedDate || null,
-      bookmarkedNotes: Array.isArray(state.bookmarkedNotes) ? state.bookmarkedNotes : [],
-      examDates: state.examDates || {},
-      dailyGoals: Array.isArray(state.dailyGoals) ? state.dailyGoals : [],
-      dailyGoalsDate: state.dailyGoalsDate || getLocalDateKey(),
-      streakDays: state.streakDays || 0,
-      lastActiveDate: state.lastActiveDate || null,
-      xp: state.xp || 0,
-      weeklyXp: state.weeklyXp || 0,
-      weekKey: state.weekKey || getISOWeekKey(),
-      focusSessionsCompleted: state.focusSessionsCompleted || 0,
-      bestBlitzXp: state.bestBlitzXp || 0,
-      avatarId: state.avatarId || 'sky_fox',
-      equippedBadgeId: state.equippedBadgeId || null,
-      userVotes: state.userVotes || {},
-      theme: state.theme || 'dark',
-      uiLang: state.uiLang || 'en',
-      liteMode: Boolean(state.liteMode)
-    };
-    const payload = { version: 1, savedAt: Date.now(), progress, activeTest, pendingAction };
-    try {
-      const serialized = JSON.stringify(payload);
-      window.sessionStorage?.setItem(GUEST_HANDOFF_KEY, serialized);
-      window.localStorage?.setItem(GUEST_HANDOFF_KEY, serialized);
-      return true;
-    } catch {
-      return false;
-    }
-  },
-  readGuestHandoff() {
-    try {
-      const raw = window.sessionStorage?.getItem(GUEST_HANDOFF_KEY) || window.localStorage?.getItem(GUEST_HANDOFF_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      return parsed && typeof parsed === 'object' ? parsed : null;
-    } catch {
-      return null;
-    }
-  },
-  clearGuestHandoff() {
-    try {
-      window.sessionStorage?.removeItem(GUEST_HANDOFF_KEY);
-      window.localStorage?.removeItem(GUEST_HANDOFF_KEY);
-    } catch {
-      // Best-effort cleanup only.
-    }
-  },
-  buildDemoUserFromEmail(email) {
-    const clean = String(email ?? '').trim().toLowerCase();
-    const prefix = clean.split('@')[0] || 'aspirant';
-    const parts = prefix.replace(/[._-]+/g, ' ').split(' ').filter(Boolean);
-    const firstName = isOwnerEmail(clean)
-      ? 'Pushpendra'
-      : parts[0]
-        ? parts[0].charAt(0).toUpperCase() + parts[0].slice(1)
-        : 'Aspirant';
-    const displayName = isOwnerEmail(clean)
-      ? 'Pushpendra Singh'
-      : parts.map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(' ') || 'Aspirant';
-    return {
-      uid: `demo_${clean.replace(/[^a-z0-9]/g, '_')}`,
-      email: clean,
-      firstName,
-      displayName,
-      photoURL: '',
-      photoInitial: firstName.charAt(0).toUpperCase(),
-      provider: 'demo_preview',
-      isDemo: true
-    };
   },
   async signInWithGoogle() {
     // Google OAuth — full-page redirect flow; session settles via detectSessionInUrl.
@@ -536,7 +435,7 @@ const dbService = {
    */
   async fetchUserProfile(uid) {
     const client = sb();
-    if (!client || !uid || uid.startsWith('demo_')) return { status: 'not_found', data: null };
+    if (!client || !uid) return { status: 'not_found', data: null };
     try {
       const profileRes = await fetchProfile(uid);
       if (profileRes.status === 'error') return { status: 'error', data: null, error: profileRes.error };
@@ -589,7 +488,7 @@ const dbService = {
    * existing choice during async hydration (no auto-selection, no overwrite).
    */
   async saveUserProfile(uid, profileData) {
-    if (!uid || uid.startsWith('demo_')) return false;
+    if (!uid) return false;
     const patch = {};
     const displayName = profileData?.user?.displayName || profileData?.user?.firstName;
     if (displayName) patch.full_name = String(displayName).slice(0, 120);
@@ -601,7 +500,7 @@ const dbService = {
 
   /** Optional WhatsApp number from profile settings (own row only). */
   async saveWhatsAppNumber(uid, number) {
-    if (!uid || uid.startsWith('demo_')) return false;
+    if (!uid) return false;
     const clean = String(number || '').replace(/[^\d+\-\s()]/g, '').slice(0, 20);
     return saveProfilePatch(uid, { whatsapp_number: clean || null });
   },
@@ -616,7 +515,7 @@ const dbService = {
     // attempts + mistake vault rows are deleted, profile fields are blanked.
     // (Deleting auth.users itself requires a server workflow.)
     const client = sb();
-    if (!client || !uid || uid.startsWith('demo_')) return false;
+    if (!client || !uid) return false;
     try {
       await client.from('mistake_vault').delete().eq('user_id', uid);
       await client.from('attempts').delete().eq('user_id', uid);

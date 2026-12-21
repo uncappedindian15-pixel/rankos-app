@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import {
   Menu, Search, Sun, Moon, ChevronDown, Zap, Timer, RotateCcw,
-  Play, Trophy, X, Sparkles, Shield, Target, Volume2, VolumeX, Download, LogIn
+  Play, Trophy, X, Sparkles, Shield, Target, Volume2, VolumeX, Download
 } from 'lucide-react';
 import { ULTRA_SPRINGS, UltraRankEmblem, AnimatedNumber, computeRoadmapState } from './motion';
 import { isSoundEnabled, toggleSoundEnabled, playTick } from './sound';
@@ -181,8 +181,6 @@ export function UltraTopBar({
   onOpenLeaderboard,
   onOpenAvatarPicker,
   CharacterAvatarComponent,
-  isGuest = false,
-  onSignIn,
   canInstall = false,
   onInstallApp
 }) {
@@ -256,9 +254,6 @@ export function UltraTopBar({
                     {appState.user ? `Hello, ${appState.user.firstName || 'Aspirant'}` : 'RankVolt'}
                   </span>
                 </span>
-                <span className="hidden sm:inline-flex px-1.5 py-0.5 rounded-md text-[9px] font-mono-num font-extrabold uppercase tracking-widest rk-pill-gold shrink-0">
-                  {isDark ? 'NOVA' : 'PLATINUM'}
-                </span>
               </div>
               <span className="hidden sm:block text-[10px] font-medium text-[var(--rk-muted)] mt-0.5 break-words leading-tight">
                 {targetExam ? `Active Mission · ${targetExam.name}` : 'Ready for your next sprint'}
@@ -266,29 +261,6 @@ export function UltraTopBar({
             </div>
           </button>
         </div>
-
-        {/* Tablet Center Nav (md only; lg+ uses sculpted Left OS Rail!) */}
-        {!isAdminMode && (
-          <nav aria-label="Tablet navigation" className="hidden md:flex lg:hidden items-center gap-1">
-            {navTabs.map((item) => {
-              const Icon = item.icon;
-              const active = activeTab === item.id && !specialView && (item.id === 'practice' || !selectedExamId);
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onSelectTab(item.id)}
-                  className={`rk-tab-transition relative px-3.5 h-9 rounded-rk-sm text-xs font-bold flex items-center gap-1.5 ${
-                    active ? 'text-[var(--rk-ink)] rk-pill-gold' : 'text-[var(--rk-muted)]'
-                  }`}
-                >
-                  <Icon size={14} />
-                  <span>{tUi[item.id] || item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-        )}
 
         {/* Right HUD Controls */}
         <div className="flex items-center gap-1.5 shrink-0">
@@ -302,18 +274,6 @@ export function UltraTopBar({
             >
               <Download size={13} />
               <span>Install · 2MB</span>
-            </m.button>
-          )}
-          {isGuest && (
-            <m.button
-              type="button"
-              whileTap={{ scale: 0.94 }}
-              onClick={onSignIn}
-              className="rk-btn-primary w-[44px] h-[44px] sm:h-9 sm:w-auto px-0 sm:px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap"
-              title="Sign in to save progress"
-            >
-              <LogIn size={13} />
-              <span className="hidden sm:inline">Sign In</span>
             </m.button>
           )}
           {targetExam && (

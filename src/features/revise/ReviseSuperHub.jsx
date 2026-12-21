@@ -36,8 +36,6 @@ export function ReviseSuperHub({
   onOpenNote,
   onExploreShortNotes,
   onPracticeMistakes,
-  isGuest = false,
-  onRequireSignIn
 }) {
   const { mistakes, exams, notes, bookmarkedNotes } = appState;
   const [examFilter, setExamFilter] = useState('All');
@@ -184,21 +182,10 @@ export function ReviseSuperHub({
                     <span>Drill Queue · {formatCount(filteredMistakes.length, 'mistake')}</span>
                   </button>
                 )}
-                {isGuest ? (
-                  <button
-                    type="button"
-                    onClick={() => onRequireSignIn?.({ action: 'mistakes' })}
-                    className="rk-btn-secondary min-h-[44px] px-3.5 rounded-full rk-caption font-bold flex items-center gap-1.5"
-                  >
-                    <Cloud size={14} />
-                    <span>Sync Vault</span>
-                  </button>
-                ) : (
-                  <span className="rk-pill-mint min-h-[36px] px-3 rounded-full rk-caption font-bold inline-flex items-center gap-1.5">
-                    <Cloud size={13} />
-                    <span>Cloud synced</span>
-                  </span>
-                )}
+                <span className="rk-pill-mint min-h-[36px] px-3 rounded-full rk-caption font-bold inline-flex items-center gap-1.5">
+                  <Cloud size={13} />
+                  <span>Cloud synced</span>
+                </span>
               </div>
             </div>
 

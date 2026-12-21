@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import {
-  Edit3, Trophy, Target, Sun, Moon, Globe, Zap, Bell, Download, LogIn,
+  Edit3, Trophy, Target, Sun, Moon, Globe, Zap, Bell, Download,
   ChevronRight, Shield, LogOut, Trash2, RotateCcw, AlertTriangle,
-  Sparkles, ArrowRight, FileText, BarChart3, Crown, MessageCircle, Check, X
+  Sparkles, ArrowRight, FileText, BarChart3, MessageCircle, Check, X
 } from 'lucide-react';
 import {
   BENTO_CONTAINER, BENTO_ITEM, AnimatedNumber,
@@ -29,8 +29,6 @@ export function UltraProfileScreen({
   onToggleLiteMode,
   isInstalledPwa,
   onInstallApp,
-  isGuest = false,
-  onSignIn,
   isInAppBrowser = false,
   pushStatus,
   pushBusy,
@@ -38,7 +36,6 @@ export function UltraProfileScreen({
   onOpenTargetPicker,
   onOpenAvatarPicker,
   onOpenLeaderboard,
-  onOpenPassModal,
   onOpenLegal,
   onLaunchWeakDrill,
   onExportMyData,
@@ -92,37 +89,21 @@ export function UltraProfileScreen({
   }, [attempts, tests]);
 
   const settingsRows = [
-    ...(isGuest
-      ? [{
-          icon: LogIn,
-          label: 'Save Progress & Sign In',
-          value: 'Google · optional',
-          onClick: onSignIn
-        }]
-      : []),
-    {
-      icon: Crown,
-      label: 'Unlock RankVolt Pass',
-      value: '₹199 · ₹449',
-      onClick: onOpenPassModal
-    },
     {
       icon: Target,
       label: 'Target Exam Pass',
       value: targetExam?.name || 'Select Exam',
       onClick: onOpenTargetPicker
     },
-    ...(isGuest
-      ? []
-      : [{
-          icon: MessageCircle,
-          label: 'WhatsApp Number',
-          value: appState.whatsappNumber || 'Add (optional)',
-          onClick: () => {
-            setWhatsappDraft(appState.whatsappNumber || '');
-            setWhatsappEdit(true);
-          }
-        }]),
+    {
+      icon: MessageCircle,
+      label: 'WhatsApp Number',
+      value: appState.whatsappNumber || 'Add (optional)',
+      onClick: () => {
+        setWhatsappDraft(appState.whatsappNumber || '');
+        setWhatsappEdit(true);
+      }
+    },
     {
       icon: isDark ? Sun : Moon,
       label: 'Appearance Theme',
@@ -504,9 +485,9 @@ export function UltraProfileScreen({
           >
             <div className="flex items-center gap-3">
               <span className="w-8 h-8 rounded-rk-sm pill-coral flex items-center justify-center">
-                {isGuest ? <LogIn size={15} /> : <LogOut size={15} />}
+                <LogOut size={15} />
               </span>
-              <span className="text-sm font-bold text-[var(--rk-danger-ink)]">{isGuest ? 'Sign In & Save Progress' : 'Sign Out'}</span>
+              <span className="text-sm font-bold text-[var(--rk-danger-ink)]">Sign Out</span>
             </div>
             <ChevronRight size={15} className="text-[var(--rk-danger-ink)]" />
           </button>

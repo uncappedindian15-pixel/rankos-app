@@ -113,14 +113,8 @@ export function OwnerAdminStudio({
   CharacterAvatarComponent
 }) {
   const {
-    INITIAL_GK_CAPSULES = [],
     INITIAL_EXAMS = [],
-    INITIAL_TESTS = [],
-    INITIAL_NOTES = [],
     EXAM_CHAPTER_REGISTRY = {},
-    SAMPLE_CHAPTER_5SET_BUNDLE = {},
-    SAMPLE_TEST_JSON = {},
-    SAMPLE_NOTE_JSON = {},
     validateTestJson,
     validateNoteJson,
     buildChapter5SetPrompt,
@@ -397,19 +391,6 @@ export function OwnerAdminStudio({
       void onRefreshCloud(true);
     } catch (err) {
       showToast(`Note publish failed: ${err?.message || 'Check Supabase RLS (owner sign-in required)'}`, 'error');
-    } finally {
-      setCloudBusy(null);
-    }
-  };
-
-  const handleUploadStarterSeedToCloud = async () => {
-    setCloudBusy('seed-cloud');
-    try {
-      await dbService.uploadStarterSeedPacks(INITIAL_EXAMS, INITIAL_TESTS, INITIAL_NOTES);
-      await onRefreshCloud(true);
-      showToast('All starter packs deployed to Supabase!', 'success');
-    } catch (err) {
-      showToast(`Seed upload failed: ${err?.message || 'Check Supabase RLS'}`, 'error');
     } finally {
       setCloudBusy(null);
     }
@@ -876,27 +857,6 @@ export function OwnerAdminStudio({
                       <Sparkles size={13} />
                       <span>Copy 5-Set AI Prompt</span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setLoadedTestFile(null);
-                        setTestJsonText(JSON.stringify(SAMPLE_CHAPTER_5SET_BUNDLE, null, 2));
-                      }}
-                      className="rk-btn-secondary px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5"
-                    >
-                      <FileJson size={13} className="text-blue-600" />
-                      <span>Load 5-Set Sample</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setLoadedTestFile(null);
-                        setTestJsonText(JSON.stringify(SAMPLE_TEST_JSON, null, 2));
-                      }}
-                      className="rk-btn-secondary px-3 py-1.5 rounded-full text-[11px] font-bold"
-                    >
-                      Single Sample
-                    </button>
                   </div>
                 </div>
               );
@@ -1134,9 +1094,6 @@ export function OwnerAdminStudio({
                     className="rk-btn-primary px-3.5 py-1.5 text-[11px] flex items-center gap-1.5"
                   >
                     <Sparkles size={13} /><span>Copy Chapter Note Prompt</span>
-                  </button>
-                  <button type="button" onClick={() => setNoteJsonText(JSON.stringify(SAMPLE_NOTE_JSON, null, 2))} className="rk-btn-secondary px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5">
-                    <FileJson size={13} className="text-blue-600" /><span>Load Sample</span>
                   </button>
                 </div>
               </div>
@@ -1467,27 +1424,6 @@ export function OwnerAdminStudio({
         <div className="space-y-5">
           <div className="rk-surface p-5 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-base font-extrabold">Cloud Starter Seed Sync</h3>
-                <span className="pill-mint text-[10px] font-extrabold px-2 py-0.5 rounded-full">6 Live Exams</span>
-              </div>
-              <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                Push SSC CGL, SBI PO, RRB NTPC, AAI JE ATC, NEET UG &amp; JEE Main starter PYQs and Short Notes into Supabase in one tap.
-              </p>
-            </div>
-            <button
-              type="button"
-              disabled={cloudBusy === 'seed-cloud' || cloudStatus !== 'live'}
-              onClick={handleUploadStarterSeedToCloud}
-              className="rk-btn-primary px-4 py-2.5 text-xs flex items-center gap-1.5 disabled:opacity-50"
-            >
-              {cloudBusy === 'seed-cloud' ? <Loader2 size={14} className="animate-spin" /> : <Database size={14} />}
-              <span>{cloudBusy === 'seed-cloud' ? 'Uploading Seed Packs...' : 'Upload Starter Seed Data to Cloud'}</span>
-            </button>
-          </div>
-
-          <div className="rk-surface p-5 flex flex-wrap items-center justify-between gap-3">
-            <div>
               <h3 className="text-base font-extrabold">Full Platform Backup</h3>
               <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Export or restore all {appState.exams.length} exams, tests, PYQs, short notes, and student votes.</p>
             </div>
@@ -1513,21 +1449,6 @@ export function OwnerAdminStudio({
                 <Upload size={14} /><span>Import Backup (.json)</span>
                 <input type="file" accept=".json,application/json" className="hidden" onChange={(e) => handleImportBackup(e.target.files?.[0])} />
               </label>
-            </div>
-          </div>
-
-          <div className="navy-card p-5 space-y-3">
-            <h3 className="text-sm font-extrabold text-sky-300 uppercase tracking-wider">Most Requested Exams (Coming Soon)</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {[...appState.exams].filter((e) => e.status === 'COMING_SOON').sort((a, b) => b.votes - a.votes).slice(0, 6).map((ex, i) => (
-                <div key={ex.id} className="bg-white/5 border border-white/10 rounded-2xl p-3 flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-extrabold text-white">#{i + 1} {ex.name}</p>
-                    <p className="text-[11px] text-slate-400">{ex.category}</p>
-                  </div>
-                  <span className="text-sm font-extrabold text-sky-300 tabular-nums">{ex.votes}</span>
-                </div>
-              ))}
             </div>
           </div>
 

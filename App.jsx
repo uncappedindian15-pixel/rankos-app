@@ -5,7 +5,6 @@ import { UltraLoginScreen, UltraOnboardingScreen } from './src/ultra/AuthAndOnbo
 import { BrowserEnvBanner } from './src/ultra/BrowserEnvBanner';
 import { NetworkStatus } from './src/ultra/NetworkStatus';
 import { getBrowserEnv } from './src/utils/browserEnv';
-import { UltraHomeDashboard } from './src/ultra/HomeDashboard';
 import { CatalogEmptyState } from './src/ultra/HomeComponents';
 import { safeLower, userVoteKey } from './src/shared/sessionSafety';
 import { AnimatedProgressRing, ScrollToTopPill, SculptedEmptyState } from './src/ultra/motion';
@@ -28,6 +27,7 @@ import { AppStateProvider } from './src/app/AppStateContext.jsx';
 import { AvatarArt, AVATARS } from './src/design-system/soft-avatars';
 // Lazy route/overlay boundaries (see src/app/lazyScreens.jsx). Same names and props as before.
 import {
+  UltraHomeDashboard,
   UltraExamsDirectory,
   UltraFocusTimerScreen,
   UltraSpeedBlitzScreen,
@@ -2448,7 +2448,7 @@ export default function App() {
     }
     setAppState((prev) => ({
       ...prev,
-      exams: prev.exams.map((ex) => (ex.id === examId ? { ...ex, votes: ex.votes + 1 } : ex)),
+      exams: prev.exams.map((ex) => (ex.id === examId ? { ...ex, votes: (ex.votes || 0) + 1 } : ex)),
       userVotes: {
         ...prev.userVotes,
         [emailKey]: [...(prev.userVotes[emailKey] || []), examId]
@@ -3271,6 +3271,9 @@ export default function App() {
                 notes={appState.notes.filter((n) => n.exam_id === resolvedSelectedExamId)}
                 attempts={appState.attempts}
                 bookmarkedNotes={appState.bookmarkedNotes}
+                catalogEmpty={catalogEmpty}
+                isOwner={isOwner}
+                onOpenOwnerStudio={() => setIsAdminMode(true)}
                 onToggleBookmark={handleToggleBookmarkNote}
                 innerTab={examInnerTab}
                 setInnerTab={(tab) => {
@@ -3997,6 +4000,9 @@ function ExamDetailScreen({
   tests,
   notes,
   attempts,
+  catalogEmpty = false,
+  isOwner = false,
+  onOpenOwnerStudio,
   bookmarkedNotes,
   onToggleBookmark,
   innerTab,
@@ -4788,7 +4794,7 @@ function ExamDetailScreen({
               {fullMocks.length > 0 ? (
                 <div className="space-y-3">{fullMocks.map((t) => renderTestCard(t, true))}</div>
               ) : catalogEmpty ? (
-                <div className="rk-surface"><CatalogEmptyState isOwner={isOwner} onOpenOwnerStudio={() => setIsAdminMode(true)} /></div>
+                <div className="rk-surface"><CatalogEmptyState isOwner={isOwner} onOpenOwnerStudio={onOpenOwnerStudio} /></div>
               ) : (
                 <div className="rk-surface p-7 sm:p-8 text-center space-y-3">
                   <div className="w-12 h-12 mx-auto rounded-2xl rk-surface-sunken flex items-center justify-center text-[var(--rk-muted)]">
@@ -4834,7 +4840,7 @@ function ExamDetailScreen({
               </div>
 
               {catalogEmpty ? (
-                <div className="rk-surface"><CatalogEmptyState isOwner={isOwner} onOpenOwnerStudio={() => setIsAdminMode(true)} /></div>
+                <div className="rk-surface"><CatalogEmptyState isOwner={isOwner} onOpenOwnerStudio={onOpenOwnerStudio} /></div>
               ) : chapterRegistry ? (
                 renderRegistrySubjectGrid('mock')
               ) : dynamicMockSubjectGroups.length > 0 ? (
@@ -5238,7 +5244,7 @@ function ExamDetailScreen({
               <div className="space-y-3">
                 {filteredFullPyqs.map((test) => renderTestCard(test, false))}
                 {filteredFullPyqs.length === 0 && (catalogEmpty ? (
-                  <div className="rk-surface"><CatalogEmptyState isOwner={isOwner} onOpenOwnerStudio={() => setIsAdminMode(true)} /></div>
+                  <div className="rk-surface"><CatalogEmptyState isOwner={isOwner} onOpenOwnerStudio={onOpenOwnerStudio} /></div>
                 ) : (
                   <div className="rk-surface p-8 text-center space-y-3">
                     <p className="text-sm font-semibold text-[var(--rk-muted)]">No full PYQ papers found for this year.</p>
@@ -5303,7 +5309,7 @@ function ExamDetailScreen({
                   })}
                 </div>
               ) : catalogEmpty ? (
-                <div className="rk-surface"><CatalogEmptyState isOwner={isOwner} onOpenOwnerStudio={() => setIsAdminMode(true)} /></div>
+                <div className="rk-surface"><CatalogEmptyState isOwner={isOwner} onOpenOwnerStudio={onOpenOwnerStudio} /></div>
               ) : (
                 <div className="rk-surface p-8 text-center space-y-2">
                   <div className="w-11 h-11 rounded-2xl pill-violet mx-auto flex items-center justify-center">

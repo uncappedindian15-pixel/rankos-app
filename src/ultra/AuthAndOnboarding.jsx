@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Check, Flame, Globe, Lock, Share2, ShieldCheck, Sparkles, Sun, Moon,
-  ThumbsUp, LogOut, Shield, BookOpen, FileText, Compass, Play
+  ArrowRight, Check, Flame, Globe, ShieldCheck, Sparkles, Sun, Moon,
+  LogOut, Shield, BookOpen, FileText, Compass
 } from 'lucide-react';
 import {
   ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, EclipseHalo,
@@ -12,15 +12,13 @@ import { TiltSpotlightCard } from './WarPrimitives';
 import { formatCount } from '../shared/testUtils';
 
 // ================================================================
-// ULTRA PRO MAX LOGIN SCREEN (NOVA Obsidian Dark <-> Platinum Sapphire Light)
+// RANKVOLT LOGIN SCREEN (Dark <-> Light)
 // ================================================================
 export function UltraLoginScreen({
   isDark,
   onToggleTheme,
   onGoogleSignIn,
   signingIn = false,
-  showDemoFallback = false,
-  onOpenDemoPicker,
   onOpenLegal,
   GoogleGIconComponent
 }) {
@@ -44,7 +42,7 @@ export function UltraLoginScreen({
           <div className="leading-none">
             <span className="font-display text-lg font-bold tracking-tight text-[var(--rk-ink)]">RankVolt</span>
             <span className="block text-[9px] font-bold uppercase tracking-[0.18em] text-[var(--rk-muted)] mt-0.5">
-              {isDark ? 'NOVA OBSIDIAN' : 'PLATINUM SAPPHIRE'}
+              Govt Exams · NEET · JEE
             </span>
           </div>
         </div>
@@ -56,7 +54,7 @@ export function UltraLoginScreen({
           className="rk-btn-secondary h-9 px-3.5 rounded-full text-xs font-bold flex items-center gap-2"
         >
           {isDark ? <Sun size={14} className="text-[var(--rk-onb-accent,#E6BE73)]" /> : <Moon size={14} className="text-[#2557F5]" />}
-          <span>{isDark ? 'Platinum Light' : 'NOVA Dark'}</span>
+          <span>{isDark ? 'Light' : 'Dark'}</span>
         </m.button>
       </header>
 
@@ -174,19 +172,6 @@ export function UltraLoginScreen({
                   <ArrowRight size={16} />
                 </m.button>
 
-                {showDemoFallback && onOpenDemoPicker && (
-                  <m.button
-                    type="button"
-                    whileHover={{ scale: 1.01 }}
-                    whileTap={{ scale: 0.97 }}
-                    transition={ULTRA_SPRINGS.tap}
-                    onClick={onOpenDemoPicker}
-                    className="w-full min-h-[48px] px-5 rounded-full rk-btn-secondary text-sm font-bold flex items-center justify-center gap-2"
-                  >
-                    <Play size={14} className="text-[var(--rk-accent)]" fill="currentColor" />
-                    <span>Explore Live Demo (No Sign-In)</span>
-                  </m.button>
-                )}
               </div>
 
               {/* Sculpted 3-Feature Trust Trio (Image 2 Hardware Squircles) */}
@@ -241,22 +226,16 @@ export function UltraOnboardingScreen({
   exams,
   tests,
   notes,
-  userVotes,
   isOwner,
   isDark,
   onToggleTheme,
-  onVote,
-  onShareReferral,
   onConfirmExam,
   onOpenAdmin,
   onSignOut
 }) {
   const isExamLive = (e) => String(e?.status || '').toUpperCase() === 'LIVE';
-  const hasVoted = (id) => (Array.isArray(userVotes) ? userVotes.includes(id) : !!userVotes?.[id]);
 
   const liveExams = useMemo(() => exams.filter(isExamLive), [exams]);
-  // Upcoming exams keep registry priority order — never sort by fake vote counts.
-  const upcomingExams = useMemo(() => exams.filter((e) => !isExamLive(e)), [exams]);
 
   // Strictly no default selection: the picker starts empty and the learner must
   // tap an exam before the "Enter Dashboard" dock appears.
@@ -466,71 +445,6 @@ export function UltraOnboardingScreen({
           </div>
         </div>
 
-        {/* Community Unlock Queue */}
-        {upcomingExams.length > 0 && (
-          <div className="space-y-4 pt-2">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--rk-gold-ink)]">
-                  Community Unlock Queue
-                </p>
-                <h2 className="rk-display-sm text-[var(--rk-ink)] mt-0.5">Vote What Launches Next</h2>
-              </div>
-              <span className="rk-pill-gold px-3 py-1 rounded-full text-[11px] font-bold">
-                Aspirant Powered
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {upcomingExams.map((ex) => {
-                const voted = hasVoted(ex.id);
-                return (
-                  <m.div
-                    key={ex.id}
-                    variants={BENTO_ITEM}
-                    className="rk-surface p-4 sm:p-5 flex flex-col justify-between gap-3.5"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)] flex items-center gap-1">
-                            <Lock size={10} /> Coming Soon
-                          </span>
-                        </div>
-                        <h3 className="font-display text-base font-bold text-[var(--rk-ink)] mt-1.5">
-                          {ex.name}
-                        </h3>
-                        <p className="text-xs text-[var(--rk-muted)] mt-0.5">
-                          {ex.fullName || ex.tagline || 'Full bilingual PYQs & 5-Set chapter ladder'}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <m.button
-                          type="button"
-                          whileTap={{ scale: 0.92 }}
-                          transition={ULTRA_SPRINGS.bounce}
-                          onClick={() => onVote(ex.id)}
-                          className={`min-h-[38px] px-3.5 rounded-rk-sm text-xs font-bold flex items-center gap-1.5 ${
-                            voted ? 'rk-pill-gold' : 'rk-btn-secondary'
-                          }`}
-                        >
-                          <ThumbsUp size={13} />
-                          <span>{voted ? 'Backed' : 'Vote'}</span>
-                        </m.button>
-                        {onShareReferral && (
-                          <button type="button" onClick={() => onShareReferral(ex.id)} className="w-10 min-h-[38px] rounded-rk-sm rk-btn-secondary flex items-center justify-center" aria-label={`Share ${ex.name} referral link`}>
-                            <Share2 size={14} />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-
-                  </m.div>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </m.main>
 
       {/* Sticky Glass Bottom Confirmation Bar */}
