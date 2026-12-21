@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { m, AnimatePresence, MotionConfig, useReducedMotion, useMotionValue, useTransform } from 'framer-motion';
 import { UltraLeftOsRail, UltraTopBar, UltraMobileDock, UltraQuickLaunchSheet } from './src/ultra/NavigationShell';
-import { UltraOnboardingScreen } from './src/ultra/AuthAndOnboarding';
+import { UltraLoginScreen, UltraOnboardingScreen } from './src/ultra/AuthAndOnboarding';
 import { BrowserEnvBanner } from './src/ultra/BrowserEnvBanner';
 import { NetworkStatus } from './src/ultra/NetworkStatus';
 import { getBrowserEnv } from './src/utils/browserEnv';
@@ -17,7 +17,6 @@ import {
   STORAGE_KEY,
   ACTIVE_TEST_KEY,
   IS_LOCAL_DEV,
-  IS_PREVIEW_HOST,
   authService,
   dbService
 } from './src/services/backend';
@@ -39,11 +38,9 @@ import {
   UltraAvatarShowcaseModal,
   UltraTargetExamModal,
   UltraConfirmModal,
-  PassModal,
   ReviseSuperHub,
   TestEngineScreen,
   ScorecardScreen,
-  GuestAuthSheet,
   InstallBottomSheet
 } from './src/app/lazyScreens.jsx';
 
@@ -84,7 +81,6 @@ import {
   Download,
   RotateCcw,
   LogOut,
-  LogIn,
   ThumbsUp,
   Play,
   Pause,
@@ -138,13 +134,6 @@ const UI_I18N = {
   }
 };
 
-const INITIAL_GK_CAPSULES = [
-  { id: 'gk1', tag: 'Polity', title: 'Article 324 — Election Commission of India', summary: 'Establishes an independent Election Commission to conduct Parliament, State Legislature, President & VP elections.' },
-  { id: 'gk2', tag: 'Economy', title: 'Repo Rate vs Reverse Repo Rate (RBI)', summary: 'Repo = rate at which RBI lends to commercial banks; Reverse Repo = rate at which RBI borrows from banks to absorb liquidity.' },
-  { id: 'gk3', tag: 'Science', title: 'ISRO Aditya-L1 Solar Mission', summary: 'India’s first space-based solar observatory placed in a halo orbit around Sun-Earth Lagrange Point L1 (~1.5 million km).' },
-  { id: 'gk4', tag: 'Geography', title: 'Tropic of Cancer Passes Through 8 Indian States', summary: 'Shortcut "MiTra Par GamCha JhaR": Mizoram, Tripura, WB, Rajasthan, Gujarat, MP, Chhattisgarh, Jharkhand.' },
-  { id: 'gk5', tag: 'Defence', title: 'Exercise Yudh Abhyas & Shakti', summary: 'Yudh Abhyas = India–USA Army exercise; Shakti = India–France Army exercise; Varuna = India–France Navy.' }
-];
 
 function getISOWeekKey(date = new Date()) {
   const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
@@ -517,44 +506,6 @@ function buildChapterNotePrompt(examId, subjectName, chObj) {
 Cover all high-yield areas thoroughly (4-6 crisp sections): ${chObj.focus}.`;
 }
 
-const SAMPLE_CHAPTER_5SET_BUNDLE = {
-  bundle_type: 'chapter_5sets',
-  exam_id: 'aai-je-atc',
-  subject: 'Physics',
-  chapter_slug: 'electromagnetic-waves',
-  chapter: 'Electromagnetic Waves',
-  category: 'Mock',
-  mock_type: 'chapter',
-  year: 2026,
-  duration_minutes: 18,
-  marks_positive: 1,
-  marks_negative: 0,
-  sets: [1, 2, 3, 4, 5].map((num) => ({
-    set_number: num,
-    level: CHAPTER_SET_LADDER[num - 1].level,
-    questions: [
-      {
-        id: `emw-s${num}-q1`,
-        pyq_tag: `AAI ATC Mock • Set ${num}`,
-        difficulty: num <= 2 ? 'Easy' : num <= 4 ? 'Medium' : 'Hard',
-        question: {
-          en: `[Sample Set ${num}] In free space, if the electric field amplitude of an EM wave is $E_0 = 60\\text{ V/m}$, what is the magnetic field amplitude $B_0$?`,
-          hi: `[नमूना सेट ${num}] निर्वात में यदि किसी विद्युतचुंबकीय तरंग का विद्युत क्षेत्र आयाम $E_0 = 60\\text{ V/m}$ है, तो चुंबकीय क्षेत्र आयाम $B_0$ क्या होगा?`
-        },
-        options: {
-          en: ['$2 \\times 10^{-7}\\text{ T}$', '$1.8 \\times 10^{10}\\text{ T}$', '$5 \\times 10^{-7}\\text{ T}$', '$3 \\times 10^{-8}\\text{ T}$'],
-          hi: ['$2 \\times 10^{-7}\\text{ T}$', '$1.8 \\times 10^{10}\\text{ T}$', '$5 \\times 10^{-7}\\text{ T}$', '$3 \\times 10^{-8}\\text{ T}$']
-        },
-        correct_index: 0,
-        solution: {
-          short_trick: 'Direct Ratio: $B_0 = E_0 / c = 60 / (3 \\times 10^8) = 2 \\times 10^{-7}\\text{ T}$.',
-          detailed: 'For an electromagnetic wave in vacuum, $E_0 / B_0 = c = 3 \\times 10^8\\text{ m/s}$. Hence $B_0 = 60 / (3 \\times 10^8) = 20 \\times 10^{-8} = 2 \\times 10^{-7}\\text{ T}$.',
-          exam_trap: 'Never multiply $E_0$ by $c$! Remember $E_0 = c B_0$, so $B_0$ is always tiny ($\\sim 10^{-7}$).'
-        }
-      }
-    ]
-  }))
-};
 
 function getMockType(test) {
   if (!test || test.category !== 'Mock') return null;
@@ -815,34 +766,34 @@ function getGreetingPrefix() {
 const INITIAL_EXAMS = [
   // ACTIVE LAUNCH ORDER (mobile picker priority): AAI JE (ATC) → AFCAT → ICG CGCAT →
   // UPSC CDS → UPSC NDA → SSC CGL/CHSL → RRB NTPC → NEET UG → JEE Main, then the rest.
-  { id: 'aai-je-atc', name: 'AAI JE (ATC)', fullName: 'Airports Authority of India Air Traffic Control', category: 'Defence & Aviation', status: 'LIVE', votes: 156, accent: '#0EA5E9' },
-  { id: 'afcat', name: 'AFCAT', fullName: 'Air Force Common Admission Test', category: 'Defence & Aviation', status: 'LIVE', votes: 77, accent: '#0EA5E9' },
-  { id: 'icg-cgcat', name: 'ICG Assistant Commandant (CGCAT)', fullName: 'Indian Coast Guard Assistant Commandant (CGCAT)', category: 'Defence & Aviation', status: 'LIVE', votes: 0, accent: '#0891B2' },
-  { id: 'upsc-cds', name: 'UPSC CDS', fullName: 'Combined Defence Services', category: 'Defence & Aviation', status: 'LIVE', votes: 91, accent: '#1D4ED8' },
-  { id: 'upsc-nda', name: 'UPSC NDA', fullName: 'National Defence Academy & NA', category: 'Defence & Aviation', status: 'LIVE', votes: 83, accent: '#2563EB' },
-  { id: 'ssc-cgl', name: 'SSC CGL', fullName: 'Combined Graduate Level', category: 'SSC', status: 'LIVE', votes: 142, accent: '#2563EB' },
-  { id: 'ssc-chsl', name: 'SSC CHSL', fullName: 'Combined Higher Secondary Level', category: 'SSC', status: 'LIVE', votes: 98, accent: '#3B82F6' },
-  { id: 'rrb-ntpc', name: 'RRB NTPC', fullName: 'Non-Technical Popular Categories', category: 'Railways', status: 'LIVE', votes: 135, accent: '#2563EB' },
-  { id: 'neet-ug', name: 'NEET UG', short: 'NEET', fullName: 'National Eligibility cum Entrance Test (Medical)', category: 'Medical & Engg', status: 'LIVE', votes: 214, accent: '#10B981' },
-  { id: 'jee-main', name: 'JEE Main', fullName: 'Joint Entrance Examination (NITs, IIITs & GFTIs)', category: 'Medical & Engg', status: 'LIVE', votes: 198, accent: '#6366F1' },
-  { id: 'jee-advanced', name: 'JEE Advanced', fullName: 'Joint Entrance Examination for IITs', category: 'Medical & Engg', status: 'COMING_SOON', votes: 147, accent: '#8B5CF6' },
-  { id: 'ssc-cpo', name: 'SSC CPO', fullName: 'Sub-Inspector in Delhi Police & CAPF', category: 'SSC', status: 'COMING_SOON', votes: 64, accent: '#0EA5E9' },
-  { id: 'ssc-mts', name: 'SSC MTS', fullName: 'Multi-Tasking Staff & Havaldar', category: 'SSC', status: 'COMING_SOON', votes: 71, accent: '#0284C7' },
-  { id: 'ssc-gd', name: 'SSC GD Constable', fullName: 'General Duty Constable (CAPFs)', category: 'SSC', status: 'COMING_SOON', votes: 89, accent: '#2563EB' },
-  { id: 'ssc-je', name: 'SSC JE', fullName: 'Junior Engineer (Civil/Mech/Elec)', category: 'SSC', status: 'COMING_SOON', votes: 53, accent: '#1D4ED8' },
-  { id: 'ssc-steno', name: 'SSC Stenographer', fullName: 'Grade C & D Stenographer', category: 'SSC', status: 'COMING_SOON', votes: 37, accent: '#38BDF8' },
-  { id: 'sbi-po', name: 'SBI PO', fullName: 'State Bank of India Probationary Officer', category: 'Banking', status: 'LIVE', votes: 128, accent: '#0284C7' },
-  { id: 'sbi-clerk', name: 'SBI Clerk', fullName: 'Junior Associate (Customer Support)', category: 'Banking', status: 'COMING_SOON', votes: 94, accent: '#0EA5E9' },
-  { id: 'ibps-po', name: 'IBPS PO', fullName: 'Probationary Officer / Management Trainee', category: 'Banking', status: 'COMING_SOON', votes: 112, accent: '#2563EB' },
-  { id: 'ibps-clerk', name: 'IBPS Clerk', fullName: 'CRP Clerical Cadre', category: 'Banking', status: 'COMING_SOON', votes: 79, accent: '#3B82F6' },
-  { id: 'ibps-rrb-po', name: 'IBPS RRB PO', fullName: 'Regional Rural Banks Officer Scale-I', category: 'Banking', status: 'COMING_SOON', votes: 67, accent: '#0284C7' },
-  { id: 'rbi-grade-b', name: 'RBI Grade B', fullName: 'Reserve Bank of India Officer Grade B', category: 'Banking', status: 'COMING_SOON', votes: 84, accent: '#1D4ED8' },
-  { id: 'lic-aao', name: 'LIC AAO', fullName: 'Assistant Administrative Officer', category: 'Banking', status: 'COMING_SOON', votes: 46, accent: '#0EA5E9' },
-  { id: 'rrb-alp', name: 'RRB ALP', fullName: 'Assistant Loco Pilot & Technician', category: 'Railways', status: 'COMING_SOON', votes: 88, accent: '#0284C7' },
-  { id: 'rrb-je', name: 'RRB JE', fullName: 'Railway Junior Engineer', category: 'Railways', status: 'COMING_SOON', votes: 61, accent: '#0EA5E9' },
-  { id: 'rrb-group-d', name: 'RRB Group D', fullName: 'Level-1 Track Maintainer & Posts', category: 'Railways', status: 'COMING_SOON', votes: 105, accent: '#3B82F6' },
-  { id: 'capf-ac', name: 'CAPF AC', fullName: 'Central Armed Police Forces Asst. Commandant', category: 'Defence & Aviation', status: 'COMING_SOON', votes: 52, accent: '#0284C7' },
-  { id: 'upsc-cse', name: 'UPSC CSE Prelims', fullName: 'Civil Services Examination (GS & CSAT)', category: 'UPSC & Teaching', status: 'COMING_SOON', votes: 119, accent: '#1D4ED8' },
+  { id: 'aai-je-atc', name: 'AAI JE (ATC)', fullName: 'Airports Authority of India Air Traffic Control', category: 'Defence & Aviation', status: 'LIVE', accent: '#0EA5E9' },
+  { id: 'afcat', name: 'AFCAT', fullName: 'Air Force Common Admission Test', category: 'Defence & Aviation', status: 'LIVE', accent: '#0EA5E9' },
+  { id: 'icg-cgcat', name: 'ICG Assistant Commandant (CGCAT)', fullName: 'Indian Coast Guard Assistant Commandant (CGCAT)', category: 'Defence & Aviation', status: 'LIVE', accent: '#0891B2' },
+  { id: 'upsc-cds', name: 'UPSC CDS', fullName: 'Combined Defence Services', category: 'Defence & Aviation', status: 'LIVE', accent: '#1D4ED8' },
+  { id: 'upsc-nda', name: 'UPSC NDA', fullName: 'National Defence Academy & NA', category: 'Defence & Aviation', status: 'LIVE', accent: '#2563EB' },
+  { id: 'ssc-cgl', name: 'SSC CGL', fullName: 'Combined Graduate Level', category: 'SSC', status: 'LIVE', accent: '#2563EB' },
+  { id: 'ssc-chsl', name: 'SSC CHSL', fullName: 'Combined Higher Secondary Level', category: 'SSC', status: 'LIVE', accent: '#3B82F6' },
+  { id: 'rrb-ntpc', name: 'RRB NTPC', fullName: 'Non-Technical Popular Categories', category: 'Railways', status: 'LIVE', accent: '#2563EB' },
+  { id: 'neet-ug', name: 'NEET UG', short: 'NEET', fullName: 'National Eligibility cum Entrance Test (Medical)', category: 'Medical & Engg', status: 'LIVE', accent: '#10B981' },
+  { id: 'jee-main', name: 'JEE Main', fullName: 'Joint Entrance Examination (NITs, IIITs & GFTIs)', category: 'Medical & Engg', status: 'LIVE', accent: '#6366F1' },
+  { id: 'jee-advanced', name: 'JEE Advanced', fullName: 'Joint Entrance Examination for IITs', category: 'Medical & Engg', status: 'COMING_SOON', accent: '#8B5CF6' },
+  { id: 'ssc-cpo', name: 'SSC CPO', fullName: 'Sub-Inspector in Delhi Police & CAPF', category: 'SSC', status: 'COMING_SOON', accent: '#0EA5E9' },
+  { id: 'ssc-mts', name: 'SSC MTS', fullName: 'Multi-Tasking Staff & Havaldar', category: 'SSC', status: 'COMING_SOON', accent: '#0284C7' },
+  { id: 'ssc-gd', name: 'SSC GD Constable', fullName: 'General Duty Constable (CAPFs)', category: 'SSC', status: 'COMING_SOON', accent: '#2563EB' },
+  { id: 'ssc-je', name: 'SSC JE', fullName: 'Junior Engineer (Civil/Mech/Elec)', category: 'SSC', status: 'COMING_SOON', accent: '#1D4ED8' },
+  { id: 'ssc-steno', name: 'SSC Stenographer', fullName: 'Grade C & D Stenographer', category: 'SSC', status: 'COMING_SOON', accent: '#38BDF8' },
+  { id: 'sbi-po', name: 'SBI PO', fullName: 'State Bank of India Probationary Officer', category: 'Banking', status: 'LIVE', accent: '#0284C7' },
+  { id: 'sbi-clerk', name: 'SBI Clerk', fullName: 'Junior Associate (Customer Support)', category: 'Banking', status: 'COMING_SOON', accent: '#0EA5E9' },
+  { id: 'ibps-po', name: 'IBPS PO', fullName: 'Probationary Officer / Management Trainee', category: 'Banking', status: 'COMING_SOON', accent: '#2563EB' },
+  { id: 'ibps-clerk', name: 'IBPS Clerk', fullName: 'CRP Clerical Cadre', category: 'Banking', status: 'COMING_SOON', accent: '#3B82F6' },
+  { id: 'ibps-rrb-po', name: 'IBPS RRB PO', fullName: 'Regional Rural Banks Officer Scale-I', category: 'Banking', status: 'COMING_SOON', accent: '#0284C7' },
+  { id: 'rbi-grade-b', name: 'RBI Grade B', fullName: 'Reserve Bank of India Officer Grade B', category: 'Banking', status: 'COMING_SOON', accent: '#1D4ED8' },
+  { id: 'lic-aao', name: 'LIC AAO', fullName: 'Assistant Administrative Officer', category: 'Banking', status: 'COMING_SOON', accent: '#0EA5E9' },
+  { id: 'rrb-alp', name: 'RRB ALP', fullName: 'Assistant Loco Pilot & Technician', category: 'Railways', status: 'COMING_SOON', accent: '#0284C7' },
+  { id: 'rrb-je', name: 'RRB JE', fullName: 'Railway Junior Engineer', category: 'Railways', status: 'COMING_SOON', accent: '#0EA5E9' },
+  { id: 'rrb-group-d', name: 'RRB Group D', fullName: 'Level-1 Track Maintainer & Posts', category: 'Railways', status: 'COMING_SOON', accent: '#3B82F6' },
+  { id: 'capf-ac', name: 'CAPF AC', fullName: 'Central Armed Police Forces Asst. Commandant', category: 'Defence & Aviation', status: 'COMING_SOON', accent: '#0284C7' },
+  { id: 'upsc-cse', name: 'UPSC CSE Prelims', fullName: 'Civil Services Examination (GS & CSAT)', category: 'UPSC & Teaching', status: 'COMING_SOON', accent: '#1D4ED8' },
 ]
 
 const EXAM_CATEGORIES = ['All', 'Medical & Engg', 'SSC', 'Banking', 'Railways', 'Defence & Aviation', 'UPSC & Teaching'];
@@ -850,1119 +801,15 @@ const EXAM_CATEGORIES = ['All', 'Medical & Engg', 'SSC', 'Banking', 'Railways', 
 // ================================================================
 // PRE-LOADED ULTRA-QUALITY BILINGUAL SEED DATA (6 LIVE EXAMS)
 // ================================================================
-const INITIAL_TESTS = [
-  // 1. NEET UG — PYQ Set (Biology + Physics + Chemistry)
-  {
-    id: 'neet-ug-pyq-1',
-    exam_id: 'neet-ug',
-    category: 'PYQ',
-    title: 'NEET UG — Biology, Physics & Chemistry PYQs',
-    subject: 'PCB Mixed',
-    topic: 'NCERT High-Yield Concepts',
-    year: 2024,
-    duration_minutes: 12,
-    marks_positive: 4,
-    marks_negative: 1,
-    questions: [
-      {
-        id: 'neet-q1',
-        pyq_tag: 'NEET UG 2024',
-        difficulty: 'Easy',
-        question: {
-          en: 'Which hormone is primarily responsible for triggering ovulation during the menstrual cycle?',
-          hi: 'मासिक धर्म चक्र के दौरान अंडोत्सर्ग (Ovulation) को प्रेरित करने के लिए मुख्य रूप से कौन सा हार्मोन उत्तरदायी है?'
-        },
-        options: {
-          en: ['FSH', 'LH (Luteinizing Hormone)', 'Progesterone', 'Oxytocin'],
-          hi: ['FSH', 'LH (ल्यूटिनाइजिंग हार्मोन)', 'प्रोजेस्टेरोन', 'ऑक्सीटोसिन']
-        },
-        correct_index: 1,
-        solution: {
-          short_trick: 'NCERT Direct: Day 14 = "LH Surge" -> Graafian follicle ruptures -> Ovulation.',
-          detailed: 'Rapid secretion of Luteinizing Hormone (LH) leading to its maximum level during the mid-cycle (around day 14), called the LH surge, induces rupture of the Graafian follicle and release of the ovum.',
-          exam_trap: 'FSH follicle growth karata hai, lekin rupture/ovulation ka main trigger LH surge hai. Dono ko swap mat karna.'
-        }
-      },
-      {
-        id: 'neet-q2',
-        pyq_tag: 'NEET UG 2024',
-        difficulty: 'Medium',
-        question: {
-          en: 'In Mendel’s dihybrid cross between round-yellow (RRYY) and wrinkled-green (rryy) pea seeds, what is the phenotypic ratio in the F2 generation?',
-          hi: 'गोल-पीले (RRYY) और झुर्रीदार-हरे (rryy) मटर के बीजों के बीच मेंडल के द्विसंकर क्रॉस में F2 पीढ़ी का फीनोटाइपिक अनुपात क्या होता है?'
-        },
-        options: {
-          en: ['3 : 1', '1 : 2 : 1', '9 : 3 : 3 : 1', '9 : 7'],
-          hi: ['3 : 1', '1 : 2 : 1', '9 : 3 : 3 : 1', '9 : 7']
-        },
-        correct_index: 2,
-        solution: {
-          short_trick: 'Multiply two monohybrid ratios: (3:1) × (3:1) = 9 : 3 : 3 : 1.',
-          detailed: 'By the Law of Independent Assortment, combining two independent 3:1 monohybrid crosses produces 9 Round-Yellow : 3 Round-Green : 3 Wrinkled-Yellow : 1 Wrinkled-Green.',
-          exam_trap: 'NCERT Trap: Phenotypic ratio 9:3:3:1 hai; Genotypic ratio 1:2:1:2:4:2:1:2:1 hota hai. Question mein "phenotypic" check karein.'
-        }
-      },
-      {
-        id: 'neet-q3',
-        pyq_tag: 'NEET UG 2023',
-        difficulty: 'Medium',
-        question: {
-          en: 'What is the hybridization and shape of the XeF4 molecule according to VSEPR theory?',
-          hi: 'VSEPR सिद्धांत के अनुसार XeF4 अणु का संकरण (Hybridization) और आकृति क्या है?'
-        },
-        options: {
-          en: ['sp³d, See-saw', 'sp³d², Square Planar', 'sp³d², Octahedral', 'sp³, Tetrahedral'],
-          hi: ['sp³d, सी-सॉ', 'sp³d², वर्ग समतलीय (Square Planar)', 'sp³d², अष्टफलकीय', 'sp³, चतुष्फलकीय']
-        },
-        correct_index: 1,
-        solution: {
-          short_trick: 'Steric Number = (8 + 4)/2 = 6 (sp³d²). 4 Bond pairs + 2 Lone pairs -> Square Planar!',
-          detailed: 'Xenon has 8 valence electrons; 4 form sigma bonds with F atoms, leaving 2 lone pairs. Total 6 electron pairs => octahedral geometry (sp³d²), and with 2 axial lone pairs the molecular shape is Square Planar.',
-          exam_trap: 'Geometry (Octahedral) aur Shape (Square Planar) mein difference hai—NEET hamesha Shape puch kar Octahedral trap option mein deta hai.'
-        }
-      },
-      {
-        id: 'neet-q4',
-        pyq_tag: 'NEET UG 2024',
-        difficulty: 'Easy',
-        question: {
-          en: 'The half-life of a radioactive substance is 20 minutes. How much time will it take for 75% of the sample to decay?',
-          hi: 'एक रेडियोधर्मी पदार्थ की अर्ध-आयु (Half-life) 20 मिनट है। नमूने के 75% क्षय होने में कितना समय लगेगा?'
-        },
-        options: {
-          en: ['20 min', '40 min', '60 min', '80 min'],
-          hi: ['20 मिनट', '40 मिनट', '60 मिनट', '80 मिनट']
-        },
-        correct_index: 1,
-        solution: {
-          short_trick: '75% decay = 25% remaining = (1/4) = (1/2)². So 2 half-lives = 2 × 20 = 40 min.',
-          detailed: 'After 1st half-life (20 min), 50% remains. After 2nd half-life (40 min), 25% remains, meaning 75% has decayed.',
-          exam_trap: 'Check karein "75% decayed" (25% left -> 2 T½) pucha hai ya "75% remaining" — word reading mein galti hoti hai.'
-        }
-      },
-      {
-        id: 'neet-q5',
-        pyq_tag: 'NEET UG 2023',
-        difficulty: 'Medium',
-        question: {
-          en: 'Which of the following blood groups is called the "Universal Donor" due to the absence of A and B antigens on RBCs?',
-          hi: 'RBCs पर A और B एंटीजन की अनुपस्थिति के कारण निम्नलिखित में से किस रक्त समूह को "सार्वत्रिक दाता" (Universal Donor) कहा जाता है?'
-        },
-        options: {
-          en: ['AB+', 'O-', 'O+', 'A-'],
-          hi: ['AB+', 'O-', 'O+', 'A-']
-        },
-        correct_index: 1,
-        solution: {
-          short_trick: 'No A, No B, No Rh antigen = O negative (O-). Universal Recipient = AB+.',
-          detailed: 'O-negative RBCs lack A, B, and Rh(D) surface antigens, so they do not trigger agglutination antibodies in recipients of any ABO/Rh blood group.',
-          exam_trap: 'O+ mein Rh antigen hota hai, isliye strict Universal Donor hamesha O- (O negative) hota hai.'
-        }
-      }
-    ]
-  },
 
-  // 2. JEE Main — PYQ Set (Physics + Chemistry + Maths)
-  {
-    id: 'jee-main-pyq-1',
-    exam_id: 'jee-main',
-    category: 'PYQ',
-    title: 'JEE Main — Physics, Chemistry & Maths PYQs',
-    subject: 'PCM Mixed',
-    topic: 'Electrostatics, Calculus & Thermo',
-    year: 2024,
-    duration_minutes: 15,
-    marks_positive: 4,
-    marks_negative: 1,
-    questions: [
-      {
-        id: 'jee-q1',
-        pyq_tag: 'JEE Main 2024 (Jan Shift 1)',
-        difficulty: 'Medium',
-        question: {
-          en: 'Evaluate the definite integral: ∫₀^(π/2) [ sin(x) / (sin(x) + cos(x)) ] dx.',
-          hi: 'निश्चित समाकलन का मान ज्ञात कीजिए: ∫₀^(π/2) [ sin(x) / (sin(x) + cos(x)) ] dx।'
-        },
-        options: {
-          en: ['π / 2', 'π / 4', 'π / 8', '1'],
-          hi: ['π / 2', 'π / 4', 'π / 8', '1']
-        },
-        correct_index: 1,
-        solution: {
-          short_trick: 'King’s Rule Shortcut: For ∫ₐᵇ f(x)/[f(x)+f(a+b-x)] dx, answer is ALWAYS (b - a)/2 = (π/2 - 0)/2 = π/4!',
-          detailed: 'Let I = ∫₀^(π/2) sin(x)/(sin(x)+cos(x)) dx. Replacing x by (π/2 - x) gives I = ∫₀^(π/2) cos(x)/(cos(x)+sin(x)) dx. Adding both: 2I = ∫₀^(π/2) 1 dx = π/2 => I = π/4.',
-          exam_trap: 'Integral solve karne mat baithna—King’s property (b-a)/2 directly 3 seconds mein exact answer deti hai.'
-        }
-      },
-      {
-        id: 'jee-q2',
-        pyq_tag: 'JEE Main 2024 (Apr Shift 2)',
-        difficulty: 'Easy',
-        question: {
-          en: 'An electric dipole of moment p is placed in a uniform electric field E. What is the maximum torque experienced by the dipole?',
-          hi: 'आघूर्ण p वाले एक विद्युत द्विध्रुव को एकसमान विद्युत क्षेत्र E में रखा गया है। द्विध्रुव पर लगने वाला अधिकतम बल आघूर्ण (Torque) क्या होगा?'
-        },
-        options: {
-          en: ['Zero', 'pE', '2pE', 'pE / 2'],
-          hi: ['शून्य', 'pE', '2pE', 'pE / 2']
-        },
-        correct_index: 1,
-        solution: {
-          short_trick: 'τ = pE sin(θ). Maximum at θ = 90° -> sin(90°) = 1 -> τ_max = pE.',
-          detailed: 'The torque vector on an electric dipole in a uniform field is τ = p × E, with magnitude pE sinθ. It reaches its maximum value pE when the dipole is perpendicular to the field (θ = 90°).',
-          exam_trap: 'Potential energy U = -pE cosθ (min at 0°, max at 180°) aur Torque τ = pE sinθ (max at 90°) ke angles confuse mat karein.'
-        }
-      },
-      {
-        id: 'jee-q3',
-        pyq_tag: 'JEE Main 2023 (Jan Shift 2)',
-        difficulty: 'Medium',
-        question: {
-          en: 'For a spontaneous process at constant temperature and pressure, what must be true about Gibbs Free Energy change (ΔG)?',
-          hi: 'स्थिर ताप और दाब पर एक स्वतः प्रवर्तित (Spontaneous) प्रक्रम के लिए गिब्स मुक्त ऊर्जा परिवर्तन (ΔG) के बारे में क्या सत्य होना चाहिए?'
-        },
-        options: {
-          en: ['ΔG > 0', 'ΔG = 0', 'ΔG < 0', 'ΔH > 0 always'],
-          hi: ['ΔG > 0', 'ΔG = 0', 'ΔG < 0', 'हमेशा ΔH > 0']
-        },
-        correct_index: 2,
-        solution: {
-          short_trick: 'Spontaneous = "Go!" = Negative ΔG (ΔG < 0). Equilibrium = 0. Non-spontaneous = Positive.',
-          detailed: 'At constant T and P, ΔG = ΔH - TΔS. A negative value (ΔG < 0) indicates total entropy of the universe increases, making the reaction thermodynamically spontaneous.',
-          exam_trap: 'ΔH < 0 (exothermic) akela spontaneity guarantee nahi karta—high temperature par TΔS dominate kar sakta hai.'
-        }
-      },
-      {
-        id: 'jee-q4',
-        pyq_tag: 'JEE Main 2024 (Jan Shift 2)',
-        difficulty: 'Medium',
-        question: {
-          en: 'Find the limit: lim (x → 0) [ (1 - cos 2x) / x² ].',
-          hi: 'सीमा का मान ज्ञात कीजिए: lim (x → 0) [ (1 - cos 2x) / x² ]।'
-        },
-        options: {
-          en: ['0', '1', '2', '4'],
-          hi: ['0', '1', '2', '4']
-        },
-        correct_index: 2,
-        solution: {
-          short_trick: 'Standard Form: (1 - cos kx) / x² -> k² / 2. Here k = 2 -> 2² / 2 = 2.',
-          detailed: 'Using 1 - cos(2x) = 2 sin²(x), the limit becomes lim(x→0) 2 · (sin x / x)² = 2 × 1² = 2. Alternatively apply L’Hôpital’s rule twice: 2sin(2x)/2x -> 4cos(2x)/2 = 2.',
-          exam_trap: 'Standard limit (1 - cos x)/x² = 1/2 hota hai; yahan 2x hai isliye k²/2 = 4/2 = 2 hoga, 1 nahi.'
-        }
-      },
-      {
-        id: 'jee-q5',
-        pyq_tag: 'JEE Main 2023 (Apr Shift 1)',
-        difficulty: 'Easy',
-        question: {
-          en: 'The de Broglie wavelength λ of an electron accelerated through a potential difference V volts is approximately:',
-          hi: 'V वोल्ट के विभवांतर से त्वरित एक इलेक्ट्रॉन की डी-ब्रोग्ली तरंगदैर्ध्य λ लगभग कितनी होती है?'
-        },
-        options: {
-          en: ['12.27 / √V Å', '12.27 × √V Å', '1.227 / V Å', '6.626 / √V Å'],
-          hi: ['12.27 / √V Å', '12.27 × √V Å', '1.227 / V Å', '6.626 / √V Å']
-        },
-        correct_index: 0,
-        solution: {
-          short_trick: 'Golden JEE Constant: λ_electron ≈ 12.27 / √V Å (or 1.227 / √V nm).',
-          detailed: 'Since λ = h / √(2meV), substituting h = 6.626×10⁻³⁴, m = 9.1×10⁻³¹, and e = 1.6×10⁻¹⁹ yields λ ≈ 12.27 / √V Angstroms.',
-          exam_trap: 'Units dhyan se dekho: Angstrom (Å) mein 12.27/√V hai, nanometer (nm) mein 1.227/√V hota hai.'
-        }
-      }
-    ]
-  },
 
-  // 3. SSC CGL — PYQ & Mock
-  {
-    id: 'ssc-cgl-tier1-pyq-1',
-    exam_id: 'ssc-cgl',
-    category: 'PYQ',
-    title: 'SSC CGL Tier-1 High-Yield PYQ Set',
-    subject: 'Mixed',
-    topic: 'Maths, Reasoning & English',
-    year: 2024,
-    duration_minutes: 12,
-    marks_positive: 2,
-    marks_negative: 0.5,
-    questions: [
-      {
-        id: 'ssc-q1',
-        pyq_tag: 'SSC CGL 2024 Tier-1 (Shift 2)',
-        difficulty: 'Medium',
-        question: {
-          en: 'If the price of sugar increases by 25%, by what percentage should a family reduce its consumption so that total expenditure remains unchanged?',
-          hi: 'यदि चीनी की कीमत में 25% की वृद्धि होती है, तो परिवार को अपनी खपत में कितने प्रतिशत की कमी करनी चाहिए ताकि कुल खर्च समान रहे?'
-        },
-        options: {
-          en: ['25%', '20%', '16.67%', '15%'],
-          hi: ['25%', '20%', '16.67%', '15%']
-        },
-        correct_index: 1,
-        solution: {
-          short_trick: 'Ratio Hack: +25% = +1/4 (4 -> 5). Wapas 4 par aane ke liye -1/5 = 20%.',
-          detailed: 'Let original price = Rs. 100 and consumption = 100 kg (Expenditure = Rs. 10,000). New price = Rs. 125. To keep expenditure Rs. 10,000, new consumption = 10000 / 125 = 80 kg. Percentage reduction = (20 / 100) × 100 = 20%.',
-          exam_trap: 'Students jaldi mein 25% tick kar dete hain. Base hamesha NEW price (5 ya 125) hota hai, old nahi.'
-        }
-      },
-      {
-        id: 'ssc-q2',
-        pyq_tag: 'SSC CGL 2024 Tier-1 (Shift 1)',
-        difficulty: 'Easy',
-        question: {
-          en: 'If x + 1/x = 5, find the value of x² + 1/x².',
-          hi: 'यदि x + 1/x = 5 है, तो x² + 1/x² का मान ज्ञात कीजिए।'
-        },
-        options: {
-          en: ['27', '25', '23', '21'],
-          hi: ['27', '25', '23', '21']
-        },
-        correct_index: 2,
-        solution: {
-          short_trick: 'Direct Identity: If x + 1/x = k, then x² + 1/x² = k² - 2 = 5² - 2 = 23.',
-          detailed: 'Squaring both sides of x + 1/x = 5: (x + 1/x)² = 25 => x² + 1/x² + 2(x)(1/x) = 25 => x² + 1/x² = 25 - 2 = 23.',
-          exam_trap: 'Sign confusion: Plus se plus square jaane par (-2) hota hai, (+2) nahi. (+2) tab lagta hai jab x - 1/x diya ho.'
-        }
-      },
-      {
-        id: 'ssc-q3',
-        pyq_tag: 'SSC CGL 2023 Tier-1 (Shift 3)',
-        difficulty: 'Medium',
-        question: {
-          en: 'A and B can complete a piece of work in 12 days and 18 days respectively. Working together, in how many days will they finish the work?',
-          hi: 'A और B किसी कार्य को क्रमशः 12 दिन और 18 दिन में पूरा कर सकते हैं। एक साथ कार्य करते हुए वे इस कार्य को कितने दिनों में पूरा करेंगे?'
-        },
-        options: {
-          en: ['7.2 days', '6.5 days', '7.5 days', '8 days'],
-          hi: ['7.2 दिन', '6.5 दिन', '7.5 दिन', '8 दिन']
-        },
-        correct_index: 0,
-        solution: {
-          short_trick: 'LCM Method: Total Work = LCM(12, 18) = 36 units. Efficiency A=3, B=2. Total = 36 / (3+2) = 36/5 = 7.2 days.',
-          detailed: 'A completes 1/12 of work per day and B completes 1/18 per day. Together in 1 day = 1/12 + 1/18 = (3+2)/36 = 5/36. Hence total days = 36/5 = 7.2 days.',
-          exam_trap: 'Direct average (12+18)/2 = 15 galti se mat lagana. Combined time hamesha dono individual times se chhota hota hai.'
-        }
-      },
-      {
-        id: 'ssc-q4',
-        pyq_tag: 'SSC CGL 2024 Tier-1 (Shift 3)',
-        difficulty: 'Easy',
-        question: {
-          en: 'Find the missing number in the series: 7, 15, 31, 63, ?',
-          hi: 'श्रृंखला में लुप्त संख्या ज्ञात कीजिए: 7, 15, 31, 63, ?'
-        },
-        options: {
-          en: ['125', '126', '127', '129'],
-          hi: ['125', '126', '127', '129']
-        },
-        correct_index: 2,
-        solution: {
-          short_trick: 'Pattern: (×2 + 1) every step -> 63 × 2 + 1 = 127. Ya 2^n - 1 (2^7 - 1 = 127).',
-          detailed: '7×2 + 1 = 15; 15×2 + 1 = 31; 31×2 + 1 = 63; 63×2 + 1 = 127. Also notice differences double each time: +8, +16, +32, +64.',
-          exam_trap: '63×2 = 126 par ruk kar Option B mark karna common speed mistake hai—(+1) add karna na bhulein.'
-        }
-      },
-      {
-        id: 'ssc-q5',
-        pyq_tag: 'SSC CGL 2023 Tier-1 (Shift 2)',
-        difficulty: 'Medium',
-        question: {
-          en: 'In a certain code language, "CLOCK" is written as "KCOLC". How will "STEPS" be written in that code?',
-          hi: 'एक निश्चित कूट भाषा में, "CLOCK" को "KCOLC" लिखा जाता है। उसी कूट में "STEPS" को कैसे लिखा जाएगा?'
-        },
-        options: {
-          en: ['SPETS', 'PSETS', 'SPTES', 'SETPS'],
-          hi: ['SPETS', 'PSETS', 'SPTES', 'SETPS']
-        },
-        correct_index: 0,
-        solution: {
-          short_trick: 'Exact Reverse Order: S-T-E-P-S ko ulta padho -> S-P-E-T-S.',
-          detailed: 'Each letter of CLOCK (C-L-O-C-K) is reversed from right to left to form K-C-O-L-C. Applying the exact reversal to S-T-E-P-S gives S-P-E-T-S.',
-          exam_trap: 'Options A (SPETS) aur C (SPTES) bahut similar dikhte hain—middle 3 letters (P-E-T) dhyan se verify karein.'
-        }
-      },
-      {
-        id: 'ssc-q6',
-        pyq_tag: 'SSC CGL 2024 Tier-1 (Shift 1)',
-        difficulty: 'Hard',
-        question: {
-          en: 'Choose the most appropriate synonym of the word "EPHEMERAL".',
-          hi: 'शब्द "EPHEMERAL" का सबसे उपयुक्त पर्यायवाची (Synonym) चुनिए।'
-        },
-        options: {
-          en: ['Eternal', 'Transitory', 'Rigid', 'Abundant'],
-          hi: ['Eternal (शाश्वत)', 'Transitory (क्षणिक)', 'Rigid (कठोर)', 'Abundant (प्रचुर)']
-        },
-        correct_index: 1,
-        solution: {
-          short_trick: 'Memory Hook: E-phemeral = "Ek pal ka" (short-lived). Transitory = temporary / brief.',
-          detailed: 'Ephemeral means lasting for a very short time. Transitory carries the exact same meaning. Eternal is its antonym.',
-          exam_trap: 'SSC frequently puts the exact Antonym ("Eternal") as Option A to trap candidates who misread Synonym vs Antonym.'
-        }
-      }
-    ]
-  },
-  {
-    id: 'ssc-cgl-mock-1',
-    exam_id: 'ssc-cgl',
-    category: 'Mock',
-    title: 'SSC CGL Tier-1 Mini Mock #1',
-    subject: 'Maths',
-    topic: 'Arithmetic & Algebra',
-    year: 2025,
-    duration_minutes: 10,
-    marks_positive: 2,
-    marks_negative: 0.5,
-    questions: [
-      {
-        id: 'ssc-m1',
-        pyq_tag: 'SSC CGL Expected 2025',
-        difficulty: 'Medium',
-        question: {
-          en: 'A shopkeeper sells an article at a profit of 20%. If he had bought it at 10% less and sold it for Rs. 18 less, he would have gained 25%. Find the original cost price.',
-          hi: 'एक दुकानदार एक वस्तु को 20% के लाभ पर बेचता है। यदि उसने इसे 10% कम में खरीदा होता और ₹18 कम में बेचा होता, तो उसे 25% का लाभ होता। वास्तविक क्रय मूल्य ज्ञात कीजिए।'
-        },
-        options: {
-          en: ['Rs. 200', 'Rs. 240', 'Rs. 180', 'Rs. 250'],
-          hi: ['₹200', '₹240', '₹180', '₹250']
-        },
-        correct_index: 1,
-        solution: {
-          short_trick: '100-Unit Method: CP1=100, SP1=120. CP2=90, SP2=90×1.25=112.5. Diff = 7.5 units = Rs.18 -> 1 unit = 2.4 -> CP = 240.',
-          detailed: 'Assume CP = 100x. Original SP = 120x. New CP = 90x. New SP at 25% profit = 90x × (5/4) = 112.5x. Given 120x - 112.5x = 18 => 7.5x = 18 => x = 2.4. Thus CP = 100 × 2.4 = Rs. 240.',
-          exam_trap: 'New profit 25% hamesha NEW CP (90) par calculate hota hai, old CP (100) par nahi.'
-        }
-      },
-      {
-        id: 'ssc-m2',
-        pyq_tag: 'SSC CGL Expected 2025',
-        difficulty: 'Easy',
-        question: {
-          en: 'Two trains of lengths 140 m and 160 m are running in opposite directions at 50 km/h and 40 km/h. In how many seconds will they cross each other completely?',
-          hi: '140 मीटर और 160 मीटर लंबी दो ट्रेनें विपरीत दिशाओं में 50 किमी/घंटा और 40 किमी/घंटा की गति से चल रही हैं। वे एक-दूसरे को पूरी तरह कितने सेकंड में पार करेंगी?'
-        },
-        options: {
-          en: ['10 sec', '12 sec', '15 sec', '18 sec'],
-          hi: ['10 सेकंड', '12 सेकंड', '15 सेकंड', '18 सेकंड']
-        },
-        correct_index: 1,
-        solution: {
-          short_trick: 'Total Dist = 300m. Rel Speed = 90 km/h = 25 m/s (90 × 5/18). Time = 300 / 25 = 12 sec.',
-          detailed: 'In opposite directions, relative speed = 50 + 40 = 90 km/h = 90 × (5/18) = 25 m/s. Total distance to cross = 140 + 160 = 300 m. Time = Distance / Speed = 300 / 25 = 12 seconds.',
-          exam_trap: 'km/h ko m/s mein convert karne ke liye 5/18 se multiply karna na bhulein; 18/5 se multiply karne par galat answer aata hai.'
-        }
-      },
-      {
-        id: 'ssc-m3',
-        pyq_tag: 'SSC CGL Expected 2025',
-        difficulty: 'Medium',
-        question: {
-          en: 'What is the compound interest on Rs. 10,000 for 2 years at 10% per annum, compounded annually?',
-          hi: '₹10,000 पर 10% वार्षिक चक्रवृद्धि ब्याज की दर से 2 वर्ष का चक्रवृद्धि ब्याज क्या होगा?'
-        },
-        options: {
-          en: ['Rs. 2,000', 'Rs. 2,100', 'Rs. 2,200', 'Rs. 2,050'],
-          hi: ['₹2,000', '₹2,100', '₹2,200', '₹2,050']
-        },
-        correct_index: 1,
-        solution: {
-          short_trick: 'Effective CI % for 2 yrs = 10 + 10 + (10×10)/100 = 21%. 21% of 10,000 = Rs. 2,100.',
-          detailed: 'Year 1 interest = 10% of 10,000 = 1,000. Year 2 interest = 1,000 + 10% of 1,000 = 1,100. Total CI = 1,000 + 1,100 = Rs. 2,100.',
-          exam_trap: 'Simple Interest (20% = 2,000) Option A mein diya hota hai. Question mein Compound Interest pucha hai.'
-        }
-      }
-    ]
-  },
 
-  // 4. SBI PO
-  {
-    id: 'sbi-po-prelims-pyq-1',
-    exam_id: 'sbi-po',
-    category: 'PYQ',
-    title: 'SBI PO Prelims — Quant & Reasoning PYQs',
-    subject: 'Quant & Reasoning',
-    topic: 'Number Series, Syllogism & DI',
-    year: 2024,
-    duration_minutes: 10,
-    marks_positive: 1,
-    marks_negative: 0.25,
-    questions: [
-      {
-        id: 'sbi-q1',
-        pyq_tag: 'SBI PO Prelims 2024',
-        difficulty: 'Medium',
-        question: {
-          en: 'Statements: All pens are books. Some books are tables. Conclusions: I. Some pens are tables. II. Some tables are books.',
-          hi: 'कथन: सभी पेन किताबें हैं। कुछ किताबें मेज हैं। निष्कर्ष: I. कुछ पेन मेज हैं। II. कुछ मेज किताबें हैं।'
-        },
-        options: {
-          en: ['Only I follows', 'Only II follows', 'Both I and II follow', 'Neither I nor II follows'],
-          hi: ['केवल I अनुसरण करता है', 'केवल II अनुसरण करता है', 'I और II दोनों अनुसरण करते हैं', 'न तो I और न ही II अनुसरण करता है']
-        },
-        correct_index: 1,
-        solution: {
-          short_trick: 'Pen aur Table ke beech koi direct link nahi (definite false). "Some A are B" always implies "Some B are A" -> Only II.',
-          detailed: 'From "All pens are books" and "Some books are tables", no definite relationship exists between pens and tables, so I does not follow. By direct conversion of "Some books are tables", "Some tables are books" definitely follows.',
-          exam_trap: 'Possibility aur Definite conclusion mein confuse mat ho. "Some pens are tables" sirf possibility mein sahi hoga, definite mein nahi.'
-        }
-      },
-      {
-        id: 'sbi-q2',
-        pyq_tag: 'SBI PO Prelims 2024',
-        difficulty: 'Easy',
-        question: {
-          en: 'Find the wrong number in the series: 12, 14, 18, 26, 40, 74',
-          hi: 'दी गई श्रृंखला में गलत संख्या ज्ञात कीजिए: 12, 14, 18, 26, 40, 74'
-        },
-        options: {
-          en: ['18', '26', '40', '74'],
-          hi: ['18', '26', '40', '74']
-        },
-        correct_index: 2,
-        solution: {
-          short_trick: 'Differences: +2, +4, +8, +16, +32. 26 + 16 = 42 hona chahiye (not 40), aur 42 + 32 = 74 matches!',
-          detailed: 'Differences between consecutive terms double: 14-12=2, 18-14=4, 26-18=8. Next difference should be 16 => 26 + 16 = 42. Checking next: 42 + 32 = 74. So 40 is the wrong term.',
-          exam_trap: '74 ko galat mat samajhna—hamesha agla term verify karke confirm karein ki kaunsa number pattern break kar raha hai.'
-        }
-      },
-      {
-        id: 'sbi-q3',
-        pyq_tag: 'SBI PO Prelims 2023',
-        difficulty: 'Medium',
-        question: {
-          en: 'Statement: P > Q = R ≥ S < T. Which of the following conclusions is DEFINITELY true?',
-          hi: 'कथन: P > Q = R ≥ S < T। निम्नलिखित में से कौन सा निष्कर्ष निश्चित रूप से सत्य है?'
-        },
-        options: {
-          en: ['P > T', 'P > S', 'R < T', 'Q = S'],
-          hi: ['P > T', 'P > S', 'R < T', 'Q = S']
-        },
-        correct_index: 1,
-        solution: {
-          short_trick: 'Open Gate Rule: P se S tak signs hain (> , = , ≥). Sab same direction mein aur ek strict ">" hai -> P > S is 100% True.',
-          detailed: 'Between P and S, the chain is P > Q = R ≥ S. Since P > R and R ≥ S, it strictly follows that P > S. Between P and T, opposite signs (≥ and <) block any definite relation.',
-          exam_trap: 'Opposite signs (≥ aur <) aate hi gate band ho jata hai—P > T ya R < T kabhi definite nahi ho sakte.'
-        }
-      },
-      {
-        id: 'sbi-q4',
-        pyq_tag: 'SBI PO Prelims 2024',
-        difficulty: 'Medium',
-        question: {
-          en: 'A boat travels 36 km downstream in 3 hours and 24 km upstream in 4 hours. Find the speed of the boat in still water.',
-          hi: 'एक नाव धारा के अनुकूल 36 किमी 3 घंटे में और धारा के प्रतिकूल 24 किमी 4 घंटे में तय करती है। शांत जल में नाव की चाल ज्ञात कीजिए।'
-        },
-        options: {
-          en: ['8 km/h', '9 km/h', '10 km/h', '7.5 km/h'],
-          hi: ['8 किमी/घंटा', '9 किमी/घंटा', '10 किमी/घंटा', '7.5 किमी/घंटा']
-        },
-        correct_index: 1,
-        solution: {
-          short_trick: 'Downstream (D) = 36/3 = 12. Upstream (U) = 24/4 = 6. Still Water = (D + U)/2 = (12 + 6)/2 = 9 km/h.',
-          detailed: 'Downstream speed (b + s) = 36 / 3 = 12 km/h. Upstream speed (b - s) = 24 / 4 = 6 km/h. Adding both: 2b = 18 => b = 9 km/h.',
-          exam_trap: 'Stream speed (D-U)/2 = 3 km/h aur Boat speed (D+U)/2 = 9 km/h ko swap mat karna.'
-        }
-      },
-      {
-        id: 'sbi-q5',
-        pyq_tag: 'SBI PO Prelims 2023',
-        difficulty: 'Hard',
-        question: {
-          en: 'The ratio of present ages of Rahul and Sneha is 4 : 5. After 6 years, the ratio becomes 5 : 6. What is Rahul’s present age?',
-          hi: 'राहुल और स्नेहा की वर्तमान आयु का अनुपात 4 : 5 है। 6 वर्ष बाद यह अनुपात 5 : 6 हो जाता है। राहुल की वर्तमान आयु क्या है?'
-        },
-        options: {
-          en: ['20 years', '24 years', '28 years', '30 years'],
-          hi: ['20 वर्ष', '24 वर्ष', '28 वर्ष', '30 वर्ष']
-        },
-        correct_index: 1,
-        solution: {
-          short_trick: 'Unit Jump: 4->5 (+1 unit) and 5->6 (+1 unit). Both equal +1 unit = 6 years -> Rahul = 4 × 6 = 24 years.',
-          detailed: 'Let present ages be 4x and 5x. After 6 years: (4x + 6)/(5x + 6) = 5/6 => 24x + 36 = 25x + 30 => x = 6. Rahul’s present age = 4 × 6 = 24 years.',
-          exam_trap: 'Question mein PRESENT age puchi hai (24), 6 saal baad ki age (30) tick mat kar dena.'
-        }
-      }
-    ]
-  },
 
-  // 5. RRB NTPC
-  {
-    id: 'rrb-ntpc-cbt1-pyq-1',
-    exam_id: 'rrb-ntpc',
-    category: 'PYQ',
-    title: 'RRB NTPC CBT-1 — Science & Maths PYQs',
-    subject: 'Science & Maths',
-    topic: 'Physics, Biology & Arithmetic',
-    year: 2024,
-    duration_minutes: 10,
-    marks_positive: 1,
-    marks_negative: 0.33,
-    questions: [
-      {
-        id: 'rrb-q1',
-        pyq_tag: 'RRB NTPC CBT-1',
-        difficulty: 'Easy',
-        question: {
-          en: 'What is the SI unit of electric resistance?',
-          hi: 'विद्युत प्रतिरोध (Electric Resistance) का SI मात्रक क्या है?'
-        },
-        options: {
-          en: ['Ampere', 'Volt', 'Ohm', 'Watt'],
-          hi: ['एम्पियर', 'वोल्ट', 'ओम (Ohm)', 'वाट']
-        },
-        correct_index: 2,
-        solution: {
-          short_trick: 'V = IR -> R = V/I -> Ohm (Ω). Yaad rakho: Resistance rokta hai, "Om" shanti!',
-          detailed: 'According to Ohm’s law, R = V/I. The SI unit of electrical resistance is the Ohm (Ω), equal to 1 Volt per Ampere.',
-          exam_trap: 'Resistance (Ohm) aur Resistivity (Ohm-meter) ke units mein Railways bahut confuse karta hai.'
-        }
-      },
-      {
-        id: 'rrb-q2',
-        pyq_tag: 'RRB NTPC CBT-1',
-        difficulty: 'Easy',
-        question: {
-          en: 'Which organelle is known as the "Powerhouse of the Cell"?',
-          hi: 'किस कोशिकांग को "कोशिका का ऊर्जा गृह" (Powerhouse of the Cell) कहा जाता है?'
-        },
-        options: {
-          en: ['Ribosome', 'Lysosome', 'Mitochondria', 'Golgi Apparatus'],
-          hi: ['राइबोसोम', 'लाइसोसोम', 'माइटोकॉन्ड्रिया', 'गॉल्जी काय']
-        },
-        correct_index: 2,
-        solution: {
-          short_trick: 'M = Mitochondria = Mighty Power (ATP generator). Ribosome = Protein, Lysosome = Suicidal Bag.',
-          detailed: 'Mitochondria generate most of the cell’s chemical energy in the form of ATP (Adenosine Triphosphate) through cellular respiration.',
-          exam_trap: 'Lysosome (Suicidal bag) aur Ribosome (Protein factory) ke nicknames mix mat karna.'
-        }
-      },
-      {
-        id: 'rrb-q3',
-        pyq_tag: 'RRB NTPC CBT-1',
-        difficulty: 'Medium',
-        question: {
-          en: 'If the HCF of two numbers is 12 and their LCM is 180, and one number is 36, find the other number.',
-          hi: 'यदि दो संख्याओं का HCF 12 है और उनका LCM 180 है, तथा एक संख्या 36 है, तो दूसरी संख्या ज्ञात कीजिए।'
-        },
-        options: {
-          en: ['48', '60', '72', '54'],
-          hi: ['48', '60', '72', '54']
-        },
-        correct_index: 1,
-        solution: {
-          short_trick: 'First × Second = HCF × LCM -> Second = (12 × 180) / 36 = 180 / 3 = 60.',
-          detailed: 'Using the property Product of two numbers = HCF × LCM: 36 × N = 12 × 180 => N = 2160 / 36 = 60.',
-          exam_trap: 'Ye formula SIRF 2 numbers ke liye valid hai, 3 numbers ke liye directly apply nahi hota.'
-        }
-      },
-      {
-        id: 'rrb-q4',
-        pyq_tag: 'RRB NTPC CBT-1',
-        difficulty: 'Medium',
-        question: {
-          en: 'Which law of Newton explains why passengers jerk forward when a moving bus stops suddenly?',
-          hi: 'न्यूटन का कौन सा नियम बताता है कि चलती बस के अचानक रुकने पर यात्री आगे की ओर क्यों झुक जाते हैं?'
-        },
-        options: {
-          en: ['First Law (Law of Inertia)', 'Second Law', 'Third Law', 'Law of Gravitation'],
-          hi: ['प्रथम नियम (जड़त्व का नियम)', 'द्वितीय नियम', 'तृतीय नियम', 'गुरुत्वाकर्षण का नियम']
-        },
-        correct_index: 0,
-        solution: {
-          short_trick: 'Bus ruk gayi par body motion mein rehna chahti hai = Inertia of Motion = Newton’s 1st Law.',
-          detailed: 'By Newton’s First Law of Motion (Law of Inertia), the lower part of the body stops with the bus while the upper body tends to stay in motion, causing a forward jerk.',
-          exam_trap: 'Third Law (Action-Reaction) rocket propulsion ya gun recoil mein lagta hai, bus jerk mein nahi.'
-        }
-      },
-      {
-        id: 'rrb-q5',
-        pyq_tag: 'RRB NTPC CBT-1',
-        difficulty: 'Medium',
-        question: {
-          en: 'The average of 5 consecutive odd numbers is 27. What is the largest of these numbers?',
-          hi: '5 क्रमागत विषम संख्याओं का औसत 27 है। इनमें से सबसे बड़ी संख्या क्या है?'
-        },
-        options: {
-          en: ['29', '31', '33', '35'],
-          hi: ['29', '31', '33', '35']
-        },
-        correct_index: 1,
-        solution: {
-          short_trick: 'Average = Middle Number (3rd) = 27. Largest (5th) = 27 + 2 + 2 = 31.',
-          detailed: 'For 5 consecutive odd numbers, the middle (3rd) number equals the average = 27. The 5 numbers are 23, 25, 27, 29, 31. Largest = 31.',
-          exam_trap: 'Consecutive odd/even mein gap 2 ka hota hai, 1 ka nahi—27 + 2 = 29 tick karna common trap hai.'
-        }
-      }
-    ]
-  },
-
-  // 6. AAI JE (ATC)
-  {
-    id: 'aai-je-atc-pyq-1',
-    exam_id: 'aai-je-atc',
-    category: 'PYQ',
-    title: 'AAI JE (ATC) — Physics & Maths Core PYQs',
-    subject: 'Physics & Maths',
-    topic: 'Matrices, Kinematics & Electrostatics',
-    year: 2023,
-    duration_minutes: 10,
-    marks_positive: 1,
-    marks_negative: 0,
-    questions: [
-      {
-        id: 'atc-q1',
-        pyq_tag: 'AAI JE ATC 2023 (Shift 1)',
-        difficulty: 'Medium',
-        question: {
-          en: 'If A is a 3×3 matrix with determinant |A| = 4, what is the value of |2A|?',
-          hi: 'यदि A एक 3×3 आव्यूह (Matrix) है जिसका सारणिक |A| = 4 है, तो |2A| का मान क्या होगा?'
-        },
-        options: {
-          en: ['8', '16', '32', '64'],
-          hi: ['8', '16', '32', '64']
-        },
-        correct_index: 2,
-        solution: {
-          short_trick: 'Formula: |kA| = k^n · |A| (where n = order). Here 2³ × 4 = 8 × 4 = 32.',
-          detailed: 'When a matrix of order n×n is multiplied by scalar k, every row gets multiplied by k, so the determinant scales by k^n. For n=3, k=2: |2A| = 2³ × |A| = 8 × 4 = 32.',
-          exam_trap: 'Students jaldi mein 2 × 4 = 8 mark kar dete hain. Hamesha order "n" ko power mein lagayein!'
-        }
-      },
-      {
-        id: 'atc-q2',
-        pyq_tag: 'AAI JE ATC 2023 (Shift 2)',
-        difficulty: 'Easy',
-        question: {
-          en: 'A ball is thrown vertically upwards with a velocity of 20 m/s. Taking g = 10 m/s², what is the maximum height reached?',
-          hi: 'एक गेंद को 20 m/s के वेग से ऊर्ध्वाधर ऊपर की ओर फेंका जाता है। g = 10 m/s² मानते हुए, प्राप्त अधिकतम ऊँचाई क्या होगी?'
-        },
-        options: {
-          en: ['10 m', '20 m', '40 m', '15 m'],
-          hi: ['10 मीटर', '20 मीटर', '40 मीटर', '15 मीटर']
-        },
-        correct_index: 1,
-        solution: {
-          short_trick: 'Direct Formula: H_max = u² / (2g) = (20 × 20) / (2 × 10) = 400 / 20 = 20 m.',
-          detailed: 'At maximum height final velocity v = 0. Using v² = u² - 2gH => 0 = 20² - 2(10)H => 20H = 400 => H = 20 m.',
-          exam_trap: 'Denominator mein "2g" hota hai, sirf "g" nahi (u²/g = 40 m classic trap option hai).'
-        }
-      },
-      {
-        id: 'atc-q3',
-        pyq_tag: 'AAI JE ATC 2023 (Shift 1)',
-        difficulty: 'Medium',
-        question: {
-          en: 'Two point charges are separated by distance r. If the distance between them is doubled (2r), the electrostatic force between them becomes:',
-          hi: 'दो बिंदु आवेश r दूरी पर स्थित हैं। यदि उनके बीच की दूरी दोगुनी (2r) कर दी जाए, तो उनके बीच का स्थिरवैद्युत बल हो जाएगा:'
-        },
-        options: {
-          en: ['Half (F/2)', 'One-fourth (F/4)', 'Double (2F)', 'Four times (4F)'],
-          hi: ['आधा (F/2)', 'एक-चौथाई (F/4)', 'दोगुना (2F)', 'चार गुना (4F)']
-        },
-        correct_index: 1,
-        solution: {
-          short_trick: 'Coulomb Inverse Square: F ∝ 1/r². r doubled -> (2)² = 4 times kam -> F/4.',
-          detailed: 'By Coulomb’s Law, F = k·q₁q₂ / r². Replacing r with 2r gives F_new = k·q₁q₂ / (2r)² = F / 4.',
-          exam_trap: 'Electric Potential (V ∝ 1/r) aur Force/Field (F, E ∝ 1/r²) ko mix mat karna.'
-        }
-      },
-      {
-        id: 'atc-q4',
-        pyq_tag: 'AAI JE ATC 2022',
-        difficulty: 'Medium',
-        question: {
-          en: 'For any square matrix A of order n, what is the determinant of its adjoint, |adj(A)|?',
-          hi: 'कोटि n के किसी भी वर्ग आव्यूह A के लिए, उसके सहखंडज (adjoint) का सारणिक |adj(A)| क्या होता है?'
-        },
-        options: {
-          en: ['|A|^n', '|A|^(n-1)', '|A|^(n+1)', 'n|A|'],
-          hi: ['|A|^n', '|A|^(n-1)', '|A|^(n+1)', 'n|A|']
-        },
-        correct_index: 1,
-        solution: {
-          short_trick: 'Golden ATC Identity: |adj(A)| = |A|^(n-1). (For 3×3 matrix, |adj(A)| = |A|²).',
-          detailed: 'Since A · adj(A) = |A| · I_n, taking determinant on both sides gives |A| · |adj(A)| = |A|^n => |adj(A)| = |A|^(n-1).',
-          exam_trap: '|adj(adj A)| = |A|^((n-1)²) hota hai—dono identities ko exam se pehle crisp revise karein.'
-        }
-      },
-      {
-        id: 'atc-q5',
-        pyq_tag: 'AAI JE ATC 2023 (Shift 2)',
-        difficulty: 'Easy',
-        question: {
-          en: 'What is the electric field inside a hollow uniformly charged spherical conducting shell?',
-          hi: 'एक खोखले एकसमान आवेशित गोलीय चालक कोश (spherical shell) के भीतर विद्युत क्षेत्र कितना होता है?'
-        },
-        options: {
-          en: ['Maximum at center', 'Zero everywhere inside', 'Proportional to r', 'Inversely proportional to r²'],
-          hi: ['केंद्र पर अधिकतम', 'भीतर हर जगह शून्य', 'r के समानुपाती', 'r² के व्युत्क्रमानुपाती']
-        },
-        correct_index: 1,
-        solution: {
-          short_trick: 'Gauss Law: Enclosed charge q_in = 0 inside hollow shell -> Electric Field E = 0 everywhere inside.',
-          detailed: 'By Gauss’s Law, ∮E·dA = q_enclosed / ε₀. Since all charge resides on the outer surface of a conductor, q_enclosed = 0 inside, hence E = 0 everywhere inside (while potential V is constant and non-zero).',
-          exam_trap: 'E inside = 0 hota hai, lekin Potential V inside ZERO NAHI hota—V surface ke equal constant rehta hai!'
-        }
-      }
-    ]
-  }
-];
-
-const INITIAL_NOTES = [
-  {
-    id: 'note-neet-physiology-genetics',
-    exam_id: 'neet-ug',
-    subject: 'Biology',
-    chapter: 'Human Physiology & Genetics — NCERT Rapid Traps',
-    estimated_read_mins: 5,
-    sections: [
-      {
-        heading: '1. Endocrine & Reproductive Triggers (NCERT)',
-        core_concept: 'NEET frequently tests exact hormonal surges and target organs from NCERT Class 11 & 12.',
-        formulas: [
-          'Ovulation = LH Surge (Day 14)  |  Corpus Luteum secretes Progesterone',
-          'Oxytocin = Milk Ejection (Posterior Pituitary)  |  Prolactin = Milk Synthesis (Anterior Pituitary)',
-          'Emergency Hormone = Adrenaline (Adrenal Medulla)'
-        ],
-        short_trick: 'P for Prolactin = Produce milk. O for Oxytocin = Out (Eject milk). Never swap!',
-        exam_trap: 'Posterior pituitary hormones (ADH & Oxytocin) are SYNTHESIZED in the Hypothalamus, only stored/released by posterior pituitary.'
-      },
-      {
-        heading: '2. Mendelian Ratios & Genetic Disorders',
-        core_concept: 'Differentiate Incomplete Dominance, Co-dominance, and Sex-linked recessive inheritance instantly.',
-        formulas: [
-          'Incomplete Dominance (Snapdragon): Phenotypic = Genotypic = 1 : 2 : 1',
-          'ABO Blood Group: Co-dominance (IA, IB) + Multiple Allelism (3 alleles)',
-          'Haemophilia & Colour Blindness: X-linked Recessive'
-        ],
-        short_trick: 'Sickle Cell Anaemia = Point mutation (GAG -> GUG, Glutamic acid replaced by Valine at 6th position of β-globin).',
-        exam_trap: 'Down Syndrome is Trisomy 21 (47 chromosomes, autosome), whereas Klinefelter (47, XXY) and Turner (45, XO) are sex-chromosome disorders.'
-      }
-    ]
-  },
-  {
-    id: 'note-jee-electrostatics-calculus',
-    exam_id: 'jee-main',
-    subject: 'Physics & Maths',
-    chapter: 'Electrostatics & Calculus — High-Yield Formulas',
-    estimated_read_mins: 5,
-    sections: [
-      {
-        heading: '1. Electrostatics Core Field & Potential',
-        core_concept: 'Memorize axial vs equatorial dipole formulas and Gaussian shell behavior for 10-second JEE Main hits.',
-        formulas: [
-          'Dipole Axial Field: E = 2kp / r³   |   Equatorial Field: E = kp / r³',
-          'Dipole Torque: τ = p × E   |   Potential Energy: U = -p · E',
-          'Hollow Conducting Shell: E_in = 0, V_in = kQ / R (Constant)'
-        ],
-        short_trick: 'Axial field is ALWAYS 2× Equatorial field (direction along p for axial, opposite to p for equatorial).',
-        exam_trap: 'Equatorial plane par Electric Potential V = 0 hota hai, lekin Electric Field E = kp/r³ (NON-ZERO) hota hai!'
-      },
-      {
-        heading: '2. Definite Integrals & Limits Shortcuts',
-        core_concept: 'Use King’s Rule and standard expansion limits to skip multi-page integration in JEE Main.',
-        formulas: [
-          'King’s Rule: ∫ₐᵇ f(x) dx = ∫ₐᵇ f(a + b - x) dx',
-          'lim(x→0) (1 - cos kx) / x² = k² / 2',
-          'Walli’s Formula for ∫₀^(π/2) sinⁿx dx speeds up even/odd powers'
-        ],
-        short_trick: 'Whenever numerator + shifted numerator = denominator, answer is directly (b - a)/2.',
-        exam_trap: 'Check continuity at endpoints before applying L’Hôpital’s rule—it ONLY applies to 0/0 or ∞/∞ indeterminate forms.'
-      }
-    ]
-  },
-  {
-    id: 'note-ssc-percentage',
-    exam_id: 'ssc-cgl',
-    subject: 'Maths',
-    chapter: 'Percentage Mastery — Rapid Revision',
-    estimated_read_mins: 5,
-    sections: [
-      {
-        heading: '1. Fraction to Percentage Ratios',
-        core_concept: 'Converting percentages to standard fractions turns slow decimal multiplication into 5-second mental ratios.',
-        formulas: [
-          '1/6 = 16.67%  |  1/7 = 14.28%  |  1/8 = 12.5%',
-          '1/9 = 11.11%  |  1/11 = 9.09%  |  1/12 = 8.33%',
-          '3/8 = 37.5%   |  5/8 = 62.5%   |  4/7 = 57.14%'
-        ],
-        short_trick: 'AB Rule (Constant Product): Agar Price +x/y badhe, toh Consumption hamesha -x/(x+y) kam hoga.',
-        exam_trap: 'Never confuse 1/9 (11.11%) with 1/11 (9.09%). Trick: 9 ke saath 11, aur 11 ke saath 9.'
-      },
-      {
-        heading: '2. Successive Percentage Change',
-        core_concept: 'Used for compound interest, successive discounts, area changes of rectangles/circles, and population growth.',
-        formulas: [
-          'Net % Change (2 steps) = A + B + (A × B) / 100',
-          'Equal +x% and -x% change always gives Loss = (x² / 100)%'
-        ],
-        short_trick: '3 ya zyada steps ke liye formula mat lagao—seedha Ratio multiplication (Initial : Final) use karo.',
-        exam_trap: 'Never plug 3 changes into A + B + AB/100 in a single step; always pair two first or use fractions.'
-      }
-    ]
-  },
-  {
-    id: 'note-sbi-syllogism',
-    exam_id: 'sbi-po',
-    subject: 'Reasoning',
-    chapter: 'Syllogism & Inequalities — Speed Rules',
-    estimated_read_mins: 4,
-    sections: [
-      {
-        heading: '1. Syllogism — Only a Few & Either-Or',
-        core_concept: 'In Banking Prelims, "Only a few A are B" means BOTH "Some A are B" AND "Some A are NOT B".',
-        formulas: [
-          'Either-Or 3 Conditions: Same elements + Both individually false + Complementary pair',
-          'Complementary Pairs: (Some + No) OR (Some + Some Not)'
-        ],
-        short_trick: '"All A are B" aur "No A is B" kabhi Either-Or nahi banate—hamesha "Neither Nor" hota hai.',
-        exam_trap: '"Only A are B" ka matlab "All B are A" hota hai, aur B ka kisi aur se koi relation nahi ho sakta.'
-      },
-      {
-        heading: '2. Coded Inequalities — Priority Order',
-        core_concept: 'Treat >, ≥, = as open gates moving in one direction. Opposite symbols instantly break any definite conclusion.',
-        formulas: [
-          'Priority 1 (Boss): > or <',
-          'Priority 2: ≥ or ≤   |   Priority 3: ='
-        ],
-        short_trick: 'Agar chain mein ek bhi Boss (> ya <) hai aur direction same hai, toh answer hamesha Boss sign hoga.',
-        exam_trap: 'Between two elements with opposite signs, Either-Or requires ALL 3 relations (<, >, =) covered.'
-      }
-    ]
-  },
-  {
-    id: 'note-rrb-physics',
-    exam_id: 'rrb-ntpc',
-    subject: 'Science',
-    chapter: 'Physics Units & Laws — High-Yield Sheet',
-    estimated_read_mins: 4,
-    sections: [
-      {
-        heading: '1. Most Repeated SI Units',
-        core_concept: 'RRB NTPC CBT-1 reliably asks 2–3 direct SI unit and measuring instrument questions every shift.',
-        formulas: [
-          'Force: Newton (N)  |  Work/Energy: Joule (J)  |  Power: Watt (W)',
-          'Pressure: Pascal (Pa)  |  Frequency: Hertz (Hz)  |  Resistance: Ohm (Ω)',
-          'Electric Charge: Coulomb (C)  |  Lens Power: Dioptre (D)'
-        ],
-        short_trick: 'Power of Lens (D) = 1 / f(in meters). Convex (+) aur Concave (-).',
-        exam_trap: 'Light Year aur Parsec DISTANCE ke units hain, TIME ke nahi!'
-      },
-      {
-        heading: '2. Newton’s Three Laws of Motion',
-        core_concept: 'Connect real-life railway/daily scenarios to the exact law in under 5 seconds.',
-        formulas: [
-          '1st Law: Inertia (Bus brake jerk, carpet beating)',
-          '2nd Law: F = ma (Cricket fielder pulling hands back to reduce impulse)',
-          '3rd Law: Action = -Reaction (Rocket launch, boat moving back)'
-        ],
-        short_trick: '1st Law defines Force; 2nd Law measures Force (F = ma); 3rd Law gives Nature of Force (pairs).',
-        exam_trap: 'Action aur Reaction hamesha DO ALAG bodies par lagte hain, isliye ek-dusre ko cancel nahi karte.'
-      }
-    ]
-  },
-  {
-    id: 'note-atc-matrices',
-    exam_id: 'aai-je-atc',
-    subject: 'Maths',
-    chapter: 'Matrices & Determinants Formulas',
-    estimated_read_mins: 5,
-    sections: [
-      {
-        heading: '1. Determinant & Adjoint Power Rules',
-        core_concept: 'For any n×n square matrix A, determinant identities solve AAI JE ATC questions in 5 seconds without expanding.',
-        formulas: [
-          '|kA| = k^n · |A|',
-          '|adj(A)| = |A|^(n-1)',
-          '|adj(adj(A))| = |A|^((n-1)²)',
-          '|A⁻¹| = 1 / |A|   |   |Aᵀ| = |A|'
-        ],
-        short_trick: 'Singular Matrix => |A| = 0 (Inverse does NOT exist). Orthogonal Matrix => A·Aᵀ = I => |A| = ±1.',
-        exam_trap: 'Diagonal / Triangular matrix ka determinant seedha main diagonal elements ka product hota hai—expand karke time waste na karein.'
-      },
-      {
-        heading: '2. Special Matrix Properties',
-        core_concept: 'Quickly classify Symmetric, Skew-Symmetric, Idempotent, and Involutory matrices.',
-        formulas: [
-          'Symmetric: Aᵀ = A   |   Skew-Symmetric: Aᵀ = -A',
-          'Idempotent: A² = A  |   Involutory: A² = I'
-        ],
-        short_trick: 'Odd order (3×3, 5×5) Skew-Symmetric matrix ka determinant HAMESHA ZERO (0) hota hai!',
-        exam_trap: 'Even order (2×2) Skew-Symmetric matrix ka determinant zero nahi hota—wo perfect square hota hai.'
-      }
-    ]
-  }
-];
-
-const INITIAL_DEMO_ATTEMPTS = [
-  {
-    id: 'demo_att_5',
-    testId: 'ssc-cgl-tier1-pyq-1',
-    examId: 'ssc-cgl',
-    testTitle: 'SSC CGL Tier-1 High-Yield PYQ Set',
-    date: '2026-12-11T18:30:00Z',
-    score: 10,
-    maxScore: 12,
-    correct: 5,
-    wrong: 1,
-    skipped: 0,
-    accuracy: 83,
-    avgTimeSec: 36,
-    percentile: 91.4,
-    answers: { 'ssc-q1': 1, 'ssc-q2': 2, 'ssc-q3': 0, 'ssc-q4': 2, 'ssc-q5': 0, 'ssc-q6': 0 }
-  },
-  {
-    id: 'demo_att_4',
-    testId: 'jee-main-pyq-1',
-    examId: 'jee-main',
-    testTitle: 'JEE Main — Physics, Chemistry & Maths PYQs',
-    date: '2026-12-10T16:00:00Z',
-    score: 15,
-    maxScore: 20,
-    correct: 4,
-    wrong: 1,
-    skipped: 0,
-    accuracy: 80,
-    avgTimeSec: 41,
-    percentile: 88.2,
-    answers: { 'jee-q1': 1, 'jee-q2': 1, 'jee-q3': 2, 'jee-q4': 1, 'jee-q5': 0 }
-  },
-  {
-    id: 'demo_att_3',
-    testId: 'sbi-po-prelims-pyq-1',
-    examId: 'sbi-po',
-    testTitle: 'SBI PO Prelims — Quant & Reasoning PYQs',
-    date: '2026-12-09T14:20:00Z',
-    score: 3.25,
-    maxScore: 5,
-    correct: 3,
-    wrong: 1,
-    skipped: 1,
-    accuracy: 75,
-    avgTimeSec: 44,
-    percentile: 81.5,
-    answers: { 'sbi-q1': 1, 'sbi-q2': 2, 'sbi-q3': 1, 'sbi-q4': 0 }
-  },
-  {
-    id: 'demo_att_2',
-    testId: 'ssc-cgl-mock-1',
-    examId: 'ssc-cgl',
-    testTitle: 'SSC CGL Tier-1 Mini Mock #1',
-    date: '2026-12-08T11:15:00Z',
-    score: 4.1,
-    maxScore: 6,
-    correct: 2,
-    wrong: 1,
-    skipped: 0,
-    accuracy: 67,
-    avgTimeSec: 48,
-    percentile: 78.6,
-    answers: { 'ssc-m1': 1, 'ssc-m2': 1, 'ssc-m3': 0 }
-  },
-  {
-    id: 'demo_att_1',
-    testId: 'rrb-ntpc-cbt1-pyq-1',
-    examId: 'rrb-ntpc',
-    testTitle: 'RRB NTPC CBT-1 — Science & Maths PYQs',
-    date: '2026-12-07T09:40:00Z',
-    score: 3.1,
-    maxScore: 5,
-    correct: 3,
-    wrong: 1,
-    skipped: 1,
-    accuracy: 62,
-    avgTimeSec: 50,
-    percentile: 74.1,
-    answers: { 'rrb-q1': 2, 'rrb-q2': 2, 'rrb-q3': 1, 'rrb-q4': 2 }
-  }
-];
-
-const INITIAL_DEMO_MISTAKES = [
-  {
-    key: 'ssc-cgl-tier1-pyq-1__ssc-q6',
-    testId: 'ssc-cgl-tier1-pyq-1',
-    examId: 'ssc-cgl',
-    subject: 'English',
-    question: INITIAL_TESTS[2].questions[5],
-    savedAt: Date.now() - 86400000
-  },
-  {
-    key: 'aai-je-atc-pyq-1__atc-q1',
-    testId: 'aai-je-atc-pyq-1',
-    examId: 'aai-je-atc',
-    subject: 'Maths',
-    question: INITIAL_TESTS[6].questions[0],
-    savedAt: Date.now() - 43200000
-  }
-];
-
-const WEEKLY_PEERS = [
-  { id: 'p1', name: 'Aarav S.', exam: 'JEE Main', xp: 2480, accuracy: 91, initial: 'A' },
-  { id: 'p2', name: 'Priya M.', exam: 'NEET UG', xp: 2150, accuracy: 89, initial: 'P' },
-  { id: 'p3', name: 'Rohit K.', exam: 'SSC CGL', xp: 1820, accuracy: 86, initial: 'R' },
-  { id: 'p4', name: 'Sneha V.', exam: 'SBI PO', xp: 1490, accuracy: 84, initial: 'S' },
-  { id: 'p5', name: 'Kabir R.', exam: 'AAI JE (ATC)', xp: 1120, accuracy: 80, initial: 'K' },
-  { id: 'p6', name: 'Ananya D.', exam: 'RRB NTPC', xp: 890, accuracy: 78, initial: 'A' },
-  { id: 'p7', name: 'Vikram P.', exam: 'SSC CGL', xp: 640, accuracy: 73, initial: 'V' }
-];
 
 // ================================================================
 // JSON SCHEMAS, SAMPLES & AI PROMPT FOR ADMIN STUDIO
 // ================================================================
-const SAMPLE_TEST_JSON = {
-  id: "ssc-cgl-percentage-pyq-1",
-  exam_id: "ssc-cgl",
-  category: "PYQ",
-  title: "Percentage — High-Yield PYQs",
-  subject: "Maths",
-  topic: "Percentage",
-  year: 2024,
-  duration_minutes: 15,
-  marks_positive: 2,
-  marks_negative: 0.5,
-  questions: [
-    {
-      id: "q1",
-      pyq_tag: "SSC CGL 2024 Tier-1 (Shift 2)",
-      difficulty: "Medium",
-      question: {
-        en: "If the price of sugar increases by 25%, by what % should consumption drop so expenditure stays unchanged?",
-        hi: "यदि चीनी की कीमत में 25% की वृद्धि होती है, तो खर्च समान रखने के लिए खपत कितने % कम करनी चाहिए?"
-      },
-      options: {
-        en: ["25%", "20%", "16.67%", "15%"],
-        hi: ["25%", "20%", "16.67%", "15%"]
-      },
-      correct_index: 1,
-      solution: {
-        short_trick: "Ratio Hack: +25% = +1/4 (4 -> 5). Wapas 4 par aane ke liye -1/5 = 20%.",
-        detailed: "Let Price = Rs.100, Qty = 100 (Total = Rs.10,000). New Price = Rs.125. New Qty = 10000/125 = 80. Reduction = 20%.",
-        exam_trap: "Students jaldi mein 25% tick kar dete hain. Base hamesha NEW price (5 ya 125) hota hai, old nahi."
-      }
-    }
-  ]
-};
 
-const SAMPLE_NOTE_JSON = {
-  id: "note-ssc-ratio-proportion",
-  exam_id: "ssc-cgl",
-  subject: "Maths",
-  chapter: "Ratio & Proportion — Rapid Revision",
-  estimated_read_mins: 4,
-  sections: [
-    {
-      heading: "1. Mean, Third & Fourth Proportional",
-      core_concept: "Direct one-line proportional formulas frequently tested in SSC Tier-1.",
-      formulas: [
-        "Mean Proportional of a & b = √(ab)",
-        "Third Proportional of a & b = b² / a",
-        "Fourth Proportional of a, b, c = (b × c) / a"
-      ],
-      short_trick: "Third Proportional mein second number ko square karke first se divide karo (b²/a).",
-      exam_trap: "Never swap a and b in Third Proportional—order of numbers in the question strictly matters."
-    }
-  ]
-};
 
 const AI_TEST_PROMPT = `Generate a valid JSON object for RankVolt (Govt Exams, NEET & JEE) following this EXACT schema. Return ONLY raw valid JSON (no markdown fences):
 {
@@ -2358,64 +1205,14 @@ function createDefaultState() {
     liteMode: false,
     user: null,
     exams: INITIAL_EXAMS,
-    // With Supabase connected, never seed bundled demo papers into the live
-    // catalog — an empty database must render clean empty states instead.
-    tests: APP_CONFIG.SUPABASE_ENABLED ? [] : INITIAL_TESTS,
-    notes: APP_CONFIG.SUPABASE_ENABLED ? [] : INITIAL_NOTES,
-    gkCapsules: INITIAL_GK_CAPSULES,
+    // No bundled demo catalog: an empty database renders clean empty states.
+    tests: [],
+    notes: [],
     userVotes: {},
     ...createFreshUserProgress()
   };
 }
 
-function mergeGuestProgressIntoState(baseState, handoff) {
-  const guest = handoff?.progress;
-  if (!guest || typeof guest !== 'object') return baseState;
-  const remoteAttempts = Array.isArray(baseState.attempts) ? baseState.attempts : [];
-  const guestAttempts = Array.isArray(guest.attempts) ? guest.attempts : [];
-  const attemptIds = new Set(remoteAttempts.map((attempt) => attempt?.id).filter(Boolean));
-  const mergedAttempts = [
-    ...remoteAttempts,
-    ...guestAttempts.filter((attempt) => !attemptIds.has(attempt?.id))
-  ].slice(0, 50);
-  const remoteMistakes = Array.isArray(baseState.mistakes) ? baseState.mistakes : [];
-  const guestMistakes = Array.isArray(guest.mistakes) ? guest.mistakes : [];
-  const mistakeMap = new Map(remoteMistakes.map((mistake) => [mistake.key, mistake]));
-  guestMistakes.forEach((mistake) => {
-    if (mistake?.key && !mistakeMap.has(mistake.key)) mistakeMap.set(mistake.key, mistake);
-  });
-  const remoteVotes = baseState.userVotes && typeof baseState.userVotes === 'object' ? baseState.userVotes : {};
-  const guestVotes = guest.userVotes && typeof guest.userVotes === 'object' ? guest.userVotes : {};
-
-  return {
-    ...baseState,
-    targetExamId: baseState.targetExamId || guest.targetExamId || null,
-    hasSelectedExam: Boolean(baseState.hasSelectedExam || guest.hasSelectedExam),
-    attempts: mergedAttempts,
-    mistakes: Array.from(mistakeMap.values()).slice(0, 100),
-    masteredMistakeKeys: Array.from(new Set([...(baseState.masteredMistakeKeys || []), ...(guest.masteredMistakeKeys || [])])).slice(0, 500),
-    mistakesClearedToday: Math.max(baseState.mistakesClearedToday || 0, guest.mistakesClearedToday || 0),
-    mistakesClearedDate: baseState.mistakesClearedDate || guest.mistakesClearedDate || null,
-    bookmarkedNotes: Array.from(new Set([...(baseState.bookmarkedNotes || []), ...(guest.bookmarkedNotes || [])])),
-    examDates: { ...(guest.examDates || {}), ...(baseState.examDates || {}) },
-    dailyGoals: Array.isArray(baseState.dailyGoals) && baseState.dailyGoals.some((goal) => goal.done)
-      ? baseState.dailyGoals
-      : (guest.dailyGoals || baseState.dailyGoals),
-    dailyGoalsDate: baseState.dailyGoalsDate || guest.dailyGoalsDate,
-    streakDays: Math.max(baseState.streakDays || 0, guest.streakDays || 0),
-    lastActiveDate: baseState.lastActiveDate || guest.lastActiveDate || null,
-    xp: Math.max(baseState.xp || 0, guest.xp || 0),
-    weeklyXp: Math.max(baseState.weeklyXp || 0, guest.weeklyXp || 0),
-    weekKey: baseState.weekKey || guest.weekKey,
-    focusSessionsCompleted: Math.max(baseState.focusSessionsCompleted || 0, guest.focusSessionsCompleted || 0),
-    bestBlitzXp: Math.max(baseState.bestBlitzXp || 0, guest.bestBlitzXp || 0),
-    avatarId: baseState.avatarId !== 'sky_fox' ? baseState.avatarId : (guest.avatarId || baseState.avatarId),
-    userVotes: { ...guestVotes, ...remoteVotes },
-    theme: guest.theme || baseState.theme,
-    uiLang: guest.uiLang || baseState.uiLang,
-    liteMode: typeof guest.liteMode === 'boolean' ? guest.liteMode : baseState.liteMode
-  };
-}
 
 // ================================================================
 // CUSTOM SVG EMBLEM, GOOGLE ICON, ACCURACY RING & CONFETTI BURST
@@ -2842,17 +1639,17 @@ export default function App() {
   const [appState, setAppState] = useState(() => {
     const saved = dbService.loadLocal();
     const cachedCatalog = dbService.readCatalogCache();
-    const guestUser = authService.buildGuestUser();
     const baseState = saved && typeof saved === 'object'
       ? (() => {
           const todayKey = getLocalDateKey();
           const goalsFresh = saved.dailyGoalsDate === todayKey && Array.isArray(saved.dailyGoals) && saved.dailyGoals.length > 0
             ? saved.dailyGoals
             : getFreshDailyGoals();
-          const persistedUser = saved.user?.isGuest || saved.user?.isDemo ? saved.user : guestUser;
+          // Only a real Google identity may resume from disk — guest/demo users are gone.
+          const persistedUser = saved.user && !saved.user.isGuest && !saved.user.isDemo ? saved.user : null;
           return { ...createDefaultState(), ...saved, user: persistedUser, dailyGoals: goalsFresh, dailyGoalsDate: todayKey };
         })()
-      : { ...createDefaultState(), user: guestUser };
+      : { ...createDefaultState(), user: null };
 
     // Use the synchronous local catalog cache for the first paint. The network/IndexedDB
     // refresh continues after auth resolves and never needs to cover the home screen.
@@ -2860,10 +1657,7 @@ export default function App() {
       return {
         ...baseState,
         tests: cachedCatalog.tests,
-        notes: Array.isArray(cachedCatalog.notes) && cachedCatalog.notes.length > 0 ? cachedCatalog.notes : baseState.notes,
-        gkCapsules: Array.isArray(cachedCatalog.globalSettings?.gkCapsules) && cachedCatalog.globalSettings.gkCapsules.length > 0
-          ? cachedCatalog.globalSettings.gkCapsules
-          : baseState.gkCapsules
+        notes: Array.isArray(cachedCatalog.notes) && cachedCatalog.notes.length > 0 ? cachedCatalog.notes : baseState.notes
       };
     }
     return baseState;
@@ -2883,13 +1677,11 @@ export default function App() {
     setAuthChecking(false);
   }, []);
   const [googleSigningIn, setGoogleSigningIn] = useState(false);
-  const [sandboxAuthFallback, setSandboxAuthFallback] = useState(false);
   const [cloudStatus, setCloudStatus] = useState('checking'); // 'checking' | 'live' | 'fallback'
   const [cloudLeaderboard, setCloudLeaderboard] = useState([]);
   const [profileReadyUid, setProfileReadyUid] = useState(null);
   const [profileLoadError, setProfileLoadError] = useState(false);
   const [legalModal, setLegalModal] = useState(null); // null | 'privacy' | 'terms'
-  const [passModalOpen, setPassModalOpen] = useState(false);
   const installPromptRef = useRef(null);
   const [installPromptReady, setInstallPromptReady] = useState(false);
   const [isInstalledPwa, setIsInstalledPwa] = useState(() => browserEnv.isStandalone);
@@ -2903,12 +1695,6 @@ export default function App() {
     }
   });
   const [showIosInstallModal, setShowIosInstallModal] = useState(false);
-  const [guestAuthSheet, setGuestAuthSheet] = useState(null);
-  const guestAuthIntentRef = useRef(null);
-  const pendingAuthIntentRef = useRef(null);
-  const guestActionHandledRef = useRef(false);
-  const [guestActionRequest, setGuestActionRequest] = useState(null);
-  const guestActionNonceRef = useRef(0);
   const [visitCount, setVisitCount] = useState(0);
   const isIosDevice = browserEnv.isIos;
   const [unfinishedTest, setUnfinishedTest] = useState(() => {
@@ -2947,7 +1733,6 @@ export default function App() {
   const initialRouteRef = useRef(initialRoute);
   const routeHydratedRef = useRef(false);
   const pendingDeepRouteRef = useRef(null);
-  const guestResumeStartedRef = useRef(null);
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -2963,9 +1748,6 @@ export default function App() {
   }, [appState.user, appState.hasSelectedExam, activeSession]);
 
   // Modals, Confetti & Toasts
-  const [showGoogleModal, setShowGoogleModal] = useState(false);
-  const [customEmailInput, setCustomEmailInput] = useState('');
-  const [customEmailError, setCustomEmailError] = useState('');
   const [showTargetPicker, setShowTargetPicker] = useState(false);
   const [confirmDialog, setConfirmDialog] = useState(null);
   const [toast, setToast] = useState(null);
@@ -2992,18 +1774,6 @@ export default function App() {
     }
   }, []);
 
-  const buildExamVoteReferralUrl = useCallback((examId) => {
-    const uid = appState.user?.uid || 'guest';
-    const origin = typeof window !== 'undefined' ? window.location.origin : '';
-    return `${origin}/exams?ref=${encodeURIComponent(uid)}&vote=${encodeURIComponent(examId)}`;
-  }, [appState.user?.uid]);
-
-  const handleShareExamReferral = useCallback(async (examId) => {
-    const url = buildExamVoteReferralUrl(examId);
-    const copied = await copyTextSafe(url);
-    if (copied) showToast('Referral link copied — invite your study circle!', 'success');
-    else showToast(url, 'info');
-  }, [buildExamVoteReferralUrl, showToast]);
 
   const triggerConfetti = useCallback(() => {
     setShowConfetti(true);
@@ -3062,10 +1832,7 @@ export default function App() {
       setAppState((prev) => ({
         ...prev,
         tests: manifest.tests,
-        notes: Array.isArray(manifest.notes) && manifest.notes.length > 0 ? manifest.notes : prev.notes,
-        gkCapsules: Array.isArray(manifest.globalSettings?.gkCapsules) && manifest.globalSettings.gkCapsules.length > 0
-          ? manifest.globalSettings.gkCapsules
-          : prev.gkCapsules
+        notes: Array.isArray(manifest.notes) && manifest.notes.length > 0 ? manifest.notes : prev.notes
       }));
     });
     return () => { mounted = false; };
@@ -3217,7 +1984,7 @@ export default function App() {
 
   // Automatically tag user's target exam & Firebase UID in OneSignal for exam-wise targeting!
   useEffect(() => {
-    if (!appState.user || appState.user.isDemo || !APP_CONFIG.ONESIGNAL_APP_ID) return;
+    if (!appState.user || !APP_CONFIG.ONESIGNAL_APP_ID) return;
     const examId = appState.targetExamId || 'unselected';
     const examObj = appState.exams.find((e) => e.id === examId);
     const examName = examObj ? examObj.name : 'All Exams';
@@ -3325,21 +2092,13 @@ export default function App() {
   const isOwner = authService.isOwner(appState.user);
   // Live Supabase project with zero deployed content → clean empty states only.
   const catalogEmpty = Boolean(APP_CONFIG.SUPABASE_ENABLED) && (appState.tests?.length === 0);
-  const isGuestUser = Boolean(appState.user?.isGuest || appState.user?.provider === 'guest_local');
   // Full-screen gate: while the OAuth callback exchanges or public.profiles is
   // still hydrating, render ONLY the RankVolt loader — never a half-hydrated
   // Dashboard/ExamPicker (profileLoadError falls through to cached home).
   const identityLoading = authChecking || (
-    Boolean(appState.user) && !isGuestUser && !appState.user.isDemo && !profileLoadError
-    && profileReadyUid !== appState.user.uid
+    Boolean(appState.user) && !profileLoadError && profileReadyUid !== appState.user.uid
   );
 
-  const issueGuestAction = useCallback((intent) => {
-    if (!intent?.action || guestActionHandledRef.current) return;
-    guestActionHandledRef.current = true;
-    setGuestActionRequest({ ...intent, nonce: guestActionNonceRef.current + 1 });
-    guestActionNonceRef.current += 1;
-  }, []);
 
   // Sync Catalog (tests, notes, exam_config, exam_votes) with 15-min localStorage cache
   const refreshCloudCatalog = useCallback(async (forceRefresh = false) => {
@@ -3351,23 +2110,15 @@ export default function App() {
     setCloudStatus('live');
     if (Array.isArray(res.tests)) catalogHydratedRef.current = true;
     setAppState((prev) => {
-      // An empty database is a valid answer: accept [] so bundled demo cards
-      // never masquerade as live content (null/undefined keeps the local list).
+      // An empty database is a valid answer: accept [] so empty stays empty
+      // (null/undefined keeps the previous local list).
       const nextTests = Array.isArray(res.tests) ? res.tests : prev.tests;
       const nextNotes = Array.isArray(res.notes) ? res.notes : prev.notes;
       const nextExams = prev.exams.map((ex) => {
         const cfg = res.examConfig?.[ex.id];
-        const extraVotes = res.voteCounts?.[ex.id] || 0;
-        return {
-          ...ex,
-          status: cfg?.status || ex.status,
-          votes: Math.max(ex.votes, (INITIAL_EXAMS.find((ix) => ix.id === ex.id)?.votes || ex.votes) + extraVotes)
-        };
+        return cfg?.status ? { ...ex, status: cfg.status } : ex;
       });
-      const nextGk = Array.isArray(res.globalSettings?.gkCapsules) && res.globalSettings.gkCapsules.length > 0
-        ? res.globalSettings.gkCapsules
-        : prev.gkCapsules;
-      return { ...prev, tests: nextTests, notes: nextNotes, exams: nextExams, gkCapsules: nextGk };
+      return { ...prev, tests: nextTests, notes: nextNotes, exams: nextExams };
     });
     if (res.globalSettings && 'announcement' in res.globalSettings) {
       setGlobalAnnouncement(res.globalSettings.announcement || null);
@@ -3385,6 +2136,11 @@ export default function App() {
         window.clearTimeout(bootTimeoutRef.current);
         bootTimeoutRef.current = null;
       }
+      // Strip the one-time OAuth ?code= / #access_token= from the address bar.
+      try {
+        const oauthLeftover = /[?&]code=/.test(window.location.search) || /access_token=/.test(window.location.hash);
+        if (oauthLeftover) window.history.replaceState({}, '', window.location.pathname);
+      } catch { /* history may be unavailable in odd embeds */ }
     };
 
     const isOAuthCallback = /[?&]code=/.test(window.location.search) || /access_token=/.test(window.location.hash);
@@ -3398,21 +2154,13 @@ export default function App() {
           if (!mounted || initialAuthResolvedRef.current) return;
           initialAuthResolvedRef.current = true;
           bootTimeoutRef.current = null;
-          setAppState((prev) => ({
-            ...prev,
-            user: prev.user || authService.buildGuestUser()
-          }));
           finishInitialBoot();
         }, 12000);
         return;
       }
       initialAuthResolvedRef.current = true;
       bootTimeoutRef.current = null;
-      setAppState((prev) => ({
-        ...prev,
-        user: prev.user || authService.buildGuestUser()
-      }));
-      // Offline/slow-auth safety valve: guest-first access still opens after 1.5s.
+      // No session resolved within 1.5s → render root shows the RankVolt login screen.
       finishInitialBoot();
     }, 1500);
 
@@ -3428,15 +2176,10 @@ export default function App() {
       authUidRef.current = fbUser?.uid || null;
 
       if (fbUser) {
-        const guestHandoff = authService.readGuestHandoff();
-        pendingAuthIntentRef.current = guestHandoff?.pendingAction || null;
         setProfileReadyUid(null);
         // Preserve the local cached stats/catalog for the first authenticated paint.
         // Remote profile hydration below replaces them silently when it arrives.
-        setAppState((prev) => mergeGuestProgressIntoState({
-          ...prev,
-          user: fbUser
-        }, guestHandoff));
+        setAppState((prev) => ({ ...prev, user: fbUser }));
         setSandboxAuthFallback(false);
         setProfileLoadError(false);
         finishInitialBoot();
@@ -3452,9 +2195,6 @@ export default function App() {
         }
         const remoteProfile = profileRes.status === 'found' ? profileRes.data : null;
         if (remoteProfile) {
-          const rawAttempts = Array.isArray(remoteProfile.completedAttempts) ? remoteProfile.completedAttempts : [];
-          const realAttempts = rawAttempts.filter((a) => !String(a?.id || '').startsWith('demo_att_'));
-          const hadLeakedDemo = !remoteProfile.cleanProfileV2 && rawAttempts.length > realAttempts.length;
           const chosenExamFlag = Boolean(remoteProfile.targetExam || (remoteProfile.hasSelectedExam && remoteProfile.targetExam));
           const remoteExamDates = remoteProfile.examDates && typeof remoteProfile.examDates === 'object'
             ? remoteProfile.examDates
@@ -3463,67 +2203,41 @@ export default function App() {
               : {};
           const curWeek = getISOWeekKey();
           const todayKey = getLocalDateKey();
-
-          if (hadLeakedDemo && realAttempts.length === 0) {
-            const cleanFresh = createFreshUserProgress();
-            setAppState((prev) => mergeGuestProgressIntoState({
-              ...prev,
-              ...cleanFresh,
-              targetExamId: chosenExamFlag ? remoteProfile.targetExam : null,
-              hasSelectedExam: chosenExamFlag,
-              user: fbUser
-            }, guestHandoff));
-            dbService.saveUserProfile(fbUser.uid, {
-              ...cleanFresh,
-              user: fbUser,
-              targetExamId: chosenExamFlag ? remoteProfile.targetExam : null,
-              hasSelectedExam: chosenExamFlag
-            });
-          } else {
-            const rawMistakes = Array.isArray(remoteProfile.savedMistakes) ? remoteProfile.savedMistakes : [];
-            const cleanMistakes = hadLeakedDemo
-              ? rawMistakes.filter((m) => m.key !== 'ssc-cgl-tier1-pyq-1__ssc-q6' && m.key !== 'aai-je-atc-pyq-1__atc-q1')
-              : rawMistakes;
-            setAppState((prev) => mergeGuestProgressIntoState({
-              ...prev,
-              targetExamId: chosenExamFlag ? remoteProfile.targetExam : null,
-              hasSelectedExam: chosenExamFlag,
-              xp: typeof remoteProfile.xp === 'number' ? remoteProfile.xp : prev.xp,
-              weeklyXp: remoteProfile.weekKey === curWeek && typeof remoteProfile.weeklyXp === 'number' ? remoteProfile.weeklyXp : prev.weeklyXp,
-              weekKey: curWeek,
-              streakDays: typeof remoteProfile.streak === 'number' ? remoteProfile.streak : prev.streakDays,
-              lastActiveDate: remoteProfile.lastActiveDate || prev.lastActiveDate,
-              focusSessionsCompleted: typeof remoteProfile.focusSessionsCompleted === 'number' ? remoteProfile.focusSessionsCompleted : prev.focusSessionsCompleted,
-              masteredMistakeKeys: Array.isArray(remoteProfile.masteredMistakeKeys) ? remoteProfile.masteredMistakeKeys : prev.masteredMistakeKeys,
-              mistakesClearedToday: remoteProfile.mistakesClearedDate === todayKey ? (remoteProfile.mistakesClearedToday || 0) : 0,
-              mistakesClearedDate: remoteProfile.mistakesClearedDate || null,
-              bookmarkedNotes: Array.isArray(remoteProfile.bookmarkedNotes) ? remoteProfile.bookmarkedNotes : prev.bookmarkedNotes,
-              examDates: remoteExamDates,
-              uiLang: remoteProfile.uiLang === 'hi' ? 'hi' : prev.uiLang,
-              liteMode: typeof remoteProfile.liteMode === 'boolean' ? remoteProfile.liteMode : prev.liteMode,
-              avatarId: remoteProfile.avatarId || remoteProfile.avatar || prev.avatarId || 'sky_fox',
-              bestBlitzXp: typeof remoteProfile.bestBlitzXp === 'number' ? remoteProfile.bestBlitzXp : prev.bestBlitzXp,
-              // Never drop local-only history when the cloud list arrives:
-              // remote rows lead, unknown local rows (legacy) are kept.
-              attempts: mergeRemoteLists(realAttempts, prev.attempts, (a) => a?.id),
-              mistakes: mergeRemoteLists(cleanMistakes, prev.mistakes, (m) => m?.key),
-              whatsappNumber: remoteProfile.whatsappNumber || prev.whatsappNumber || '',
-              dailyGoalsDate: todayKey,
-              dailyGoals: remoteProfile.dailyGoalsDate === todayKey && Array.isArray(remoteProfile.dailyGoals) && remoteProfile.dailyGoals.length > 0
-                ? remoteProfile.dailyGoals
-                : getFreshDailyGoals()
-            }, guestHandoff));
-          }
+          const remoteAttempts = Array.isArray(remoteProfile.completedAttempts) ? remoteProfile.completedAttempts : [];
+          const remoteMistakes = Array.isArray(remoteProfile.savedMistakes) ? remoteProfile.savedMistakes : [];
+          setAppState((prev) => ({
+            ...prev,
+            targetExamId: chosenExamFlag ? remoteProfile.targetExam : null,
+            hasSelectedExam: chosenExamFlag,
+            xp: typeof remoteProfile.xp === 'number' ? remoteProfile.xp : prev.xp,
+            weeklyXp: remoteProfile.weekKey === curWeek && typeof remoteProfile.weeklyXp === 'number' ? remoteProfile.weeklyXp : prev.weeklyXp,
+            weekKey: curWeek,
+            streakDays: typeof remoteProfile.streak === 'number' ? remoteProfile.streak : prev.streakDays,
+            lastActiveDate: remoteProfile.lastActiveDate || prev.lastActiveDate,
+            focusSessionsCompleted: typeof remoteProfile.focusSessionsCompleted === 'number' ? remoteProfile.focusSessionsCompleted : prev.focusSessionsCompleted,
+            masteredMistakeKeys: Array.isArray(remoteProfile.masteredMistakeKeys) ? remoteProfile.masteredMistakeKeys : prev.masteredMistakeKeys,
+            mistakesClearedToday: remoteProfile.mistakesClearedDate === todayKey ? (remoteProfile.mistakesClearedToday || 0) : 0,
+            mistakesClearedDate: remoteProfile.mistakesClearedDate || null,
+            bookmarkedNotes: Array.isArray(remoteProfile.bookmarkedNotes) ? remoteProfile.bookmarkedNotes : prev.bookmarkedNotes,
+            examDates: remoteExamDates,
+            uiLang: remoteProfile.uiLang === 'hi' ? 'hi' : prev.uiLang,
+            liteMode: typeof remoteProfile.liteMode === 'boolean' ? remoteProfile.liteMode : prev.liteMode,
+            avatarId: remoteProfile.avatarId || remoteProfile.avatar || prev.avatarId || 'sky_fox',
+            bestBlitzXp: typeof remoteProfile.bestBlitzXp === 'number' ? remoteProfile.bestBlitzXp : prev.bestBlitzXp,
+            attempts: mergeRemoteLists(remoteAttempts, prev.attempts, (a) => a?.id),
+            mistakes: mergeRemoteLists(remoteMistakes, prev.mistakes, (m) => m?.key),
+            whatsappNumber: remoteProfile.whatsappNumber || prev.whatsappNumber || '',
+            dailyGoalsDate: todayKey,
+            dailyGoals: remoteProfile.dailyGoalsDate === todayKey && Array.isArray(remoteProfile.dailyGoals) && remoteProfile.dailyGoals.length > 0
+              ? remoteProfile.dailyGoals
+              : getFreshDailyGoals()
+          }));
         }
         dbService.recordUserLogin(fbUser, remoteProfile);
         setProfileReadyUid(fbUser.uid);
       } else {
         setProfileReadyUid(null);
-        // A first-time visitor becomes Guest after the auth check; keep any cached guest progress.
-        setAppState((prev) => (prev.user?.isDemo ? prev : {
-          ...prev,
-          user: authService.buildGuestUser()
-        }));
+        // No session → the render root shows the RankVolt login screen.
         finishInitialBoot();
         void refreshCloudCatalog(false);
       }
@@ -3542,7 +2256,7 @@ export default function App() {
   // Debounced Student Profile Sync to Firestore users/{uid} (only after profile load finishes)
   const profileSyncTimerRef = useRef(null);
   useEffect(() => {
-    if (!appState.user || appState.user.isDemo || cloudStatus !== 'live' || profileLoadError || profileReadyUid !== appState.user.uid) return;
+    if (!appState.user || cloudStatus !== 'live' || profileLoadError || profileReadyUid !== appState.user.uid) return;
     if (profileSyncTimerRef.current) clearTimeout(profileSyncTimerRef.current);
     profileSyncTimerRef.current = setTimeout(() => {
       dbService.saveUserProfile(appState.user.uid, {
@@ -3586,7 +2300,7 @@ export default function App() {
   const tUi = UI_I18N[uiLang];
   // Optional WhatsApp number from profile settings (public.profiles.whatsapp_number).
   const handleSaveWhatsapp = useCallback(async (number) => {
-    if (!appState.user || appState.user.isDemo || appState.user.isGuest) return false;
+    if (!appState.user) return false;
     const ok = await dbService.saveWhatsAppNumber(appState.user.uid, number);
     if (ok) setAppState((prev) => ({ ...prev, whatsappNumber: String(number || '') }));
     return ok;
@@ -3642,27 +2356,7 @@ export default function App() {
     resetSubviewState();
   }, [resetSubviewState]);
 
-  const handleGuestRequireSignIn = useCallback((intent = {}) => {
-    if (!isGuestUser) return;
-    const action = intent.action || intent.reason || 'submit';
-    const nextIntent = { action, snapshot: intent.snapshot || null };
-    guestAuthIntentRef.current = nextIntent;
-    guestActionHandledRef.current = false;
-    authService.saveGuestHandoff({
-      state: appState,
-      activeTest: nextIntent.snapshot,
-      pendingAction: nextIntent
-    });
-    setGuestAuthSheet({ reason: action });
-  }, [appState, isGuestUser]);
 
-  const closeGuestAuthSheet = useCallback(() => {
-    guestAuthIntentRef.current = null;
-    pendingAuthIntentRef.current = null;
-    guestActionHandledRef.current = false;
-    authService.clearGuestHandoff();
-    setGuestAuthSheet(null);
-  }, []);
 
   const handleOpenLeaderboard = () => {
     clearOverlayViews();
@@ -3670,10 +2364,6 @@ export default function App() {
   };
 
   const handleExportMyData = () => {
-    if (isGuestUser) {
-      handleGuestRequireSignIn({ action: 'backup' });
-      return;
-    }
     downloadJsonFile(`rankvolt-my-data-${getLocalDateKey()}.json`, {
       user: { email: appState.user?.email, name: appState.user?.displayName },
       exportedAt: new Date().toISOString(),
@@ -3689,35 +2379,19 @@ export default function App() {
 
   const handleGoogleSignIn = async () => {
     if (googleSigningIn) return;
-    const pendingIntent = guestAuthIntentRef.current;
-    if (isGuestUser) {
-      authService.saveGuestHandoff({
-        state: appState,
-        activeTest: pendingIntent?.snapshot || null,
-        pendingAction: pendingIntent || null
-      });
-    }
     setGoogleSigningIn(true);
     try {
       const userObj = await authService.signInWithGoogle();
-      // signInWithOAuth hands the browser off to Google and returns no user
-      // (null here). Only a settled, normalized identity may enter app state —
-      // storing the {provider,url} handshake object crashed the next render
-      // with "Cannot read properties of undefined (reading 'toLowerCase')".
+      // Only a settled, normalized identity may enter app state — the OAuth
+      // handshake object {provider,url} must never be stored as the user.
       if (userObj && (userObj.uid || userObj.email)) {
         setAppState((prev) => ({ ...prev, user: userObj }));
-        if (pendingIntent) issueGuestAction(pendingIntent);
-        setGuestAuthSheet(null);
         showToast(`Signed in as ${userObj.firstName || 'Aspirant'}`, 'success');
       }
     } catch (err) {
       const code = err?.code || '';
       if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
         showToast('Google Sign-In cancelled', 'info');
-      } else if (IS_PREVIEW_HOST && (code === 'auth/unauthorized-domain' || code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/provider-not-enabled')) {
-        setSandboxAuthFallback(true);
-        setShowGoogleModal(true);
-        showToast('Preview sandbox — choose a Demo account to explore the redesign.', 'info');
       } else {
         showToast(err?.message || 'Google Sign-In failed. Please retry.', 'error');
       }
@@ -3726,77 +2400,21 @@ export default function App() {
     }
   };
 
-  const handleLogin = (email) => {
-    const clean = String(email ?? '').trim();
-    if (!clean || !clean.includes('@') || !clean.includes('.')) {
-      setCustomEmailError('Please enter a valid email address.');
-      return;
-    }
-    const userObj = authService.buildDemoUserFromEmail(clean);
-    const pendingIntent = guestAuthIntentRef.current;
-    setAppState((prev) => ({ ...prev, user: userObj }));
-    setCloudStatus('fallback');
-    setShowGoogleModal(false);
-    setGuestAuthSheet(null);
-    setCustomEmailInput('');
-    setCustomEmailError('');
-    if (pendingIntent) issueGuestAction(pendingIntent);
-    authService.clearGuestHandoff();
-    showToast(`Demo Preview: Welcome, ${userObj.firstName}`, 'success');
-  };
 
-  useEffect(() => {
-    if (!appState.user || isGuestUser || !pendingAuthIntentRef.current) return;
-    const intent = pendingAuthIntentRef.current;
-    pendingAuthIntentRef.current = null;
-    issueGuestAction(intent);
-    guestAuthIntentRef.current = null;
-    setGuestAuthSheet(null);
-    authService.clearGuestHandoff();
-  }, [appState.user, isGuestUser, issueGuestAction]);
 
-  useEffect(() => {
-    const action = guestActionRequest;
-    if (!action || !appState.user || isGuestUser || action.action === 'submit') return;
-
-    if (action.action === 'leaderboard') {
-      clearOverlayViews();
-      setSpecialView('leaderboard');
-      showToast('Signed in — your leaderboard profile is ready.', 'success');
-    } else if (action.action === 'mistakes') {
-      showToast('Signed in — Mistake Vault sync is now enabled.', 'success');
-    } else if (action.action === 'signin') {
-      showToast('Signed in — your local progress is now protected.', 'success');
-    } else if (action.action === 'backup') {
-      downloadJsonFile(`rankvolt-my-data-${getLocalDateKey()}.json`, {
-        user: { email: appState.user?.email, name: appState.user?.displayName },
-        exportedAt: new Date().toISOString(),
-        xp: appState.xp,
-        weeklyXp: appState.weeklyXp,
-        streakDays: appState.streakDays,
-        attempts: appState.attempts,
-        mistakes: appState.mistakes,
-        bookmarkedNotes: appState.bookmarkedNotes
-      });
-      showToast('Signed in — your personal backup is downloading.', 'success');
-    }
-
-    setGuestActionRequest((current) => (current?.nonce === action.nonce ? null : current));
-  }, [appState, guestActionRequest, isGuestUser, showToast, clearOverlayViews]);
 
   const handleSignOut = async () => {
     await authService.signOut();
     // Do not leave account-specific study snapshots in shared-device IndexedDB after logout.
     await Promise.all([offlineCache.clearActiveTest(), offlineCache.clearMistakeVault()]);
     try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
-    authService.clearGuestHandoff();
     setProfileReadyUid(null);
-    setAppState((prev) => ({ ...prev, ...createFreshUserProgress(), user: authService.buildGuestUser() }));
+    setAppState((prev) => ({ ...prev, ...createFreshUserProgress(), user: null }));
     clearOverlayViews();
     setActiveSession(null);
     setScorecardAttempt(null);
     setActiveTab('home');
-    showToast('Signed out cleanly — guest mode is ready', 'info');
+    showToast('Signed out cleanly', 'info');
   };
 
   const handleRequestSignOut = () => {
@@ -3848,7 +2466,7 @@ export default function App() {
       return { ...prev, mistakes: [{ key, testId, examId, subject, question, savedAt: Date.now() }, ...prev.mistakes] };
     });
     // Mirror the toggle into public.mistake_vault (own rows only, RLS-enforced).
-    if (appState.user && !appState.user.isDemo && !appState.user.isGuest) {
+    if (appState.user) {
       void dbService.syncMistake({ add: adding, key, testId, examId, subject, topic: subject, question });
     }
   };
@@ -3864,10 +2482,6 @@ export default function App() {
   };
 
   const handleCompleteTest = async (attemptObj) => {
-    if (isGuestUser) {
-      handleGuestRequireSignIn({ action: 'submit' });
-      return;
-    }
     const isFirstCompletedTest = (appState.attempts || []).length === 0;
     const earnedXp = typeof attemptObj.earnedXp === 'number' ? attemptObj.earnedXp : 50 + (attemptObj.correct || 0) * 10;
     const sessionAttemptDbId = activeSession?.attemptDbId ?? null;
@@ -3933,7 +2547,7 @@ export default function App() {
     // Resume-safe cloud write: close the in_progress attempt row and add XP to
     // the profile (RLS scopes both to this user). Best-effort — local state is
     // already updated above, so a flaky network never blocks the scorecard.
-    if (appState.user && !appState.user.isDemo && !isGuestUser) {
+    if (appState.user) {
       void dbService.completeAttempt({
         attemptDbId: sessionAttemptDbId,
         testId: attemptObj.testId,
@@ -3980,21 +2594,12 @@ export default function App() {
     // Resume-safe: open (or reuse) an `in_progress` row in public.attempts so a
     // crash/interruption completes into the same attempt on retry.
     let attemptDbId = null;
-    if (!isGuestUser && appState.user?.uid) {
+    if (appState.user?.uid) {
       attemptDbId = await dbService.beginAttempt(test.id);
     }
     setActiveSession({ test: readyTest, mode, returnTo, resumeData, serverBacked: false, attemptDbId });
-  }, [isGuestUser, appState.user?.uid, showToast]);
+  }, [appState.user?.uid, showToast]);
 
-  useEffect(() => {
-    const action = guestActionRequest;
-    if (!action?.snapshot || action.action !== 'submit' || !appState.user || isGuestUser || activeSession) return;
-    if (guestResumeStartedRef.current === action.nonce) return;
-    const test = appState.tests.find((item) => item.id === action.snapshot.testId);
-    if (!test) return;
-    guestResumeStartedRef.current = action.nonce;
-    startTestSession(test, action.snapshot.mode || 'timed', 'home', action.snapshot);
-  }, [activeSession, appState.tests, appState.user, guestActionRequest, isGuestUser, startTestSession]);
 
   const applyRankvoltRoute = useCallback((route) => {
     if (!route) return;
@@ -4097,7 +2702,7 @@ export default function App() {
   useEffect(() => {
     const route = initialRouteRef.current;
     if (routeHydratedRef.current || !initialBootDone || authChecking || !appState.user) return;
-    const needsExamSelection = route.name !== 'home' && route.name !== 'admin' && !appState.hasSelectedExam && !isGuestUser;
+    const needsExamSelection = route.name !== 'home' && route.name !== 'admin' && !appState.hasSelectedExam;
     if (needsExamSelection && route.name !== 'test' && route.name !== 'live-mock') return;
     if ((route.name === 'test' || route.name === 'live-mock') && !appState.tests.some((item) => item.id === (route.testId || route.mockId))) return;
     if (route.name === 'admin' && !isOwner) {
@@ -4106,7 +2711,7 @@ export default function App() {
     }
     applyRankvoltRoute(route);
     routeHydratedRef.current = true;
-  }, [appState.user, appState.hasSelectedExam, appState.tests, isOwner, isGuestUser, initialBootDone, authChecking, applyRankvoltRoute]);
+  }, [appState.user, appState.hasSelectedExam, appState.tests, isOwner, initialBootDone, authChecking, applyRankvoltRoute]);
 
   const handleSelectOnboardingExam = (examId) => {
     const picked = appState.exams.find((e) => e.id === examId);
@@ -4115,7 +2720,7 @@ export default function App() {
       targetExamId: examId,
       hasSelectedExam: true
     }));
-    if (appState.user && !appState.user.isDemo && cloudStatus === 'live') {
+    if (appState.user && cloudStatus === 'live') {
       dbService.saveUserProfile(appState.user.uid, {
         ...appState,
         targetExamId: examId,
@@ -4225,9 +2830,7 @@ export default function App() {
     showTargetPicker ||
     legalModal ||
     showIosInstallModal ||
-    showGoogleModal ||
-    installSheetOpen ||
-    guestAuthSheet
+    installSheetOpen
   );
 
   // One history level represents one visible surface, not every piece of
@@ -4272,15 +2875,6 @@ export default function App() {
     }
     if (showIosInstallModal) {
       setShowIosInstallModal(false);
-      return true;
-    }
-    if (showGoogleModal) {
-      setShowGoogleModal(false);
-      setCustomEmailError('');
-      return true;
-    }
-    if (guestAuthSheet) {
-      closeGuestAuthSheet();
       return true;
     }
     if (installSheetOpen) {
@@ -4411,7 +3005,7 @@ export default function App() {
           targetExamId: prev.targetExamId,
           hasSelectedExam: prev.hasSelectedExam
         }));
-        if (appState.user && !appState.user.isDemo && cloudStatus === 'live') {
+        if (appState.user && cloudStatus === 'live') {
           dbService.saveUserProfile(appState.user.uid, {
             ...fresh,
             user: appState.user,
@@ -4462,19 +3056,23 @@ export default function App() {
           <div className="rk-preboot-bar"></div>
         </div>
       ) : !appState.user ? (
-        <div className="min-h-[100dvh]" aria-hidden="true" />
-      ) : !appState.hasSelectedExam && !isGuestUser && !(isOwner && isAdminMode) ? (
+        <UltraLoginScreen
+          isDark={isDark}
+          onToggleTheme={toggleTheme}
+          onGoogleSignIn={handleGoogleSignIn}
+          signingIn={googleSigningIn}
+          onOpenLegal={(which) => setLegalModal(which)}
+          GoogleGIconComponent={GoogleGIcon}
+        />
+      ) : !appState.hasSelectedExam && !(isOwner && isAdminMode) ? (
         <UltraOnboardingScreen
           user={appState.user}
           exams={appState.exams}
           tests={appState.tests}
           notes={appState.notes}
-          userVotes={appState.userVotes[userVoteKey(appState.user)] || []}
           isOwner={isOwner}
           isDark={isDark}
           onToggleTheme={toggleTheme}
-          onVote={handleVoteExam}
-          onShareReferral={handleShareExamReferral}
           onConfirmExam={handleSelectOnboardingExam}
           onOpenAdmin={() => setIsAdminMode(true)}
           onSignOut={handleRequestSignOut}
@@ -4496,10 +3094,6 @@ export default function App() {
           }}
           onSubmit={handleCompleteTest}
           showToast={showToast}
-          isGuest={isGuestUser}
-          onRequireSignIn={handleGuestRequireSignIn}
-          guestAction={guestActionRequest}
-          onGuestActionConsumed={(nonce) => setGuestActionRequest((current) => (current?.nonce === nonce ? null : current))}
         />
       ) : scorecardAttempt ? (
         /* POST-TEST SCORECARD & SOLUTIONS */
@@ -4566,8 +3160,6 @@ export default function App() {
             onOpenLeaderboard={handleOpenLeaderboard}
             onOpenAvatarPicker={() => setShowAvatarPicker(true)}
             CharacterAvatarComponent={CharacterAvatar}
-            isGuest={isGuestUser}
-            onSignIn={() => handleGuestRequireSignIn({ action: 'signin' })}
             canInstall={canShowInstallSheet}
             onInstallApp={handleInstallApp}
           />
@@ -4605,14 +3197,8 @@ export default function App() {
                   setConfirmDialog={setConfirmDialog}
                   CharacterAvatarComponent={CharacterAvatar}
                   adminData={{
-                    INITIAL_GK_CAPSULES,
                     INITIAL_EXAMS,
-                    INITIAL_TESTS,
-                    INITIAL_NOTES,
                     EXAM_CHAPTER_REGISTRY,
-                    SAMPLE_CHAPTER_5SET_BUNDLE,
-                    SAMPLE_TEST_JSON,
-                    SAMPLE_NOTE_JSON,
                     validateTestJson,
                     validateNoteJson,
                     buildChapter5SetPrompt,
@@ -4749,7 +3335,6 @@ export default function App() {
                 onInstallApp={handleInstallApp}
                 onDismissInstallBanner={dismissInstallSheet}
                 helpers={{
-                  INITIAL_GK_CAPSULES,
                   getLocalDateKey,
                   isSubjectWisePyq,
                   compareFullPyqs,
@@ -4768,10 +3353,7 @@ export default function App() {
                 notes={appState.notes}
                 attempts={appState.attempts}
                 targetExamId={appState.targetExamId}
-                userVotes={appState.userVotes[userVoteKey(appState.user)] || []}
                 isDark={isDark}
-                onVote={handleVoteExam}
-                onShareReferral={handleShareExamReferral}
                 onOpenExam={(examId, innerTab = 'pyq') => openExamSurface(examId, innerTab || 'pyq')}
               />
             ) : activeTab === 'revise' ? (
@@ -4782,8 +3364,6 @@ export default function App() {
                 setSegment={setReviseSegment}
                 isDark={isDark}
                 showToast={showToast}
-                isGuest={isGuestUser}
-                onRequireSignIn={handleGuestRequireSignIn}
                 onMasterMistake={(itemKey) => {
                   const todayKey = getLocalDateKey();
                   const alreadyRewarded = (appState.masteredMistakeKeys || []).includes(itemKey);
@@ -4841,8 +3421,6 @@ export default function App() {
                 onToggleLiteMode={toggleLiteMode}
                 isInstalledPwa={isInstalledPwa}
                 onInstallApp={handleInstallApp}
-                isGuest={isGuestUser}
-                onSignIn={() => handleGuestRequireSignIn({ action: 'signin' })}
                 isInAppBrowser={browserEnv.isInAppBrowser}
                 pushStatus={pushStatus}
                 pushBusy={pushBusy}
@@ -4850,7 +3428,6 @@ export default function App() {
                 onOpenTargetPicker={() => setShowTargetPicker(true)}
                 onOpenAvatarPicker={() => setShowAvatarPicker(true)}
                 onOpenLeaderboard={handleOpenLeaderboard}
-                onOpenPassModal={() => setPassModalOpen(true)}
                 onSaveWhatsapp={handleSaveWhatsapp}
                 onOpenLegal={(which) => setLegalModal(which)}
                 helpers={{ CHARACTER_AVATARS }}
@@ -4909,7 +3486,7 @@ export default function App() {
                     }
                   });
                 }}
-                onSignOut={isGuestUser ? () => handleGuestRequireSignIn({ action: 'signin' }) : handleRequestSignOut}
+                onSignOut={handleRequestSignOut}
                 onResetProgress={handleResetDemoConfirm}
               />
             ) : activeTab === 'practice' ? (
@@ -5018,7 +3595,7 @@ export default function App() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-extrabold text-[var(--rk-ink)] truncate group-hover:text-[var(--rk-bento-accent)] transition-colors">{appState.user.displayName}</p>
-                        <p className="text-[11px] text-[var(--rk-muted)] break-all leading-snug" title={appState.user.email || undefined}>{appState.user.email || 'Guest Mode'}</p>
+                        <p className="text-[11px] text-[var(--rk-muted)] break-all leading-snug" title={appState.user.email || undefined}>{appState.user.email || 'Aspirant'}</p>
                       </div>
                     </button>
                     <button
@@ -5242,103 +3819,17 @@ export default function App() {
                   </div>
                   <button
                     type="button"
-                    onClick={isGuestUser ? () => handleGuestRequireSignIn({ action: 'signin' }) : handleRequestSignOut}
+                    onClick={handleRequestSignOut}
                     className="rk-btn-secondary w-full py-2.5 rounded-full text-xs font-extrabold flex items-center justify-center gap-1.5"
                   >
-                    {isGuestUser ? <LogIn size={14} /> : <LogOut size={14} />}
-                    <span>{isGuestUser ? 'Sign In & Save Progress' : 'Sign Out'}</span>
+                    <LogOut size={14} />
+                    <span>Sign Out</span>
                   </button>
                 </div>
               </m.aside>
             </m.div>
           )}
           </AnimatePresence>
-        </div>
-      )}
-
-      {/* GOOGLE ACCOUNT PICKER MODAL */}
-      {showGoogleModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-md">
-          <div className="modal-pop rk-glass-modal w-full max-w-md p-6 relative">
-            <button
-              type="button"
-              onClick={() => {
-                playTick();
-                setShowGoogleModal(false);
-                setCustomEmailError('');
-              }}
-              className="w-9 h-9 rounded-full rk-btn-secondary flex items-center justify-center absolute top-4 right-4"
-            >
-              <X size={16} />
-            </button>
-            <div className="flex items-center gap-2.5 mb-1">
-              <div className="w-9 h-9 rounded-full bg-white shadow flex items-center justify-center">
-                <GoogleGIcon />
-              </div>
-              <div>
-                <h3 className="font-display text-lg font-extrabold text-[var(--rk-ink)]">Choose an account</h3>
-                <p className="text-xs text-[var(--rk-muted)]">to continue to {APP_NAME}</p>
-              </div>
-            </div>
-
-            <div className="mt-5 space-y-3">
-              <button
-                type="button"
-                onClick={() => { playTick(); handleLogin(OWNER_EMAIL); }}
-                className="w-full p-3.5 rounded-2xl rk-btn-secondary flex items-center gap-3 text-left"
-              >
-                <div className="w-10 h-10 rounded-full rk-btn-primary flex items-center justify-center text-sm font-extrabold shrink-0">P</div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <p className="text-sm font-bold text-[var(--rk-ink)] truncate">Pushpendra Singh</p>
-                    <span className="pill-ice text-[10px] font-bold px-2 py-0.5 rounded-full">Owner</span>
-                  </div>
-                  <p className="text-xs text-[var(--rk-muted)] truncate">{OWNER_EMAIL}</p>
-                </div>
-                <ChevronRight size={16} className="text-[var(--rk-muted)] shrink-0" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => { playTick(); handleLogin('aspirant.demo@gmail.com'); }}
-                className="w-full p-3.5 rounded-2xl rk-btn-secondary flex items-center gap-3 text-left"
-              >
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400 to-teal-600 text-white flex items-center justify-center text-sm font-extrabold shrink-0">A</div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <p className="text-sm font-bold text-[var(--rk-ink)] truncate">Demo Aspirant</p>
-                    <span className="pill-mint text-[10px] font-bold px-2 py-0.5 rounded-full">Student</span>
-                  </div>
-                  <p className="text-xs text-[var(--rk-muted)] truncate">aspirant.demo@gmail.com</p>
-                </div>
-                <ChevronRight size={16} className="text-[var(--rk-muted)] shrink-0" />
-              </button>
-
-              <div className="pt-3 mt-3 border-t border-[var(--rk-border)]">
-                <label htmlFor="custom-login-email" className="block text-xs font-semibold mb-2 text-[var(--rk-muted)]">
-                  Or test any custom email
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    id="custom-login-email"
-                    type="email"
-                    value={customEmailInput}
-                    onChange={(e) => {
-                      setCustomEmailInput(e.target.value);
-                      setCustomEmailError('');
-                    }}
-                    onKeyDown={(e) => { if (e.key === 'Enter') handleLogin(customEmailInput); }}
-                    placeholder="name@example.com"
-                    className="rk-input flex-1 rounded-full px-4 py-2.5 text-sm"
-                  />
-                  <button type="button" onClick={() => { playTick(); handleLogin(customEmailInput); }} className="rk-btn-primary px-4 py-2.5 rounded-full text-xs">
-                    Continue
-                  </button>
-                </div>
-                {customEmailError && <p className="text-xs text-[var(--rk-danger)] font-semibold mt-1.5 pl-2">{customEmailError}</p>}
-              </div>
-            </div>
-          </div>
         </div>
       )}
 
@@ -5478,18 +3969,6 @@ export default function App() {
       {/* FLOATING BACK-TO-TOP GLASS PILL (hidden during live CBT paper) */}
       {!activeSession && <ScrollToTopPill />}
 
-      <PassModal
-        open={passModalOpen}
-        onClose={() => setPassModalOpen(false)}
-        appState={appState}
-        isDark={isDark}
-        showToast={showToast}
-        onRequireSignIn={(intent) => {
-          if (isGuestUser) handleGuestRequireSignIn(intent);
-          else setShowGoogleModal(true);
-        }}
-      />
-
       <InstallBottomSheet
         open={installSheetOpen}
         isDark={isDark}
@@ -5501,18 +3980,6 @@ export default function App() {
         }}
         onDismiss={dismissInstallSheet}
       />
-      <GuestAuthSheet
-        open={Boolean(guestAuthSheet)}
-        reason={guestAuthSheet?.reason || 'submit'}
-        isDark={isDark}
-        signingIn={googleSigningIn}
-        isInAppBrowser={browserEnv.isInAppBrowser}
-        chromeIntentUrl={browserEnv.chromeIntentUrl}
-        onGoogleSignIn={handleGoogleSignIn}
-        onClose={closeGuestAuthSheet}
-        GoogleGIconComponent={GoogleGIcon}
-      />
-
       {/* APPLE DYNAMIC ISLAND ANIMATED TOAST CAPSULE */}
       <DynamicIslandToast toast={toast} isDark={isDark} />
     </div>
