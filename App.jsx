@@ -3367,6 +3367,7 @@ export default function App() {
                 setSegment={setReviseSegment}
                 isDark={isDark}
                 showToast={showToast}
+                catalogEmpty={catalogEmpty}
                 onMasterMistake={(itemKey) => {
                   const todayKey = getLocalDateKey();
                   const alreadyRewarded = (appState.masteredMistakeKeys || []).includes(itemKey);
@@ -5511,7 +5512,13 @@ function ExamDetailScreen({
                 </div>
               );
             })}
-            {notes.length === 0 && <div className="rk-surface p-8 text-center text-sm font-semibold text-[var(--rk-muted)] sm:col-span-2">No short notes published yet.</div>}
+            {notes.length === 0 && (
+              catalogEmpty ? (
+                <div className="sm:col-span-2"><CatalogEmptyState isOwner={isOwner} onOpenOwnerStudio={onOpenOwnerStudio} /></div>
+              ) : (
+                <div className="rk-surface p-8 text-center text-sm font-semibold text-[var(--rk-muted)] sm:col-span-2">No short notes published yet.</div>
+              )
+            )}
           </div>
         )
       )}
