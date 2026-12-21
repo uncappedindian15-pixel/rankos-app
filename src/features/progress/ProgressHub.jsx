@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import { m } from 'framer-motion';
 import { Share2, Flame, Target, Clock, BarChart3, Lightbulb, Trophy } from 'lucide-react';
-import { Card, Chip, Button, ProgressRing, EmptyState, StatTile, SegmentedControl } from '../../design-system';
+import { Card, Chip, Button, ProgressRing, StatTile, SegmentedControl } from '../../design-system';
 import { computeUserLevelStats, formatCount } from '../../shared/testUtils';
+import { SYLLABUS_SUMMARY } from '../../core/exams.js';
 
 /*
  * "My Progress" hub. READ-ONLY over existing attempt records (no schema, no writes).
@@ -250,13 +251,14 @@ async function renderShareCard(stats) {
   return canvas;
 }
 
-export function ProgressHub({ attempts = [], streakDays = 0, xp = 0, isDark = true, uiLang = 'en' }) {
+export function ProgressHub({ attempts = [], streakDays = 0, xp = 0, isDark = true, uiLang = 'en', targetExam, onPracticeSubject, onViewAttempt }) {
   const [metric, setMetric] = useState('score');
   const [sharing, setSharing] = useState(false);
   const hi = uiLang === 'hi';
   const t = (en, hiText) => (hi ? hiText : en);
 
-  const sorted = useMemo(() => [...attempts].sort((a, b) => attemptTime(a) - attemptTime(b)), [attempts]);
+  const examAttempts = useMemo(() => attempts.filter((attempt) => !targetExam?.id || !attempt.exam_id || attempt.exam_id === targetExam.id), [attempts, targetExam?.id]);
+  const sorted = useMemo(() => [...examAttempts].sort((a, b) => attemptTime(a) - attemptTime(b)), [examAttempts]);
 
   const overview = useMemo(() => {
     const scores = sorted.map(scorePctOf);
@@ -330,23 +332,7 @@ export function ProgressHub({ attempts = [], streakDays = 0, xp = 0, isDark = tr
     }
   }, [overview, streakDays]);
 
-  if (sorted.length === 0) {
-    return (
-      <Card className="mt-2">
-        <EmptyState
-          illustration={
-            <svg viewBox="0 0 120 120" fill="none" className="w-full h-full" aria-hidden="true">
-              <rect x="14" y="26" width="92" height="72" rx="16" fill="currentColor" opacity="0.12" />
-              <path d="M28 82 L48 62 L62 72 L92 42" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-              <circle cx="92" cy="42" r="6" fill="currentColor" />
-            </svg>
-          }
-          title={t('Your progress starts with one mock', 'आपकी प्रगति एक मॉक से शुरू होती है')}
-          body={t('Finish a practice test and this page will show your scores, accuracy, weak subjects and what to revise next.', 'एक प्रैक्टिस टेस्ट पूरा करें, फिर यहाँ आपके स्कोर, सटीकता, कमज़ोर विषय और अगला रिवीज़न दिखेगा।')}
-        />
-      </Card>
-    );
-  }
+  const noAttempts = sorted.length === 0;
 
   const metricOptions = [
     { value: 'score', label: t('Score', 'स्कोर') },
@@ -354,8 +340,30 @@ export function ProgressHub({ attempts = [], streakDays = 0, xp = 0, isDark = tr
     { value: 'speed', label: t('Speed', 'गति') }
   ];
 
+  const weekActivity = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(); date.setHours(0, 0, 0, 0); date.setDate(date.getDate() - (6 - index));
+    const key = date.toISOString().slice(0, 10);
+    const dayAttempts = sorted.filter((attempt) => { const time = attemptTime(attempt); return time > 0 && new Date(time).toISOString().slice(0, 10) === key; });
+    return { key, label: date.toLocaleDateString('en', { weekday: 'short' }), questions: dayAttempts.reduce((sum, item) => sum + Number(item.correct || 0) + Number(item.wrong || 0) + Number(item.skipped || 0), 0) };
+  });
+  const syllabusSubjects = SYLLABUS_SUMMARY[targetExam?.id]?.subjects || [];
+  const masteryRows = syllabusSubjects.map((subject) => {
+    const rows = sorted.filter((item) => item.subject === subject.name);
+    const questions = rows.reduce((sum, item) => sum + Number(item.correct || 0) + Number(item.wrong || 0) + Number(item.skipped || 0), 0);
+    const correctCount = rows.reduce((sum, item) => sum + Number(item.correct || 0), 0);
+    const accuracyValue = questions ? Math.round(correctCount / questions * 100) : (avg(rows.map((item) => isNum(item.accuracy) ? item.accuracy : null)) ?? null);
+    const speed = avg(rows.map((item) => isNum(item.avgTimeSec) ? item.avgTimeSec : null));
+    const status = accuracyValue == null ? 'Not Started' : accuracyValue >= 75 ? 'Strong' : accuracyValue >= 50 ? 'Improving' : 'Needs Work';
+    return { ...subject, rows, questions, accuracyValue, speed, status };
+  });
+
   return (
     <section aria-labelledby="progress-hub-title" className="space-y-4">
+      {noAttempts ? <Card><h3 className="font-extrabold">Your analytics start here</h3><p className="rk-body text-[var(--rk-muted)]">No completed attempts for {targetExam?.name || 'this exam'} yet. Finish a block or mock to populate scores, accuracy, speed, and subject mastery.</p></Card> : null}
+      <Card aria-label="7-day consistency"><h3 className="text-[15px] font-extrabold mb-3">7-day consistency · questions solved</h3><div className="grid grid-cols-7 gap-2 items-end h-28">{weekActivity.map((day) => <div key={day.key} className="h-full flex flex-col justify-end items-center gap-1"><span className="text-[9px]">{day.questions}</span><div title={`${day.questions} questions`} className="w-full rounded-t bg-[var(--rk-action)]" style={{ height: `${Math.max(4, Math.min(100, day.questions / Math.max(1, ...weekActivity.map((x) => x.questions)) * 100))}%`, opacity: day.questions ? 1 : 0.25 }} /><span className="text-[9px]">{day.label}</span></div>)}</div></Card>
+      <Card aria-label="Subject-wise mastery breakdown"><h3 className="text-[15px] font-extrabold mb-3">Subject-wise mastery breakdown</h3>{masteryRows.length ? <ul className="space-y-3">{masteryRows.map((row) => <li key={row.name} className="rounded-xl bg-[var(--rk-surface-2)] p-3"><div className="flex flex-wrap justify-between gap-2"><strong>{row.name}</strong><Chip tone={row.status === 'Strong' ? 'success' : row.status === 'Needs Work' ? 'warning' : 'neutral'}>{row.status}</Chip></div><p className="text-xs text-[var(--rk-muted)] mt-1">Accuracy: {row.accuracyValue == null ? '—' : `${row.accuracyValue}%`} · {row.questions} Qs · Avg speed: {row.speed == null ? '—' : `${Math.round(row.speed)} sec/Q`}</p><button type="button" onClick={() => onPracticeSubject?.(row.name)} className="text-xs font-extrabold mt-2 text-[var(--rk-action-ink)]">Practice Now →</button></li>)}</ul> : <p className="rk-body">Exam subject data is not available yet.</p>}</Card>
+      <Card aria-label="Recent attempts history"><h3 className="text-[15px] font-extrabold mb-3">Recent attempts</h3>{sorted.length ? <ul className="space-y-2">{[...sorted].reverse().slice(0, 10).map((attempt, index) => <li key={attempt.id || index} className="flex items-center justify-between gap-2 rounded-lg bg-[var(--rk-surface-2)] p-3"><span><strong>{attempt.testTitle || attempt.title || attempt.subject || 'Practice attempt'}</strong><span className="block text-xs text-[var(--rk-muted)]">Score {scorePctOf(attempt) == null ? '—' : `${Math.round(scorePctOf(attempt))}%`} · Accuracy {isNum(attempt.accuracy) ? `${Math.round(attempt.accuracy)}%` : '—'} · {Number(attempt.scorePct) >= 50 ? 'Cutoff pace' : 'Keep building'}</span></span><button type="button" onClick={() => onViewAttempt?.(attempt)} className="text-xs font-extrabold">View scorecard</button></li>)}</ul> : <p className="rk-body text-[var(--rk-muted)]">Your completed mocks and chapter blocks will appear here, with scorecards and solutions.</p>}</Card>
+
       {/* Hero: level ring + average + share */}
       <Card className="flex items-center gap-4">
         <ProgressRing value={levelStats.levelProgressPct} size={76} stroke={7} label={`Level progress ${levelStats.levelProgressPct}%`}>

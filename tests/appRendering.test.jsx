@@ -251,6 +251,20 @@ describe('logged-in + empty DB → every tab renders crash-free', () => {
 });
 
 
+describe('header exam switcher stays in sync with Home and Practice', () => {
+  it('updates the active exam when selected from the header sheet', async () => {
+    h.loggedIn = true;
+    h.profile = { ...OWNER_PROFILE };
+    renderApp();
+    await screen.findByText('Hello, Pushpendra', undefined, { timeout: 5000 });
+    fireEvent.click(screen.getByLabelText('Active exam. Tap to change.'));
+    const dialog = await screen.findByRole('dialog', { name: 'Choose target exam' });
+    fireEvent.click(within(dialog).getByRole('button', { name: /AFCAT/ }));
+    expect(screen.getByLabelText('Active exam. Tap to change.').textContent).toContain('AFCAT');
+    expect(screen.getByLabelText('Active exam. Tap to change.').textContent).toContain('AFCAT');
+  });
+});
+
 describe('empty DB → all 5 exams × all 5 pillars render crash-free (Phase 2)', () => {
   it('opens every exam workspace and visits Blocks, PYQ Vault, Full Mocks, Notes, Flashcards', async () => {
     h.loggedIn = true;

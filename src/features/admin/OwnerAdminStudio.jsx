@@ -25,6 +25,8 @@ import { DeckStudio } from './DeckStudio.jsx';
 import { PassManager } from './PassManager.jsx';
 import { ReportsQueue } from './ReportsQueue.jsx';
 import { templateToString } from './adminTemplates.js';
+import { EXAMS } from '../../core/exams.js';
+import { getAdminExamOptions } from './adminExamOptions.js';
 import { RichMathText, getBilingualText } from '../../shared/content.jsx';
 import { playTick } from '../../shared/sound.js';
 import { computeUserLevelStats, getLocalDateKey, getTestQuestionCount } from '../../shared/testUtils';
@@ -138,6 +140,7 @@ export function OwnerAdminStudio({
   const [previewTestIdx, setPreviewTestIdx] = useState(0);
   const [uploadProgress, setUploadProgress] = useState(null); // { current, total, title }
   const [noteJsonText, setNoteJsonText] = useState('');
+  const [helperExamId, setHelperExamId] = useState('aai-je-atc');
   const [helperSubj, setHelperSubj] = useState('Physics');
   const [helperChSlug, setHelperChSlug] = useState('electromagnetic-waves');
   const [previewLang, setPreviewLang] = useState('en');
@@ -222,7 +225,7 @@ export function OwnerAdminStudio({
         firstName: u.firstName || 'Student',
         avatarId: u.avatarId || 'sky_fox',
         targetExamId: u.targetExam || null,
-        targetExamName: examObj ? examObj.name : (u.targetExam || 'Not Selected'),
+        targetExamName: examObj ? examObj.name : 'Unselected / Legacy',
         xp: Number(u.xp) || 0,
         streak: Number(u.streak) || 0,
         attemptsCount,
@@ -635,7 +638,7 @@ export function OwnerAdminStudio({
                           <CharacterAvatar avatarId={u.avatarId} size={32} fallbackInitial={(u.name || 'A').charAt(0)} />
                           <div className="min-w-0">
                             <p className="text-xs font-extrabold truncate">{u.name}</p>
-                            <p className="text-[10px] opacity-70 truncate">{u.targetExam}</p>
+                            <p className="text-[10px] opacity-70 truncate">{u.targetExamId && EXAMS.some((exam) => exam.id === u.targetExamId) ? u.targetExamName : 'Unselected / Legacy'}</p>
                           </div>
                         </div>
                         <span className="text-xs font-extrabold text-blue-600 dark:text-sky-400 shrink-0">{(u.xp || 0).toLocaleString()} XP</span>
@@ -813,7 +816,7 @@ export function OwnerAdminStudio({
           <div className="lg:col-span-7 rk-surface p-5 space-y-4">
             {/* 1-JSON 5-Set Chapter Bundle Helper (AAI JE ATC 83-Chapter Registry) */}
             {(() => {
-              const atcReg = EXAM_CHAPTER_REGISTRY['aai-je-atc'];
+              const atcReg = getAdminExamOptions(helperExamId, EXAM_CHAPTER_REGISTRY);
               const subjObj = atcReg.subjects.find((s) => s.name === helperSubj) || atcReg.subjects[0];
               const chObj = subjObj.chapters.find((c) => c.slug === helperChSlug) || subjObj.chapters[0];
               return (
@@ -828,6 +831,8 @@ export function OwnerAdminStudio({
                       slug: {chObj.slug}
                     </button>
                   </div>
+                  <select aria-label="Target Exam" value={helperExamId} onChange={(e) => { const next = getAdminExamOptions(e.target.value, EXAM_CHAPTER_REGISTRY); setHelperExamId(e.target.value); setHelperSubj(next.subjects[0].name); setHelperChSlug(next.subjects[0].chapters[0].slug); }} className="rk-input w-full rounded-xl px-3 py-2 text-xs font-bold">{EXAMS.map((exam) => <option key={exam.id} value={exam.id}>{exam.name}</option>)}</select>
+                  <div className="text-[10px] font-bold text-[var(--rk-muted)]">{atcReg.exam.tagline} · +{atcReg.marking.positive} / −{atcReg.marking.negative}{atcReg.tracks.length ? ` · Tracks: ${atcReg.tracks.join('/')}` : ''}</div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <select
                       value={subjObj.name}
@@ -857,7 +862,7 @@ export function OwnerAdminStudio({
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => copyTextSafe(buildChapter5SetPrompt('aai-je-atc', subjObj.name, chObj)).then(() => showToast(`5-Set AI Prompt copied for ${chObj.name}!`, 'success'))}
+                      onClick={() => copyTextSafe(buildChapter5SetPrompt(helperExamId, subjObj.name, chObj)).then(() => showToast(`5-Set AI Prompt copied for ${chObj.name}!`, 'success'))}
                       className="rk-btn-primary px-3.5 py-1.5 text-[11px] flex items-center gap-1.5"
                     >
                       <Sparkles size={13} />
@@ -874,7 +879,7 @@ export function OwnerAdminStudio({
                 <button
                   key={type}
                   type="button"
-                  onClick={() => { playTick(); copyTextSafe(templateToString(type)).then(() => showToast(`${label} sample JSON copied — paste it below to preview.`, 'success')); }}
+                  onClick={() => { playTick(); const sample = JSON.parse(templateToString(type)); const meta = getAdminExamOptions(helperExamId, EXAM_CHAPTER_REGISTRY); sample.exam_id = helperExamId; sample.subject = meta.subjects[0].name; sample.topic = `${helperExamId}-${meta.subjects[0].name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-1`; sample.paper = meta.papers[0]?.id; sample.positive_marks = meta.marking.positive; sample.negative_marks = meta.marking.negative; copyTextSafe(JSON.stringify(sample, null, 2)).then(() => showToast(`${label} exam-specific sample JSON copied.`, 'success')); }}
                   className="rk-btn-secondary px-3 py-1.5 rounded-full text-[11px] font-extrabold"
                 >
                   Copy {label} Template
@@ -1067,7 +1072,7 @@ export function OwnerAdminStudio({
         </div>
       )}
       {adminTab === 'upload-notes' && (() => {
-        const atcReg = EXAM_CHAPTER_REGISTRY['aai-je-atc'];
+        const atcReg = getAdminExamOptions(helperExamId, EXAM_CHAPTER_REGISTRY);
         const subjObj = atcReg.subjects.find((s) => s.name === helperSubj) || atcReg.subjects[0];
         const chObj = subjObj.chapters.find((c) => c.slug === helperChSlug) || subjObj.chapters[0];
         const noteList = noteValidation.valid && noteValidation.data
@@ -1081,13 +1086,15 @@ export function OwnerAdminStudio({
                   <span className="text-[11px] font-extrabold uppercase tracking-wider">AAI ATC Chapter Notes Helper (Single or Bulk Array)</span>
                   <button
                     type="button"
-                    onClick={() => { playTick(); copyTextSafe(templateToString('note')).then(() => showToast('Short Note sample JSON copied.', 'success')); }}
+                    onClick={() => { playTick(); const sample = JSON.parse(templateToString('note')); sample.exam_id = helperExamId; sample.subject = subjObj.name; sample.chapter = chObj.slug; copyTextSafe(JSON.stringify(sample, null, 2)).then(() => showToast('Exam-specific Short Note sample JSON copied.', 'success')); }}
                     className="text-[10px] font-extrabold bg-white/70 dark:bg-slate-900/60 px-2 py-0.5 rounded-full"
                   >
                     Copy Note Template
                   </button>
                   <span className="text-[10px] font-extrabold bg-white/70 dark:bg-slate-900/60 px-2 py-0.5 rounded-full">{chObj.slug}</span>
                 </div>
+                <select aria-label="Target Exam" value={helperExamId} onChange={(e) => { const next = getAdminExamOptions(e.target.value, EXAM_CHAPTER_REGISTRY); setHelperExamId(e.target.value); setHelperSubj(next.subjects[0].name); setHelperChSlug(next.subjects[0].chapters[0].slug); }} className="rk-input w-full rounded-xl px-3 py-2 text-xs font-bold">{EXAMS.map((exam) => <option key={exam.id} value={exam.id}>{exam.name}</option>)}</select>
+                <div className="text-[10px] font-bold text-[var(--rk-muted)]">{atcReg.exam.tagline} · +{atcReg.marking.positive} / −{atcReg.marking.negative}{atcReg.tracks.length ? ` · Tracks: ${atcReg.tracks.join('/')}` : ''}</div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <select
                     value={subjObj.name}
@@ -1117,7 +1124,7 @@ export function OwnerAdminStudio({
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => copyTextSafe(buildChapterNotePrompt('aai-je-atc', subjObj.name, chObj)).then(() => showToast(`Chapter Note AI Prompt copied for ${chObj.name}!`, 'success'))}
+                    onClick={() => copyTextSafe(buildChapterNotePrompt(helperExamId, subjObj.name, chObj)).then(() => showToast(`Chapter Note AI Prompt copied for ${chObj.name}!`, 'success'))}
                     className="rk-btn-primary px-3.5 py-1.5 text-[11px] flex items-center gap-1.5"
                   >
                     <Sparkles size={13} /><span>Copy Chapter Note Prompt</span>
