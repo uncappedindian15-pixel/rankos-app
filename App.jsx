@@ -2180,7 +2180,6 @@ export default function App() {
         // Preserve the local cached stats/catalog for the first authenticated paint.
         // Remote profile hydration below replaces them silently when it arrives.
         setAppState((prev) => ({ ...prev, user: fbUser }));
-        setSandboxAuthFallback(false);
         setProfileLoadError(false);
         finishInitialBoot();
 
@@ -3810,7 +3809,7 @@ export default function App() {
                       className="rk-btn-secondary py-2 px-3 rounded-full text-[11px] font-bold flex items-center justify-center gap-1.5"
                     >
                       {isDark ? <Sun size={13} className="text-[#E6BE73]" /> : <Moon size={13} className="text-[#2557F5]" />}
-                      <span>{isDark ? 'Light' : 'NOVA Dark'}</span>
+                      <span>{isDark ? 'Light' : 'Dark'}</span>
                     </button>
                     <button
                       type="button"

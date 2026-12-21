@@ -76,10 +76,6 @@ export const UltraCommandPalette = withSuspense(
   named(() => import('../ultra/CommandPalette.jsx'), 'UltraCommandPalette'),
   noFallback
 );
-export const PassModal = withSuspense(
-  named(() => import('../features/billing/PassModal.jsx'), 'PassModal'),
-  noFallback
-);
 export const InstallBottomSheet = withSuspense(
   named(() => import('../ultra/InstallBottomSheet.jsx'), 'InstallBottomSheet'),
   noFallback

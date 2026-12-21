@@ -1,10 +1,11 @@
 import globals from 'globals';
 import reactHooks from 'eslint-plugin-react-hooks';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
+import tseslint from 'typescript-eslint';
 
 export default [
   {
-    ignores: ['dist/**', 'node_modules/**', 'story/**']
+    ignores: ['dist/**', 'node_modules/**']
   },
   {
     files: ['**/*.{js,jsx,mjs}'],
@@ -18,7 +19,21 @@ export default [
     rules: {
       ...jsxA11y.configs.recommended.rules,
       'react-hooks/rules-of-hooks': 'error',
-      'react-hooks/exhaustive-deps': 'warn'
+      'react-hooks/exhaustive-deps': 'warn',
+      'no-undef': 'error',
+      'no-unused-vars': ['warn', { args: 'none', varsIgnorePattern: '^_' }]
+    }
+  },
+  {
+    files: ['**/*.{ts,tsx}'],
+    languageOptions: {
+      parser: tseslint.parser,
+      globals: { ...globals.browser, ...globals.node }
+    },
+    plugins: { '@typescript-eslint': tseslint.plugin },
+    rules: {
+      'no-undef': 'error',
+      'no-unused-vars': 'off'
     }
   }
 ];

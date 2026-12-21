@@ -29,6 +29,12 @@ function copyPwaAssets() {
 }
 
 export default defineConfig({
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./tests/vitest.setup.js'],
+    css: false,
+    include: ['tests/**/*.test.jsx']
+  },
   plugins: [
     react(),
     copyPwaAssets(),

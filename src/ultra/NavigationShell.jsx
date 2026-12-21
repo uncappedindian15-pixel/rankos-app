@@ -348,9 +348,9 @@ export function UltraTopBar({
             whileTap={{ scale: 0.94 }}
             transition={ULTRA_SPRINGS.bounce}
             onClick={() => { playTick(); onToggleTheme(); }}
-            aria-label={isDark ? 'Switch to Platinum Light theme' : 'Switch to NOVA Obsidian Dark theme'}
+            aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
             className="rk-btn-secondary w-[44px] h-[44px] min-w-[44px] min-h-[44px] sm:h-9 sm:min-h-0 p-0 sm:w-auto sm:px-3 rounded-full flex items-center justify-center gap-1.5 text-[11px] font-bold shrink-0"
-            title={isDark ? 'Switch to Platinum Light' : 'Switch to NOVA Obsidian Dark'}
+            title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
           >
             <AnimatePresence mode="wait" initial={false}>
               <m.span
@@ -364,7 +364,7 @@ export function UltraTopBar({
                 {isDark ? <Sun size={14} className="text-[var(--rk-gold-fixed)]" /> : <Moon size={14} className="text-[var(--rk-cobalt-fixed)]" />}
               </m.span>
             </AnimatePresence>
-            <span className="hidden sm:inline">{isDark ? 'Light' : 'NOVA Dark'}</span>
+            <span className="hidden sm:inline">{isDark ? 'Light' : 'Dark'}</span>
           </m.button>
 
           {/* Owner Admin Studio */}

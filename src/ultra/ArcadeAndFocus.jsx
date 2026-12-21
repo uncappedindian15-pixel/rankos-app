@@ -106,7 +106,7 @@ export function UltraFocusTimerScreen({ sessionsCompleted, isDark, onBack, onSes
 
         <div className="relative z-10 space-y-1">
           <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#E5BA69]">
-            NOVA Focus Chamber
+            RankVolt Focus Chamber
           </p>
           <h1 className="font-display text-2xl font-bold text-[#FAF6EE]">
             {activePreset.label}

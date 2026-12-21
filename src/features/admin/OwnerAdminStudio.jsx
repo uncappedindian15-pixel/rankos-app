@@ -21,7 +21,7 @@ import {
   X,
   XCircle
 } from 'lucide-react';
-import { dbService, APP_CONFIG } from '../../services/backend';
+import { dbService, APP_CONFIG, APP_NAME } from '../../services/backend';
 import { RichMathText, getBilingualText } from '../../shared/content.jsx';
 import { computeUserLevelStats, getLocalDateKey, getTestQuestionCount } from '../../shared/testUtils';
 
