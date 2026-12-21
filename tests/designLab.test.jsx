@@ -4,39 +4,35 @@ import { DesignLab } from '../src/design-lab/DesignLab.jsx';
 
 afterEach(() => cleanup());
 
-describe('isolated design lab prototype', () => {
-  it('offers five original concepts, a theme toggle, and four preview screens', () => {
+describe('isolated design lab — 3 directions', () => {
+  it('offers three concepts, Home/Question/Pass screens, theme + language toggles', () => {
     const { container } = render(<DesignLab />);
-    expect(container.querySelector('.design-lab').classList.contains('concept-voltage')).toBe(true);
-    expect(container.querySelector('.design-lab').classList.contains('theme-dark')).toBe(true);
-    expect(container.querySelector('.voltage-target-grid')).toBeTruthy();
-    expect(screen.queryByRole('img', { name: /Aviation aspirant tracking/ })).toBeNull();
-    for (const name of ['Flightline', 'Field Notes', 'Voltage', 'Orbit', 'Formation']) {
+    expect(container.querySelector('.design-lab').classList.contains('concept-chart')).toBe(true);
+    for (const name of ['The Course Chart', 'The Practice Copy', 'The Admit Card']) {
       expect(screen.getByRole('tab', { name: new RegExp(name) })).toBeTruthy();
     }
-    for (const name of ['Welcome', 'Exams', 'Home', 'Practice']) {
-      expect(screen.getByRole('tab', { name })).toBeTruthy();
+    for (const name of ['Home', 'Question', 'Pass']) {
+      expect(screen.getAllByRole('tab', { name }).length).toBeGreaterThan(0);
     }
-    fireEvent.click(screen.getByRole('tab', { name: /Orbit/ }));
-    expect(container.querySelector('.design-lab').classList.contains('concept-orbit')).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Switch to light mode' }));
-    expect(container.querySelector('.design-lab').classList.contains('theme-light')).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to dark mode' }));
+    expect(container.querySelector('.design-lab').classList.contains('theme-dark')).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Switch language' }));
+    expect(screen.getByText(/नमस्ते, आरव/)).toBeTruthy();
   });
 
-  it('supports exam switching, pillar navigation, and a selectable CBT answer', () => {
+  it('question screen selects an answer and Pass shows real high-contrast prices', () => {
     render(<DesignLab />);
-    fireEvent.click(screen.getByRole('tab', { name: 'Exams' }));
-    const ndaChoice = screen.getByRole('button', { name: /UPSC NDA/ });
-    fireEvent.click(ndaChoice);
-    expect(ndaChoice.getAttribute('aria-pressed')).toBe('true');
-    fireEvent.click(screen.getByRole('button', { name: /Continue/ }));
-    expect(screen.getByText('UPSC NDA')).toBeTruthy();
-    expect(screen.getByText('THE FIVE PILLARS')).toBeTruthy();
-    fireEvent.click(screen.getByRole('tab', { name: 'Practice' }));
-    const answer = screen.getByRole('button', { name: /angle between magnetic field/ });
+    fireEvent.click(screen.getAllByRole('tab', { name: 'Question' })[0]);
+    const answer = screen.getByRole('radio', { name: /parallel to each other/ });
     fireEvent.click(answer);
-    expect(answer.classList.contains('selected-answer')).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: /Start this 20-Q block/ }));
-    expect(screen.getByText('Your practice run')).toBeTruthy();
+    expect(answer.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(screen.getAllByRole('tab', { name: 'Pass' })[0]);
+    expect(screen.getByText('₹99')).toBeTruthy();
+    expect(screen.getByText('₹249')).toBeTruthy();
+    expect(screen.getByText(/One-time payment/)).toBeTruthy();
+    const plan = screen.getByRole('radio', { name: /3 months/ });
+    fireEvent.click(plan);
+    expect(plan.getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByRole('button', { name: /Get the Pass — ₹99/ })).toBeTruthy();
   });
 });
