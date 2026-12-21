@@ -64,7 +64,7 @@ function timeSpent(attempt) {
 export function MissionCockpit({
   appState, setAppState, targetExam, catalogEmpty = false, isOwner = false,
   onOpenOwnerStudio, onOpenExam, onStartTest, onGoRevise, onResumeUnfinished,
-  onOpenTargetPicker, unfinishedTest,
+  onOpenTargetPicker, onOpenPass, unfinishedTest,
 }) {
   const user = appState?.user || {};
   const firstName = String(user.displayName || user.full_name || user.name || 'Aspirant').trim().split(/\s+/)[0] || 'Aspirant';
@@ -136,6 +136,7 @@ export function MissionCockpit({
 
   return (
     <div className="rv-dashboard">
+      {onOpenPass ? <button type="button" onClick={onOpenPass} className="rv-panel w-full p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2 text-left" aria-label="Explore RankVolt Pass"><span><span className="block rv-kicker">Founding Aspirant Offer</span><span className="text-sm font-extrabold">Unlock everything across all five exams · one-time payment, zero AutoPay</span></span><span className="rv-open-workspace">Explore Pass <ArrowRight size={14} /></span></button> : null}
       <section className="rv-panel p-4 sm:p-6 grid lg:grid-cols-[1.05fr_.95fr] gap-5 items-center rv-enter" aria-label="Mission briefing">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2 mb-3"><span className="rv-kicker">Student command · {targetExam?.short || 'RankVolt'}</span><span className="rv-live-dot">PERSONAL DASHBOARD</span></div>
@@ -146,8 +147,7 @@ export function MissionCockpit({
             {syllabus ? <span className="rv-meta-chip">{syllabus.subjects.length} subjects <i /> {syllabus.totalChapters} chapters</span> : null}
           </div>
         </div>
-        <div className="rv-hero-art" aria-label="Voltage flightline mission illustration">
-          <img src="/voltage-flightdeck.png" alt="Aviation aspirant tracking a target on the flightline" width="640" height="480" loading="lazy" decoding="async" />
+        <div className="rv-hero-art" aria-label="Flightline readiness telemetry">
           <div className="rv-hero-data"><span className="rv-hero-kicker">SYLLABUS TRACKED</span><strong>{readiness}<small>%</small></strong><span className="rv-hero-readiness">{avgMock === null ? 'First mission awaits' : `${avgMock}% average score`}</span><span className="rv-hero-progress"><i style={{ width: `${readiness}%` }} /></span><span className="rv-hero-footer"><span>RANKVOLT · FLIGHTLINE</span><span><i /> LIVE TRACK</span></span></div>
           <span className="rv-hero-corner" aria-hidden="true">RV · 03</span>
         </div>

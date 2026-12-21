@@ -23,30 +23,8 @@ const PILLARS = [
 const OPTIONS = ['The angle between magnetic field and propagation direction is 90°', 'The wave travels parallel to the magnetic field', 'The electric field is always zero', 'The wave needs a material medium'];
 
 function Portrait({ styleId = 'pilot', kind = 'pilot', size = 46 }) {
-  const colors = styleId === 'fieldnotes'
-    ? { bg: '#E7D9BB', skin: '#BD7957', hair: '#383128', coat: '#315743', mark: '#C75E42' }
-    : styleId === 'voltage'
-      ? { bg: '#D8FF39', skin: '#9C624A', hair: '#141612', coat: '#20241B', mark: '#F5F2E8' }
-      : styleId === 'orbit'
-        ? { bg: '#DFE8FF', skin: '#B87557', hair: '#292C59', coat: '#606EE3', mark: '#A7B3FF' }
-        : styleId === 'formation'
-          ? { bg: '#FFE0B1', skin: '#A96343', hair: '#26203D', coat: '#3C3D73', mark: '#E4773C' }
-          : { bg: '#C9E9E3', skin: '#A96649', hair: '#172C34', coat: '#123F49', mark: '#F1A66C' };
-  return (
-    <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label={`${kind} avatar`} className="lab-avatar">
-      <circle cx="32" cy="32" r="31" fill={colors.bg} />
-      <path d="M12 58c2-12 9-18 20-18s18 6 20 18" fill={colors.coat} />
-      <path d="M25 37h14v10c-4 4-10 4-14 0z" fill={colors.skin} />
-      <ellipse cx="32" cy="27" rx="14" ry="17" fill={colors.skin} />
-      <path d="M18 25c0-13 7-19 15-19 10 0 16 7 14 20-2-4-5-7-9-9-3 4-10 7-20 8z" fill={colors.hair} />
-      <path d="M20 23c3-8 8-11 12-11 6 0 12 4 13 12" fill="none" stroke={colors.mark} strokeWidth="3" strokeLinecap="round" />
-      <circle cx="27" cy="29" r="1.1" fill="#231F20"/><circle cx="37" cy="29" r="1.1" fill="#231F20" />
-      <path d="M28 35c2 2 6 2 8 0" fill="none" stroke="#713E34" strokeWidth="1.5" strokeLinecap="round" />
-      {kind === 'pilot' ? <path d="M19 24h26l-3-5H22z" fill={colors.mark} /> : null}
-      {kind === 'navigator' ? <path d="M32 45l5 5-5 5-5-5z" fill={colors.mark} /> : null}
-      {kind === 'cadet' ? <path d="M23 18l9-7 9 7-9 3z" fill={colors.mark} /> : null}
-    </svg>
-  );
+  const initials = String(kind || 'RV').slice(0, 2).toUpperCase();
+  return <span className="lab-avatar lab-monogram" data-concept={styleId} style={{ width: size, height: size, fontSize: Math.round(size * 0.28) }} role="img" aria-label={`${initials} initials shield`}>{initials}</span>;
 }
 
 function ConceptIcon({ concept, size = 16 }) {
@@ -74,7 +52,7 @@ function Welcome({ concept, exam, setScreen, clickCount }) {
     <div className={`welcome-art ${concept.id === 'voltage' ? 'voltage-art' : ''}`} aria-label={concept.id === 'voltage' ? 'Voltage flightline illustration' : 'RankVolt aspirant avatars'}>
       {concept.id === 'voltage' ? (
         <div className="voltage-visual">
-          <img src="/voltage-flightdeck.png" alt="Aviation aspirant tracking a target across a night-sky radar" width="768" height="576" loading="lazy" decoding="async" />
+          <span className="voltage-target-grid" aria-hidden="true" />
           <span className="voltage-hud voltage-hud-top">SIM // 01 <i /> LIVE</span>
           <span className="voltage-hud voltage-hud-bottom">FLIGHTLINE <b>03 — 05</b></span>
           <span className="voltage-crosshair" aria-hidden="true" />

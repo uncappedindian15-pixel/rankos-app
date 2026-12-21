@@ -957,6 +957,30 @@ const dbService = {
     return { ...noteObj, id: rowId, version: row.version, slug: row.slug };
   },
 
+  /** Batch upsert Notes by unique slug and bump each row's content version. */
+  async saveNotesBatch(notes = []) {
+    const client = sb();
+    if (!client) throw new Error('Supabase not connected');
+    if (!Array.isArray(notes) || notes.length === 0) throw new Error('Provide at least one note to publish.');
+    const rows = notes.map((note) => noteToRow(note));
+    if (rows.some((row) => !row.slug || !row.exam_id || !row.subject || !row.chapter)) throw new Error('Every note needs an exam, subject, chapter and slug.');
+    const slugs = rows.map((row) => row.slug);
+    if (new Set(slugs).size !== slugs.length) throw new Error('Duplicate chapter slugs are not allowed in a bulk upload.');
+    const { data: existing, error: lookupError } = await client.from('notes').select('slug,version').in('slug', slugs);
+    if (lookupError) throw new Error(lookupError.message);
+    const versions = new Map((existing || []).map((row) => [row.slug, Number(row.version) || 1]));
+    const timestamp = new Date().toISOString();
+    const payload = rows.map((row) => ({
+      ...row,
+      version: versions.has(row.slug) ? versions.get(row.slug) + 1 : Number(row.version) || 1,
+      updated_at: timestamp,
+    }));
+    const { data, error } = await client.from('notes').upsert(payload, { onConflict: 'slug' }).select('*');
+    if (error) throw new Error(error.message);
+    this.clearCatalogCache();
+    return (data || []).map(mapNoteRow);
+  },
+
   async deleteNote(noteId) {
     const client = sb();
     if (!client) throw new Error('Supabase not connected');

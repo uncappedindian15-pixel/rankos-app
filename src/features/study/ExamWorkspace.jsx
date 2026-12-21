@@ -171,7 +171,7 @@ export function ExamWorkspace({
   onToggleBookmark, onToggleRevised, showToast,
   innerTab = 'mock', setInnerTab, initialFolder, externalJump = null,
   activeNoteId, setActiveNoteId,
-  onBack, onStartTest, onViewAttempt, onNoteReadComplete,
+  onBack, onStartTest, onViewAttempt, onNoteReadComplete, onRequestContentAccess,
 }) {
   const [folder, setFolder] = useState(initialFolder === 'full' ? 'full' : 'chapter');
   const [blockJump, setBlockJump] = useState(null); // {subject, slug} from Notes "Practice this chapter"
@@ -304,6 +304,7 @@ export function ExamWorkspace({
           isOwner={isOwner} onOpenOwnerStudio={onOpenOwnerStudio}
           onToggleBookmark={onToggleBookmark} onToggleRevised={onToggleRevised}
           onNoteReadComplete={onNoteReadComplete}
+          onRequestContentAccess={onRequestContentAccess}
           onPracticeChapter={(subjectName, slug) => {
             setBlockJump({ subject: subjectName, slug });
             setFolder('chapter');
@@ -312,7 +313,7 @@ export function ExamWorkspace({
         />
       )}
       {pillar === 'cards' && (
-        <FlashcardsPillar exam={exam} showToast={showToast} />
+        <FlashcardsPillar exam={exam} showToast={showToast} onRequestContentAccess={onRequestContentAccess} />
       )}
     </div>
   );
@@ -677,7 +678,7 @@ function MockList({ exam, tests, attempts, isOwner, onOpenOwnerStudio, onStartTe
 function NotesPillar({
   exam, registry, notes, bookmarkedNotes, revisedNotes,
   activeNoteId, setActiveNoteId, registerBackHandler, onBackDepthChange,
-  isOwner, onOpenOwnerStudio, onToggleBookmark, onToggleRevised, onNoteReadComplete, onPracticeChapter,
+  isOwner, onOpenOwnerStudio, onToggleBookmark, onToggleRevised, onNoteReadComplete, onRequestContentAccess, onPracticeChapter,
 }) {
   const [subject, setSubject] = useState(null);
   const [hideTricks, setHideTricks] = useState(false);
@@ -855,7 +856,7 @@ function NotesPillar({
             return note ? (
               <button
                 key={ch.slug} type="button"
-                onClick={() => { playTick(); setActiveNoteId?.(note.id); }}
+                onClick={() => { playTick(); const chapterNumber = Number(note.chapter_number) || activeSubject.chapters.findIndex((entry) => entry.slug === ch.slug) + 1; if (onRequestContentAccess?.(note, { contentType: 'note', chapterNumber }) !== false) setActiveNoteId?.(note.id); }}
                 className="rk-press rk-focus-ring rk-raised w-full p-4 flex items-center gap-3 text-left min-h-[64px]"
                 aria-label={`Open notes: ${ch.name}`}
               >
@@ -865,6 +866,7 @@ function NotesPillar({
                     {formatCount(Array.isArray(note.sections) ? note.sections.length : 0, 'concept')} · {note.estimated_read_mins ? `${note.estimated_read_mins} min` : 'quick read'}{revised ? ' · Revised' : ''}
                   </span>
                 </span>
+                <FreeProBadge free={note.is_free === true} />
                 {bookmarked ? <BookmarkCheck size={17} style={{ color: 'var(--rk-accent)' }} aria-hidden="true" /> : null}
                 <ChevronRight size={17} style={{ color: 'var(--rk-muted)' }} aria-hidden="true" />
               </button>
@@ -913,8 +915,8 @@ function NotesPillar({
       {notes.length === 0 && !registry ? <EmptyCard isOwner={isOwner} onOpenOwnerStudio={onOpenOwnerStudio} /> : null}
       {!registry && notes.length > 0 ? (
         <div className="space-y-2">
-          {notes.map((note) => (
-            <button key={note.id} type="button" onClick={() => { playTick(); setActiveNoteId?.(note.id); }} className="rk-press rk-focus-ring rk-raised w-full p-4 text-left min-h-[64px]">
+          {notes.map((note, index) => (
+            <button key={note.id} type="button" onClick={() => { playTick(); const chapterNumber = Number(note.chapter_number) || index + 1; if (onRequestContentAccess?.(note, { contentType: 'note', chapterNumber }) !== false) setActiveNoteId?.(note.id); }} className="rk-press rk-focus-ring rk-raised w-full p-4 text-left min-h-[64px]">
               <span className="block text-sm font-extrabold" style={{ color: 'var(--rk-ink)' }}>{note.chapter || note.title}</span>
               <span className="block text-[11px]" style={{ color: 'var(--rk-muted)' }}>{note.subject}</span>
             </button>
@@ -942,7 +944,7 @@ function cardText(value) {
   return '';
 }
 
-function FlashcardsPillar({ exam, showToast }) {
+function FlashcardsPillar({ exam, showToast, onRequestContentAccess }) {
   const [decks, setDecks] = useState(null); // null = loading
   const [activeDeck, setActiveDeck] = useState(null);
   const [index, setIndex] = useState(0);
@@ -1062,12 +1064,12 @@ function FlashcardsPillar({ exam, showToast }) {
         />
       ) : (
         <div className="grid sm:grid-cols-2 gap-3">
-          {decks.map((deck) => {
+          {decks.map((deck, deckIndex) => {
             const { total, known } = deckStats(deck);
             return (
               <button
                 key={deck.id} type="button"
-                onClick={() => { playTick(); setActiveDeck(deck); setIndex(0); setFlipped(false); }}
+                onClick={() => { playTick(); if (onRequestContentAccess?.(deck, { contentType: 'deck', itemNumber: deckIndex + 1 }) === false) return; setActiveDeck(deck); setIndex(0); setFlipped(false); }}
                 className="rk-press rk-focus-ring rk-raised w-full p-4 text-left min-h-[110px] flex flex-col gap-1.5"
                 aria-label={`Start deck ${deck.title}, ${total} cards`}
               >

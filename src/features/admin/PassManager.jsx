@@ -17,7 +17,7 @@ function fmtDate(iso) {
   return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
-export function PassManager({ showToast }) {
+export function PassManager({ showToast, onPreviewAsFreeStudent }) {
   const [users, setUsers] = useState([]);
   const [usersStatus, setUsersStatus] = useState('loading');
   const [search, setSearch] = useState('');
@@ -122,10 +122,13 @@ export function PassManager({ showToast }) {
     <div className="space-y-5">
       {/* Monetization settings */}
       <section className="rk-surface p-5 space-y-4" aria-label="Monetization settings">
+        <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-display text-base font-extrabold flex items-center gap-2">
           <Crown size={17} aria-hidden="true" /> Monetization Mode & Pricing
           <span className="rk-chip-soft" style={{ minHeight: 24, fontSize: 10 }}>source: {settingsSource}</span>
         </h2>
+        <button type="button" onClick={onPreviewAsFreeStudent} className="rk-btn-secondary rounded-full min-h-[40px] px-3 text-[11px] font-extrabold">Preview as Free Student</button>
+        </div>
         <div className="grid sm:grid-cols-3 gap-3">
           <label className="space-y-1 block">
             <span className="text-[11px] font-extrabold text-[var(--rk-muted)]">GLOBAL MODE</span>

@@ -1,7 +1,7 @@
 // RankVolt shell cache — bump on release; activation purges every other
 // cache so installed PWAs take the latest shell after an update.
-// v5-prod: includes post-OAuth viewport recovery; callback navigations bypass the worker.
-const CACHE_NAME = 'rankvolt-v5-prod';
+// v6-prod: network-first navigations plus post-OAuth viewport recovery; old chunk caches are purged.
+const CACHE_NAME = 'rankvolt-v6-prod';
 const SHELL_URLS = [
   '/',
   '/index.html',
@@ -36,11 +36,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   // API and authenticated responses must never enter the offline cache.
   if (url.origin !== self.location.origin || url.pathname === '/api' || url.pathname.startsWith('/api/') || req.headers.has('Authorization')) return;
-  // Fragments are intentionally absent from FetchEvent.request.url. Since
-  // redirectTo is the origin root, never intercept root navigations (including
-  // #access_token callbacks); also bypass query-based OAuth callbacks anywhere.
+  // Never rewrite query OAuth callback navigations. Fragments are omitted from
+  // FetchEvent.request.url, so root navigations use network-first and return the
+  // same HTML without altering the browser's fragment before Supabase boots.
   const oauthQueryKeys = ['code', 'state', 'error', 'error_code', 'error_description', 'access_token', 'refresh_token', 'sb_flow_id'];
-  if (req.mode === 'navigate' && (url.pathname === '/' || oauthQueryKeys.some((key) => url.searchParams.has(key)))) return;
+  if (req.mode === 'navigate' && oauthQueryKeys.some((key) => url.searchParams.has(key))) return;
   // Never intercept auth/provider or Supabase API traffic — API and
   // authenticated responses must never enter the offline cache.
   if (

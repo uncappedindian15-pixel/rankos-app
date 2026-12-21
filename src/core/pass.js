@@ -19,12 +19,55 @@ export function normalizeMode(mode) {
   return 'free_beta';
 }
 
-/** Block 1 of every chapter is the free starter; explicit is_free always wins. */
-export function isContentFree(test) {
-  if (!test || typeof test !== 'object') return false;
-  if (test.is_free === true || test.isFree === true) return true;
-  const blockNum = typeof test.block_number === 'number' ? test.block_number : Number(test.block_number);
-  if (Number.isInteger(blockNum) && blockNum === 1) return true;
+function positiveInt(value) {
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
+function sequenceNumber(item, context, fields, pattern) {
+  for (const field of fields) {
+    const number = positiveInt(context[field] ?? item[field]);
+    if (number) return number;
+  }
+  const source = `${item.id || ''} ${item.slug || ''} ${item.title || ''}`;
+  const match = source.match(pattern);
+  return match ? positiveInt(match[1]) : null;
+}
+
+function chapterNumberOf(item, context = {}) {
+  const exact = positiveInt(context.chapterNumber ?? item.chapter_number ?? item.chapterNumber ?? item.chapter_no ?? item.chapterNo);
+  if (exact) return exact;
+  if (Number.isInteger(item.chapter_index) && item.chapter_index >= 0) return item.chapter_index + 1;
+  if (Number.isInteger(item.chapterIndex) && item.chapterIndex >= 0) return item.chapterIndex + 1;
+  return null;
+}
+
+/** Content-specific starter access; an explicit Admin is_free boolean wins. */
+export function isContentFree(item, context = {}) {
+  if (!item || typeof item !== 'object') return false;
+  if (typeof item.is_free === 'boolean') return item.is_free;
+  if (typeof item.isFree === 'boolean') return item.isFree;
+
+  const type = String(context.contentType || item.content_type || item.contentType || item.type || '').toLowerCase();
+  const category = String(item.category || '').toLowerCase();
+  const chapter = chapterNumberOf(item, context);
+  const block = positiveInt(item.block_number ?? item.blockNumber ?? item.set_number ?? item.setNumber ?? context.blockNumber);
+  if (type === 'note' || type === 'notes' || item.sections) return chapter !== null && chapter <= 5;
+  if (type === 'deck' || type === 'flashcard' || item.cards) {
+    const index = sequenceNumber(item, context, ['itemNumber', 'deck_number', 'deckNumber', 'deck_index', 'deckIndex'], /(?:deck|set)[-_ #]*(\d+)/i);
+    return item.starter_deck === true || item.starterDeck === true || Boolean(index && index <= 2);
+  }
+  if (type.startsWith('pyq') || category === 'pyq') {
+    const index = sequenceNumber(item, context, ['itemNumber', 'pyq_number', 'paper_number'], /(?:paper|pyq|shift)[-_ #]*(\d+)/i);
+    return item.starter_paper === true || item.starterPaper === true || index === 1;
+  }
+  if (type === 'mock_full' || item.mock_type === 'full' || (category === 'mock' && (item.full_length === true || item.is_full_mock === true))) {
+    const index = sequenceNumber(item, context, ['itemNumber', 'mock_number', 'mockNumber', 'paper_number'], /(?:mock|paper)[-_ #]*(\d+)/i);
+    return index === 1;
+  }
+  if (type === 'block' || category === 'mock' || block) {
+    return chapter !== null && chapter <= 5 && block === 1;
+  }
   return false;
 }
 

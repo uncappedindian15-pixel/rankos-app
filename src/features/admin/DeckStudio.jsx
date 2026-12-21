@@ -107,7 +107,7 @@ export function DeckStudio({ showToast, validExamIds = [] }) {
           </button>
         </div>
         <p className="text-xs font-bold text-[var(--rk-muted)]">
-          One deck or a bulk array. Each card: front/back (string or {'{en, hi}'}). Set <strong>is_free</strong> true for the free starter deck.
+          One deck or a bulk array. Each card: front/back (string or {'{en, hi}'}). Starter decks 1–2 default to FREE; use <strong>is_free</strong> to override chapter access.
         </p>
 
         <label

@@ -14,7 +14,10 @@ import { idbKeys, idbDel, TEST_PAYLOAD_PREFIX, NOTES_CACHE_KEY } from '../lib/id
 import { getPassSettings, fetchMySubscription, openRazorpayCheckout } from '../data/passService.js';
 import { BOOTED_FROM_OAUTH, isOwnerEmail } from '../lib/supabase.ts';
 import { repairPostLoginViewport } from '../utils/viewportGuard.js';
+import { lazyWithRetry } from '../utils/lazyWithRetry.js';
+import { SectionErrorBoundary } from './SectionErrorBoundary.jsx';
 import { PaywallModal } from '../features/pass/PaywallModal.jsx';
+import { PassScreen } from '../features/pass/PassScreen.jsx';
 import { getEffectiveMarking, getTestQuestionCount } from '../core/marking.js';
 import { EXAM_CHAPTER_REGISTRY } from '../core/syllabi.js';
 import { isSubjectWisePyq, compareFullPyqs, compareSubjectWisePyqs, formatCleanTestTitle, getTestAttemptSummary, extractQuestionSubject } from '../core/examHelpers.js';
@@ -42,13 +45,12 @@ import {
   ProfileScreen
 } from './lazyScreens.jsx';
 
-const LazyOwnerAdminStudio = React.lazy(() => import('../features/admin/OwnerAdminStudio.jsx'));
+const LazyOwnerAdminStudio = lazyWithRetry(() => import('../features/admin/OwnerAdminStudio.jsx'), 'owner-admin-studio');
 
 // Phase 1: the app is locked to the 5-exam registry (core/exams.js).
 const INITIAL_EXAMS = EXAMS;
 import {
   Home,
-  Loader2,
   BookOpen,
   Layers,
   BarChart3,
@@ -107,19 +109,8 @@ function getISOWeekKey(date = new Date()) {
 
 
 
-// ================================================================
-// 6 Defence & Aviation vector badges (Phase 1, decision D4) — zero image assets.
-const CHARACTER_AVATARS = [
-  { id: 'pilot', name: 'Pilot', title: 'AFCAT · NDA (Air)' },
-  { id: 'officer', name: 'Officer', title: 'IMA · OTA · ICG' },
-  { id: 'navigator', name: 'Navigator', title: 'CDS · AFCAT' },
-  { id: 'sailor', name: 'Sailor', title: 'INA · Naval Academy' },
-  { id: 'engineer', name: 'Engineer', title: 'AAI JE (ATC)' },
-  { id: 'cadet', name: 'Cadet', title: 'NDA · CDS Entry' }
-];
-
-function CharacterAvatar({ avatarId, size = 44, fallbackInitial = 'A', className = '' }) {
-  return <DefenceAvatar avatarId={avatarId} fallbackInitial={fallbackInitial} size={size} className={className} />;
+function CharacterAvatar({ avatarId, name = '', size = 44, fallbackInitial = getUserInitials(name), className = '' }) {
+  return <DefenceAvatar avatarId={avatarId} name={name} fallbackInitial={fallbackInitial} size={size} className={className} />;
 }
 
 function getRankTier(xp = 0, attempts = [], streak = 0) {
@@ -208,7 +199,6 @@ function createFreshUserProgress() {
   return {
     targetExamId: null,
     hasSelectedExam: false,
-    whatsappNumber: '',
     attempts: [],
     mistakes: [],
     masteredMistakeKeys: [],
@@ -226,7 +216,7 @@ function createFreshUserProgress() {
     weekKey: getISOWeekKey(),
     focusSessionsCompleted: 0,
     bestBlitzXp: 0,
-    avatarId: 'pilot',
+    avatarId: 'monogram',
     baseSolvedOffset: 0
   };
 }
@@ -595,6 +585,7 @@ export default function App() {
   const [reviseSegment, setReviseSegment] = useState('mistakes'); // 'mistakes' | 'flashcards' | 'saved'
   const [specialView, setSpecialView] = useState(null); // null | 'blitz' | 'leaderboard' | 'focus'
   const [isAdminMode, setIsAdminMode] = useState(false);
+  const [previewAsFreeStudent, setPreviewAsFreeStudent] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [quickLaunchOpen, setQuickLaunchOpen] = useState(false);
   const [selectedExamId, setSelectedExamId] = useState(null);
@@ -1008,11 +999,10 @@ export default function App() {
             examDates: remoteExamDates,
             uiLang: remoteProfile.uiLang === 'hi' ? 'hi' : prev.uiLang,
             liteMode: typeof remoteProfile.liteMode === 'boolean' ? remoteProfile.liteMode : prev.liteMode,
-            avatarId: remoteProfile.avatarId || remoteProfile.avatar || prev.avatarId || 'pilot',
+            avatarId: remoteProfile.avatarId || remoteProfile.avatar || prev.avatarId || 'monogram',
             bestBlitzXp: typeof remoteProfile.bestBlitzXp === 'number' ? remoteProfile.bestBlitzXp : prev.bestBlitzXp,
             attempts: mergeRemoteLists(remoteAttempts, prev.attempts, (a) => a?.id),
             mistakes: mergeRemoteLists(remoteMistakes, prev.mistakes, (m) => m?.key),
-            whatsappNumber: remoteProfile.whatsappNumber || prev.whatsappNumber || '',
             dailyGoalsDate: todayKey,
             dailyGoals: remoteProfile.dailyGoalsDate === todayKey && Array.isArray(remoteProfile.dailyGoals) && remoteProfile.dailyGoals.length > 0
               ? remoteProfile.dailyGoals
@@ -1075,14 +1065,6 @@ export default function App() {
   const isDark = appState.theme === 'dark';
   const uiLang = appState.uiLang === 'hi' ? 'hi' : 'en';
   const tUi = UI_I18N[uiLang];
-  // Optional WhatsApp number from profile settings (public.profiles.whatsapp_number).
-  const handleSaveWhatsapp = useCallback(async (number) => {
-    if (!appState.user) return false;
-    const ok = await dbService.saveWhatsAppNumber(appState.user.uid, number);
-    if (ok) setAppState((prev) => ({ ...prev, whatsappNumber: String(number || '') }));
-    return ok;
-  }, [appState.user]);
-
   const toggleTheme = () => setAppState((prev) => ({ ...prev, theme: prev.theme === 'light' ? 'dark' : 'light' }));
   const toggleUiLang = () => setAppState((prev) => ({ ...prev, uiLang: prev.uiLang === 'hi' ? 'en' : 'hi' }));
   const toggleLiteMode = () => setAppState((prev) => ({ ...prev, liteMode: !prev.liteMode }));
@@ -1207,10 +1189,9 @@ export default function App() {
   };
 
   const handleSelectAvatar = (avatarId) => {
-    const chosen = CHARACTER_AVATARS.find((a) => a.id === avatarId);
     setAppState((prev) => ({ ...prev, avatarId }));
     setShowAvatarPicker(false);
-    showToast(`Avatar switched to ${chosen ? chosen.name : 'New Character'}!`, 'success');
+    showToast(avatarId === 'monogram' ? 'Initials shield selected' : 'Exam shield selected', 'success');
   };
 
 
@@ -1357,7 +1338,7 @@ export default function App() {
     // modes; free_beta (default) and the owner always pass through.
     const access = resolveAccess({
       mode: passSettings.mode,
-      isOwner: isOwnerEmail(appState.user?.email),
+      isOwner: isOwnerEmail(appState.user?.email) && !previewAsFreeStudent,
       test,
       subscription: mySubscription
     });
@@ -1395,7 +1376,7 @@ export default function App() {
       attemptDbId = await dbService.beginAttempt(test.id);
     }
     setActiveSession({ test: readyTest, mode, returnTo, resumeData, serverBacked: false, attemptDbId });
-  }, [appState.user?.uid, appState.user?.email, mySubscription, passSettings.mode, showToast]);
+  }, [appState.user?.uid, appState.user?.email, mySubscription, passSettings.mode, previewAsFreeStudent, showToast]);
 
 
   const applyRankvoltRoute = useCallback((route) => {
@@ -1974,9 +1955,26 @@ export default function App() {
             className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-32"
             style={{ paddingBottom: 'calc(8rem + env(safe-area-inset-bottom))' }}
           >
-            {isOwner && isAdminMode ? (
+            {previewAsFreeStudent ? <div className="rk-inset rounded-2xl px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-2" role="status"><span className="text-xs font-extrabold">FREE STUDENT PREVIEW · content gates are active</span><button type="button" className="rk-btn-primary rounded-full px-4 min-h-[38px] text-xs font-extrabold" onClick={() => { setPreviewAsFreeStudent(false); setIsAdminMode(true); }}>Return to Admin</button></div> : null}
+            <SectionErrorBoundary>
+            {specialView === 'pass' ? (
+              <PassScreen
+                settings={passSettings}
+                hasPass={subscriptionState(mySubscription).status === 'active'}
+                onBack={() => setSpecialView(null)}
+                onCheckout={(plan) => {
+                  void openRazorpayCheckout({ plan, settings: passSettings, user: { name: appState.user?.displayName || '', email: appState.user?.email || '' } }).then((result) => {
+                    if (result.ok) {
+                      showToast('Payment received — your Pass is activating.', 'success');
+                      void fetchMySubscription(appState.user?.uid).then(setMySubscription);
+                    } else if (result.reason === 'not_configured') showToast('Online checkout opens soon — founding prices locked.', 'info');
+                    else showToast('Checkout cancelled — no charge made.', 'info');
+                  });
+                }}
+              />
+            ) : isOwner && isAdminMode ? (
               <React.Suspense
-                fallback={<div className="rk-surface min-h-[240px] flex items-center justify-center"><Loader2 className="animate-spin" size={22} /></div>}
+                fallback={<div aria-busy="true" className="min-h-[42vh] p-4 space-y-3"><div className="h-7 w-2/5 rounded-xl animate-pulse bg-[var(--rk-surface-2)]" /><div className="h-24 rounded-2xl animate-pulse bg-[var(--rk-surface-2)]" /><div className="h-24 rounded-2xl animate-pulse bg-[var(--rk-surface-2)]" /></div>}
               >
                 <LazyOwnerAdminStudio
                   appState={appState}
@@ -1990,6 +1988,7 @@ export default function App() {
                   isDark={isDark}
                   showToast={showToast}
                   setConfirmDialog={setConfirmDialog}
+                  onPreviewAsFreeStudent={() => { setPreviewAsFreeStudent(true); setIsAdminMode(false); setActiveTab('home'); showToast('Free-student preview active. Use the banner to return to Admin.', 'info'); }}
                   CharacterAvatarComponent={CharacterAvatar}
                   adminData={{
                     INITIAL_EXAMS,
@@ -2028,6 +2027,15 @@ export default function App() {
                 onBack={() => selectPrimaryTab('home')}
                 onStartTest={(test, mode) => startTestSession(test, mode, 'exam')}
                 onViewAttempt={(attempt) => setScorecardAttempt(attempt)}
+                onRequestContentAccess={(content, context) => {
+                  const contentType = context?.contentType || content.content_type || content.contentType;
+                  const access = resolveAccess({ mode: passSettings.mode, isOwner: isOwnerEmail(appState.user?.email) && !previewAsFreeStudent, test: { ...content, ...context }, subscription: mySubscription });
+                  if (!access.unlocked) {
+                    setPaywallTest({ ...content, ...context, category: contentType === 'note' ? 'Notes' : content.category, content_type: contentType, title: content.chapter || content.title || 'Premium study content' });
+                    return false;
+                  }
+                  return true;
+                }}
                 onNotify={() => showToast(`We’ll notify you when ${resolvedSelectedExam?.name || targetExam?.name || 'this exam'} papers go live.`, 'info')}
                 showToast={showToast}
                 revisedNotes={appState.revisedNotes || []}
@@ -2052,6 +2060,7 @@ export default function App() {
                 targetExam={targetExam}
                 isDark={isDark}
                 onOpenExam={openExamSurface}
+                onOpenPass={() => { resetSubviewState(); setSpecialView('pass'); }}
                 onStartTest={(test, mode) => startTestSession(test, mode, 'home')}
                 onViewAttempt={(attempt) => setScorecardAttempt(attempt)}
                 onGoRevise={() => selectPrimaryTab('revise')}
@@ -2168,7 +2177,7 @@ export default function App() {
                 onOpenTargetPicker={() => setShowTargetPicker(true)}
                 onViewAttempt={(attempt) => setScorecardAttempt(attempt)}
                 onOpenAvatarPicker={() => setShowAvatarPicker(true)}
-                onSaveWhatsapp={handleSaveWhatsapp}
+                onOpenPass={() => { resetSubviewState(); setSpecialView('pass'); }}
                 onOpenLegal={(which) => setLegalModal(which)}
                 onLaunchWeakDrill={(weakTopic) => {
                   const qs = appState.tests
@@ -2246,6 +2255,7 @@ export default function App() {
                 onAction={() => selectPrimaryTab('home')}
               />
             )}
+            </SectionErrorBoundary>
           </m.main>
 
           {/* 5-SLOT FLOATING MOBILE DOCK WITH ELEVATED CENTER RankVolt ORB + QUICK LAUNCH SHEET */}
@@ -2312,7 +2322,7 @@ export default function App() {
                       type="button"
                       onClick={() => { playTick(); setIsDrawerOpen(false); setShowAvatarPicker(true); }}
                       className="flex items-center gap-3 min-w-0 text-left group"
-                      title="Change Character Avatar"
+                      title="Change initials shield"
                     >
                       <div className="relative shrink-0">
                         <CharacterAvatar avatarId={appState.avatarId} size={46} fallbackInitial={getUserInitials(appState.user.displayName || appState.user.photoInitial)} />
@@ -2605,7 +2615,7 @@ export default function App() {
         </div>
       )}
 
-      {/* 3D COLLECTOR CHARACTER AVATAR SHOWCASE MODAL */}
+      {/* Typographic initials shield picker */}
       <AvatarBadgePicker
         open={showAvatarPicker}
         userName={appState.user?.displayName || appState.user?.full_name || ''}
@@ -2620,7 +2630,9 @@ export default function App() {
       {!activeSession && <ScrollToTopPill />}
       <PaywallModal
         testTitle={paywallTest ? (paywallTest.title || 'PRO paper') : null}
+        test={paywallTest}
         settings={passSettings}
+        onViewPass={() => { setPaywallTest(null); setSpecialView('pass'); }}
         onClose={() => setPaywallTest(null)}
         showToast={showToast}
         onPayOnline={(plan) => {

@@ -6,15 +6,26 @@
  */
 import { useState } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
-import { Lock, ShieldCheck, X, Copy, Check } from 'lucide-react';
+import { Lock, ShieldCheck, X, Copy, Check, Eye, ArrowRight } from 'lucide-react';
 import { playTick, playSuccess } from '../../shared/sound.js';
 
-export function PaywallModal({ testTitle, settings, onClose, onPayOnline, showToast }) {
+export function PaywallModal({ testTitle, test, settings, onClose, onPayOnline, onViewPass, showToast }) {
   const [copied, setCopied] = useState(false);
+  const [showTaste, setShowTaste] = useState(false);
   const mode = settings?.mode || 'manual_upi';
   const price3m = settings?.price3m || 99;
   const price1y = settings?.price1y || 249;
   const upiId = settings?.upiId || '';
+  const contentType = String(test?.content_type || '').toLowerCase();
+  const tasteLabel = contentType === 'note' ? 'CHAPTER NOTES PREVIEW'
+    : contentType === 'deck' ? 'FLASHCARD TASTE'
+      : test?.category === 'PYQ' ? 'PYQ PAPER PREVIEW'
+        : test?.mock_type === 'full' ? 'FULL MOCK PREVIEW' : '20-QUESTION BLOCK PREVIEW';
+  const tasteText = contentType === 'note'
+    ? (test?.sections?.[0]?.core_concept || 'Preview the first concise concept, then unlock the full chapter note.')
+    : contentType === 'deck'
+      ? (test?.cards?.[0]?.front?.en || test?.cards?.[0]?.front || 'Preview a starter flashcard, then unlock every deck in the Pass.')
+      : (test?.questions?.[0]?.question?.en || test?.questions?.[0]?.question || 'Start with the free starter: Set 1 (20 questions), one full mock, a starter PYQ paper, and the first five chapters of notes.');
 
   const copyUpi = async () => {
     try {
@@ -63,6 +74,17 @@ export function PaywallModal({ testTitle, settings, onClose, onPayOnline, showTo
               </p>
             </div>
 
+            <button type="button" onClick={() => setShowTaste((shown) => !shown)} className="rk-btn-secondary w-full min-h-[44px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-2"><Eye size={15} /> {showTaste ? 'Hide free preview' : 'Taste this content first'}</button>
+            {showTaste ? (
+              <div className="rk-inset rounded-2xl p-4 space-y-2" aria-label="Free content preview">
+                <p className="text-[10px] font-extrabold uppercase tracking-[.14em]" style={{ color: 'var(--rk-accent)' }}>{tasteLabel}</p>
+                <p className="text-xs font-bold" style={{ color: 'var(--rk-ink)' }}>{tasteText}</p>
+                {test?.questions?.[0]?.options?.en?.[0] || test?.questions?.[0]?.options?.[0] ? <p className="text-[11px]" style={{ color: 'var(--rk-muted)' }}>Sample option: {test.questions[0].options.en?.[0] || test.questions[0].options[0]}</p> : null}
+                {contentType === 'deck' && test?.cards?.[0]?.back ? <p className="text-[11px]" style={{ color: 'var(--rk-muted)' }}>Answer: {test.cards[0].back.en || test.cards[0].back}</p> : null}
+                <p className="text-[10px]" style={{ color: 'var(--rk-muted)' }}>Starter access is defined per content type. The full item stays locked until you have Pass access.</p>
+              </div>
+            ) : null}
+
             <div className="grid grid-cols-2 gap-2.5">
               <div className="rk-inset rounded-[var(--rk-r-md)] p-3.5 text-center space-y-0.5">
                 <p className="font-mono-num text-xl font-extrabold" style={{ color: 'var(--rk-ink)' }}>₹{price3m}</p>
@@ -77,6 +99,7 @@ export function PaywallModal({ testTitle, settings, onClose, onPayOnline, showTo
             <p className="pill-mint rounded-full px-4 py-2.5 text-center text-xs font-extrabold flex items-center justify-center gap-1.5">
               <ShieldCheck size={15} aria-hidden="true" /> One-Time Payment · Zero AutoPay
             </p>
+            <button type="button" onClick={onViewPass} className="w-full min-h-[42px] text-xs font-extrabold inline-flex items-center justify-center gap-1">See RankVolt Pass to unlock <ArrowRight size={14} /></button>
 
             {mode === 'razorpay' ? (
               <button

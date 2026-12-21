@@ -84,9 +84,8 @@
 .rankvolt-root[data-design="voltage"] .rv-panel { min-width: 0; border: 1px solid var(--rk-border); border-radius: var(--rk-r-md); background: var(--rk-surface-1); box-shadow: 0 3px 14px rgba(15, 24, 18, .035); }
 .rankvolt-root[data-design="voltage"][data-theme="dark"] .rv-panel { background: var(--rk-surface-1); box-shadow: 0 9px 28px rgba(0, 0, 0, .14); }
 .rankvolt-root[data-design="voltage"] .rv-dashboard-title { margin: 0; color: var(--rk-ink); font: 600 clamp(27px, 4vw, 40px)/1 var(--rk-font-display); letter-spacing: -.055em; }
-.rankvolt-root[data-design="voltage"] .rv-hero-art { position: relative; min-height: 190px; overflow: hidden; border: 1px solid rgba(214,255,66,.18); border-radius: 12px; background: #161E1A; isolation: isolate; }
+.rankvolt-root[data-design="voltage"] .rv-hero-art { position: relative; min-height: 190px; overflow: hidden; border: 1px solid rgba(214,255,66,.18); border-radius: 12px; background: radial-gradient(circle at 28% 48%, rgba(214,255,66,.15) 0 1px, transparent 2px), repeating-radial-gradient(circle at 28% 48%, transparent 0 27px, rgba(214,255,66,.08) 28px 29px), linear-gradient(135deg, #1b281e, #101612 68%); isolation: isolate; }
 .rankvolt-root[data-design="voltage"] .rv-hero-art::after { position: absolute; z-index: 1; inset: 0; content: ''; pointer-events: none; background: linear-gradient(90deg, rgba(12,18,15,.02) 15%, rgba(12,18,15,.14) 48%, rgba(12,18,15,.83) 100%); }
-.rankvolt-root[data-design="voltage"] .rv-hero-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .rankvolt-root[data-design="voltage"] .rv-hero-data { position: absolute; z-index: 2; top: 50%; right: 14px; width: min(40%, 175px); transform: translateY(-50%); }
 .rankvolt-root[data-design="voltage"] .rv-enter { animation: rv-dashboard-enter 430ms cubic-bezier(.22,1,.36,1) both; }
 .rankvolt-root[data-design="voltage"] .rv-delay-1 { animation-delay: 55ms; }
@@ -94,8 +93,6 @@
 .rankvolt-root[data-design="voltage"] .rv-delay-3 { animation-delay: 135ms; }
 @keyframes rv-dashboard-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
 
-.rankvolt-root[data-design="voltage"] .rk-character-avatar { display: inline-flex; flex: 0 0 auto; overflow: hidden; align-items: center; justify-content: center; border: 1px solid var(--rk-accent-border); border-radius: 50%; vertical-align: middle; }
-.rankvolt-root[data-design="voltage"] .rk-character-avatar svg { display: block; width: 100%; height: 100%; }
 
 .rankvolt-root[data-design="voltage"] .rv-auth-screen { background-color: var(--rk-bg-0); background-image: linear-gradient(rgba(122,154,22,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(122,154,22,.035) 1px, transparent 1px); background-size: 28px 28px; }
 .rankvolt-root[data-design="voltage"][data-theme="dark"] .rv-auth-screen { background-image: linear-gradient(rgba(214,255,66,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(214,255,66,.035) 1px, transparent 1px); }

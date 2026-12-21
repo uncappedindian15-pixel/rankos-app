@@ -12,7 +12,7 @@ import { getPassSettings, fetchMySubscription, openRazorpayCheckout } from '../.
 import { subscriptionState } from '../../core/pass.js';
 import { isOwnerEmail } from '../../lib/supabase.ts';
 import { fetchTestLeaderboard, fetchTestRankStats } from '../../data/rankService.js';
-import { DEFENCE_BADGES, DefenceBadge } from '../../design-system/avatarBadges.jsx';
+import { DefenceBadge } from '../../design-system/avatarBadges.jsx';
 import { ProgressHub } from '../progress/ProgressHub.jsx';
 import { playTick, playSuccess } from '../../shared/sound.js';
 
@@ -34,12 +34,11 @@ function Row({ icon: Icon, title, sub, children }) {
 export function ProfileScreen({
   appState, targetExam, isDark, uiLang, liteMode = false,
   onToggleTheme, onToggleUiLang, onToggleLiteMode,
-  onOpenTargetPicker, onOpenAvatarPicker, onSaveWhatsapp,
+  onOpenTargetPicker, onOpenAvatarPicker, onOpenPass,
   onOpenLegal, onExportMyData, onDeleteAccount, onSignOut, onResetProgress, onLaunchWeakDrill, onViewAttempt,
 }) {
   const user = appState?.user || {};
   const displayName = user.displayName || user.full_name || user.name || 'Aspirant';
-  const [whatsapp, setWhatsapp] = useState(appState?.whatsappNumber || '');
   const attempts = useMemo(() => (Array.isArray(appState?.attempts) ? appState.attempts : []), [appState?.attempts]);
 
   // ---- 1st-Attempt Leaderboard (Phase 3) ---------------------------------
@@ -107,8 +106,8 @@ export function ProfileScreen({
     <div className="rv-profile-screen space-y-4">
       {/* Identity */}
       <section className="rk-raised p-4 flex items-center gap-3.5" aria-label="Profile">
-        <button type="button" onClick={() => { playTick(); onOpenAvatarPicker?.(); }} className="rk-focus-ring rk-press rounded-full shrink-0" aria-label="Change your badge">
-          <DefenceBadge badgeId={appState?.avatarId} size={56} />
+        <button type="button" onClick={() => { playTick(); onOpenAvatarPicker?.(); }} className="rk-focus-ring rk-press rounded-full shrink-0" aria-label="Choose an exam shield">
+          <DefenceBadge badgeId={appState?.avatarId} name={displayName} size={56} />
         </button>
         <div className="flex-1 min-w-0">
           <h1 className="font-display text-lg font-extrabold truncate" style={{ color: 'var(--rk-ink)' }}>{displayName}</h1>
@@ -118,6 +117,8 @@ export function ProfileScreen({
           </p>
         </div>
       </section>
+
+      {onOpenPass ? <button type="button" onClick={onOpenPass} className="rk-btn-primary w-full min-h-[48px] rounded-full text-sm font-extrabold">{passActive ? 'View RankVolt Pass' : 'Explore RankVolt Pass'}</button> : null}
 
       {/* Target exam pass */}
       <section className="rk-raised overflow-hidden" aria-label="Target exam">
@@ -192,24 +193,6 @@ export function ProfileScreen({
         </div>
       </section>
 
-      {/* Badge picker entry */}
-      <section className="rk-raised p-4" aria-label="Badges">
-        <h2 className="text-xs font-extrabold uppercase tracking-[0.14em] mb-3" style={{ color: 'var(--rk-muted)' }}>Officer badges</h2>
-        <div className="flex items-center gap-2.5 flex-wrap">
-          {DEFENCE_BADGES.map((b) => (
-            <button
-              key={b.id} type="button"
-              onClick={() => { playTick(); onOpenAvatarPicker?.(); }}
-              className="rk-focus-ring rk-press rounded-full"
-              aria-label={`${b.name} badge — ${b.sub}`}
-              title={`${b.name} · ${b.sub}`}
-            >
-              <DefenceBadge badgeId={b.id} size={44} />
-            </button>
-          ))}
-        </div>
-      </section>
-
       {/* Progress charts (existing hub, untouched) */}
       <ProgressHub attempts={attempts} streakDays={appState?.streakDays || 0} xp={appState?.xp || 0} isDark={isDark} uiLang={uiLang} liteMode={liteMode} targetExam={targetExam} onPracticeSubject={onLaunchWeakDrill} onViewAttempt={onViewAttempt} />
 
@@ -254,7 +237,7 @@ export function ProfileScreen({
                       <span className="font-mono-num text-sm font-extrabold w-8 shrink-0 text-center" style={{ color: isMe ? 'inherit' : (medal || 'var(--rk-muted)') }}>
                         #{row.rank}
                       </span>
-                      <DefenceBadge badgeId={row.avatarId} size={32} />
+                      <DefenceBadge badgeId={row.avatarId} name={row.name} size={32} />
                       <span className="flex-1 min-w-0">
                         <span className="block text-sm font-extrabold truncate">{row.name}{isMe ? ' (you)' : ''}</span>
                         <span className="block text-[11px] font-bold" style={isMe ? undefined : { color: 'var(--rk-muted)' }}>
@@ -281,7 +264,7 @@ export function ProfileScreen({
 
       {/* Settings */}
       <section className="rk-raised divide-y" style={{ borderColor: 'var(--rk-border)' }} aria-label="Settings">
-        <Row icon={isDark ? Sun : Moon} title={isDark ? 'Light mode' : 'Dark mode'} sub="Soft-UI in both themes">
+        <Row icon={isDark ? Sun : Moon} title={isDark ? 'Light mode' : 'Dark mode'} sub="Your chosen display theme">
           <button type="button" onClick={() => { playTick(); onToggleTheme?.(); }} aria-label="Toggle theme" className="rk-btn-secondary rk-press rk-focus-ring min-h-[44px] px-4 rounded-full text-xs font-extrabold">
             {isDark ? 'Light' : 'Dark'}
           </button>
@@ -296,24 +279,6 @@ export function ProfileScreen({
             {appState?.liteMode ? 'On' : 'Off'}
           </button>
         </Row>
-        {onSaveWhatsapp ? (
-          <div className="px-4 py-3.5">
-            <label htmlFor="rv-whatsapp" className="text-sm font-extrabold block" style={{ color: 'var(--rk-ink)' }}>WhatsApp number (optional)</label>
-            <p className="text-[11px] mt-0.5" style={{ color: 'var(--rk-muted)' }}>Only for rank alerts you ask for. Never shown to other students.</p>
-            <div className="flex gap-2 mt-2.5">
-              <input
-                id="rv-whatsapp" type="tel" inputMode="tel" autoComplete="tel"
-                value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)}
-                placeholder="98XXXXXXXX" maxLength={15}
-                className="rk-inset flex-1 min-w-0 min-h-[46px] rounded-full px-4 text-sm font-bold outline-none"
-                style={{ color: 'var(--rk-ink)' }}
-              />
-              <button type="button" onClick={() => { playTick(); onSaveWhatsapp?.(whatsapp); }} className="rk-btn-primary rk-press rk-focus-ring min-h-[46px] px-5 rounded-full text-sm font-extrabold shrink-0">
-                Save
-              </button>
-            </div>
-          </div>
-        ) : null}
       </section>
 
       {/* Privacy + account */}
