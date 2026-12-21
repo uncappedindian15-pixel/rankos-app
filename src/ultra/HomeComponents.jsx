@@ -20,7 +20,7 @@ export function HomeGreeting({ name, streakDays = 0, goalsDone = 0, goalsTotal =
   const raw = String(name || '').trim().split(/\s+/)[0] || '';
   // name === undefined/null means the user has not hydrated yet: show a neutral skeleton, never the 'Aspirant' fallback.
   const notHydrated = name === undefined || name === null;
-  const first = typeof raw === 'string' && raw && raw.toLowerCase() !== 'guest' ? raw : 'Aspirant';
+  const first = typeof raw === 'string' && raw ? raw : 'Aspirant';
   const pct = goalsTotal > 0 ? Math.round((goalsDone / goalsTotal) * 100) : 0;
   const maxCount = Math.max(1, ...weekActivity.map((d) => d.count));
 

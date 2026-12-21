@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { m } from 'framer-motion';
 import {
-  ArrowRight, BookOpen, FileText, Lock, Search, Share2, Sparkles, ThumbsUp, Compass, Target, Play
+  ArrowRight, BookOpen, FileText, Search, Compass, Target, Play
 } from 'lucide-react';
 import { ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM } from './motion';
 import { playTick } from './sound';
@@ -16,11 +16,8 @@ export function UltraExamsDirectory({
   notes,
   attempts = [],
   targetExamId = null,
-  userVotes,
   isDark,
-  onVote,
-  onOpenExam,
-  onShareReferral
+  onOpenExam
 }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
@@ -31,7 +28,6 @@ export function UltraExamsDirectory({
   }, [exams]);
 
   const isExamLive = (e) => String(e?.status || '').toUpperCase() === 'LIVE';
-  const hasVoted = (id) => (Array.isArray(userVotes) ? userVotes.includes(id) : !!userVotes?.[id]);
 
   const liveExams = useMemo(() => {
     return exams
@@ -48,16 +44,6 @@ export function UltraExamsDirectory({
       });
   }, [exams, category, query]);
 
-  const upcomingExams = useMemo(() => {
-    return [...exams]
-      .filter((e) => !isExamLive(e))
-      .filter((e) => category === 'All' || e.category === category)
-      .filter((e) => {
-        if (!String(query ?? '').trim()) return true;
-        const q = String(query).toLowerCase();
-        return (e.name || '').toLowerCase().includes(q) || (e.fullName || e.tagline || '').toLowerCase().includes(q);
-      });
-  }, [exams, category, query]);
 
   return (
     <m.div
@@ -259,79 +245,6 @@ export function UltraExamsDirectory({
           })}
         </div>
       </section>
-
-      {/* Community Vote-to-Unlock Queue */}
-      {upcomingExams.length > 0 && (
-        <section className="space-y-4 pt-2">
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-gold-ink)] flex items-center gap-1">
-                <Sparkles size={12} />
-                <span>Community Unlock Queue</span>
-              </p>
-              <h2 className="rk-display-sm text-[var(--rk-ink)] mt-0.5">
-                Vote to Unlock Next
-              </h2>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {upcomingExams.map((exam) => {
-              const voted = hasVoted(exam.id);
-
-              return (
-                <m.div
-                  key={exam.id}
-                  variants={BENTO_ITEM}
-                  whileHover={{ y: -2, transition: ULTRA_SPRINGS.tap }}
-                  className="rk-surface p-5 flex flex-col justify-between gap-4"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)] flex items-center gap-1">
-                          <Lock size={10} /> Coming Soon
-                        </span>
-                      </div>
-                      <h3 className="font-display text-lg font-bold text-[var(--rk-ink)] mt-1.5">
-                        {exam.name}
-                      </h3>
-                      <p className="text-xs text-[var(--rk-muted)] mt-0.5">
-                        {exam.fullName || exam.tagline || 'Bilingual PYQs & 5-Set Chapter Ladders'}
-                      </p>
-                    </div>
-
-                    <m.button
-                      type="button"
-                      whileTap={{ scale: 0.90 }}
-                      transition={ULTRA_SPRINGS.bounce}
-                      onClick={() => onVote(exam.id)}
-                      className={`min-h-[40px] px-3.5 rounded-rk-sm text-xs font-bold flex items-center gap-1.5 shrink-0 ${
-                        voted ? 'rk-pill-gold' : 'rk-btn-secondary'
-                      }`}
-                    >
-                      <ThumbsUp size={13} />
-                      <span>{voted ? 'Backed ✓' : 'Vote'}</span>
-                    </m.button>
-                    {onShareReferral && (
-                      <button
-                        type="button"
-                        onClick={() => onShareReferral(exam.id)}
-                        className="min-h-[40px] w-10 rounded-rk-sm rk-btn-secondary flex items-center justify-center shrink-0"
-                        aria-label={`Share ${exam.name} referral link`}
-                        title="Share referral link"
-                      >
-                        <Share2 size={14} />
-                      </button>
-                    )}
-                  </div>
-
-                </m.div>
-              );
-            })}
-          </div>
-        </section>
-      )}
     </m.div>
   );
 }

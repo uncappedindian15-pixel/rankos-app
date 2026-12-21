@@ -41,7 +41,7 @@ test('login render with email: undefined, selected_exam: null, empty tests → n
   assert.equal(result.testCount, 0); // empty catalog → clean empty state
   assert.equal(result.voteKey, '');
   assert.equal(result.voteCount, 0);
-  assert.equal(result.emailDisplay, 'Guest Mode');
+  assert.equal(result.emailDisplay, 'Aspirant');
   assert.equal(result.ownerCheck, false);
 });
 

@@ -31,7 +31,7 @@ export function simulatePartialSessionRender({
 } = {}) {
   const voteKey = userVoteKey(user);
   const votes = (userVotes && typeof userVotes === 'object' ? userVotes[voteKey] : null) || [];
-  const emailDisplay = safeStr(user?.email) || 'Guest Mode';
+  const emailDisplay = safeStr(user?.email) || 'Aspirant';
   const ownerCheck = safeLower(user?.email) === 'pushpendrasinghnitharwal@gmail.com';
   // selected_exam null (or a raw snake_case row) → exam picker must show.
   const selectedExam = profile?.selectedExam ?? profile?.selected_exam ?? null;

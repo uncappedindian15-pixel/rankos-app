@@ -82,7 +82,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
 
       ctx.fillStyle = '#E6BE73';
       ctx.font = 'bold 20px sans-serif';
-      ctx.fillText('RankVolt  •  NOVA PERFORMANCE TROPHY', 114, 82);
+      ctx.fillText('RankVolt  •  PERFORMANCE TROPHY', 114, 82);
 
       // Top-Right Percentile Pill
       const estBand = scorePct >= 90 ? 'TOP 1% PACE' : scorePct >= 80 ? 'TOP 5% ZONE' : scorePct >= 68 ? 'TOP 15% PACE' : `${scorePct}% SCORE`;
@@ -188,7 +188,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
       ctx.strokeRect(30, 30, 1020, 1860);
       ctx.fillStyle = '#E6BE73';
       ctx.font = 'bold 24px sans-serif';
-      ctx.fillText('RankVolt  •  NOVA PERFORMANCE TROPHY', 72, 112);
+      ctx.fillText('RankVolt  •  PERFORMANCE TROPHY', 72, 112);
       ctx.fillStyle = '#FAF8F4';
       ctx.font = 'bold 56px sans-serif';
       ctx.fillText(examName.slice(0, 24), 72, 255);

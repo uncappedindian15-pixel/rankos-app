@@ -90,10 +90,6 @@ export function TestEngineScreen({
   showToast,
   registerBackHandler,
   onBackDepthChange,
-  isGuest = false,
-  onRequireSignIn,
-  guestAction,
-  onGuestActionConsumed
 }) {
   const { test, mode, resumeData, serverBacked = false } = session;
   const questions = useMemo(() => test.questions || [], [test.questions]);
@@ -309,15 +305,8 @@ export function TestEngineScreen({
   }, [onExit, persistActiveSnapshotNow, showStartBrief]);
 
   const requestSubmit = useCallback(() => {
-    if (isGuest) {
-      const snapshot = persistActiveSnapshotNow();
-      setShowSubmitModal(false);
-      onRequireSignIn?.({ action: 'submit', snapshot });
-      showToast?.('Sign in to save your score and unlock full analysis.', 'info');
-      return;
-    }
     setShowSubmitModal(true);
-  }, [isGuest, onRequireSignIn, persistActiveSnapshotNow, showToast]);
+  }, []);
 
   // Auto-scroll active question button into view inside the desktop & mobile palettes
   useEffect(() => {
@@ -407,31 +396,13 @@ export function TestEngineScreen({
     onSubmit(fallbackAttempt);
   }, [answers, currentQ, marksNegative, marksPositive, onSubmit, questionTimes, questions, serverBacked, test]);
 
-  const consumedGuestActionRef = useRef(null);
-  const guestExpiryPromptedRef = useRef(false);
-  useEffect(() => {
-    if (!guestAction || guestAction.action !== 'submit' || submittedRef.current) return;
-    if (consumedGuestActionRef.current === guestAction.nonce) return;
-    consumedGuestActionRef.current = guestAction.nonce;
-    setShowSubmitModal(false);
-    playSuccess();
-    finalizeSubmit();
-    onGuestActionConsumed?.(guestAction.nonce);
-  }, [finalizeSubmit, guestAction, onGuestActionConsumed]);
 
   useEffect(() => {
     if (mode !== 'timed' || showStartBrief) return;
     const syncTimer = () => {
       const rem = Math.max(0, Math.ceil((endTimeRef.current - Date.now()) / 1000));
       if (rem <= 0) {
-        if (isGuest) {
-          if (!guestExpiryPromptedRef.current) {
-            guestExpiryPromptedRef.current = true;
-            requestSubmit();
-          }
-        } else {
-          finalizeSubmit();
-        }
+        finalizeSubmit();
       }
     };
     const interval = setInterval(syncTimer, 500);
@@ -440,7 +411,7 @@ export function TestEngineScreen({
       clearInterval(interval);
       document.removeEventListener('visibilitychange', syncTimer);
     };
-  }, [mode, showStartBrief, finalizeSubmit, isGuest, requestSubmit]);
+  }, [mode, showStartBrief, finalizeSubmit]);
 
   useEffect(() => {
     if (mode !== 'timed') return undefined;

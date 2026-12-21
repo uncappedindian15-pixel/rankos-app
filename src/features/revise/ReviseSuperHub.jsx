@@ -18,6 +18,7 @@ import { playChime, playSoftTap, playSuccess, playTick } from '../../ultra/sound
 import { SculptedEmptyState } from '../../ultra/motion';
 import { RichMathText, getBilingualText } from '../../shared/content.jsx';
 import { formatCount, formatDayCount } from '../../shared/testUtils';
+import { CatalogEmptyState } from '../../ultra/HomeComponents';
 
 const RK_SPRINGS = {
   tap: { type: 'spring', stiffness: 520, damping: 32, mass: 0.6 },
@@ -36,8 +37,7 @@ export function ReviseSuperHub({
   onOpenNote,
   onExploreShortNotes,
   onPracticeMistakes,
-  isGuest = false,
-  onRequireSignIn
+  catalogEmpty = false
 }) {
   const { mistakes, exams, notes, bookmarkedNotes } = appState;
   const [examFilter, setExamFilter] = useState('All');
@@ -184,21 +184,10 @@ export function ReviseSuperHub({
                     <span>Drill Queue · {formatCount(filteredMistakes.length, 'mistake')}</span>
                   </button>
                 )}
-                {isGuest ? (
-                  <button
-                    type="button"
-                    onClick={() => onRequireSignIn?.({ action: 'mistakes' })}
-                    className="rk-btn-secondary min-h-[44px] px-3.5 rounded-full rk-caption font-bold flex items-center gap-1.5"
-                  >
-                    <Cloud size={14} />
-                    <span>Sync Vault</span>
-                  </button>
-                ) : (
-                  <span className="rk-pill-mint min-h-[36px] px-3 rounded-full rk-caption font-bold inline-flex items-center gap-1.5">
-                    <Cloud size={13} />
-                    <span>Cloud synced</span>
-                  </span>
-                )}
+                <span className="rk-pill-mint min-h-[36px] px-3 rounded-full rk-caption font-bold inline-flex items-center gap-1.5">
+                  <Cloud size={13} />
+                  <span>Cloud synced</span>
+                </span>
               </div>
             </div>
 
@@ -534,14 +523,18 @@ export function ReviseSuperHub({
               </div>
             </>
           ) : allCards.length === 0 ? (
-            <SculptedEmptyState
-              icon={Award}
-              kicker="FLASHCARDS · DECK EMPTY"
-              title="No flashcards yet"
-              description="Formula cards are built from short notes. Bookmark a chapter in Exams → Notes and it lands here as a swipeable card."
-              actionLabel="Explore Short Notes"
-              onAction={onExploreShortNotes}
-            />
+            catalogEmpty ? (
+              <div className="rk-surface"><CatalogEmptyState /></div>
+            ) : (
+              <SculptedEmptyState
+                icon={Award}
+                kicker="FLASHCARDS · DECK EMPTY"
+                title="No flashcards yet"
+                description="Formula cards are built from short notes. Bookmark a chapter in Exams → Notes and it lands here as a swipeable card."
+                actionLabel="Explore Short Notes"
+                onAction={onExploreShortNotes}
+              />
+            )
           ) : (
             <div className="rk-surface p-8 sm:p-10 text-center space-y-3">
               <div className="w-12 h-12 rounded-rk-sm rk-pill-gold mx-auto flex items-center justify-center">
@@ -599,14 +592,18 @@ export function ReviseSuperHub({
           })}
           {savedNotesList.length === 0 && (
             <div className="sm:col-span-2">
-              <SculptedEmptyState
-                icon={Bookmark}
-                kicker="LIBRARY · BOOKMARKS"
-                title="No bookmarked chapters yet"
-                description="Open any chapter inside Exams → Notes and tap the bookmark icon to keep formula sheets one tap away."
-                actionLabel="Explore Short Notes"
-                onAction={onExploreShortNotes}
-              />
+              {catalogEmpty ? (
+                <div className="rk-surface"><CatalogEmptyState /></div>
+              ) : (
+                <SculptedEmptyState
+                  icon={Bookmark}
+                  kicker="LIBRARY · BOOKMARKS"
+                  title="No bookmarked chapters yet"
+                  description="Open any chapter inside Exams → Notes and tap the bookmark icon to keep formula sheets one tap away."
+                  actionLabel="Explore Short Notes"
+                  onAction={onExploreShortNotes}
+                />
+              )}
             </div>
           )}
         </div>

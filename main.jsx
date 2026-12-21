@@ -83,6 +83,23 @@ class ErrorBoundary extends React.Component {
   }
 }
 
+// One-time mobile viewport rescue: when Android Chrome/PWA opens zoomed out in
+// "desktop mode" (layout viewport far wider than the physical screen), reload
+// once with a clean URL so the meta viewport applies again. The flag clears
+// itself as soon as a normal width is confirmed.
+try {
+  const sw = (window.screen && window.screen.width) || 0;
+  const cw = document.documentElement.clientWidth || 0;
+  if (sw > 0 && sw <= 640 && cw > sw + 60) {
+    if (sessionStorage.getItem('rv_vp_fix') !== '1') {
+      sessionStorage.setItem('rv_vp_fix', '1');
+      window.location.replace(window.location.origin + window.location.pathname);
+    }
+  } else if (sw > 0 && cw <= sw + 60) {
+    sessionStorage.removeItem('rv_vp_fix');
+  }
+} catch { /* storage may be blocked */ }
+
 if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
