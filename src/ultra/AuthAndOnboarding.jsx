@@ -33,7 +33,7 @@ export function UltraLoginScreen({
       <header className="relative z-20 max-w-7xl w-full mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div
-            className="w-9 h-9 rounded-[12px] flex items-center justify-center border"
+            className="w-9 h-9 rounded-rk-sm flex items-center justify-center border"
             style={{
               backgroundColor: isDark ? 'var(--rk-onb-bg-dark, #0B0E15)' : 'var(--rk-onb-bg, #0B1221)',
               borderColor: isDark ? 'rgba(230,190,115,0.45)' : 'rgba(11,18,33,0.2)'
@@ -73,7 +73,7 @@ export function UltraLoginScreen({
             <TiltSpotlightCard
               maxTilt={4}
               spotlightColor="rgba(229, 186, 105, 0.18)"
-              className="rounded-[24px] sm:rounded-[32px] border p-5 sm:p-8 lg:p-10 min-h-[214px] sm:min-h-[360px] lg:min-h-[520px] flex flex-col justify-between"
+              className="rounded-rk-lg sm:rounded-rk-lg border p-5 sm:p-8 lg:p-10 min-h-[214px] sm:min-h-[360px] lg:min-h-[520px] flex flex-col justify-between"
               style={{
                 backgroundColor: isDark ? 'var(--rk-onb-panel-dark, #06070B)' : 'var(--rk-onb-panel, #0F1E30)',
                 borderColor: isDark ? 'rgba(229,186,105,0.34)' : 'rgba(15,30,48,0.22)',
@@ -145,7 +145,7 @@ export function UltraLoginScreen({
           <m.div variants={BENTO_ITEM} className="lg:col-span-5 space-y-4">
             <div className="rk-acrylic-block p-5 sm:p-8 space-y-5 sm:space-y-6">
               <div>
-                <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--rk-terracotta)]">
+                <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--rk-accent)]">
                   Begin Your Ascent
                 </p>
                 <h2 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-[var(--rk-ink)] mt-0.5">
@@ -183,7 +183,7 @@ export function UltraLoginScreen({
                     onClick={onOpenDemoPicker}
                     className="w-full min-h-[48px] px-5 rounded-full rk-btn-secondary text-sm font-bold flex items-center justify-center gap-2"
                   >
-                    <Play size={14} className="text-[var(--rk-terracotta)]" fill="currentColor" />
+                    <Play size={14} className="text-[var(--rk-accent)]" fill="currentColor" />
                     <span>Explore Live Demo (No Sign-In)</span>
                   </m.button>
                 )}
@@ -290,7 +290,7 @@ export function UltraOnboardingScreen({
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div
-              className="w-9 h-9 rounded-[12px] flex items-center justify-center border"
+              className="w-9 h-9 rounded-rk-sm flex items-center justify-center border"
               style={{
                 backgroundColor: isDark ? 'var(--rk-onb-panel-dark, #0D1017)' : 'var(--rk-onb-panel, #0F1E30)',
                 borderColor: isDark ? 'rgba(229,186,105,0.45)' : 'rgba(15,30,48,0.2)'
@@ -313,18 +313,18 @@ export function UltraOnboardingScreen({
               type="button"
               whileTap={{ scale: 0.92 }}
               onClick={onToggleTheme}
-              className="rk-btn-secondary w-9 h-9 rounded-[12px] flex items-center justify-center"
+              className="rk-btn-secondary w-9 h-9 rounded-rk-sm flex items-center justify-center"
               aria-label="Toggle theme"
             >
               {isDark ? <Sun size={15} className="text-[var(--rk-onb-accent,#E5BA69)]" /> : <Moon size={15} />}
             </m.button>
             {isOwner && onOpenAdmin && (
-              <button type="button" onClick={onOpenAdmin} className="rk-btn-secondary h-9 px-3 rounded-[12px] text-xs font-bold flex items-center gap-1.5">
+              <button type="button" onClick={onOpenAdmin} className="rk-btn-secondary h-9 px-3 rounded-rk-sm text-xs font-bold flex items-center gap-1.5">
                 <Shield size={13} />
                 <span className="hidden sm:inline">Studio</span>
               </button>
             )}
-            <button type="button" onClick={onSignOut} className="rk-btn-secondary h-9 px-3 rounded-[12px] text-xs font-bold flex items-center gap-1.5">
+            <button type="button" onClick={onSignOut} className="rk-btn-secondary h-9 px-3 rounded-rk-sm text-xs font-bold flex items-center gap-1.5">
               <LogOut size={13} />
               <span className="hidden sm:inline">Sign Out</span>
             </button>
@@ -365,7 +365,7 @@ export function UltraOnboardingScreen({
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--rk-terracotta)]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--rk-accent)]">
                 Live Now
               </p>
               <h2 className="rk-display-sm text-[var(--rk-ink)] mt-0.5">Select Your Primary Exam</h2>
@@ -410,7 +410,7 @@ export function UltraOnboardingScreen({
                   whileHover={{ y: -3, transition: ULTRA_SPRINGS.tap }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => setSelectedId(ex.id)}
-                  className="text-left p-5 rounded-[20px] transition-[transform,opacity,background-color,border-color,color,box-shadow] relative overflow-hidden"
+                  className="text-left p-5 rounded-rk-md transition-[transform,opacity,background-color,border-color,color,box-shadow] relative overflow-hidden"
                   style={{
                     backgroundColor: 'var(--rk-surface-1)',
                     border: isSelected
@@ -434,7 +434,7 @@ export function UltraOnboardingScreen({
                     </span>
                   </div>
 
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--rk-terracotta)]">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--rk-accent)]">
                     {ex.category || 'Competitive'}
                   </p>
                   <h3 className="font-display text-lg font-bold text-[var(--rk-ink)] mt-0.5">
@@ -510,7 +510,7 @@ export function UltraOnboardingScreen({
                           whileTap={{ scale: 0.92 }}
                           transition={ULTRA_SPRINGS.bounce}
                           onClick={() => onVote(ex.id)}
-                          className={`min-h-[38px] px-3.5 rounded-[12px] text-xs font-bold flex items-center gap-1.5 ${
+                          className={`min-h-[38px] px-3.5 rounded-rk-sm text-xs font-bold flex items-center gap-1.5 ${
                             voted ? 'rk-pill-gold' : 'rk-btn-secondary'
                           }`}
                         >
@@ -518,7 +518,7 @@ export function UltraOnboardingScreen({
                           <span>{voted ? 'Backed' : 'Vote'}</span>
                         </m.button>
                         {onShareReferral && (
-                          <button type="button" onClick={() => onShareReferral(ex.id)} className="w-10 min-h-[38px] rounded-[12px] rk-btn-secondary flex items-center justify-center" aria-label={`Share ${ex.name} referral link`}>
+                          <button type="button" onClick={() => onShareReferral(ex.id)} className="w-10 min-h-[38px] rounded-rk-sm rk-btn-secondary flex items-center justify-center" aria-label={`Share ${ex.name} referral link`}>
                             <Share2 size={14} />
                           </button>
                         )}
@@ -554,7 +554,7 @@ export function UltraOnboardingScreen({
           className="fixed bottom-3 inset-x-3 z-40 max-w-3xl mx-auto"
           style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
         >
-          <div className="rk-glass-dock rounded-[24px] px-4 py-3 flex items-center justify-between gap-3">
+          <div className="rk-glass-dock rounded-rk-lg px-4 py-3 flex items-center justify-between gap-3">
             <div className="min-w-0 flex items-center gap-2.5">
               <span className="rk-hardware-squircle w-9 h-9 flex items-center justify-center shrink-0">
                 <Compass size={16} />

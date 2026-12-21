@@ -98,7 +98,7 @@ export function PassModal({ open, onClose, appState, isDark, showToast, onRequir
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.98 }}
             onClick={(event) => event.stopPropagation()}
-            className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-[28px] sm:rounded-[28px] border border-[var(--rk-border-strong)] bg-[var(--rk-surface-1)] p-5 sm:p-7"
+            className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-rk-lg sm:rounded-rk-lg border border-[var(--rk-border-strong)] bg-[var(--rk-surface-1)] p-5 sm:p-7"
             role="dialog"
             aria-modal="true"
             aria-labelledby="rankos-pass-title"
@@ -125,9 +125,9 @@ export function PassModal({ open, onClose, appState, isDark, showToast, onRequir
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
               {PLANS.map((plan) => (
-                <div key={plan.id} className={`relative rounded-[22px] border p-5 ${plan.featured ? 'border-[var(--rk-gold)] shadow-[var(--rk-elev-1)]' : 'border-[var(--rk-border)]'}`}>
+                <div key={plan.id} className={`relative rounded-rk-md border p-5 ${plan.featured ? 'border-[var(--rk-gold)] shadow-[var(--rk-elev-1)]' : 'border-[var(--rk-border)]'}`}>
                   {plan.featured && <span className="absolute -top-3 left-5 rk-pill-gold rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide">Best value</span>}
-                  <div className="flex items-center gap-2 text-[var(--rk-terracotta)]"><Zap size={16} /><span className="text-xs font-extrabold uppercase tracking-wider">{plan.title}</span></div>
+                  <div className="flex items-center gap-2 text-[var(--rk-accent)]"><Zap size={16} /><span className="text-xs font-extrabold uppercase tracking-wider">{plan.title}</span></div>
                   <div className="flex items-baseline gap-2 mt-3"><span className="font-display text-4xl font-extrabold text-[var(--rk-ink)]">{plan.price}</span><span className="text-xs font-bold text-[var(--rk-muted)]">/ {plan.period}</span></div>
                   <p className="text-xs text-[var(--rk-muted)] mt-2 min-h-[32px]">{plan.description}</p>
                   <ul className="space-y-2 mt-4 text-xs font-semibold text-[var(--rk-ink)]">

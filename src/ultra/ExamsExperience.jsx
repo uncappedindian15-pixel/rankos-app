@@ -70,7 +70,7 @@ export function UltraExamsDirectory({
       {/* Editorial Header + Search */}
       <m.div variants={BENTO_ITEM} className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.20em] text-[var(--rk-terracotta)] flex items-center gap-1.5">
+          <p className="text-[10px] font-bold uppercase tracking-[0.20em] text-[var(--rk-accent)] flex items-center gap-1.5">
             <Compass size={12} />
             <span>Exam Catalog</span>
           </p>
@@ -186,7 +186,7 @@ export function UltraExamsDirectory({
                     </div>
                   </div>
 
-                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--rk-terracotta)] mt-4">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--rk-accent)] mt-4">
                     {exam.category || 'National Exam'}
                   </p>
                   <h3 className="font-display text-xl font-bold text-[var(--rk-ink)] mt-0.5">
@@ -232,7 +232,7 @@ export function UltraExamsDirectory({
                       onClick={(e) => { e.stopPropagation(); playTick(); onOpenExam(exam.id, 'mock'); }}
                       className="rk-btn-secondary h-7 px-2.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1 hover:border-[var(--rk-gold)]"
                     >
-                      <Play size={10} className="text-[var(--rk-terracotta)]" fill="currentColor" />
+                      <Play size={10} className="text-[var(--rk-accent)]" fill="currentColor" />
                       <span>Mocks</span>
                     </button>
                     <button
@@ -248,7 +248,7 @@ export function UltraExamsDirectory({
                     </span>
                   </div>
 
-                  <span className="text-xs font-bold text-[var(--rk-ink)] flex items-center gap-1 group-hover:text-[var(--rk-terracotta)] transition-colors shrink-0">
+                  <span className="text-xs font-bold text-[var(--rk-ink)] flex items-center gap-1 group-hover:text-[var(--rk-accent)] transition-colors shrink-0">
                     <span>Open</span>
                     <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
                   </span>
@@ -316,7 +316,7 @@ export function UltraExamsDirectory({
                       whileTap={{ scale: 0.90 }}
                       transition={ULTRA_SPRINGS.bounce}
                       onClick={() => onVote(exam.id)}
-                      className={`min-h-[40px] px-3.5 rounded-[12px] text-xs font-bold flex items-center gap-1.5 shrink-0 ${
+                      className={`min-h-[40px] px-3.5 rounded-rk-sm text-xs font-bold flex items-center gap-1.5 shrink-0 ${
                         voted ? 'rk-pill-gold' : 'rk-btn-secondary'
                       }`}
                     >
@@ -327,7 +327,7 @@ export function UltraExamsDirectory({
                       <button
                         type="button"
                         onClick={() => onShareReferral(exam.id)}
-                        className="min-h-[40px] w-10 rounded-[12px] rk-btn-secondary flex items-center justify-center shrink-0"
+                        className="min-h-[40px] w-10 rounded-rk-sm rk-btn-secondary flex items-center justify-center shrink-0"
                         aria-label={`Share ${exam.name} referral link`}
                         title="Share referral link"
                       >

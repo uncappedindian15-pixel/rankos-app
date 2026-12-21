@@ -2778,7 +2778,7 @@ function WeeklyActivityStrip({ attempts = [], streakDays = 0, isDark = false }) 
     <div className="rk-surface p-4 space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-[12px] rk-pill-gold flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-rk-sm rk-pill-gold flex items-center justify-center shrink-0">
             <Flame size={16} />
           </div>
           <div className="min-w-0">
@@ -2788,7 +2788,7 @@ function WeeklyActivityStrip({ attempts = [], streakDays = 0, isDark = false }) 
             </p>
           </div>
         </div>
-        <span className="rk-pill-gold font-mono-num rk-caption font-bold px-2.5 py-1 rounded-[12px] shrink-0">
+        <span className="rk-pill-gold font-mono-num rk-caption font-bold px-2.5 py-1 rounded-rk-sm shrink-0">
           {activeDays}/7d
         </span>
       </div>
@@ -2797,7 +2797,7 @@ function WeeklyActivityStrip({ attempts = [], streakDays = 0, isDark = false }) 
           <div
             key={d.key}
             title={`${d.key}: ${d.count} test(s), ${d.solved} Qs`}
-            className={`rounded-[12px] py-2 flex flex-col items-center justify-center gap-1.5 border ${
+            className={`rounded-rk-sm py-2 flex flex-col items-center justify-center gap-1.5 border ${
               d.active
                 ? 'rk-pill-gold'
                 : d.isToday
@@ -5005,7 +5005,7 @@ export default function App() {
                   }
                 }}
                 transition={{ type: 'spring', stiffness: 360, damping: 34 }}
-                className="rounded-l-none rounded-r-[30px] w-[314px] max-w-[86vw] h-full flex flex-col overflow-hidden border-r"
+                className="rounded-l-none rounded-r-rk-lg w-[314px] max-w-[86vw] h-full flex flex-col overflow-hidden border-r"
                 style={{
                   backgroundColor: isDark ? '#090C14' : '#FFFFFF',
                   borderColor: isDark ? 'rgba(230,190,115,0.28)' : 'rgba(11,18,33,0.12)',
@@ -5014,7 +5014,7 @@ export default function App() {
                 onClick={(e) => e.stopPropagation()}
               >
                 {/* Top Profile + XP Tier + Target Exam Strip */}
-                <div className="rk-soft-hero rounded-none rounded-tr-[28px] p-5 space-y-3 shrink-0">
+                <div className="rk-soft-hero rounded-none rounded-tr-rk-lg p-5 space-y-3 shrink-0">
                   <div className="flex items-start justify-between gap-2">
                     <button
                       type="button"
@@ -5048,7 +5048,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => { playTick(); setIsDrawerOpen(false); setShowTargetPicker(true); }}
-                      className="w-full px-3 py-1.5 rounded-[12px] bg-[var(--rk-surface-2)] hover:bg-[var(--rk-surface-3)] border border-[var(--rk-border)] flex items-center justify-between gap-2 text-[11px] transition-colors"
+                      className="w-full px-3 py-1.5 rounded-rk-sm bg-[var(--rk-surface-2)] hover:bg-[var(--rk-surface-3)] border border-[var(--rk-border)] flex items-center justify-between gap-2 text-[11px] transition-colors"
                     >
                       <span className="flex items-center gap-1.5 font-bold text-[var(--rk-ink)]">
                         <Target size={12} className="text-[var(--rk-bento-accent)] shrink-0" />
@@ -5096,14 +5096,14 @@ export default function App() {
                           key={row.label}
                           type="button"
                           onClick={row.onClick}
-                          className={`w-full px-3 py-2.5 rounded-[14px] flex items-center justify-between gap-2 text-xs font-bold transition-colors border ${
+                          className={`w-full px-3 py-2.5 rounded-rk-sm flex items-center justify-between gap-2 text-xs font-bold transition-colors border ${
                             row.active
                               ? 'bg-[var(--rk-surface-2)] border-[var(--rk-border-strong)] text-[var(--rk-ink)]'
                               : 'border-transparent text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'
                           }`}
                         >
                           <span className="flex items-center gap-3 min-w-0">
-                            <Icon size={16} className="text-[var(--rk-terracotta)] shrink-0" />
+                            <Icon size={16} className="text-[var(--rk-accent)] shrink-0" />
                             <span className="truncate">{row.label}</span>
                           </span>
                           {row.active && <span className="w-1.5 h-1.5 rounded-full bg-[var(--rk-gold)] shrink-0" />}
@@ -5127,7 +5127,7 @@ export default function App() {
                           key={row.label}
                           type="button"
                           onClick={row.onClick}
-                          className={`w-full px-3 py-2.5 rounded-[14px] flex items-center justify-between gap-2 text-xs font-bold transition-colors border ${
+                          className={`w-full px-3 py-2.5 rounded-rk-sm flex items-center justify-between gap-2 text-xs font-bold transition-colors border ${
                             row.active
                               ? 'bg-[var(--rk-surface-2)] border-[var(--rk-border-strong)] text-[var(--rk-ink)]'
                               : 'border-transparent text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'
@@ -5151,14 +5151,14 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => { playTick(); selectPrimaryTab('insights'); }}
-                      className={`w-full px-3 py-2.5 rounded-[14px] flex items-center justify-between gap-2 text-xs font-bold transition-colors border ${
+                      className={`w-full px-3 py-2.5 rounded-rk-sm flex items-center justify-between gap-2 text-xs font-bold transition-colors border ${
                         activeTab === 'insights' && !specialView
                           ? 'bg-[var(--rk-surface-2)] border-[var(--rk-border-strong)] text-[var(--rk-ink)]'
                           : 'border-transparent text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'
                       }`}
                     >
                       <span className="flex items-center gap-3 min-w-0">
-                        <BarChart3 size={16} className="text-[var(--rk-terracotta)] shrink-0" />
+                        <BarChart3 size={16} className="text-[var(--rk-accent)] shrink-0" />
                         <span>Stats</span>
                       </span>
                       {activeTab === 'insights' && !specialView && <span className="w-1.5 h-1.5 rounded-full bg-[var(--rk-gold)] shrink-0" />}
@@ -5166,7 +5166,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => { playTick(); handleOpenLeaderboard(); }}
-                      className={`w-full px-3 py-2.5 rounded-[14px] flex items-center justify-between gap-2 text-xs font-bold transition-colors border ${
+                      className={`w-full px-3 py-2.5 rounded-rk-sm flex items-center justify-between gap-2 text-xs font-bold transition-colors border ${
                         specialView === 'leaderboard'
                           ? 'bg-[var(--rk-surface-2)] border-[var(--rk-border-strong)] text-[var(--rk-ink)]'
                           : 'border-transparent text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'
@@ -5183,7 +5183,7 @@ export default function App() {
                         type="button"
                         disabled={pushBusy}
                         onClick={() => { playTick(); handleTogglePushNotifications(); }}
-                        className="w-full px-3 py-2.5 rounded-[14px] flex items-center justify-between gap-2 text-xs font-bold transition-colors border border-transparent text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]"
+                        className="w-full px-3 py-2.5 rounded-rk-sm flex items-center justify-between gap-2 text-xs font-bold transition-colors border border-transparent text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]"
                       >
                         <span className="flex items-center gap-3 min-w-0">
                           {pushStatus === 'subscribed' ? (
@@ -5248,7 +5248,7 @@ export default function App() {
                       onClick={() => { playTick(); toggleUiLang(); }}
                       className="rk-btn-secondary py-2 px-3 rounded-full text-[11px] font-bold flex items-center justify-center gap-1.5"
                     >
-                      <Globe size={13} className="text-[var(--rk-terracotta)]" />
+                      <Globe size={13} className="text-[var(--rk-accent)]" />
                       <span>{uiLang === 'en' ? 'EN / हिं' : 'हिं / EN'}</span>
                     </button>
                   </div>
@@ -5387,7 +5387,7 @@ export default function App() {
           <div role="dialog" aria-modal="true" aria-labelledby="legal-modal-title" tabIndex={-1} className="modal-pop rk-glass-modal relative z-10 w-full max-w-lg max-h-[82vh] flex flex-col p-6">
             <div className="flex items-center justify-between mb-3">
               <h3 id="legal-modal-title" className="font-display text-base font-extrabold flex items-center gap-2 text-[var(--rk-ink)]">
-                <Scale size={16} className="text-[var(--rk-terracotta)]" />
+                <Scale size={16} className="text-[var(--rk-accent)]" />
                 <span>{legalModal === 'privacy' ? 'Privacy Policy (DPDP Compliant)' : 'Terms of Service'}</span>
               </h3>
               <button type="button" onClick={() => setLegalModal(null)} aria-label="Close" className="w-8 h-8 rounded-full rk-btn-secondary flex items-center justify-center"><X size={15} /></button>
@@ -5422,7 +5422,7 @@ export default function App() {
           <div role="dialog" aria-modal="true" aria-labelledby="ios-install-title" tabIndex={-1} className="modal-pop rk-glass-modal relative z-10 w-full max-w-sm p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h3 id="ios-install-title" className="font-display text-base font-extrabold flex items-center gap-2 text-[var(--rk-ink)]">
-                <Smartphone size={16} className="text-[var(--rk-terracotta)]" />
+                <Smartphone size={16} className="text-[var(--rk-accent)]" />
                 <span>Install RANKOS on iPhone</span>
               </h3>
               <button type="button" onClick={() => setShowIosInstallModal(false)} aria-label="Close" className="w-8 h-8 rounded-full rk-btn-secondary flex items-center justify-center"><X size={15} /></button>
@@ -5828,12 +5828,12 @@ function ExamDetailScreen({
         <div className="space-y-1.5 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             {ladderMeta && (
-              <span className="rk-pill-neutral rk-caption font-bold px-2.5 py-0.5 rounded-[12px]">
+              <span className="rk-pill-neutral rk-caption font-bold px-2.5 py-0.5 rounded-rk-sm">
                 Set {ladderMeta.num} · {test.set_level || ladderMeta.level}
               </span>
             )}
             {summary.attempted && summary.bestAttempt && (
-              <span className="rk-pill-gold font-mono-num rk-caption font-bold px-2.5 py-0.5 rounded-[12px] inline-flex items-center gap-1 shrink-0">
+              <span className="rk-pill-gold font-mono-num rk-caption font-bold px-2.5 py-0.5 rounded-rk-sm inline-flex items-center gap-1 shrink-0">
                 <Check size={11} strokeWidth={3} />
                 <span>
                   {Number.isFinite(Number(summary.bestAttempt.score)) ? Number(summary.bestAttempt.score) : '—'}
@@ -5977,7 +5977,7 @@ function ExamDetailScreen({
 
         {/* Magazine Editorial Hero Banner */}
         <div
-          className="relative rounded-[26px] overflow-hidden border p-6 sm:p-7 space-y-3"
+          className="relative rounded-rk-lg overflow-hidden border p-6 sm:p-7 space-y-3"
           style={{
             backgroundColor: isDark ? '#090C14' : '#0B1221',
             borderColor: isDark ? 'rgba(230,190,115,0.28)' : 'rgba(37,87,245,0.30)',
@@ -6030,7 +6030,7 @@ function ExamDetailScreen({
               className="rk-surface p-5 sm:p-6 space-y-4"
             >
               <div className="flex items-center gap-3">
-                <span className="font-mono-num text-xs font-extrabold px-2.5 py-1 rounded-[10px] rk-pill-terracotta shrink-0">
+                <span className="font-mono-num text-xs font-extrabold px-2.5 py-1 rounded-rk-sm rk-pill-accent shrink-0">
                   {String(idx + 1).padStart(2, '0')}
                 </span>
                 <h2 className="font-display text-base sm:text-lg font-extrabold text-[var(--rk-ink)]">
@@ -6039,7 +6039,7 @@ function ExamDetailScreen({
               </div>
 
               {/* Core Concept & Glassmorphic Formula Vault */}
-              <div className="rounded-[18px] p-4 space-y-3 bg-[var(--rk-surface-2)] border border-[var(--rk-border)] border-l-[3px] border-l-[var(--rk-terracotta)]">
+              <div className="rounded-rk-md p-4 space-y-3 bg-[var(--rk-surface-2)] border border-[var(--rk-border)] border-l-[3px] border-l-[var(--rk-accent)]">
                 <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[var(--rk-muted)]">
                   Core Concept &amp; Formulas
                 </p>
@@ -6051,7 +6051,7 @@ function ExamDetailScreen({
                     {sec.formulas.map((f, fIdx) => (
                       <li
                         key={fIdx}
-                        className="font-bold rounded-[12px] px-3.5 py-2.5 border border-[var(--rk-border-strong)] bg-[var(--rk-surface-1)] overflow-x-auto"
+                        className="font-bold rounded-rk-sm px-3.5 py-2.5 border border-[var(--rk-border-strong)] bg-[var(--rk-surface-1)] overflow-x-auto"
                       >
                         <RichMathText text={f} />
                       </li>
@@ -6061,7 +6061,7 @@ function ExamDetailScreen({
               </div>
 
               {/* 10-Second Short Trick */}
-              <div className="pill-mint rounded-[18px] p-4 border-l-[3px] border-l-[var(--rk-success)]">
+              <div className="pill-mint rounded-rk-md p-4 border-l-[3px] border-l-[var(--rk-success)]">
                 <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] mb-1.5">
                   <Lightbulb size={14} />
                   <span>10-Second Short Trick</span>
@@ -6078,7 +6078,7 @@ function ExamDetailScreen({
               </div>
 
               {/* Common Exam Trap */}
-              <div className="pill-coral rounded-[18px] p-4 border-l-[3px] border-l-[var(--rk-danger)]">
+              <div className="pill-coral rounded-rk-md p-4 border-l-[3px] border-l-[var(--rk-danger)]">
                 <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] mb-1.5">
                   <AlertTriangle size={14} />
                   <span>Common Exam Trap</span>
@@ -6111,7 +6111,7 @@ function ExamDetailScreen({
               onClick={() => { playTick(); jumpToChapterMocks(linkedChapter.subjectName, linkedChapter.ch.slug); }}
               className="rk-btn-secondary min-h-[48px] px-5 text-xs sm:text-sm font-extrabold flex items-center gap-1.5"
             >
-              <Play size={14} className="text-[var(--rk-terracotta)]" />
+              <Play size={14} className="text-[var(--rk-accent)]" />
               <span>Practice Chapter Mocks</span>
             </button>
           )}
@@ -6186,11 +6186,11 @@ function ExamDetailScreen({
               transition={RK_SPRINGS.tap}
               onClick={() => selectSubject(subject.name)}
               aria-label={`${subject.name} — ${isLive ? `${liveCount} live` : 'Coming soon'}`}
-              className={`rk-crystal-block min-h-[124px] p-3.5 sm:p-4 text-left flex flex-col justify-between gap-3.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rk-terracotta)] ${isLive ? '' : 'opacity-65'}`}
+              className={`rk-crystal-block min-h-[124px] p-3.5 sm:p-4 text-left flex flex-col justify-between gap-3.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rk-accent)] ${isLive ? '' : 'opacity-65'}`}
             >
               <div className="flex items-center justify-between gap-3 min-w-0">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className={`w-9 h-9 rounded-[12px] flex items-center justify-center shrink-0 ${accent.pill}`}>
+                  <span className={`w-9 h-9 rounded-rk-sm flex items-center justify-center shrink-0 ${accent.pill}`}>
                     <Icon size={16} />
                   </span>
                   <span className="font-display text-[15px] sm:text-base font-extrabold text-[var(--rk-ink)] break-words leading-tight">{subject.name}</span>
@@ -6538,7 +6538,7 @@ function ExamDetailScreen({
                           type="button"
                           whileTap={{ scale: 0.97 }}
                           onClick={() => { playTick(); setMockChapterSlug(isExpanded ? null : ch.slug); }}
-                          className="w-full rk-surface text-left p-4 flex flex-col gap-3 transition-colors hover:bg-[var(--rk-surface-2)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rk-terracotta)]"
+                          className="w-full rk-surface text-left p-4 flex flex-col gap-3 transition-colors hover:bg-[var(--rk-surface-2)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rk-accent)]"
                         >
                           <div className="flex items-start gap-2.5 min-w-0">
                             <span className="font-mono-num text-[11px] font-extrabold text-[var(--rk-muted)] pt-0.5 shrink-0">{String(ch.num).padStart(2, '0')}</span>
@@ -6570,14 +6570,14 @@ function ExamDetailScreen({
                               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                               className="overflow-hidden"
                             >
-                              <div className="rounded-[18px] border border-[var(--rk-border)] bg-[var(--rk-surface-2)] p-2.5 sm:p-3 grid grid-cols-1 sm:grid-cols-5 gap-2">
+                              <div className="rounded-rk-md border border-[var(--rk-border)] bg-[var(--rk-surface-2)] p-2.5 sm:p-3 grid grid-cols-1 sm:grid-cols-5 gap-2">
                                 {CHAPTER_SET_LADDER.map((slot) => {
                                   const matchedTest = chTests.find((test) => extractChapterSetNumber(test) === slot.num) || null;
                                   const attempted = Boolean(matchedTest && attempts.some((attempt) => attempt.testId === matchedTest.id));
                                   return (
                                     <div
                                       key={slot.num}
-                                      className={`min-h-[68px] rounded-[14px] border p-3 flex flex-col justify-between gap-2 ${matchedTest ? 'bg-[var(--rk-surface-1)] border-[var(--rk-border-strong)]' : 'bg-transparent border-dashed border-[var(--rk-border)] opacity-55'}`}
+                                      className={`min-h-[68px] rounded-rk-sm border p-3 flex flex-col justify-between gap-2 ${matchedTest ? 'bg-[var(--rk-surface-1)] border-[var(--rk-border-strong)]' : 'bg-transparent border-dashed border-[var(--rk-border)] opacity-55'}`}
                                     >
                                       <div className="flex items-start justify-between gap-2">
                                         <div className="min-w-0">
@@ -6662,7 +6662,7 @@ function ExamDetailScreen({
                       className={`rk-crystal-block p-5 text-left flex flex-col justify-between gap-4 focus:outline-none ${fullPyqTests.length === 0 ? 'opacity-80' : ''}`}
                     >
                       <div className="flex items-start justify-between gap-3">
-                        <div className="w-12 h-12 rounded-[16px] rk-btn-primary flex items-center justify-center shrink-0">
+                        <div className="w-12 h-12 rounded-rk-md rk-btn-primary flex items-center justify-center shrink-0">
                           <FolderOpen size={22} />
                         </div>
                         <span className={`text-[11px] font-mono-num font-extrabold px-2.5 py-1 rounded-full ${fullPyqTests.length > 0 ? 'pill-mint' : 'rk-pill-neutral'}`}>
@@ -6704,10 +6704,10 @@ function ExamDetailScreen({
                       className={`rk-crystal-block p-5 text-left flex flex-col justify-between gap-4 focus:outline-none ${subjectWisePyqTests.length === 0 ? 'opacity-80' : ''}`}
                     >
                       <div className="flex items-start justify-between gap-3">
-                        <div className="w-12 h-12 rounded-[16px] rk-pill-terracotta flex items-center justify-center shrink-0">
+                        <div className="w-12 h-12 rounded-rk-md rk-pill-accent flex items-center justify-center shrink-0">
                           <Folder size={22} />
                         </div>
-                        <span className={`text-[11px] font-mono-num font-extrabold px-2.5 py-1 rounded-full ${subjectWisePyqTests.length > 0 ? 'rk-pill-terracotta' : 'rk-pill-neutral'}`}>
+                        <span className={`text-[11px] font-mono-num font-extrabold px-2.5 py-1 rounded-full ${subjectWisePyqTests.length > 0 ? 'rk-pill-accent' : 'rk-pill-neutral'}`}>
                           {subjectWisePyqTests.length > 0 ? `${subjectWisePyqTests.length} ${subjectWisePyqTests.length === 1 ? 'Set' : 'Sets'}` : 'Coming Soon'}
                         </span>
                       </div>
@@ -7028,7 +7028,7 @@ function ExamDetailScreen({
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <span className="pill-ice text-[11px] font-bold px-2.5 py-0.5 rounded-full">{note.subject}</span>
-                      <button type="button" onClick={() => { playChime(); onToggleBookmark(note.id); }} className="text-[var(--rk-terracotta)]" aria-label="Bookmark chapter">
+                      <button type="button" onClick={() => { playChime(); onToggleBookmark(note.id); }} className="text-[var(--rk-accent)]" aria-label="Bookmark chapter">
                         {isBookmarked ? <BookmarkCheck size={18} /> : <Bookmark size={18} />}
                       </button>
                     </div>

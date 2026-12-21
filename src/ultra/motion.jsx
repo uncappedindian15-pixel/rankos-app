@@ -554,7 +554,7 @@ export function ScrollToTopPill() {
           aria-label="Scroll back to top"
           className="rk-gpu-tap fixed bottom-24 mb-3 right-4 lg:bottom-7 lg:right-7 lg:mb-0 z-30 rk-glass-dock h-10 px-3.5 rounded-full border border-[var(--rk-border-strong)] flex items-center gap-1.5 text-xs font-extrabold text-[var(--rk-ink)] shadow-lg"
         >
-          <ArrowUp size={14} className="text-[var(--rk-terracotta)]" />
+          <ArrowUp size={14} className="text-[var(--rk-accent)]" />
           <span className="hidden sm:inline">Top</span>
         </m.button>
       )}
@@ -733,7 +733,7 @@ export function ExamAdmitPass({
       {/* Left Main Boarding Ticket Info */}
       <div className="sm:col-span-8 p-5 sm:p-6 flex flex-col justify-between gap-4 relative">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-terracotta)] flex items-center gap-1.5">
+          <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-accent)] flex items-center gap-1.5">
             <Compass size={12} />
             <span>RANKOS EXAM PASS</span>
           </span>
@@ -762,11 +762,11 @@ export function ExamAdmitPass({
           <button
             type="button"
             onClick={onOpenDatePicker}
-            className="min-w-0 text-left rounded-[10px] px-1.5 py-1 -mx-1.5 hover:bg-[var(--rk-surface-2)] transition-colors"
+            className="min-w-0 text-left rounded-rk-sm px-1.5 py-1 -mx-1.5 hover:bg-[var(--rk-surface-2)] transition-colors"
             aria-label="Set target exam date"
           >
             <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)] whitespace-nowrap">
-              <Calendar size={11} className="text-[var(--rk-terracotta)] shrink-0" />
+              <Calendar size={11} className="text-[var(--rk-accent)] shrink-0" />
               <span>Countdown</span>
             </span>
             <span className="font-mono-num text-sm font-extrabold text-[var(--rk-ink)] mt-0.5 block truncate">
@@ -777,7 +777,7 @@ export function ExamAdmitPass({
           </button>
           <div>
             <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)]">
-              <FileText size={11} className="text-[var(--rk-terracotta)]" />
+              <FileText size={11} className="text-[var(--rk-accent)]" />
               <span>Papers</span>
             </div>
             <p className="font-mono-num text-sm font-extrabold text-[var(--rk-ink)] mt-0.5">
@@ -786,7 +786,7 @@ export function ExamAdmitPass({
           </div>
           <div>
             <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)]">
-              <Sparkles size={11} className="text-[var(--rk-terracotta)]" />
+              <Sparkles size={11} className="text-[var(--rk-accent)]" />
               <span>Notes</span>
             </div>
             <p className="font-mono-num text-sm font-extrabold text-[var(--rk-ink)] mt-0.5">
@@ -891,8 +891,8 @@ export function SculptedEmptyState({
       </svg>
 
       {/* Sculpted Dual-Bevel Emblem */}
-      <div className="relative z-10 w-14 h-14 rounded-[18px] p-[1px] bg-gradient-to-b from-[var(--rk-gold)]/55 via-[var(--rk-border-strong)] to-transparent shadow-sm">
-        <div className="w-full h-full rounded-[17px] bg-[var(--rk-surface-2)] flex items-center justify-center text-[var(--rk-terracotta)]">
+      <div className="relative z-10 w-14 h-14 rounded-rk-md p-[1px] bg-gradient-to-b from-[var(--rk-gold)]/55 via-[var(--rk-border-strong)] to-transparent shadow-sm">
+        <div className="w-full h-full rounded-rk-md bg-[var(--rk-surface-2)] flex items-center justify-center text-[var(--rk-accent)]">
           {Icon ? <Icon size={22} strokeWidth={2.1} /> : <UltraRankEmblem size={24} isDark={false} />}
         </div>
       </div>

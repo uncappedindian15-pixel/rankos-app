@@ -148,7 +148,7 @@ export function StudyConsistencyHeatmap({ attempts = [], streakDays = 0, lastAct
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-muted)] flex items-center gap-1.5">
-            <Calendar size={12} className="text-[var(--rk-terracotta)]" />
+            <Calendar size={12} className="text-[var(--rk-accent)]" />
             <span>12-Week Study Consistency</span>
           </p>
           <h2 className="font-display text-lg font-bold text-[var(--rk-ink)] mt-0.5">
@@ -157,7 +157,7 @@ export function StudyConsistencyHeatmap({ attempts = [], streakDays = 0, lastAct
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="rk-pill-terracotta px-2.5 py-1 rounded-full font-mono-num text-[11px] font-extrabold">
+          <span className="rk-pill-accent px-2.5 py-1 rounded-full font-mono-num text-[11px] font-extrabold">
             {formatCount(activeDaysCount, 'Active Day', 'Active Days')}
           </span>
           <span className="rk-pill-gold px-2.5 py-1 rounded-full font-mono-num text-[11px] font-extrabold flex items-center gap-1">
@@ -202,7 +202,7 @@ export function StudyConsistencyHeatmap({ attempts = [], streakDays = 0, lastAct
       {/* Live Day Inspector + Intensity Legend */}
       <div className="pt-3 border-t border-[var(--rk-border)] flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2 min-w-0">
-          <Sparkles size={13} className="text-[var(--rk-terracotta)] shrink-0" />
+          <Sparkles size={13} className="text-[var(--rk-accent)] shrink-0" />
           {inspected ? (
             <span className="font-semibold text-[var(--rk-ink)] truncate">
               <span className="font-mono-num font-extrabold">{inspected.isToday ? 'Today' : inspected.label}</span>

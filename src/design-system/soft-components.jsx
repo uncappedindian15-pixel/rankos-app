@@ -148,7 +148,7 @@ export function TextField({ label, value, onChange, error, type = 'text', placeh
         onChange={(e) => onChange && onChange(e.target.value)}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errId : undefined}
-        className="rk-input rk-focus-ring min-h-[44px] w-full px-3.5 rounded-[14px] text-[15px] text-[var(--rk-ink)] placeholder:text-[var(--rk-muted)]"
+        className="rk-input rk-focus-ring min-h-[44px] w-full px-3.5 rounded-rk-sm text-[15px] text-[var(--rk-ink)] placeholder:text-[var(--rk-muted)]"
       />
       {error ? <span id={errId} className="text-[12px] font-bold text-[var(--rk-danger)]">{error}</span> : null}
     </div>
@@ -173,7 +173,7 @@ export function Sheet({ open, onClose, title, children }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative w-full max-w-[520px] rounded-t-[28px] bg-[var(--rk-surface-1)] p-5 pb-[calc(20px+var(--rk-safe-b))] shadow-[var(--rk-elev-2)]"
+        className="relative w-full max-w-[520px] rounded-t-rk-lg bg-[var(--rk-surface-1)] p-5 pb-[calc(20px+var(--rk-safe-b))] shadow-[var(--rk-elev-2)]"
       >
         <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-[var(--rk-border-strong)]" aria-hidden="true" />
         {title ? <h2 id={titleId} className="text-[18px] font-extrabold text-[var(--rk-ink)] mb-3">{title}</h2> : null}
@@ -188,7 +188,7 @@ export function Sheet({ open, onClose, title, children }) {
 export function Toast({ tone = 'neutral', children, onDismiss, dismissLabel = 'Dismiss' }) {
   const dot = tone === 'success' ? 'var(--rk-success)' : tone === 'danger' ? 'var(--rk-danger)' : 'var(--ds-accent)';
   return (
-    <div role="status" aria-live="polite" className="flex items-center gap-3 min-h-[44px] rounded-[18px] bg-[var(--rk-surface-1)] pl-4 pr-1 py-1 shadow-[var(--rk-elev-2)] text-[14px] font-bold text-[var(--rk-ink)]">
+    <div role="status" aria-live="polite" className="flex items-center gap-3 min-h-[44px] rounded-rk-md bg-[var(--rk-surface-1)] pl-4 pr-1 py-1 shadow-[var(--rk-elev-2)] text-[14px] font-bold text-[var(--rk-ink)]">
       <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: dot }} />
       <span className="flex-1 min-w-0">{children}</span>
       {onDismiss ? (

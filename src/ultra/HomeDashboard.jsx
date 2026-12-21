@@ -230,7 +230,6 @@ export function UltraHomeDashboard({
       icon: BookOpen,
       accent: 'blue',
       onClick: () => onOpenExam(safeExam.id, 'mock', 'chapter'),
-      detail: '20-question ladders'
     },
     {
       label: 'PYQ Vault',
@@ -241,7 +240,6 @@ export function UltraHomeDashboard({
       icon: FileText,
       accent: 'teal',
       onClick: () => onOpenExam(safeExam.id, 'pyq'),
-      detail: 'Official + subject-wise papers'
     },
     {
       label: 'Full Mocks',
@@ -252,7 +250,6 @@ export function UltraHomeDashboard({
       icon: Play,
       accent: 'violet',
       onClick: () => onOpenExam(safeExam.id, 'mock', 'full'),
-      detail: 'Timed simulations'
     },
     {
       label: 'Notes & Mistakes',
@@ -266,7 +263,6 @@ export function UltraHomeDashboard({
       progressLabel: examNotes.length > 0
         ? `${bookmarkedExamNoteCount}/${examNotes.length} notes saved`
         : `${formatCount(appState.mistakes.length, 'mistake')} to review`,
-      detail: `${formatCount(examNotes.length, 'note')} written · ${formatCount(appState.mistakes.length, 'mistake')}`
     }
   ];
 
@@ -294,8 +290,6 @@ export function UltraHomeDashboard({
           streakDays={streakDays}
           goalsDone={doneCount}
           goalsTotal={dailyGoals.length || 3}
-          daysLeft={daysLeft}
-          examName={safeExam.short || safeExam.name}
           weekActivity={weekActivity}
         />
       </m.section>
@@ -317,9 +311,6 @@ export function UltraHomeDashboard({
           daysLeft={daysLeft}
           dailyPace={recommendedDailyPace}
           accuracy={accuracy}
-          dailyGoalDone={doneCount}
-          dailyGoalTotal={dailyGoals.length || 3}
-          streakDays={streakDays}
           masteryPct={masteryPct}
           primaryLabel={unfinishedTest ? 'Resume unfinished paper' : primaryTest ? 'Start next practice' : 'Open Practice'}
           onPrimary={() => { playTick(); launchPrimary(); }}
@@ -333,7 +324,7 @@ export function UltraHomeDashboard({
         <AnimatePresence>
           {editingDate && (
             <m.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="rk-surface p-4 flex flex-wrap items-center justify-between gap-3 overflow-hidden">
-              <div className="min-w-0"><p className="text-xs font-extrabold text-[var(--rk-ink)] flex items-center gap-2"><Calendar size={14} className="text-[var(--rk-terracotta)]" /> Target exam date</p><p className="text-[11px] text-[var(--rk-muted)] mt-0.5">Countdown and daily pace update instantly.</p></div>
+              <div className="min-w-0"><p className="text-xs font-extrabold text-[var(--rk-ink)] flex items-center gap-2"><Calendar size={14} className="text-[var(--rk-accent)]" /> Target exam date</p><p className="text-[11px] text-[var(--rk-muted)] mt-0.5">Countdown and daily pace update instantly.</p></div>
               <div className="flex items-center gap-2 flex-wrap"><input aria-label="Target exam date" type="date" value={dateDraft} onChange={(event) => setDateDraft(event.target.value)} className="rk-input h-9 px-3 text-xs font-mono-num" /><button type="button" onClick={saveExamDate} className="rk-btn-primary h-9 px-4 rounded-full text-xs">Save</button>{examDates[safeExam.id] && <button type="button" onClick={clearExamDate} className="rk-btn-secondary h-9 px-3 rounded-full text-xs text-[var(--rk-danger)]">Clear</button>}<button type="button" onClick={() => setEditingDate(false)} className="rk-btn-secondary h-9 px-3 rounded-full text-xs">Close</button></div>
             </m.div>
           )}
@@ -342,6 +333,26 @@ export function UltraHomeDashboard({
 
       <m.section variants={BENTO_ITEM}>
         <RevisionDueCard count={dueRevisionCount} onOpen={() => { playTick(); onGoRevise(); }} />
+      </m.section>
+
+      <m.section variants={BENTO_ITEM} className="rk-surface overflow-hidden">
+        <div className="px-4 sm:px-5 py-4 border-b border-[var(--rk-border)] flex items-center justify-between gap-2">
+          <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-muted)]">Smart queue</p><h2 className="font-display text-lg font-bold text-[var(--rk-ink)] mt-0.5">Up Next</h2></div>
+          <button type="button" onClick={() => onOpenExam(safeExam.id, 'mock', 'chapter')} className="text-xs font-bold text-[var(--rk-accent)] hover:underline flex items-center gap-1 shrink-0">Practice <ArrowRight size={14} /></button>
+        </div>
+        <div className="rk-scroll-list divide-y divide-[var(--rk-border)]">
+          {upNextQueue.length === 0 ? (
+            <div className="p-6 text-center space-y-3">
+              <p className="text-xs text-[var(--rk-muted)]">You have cleared every queued item. Open Practice for the full catalog.</p>
+              <button type="button" onClick={() => onOpenExam(safeExam.id, 'mock', 'chapter')} className="rk-btn-secondary rk-press rk-focus-ring h-9 px-4 text-xs font-extrabold">Open Practice</button>
+            </div>
+          ) : upNextQueue.map((item, index) => (
+            <div key={item.id} className="rk-scroll-list-item px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[var(--rk-surface-2)]/60 transition-colors">
+              <div className="flex items-center gap-3 min-w-0"><span className="font-mono-num text-xs font-extrabold text-[var(--rk-muted)] w-5 shrink-0">{String(index + 1).padStart(2, '0')}</span><div className="min-w-0"><div className="flex items-center gap-2 flex-wrap"><span className="rk-pill-accent px-2 py-0.5 rounded-md text-[10px] font-bold uppercase whitespace-nowrap">{item.badge}</span></div><h3 className="text-sm font-bold text-[var(--rk-ink)] break-words leading-snug mt-1">{item.title}</h3><p className="text-[11px] font-mono-num text-[var(--rk-muted)]">{item.meta}</p></div></div>
+              <m.button type="button" whileTap={{ scale: 0.94 }} onClick={() => item.kind === 'mistakes' ? onGoRevise() : onStartTest(item.test, 'timed')} className="rk-btn-primary h-9 px-3.5 text-xs flex items-center gap-1.5 shrink-0"><Play size={11} fill="currentColor" /><span>{item.kind === 'mistakes' ? 'Drill' : 'Start'}</span></m.button>
+            </div>
+          ))}
+        </div>
       </m.section>
 
       <m.section variants={BENTO_ITEM} aria-label="Study bento" className="grid grid-cols-2 gap-2.5 sm:gap-3">
@@ -358,7 +369,7 @@ export function UltraHomeDashboard({
               className={`rk-bento-card rk-bento-${item.accent} p-3.5 sm:p-4 text-left min-w-0 flex flex-col justify-between gap-3.5 active:shadow-none`}
             >
               <div className="flex items-start justify-between gap-2">
-                <span className="rk-bento-icon w-10 h-10 rounded-[13px] flex items-center justify-center shrink-0" aria-hidden="true">
+                <span className="rk-bento-icon w-10 h-10 rounded-rk-sm flex items-center justify-center shrink-0" aria-hidden="true">
                   <span className="rk-bento-icon-layer"><Icon size={17} /></span>
                 </span>
                 <ArrowRight size={14} className="text-[var(--rk-muted)] shrink-0 mt-1" />
@@ -366,32 +377,16 @@ export function UltraHomeDashboard({
               <div className="min-w-0">
                 <p className="text-sm font-extrabold text-[var(--rk-ink)] break-words leading-tight">{item.label}</p>
                 <p className="font-mono-num text-lg font-extrabold mt-1 text-[var(--rk-ink)]">{formatCount(item.count, item.unit)}</p>
-                <div className="mt-2 space-y-1.5">
-                  <div className="h-1.5 w-full rounded-full bg-[var(--rk-surface-3)] overflow-hidden" aria-label={progressLabel}>
-                    {progress > 0 && <span className="block h-full rounded-full rk-bento-progress" style={{ width: `${progress}%` }} />}
+                  <div className="mt-2 space-y-1.5">
+                    <div className="h-1.5 w-full rounded-full bg-[var(--rk-surface-3)] overflow-hidden" aria-label={progressLabel}>
+                      {progress > 0 && <span className="block h-full rounded-full rk-bento-progress" style={{ width: `${progress}%` }} />}
+                    </div>
+                    <p className="text-[10px] font-mono-num font-bold text-[var(--rk-muted)] break-words">{progressLabel}</p>
                   </div>
-                  <p className="text-[10px] font-mono-num font-bold text-[var(--rk-muted)] break-words">{progressLabel}</p>
                 </div>
-                <p className="text-[10px] text-[var(--rk-muted)] mt-1 break-words">{item.detail}</p>
-              </div>
             </m.button>
           );
         })}
-      </m.section>
-
-      <m.section variants={BENTO_ITEM} className="rk-surface overflow-hidden">
-        <div className="px-4 sm:px-5 py-4 border-b border-[var(--rk-border)] flex items-center justify-between gap-2">
-          <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-muted)]">Smart queue</p><h2 className="font-display text-lg font-bold text-[var(--rk-ink)] mt-0.5">Up Next</h2></div>
-          <button type="button" onClick={() => onOpenExam(safeExam.id, 'mock', 'chapter')} className="text-xs font-bold text-[var(--rk-terracotta)] hover:underline flex items-center gap-1 shrink-0">Practice <ArrowRight size={14} /></button>
-        </div>
-        <div className="rk-scroll-list divide-y divide-[var(--rk-border)]">
-          {upNextQueue.length === 0 ? <div className="p-6 text-center text-xs text-[var(--rk-muted)]">You have cleared every queued item. Open Practice for the full catalog.</div> : upNextQueue.map((item, index) => (
-            <div key={item.id} className="rk-scroll-list-item px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[var(--rk-surface-2)]/60 transition-colors">
-              <div className="flex items-center gap-3 min-w-0"><span className="font-mono-num text-xs font-extrabold text-[var(--rk-muted)] w-5 shrink-0">{String(index + 1).padStart(2, '0')}</span><div className="min-w-0"><div className="flex items-center gap-2 flex-wrap"><span className="rk-pill-terracotta px-2 py-0.5 rounded-md text-[10px] font-bold uppercase whitespace-nowrap">{item.badge}</span></div><h3 className="text-sm font-bold text-[var(--rk-ink)] break-words leading-snug mt-1">{item.title}</h3><p className="text-[11px] font-mono-num text-[var(--rk-muted)]">{item.meta}</p></div></div>
-              <m.button type="button" whileTap={{ scale: 0.94 }} onClick={() => item.kind === 'mistakes' ? onGoRevise() : onStartTest(item.test, 'timed')} className="rk-btn-primary h-9 px-3.5 text-xs flex items-center gap-1.5 shrink-0"><Play size={11} fill="currentColor" /><span>{item.kind === 'mistakes' ? 'Drill' : 'Start'}</span></m.button>
-            </div>
-          ))}
-        </div>
       </m.section>
 
       {currentGk && (

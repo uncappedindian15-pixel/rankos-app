@@ -82,7 +82,7 @@ export function UltraFocusTimerScreen({ sessionsCompleted, isDark, onBack, onSes
       {/* Atmospheric Eclipse Timer Stage */}
       <m.div
         variants={BENTO_ITEM}
-        className="relative rounded-[32px] overflow-hidden border p-6 sm:p-10 text-center space-y-6"
+        className="relative rounded-rk-lg overflow-hidden border p-6 sm:p-10 text-center space-y-6"
         style={{
           backgroundColor: isDark ? '#07080D' : '#0F1E30',
           borderColor: 'rgba(229,186,105,0.30)',
@@ -385,7 +385,7 @@ export function UltraSpeedBlitzScreen({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -12 }}
             transition={ULTRA_SPRINGS.fluid}
-            className="rounded-[32px] p-7 sm:p-10 text-center space-y-6 border relative overflow-hidden"
+            className="rounded-rk-lg p-7 sm:p-10 text-center space-y-6 border relative overflow-hidden"
             style={{
               backgroundColor: isDark ? '#080A10' : '#0F1E30',
               borderColor: 'rgba(229,186,105,0.34)',
@@ -483,7 +483,7 @@ export function UltraSpeedBlitzScreen({
                       : multiplier === 3
                       ? 'var(--rk-gold)'
                       : multiplier === 2
-                      ? 'var(--rk-terracotta)'
+                      ? 'var(--rk-accent)'
                       : 'var(--rk-border-strong)'
                 }}
                 exit={{ opacity: 0, x: -24 }}
@@ -538,9 +538,9 @@ export function UltraSpeedBlitzScreen({
                         whileTap={{ scale: 0.98 }}
                         transition={ULTRA_SPRINGS.tap}
                         onClick={() => handlePick(idx)}
-                        className={`${optTone} min-h-[52px] px-4 py-3 rounded-[14px] text-left flex items-center gap-3 text-sm font-semibold transition-colors`}
+                        className={`${optTone} min-h-[52px] px-4 py-3 rounded-rk-sm text-left flex items-center gap-3 text-sm font-semibold transition-colors`}
                       >
-                        <span className="w-7 h-7 rounded-[9px] bg-[var(--rk-surface-2)] border border-[var(--rk-border-strong)] font-mono-num text-xs font-extrabold flex items-center justify-center shrink-0 text-[var(--rk-ink)]">
+                        <span className="w-7 h-7 rounded-rk-sm bg-[var(--rk-surface-2)] border border-[var(--rk-border-strong)] font-mono-num text-xs font-extrabold flex items-center justify-center shrink-0 text-[var(--rk-ink)]">
                           {String.fromCharCode(65 + idx)}
                         </span>
                         <span className="flex-1 min-w-0">
@@ -711,7 +711,7 @@ export function UltraLeaderboardScreen({
       {/* Olympic Obsidian Podium Stage */}
       <m.div
         variants={BENTO_ITEM}
-        className="rounded-[28px] p-5 sm:p-6 border relative overflow-hidden space-y-5"
+        className="rounded-rk-lg p-5 sm:p-6 border relative overflow-hidden space-y-5"
         style={{
           backgroundColor: isDark ? '#06080F' : '#0B1221',
           borderColor: 'rgba(230,190,115,0.34)',
@@ -812,7 +812,7 @@ export function UltraLeaderboardScreen({
                   initial={reducedMotion ? false : { opacity: 0, y: 24 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={reducedMotion ? undefined : { delay: 0.06 * slot, ...ULTRA_SPRINGS.bounce }}
-                  className={`rounded-[22px] p-3 sm:p-4 text-center border flex flex-col items-center justify-end gap-2 ${
+                  className={`rounded-rk-md p-3 sm:p-4 text-center border flex flex-col items-center justify-end gap-2 ${
                     isFirst ? 'min-h-[196px] pb-5' : isSecond ? 'min-h-[164px]' : 'min-h-[148px]'
                   } ${p.isMe ? 'ring-2 ring-[#E6BE73]' : ''}`}
                   style={pedestalStyle}
@@ -856,7 +856,7 @@ export function UltraLeaderboardScreen({
         )}
 
         {/* Competitive Rank-Up Chase Strip */}
-        <div className="relative z-10 rounded-[16px] bg-white/[0.06] border border-white/12 px-4 py-3 flex items-center justify-between gap-3 text-xs">
+        <div className="relative z-10 rounded-rk-md bg-white/[0.06] border border-white/12 px-4 py-3 flex items-center justify-between gap-3 text-xs">
           {aheadPlayer ? (
             <>
               <span className="text-white/85 font-medium min-w-0">

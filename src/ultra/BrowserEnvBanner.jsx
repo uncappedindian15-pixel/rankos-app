@@ -15,14 +15,14 @@ export function BrowserEnvBanner({ env, isDark, onDismiss }) {
         className="fixed inset-x-2 top-2 z-[70] mx-auto max-w-2xl"
       >
         <div
-          className="rounded-[16px] border px-3 py-2.5 shadow-2xl flex items-center gap-2.5"
+          className="rounded-rk-md border px-3 py-2.5 shadow-2xl flex items-center gap-2.5"
           style={{
             backgroundColor: isDark ? 'rgba(10, 13, 22, 0.94)' : 'rgba(255, 252, 246, 0.96)',
             borderColor: isDark ? 'rgba(230,190,115,0.42)' : 'rgba(37,87,245,0.22)',
             color: isDark ? '#F8F5EE' : '#0B1221'
           }}
         >
-          <span className="w-8 h-8 rounded-[10px] shrink-0 flex items-center justify-center bg-[var(--rk-gold-soft)] text-[var(--rk-gold-ink)]">
+          <span className="w-8 h-8 rounded-rk-sm shrink-0 flex items-center justify-center bg-[var(--rk-gold-soft)] text-[var(--rk-gold-ink)]">
             <ShieldAlert size={15} />
           </span>
           <p className="text-[11px] sm:text-xs font-semibold leading-snug flex-1 min-w-0">

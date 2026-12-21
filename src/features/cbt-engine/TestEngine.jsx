@@ -68,7 +68,7 @@ const QuestionTimePill = memo(function QuestionTimePill({ baseSec, enteredAtRef,
   return (
     <span
       title={over ? 'Over 60s spent on this question — consider pacing' : 'Time spent on current question'}
-      className={`font-mono-num rk-caption font-bold px-2 py-1 rounded-[12px] inline-flex items-center gap-1 transition-colors ${
+      className={`font-mono-num rk-caption font-bold px-2 py-1 rounded-rk-sm inline-flex items-center gap-1 transition-colors ${
         over ? 'rk-pill-gold' : 'rk-pill-neutral'
       }`}
     >
@@ -558,7 +558,7 @@ export function TestEngineScreen({
               type="button"
               onClick={() => { playTick(); requestExit(); }}
               aria-label="Exit test"
-              className="rk-btn-secondary min-h-[40px] px-3 rounded-[12px] rk-caption font-bold shrink-0"
+              className="rk-btn-secondary min-h-[40px] px-3 rounded-rk-sm rk-caption font-bold shrink-0"
             >
               Exit
             </button>
@@ -574,7 +574,7 @@ export function TestEngineScreen({
               type="button"
               onClick={() => { playTick(); setLang((l) => (l === 'en' ? 'hi' : 'en')); }}
               aria-label={`Switch question language. Current: ${lang === 'en' ? 'English' : 'Hindi'}`}
-              className="rk-btn-secondary min-h-[40px] w-[62px] rounded-[12px] rk-caption font-bold flex items-center justify-center shrink-0"
+              className="rk-btn-secondary min-h-[40px] w-[62px] rounded-rk-sm rk-caption font-bold flex items-center justify-center shrink-0"
             >
               {lang === 'en' ? 'EN · हिं' : 'हिं · EN'}
             </button>
@@ -582,7 +582,7 @@ export function TestEngineScreen({
               type="button"
               onClick={() => { playTick(); setShowPaletteMobile(true); }}
               aria-label="Open Question Palette"
-              className="lg:hidden rk-btn-secondary min-h-[40px] min-w-[40px] px-2 rounded-[12px] flex items-center justify-center gap-1 shrink-0"
+              className="lg:hidden rk-btn-secondary min-h-[40px] min-w-[40px] px-2 rounded-rk-sm flex items-center justify-center gap-1 shrink-0"
             >
               <Grid size={15} />
               <span className="font-mono-num text-[11px] font-bold hidden xs:inline">{currentIndex + 1}/{questions.length}</span>
@@ -615,7 +615,7 @@ export function TestEngineScreen({
               <button
                 type="button"
                 onClick={() => handleSelectSection('All')}
-                className={`min-h-[36px] px-3 rounded-[12px] rk-caption font-bold whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                className={`min-h-[36px] px-3 rounded-rk-sm rk-caption font-bold whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
                   activeSection === 'All' ? 'rk-btn-primary' : 'rk-btn-secondary'
                 }`}
               >
@@ -631,7 +631,7 @@ export function TestEngineScreen({
                     key={sec.name}
                     type="button"
                     onClick={() => handleSelectSection(sec.name)}
-                    className={`min-h-[36px] px-3 rounded-[12px] rk-caption font-bold whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                    className={`min-h-[36px] px-3 rounded-rk-sm rk-caption font-bold whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
                       isActiveSec
                         ? 'rk-btn-primary'
                         : isCurrentHere
@@ -661,7 +661,7 @@ export function TestEngineScreen({
             className="h-full transition-[width] duration-200"
             style={{
               width: `${Math.round((paletteCounts.mrk / Math.max(1, questions.length)) * 100)}%`,
-              backgroundColor: 'var(--rk-terracotta)'
+              backgroundColor: 'var(--rk-accent)'
             }}
           />
           <div
@@ -693,12 +693,12 @@ export function TestEngineScreen({
             {/* Question Metadata Bar */}
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--rk-border)]">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="font-mono-num rk-caption font-bold px-2.5 py-1 rounded-[12px] bg-[var(--rk-surface-2)] text-[var(--rk-ink)] border border-[var(--rk-border-strong)]">
+                <span className="font-mono-num rk-caption font-bold px-2.5 py-1 rounded-rk-sm bg-[var(--rk-surface-2)] text-[var(--rk-ink)] border border-[var(--rk-border-strong)]">
                   Q {currentIndex + 1} / {questions.length}
                 </span>
-                <span className="rk-pill-neutral rk-caption font-bold px-2.5 py-1 rounded-[12px]">{currentSubject}</span>
-                <span className="pill-mint font-mono-num rk-caption font-bold px-2 py-1 rounded-[12px]">+{marksPositive}</span>
-                <span className={`${marksNegative > 0 ? 'pill-coral' : 'rk-pill-neutral'} font-mono-num rk-caption font-bold px-2 py-1 rounded-[12px]`}>
+                <span className="rk-pill-neutral rk-caption font-bold px-2.5 py-1 rounded-rk-sm">{currentSubject}</span>
+                <span className="pill-mint font-mono-num rk-caption font-bold px-2 py-1 rounded-rk-sm">+{marksPositive}</span>
+                <span className={`${marksNegative > 0 ? 'pill-coral' : 'rk-pill-neutral'} font-mono-num rk-caption font-bold px-2 py-1 rounded-rk-sm`}>
                   {marksNegative > 0 ? `-${marksNegative}` : '0'}
                 </span>
                 <QuestionTimePill
@@ -714,7 +714,7 @@ export function TestEngineScreen({
                   type="button"
                   onClick={() => { playTick(); setFontScale((s) => (s === 0.92 ? 1 : s === 1 ? 1.14 : 0.92)); }}
                   aria-label="Cycle question font size"
-                  className="rk-btn-secondary min-h-[36px] min-w-[36px] px-2 rounded-[12px] font-mono-num rk-caption font-bold"
+                  className="rk-btn-secondary min-h-[36px] min-w-[36px] px-2 rounded-rk-sm font-mono-num rk-caption font-bold"
                 >
                   {fontScale > 1 ? 'A+' : fontScale < 1 ? 'A-' : 'A'}
                 </button>
@@ -722,7 +722,7 @@ export function TestEngineScreen({
                   type="button"
                   onClick={() => { playTick(); onToggleTheme(); }}
                   aria-label="Toggle Light or Dark Theme"
-                  className="rk-btn-secondary min-h-[36px] min-w-[36px] rounded-[12px] flex items-center justify-center"
+                  className="rk-btn-secondary min-h-[36px] min-w-[36px] rounded-rk-sm flex items-center justify-center"
                 >
                   {isDark ? <Sun size={14} /> : <Moon size={14} />}
                 </button>
@@ -734,7 +734,7 @@ export function TestEngineScreen({
                     showToast(isSavedMistake ? 'Removed from Mistake Vault' : 'Saved to Mistake Vault', 'info');
                   }}
                   aria-label={isSavedMistake ? 'Remove from Mistake Vault' : 'Save to Mistake Vault'}
-                  className={`min-h-[36px] px-2.5 rounded-[12px] rk-caption font-bold flex items-center gap-1 ${isSavedMistake ? 'pill-coral' : 'rk-btn-secondary'}`}
+                  className={`min-h-[36px] px-2.5 rounded-rk-sm rk-caption font-bold flex items-center gap-1 ${isSavedMistake ? 'pill-coral' : 'rk-btn-secondary'}`}
                 >
                   <Bookmark size={13} />
                   <span>{isSavedMistake ? 'Saved' : 'Save'}</span>
@@ -756,7 +756,7 @@ export function TestEngineScreen({
                 <img
                   src={currentQ.image_url}
                   alt="Question diagram"
-                  className="max-h-60 rounded-[12px] border border-[var(--rk-border-strong)] object-contain bg-white p-2"
+                  className="max-h-60 rounded-rk-sm border border-[var(--rk-border-strong)] object-contain bg-white p-2"
                 />
               )}
             </div>
@@ -768,8 +768,8 @@ export function TestEngineScreen({
                 const isCorrect = idx === currentQ.correct_index;
                 let stateClass = 'bg-[var(--rk-surface-2)] border-[var(--rk-border-strong)] text-[var(--rk-ink)] hover:bg-[var(--rk-surface-3)]';
                 if (isPracticeAnswered) {
-                  if (isCorrect) stateClass = 'pill-mint border-[var(--rk-success)]';
-                  else if (isSelected && !isCorrect) stateClass = 'pill-coral border-[var(--rk-danger)]';
+                  if (isCorrect) stateClass = 'pill-mint border-[var(--rk-success)] rk-reveal-pulse';
+                  else if (isSelected && !isCorrect) stateClass = 'pill-coral border-[var(--rk-danger)] rk-reveal-nudge';
                 } else if (isSelected) {
                   stateClass = 'bg-[var(--rk-action-soft)] border-[var(--rk-action)] text-[var(--rk-ink)]';
                 }
@@ -782,11 +782,11 @@ export function TestEngineScreen({
                     whileTap={{ scale: 0.985 }}
                     transition={RK_SPRINGS.tap}
                     onClick={() => handleToggleOption(idx)}
-                    className={`rk-gpu-tap w-full min-h-[54px] px-3.5 py-3 rounded-[14px] border text-left flex items-center gap-3 transition-colors ${stateClass}`}
+                    className={`rk-gpu-tap w-full min-h-[54px] px-3.5 py-3 rounded-rk-sm border text-left flex items-center gap-3 transition-colors ${stateClass}`}
                     style={{ fontSize: `${14.5 * fontScale}px`, lineHeight: lang === 'hi' ? 1.68 : 1.5 }}
                   >
                     <span
-                      className={`w-8 h-8 rounded-[10px] font-mono-num rk-caption font-bold flex items-center justify-center shrink-0 border ${
+                      className={`w-8 h-8 rounded-rk-sm font-mono-num rk-caption font-bold flex items-center justify-center shrink-0 border ${
                         isSelected
                           ? 'bg-[var(--rk-action)] text-[var(--rk-action-text)] border-[var(--rk-action)]'
                           : 'bg-[var(--rk-surface-2)] text-[var(--rk-ink)] border-[var(--rk-border-strong)]'
@@ -818,8 +818,13 @@ export function TestEngineScreen({
 
           {/* Instant Solution Cards (Practice Mode) */}
           {isPracticeAnswered && (
-            <div className={`space-y-3 ${lang === 'hi' ? 'rk-lang-hi' : ''}`}>
-              <div className="pill-mint rounded-[20px] p-4 space-y-1">
+            <m.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1], delay: 0.08 }}
+              className={`space-y-3 ${lang === 'hi' ? 'rk-lang-hi' : ''}`}
+            >
+              <div className="pill-mint rounded-rk-md p-4 space-y-1">
                 <div className="flex items-center gap-1.5 rk-caption font-bold">
                   <Lightbulb size={14} />
                   <span>{lang === 'hi' ? '10-सेकंड शॉर्ट ट्रिक' : '10-Second Short Trick'}</span>
@@ -836,7 +841,7 @@ export function TestEngineScreen({
                   <RichMathText text={getBilingualText(currentQ.solution.detailed, lang)} />
                 </p>
               </div>
-              <div className="pill-coral rounded-[20px] p-4 space-y-1">
+              <div className="pill-coral rounded-rk-md p-4 space-y-1">
                 <div className="flex items-center gap-1.5 rk-caption font-bold">
                   <AlertTriangle size={14} />
                   <span>{lang === 'hi' ? 'सामान्य परीक्षा जाल' : 'Common Exam Trap'}</span>
@@ -845,7 +850,7 @@ export function TestEngineScreen({
                   <RichMathText text={getBilingualText(currentQ.solution.exam_trap, lang)} />
                 </p>
               </div>
-            </div>
+            </m.div>
           )}
         </div>
 
@@ -880,7 +885,7 @@ export function TestEngineScreen({
                 playSoftTap();
                 setAnswers((prev) => { const next = { ...prev }; delete next[currentQ.id]; return next; });
               }}
-              className="rk-btn-secondary min-h-[48px] px-3 sm:px-4 rounded-[12px] rk-caption font-bold"
+              className="rk-btn-secondary min-h-[48px] px-3 sm:px-4 rounded-rk-sm rk-caption font-bold"
             >
               Clear
             </button>
@@ -891,7 +896,7 @@ export function TestEngineScreen({
                 setMarked((prev) => ({ ...prev, [currentQ.id]: !prev[currentQ.id] }));
               }}
               aria-pressed={Boolean(marked[currentQ.id])}
-              className={`min-h-[48px] px-3 sm:px-4 rounded-[12px] rk-caption font-bold flex items-center gap-1.5 border ${
+              className={`min-h-[48px] px-3 sm:px-4 rounded-rk-sm rk-caption font-bold flex items-center gap-1.5 border ${
                 marked[currentQ.id]
                   ? 'bg-[var(--rk-action-soft)] border-[var(--rk-action)] text-[var(--rk-action-ink)]'
                   : 'rk-btn-secondary'
@@ -908,7 +913,7 @@ export function TestEngineScreen({
               disabled={posInVisible <= 0}
               onClick={handleGoPrev}
               aria-label="Previous question"
-              className="rk-btn-secondary min-h-[48px] min-w-[48px] px-3 rounded-[12px] rk-caption font-bold disabled:opacity-40 flex items-center justify-center"
+              className="rk-btn-secondary min-h-[48px] min-w-[48px] px-3 rounded-rk-sm rk-caption font-bold disabled:opacity-40 flex items-center justify-center"
             >
               <ChevronLeft size={18} />
               <span className="hidden sm:inline ml-0.5">Prev</span>
@@ -958,7 +963,7 @@ export function TestEngineScreen({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 8 }}
             transition={RK_SPRINGS.layout}
-            className="w-full max-w-md rounded-[28px] overflow-hidden border"
+            className="w-full max-w-md rounded-rk-lg overflow-hidden border"
             style={{
               backgroundColor: isDark ? '#0B0E15' : '#FFFFFF',
               borderColor: isDark ? 'rgba(230,190,115,0.34)' : 'rgba(11,18,33,0.14)',
@@ -1004,11 +1009,11 @@ export function TestEngineScreen({
             <div className="p-5 sm:p-6 space-y-5">
               {/* 4 Sculpted Marking & Duration Telemetry Cards */}
               <div className="grid grid-cols-2 gap-3">
-                <div className="pill-mint rounded-[16px] p-3.5">
+                <div className="pill-mint rounded-rk-md p-3.5">
                   <p className="text-[10px] font-bold uppercase tracking-wider opacity-80">Correct Answer</p>
                   <p className="font-mono-num text-2xl font-extrabold mt-0.5">+{marksPositive}</p>
                 </div>
-                <div className={`${marksNegative > 0 ? 'pill-coral' : 'rk-pill-neutral'} rounded-[16px] p-3.5`}>
+                <div className={`${marksNegative > 0 ? 'pill-coral' : 'rk-pill-neutral'} rounded-rk-md p-3.5`}>
                   <p className="text-[10px] font-bold uppercase tracking-wider opacity-80">Negative Marking</p>
                   <p className="font-mono-num text-2xl font-extrabold mt-0.5">
                     {marksNegative > 0 ? `-${marksNegative}` : '0'}
@@ -1029,7 +1034,7 @@ export function TestEngineScreen({
                   <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)]">Sections Included</p>
                   <div className="flex flex-wrap gap-1.5">
                     {subjectSections.map((sec) => (
-                      <span key={sec.name} className="rk-pill-terracotta px-2.5 py-1 rounded-full text-[11px] font-bold">
+                      <span key={sec.name} className="rk-pill-accent px-2.5 py-1 rounded-full text-[11px] font-bold">
                         {sec.name} <span className="font-mono-num opacity-80">({sec.indices.length})</span>
                       </span>
                     ))}
@@ -1037,7 +1042,7 @@ export function TestEngineScreen({
                 </div>
               )}
 
-              <div className="rounded-[14px] px-3.5 py-2.5 bg-[var(--rk-surface-2)] border border-[var(--rk-border)] text-[11px] text-[var(--rk-muted)] leading-relaxed">
+              <div className="rounded-rk-sm px-3.5 py-2.5 bg-[var(--rk-surface-2)] border border-[var(--rk-border)] text-[11px] text-[var(--rk-muted)] leading-relaxed">
                 Tap a selected option again to clear it. Desktop pro keys: <span className="font-mono-num font-bold text-[var(--rk-ink)]">1–4</span> options · <span className="font-mono-num font-bold text-[var(--rk-ink)]">N/P</span> navigate · <span className="font-mono-num font-bold text-[var(--rk-ink)]">M</span> mark.
               </div>
 
@@ -1090,7 +1095,7 @@ export function TestEngineScreen({
                   type="button"
                   onClick={() => setShowPaletteMobile(false)}
                   aria-label="Close Question Palette"
-                  className="w-10 h-10 rounded-[12px] rk-btn-secondary flex items-center justify-center"
+                  className="w-10 h-10 rounded-rk-sm rk-btn-secondary flex items-center justify-center"
                 >
                   <X size={16} />
                 </button>
@@ -1101,7 +1106,7 @@ export function TestEngineScreen({
                   <button
                     type="button"
                     onClick={() => handleSelectSection('All')}
-                    className={`min-h-[36px] px-3 rounded-[12px] rk-caption font-bold whitespace-nowrap shrink-0 ${activeSection === 'All' ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
+                    className={`min-h-[36px] px-3 rounded-rk-sm rk-caption font-bold whitespace-nowrap shrink-0 ${activeSection === 'All' ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
                   >
                     All ({questions.length})
                   </button>
@@ -1110,7 +1115,7 @@ export function TestEngineScreen({
                       key={sec.name}
                       type="button"
                       onClick={() => handleSelectSection(sec.name)}
-                      className={`min-h-[36px] px-3 rounded-[12px] rk-caption font-bold whitespace-nowrap shrink-0 ${activeSection === sec.name ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
+                      className={`min-h-[36px] px-3 rounded-rk-sm rk-caption font-bold whitespace-nowrap shrink-0 ${activeSection === sec.name ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
                     >
                       {sec.name} ({sec.indices.length})
                     </button>
@@ -1137,7 +1142,7 @@ export function TestEngineScreen({
                         setShowPaletteMobile(false);
                       }}
                       aria-label={`Jump to question ${qIdx + 1}`}
-                      className={`rk-palette-cell relative min-h-[44px] rounded-[12px] border font-mono-num rk-caption font-bold flex items-center justify-center ${getPaletteStyle(q)}`}
+                      className={`rk-palette-cell relative min-h-[44px] rounded-rk-sm border font-mono-num rk-caption font-bold flex items-center justify-center ${getPaletteStyle(q)}`}
                     >
                       <span>{qIdx + 1}</span>
                       {isAnsAndMrk && (
@@ -1151,10 +1156,10 @@ export function TestEngineScreen({
 
             {/* 4 Official CBT States Legend */}
             <div className="grid grid-cols-2 gap-2 rk-caption font-semibold pt-3 border-t border-[var(--rk-border)] shrink-0">
-              <div className="flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-[4px] bg-[var(--rk-success)]" /> Answered ({paletteCounts.ans})</div>
-              <div className="flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-[4px] bg-[var(--rk-danger)]" /> Not Answered ({paletteCounts.notAns})</div>
-              <div className="flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-[4px] bg-[var(--rk-action)]" /> Marked ({paletteCounts.mrk})</div>
-              <div className="flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-[4px] bg-[var(--rk-surface-2)] border border-[var(--rk-border-strong)]" /> Not Visited ({paletteCounts.notVis})</div>
+              <div className="flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-rk-xs bg-[var(--rk-success)]" /> Answered ({paletteCounts.ans})</div>
+              <div className="flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-rk-xs bg-[var(--rk-danger)]" /> Not Answered ({paletteCounts.notAns})</div>
+              <div className="flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-rk-xs bg-[var(--rk-action)]" /> Marked ({paletteCounts.mrk})</div>
+              <div className="flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-rk-xs bg-[var(--rk-surface-2)] border border-[var(--rk-border-strong)]" /> Not Visited ({paletteCounts.notVis})</div>
             </div>
           </m.div>
         </m.div>
@@ -1178,19 +1183,19 @@ export function TestEngineScreen({
             {/* Proportional Breakdown Bar */}
             <div className="w-full h-2.5 rounded-full overflow-hidden flex bg-[var(--rk-surface-2)]">
               <div style={{ width: `${Math.round((attemptedCount / Math.max(1, questions.length)) * 100)}%`, backgroundColor: 'var(--rk-success)' }} />
-              <div style={{ width: `${Math.round((markedCount / Math.max(1, questions.length)) * 100)}%`, backgroundColor: 'var(--rk-terracotta)' }} />
+              <div style={{ width: `${Math.round((markedCount / Math.max(1, questions.length)) * 100)}%`, backgroundColor: 'var(--rk-accent)' }} />
             </div>
 
             <div className="grid grid-cols-3 gap-2.5 text-center">
-              <div className="pill-mint rounded-[14px] p-3">
+              <div className="pill-mint rounded-rk-sm p-3">
                 <p className="font-mono-num text-2xl font-extrabold">{attemptedCount}</p>
                 <p className="rk-caption font-semibold">Answered</p>
               </div>
-              <div className="pill-coral rounded-[14px] p-3">
+              <div className="pill-coral rounded-rk-sm p-3">
                 <p className="font-mono-num text-2xl font-extrabold">{unattemptedCount}</p>
                 <p className="rk-caption font-semibold">Skipped</p>
               </div>
-              <div className="rk-pill-terracotta rounded-[14px] p-3">
+              <div className="rk-pill-accent rounded-rk-sm p-3">
                 <p className="font-mono-num text-2xl font-extrabold">{markedCount}</p>
                 <p className="rk-caption font-semibold">Marked</p>
               </div>

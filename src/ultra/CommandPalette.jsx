@@ -188,7 +188,7 @@ export function UltraCommandPalette({
             exit={{ opacity: 0, scale: 0.95, y: -8 }}
             transition={ULTRA_SPRINGS.fluid}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl rounded-[24px] overflow-hidden flex flex-col max-h-[76vh] border"
+            className="w-full max-w-xl rounded-rk-lg overflow-hidden flex flex-col max-h-[76vh] border"
             style={{
               backgroundColor: isDark ? 'rgba(11, 14, 22, 0.94)' : 'rgba(255, 255, 255, 0.96)',
               borderColor: isDark ? 'rgba(230, 190, 115, 0.28)' : 'rgba(11, 18, 33, 0.14)',
@@ -200,7 +200,7 @@ export function UltraCommandPalette({
             {/* Top Search Command Bar */}
             <div className="px-4 py-3.5 border-b border-[var(--rk-border)] flex items-center gap-3">
               <div
-                className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0"
+                className="w-8 h-8 rounded-rk-sm flex items-center justify-center shrink-0"
                 style={{
                   backgroundColor: isDark ? 'rgba(230,190,115,0.14)' : 'rgba(37,87,245,0.10)',
                   color: isDark ? '#E6BE73' : '#2557F5'
@@ -263,12 +263,12 @@ export function UltraCommandPalette({
                         onClose();
                         item.action();
                       }}
-                      className="relative w-full px-3 py-2.5 rounded-[14px] flex items-center justify-between gap-3 text-left transition-colors"
+                      className="relative w-full px-3 py-2.5 rounded-rk-sm flex items-center justify-between gap-3 text-left transition-colors"
                     >
                       {active && (
                         <m.span
                           transition={ULTRA_SPRINGS.fluid}
-                          className="absolute inset-0 rounded-[14px] border"
+                          className="absolute inset-0 rounded-rk-sm border"
                           style={{
                             backgroundColor: isDark ? 'rgba(230,190,115,0.11)' : 'rgba(37,87,245,0.08)',
                             borderColor: isDark ? 'rgba(230,190,115,0.34)' : 'rgba(37,87,245,0.24)'
@@ -277,7 +277,7 @@ export function UltraCommandPalette({
                       )}
                       <div className="relative z-10 flex items-center gap-3 min-w-0">
                         <span
-                          className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0"
+                          className="w-8 h-8 rounded-rk-sm flex items-center justify-center shrink-0"
                           style={{
                             backgroundColor: active
                               ? (isDark ? 'rgba(230,190,115,0.20)' : 'rgba(37,87,245,0.14)')
@@ -295,7 +295,7 @@ export function UltraCommandPalette({
                         </div>
                       </div>
                       <div className="relative z-10 flex items-center gap-2 shrink-0">
-                        <span className="rk-pill-terracotta text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
+                        <span className="rk-pill-accent text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
                           {item.kind}
                         </span>
                         {active && (
