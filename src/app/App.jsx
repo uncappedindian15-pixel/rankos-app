@@ -3,7 +3,7 @@ import { m, AnimatePresence, MotionConfig, useReducedMotion } from 'framer-motio
 import { LeftRail, TopBar, MobileDock, ResumeSheet, BrowserEnvBanner, NetworkStatus, TargetExamModal, AvatarBadgePicker, ConfirmModal, InstallSheet } from './Shell.jsx';
 import { LoginScreen } from '../features/auth/LoginScreen.jsx';
 import { ExamPicker } from '../features/auth/ExamPicker.jsx';
-import { formatOAuthCallbackError, getOAuthCallbackError } from '../features/auth/oauthCallback.js';
+import { formatOAuthCallbackError, getOAuthCallbackError, hasOAuthCallbackParams, stripOAuthCallbackParams } from '../features/auth/oauthCallback.js';
 import { getBrowserEnv } from '../utils/browserEnv';
 import { ScrollToTopPill, SculptedEmptyState, AppToast } from '../design-system/primitives.jsx';
 import { playTick } from '../shared/sound.js';
@@ -886,16 +886,13 @@ export default function App() {
     }
   }, []);
 
-  // Load the first Firebase Auth result before leaving the single initial splash.
+  // Await Supabase callback processing before resolving the first auth state.
   // Profile/catalog reads remain background work after the shell is visible.
   useEffect(() => {
     let mounted = true;
     const oauthError = getOAuthCallbackError(window.location);
-    if (oauthError) {
-      // Don't leave provider error details (or callback parameters) in the address bar.
-      try { window.history.replaceState({}, '', window.location.pathname); } catch { /* history may be unavailable */ }
-      setGoogleSignInError(formatOAuthCallbackError(oauthError));
-    }
+    const isOAuthCallback = hasOAuthCallbackParams(window.location);
+    if (oauthError) setGoogleSignInError(formatOAuthCallbackError(oauthError));
 
     const resolveInitialAuth = () => {
       if (initialAuthResolvedRef.current) return;
@@ -904,14 +901,30 @@ export default function App() {
         window.clearTimeout(bootTimeoutRef.current);
         bootTimeoutRef.current = null;
       }
-      // Strip the one-time OAuth ?code= / #access_token= from the address bar.
-      try {
-        const oauthLeftover = /[?&]code=/.test(window.location.search) || /access_token=/.test(window.location.hash);
-        if (oauthLeftover) window.history.replaceState({}, '', window.location.pathname);
-      } catch { /* history may be unavailable in odd embeds */ }
     };
 
-    const isOAuthCallback = /[?&]code=/.test(window.location.search) || /access_token=/.test(window.location.hash);
+    const finishOAuthCallback = (result) => {
+      if (!mounted) return;
+      const authError = result?.error;
+      if (authError) {
+        setGoogleSignInError(formatOAuthCallbackError({ error_code: authError.code || authError.name, message: authError.message }));
+      } else if (isOAuthCallback && !result?.session && !oauthError) {
+        setGoogleSignInError('Google sign-in returned without an active session. Please retry in the same browser window.');
+      } else if (result?.session && !oauthError) {
+        setGoogleSignInError('');
+      }
+      if (isOAuthCallback) {
+        // Supabase initialization has finished URL processing (success or error).
+        // Only now may the app remove callback parameters from browser history.
+        try {
+          window.history.replaceState(window.history.state, '', stripOAuthCallbackParams(window.location));
+        } catch { /* history may be unavailable in embedded browsers */ }
+      }
+      resolveInitialAuth();
+    };
+
+    const authInitialization = authService.initializeAuth();
+    authInitialization.then(finishOAuthCallback, (error) => finishOAuthCallback({ error }));
     bootTimeoutRef.current = window.setTimeout(() => {
       if (!mounted || initialAuthResolvedRef.current) return;
       if (isOAuthCallback) {
@@ -922,6 +935,7 @@ export default function App() {
           if (!mounted || initialAuthResolvedRef.current) return;
           initialAuthResolvedRef.current = true;
           bootTimeoutRef.current = null;
+          setGoogleSignInError('Google sign-in is taking too long. Keep this browser window open and retry; callback data has been preserved.');
           finishInitialBoot();
         }, 12000);
         return;
@@ -934,7 +948,6 @@ export default function App() {
 
     const unsub = authService.onAuthChange(async (fbUser) => {
       if (!mounted) return;
-      resolveInitialAuth();
       if (fbUser && authUidRef.current === fbUser.uid) {
         // A later callback may only contain the hydrated admin claim. Update the
         // identity without restarting profile/catalog hydration or the boot sequence.
@@ -1134,25 +1147,9 @@ export default function App() {
     if (googleSigningIn) return;
     setGoogleSigningIn(true);
     setGoogleSignInError('');
-    // Keep the installed Android PWA alive while Google opens in Chrome. The
-    // external tab shares this origin's Supabase storage and the auth listener
-    // below observes the completed session when the user returns to the PWA.
-    let oauthTab = null;
     try {
-      if (browserEnv.isStandalone) {
-        oauthTab = window.open('about:blank', '_blank');
-        if (!oauthTab) {
-          const popupError = new Error('Allow pop-ups for RankVolt, or sign in from RankVolt in a regular Chrome tab.');
-          popupError.code = 'auth/popup-blocked';
-          throw popupError;
-        }
-        const oauthResult = await authService.signInWithGoogle({ skipBrowserRedirect: true });
-        if (!oauthResult?.url) throw new Error('Google sign-in did not return an authorization URL. Please retry.');
-        oauthTab.location.replace(oauthResult.url);
-        showToast('Finish Google sign-in in Chrome, then return to this app.', 'info');
-        return;
-      }
-
+      // Stay in the initiating context. Opening a second tab can isolate the
+      // Supabase callback's storage from an Android PWA/Custom Tab.
       const userObj = await authService.signInWithGoogle();
       // Only a settled, normalized identity may enter app state — the OAuth
       // handshake object {provider,url} must never be stored as the user.
@@ -1161,12 +1158,9 @@ export default function App() {
         showToast(`Signed in as ${userObj.firstName || 'Aspirant'}`, 'success');
       }
     } catch (err) {
-      try { oauthTab?.close(); } catch { /* the browser may already have closed it */ }
       const code = err?.code || '';
       if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
         showToast('Google Sign-In cancelled', 'info');
-      } else if (code === 'auth/popup-blocked') {
-        setGoogleSignInError(err.message);
       } else {
         setGoogleSignInError(formatOAuthCallbackError({ error_code: code, message: err?.message }));
       }
@@ -1593,7 +1587,7 @@ export default function App() {
   }, [activeTab, activeSession?.test?.id]);
 
   useEffect(() => {
-    if (!routeHydratedRef.current || authChecking) return;
+    if (!routeHydratedRef.current || authChecking || hasOAuthCallbackParams(window.location)) return;
     if (pendingDeepRouteRef.current && !activeSession) return;
     if (currentRankvoltUrl() === rankvoltRoutePath) return;
     const currentState = typeof window !== 'undefined' ? (window.history.state || {}) : {};
@@ -1728,10 +1722,10 @@ export default function App() {
     return false;
   };
 
-  // Normalize initial base history state ONCE on mount (replaceState only — never skippable!)
+  // Normalize initial history state without dropping OAuth callback tokens or fragments.
   useEffect(() => {
     if (typeof window === 'undefined' || !window.history?.replaceState) return;
-    const baseUrl = window.location.pathname + window.location.search;
+    const baseUrl = window.location.pathname + window.location.search + window.location.hash;
     window.history.replaceState({ rankvoltIdx: 0, seq: 0 }, '', baseUrl);
     historyDepthRef.current = 0;
   }, []);

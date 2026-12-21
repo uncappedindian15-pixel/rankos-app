@@ -11,7 +11,7 @@
  * fully offline and deterministic.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, within, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, within, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import { LazyMotion, domAnimation } from 'framer-motion';
 
 const OWNER_EMAIL = 'pushpendrasinghnitharwal@gmail.com';
@@ -20,7 +20,8 @@ const OWNER_EMAIL = 'pushpendrasinghnitharwal@gmail.com';
 const h = vi.hoisted(() => ({
   loggedIn: false,
   profile: null,
-  signInError: null
+  signInError: null,
+  authInitialization: null
 }));
 
 vi.mock('../src/lib/supabase', () => {
@@ -57,7 +58,8 @@ vi.mock('../src/lib/supabase', () => {
       return q;
     },
     auth: {
-      getSession: async () => ({ data: { session: h.loggedIn ? { user: authUser } : null } }),
+      getSession: async () => ({ data: { session: h.loggedIn ? { user: authUser } : null }, error: null }),
+      initialize: async () => ({ error: null }),
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
       signOut: async () => {}
     }
@@ -68,6 +70,10 @@ vi.mock('../src/lib/supabase', () => {
     OWNER_EMAIL: OWNER,
     supabase: client,
     getSupabase: () => client,
+    initializeAuth: () => h.authInitialization || Promise.resolve({
+      session: h.loggedIn ? { user: authUser } : null,
+      error: null
+    }),
     signInWithGoogle: async () => {
       if (h.signInError) throw h.signInError;
       return null;
@@ -75,8 +81,10 @@ vi.mock('../src/lib/supabase', () => {
     getAuthSession: async () => (h.loggedIn ? { user: authUser } : null),
     getAccessToken: async () => 'test-access-token',
     onAuthStateChange: (callback) => {
-      // Fire asynchronously like the real SDK.
-      setTimeout(() => callback(h.loggedIn ? authUser : null), 0);
+      // INITIAL_SESSION follows auth initialization, just like the real SDK.
+      (h.authInitialization || Promise.resolve()).then(() => {
+        callback(h.loggedIn ? authUser : null, 'INITIAL_SESSION');
+      });
       return () => {};
     },
     signOut: async () => {},
@@ -136,9 +144,11 @@ const noCrash = () => {
 };
 
 beforeEach(() => {
+  window.history.replaceState({}, '', '/');
   h.loggedIn = false;
   h.profile = null;
   h.signInError = null;
+  h.authInitialization = null;
 });
 
 afterEach(() => {
@@ -177,7 +187,65 @@ describe('Google sign-in failures stay visible and actionable', () => {
 
     const alert = await screen.findByRole('alert', undefined, { timeout: 5000 });
     expect(alert.textContent).toMatch(/Google sign-in was cancelled/i);
-    expect(window.location.search).toBe('');
+    await waitFor(() => expect(window.location.search).toBe(''));
+    noCrash();
+  });
+
+  it('renders a visible banner for OAuth errors in the callback fragment', async () => {
+    window.history.replaceState({}, '', '/#error=access_denied&error_description=Sign-in%20was%20blocked');
+    renderApp();
+
+    const alert = await screen.findByRole('alert', undefined, { timeout: 5000 });
+    expect(alert.textContent).toMatch(/Google sign-in was cancelled/i);
+    await waitFor(() => expect(window.location.hash).toBe(''));
+    noCrash();
+  });
+
+  it('keeps a query callback intact until Supabase initialization resolves, then hydrates the session', async () => {
+    window.history.replaceState({}, '', '/?code=one-time-code&state=oauth-state');
+    h.loggedIn = true;
+    h.profile = { ...OWNER_PROFILE };
+
+    let resolveInitialization;
+    h.authInitialization = new Promise((resolve) => { resolveInitialization = resolve; });
+    renderApp();
+
+    expect(window.location.search).toBe('?code=one-time-code&state=oauth-state');
+    resolveInitialization({ session: { user: { id: OWNER_PROFILE.id, email: OWNER_EMAIL } }, error: null });
+
+    await screen.findByText('Hello, Pushpendra', undefined, { timeout: 5000 });
+    await waitFor(() => expect(window.location.search).toBe(''));
+    expect(screen.queryByText('Continue with Google')).toBeNull();
+    noCrash();
+  });
+
+  it('keeps an implicit-token fragment until Supabase initialization resolves', async () => {
+    window.history.replaceState({}, '', '/#access_token=temporary-token&token_type=bearer');
+    h.loggedIn = true;
+    h.profile = { ...OWNER_PROFILE };
+
+    let resolveInitialization;
+    h.authInitialization = new Promise((resolve) => { resolveInitialization = resolve; });
+    renderApp();
+
+    expect(window.location.hash).toBe('#access_token=temporary-token&token_type=bearer');
+    resolveInitialization({ session: { user: { id: OWNER_PROFILE.id, email: OWNER_EMAIL } }, error: null });
+    await screen.findByText('Hello, Pushpendra', undefined, { timeout: 5000 });
+    await waitFor(() => expect(window.location.hash).toBe(''));
+    noCrash();
+  });
+
+  it('shows Supabase callback processing errors instead of returning silently to login', async () => {
+    window.history.replaceState({}, '', '/?code=one-time-code&state=oauth-state');
+    h.authInitialization = Promise.resolve({
+      session: null,
+      error: Object.assign(new Error('PKCE code verifier not found'), { code: 'pkce_verifier_not_found' })
+    });
+    renderApp();
+
+    const alert = await screen.findByRole('alert', undefined, { timeout: 5000 });
+    expect(alert.textContent).toMatch(/same RankVolt window/i);
+    await waitFor(() => expect(window.location.search).toBe(''));
     noCrash();
   });
 

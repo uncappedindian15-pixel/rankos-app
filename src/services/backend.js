@@ -11,7 +11,7 @@
  *  - Attempts/mistakes/profile writes are scoped to `auth.uid()` by RLS.
  *  - Leaderboard goes through the privacy-safe `get_leaderboard` RPC (no emails).
  */
-import { getSupabase, signInWithGoogle as supabaseSignInWithGoogle, getAuthSession, getAccessToken, onAuthStateChange as supabaseOnAuthStateChange, signOut as supabaseSignOut, fetchProfile, saveProfilePatch, setProfileXp, addProfileXp, isOwnerEmail, OWNER_EMAIL } from '../lib/supabase';
+import { getSupabase, initializeAuth as initializeSupabaseAuth, signInWithGoogle as supabaseSignInWithGoogle, getAuthSession, getAccessToken, onAuthStateChange as supabaseOnAuthStateChange, signOut as supabaseSignOut, fetchProfile, saveProfilePatch, setProfileXp, addProfileXp, isOwnerEmail, OWNER_EMAIL } from '../lib/supabase';
 import {
   getCachedTestPayload,
   setCachedTestPayload,
@@ -262,17 +262,16 @@ const authService = {
   normalizeFirebaseUser(authUser) {
     return this.normalizeUser(authUser);
   },
-  async signInWithGoogle(options = {}) {
-    // Android installed PWAs can resume the OAuth callback in a separate Chrome
-    // tab. In that case, return the URL to the caller so the PWA stays alive and
-    // receives the new Supabase session through its cross-tab auth channel.
-    const oauthResult = await supabaseSignInWithGoogle(options);
-    if (options.skipBrowserRedirect) return oauthResult;
-
-    // Full-page redirect flow; session settles via detectSessionInUrl.
+  async initializeAuth() {
+    return initializeSupabaseAuth();
+  },
+  async signInWithGoogle() {
+    // Full-page redirect stays in this browser context; session settles through
+    // Supabase's detectSessionInUrl before INITIAL_SESSION is emitted.
     // signInWithOAuth returns { provider, url } — NEVER treat that as a user
     // object (it has no email/uid and crashed renders with
     // "Cannot read properties of undefined (reading 'toLowerCase')").
+    await supabaseSignInWithGoogle();
     const session = await getAuthSession();
     return session?.user ? this.normalizeUser(session.user) : null;
   },
@@ -281,8 +280,8 @@ const authService = {
     return session?.user ? this.normalizeUser(session.user) : null;
   },
   onAuthChange(callback) {
-    return supabaseOnAuthStateChange((authUser) => {
-      callback(this.normalizeUser(authUser));
+    return supabaseOnAuthStateChange((authUser, event) => {
+      callback(this.normalizeUser(authUser), event);
     });
   },
   async getIdToken(forceRefresh = false) {

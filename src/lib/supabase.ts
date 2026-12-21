@@ -22,6 +22,10 @@ if (SUPABASE_ENABLED) {
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: true,
+        // Supabase JS defaults to implicit in browser apps. Keep it explicit for
+        // Android PWA/Custom Tab redirects so callback tokens don't depend on a
+        // PKCE verifier surviving a separate browser storage context.
+        flowType: 'implicit',
         storageKey: 'rankvolt-auth'
       }
     });
@@ -38,20 +42,36 @@ export function getSupabase(): SupabaseClient | null {
   return client;
 }
 
+let authInitializationPromise: Promise<{ session: AuthSession | null; error: unknown | null }> | null = null;
+
+/** Await Supabase URL callback processing and preserve any initialization/getSession error. */
+export function initializeAuth(): Promise<{ session: AuthSession | null; error: unknown | null }> {
+  if (!client) return Promise.resolve({ session: null, error: new Error('Supabase is not configured in this environment.') });
+  if (!authInitializationPromise) {
+    authInitializationPromise = (async () => {
+      try {
+        const initialization = await client!.auth.initialize();
+        const { data, error } = await client!.auth.getSession();
+        return { session: data?.session || null, error: initialization?.error || error || null };
+      } catch (error) {
+        return { session: null, error };
+      }
+    })();
+  }
+  return authInitializationPromise;
+}
+
 // ---------------------------------------------------------------------------
 // Auth (Google OAuth)
 // ---------------------------------------------------------------------------
 
-/** Exact Google Sign-In flow required by the RankVolt spec. */
-export async function signInWithGoogle(options: { skipBrowserRedirect?: boolean } = {}): Promise<{ provider: string; url: string; flowId?: string }> {
+/** Start OAuth in the current browser context so Android callbacks retain their auth storage. */
+export async function signInWithGoogle(): Promise<{ provider: string; url: string; flowId?: string }> {
   if (!client) throw new Error('Supabase is not configured in this environment.');
   try {
     const { data, error } = await client.auth.signInWithOAuth({
       provider: 'google',
-      options: {
-        redirectTo: window.location.origin,
-        ...(options.skipBrowserRedirect ? { skipBrowserRedirect: true } : {})
-      }
+      options: { redirectTo: window.location.origin }
     });
     if (error) throw error;
     if (!data?.url) throw new Error('Google sign-in did not return an authorization URL. Please retry.');
@@ -93,13 +113,13 @@ export async function getAccessToken(forceRefresh = false): Promise<string | nul
   }
 }
 
-export function onAuthStateChange(callback: (user: AuthUser | null) => void): () => void {
+export function onAuthStateChange(callback: (user: AuthUser | null, event: string) => void): () => void {
   if (!client) {
-    callback(null);
+    callback(null, 'INITIAL_SESSION');
     return () => {};
   }
-  const { data } = client.auth.onAuthStateChange((_event, session) => {
-    callback(session?.user || null);
+  const { data } = client.auth.onAuthStateChange((event, session) => {
+    callback(session?.user || null, event);
   });
   return () => data.subscription?.unsubscribe();
 }
