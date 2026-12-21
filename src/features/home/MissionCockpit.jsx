@@ -1,28 +1,63 @@
-/** Compact, mobile-first mission dashboard for Defence and Aviation aspirants. */
+/**
+ * RankVolt Home — clean, normal, premium. One main action, simple progress,
+ * five study rows. All data/logic (attempts, streak, free Block 1, resume,
+ * exam date, pillar routing) is unchanged from the previous cockpit; only the
+ * presentation is new. Styles live in ./home.css under .hm-* so legacy global
+ * button classes cannot override the primary CTA.
+ */
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, ArrowUpRight, BookOpen, Check, Clock3, Layers, Play, ShieldCheck, Sparkles, Target, Zap } from 'lucide-react';
+import { BookOpen, Layers, NotebookText, Play, Sparkles, Target } from 'lucide-react';
 import { SYLLABUS_SUMMARY } from '../../core/exams.js';
-import { CatalogEmptyState } from '../../design-system/primitives.jsx';
 import { playTick } from '../../shared/sound.js';
+import './home.css';
 
-const PILLARS = [
-  { icon: Layers, title: '20-Q Blocks', sub: 'Chapter-by-chapter mastery', action: 'blocks' },
-  { icon: BookOpen, title: 'PYQ Vault', sub: 'Real papers, year-wise', action: 'pyq' },
-  { icon: Target, title: 'Full Mocks', sub: 'Exam-day CBT practice', action: 'mocks' },
-  { icon: Sparkles, title: 'Short Notes', sub: 'Fast chapter revision', action: 'notes' },
-];
+const STR = {
+  en: {
+    hello: 'Hello', switchExam: 'Switch exam', setDate: 'Set your exam date', daysLeft: (d) => `${d} days left`,
+    next: 'Your next step', resume: 'Resume your test', startFree: 'Start Block 1 — free', browse: 'Browse Chapter Blocks',
+    resumeSub: 'Pick up exactly where you left off.', freeSub: '20 questions · no timer pressure', browseSub: 'Chapter-by-chapter practice',
+    noContent: (exam) => `No tests are available for ${exam} yet. You can still look around — we will never show made-up content.`,
+    progress: 'Your progress', solved: 'Questions solved', accuracy: 'Accuracy', streak: 'Day streak', syllabus: 'Syllabus covered',
+    notStarted: 'Not started', questionsDone: (n) => `${n} questions`, study: 'Study',
+    pillars: [
+      ['blocks', Layers, 'Chapter Blocks', '20 questions at a time'],
+      ['pyq', BookOpen, 'PYQs', 'Real previous-year papers'],
+      ['mocks', Target, 'Full Mocks', 'Full paper, exam timing'],
+      ['notes', NotebookText, 'Short Notes', 'Quick revision'],
+      ['cards', Sparkles, 'Flashcards', '2-minute recall'],
+    ],
+    available: (n) => `${n} available`, comingSoon: 'Coming soon',
+  },
+  hi: {
+    hello: 'नमस्ते', switchExam: 'परीक्षा बदलें', setDate: 'अपनी परीक्षा की तारीख़ चुनें', daysLeft: (d) => `${d} दिन बाकी`,
+    next: 'आपका अगला कदम', resume: 'अपना test जारी रखें', startFree: 'Block 1 शुरू करें — मुफ़्त', browse: 'Chapter Blocks देखें',
+    resumeSub: 'ठीक वहीं से शुरू करें जहाँ छोड़ा था।', freeSub: '20 सवाल · कोई timer दबाव नहीं', browseSub: 'Chapter के हिसाब से अभ्यास',
+    noContent: (exam) => `${exam} के लिए अभी कोई test उपलब्ध नहीं है। आप देख सकते हैं — हम कभी बना हुआ content नहीं दिखाएँगे।`,
+    progress: 'आपकी progress', solved: 'हल किए सवाल', accuracy: 'सटीकता', streak: 'दिन की streak', syllabus: 'Syllabus पूरा',
+    notStarted: 'शुरू नहीं हुआ', questionsDone: (n) => `${n} सवाल`, study: 'पढ़ाई',
+    pillars: [
+      ['blocks', Layers, 'Chapter Blocks', 'एक बार में 20 सवाल'],
+      ['pyq', BookOpen, 'PYQs', 'असली पिछले साल के paper'],
+      ['mocks', Target, 'Full Mocks', 'पूरा paper, परीक्षा का समय'],
+      ['notes', NotebookText, 'Short Notes', 'झटपट revision'],
+      ['cards', Sparkles, 'Flashcards', '2 मिनट में याद करें'],
+    ],
+    available: (n) => `${n} उपलब्ध`, comingSoon: 'जल्द आ रहा है',
+  },
+};
 
 export function MissionCockpit({
-  appState, setAppState, targetExam, catalogEmpty = false, isOwner = false,
-  onOpenOwnerStudio, onOpenExam, onStartTest, onGoRevise, onResumeUnfinished,
-  onOpenTargetPicker, onOpenPass, passSettings, showPassPromo = true, unfinishedTest,
+  appState, targetExam, uiLang = 'en',
+  onOpenExam, onStartTest, onResumeUnfinished, onOpenTargetPicker, unfinishedTest,
 }) {
+  const t = STR[uiLang === 'hi' ? 'hi' : 'en'];
   const attempts = useMemo(() => (Array.isArray(appState?.attempts) ? appState.attempts : []), [appState?.attempts]);
   const tests = Array.isArray(appState?.tests) ? appState.tests : [];
-  const mistakes = Array.isArray(appState?.mistakes) ? appState.mistakes : [];
-  const rawGoals = Array.isArray(appState?.dailyGoals) ? appState.dailyGoals : [];
+  const notes = Array.isArray(appState?.notes) ? appState.notes : [];
   const activeExamId = targetExam?.id || appState?.targetExamId || null;
   const syllabus = activeExamId ? SYLLABUS_SUMMARY[activeExamId] : null;
+  const firstName = (appState?.user?.displayName || appState?.user?.full_name || 'Aspirant').split(/\s+/)[0];
+
   const examDateKey = `rankvolt-target-date:${activeExamId || 'none'}`;
   const [examDate, setExamDate] = useState(() => {
     try { return typeof window !== 'undefined' ? window.localStorage.getItem(examDateKey) || '' : ''; } catch { return ''; }
@@ -30,43 +65,39 @@ export function MissionCockpit({
   useEffect(() => {
     try { setExamDate(window.localStorage.getItem(examDateKey) || ''); } catch { setExamDate(''); }
   }, [examDateKey]);
-
-  const examAttempts = useMemo(() => attempts.filter((attempt) => {
-    const id = attempt.examId || attempt.exam_id;
-    return !id || id === activeExamId;
-  }), [attempts, activeExamId]);
-  const solved = examAttempts.reduce((sum, attempt) => sum + Number(attempt.correct || 0) + Number(attempt.wrong || 0) + Number(attempt.skipped || 0), 0);
-  const correct = examAttempts.reduce((sum, attempt) => sum + Number(attempt.correct || 0), 0);
-  const accuracy = solved ? Math.round((correct / solved) * 100) : null;
-  const streak = Number(appState?.streakDays || 0);
-  const subjectStats = (syllabus?.subjects || []).map((subject) => {
-    const rows = examAttempts.filter((attempt) => attempt.subject === subject.name);
-    const questions = rows.reduce((sum, attempt) => sum + Number(attempt.correct || 0) + Number(attempt.wrong || 0) + Number(attempt.skipped || 0), 0);
-    const right = rows.reduce((sum, attempt) => sum + Number(attempt.correct || 0), 0);
-    const progress = Math.min(100, Math.round((questions / Math.max(1, subject.chapters * 20)) * 100));
-    return { ...subject, questions, progress, accuracy: questions ? Math.round((right / questions) * 100) : null };
-  });
-  const avgSyllabusProgress = subjectStats.length
-    ? Math.round(subjectStats.reduce((sum, subject) => sum + subject.progress, 0) / subjectStats.length)
-    : 0;
   const daysLeft = examDate
     ? Math.max(0, Math.ceil((new Date(`${examDate}T00:00:00`).getTime() - new Date().setHours(0, 0, 0, 0)) / 86400000))
     : null;
 
-  const goals = [
-    { id: 'g1', label: 'Complete 1 × 20-Q Chapter Block', action: () => onOpenExam?.(activeExamId, 'mock', 'chapter') },
-    { id: 'g2', label: 'Review a note or 10 cards', action: () => onOpenExam?.(activeExamId, 'cards') },
-    { id: 'g3', label: mistakes.length ? `Clear ${Math.min(5, mistakes.length)} mistakes` : 'Revise one weak chapter', action: () => mistakes.length ? onGoRevise?.() : onOpenExam?.(activeExamId, 'mock', 'chapter') },
-  ].map((goal) => ({ ...goal, done: Boolean(rawGoals.find((entry) => entry.id === goal.id)?.done) }));
-  const completedGoals = goals.filter((goal) => goal.done).length;
-  const toggleGoal = (id, done) => {
-    const today = new Date();
-    const dateKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-    const saved = rawGoals.length ? rawGoals : goals;
-    const nextGoals = saved.map((goal) => ({ ...goal, done: goal.id === id ? !done : Boolean(goal.done) }));
-    try { window.localStorage.setItem(`rankvolt-daily-goals:${dateKey}`, JSON.stringify(nextGoals)); } catch { /* optional offline cache */ }
-    setAppState?.((previous) => ({ ...previous, dailyGoalsDate: dateKey, dailyGoals: nextGoals }));
+  const examAttempts = useMemo(() => attempts.filter((a) => {
+    const id = a.examId || a.exam_id;
+    return !id || id === activeExamId;
+  }), [attempts, activeExamId]);
+  const solved = examAttempts.reduce((s, a) => s + Number(a.correct || 0) + Number(a.wrong || 0) + Number(a.skipped || 0), 0);
+  const correct = examAttempts.reduce((s, a) => s + Number(a.correct || 0), 0);
+  const accuracy = solved ? Math.round((correct / solved) * 100) : null;
+  const streak = Number(appState?.streakDays || 0);
+
+  const subjectStats = (syllabus?.subjects || []).map((subject) => {
+    const rows = examAttempts.filter((a) => a.subject === subject.name);
+    const questions = rows.reduce((s, a) => s + Number(a.correct || 0) + Number(a.wrong || 0) + Number(a.skipped || 0), 0);
+    const right = rows.reduce((s, a) => s + Number(a.correct || 0), 0);
+    const progress = Math.min(100, Math.round((questions / Math.max(1, subject.chapters * 20)) * 100));
+    return { ...subject, questions, progress, accuracy: questions ? Math.round((right / questions) * 100) : null };
+  });
+  const avgSyllabusProgress = subjectStats.length
+    ? Math.round(subjectStats.reduce((s, x) => s + x.progress, 0) / subjectStats.length)
+    : 0;
+
+  const examTests = tests.filter((x) => (x.exam_id || x.examId) === activeExamId);
+  const counts = {
+    blocks: examTests.filter((x) => x.content_type === 'block').length,
+    pyq: examTests.filter((x) => x.category === 'PYQ').length,
+    mocks: examTests.filter((x) => x.content_type === 'mock_full').length,
+    notes: notes.filter((n) => (n.exam_id || n.examId) === activeExamId).length,
+    cards: null, // deck count is loaded inside the workspace; never invent one
   };
+
   const launchPillar = (pillar) => {
     playTick();
     if (pillar === 'blocks') onOpenExam?.(activeExamId, 'mock', 'chapter');
@@ -75,106 +106,86 @@ export function MissionCockpit({
     if (pillar === 'notes') onOpenExam?.(activeExamId, 'notes');
     if (pillar === 'cards') onOpenExam?.(activeExamId, 'cards');
   };
-  const freeBlock = tests.find((test) => test.exam_id === activeExamId && test.content_type === 'block' && Number(test.block_number) === 1 && test.is_free === true);
+
+  const freeBlock = tests.find((x) => x.exam_id === activeExamId && x.content_type === 'block' && Number(x.block_number) === 1 && x.is_free === true);
   const handlePrimaryAction = () => {
     playTick();
     if (unfinishedTest) onResumeUnfinished?.();
     else if (freeBlock) onStartTest?.(freeBlock, 'timed');
     else onOpenExam?.(activeExamId, 'mock', 'chapter');
   };
-  const recentTests = tests.filter((test) => (test.exam_id || test.examId) === activeExamId).slice(0, 3);
+  const actionTitle = unfinishedTest ? t.resume : freeBlock ? t.startFree : t.browse;
+  const actionSub = unfinishedTest ? t.resumeSub : freeBlock ? t.freeSub : examTests.length ? t.browseSub : t.noContent(targetExam?.short || 'this exam');
 
   return (
-    <div className="rv-dashboard">
-      <section className="rv-command-card rv-panel" aria-label="Officer command">
-        <div className="rv-command-topline">
-          <span className="rv-kicker">RANKVOLT COMMAND · {targetExam?.short || 'RANKVOLT'}</span>
-          <span className="rv-home-greeting">{`Hello, ${(appState?.user?.displayName || appState?.user?.full_name || 'Aspirant').split(/\s+/)[0]}`}</span>
-          <button type="button" className="rv-switch-exam rk-focus-ring" onClick={() => { playTick(); onOpenTargetPicker?.(); }} aria-label="Switch exam">
-            Switch Exam <ArrowUpRight size={13} aria-hidden="true" />
-          </button>
+    <div className="hm">
+      <header className="hm-head">
+        <div>
+          <p className="hm-hello">{t.hello}, {firstName}</p>
+          <h1 className="hm-exam">{targetExam?.name || 'RankVolt'}</h1>
         </div>
-        <div className="rv-command-heading">
-          <div className="min-w-0">
-            <h1 className="rv-dashboard-title">{targetExam?.name || 'Choose your exam'}</h1>
-            <p className="rv-command-subtitle">{targetExam?.tagline || 'Focused preparation for India’s Defence and Aviation exams.'}</p>
-          </div>
-          <span className="rv-days-chip"><Clock3 size={14} aria-hidden="true" />{daysLeft === null ? 'Set exam date' : `${daysLeft} days left`}</span>
-        </div>
-        <div className="rv-command-progress" aria-label={`Syllabus readiness ${avgSyllabusProgress} percent`}>
-          <div className="rv-command-progress-label"><span>Syllabus readiness</span><strong>{avgSyllabusProgress}%</strong></div>
-          <div className="rv-meter-track"><span className="rv-meter-fill" style={{ width: `${avgSyllabusProgress}%` }} /></div>
-        </div>
-        <div className="rv-command-actions">
-          <button type="button" onClick={handlePrimaryAction} className="rk-btn-primary rv-command-cta rk-focus-ring">
-            {unfinishedTest ? <><Play size={16} /> Resume Test</> : <>Start Free Block 1 <ArrowRight size={16} /></>}
-          </button>
-          <label className="rv-date-control" htmlFor="rv-target-date">Exam date
-            <input id="rv-target-date" aria-label="Target exam date" type="date" value={examDate} onChange={(event) => {
-              setExamDate(event.target.value);
-              try { window.localStorage.setItem(examDateKey, event.target.value); } catch { /* optional */ }
-            }} />
-          </label>
-        </div>
-      </section>
+        <button type="button" className="hm-switch" onClick={() => { playTick(); onOpenTargetPicker?.(); }}>{t.switchExam}</button>
+      </header>
 
-      <section className="rv-pillar-section" aria-label="Study pillars">
-        <div className="rv-section-head"><div><span className="rv-kicker">TRAIN WITH PURPOSE</span><h2>Choose your training lane</h2></div><span className="rv-section-index">5 PILLARS</span></div>
-        <div className="rv-pillar-grid">
-          {PILLARS.map(({ icon: Icon, title, sub, action }) => (
-            <button key={action} type="button" onClick={() => launchPillar(action)} className="rv-pillar-card rk-focus-ring">
-              <span className="rv-pillar-mark"><Icon size={18} aria-hidden="true" /></span><strong>{title}</strong><small>{sub}</small><ArrowUpRight className="rv-pillar-arrow" size={15} aria-hidden="true" />
-            </button>
-          ))}
-        </div>
-        <button type="button" onClick={() => launchPillar('cards')} className="rv-flashcard-card rk-focus-ring" aria-label="Open spaced-repetition flashcards">
-          <span className="rv-pillar-mark"><Zap size={18} aria-hidden="true" /></span>
-          <span className="rv-flashcard-copy"><strong>Spaced-Repetition Flashcards</strong><small>Short active-recall sessions that stick</small></span>
-          <span className="rv-starter-pill">FREE STARTER</span><ArrowRight className="rv-flashcard-arrow" size={17} aria-hidden="true" />
+      {daysLeft === null ? (
+        <label className="hm-date" htmlFor="hm-exam-date">{t.setDate}
+          <input id="hm-exam-date" aria-label="Target exam date" type="date" value={examDate} onChange={(e) => {
+            setExamDate(e.target.value);
+            try { window.localStorage.setItem(examDateKey, e.target.value); } catch { /* optional */ }
+          }} />
+        </label>
+      ) : (
+        <p className="hm-days">{targetExam?.short} · <strong>{t.daysLeft(daysLeft)}</strong></p>
+      )}
+
+      <section className="hm-action" aria-label={t.next}>
+        <p className="hm-action-label">{t.next}</p>
+        <h2 className="hm-action-title">{actionTitle}</h2>
+        <p className="hm-action-sub">{actionSub}</p>
+        <button type="button" className="hm-cta" onClick={handlePrimaryAction}>
+          <Play size={20} aria-hidden="true" /> {actionTitle}
         </button>
       </section>
 
-      <section className="rv-telemetry-goals" aria-label="Study telemetry and daily target">
-        <div className="rv-panel rv-telemetry-panel" aria-label="Performance KPIs">
-          <div className="rv-section-head"><div><span className="rv-kicker">YOUR TRAINING DATA</span><h2>Telemetry</h2></div></div>
-          <div className="rv-telemetry-strip">
-            <div><span>Solved</span><strong>{solved.toLocaleString('en-IN')}</strong></div>
-            <div><span>Accuracy</span><strong>{accuracy === null ? '—' : `${accuracy}%`}</strong></div>
-            <div><span>Streak</span><strong>{streak}<small>d</small></strong></div>
-          </div>
+      <section className="hm-sec" aria-label={t.progress}>
+        <h2 className="hm-sec-title">{t.progress}</h2>
+        <div className="hm-stats">
+          <div className="hm-stat"><strong>{solved.toLocaleString('en-IN')}</strong><span>{t.solved}</span></div>
+          <div className="hm-stat"><strong>{accuracy === null ? '—' : `${accuracy}%`}</strong><span>{t.accuracy}</span></div>
+          <div className="hm-stat"><strong>{streak}</strong><span>{t.streak}</span></div>
         </div>
-        <div className="rv-panel rv-daily-panel" aria-label="Today's target">
-          <div className="rv-section-head"><div><span className="rv-kicker">A SMALL STEP, EVERY DAY</span><h2>Today’s target</h2></div><strong className="rv-goal-count">{completedGoals}/3</strong></div>
-          <div className="rv-goal-list">
-            {goals.map((goal) => <div className={`rv-goal-row ${goal.done ? 'is-done' : ''}`} key={goal.id}>
-              <button type="button" aria-label={`${goal.done ? 'Mark incomplete' : 'Mark complete'}: ${goal.label}`} onClick={() => toggleGoal(goal.id, goal.done)} aria-pressed={goal.done} className="rv-goal-check rk-focus-ring"><Check size={13} /></button>
-              <button type="button" onClick={goal.action} className="rv-goal-label">{goal.label}</button>
-              <ArrowRight size={14} className="rv-goal-arrow" aria-hidden="true" />
-            </div>)}
-          </div>
+        <div className="hm-syllabus">
+          <div className="hm-syllabus-head"><span>{t.syllabus}</span><span>{avgSyllabusProgress}%</span></div>
+          <div className="hm-track" role="progressbar" aria-valuenow={avgSyllabusProgress} aria-valuemin={0} aria-valuemax={100} aria-label={t.syllabus}><span style={{ width: `${avgSyllabusProgress}%` }} /></div>
+          {subjectStats.length > 0 && (
+            <ul className="hm-subjects">
+              {subjectStats.slice(0, 6).map((s) => (
+                <li key={s.name}>
+                  <strong>{s.name}</strong>
+                  <small>{s.questions ? `${t.questionsDone(s.questions)} · ${s.accuracy}%` : t.notStarted}</small>
+                  <span className="hm-track"><span style={{ width: `${s.progress}%` }} /></span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </section>
 
-      <section className="rv-panel rv-readiness-panel" aria-label="Subject readiness preview">
-        <div className="rv-section-head"><div><span className="rv-kicker">SYLLABUS MAP</span><h2>Subject readiness</h2></div><span className="rv-section-index">{subjectStats.length} SUBJECTS</span></div>
-        {subjectStats.length ? <div className="rv-subject-list">{subjectStats.slice(0, 6).map((subject, index) => <button type="button" className="rv-progress-row rk-focus-ring" key={subject.name} onClick={() => onOpenExam?.(activeExamId, 'mock', 'chapter')} aria-label={`Practice ${subject.name} blocks`}>
-          <span className="rv-subject-index">{String(index + 1).padStart(2, '0')}</span>
-          <span className="rv-subject-main"><span className="rv-subject-meta"><strong>{subject.name}</strong><small>{subject.questions ? `${subject.accuracy}% accuracy · ${subject.questions} questions` : 'Not started'}</small></span><span className="rv-meter-track"><span className="rv-meter-fill" style={{ width: `${subject.progress}%` }} /></span></span>
-          <ArrowUpRight size={16} className="rv-subject-go" aria-hidden="true" />
-        </button>)}</div> : <p className="rv-empty-note">Choose an exam to see your subject map.</p>}
-      </section>
-
-      {showPassPromo && onOpenPass ? <button type="button" onClick={() => { playTick(); onOpenPass(); }} className="rv-pass-poster rk-focus-ring" aria-label="Explore RankVolt Pass offers">
-        <span className="rv-pass-poster-top"><span className="rv-pass-kicker"><ShieldCheck size={14} /> FOUNDING ASPIRANT OFFER</span><span className="rv-pass-trust">ONE-TIME · ZERO AUTOPAY</span></span>
-        <strong className="rv-pass-poster-title">Your preparation, <em>without limits.</em></strong>
-        <span className="rv-pass-poster-prices"><b>₹{passSettings?.price3m || 99} <small>/ 3M</small></b><i>·</i><b>₹{passSettings?.price1y || 249} <small>/ 1Y</small></b></span>
-        <span className="rv-pass-poster-bottom"><span>Unlock all 5 exams</span><ArrowRight size={18} /></span>
-      </button> : null}
-
-      <section className="rv-panel rv-paper-panel" aria-label="Recent papers">
-        <div className="rv-section-head"><div><span className="rv-kicker">PICK UP WHERE YOU LEFT OFF</span><h2>{targetExam?.name || 'Your'} papers</h2></div>{activeExamId ? <button type="button" onClick={() => onOpenExam?.(activeExamId, 'mock', 'chapter')} className="rv-open-workspace rk-focus-ring">Workspace <ArrowRight size={14} /></button> : null}</div>
-        {recentTests.length ? <ul className="rv-paper-list">{recentTests.map((test) => <li key={test.id} className="rv-paper-row"><span className="rv-paper-type">{test.category === 'PYQ' ? 'PYQ' : test.content_type === 'mock_full' ? 'MOCK' : 'BLOCK'}</span><span className="rv-paper-copy"><strong>{test.title}</strong><small>{[test.subject, test.chapter, test.total_questions ? `${test.total_questions} Qs` : null].filter(Boolean).join(' · ')}</small></span><button type="button" onClick={() => onStartTest?.(test, 'timed')} className="rk-btn-primary rv-paper-start rk-focus-ring"><Play size={13} /> Start</button></li>)}</ul> : <div className="rv-paper-empty"><p>No papers deployed for this exam yet.</p><CatalogEmptyState isOwner={isOwner} onOpenOwnerStudio={onOpenOwnerStudio} /></div>}
-        {catalogEmpty ? null : null}
+      <section className="hm-sec" aria-label={t.study}>
+        <h2 className="hm-sec-title">{t.study}</h2>
+        <ul className="hm-study">
+          {t.pillars.map(([action, Icon, title, sub]) => (
+            <li key={action}>
+              <button type="button" className="hm-row" onClick={() => launchPillar(action)} aria-label={title}>
+                <span className="hm-row-icon"><Icon size={24} aria-hidden="true" /></span>
+                <span><strong>{title}</strong><small>{sub}</small></span>
+                {counts[action] !== null && counts[action] !== undefined
+                  ? <span className="hm-row-count">{counts[action] > 0 ? t.available(counts[action]) : t.comingSoon}</span>
+                  : null}
+              </button>
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   );

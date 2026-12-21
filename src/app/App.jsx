@@ -2060,6 +2060,7 @@ export default function App() {
                 setAppState={setAppState}
                 targetExam={targetExam}
                 isDark={isDark}
+                uiLang={uiLang}
                 onOpenExam={openExamSurface}
                 onOpenPass={() => { resetSubviewState(); setSpecialView('pass'); }}
                 passSettings={passSettings}

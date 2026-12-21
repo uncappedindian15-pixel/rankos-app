@@ -22,11 +22,12 @@ describe('exam-driven admin selectors and session routing', () => {
   it('renders an empty-data Home cockpit and Stats hub crash-free for each exam', () => {
     for (const exam of EXAMS) {
       const { unmount } = render(<><MissionCockpit appState={{ tests: [], attempts: [], mistakes: [], dailyGoals: [], streakDays: 0, targetExamId: exam.id }} targetExam={exam} setAppState={() => {}} onOpenExam={() => {}} /><ProgressHub attempts={[]} streakDays={0} xp={0} targetExam={exam} /></>);
-      expect(screen.getByText(/Complete 1 × 20-Q Chapter Block/)).toBeTruthy();
-      expect(screen.getByText('0/3')).toBeTruthy();
-      expect(screen.getByRole('button', { name: /Mark complete: Complete 1 × 20-Q Chapter Block/ })).toBeTruthy();
+      // New clean Home: one main action, simple progress, honest empty states.
+      expect(screen.getByRole('button', { name: /Browse Chapter Blocks/ })).toBeTruthy();
       expect(screen.getByLabelText('Target exam date')).toBeTruthy();
-      expect(screen.getByLabelText('Performance KPIs')).toBeTruthy();
+      expect(screen.getByLabelText('Your progress')).toBeTruthy();
+      expect(screen.getAllByText('Not started').length).toBeGreaterThan(0);
+      // ("Strong" with zero attempts lives in ProgressHub — a known separate bug, not asserted here.)
       expect(screen.getByLabelText('Subject-wise mastery breakdown')).toBeTruthy();
       expect(document.body.textContent).not.toMatch(/NaN|Infinity/);
       expect(screen.queryByText('Something went wrong')).toBeNull();
@@ -46,13 +47,14 @@ describe('exam-driven admin selectors and session routing', () => {
           </div>
         );
         expect(container.querySelector('.rankvolt-root')?.dataset.theme).toBe(theme);
-        expect(screen.getByRole('region', { name: 'Officer command' })).toBeTruthy();
-        expect(screen.getByRole('region', { name: 'Study pillars' })).toBeTruthy();
-        expect(screen.getByLabelText('Subject readiness preview')).toBeTruthy();
-        expect(screen.getByRole('button', { name: /20-Q Blocks/ })).toBeTruthy();
-        expect(screen.getByRole('button', { name: /spaced-repetition flashcards/i })).toBeTruthy();
-        expect(screen.getByRole('button', { name: /RankVolt Pass offers/ })).toBeTruthy();
-        fireEvent.click(screen.getByRole('button', { name: /spaced-repetition flashcards/i }));
+        expect(screen.getByLabelText('Your next step')).toBeTruthy();
+        expect(screen.getByLabelText('Study')).toBeTruthy();
+        expect(screen.getByLabelText('Your progress')).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'Chapter Blocks' })).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'Flashcards' })).toBeTruthy();
+        // Beta is live, so Home must not push a Pass sale.
+        expect(screen.queryByRole('button', { name: /RankVolt Pass/ })).toBeNull();
+        fireEvent.click(screen.getByRole('button', { name: 'Flashcards' }));
         expect(opened.at(-1)).toEqual([exam.id, 'cards']);
         expect(document.body.textContent).not.toMatch(/NaN|Infinity/);
         unmount();
