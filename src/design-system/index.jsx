@@ -1,4 +1,3 @@
-import React from 'react';
 
 /*
  * RankVolt primitives. Presentation only: no data access, no side effects.

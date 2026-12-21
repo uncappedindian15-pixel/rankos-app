@@ -1,4 +1,3 @@
-import React from 'react';
 import { formatCount } from '../../shared/testUtils';
 
 export function QuestionPalette({

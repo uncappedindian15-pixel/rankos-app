@@ -3,11 +3,12 @@
  * Deep analytics (radar, buckets, rank) land in Phase 3; this screen keeps
  * identity, target exam, badges, settings and account controls clean.
  */
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Sun, Moon, Languages, Zap, Download, RotateCcw, LogOut,
-  Target, Award, FileJson, ShieldAlert,
+  Target, Award, FileJson, ShieldAlert, Trophy,
 } from 'lucide-react';
+import { fetchTestLeaderboard, fetchTestRankStats } from '../../data/rankService.js';
 import { DEFENCE_BADGES, DefenceBadge } from '../../design-system/avatarBadges.jsx';
 import { ProgressHub } from '../progress/ProgressHub.jsx';
 import { playTick } from '../../shared/sound.js';
@@ -37,6 +38,49 @@ export function ProfileScreen({
   const displayName = user.displayName || user.full_name || user.name || 'Aspirant';
   const [whatsapp, setWhatsapp] = useState(appState?.whatsappNumber || '');
   const attempts = Array.isArray(appState?.attempts) ? appState.attempts : [];
+
+  // ---- 1st-Attempt Leaderboard (Phase 3) ---------------------------------
+  // Privacy-safe: rows carry rank + name + badge + score/time ONLY (the §8.5
+  // RPC never returns emails/phones/ids). Until the RPC is applied this
+  // renders an honest empty state — never fake ranks.
+  const leaderboardTest = useMemo(() => {
+    const examId = targetExam?.id;
+    if (!examId) return null;
+    const pool = (appState?.tests || []).filter((tt) => tt.exam_id === examId);
+    const attemptedIds = new Set(attempts.map((a) => a.testId));
+    return (
+      pool.find((tt) => attemptedIds.has(tt.id)) ||
+      pool.find((tt) => tt.category === 'Mock') ||
+      pool.find((tt) => tt.category === 'PYQ') ||
+      pool[0] ||
+      null
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [targetExam?.id, appState?.tests]);
+
+  const [lbRows, setLbRows] = useState([]);
+  const [lbMyStats, setLbMyStats] = useState(null);
+  const [lbLoading, setLbLoading] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    if (!leaderboardTest?.id) {
+      setLbRows([]);
+      setLbMyStats(null);
+      return undefined;
+    }
+    setLbLoading(true);
+    Promise.all([
+      fetchTestLeaderboard({ examId: leaderboardTest.exam_id, testId: leaderboardTest.id, limit: 10 }),
+      fetchTestRankStats(leaderboardTest.id),
+    ]).then(([rows, stats]) => {
+      if (!alive) return;
+      setLbRows(rows);
+      setLbMyStats(stats);
+      setLbLoading(false);
+    });
+    return () => { alive = false; };
+  }, [leaderboardTest?.id, leaderboardTest?.exam_id]);
 
   return (
     <div className="space-y-4">
@@ -88,6 +132,72 @@ export function ProfileScreen({
 
       {/* Progress charts (existing hub, untouched) */}
       <ProgressHub attempts={attempts} streakDays={appState?.streakDays || 0} xp={appState?.xp || 0} isDark={isDark} uiLang={uiLang} />
+
+      {/* 1st-Attempt Leaderboard (Phase 3) — privacy-safe, first attempts only */}
+      <section className="rk-raised overflow-hidden" aria-label="1st-attempt leaderboard">
+        <div className="px-4 pt-4 pb-2 flex items-center justify-between gap-2">
+          <h2 className="font-display text-base font-extrabold flex items-center gap-2" style={{ color: 'var(--rk-ink)' }}>
+            <Trophy size={17} aria-hidden="true" style={{ color: 'var(--rk-accent)' }} /> 1st-Attempt Leaderboard
+          </h2>
+          <span className="rk-chip-soft" data-active="true">AIR</span>
+        </div>
+        <div className="px-4 pb-4 space-y-3">
+          <p className="text-[11px] font-bold" style={{ color: 'var(--rk-muted)' }}>
+            Official ranks lock from your first attempt only — unlimited re-attempts never hurt your rank.
+          </p>
+          {!targetExam ? (
+            <p className="rk-inset rounded-[var(--rk-r-md)] p-3.5 text-xs font-bold" style={{ color: 'var(--rk-muted)' }}>
+              Pick a target exam above to see its leaderboard.
+            </p>
+          ) : lbLoading ? (
+            <p className="rk-inset rounded-[var(--rk-r-md)] p-3.5 text-xs font-bold" style={{ color: 'var(--rk-muted)' }} aria-busy="true">
+              Loading leaderboard…
+            </p>
+          ) : lbRows.length === 0 ? (
+            <p className="rk-inset rounded-[var(--rk-r-md)] p-3.5 text-xs font-bold" style={{ color: 'var(--rk-muted)' }}>
+              {leaderboardTest
+                ? `No official first attempts yet for “${leaderboardTest.title}” — be the first to set the benchmark.`
+                : 'No papers published for this exam yet — the leaderboard opens with the first official mock.'}
+            </p>
+          ) : (
+            <>
+              <ol className="space-y-2">
+                {lbRows.map((row) => {
+                  const isMe = lbMyStats?.myRank != null && row.rank === lbMyStats.myRank;
+                  const medal = row.rank === 1 ? 'var(--rk-gold, #D9A62E)' : row.rank === 2 ? '#9AA7B8' : row.rank === 3 ? '#C08552' : undefined;
+                  return (
+                    <li
+                      key={`${row.rank}-${row.name}`}
+                      className={`flex items-center gap-3 p-3 rounded-[var(--rk-r-md)] ${isMe ? 'rk-btn-primary' : 'rk-inset'}`}
+                      aria-label={`Rank ${row.rank}, ${row.name}, score ${row.score}`}
+                    >
+                      <span className="font-mono-num text-sm font-extrabold w-8 shrink-0 text-center" style={{ color: isMe ? 'inherit' : (medal || 'var(--rk-muted)') }}>
+                        #{row.rank}
+                      </span>
+                      <DefenceBadge badgeId={row.avatarId} size={32} />
+                      <span className="flex-1 min-w-0">
+                        <span className="block text-sm font-extrabold truncate">{row.name}{isMe ? ' (you)' : ''}</span>
+                        <span className="block text-[11px] font-bold" style={isMe ? undefined : { color: 'var(--rk-muted)' }}>
+                          {row.score}{row.maxScore ? ` / ${row.maxScore}` : ''}{row.timeSec ? ` · ${Math.floor(row.timeSec / 60)}m ${String(Math.round(row.timeSec % 60)).padStart(2, '0')}s` : ''}
+                        </span>
+                      </span>
+                      {row.accuracy !== null ? (
+                        <span className="font-mono-num text-xs font-extrabold shrink-0">{Math.round(row.accuracy)}%</span>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ol>
+              {lbMyStats && lbMyStats.totalFirstAttempts > 0 ? (
+                <p className="text-[11px] font-bold" style={{ color: 'var(--rk-muted)' }}>
+                  You: {lbMyStats.myRank ? `#${lbMyStats.myRank} of ${lbMyStats.totalFirstAttempts}` : 'unranked yet'}
+                  {lbMyStats.percentile !== null ? ` · ${Math.round(lbMyStats.percentile)}th percentile` : ''} on this paper.
+                </p>
+              ) : null}
+            </>
+          )}
+        </div>
+      </section>
 
       {/* Settings */}
       <section className="rk-raised divide-y" style={{ borderColor: 'var(--rk-border)' }} aria-label="Settings">

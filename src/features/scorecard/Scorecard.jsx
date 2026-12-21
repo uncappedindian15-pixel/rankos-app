@@ -1,11 +1,25 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { m, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Bookmark, BookmarkCheck, CheckCircle2, ChevronLeft, Share2, XCircle } from 'lucide-react';
+import { Bookmark, BookmarkCheck, CheckCircle2, ChevronLeft, LayoutGrid, List, RotateCcw, Share2, Target, XCircle } from 'lucide-react';
 import { AnimatedProgressRing } from '../../design-system/primitives.jsx';
 import { playChime, playSoftTap, playTick } from '../../shared/sound.js';
 import { dbService } from '../../services/backend';
 import { RichMathText, getBilingualText } from '../../shared/content.jsx';
 import { extractQuestionSubject, getEffectiveMarking, formatCount } from '../../shared/testUtils';
+import { timeBuckets as computeTimeBuckets, chapterRadar as computeRadar, cutoffVerdict, overtimeThresholdSec, TIME_BUCKET_META } from '../../core/rank.js';
+import { fetchTestRankStats } from '../../data/rankService.js';
+
+function ordinalSuffix(n) {
+  const v = Math.abs(Math.round(Number(n) || 0)) % 100;
+  if (v >= 11 && v <= 13) return 'th';
+  return ['th', 'st', 'nd', 'rd'][Math.min(3, Math.abs(Math.round(Number(n) || 0)) % 10)] || 'th';
+}
+function fmtDuration(sec) {
+  const s = Math.round(Number(sec) || 0);
+  if (s <= 0) return '—';
+  const m = Math.floor(s / 60);
+  return m > 0 ? `${m}m ${String(s % 60).padStart(2, '0')}s` : `${s}s`;
+}
 
 const RK_SPRINGS = {
   layout: { type: 'spring', stiffness: 360, damping: 32, mass: 0.9 },
@@ -14,10 +28,22 @@ const RK_SPRINGS = {
 
 const EMPTY_RECORD = Object.freeze({});
 
-export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMistake, onBack, onRetake, RankConduitComponent, userId = null }) {
+export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMistake, onBack, onRetake, RankConduitComponent, userId = null, onJumpToChapterBlocks }) {
   const RankConduit = RankConduitComponent;
   const [filter, setFilter] = useState('All');
   const [lang, setLang] = useState('en');
+  const [viewMode, setViewMode] = useState('list'); // 'list' | 'grid'
+  const [rankStats, setRankStats] = useState(null);
+  const [reattemptOpen, setReattemptOpen] = useState({});
+  const [reattemptPicks, setReattemptPicks] = useState({});
+
+  // Official 1st-attempt field stats (§8.5 RPC) — null until migrated; UI stays honest.
+  useEffect(() => {
+    let alive = true;
+    if (!test?.id) return undefined;
+    fetchTestRankStats(test.id).then((s) => { if (alive) setRankStats(s); });
+    return () => { alive = false; };
+  }, [test?.id]);
   const toMetric = (value, fallback = 0) => {
     const numeric = Number(value);
     return Number.isFinite(numeric) ? numeric : fallback;
@@ -141,7 +167,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
 
       ctx.fillStyle = '#E6BE73';
       ctx.font = 'bold 18px sans-serif';
-      ctx.fillText('Practice free CBT Mocks & PYQs at rankvolt-app-gamma.vercel.app', 58, 548);
+      ctx.fillText(`Practice free CBT Mocks & PYQs at ${window.location.host}`, 58, 548);
 
       const url = c.toDataURL('image/png');
       const a = document.createElement('a');
@@ -159,7 +185,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
       canvas.height = 1920;
       const ctx = canvas.getContext('2d');
       const examName = String(test?.examName || test?.exam_id || attempt.examId || 'RankVolt Exam').replace(/[-_]/g, ' ');
-      const deepLink = `https://rankos-app-gamma.vercel.app/exam/${encodeURIComponent(test?.exam_id || attempt.examId || 'exams')}`;
+      const deepLink = `${window.location.origin}/exam/${encodeURIComponent(test?.exam_id || attempt.examId || 'exams')}`;
       const fastest = subjectBreakdown
         .filter((subject) => subject.avgSec !== null && subject.attempted > 0)
         .sort((a, b) => a.avgSec - b.avgSec)[0];
@@ -266,11 +292,6 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
     }
   };
 
-  const chartData = [
-    { name: 'Correct', value: correct, color: '#10B981' },
-    { name: 'Wrong', value: wrong, color: '#F43F5E' },
-    { name: 'Skipped', value: skipped, color: '#94A3B8' }
-  ];
 
   const testQuestions = useMemo(() => (Array.isArray(test?.questions) ? test.questions : []), [test?.questions]);
   const attemptQuestions = useMemo(() => (Array.isArray(attempt?.questions) ? attempt.questions : []), [attempt?.questions]);
@@ -393,12 +414,18 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
   }, [attempt.id, score, reducedMotion]);
 
   const rankEstimate = useMemo(() => {
-    if (scorePct >= 90) return { band: 'Top 1% · AIR League pace', percentile: '99th %ile est.' };
-    if (scorePct >= 80) return { band: 'Top 5% · Selection zone', percentile: '95th %ile est.' };
-    if (scorePct >= 68) return { band: 'Top 15% · Cutoff competitive', percentile: '85th %ile est.' };
-    if (scorePct >= 52) return { band: 'Top 35% · Climbing fast', percentile: '65th %ile est.' };
-    return { band: 'Base phase · Clear mistakes to surge', percentile: `${Math.max(10, scorePct)}th %ile est.` };
+    if (scorePct >= 90) return { band: 'Top 1% · AIR League pace' };
+    if (scorePct >= 80) return { band: 'Top 5% · Selection zone' };
+    if (scorePct >= 68) return { band: 'Top 15% · Cutoff competitive' };
+    if (scorePct >= 52) return { band: 'Top 35% · Climbing fast' };
+    return { band: 'Base phase · Clear mistakes to surge' };
   }, [scorePct]);
+
+  const percentileLabel = rankStats && rankStats.totalFirstAttempts > 0 && rankStats.percentile !== null
+    ? `${rankStats.percentile}${ordinalSuffix(rankStats.percentile)} percentile · ${rankStats.totalFirstAttempts} first attempts`
+    : attempt?.isFirstAttempt
+      ? 'Official 1st attempt locked for rank'
+      : 'Re-attempt · official rank stays with your 1st attempt';
 
   const totalQs = Math.max(0, correct + wrong + skipped);
   const totalQsForBar = Math.max(1, totalQs);
@@ -406,27 +433,43 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
   const wrongPctBar = Math.round((wrong / totalQsForBar) * 100);
   const skippedPctBar = Math.max(0, 100 - correctPctBar - wrongPctBar);
 
-  const slowestCount = questions.filter((q) => (questionTimes?.[q.id] || 0) >= 45).length;
+  const overtimeSec = overtimeThresholdSec(avgTimeSec);
+  const bookmarkedIds = useMemo(() => {
+    const ids = new Set(Array.isArray(attempt?.bookmarkedQuestions) ? attempt.bookmarkedQuestions : []);
+    (mistakes || []).forEach((mm) => {
+      if (mm.testId !== test?.id) return;
+      const qid = mm.question?.id ?? String(mm.key || '').split('__').pop();
+      if (qid) ids.add(qid);
+    });
+    return ids;
+  }, [attempt, mistakes, test?.id]);
 
-  const filteredQs = (filter === 'Slowest'
-    ? [...questions]
-        .filter((q) => (questionTimes?.[q.id] || 0) > 0)
-        .sort((a, b) => (questionTimes?.[b.id] || 0) - (questionTimes?.[a.id] || 0))
-    : questions.filter((q) => {
-        const sel = answers[q.id];
-        if (filter === 'Correct') return sel === q.correct_index;
-        if (filter === 'Wrong') return sel !== undefined && sel !== null && sel !== q.correct_index;
-        if (filter === 'Skipped') return sel === undefined || sel === null;
-        return true;
-      }));
+  const filteredQs = questions.filter((q) => {
+    const sel = answers[q.id];
+    const attempted = sel !== undefined && sel !== null;
+    if (filter === 'Wrong') return attempted && sel !== q.correct_index;
+    if (filter === 'Unattempted') return !attempted;
+    if (filter === 'Bookmarked') return bookmarkedIds.has(q.id);
+    if (filter === 'Overtime') return (Number(questionTimes?.[q.id]) || 0) > overtimeSec;
+    return true;
+  });
 
   const filterCounts = {
     All: questions.length,
-    Wrong: wrong || 0,
-    Correct: correct || 0,
-    Skipped: skipped || 0,
-    Slowest: slowestCount
+    Wrong: questions.filter((q) => { const s = answers[q.id]; return s !== undefined && s !== null && s !== q.correct_index; }).length,
+    Unattempted: questions.filter((q) => answers[q.id] === undefined || answers[q.id] === null).length,
+    Bookmarked: questions.filter((q) => bookmarkedIds.has(q.id)).length,
+    Overtime: questions.filter((q) => (Number(questionTimes?.[q.id]) || 0) > overtimeSec).length
   };
+
+  const bucketCounts = useMemo(() => computeTimeBuckets(attempt, questions), [attempt, questions]);
+  const radarRows = useMemo(() => computeRadar(attempt, questions, {
+    subjectOf: (q) => extractQuestionSubject(q, test?.subject || 'General'),
+    fallbackSubject: test?.subject || 'General',
+    marks: test ? getEffectiveMarking(test) : { positive: 1, negative: 0 }
+  }), [attempt, questions, test]);
+  const cutoff = cutoffVerdict(score, test?.cutoff_benchmark);
+  const myTimeSec = Number(attempt?.timeTakenSec) > 0 ? Number(attempt.timeTakenSec) : avgTimeSec * Math.max(1, totalQs);
 
   return (
     <div data-mood="reward" className="min-h-screen max-w-4xl mx-auto px-4 pt-5 pb-28 space-y-5">
@@ -490,12 +533,6 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
 
       {/* REWARD STAGE HERO: PHASE 1 (SCORE COUNT-UP) + PHASE 2 (RANK ESTIMATE & CONDUIT) */}
       <section className="navy-card rk-reward-stage p-5 sm:p-7 space-y-6 relative overflow-hidden">
-        <img
-          src="/art/nova-hero-eclipse.webp"
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover object-right opacity-35 pointer-events-none"
-        />
         <div
           aria-hidden="true"
           className="absolute inset-0 pointer-events-none"
@@ -536,7 +573,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
                   / {maxScore}
                 </span>
               </div>
-              <p className="text-xs font-semibold text-[#FAEAAC]">{rankEstimate.percentile}</p>
+              <p className="text-xs font-semibold text-[#FAEAAC]">{percentileLabel}</p>
             </div>
           </div>
 
@@ -563,11 +600,11 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="rk-caption text-white/60">Estimated Standing</p>
+                  <p className="rk-caption text-white/60">{rankStats ? 'Official Standing' : 'Estimated Standing'}</p>
                   <p className="font-display text-[18px] font-bold text-[#F3D999] mt-0.5">{rankEstimate.band}</p>
                 </div>
                 <span className="font-mono-num rk-caption font-bold px-3 py-1 rounded-rk-sm bg-white/10 text-white">
-                  {rankEstimate.percentile}
+                  {percentileLabel}
                 </span>
               </div>
 
@@ -628,6 +665,109 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
                 </div>
               </div>
             </section>
+
+            {/* You vs Average vs Topper + Cutoff Benchmark (Phase 3) */}
+            <section className="rk-surface p-4 sm:p-5 space-y-3.5" aria-label="You versus average and topper">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <h2 className="font-display text-[16px] font-bold">You vs Average vs Topper</h2>
+                {attempt?.isFirstAttempt ? (
+                  <span className="pill-mint rk-caption font-bold px-2.5 py-1 rounded-rk-sm">Official 1st attempt</span>
+                ) : (
+                  <span className="rk-pill-neutral rk-caption font-bold px-2.5 py-1 rounded-rk-sm">Re-attempt · rank locked</span>
+                )}
+              </div>
+              <div className="grid grid-cols-3 gap-2.5">
+                <div className="rk-surface-sunken p-3 space-y-1 text-center">
+                  <p className="rk-caption font-bold" style={{ color: 'var(--rk-accent)' }}>YOU</p>
+                  <p className="font-mono-num text-xl font-extrabold">{score}</p>
+                  <p className="rk-caption text-[var(--rk-muted)]">{fmtDuration(myTimeSec)}</p>
+                </div>
+                <div className="rk-surface-sunken p-3 space-y-1 text-center">
+                  <p className="rk-caption font-bold text-[var(--rk-text-2)]">AVERAGE</p>
+                  <p className="font-mono-num text-xl font-extrabold">{rankStats?.avgScore ?? '—'}</p>
+                  <p className="rk-caption text-[var(--rk-muted)]">{rankStats ? fmtDuration(rankStats.avgTimeSec) : '—'}</p>
+                </div>
+                <div className="rk-surface-sunken p-3 space-y-1 text-center">
+                  <p className="rk-caption font-bold text-[var(--rk-gold-ink, var(--rk-accent))]">TOPPER</p>
+                  <p className="font-mono-num text-xl font-extrabold">{rankStats?.topScore ?? '—'}</p>
+                  <p className="rk-caption text-[var(--rk-muted)]">{rankStats ? fmtDuration(rankStats.topTimeSec) : '—'}</p>
+                </div>
+              </div>
+              {rankStats && rankStats.totalFirstAttempts > 0 ? (
+                <p className="rk-caption text-[var(--rk-muted)]">
+                  Based on {rankStats.totalFirstAttempts} official 1st attempts
+                  {rankStats.myRank ? ` · your rank #${rankStats.myRank}` : ''}
+                  {rankStats.percentile !== null ? ` · ${rankStats.percentile}${ordinalSuffix(rankStats.percentile)} percentile` : ''}
+                </p>
+              ) : (
+                <p className="rk-caption text-[var(--rk-muted)]">
+                  Field comparisons unlock once official 1st attempts open for this paper — your score is saved either way.
+                </p>
+              )}
+              {cutoff && (
+                <div className="space-y-1.5 pt-1">
+                  <div className="flex items-center justify-between rk-caption font-bold gap-2">
+                    <span style={{ color: cutoff.cleared ? 'var(--rk-success-ink)' : 'var(--rk-danger-ink)' }}>
+                      {cutoff.cleared ? `Cleared cutoff by ${cutoff.diff} marks` : `Missed cutoff by ${cutoff.diff} marks`}
+                    </span>
+                    <span className="text-[var(--rk-muted)] shrink-0">Benchmark {cutoff.benchmark}</span>
+                  </div>
+                  <div className="relative w-full h-2.5 rounded-full bg-[var(--rk-surface-3)]" role="img" aria-label={`Score ${score} against cutoff benchmark ${cutoff.benchmark}`}>
+                    <div className="h-full rounded-full transition-all" style={{ width: `${Math.min(100, Math.max(0, scorePct))}%`, backgroundColor: cutoff.cleared ? 'var(--rk-success)' : 'var(--rk-danger)' }} />
+                    <div className="absolute -top-1 -bottom-1 w-[3px] rounded" style={{ left: `${maxScore > 0 ? Math.min(100, (cutoff.benchmark / maxScore) * 100) : 0}%`, backgroundColor: 'var(--rk-ink)' }} aria-hidden="true" />
+                  </div>
+                </div>
+              )}
+            </section>
+
+            {/* Time-vs-Accuracy Buckets (Phase 3) */}
+            <section className="rk-surface p-4 sm:p-5 space-y-3.5" aria-label="Time versus accuracy buckets">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-display text-[16px] font-bold">Time vs Accuracy</h2>
+                <span className="rk-caption text-[var(--rk-muted)]">Overtime &gt; {overtimeSec}s/Q</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                {['fastCorrect', 'overtimeCorrect', 'sillyMistake', 'timeSink'].map((b) => (
+                  <div key={b} className="rk-surface-sunken p-3 space-y-0.5">
+                    <p className="rk-caption font-bold">{TIME_BUCKET_META[b].label}</p>
+                    <p className="font-mono-num text-lg font-extrabold">{bucketCounts[b] || 0}</p>
+                    <p className="rk-caption text-[var(--rk-muted)]">{TIME_BUCKET_META[b].hint}</p>
+                  </div>
+                ))}
+              </div>
+              {bucketCounts.skipped > 0 ? (
+                <p className="rk-caption text-[var(--rk-muted)]">{bucketCounts.skipped} skipped — unattempted questions hide marks you already know.</p>
+              ) : null}
+            </section>
+
+            {/* Strong / Weak Radar → 1-tap into 20-Q Blocks (Phase 3) */}
+            {radarRows.some((r) => r.attempted > 0) && (
+              <section className="rk-surface p-4 sm:p-5 space-y-3" aria-label="Strong and weak chapters">
+                <h2 className="font-display text-[16px] font-bold">Strong / Weak Radar</h2>
+                <div className="space-y-2.5">
+                  {radarRows.filter((r) => r.attempted > 0).slice(0, 6).map((r, ri) => (
+                    <div key={r.subject} className="rk-surface-sunken p-3 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rk-body font-bold truncate">
+                          {ri === 0 ? 'Weakest · ' : ''}{r.subject}
+                        </span>
+                        <span className="font-mono-num rk-caption font-bold shrink-0">{r.accuracy}% · {r.correct}/{r.total}</span>
+                      </div>
+                      <div className="w-full h-2 rounded-rk-sm bg-[var(--rk-surface-3)] overflow-hidden">
+                        <div className="h-full rounded-rk-sm" style={{ width: `${r.accuracy}%`, backgroundColor: r.accuracy >= 70 ? 'var(--rk-success)' : r.accuracy >= 45 ? 'var(--rk-action)' : 'var(--rk-danger)' }} />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => { playTick(); onJumpToChapterBlocks?.(test?.exam_id || attempt?.examId, r.subject); }}
+                        className="rk-btn-secondary rk-press rk-focus-ring min-h-[40px] px-3.5 rounded-full rk-caption font-bold inline-flex items-center gap-1.5"
+                      >
+                        <Target size={13} aria-hidden="true" /> Practice {r.subject} blocks
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
 
             {/* Subject-wise Breakdown (when multi-subject paper) */}
             {subjectBreakdown.length > 1 && (
@@ -698,8 +838,28 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
               <section className={`space-y-4 ${lang === 'hi' ? 'rk-lang-hi' : ''}`}>
                 <div className="flex flex-wrap items-center justify-between gap-2.5">
                   <h2 className="font-display text-[18px] font-bold">Question Review</h2>
+                  <div className="rk-surface-sunken p-1 rounded-full flex items-center gap-1 border border-[var(--rk-border)] shrink-0" role="group" aria-label="Solution layout">
+                    <button
+                      type="button"
+                      onClick={() => { playTick(); setViewMode('list'); }}
+                      aria-pressed={viewMode === 'list'}
+                      aria-label="List view"
+                      className={`rk-focus-ring min-h-[38px] px-3 rounded-full rk-caption font-bold flex items-center gap-1.5 ${viewMode === 'list' ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
+                    >
+                      <List size={14} aria-hidden="true" /> List
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { playTick(); setViewMode('grid'); }}
+                      aria-pressed={viewMode === 'grid'}
+                      aria-label="Grid view"
+                      className={`rk-focus-ring min-h-[38px] px-3 rounded-full rk-caption font-bold flex items-center gap-1.5 ${viewMode === 'grid' ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
+                    >
+                      <LayoutGrid size={14} aria-hidden="true" /> Grid
+                    </button>
+                  </div>
                   <div className="rk-surface-sunken p-1 rounded-full flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full border border-[var(--rk-border)]">
-                    {['All', 'Wrong', 'Correct', 'Skipped', ...(slowestCount > 0 ? ['Slowest'] : [])].map((f) => {
+                    {['All', 'Wrong', 'Unattempted', 'Bookmarked', 'Overtime'].map((f) => {
                       const active = filter === f;
                       return (
                         <button
@@ -725,7 +885,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
                   </div>
                 </div>
 
-                <div className="rk-scroll-list space-y-3.5">
+                <div className={viewMode === 'grid' ? 'grid sm:grid-cols-2 gap-3.5' : 'rk-scroll-list space-y-3.5'}>
                   {filteredQs.map((q, idx) => {
                     const sel = answers[q.id];
                     const isCorrect = sel === q.correct_index;
@@ -801,6 +961,50 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
                             );
                           })}
                         </div>
+
+                        {!isCorrect && (
+                          <div className="space-y-2">
+                            {reattemptOpen[q.id] ? (
+                              <>
+                                <p className="rk-caption font-bold text-[var(--rk-muted)]">Reattempt — pick again. This never changes your official 1st-attempt score.</p>
+                                <div className="grid grid-cols-2 gap-2" role="group" aria-label="Reattempt options">
+                                  {(q.options[lang] || q.options.en).map((opt, oIdx) => {
+                                    const picked = reattemptPicks[q.id] === oIdx;
+                                    const right = oIdx === q.correct_index;
+                                    return (
+                                      <button
+                                        key={oIdx}
+                                        type="button"
+                                        disabled={picked}
+                                        aria-pressed={picked}
+                                        onClick={() => { playTick(); setReattemptPicks((prev) => ({ ...prev, [q.id]: oIdx })); if (right) playChime(); }}
+                                        className={`rk-focus-ring min-h-[48px] px-3 py-2 rounded-rk-sm rk-body font-semibold text-left border ${picked ? (right ? 'pill-mint' : 'pill-coral') : 'rk-btn-secondary'}`}
+                                      >
+                                        <span className="font-mono-num font-bold mr-1.5">{String.fromCharCode(65 + oIdx)}.</span>
+                                        <RichMathText text={opt} />
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                                {reattemptPicks[q.id] !== undefined && (
+                                  <p className={`rk-caption font-bold ${reattemptPicks[q.id] === q.correct_index ? 'text-[var(--rk-success-ink)]' : 'text-[var(--rk-danger-ink)]'}`}>
+                                    {reattemptPicks[q.id] === q.correct_index
+                                      ? 'Correct on reattempt — recovery locked in. Official rank still uses your 1st attempt.'
+                                      : 'Not quite — read the solution below, then drill it from the Mistake Vault.'}
+                                  </p>
+                                )}
+                              </>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => { playTick(); setReattemptOpen((prev) => ({ ...prev, [q.id]: true })); }}
+                                className="rk-btn-secondary rk-press rk-focus-ring min-h-[44px] px-4 rounded-full rk-caption font-bold inline-flex items-center gap-1.5"
+                              >
+                                <RotateCcw size={14} aria-hidden="true" /> Reattempt this question
+                              </button>
+                            )}
+                          </div>
+                        )}
 
                         <div className="pill-mint rounded-rk-sm p-3.5 space-y-1">
                           <p className="rk-caption font-bold">{lang === 'hi' ? '10-सेकंड शॉर्ट ट्रिक' : '10-Second Short Trick'}</p>

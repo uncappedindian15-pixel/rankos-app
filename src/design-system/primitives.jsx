@@ -3,7 +3,7 @@
  * Lightweight replacements for the deleted src/ultra/motion + HomeComponents
  * helpers. Transform/opacity motion only (framer-motion m.* where already used).
  */
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { m } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
 

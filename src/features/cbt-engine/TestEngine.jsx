@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import {
   AlertTriangle,
@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Clock,
   Flag,
   Grid,
   Lightbulb,
@@ -23,6 +22,7 @@ import { RichMathText, getBilingualText } from '../../shared/content.jsx';
 import { extractQuestionSubject, getEffectiveMarking, formatCount } from '../../shared/testUtils';
 import { offlineCache, ACTIVE_TEST_KEY } from '../../services/offlineCache';
 import { QuestionPalette } from './QuestionPalette.jsx';
+import { submitQuestionReport } from '../../data/rankService.js';
 import { StopwatchPill } from './StopwatchPill.jsx';
 
 const RK_SPRINGS = {
@@ -134,6 +134,9 @@ export function TestEngineScreen({
   const [showPaletteMobile, setShowPaletteMobile] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [showExitModal, setShowExitModal] = useState(false);
+  const [showReport, setShowReport] = useState(false);
+  const [reportNote, setReportNote] = useState('');
+  const [reportBusy, setReportBusy] = useState(false);
   const [slideDir, setSlideDir] = useState(1);
 
   const swipeStartRef = useRef(null);
@@ -308,6 +311,27 @@ export function TestEngineScreen({
     setShowSubmitModal(true);
   }, []);
 
+  const handleSubmitReport = useCallback(async () => {
+    if (!currentQ || reportBusy) return;
+    setReportBusy(true);
+    try {
+      const res = await submitQuestionReport({
+        testId: test.id,
+        questionId: currentQ.id,
+        questionKey: `${test.id}__${currentQ.id}`,
+        note: reportNote,
+      });
+      showToast(res.sent ? 'Report sent — thank you, we will fix it.' : 'Report noted on this device — will sync when reports open.', 'success');
+      playSuccess();
+      setReportNote('');
+      setShowReport(false);
+    } catch {
+      showToast('Could not send report just now.', 'error');
+    } finally {
+      setReportBusy(false);
+    }
+  }, [currentQ, reportBusy, reportNote, showToast, test.id]);
+
   // Auto-scroll active question button into view inside the desktop & mobile palettes
   useEffect(() => {
     const dBtn = desktopPaletteBtnRefs.current[currentIndex];
@@ -391,10 +415,16 @@ export function TestEngineScreen({
       accuracy,
       avgTimeSec,
       questionTimes: finalQTimes,
-      answers
+      answers,
+      mode,
+      bookmarkedQuestions: [...new Set((mistakes || [])
+        .filter((m) => m.testId === test.id)
+        .map((m) => m.question?.id ?? String(m.key || '').split('__').pop())
+        .filter(Boolean))],
+      markedQuestions: Object.keys(marked).filter((id) => marked[id])
     };
     onSubmit(fallbackAttempt);
-  }, [answers, currentQ, marksNegative, marksPositive, onSubmit, questionTimes, questions, serverBacked, test]);
+  }, [answers, currentQ, marked, marksNegative, marksPositive, mistakes, mode, onSubmit, questionTimes, questions, serverBacked, test]);
 
 
   useEffect(() => {
@@ -431,15 +461,19 @@ export function TestEngineScreen({
   // Report internal sub-depth to App so Start Test Now & Palette/Modals get genuine user-activated hash entries
   useEffect(() => {
     if (!onBackDepthChange) return undefined;
-    const depth = (!showStartBrief ? 1 : 0) + (showPaletteMobile || showSubmitModal || showExitModal ? 1 : 0);
+    const depth = (!showStartBrief ? 1 : 0) + (showPaletteMobile || showSubmitModal || showExitModal || showReport ? 1 : 0);
     onBackDepthChange(depth);
     return () => onBackDepthChange(0);
-  }, [onBackDepthChange, showStartBrief, showPaletteMobile, showSubmitModal, showExitModal]);
+  }, [onBackDepthChange, showStartBrief, showPaletteMobile, showSubmitModal, showExitModal, showReport]);
 
   // Handle phone hardware Back inside Test Engine safely (never lose a live timed test accidentally!)
   useEffect(() => {
     if (!registerBackHandler) return undefined;
     return registerBackHandler(() => {
+      if (showReport) {
+        setShowReport(false);
+        return true;
+      }
       if (showPaletteMobile) {
         setShowPaletteMobile(false);
         return true;
@@ -459,11 +493,11 @@ export function TestEngineScreen({
       requestExit();
       return true;
     });
-  }, [registerBackHandler, showPaletteMobile, showSubmitModal, showExitModal, showStartBrief, onExit, requestExit]);
+  }, [registerBackHandler, showPaletteMobile, showReport, showSubmitModal, showExitModal, showStartBrief, onExit, requestExit]);
 
   useEffect(() => {
     const onKeyDown = (e) => {
-      if (showStartBrief || showSubmitModal || showExitModal || !currentQ) return;
+      if (showStartBrief || showSubmitModal || showExitModal || showReport || !currentQ) return;
       if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
       if (['1', '2', '3', '4'].includes(e.key)) handleToggleOption(Number(e.key) - 1);
       else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'n') handleGoNext();
@@ -475,7 +509,7 @@ export function TestEngineScreen({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [currentQ, handleGoNext, handleGoPrev, handleToggleOption, showStartBrief, showSubmitModal, showExitModal]);
+  }, [currentQ, handleGoNext, handleGoPrev, handleToggleOption, showExitModal, showReport, showStartBrief, showSubmitModal]);
 
   const selectedOpt = currentQ ? answers[currentQ.id] : undefined;
   const isPracticeAnswered = mode === 'practice' && selectedOpt !== undefined && Number.isInteger(currentQ?.correct_index);
@@ -702,13 +736,22 @@ export function TestEngineScreen({
                   onClick={() => {
                     isSavedMistake ? playSoftTap() : playChime();
                     onToggleMistake(test.id, test.exam_id, currentSubject, currentQ);
-                    showToast(isSavedMistake ? 'Removed from Mistake Vault' : 'Saved to Mistake Vault', 'info');
+                    showToast(isSavedMistake ? 'Bookmark removed' : 'Bookmarked — saved to Mistake Vault', 'info');
                   }}
-                  aria-label={isSavedMistake ? 'Remove from Mistake Vault' : 'Save to Mistake Vault'}
+                  aria-label={isSavedMistake ? 'Remove bookmark' : 'Bookmark this question'}
                   className={`min-h-[36px] px-2.5 rounded-rk-sm rk-caption font-bold flex items-center gap-1 ${isSavedMistake ? 'pill-coral' : 'rk-btn-secondary'}`}
                 >
                   <Bookmark size={13} />
-                  <span>{isSavedMistake ? 'Saved' : 'Save'}</span>
+                  <span>{isSavedMistake ? 'Bookmarked' : 'Bookmark'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { playTick(); setShowReport(true); }}
+                  aria-label="Report a typo or error in this question"
+                  className="rk-btn-secondary min-h-[36px] px-2.5 rounded-rk-sm rk-caption font-bold flex items-center gap-1.5"
+                >
+                  <Flag size={13} />
+                  <span className="hidden xs:inline">Report</span>
                 </button>
               </div>
             </div>
@@ -919,6 +962,69 @@ export function TestEngineScreen({
           </div>
         </div>
       </footer>
+
+      {/* QUESTION REPORT (typo / error flag → question_reports, §8.7 draft) */}
+      <AnimatePresence>
+        {showReport && (
+          <m.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          >
+            <button
+              type="button"
+              aria-label="Close report dialog"
+              onClick={() => { playTick(); setShowReport(false); }}
+              className="absolute inset-0 w-full h-full cursor-default"
+            />
+            <m.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Report question"
+              initial={{ opacity: 0, scale: 0.95, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 8 }}
+              transition={RK_SPRINGS.layout}
+              className="relative rk-surface w-full max-w-md p-5 space-y-3.5"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <h2 className="font-display text-base font-extrabold" style={{ color: 'var(--rk-ink)' }}>Report this question</h2>
+                  <p className="rk-caption mt-0.5" style={{ color: 'var(--rk-muted)' }}>Typo, wrong option or wrong answer key? Tell us — it goes straight to the review queue.</p>
+                </div>
+                <button type="button" onClick={() => { playTick(); setShowReport(false); }} aria-label="Close" className="rk-btn-secondary min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center shrink-0">
+                  <X size={16} />
+                </button>
+              </div>
+              <label htmlFor="rv-report-note" className="rk-caption font-bold block" style={{ color: 'var(--rk-muted)' }}>What is wrong? (optional)</label>
+              <textarea
+                id="rv-report-note"
+                value={reportNote}
+                onChange={(e) => setReportNote(e.target.value)}
+                rows={3}
+                maxLength={500}
+                placeholder="e.g. Option B text is cut off in Hindi"
+                className="rk-inset w-full rounded-rk-sm px-3.5 py-3 text-sm font-medium outline-none resize-none"
+                style={{ color: 'var(--rk-ink)' }}
+              />
+              <div className="flex gap-2.5">
+                <button type="button" onClick={() => { playTick(); setShowReport(false); }} className="rk-btn-secondary rk-press rk-focus-ring flex-1 min-h-[48px] rounded-full rk-caption font-bold">
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={reportBusy}
+                  onClick={() => { void handleSubmitReport(); }}
+                  className="rk-btn-primary rk-press rk-focus-ring flex-1 min-h-[48px] rounded-full rk-caption font-bold disabled:opacity-50"
+                >
+                  {reportBusy ? 'Sending…' : 'Send report'}
+                </button>
+              </div>
+            </m.div>
+          </m.div>
+        )}
+      </AnimatePresence>
 
       {/* Cinematic Pre-Test Exam Hall Admit Launchpad */}
       <AnimatePresence>

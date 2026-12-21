@@ -4,7 +4,6 @@
  * a zero-asset inline SVG monogram, with 6 clean Defence & Aviation vector
  * badges students can pick. No image requests, no SW precache bloat.
  */
-import React from 'react';
 import { Plane, Shield, Compass, Anchor, Cpu, GraduationCap } from 'lucide-react';
 
 export const DEFENCE_BADGES = [

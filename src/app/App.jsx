@@ -5,9 +5,9 @@ import { LoginScreen } from '../features/auth/LoginScreen.jsx';
 import { ExamPicker } from '../features/auth/ExamPicker.jsx';
 import { getBrowserEnv } from '../utils/browserEnv';
 import { ScrollToTopPill, SculptedEmptyState, AppToast } from '../design-system/primitives.jsx';
-import { userVoteKey } from '../shared/sessionSafety';
 import { playTick } from '../shared/sound.js';
 import { EXAMS, EXAM_IDS } from '../core/exams.js';
+import { classifyCompletion } from '../core/rank.js';
 import { getEffectiveMarking, getTestQuestionCount } from '../core/marking.js';
 import { EXAM_CHAPTER_REGISTRY } from '../core/syllabi.js';
 import { isSubjectWisePyq, compareFullPyqs, compareSubjectWisePyqs, formatCleanTestTitle, getTestAttemptSummary, extractQuestionSubject } from '../core/examHelpers.js';
@@ -41,7 +41,6 @@ const LazyOwnerAdminStudio = React.lazy(() => import('../features/admin/OwnerAdm
 const INITIAL_EXAMS = EXAMS;
 import {
   Home,
-  Cloud,
   Loader2,
   BookOpen,
   Layers,
@@ -52,7 +51,6 @@ import {
   Flame,
   Target,
   Sparkles,
-  Check,
   Edit3,
   LogOut,
   Play,
@@ -64,7 +62,6 @@ import {
   Globe,
   Scale,
   Smartphone,
-  Lock,
 } from 'lucide-react';
 
 const UI_I18N = {
@@ -98,65 +95,10 @@ function getISOWeekKey(date = new Date()) {
 
 // Official Exam-Authentic Marking Schemes (fallback if omitted in any JSON)
 // ================================================================
-function detectDeviceType() {
-  if (typeof window === 'undefined') return 'Desktop';
-  const ua = navigator.userAgent || '';
-  if (/android|iphone|ipad|ipod|mobile/i.test(ua) || window.innerWidth < 768) return 'Mobile';
-  return 'Desktop';
-}
 
-function toTimestampMs(val) {
-  if (!val) return 0;
-  if (typeof val === 'number') return val;
-  if (typeof val === 'string') {
-    const t = Date.parse(val);
-    return Number.isNaN(t) ? 0 : t;
-  }
-  if (typeof val === 'object' && typeof val.seconds === 'number') return val.seconds * 1000;
-  if (typeof val === 'object' && typeof val.toMillis === 'function') return val.toMillis();
-  return 0;
-}
 
-function formatRelativeTime(val) {
-  const ms = toTimestampMs(val);
-  if (!ms) return 'Unknown';
-  const diff = Math.max(0, Date.now() - ms);
-  const mins = Math.floor(diff / 60000);
-  if (mins < 2) return 'Just now';
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  const days = Math.floor(hrs / 24);
-  if (days < 7) return `${days}d ago`;
-  return new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-}
 
-function downloadCsvFile(filename, headers, rows) {
-  try {
-    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const csv = [headers.map(esc).join(','), ...rows.map((r) => r.map(esc).join(','))].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  } catch {}
-}
 
-function getWeeklyResetCountdown() {
-  const now = new Date();
-  const day = now.getDay(); // 0 Sun, 1 Mon...
-  const daysToMon = day === 0 ? 1 : 8 - day;
-  const nextMon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysToMon, 0, 0, 0, 0);
-  const diffMs = Math.max(0, nextMon.getTime() - now.getTime());
-  const d = Math.floor(diffMs / 86400000);
-  const h = Math.floor((diffMs % 86400000) / 3600000);
-  return `${d}d ${h}h`;
-}
 
 // ================================================================
 // 6 Defence & Aviation vector badges (Phase 1, decision D4) — zero image assets.
@@ -184,28 +126,7 @@ function getRankTier(xp = 0, attempts = [], streak = 0) {
   };
 }
 
-function copyTextSafe(text) {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    return navigator.clipboard.writeText(text).then(() => true).catch(() => fallbackCopy(text));
-  }
-  return Promise.resolve(fallbackCopy(text));
-}
 
-function fallbackCopy(text) {
-  try {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(ta);
-    return ok;
-  } catch {
-    return false;
-  }
-}
 
 function downloadJsonFile(filename, data) {
   try {
@@ -223,12 +144,6 @@ function downloadJsonFile(filename, data) {
   }
 }
 
-function getGreetingPrefix() {
-  const hr = new Date().getHours();
-  if (hr < 12) return 'Good morning';
-  if (hr < 17) return 'Good afternoon';
-  return 'Good evening';
-}
 
 // ================================================================
 
@@ -328,42 +243,6 @@ function createDefaultState() {
 // ================================================================
 // CUSTOM SVG EMBLEM, GOOGLE ICON, ACCURACY RING & CONFETTI BURST
 // ================================================================
-function RankvoltEmblem({ size = 44, uid = 'main', isDark = false }) {
-  const gLeft = `rkLeft_${uid}`;
-  const gRight = `rkRight_${uid}`;
-  const gPrism = `rkPrism_${uid}`;
-  const gShadow = `rkDrop_${uid}`;
-  return (
-    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id={gLeft} x1="8" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor={isDark ? "#F5D993" : "#4936D1"} />
-          <stop offset="55%" stopColor={isDark ? "#CFA14E" : "#6352F5"} />
-          <stop offset="100%" stopColor={isDark ? "#8D6322" : "#3B28B5"} />
-        </linearGradient>
-        <linearGradient id={gRight} x1="16" y1="8" x2="54" y2="48" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor={isDark ? "#FFF2CC" : "#B2A5FF"} />
-          <stop offset="55%" stopColor={isDark ? "#E2BC6D" : "#7C6CFF"} />
-          <stop offset="100%" stopColor={isDark ? "#A97D33" : "#5542EC"} />
-        </linearGradient>
-        <linearGradient id={gPrism} x1="22" y1="10" x2="44" y2="46" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.98" />
-          <stop offset="65%" stopColor={isDark ? "#FEF3C7" : "#EDE9FE"} stopOpacity="0.92" />
-          <stop offset="100%" stopColor={isDark ? "#E6C77E" : "#C4B5FD"} stopOpacity="0.78" />
-        </linearGradient>
-        <filter id={gShadow} x="-15%" y="-15%" width="130%" height="130%">
-          <feDropShadow dx="0" dy="3" stdDeviation="2.5" floodColor={isDark ? "#DFB96E" : "#5542EC"} floodOpacity="0.34" />
-        </filter>
-      </defs>
-      <g filter={`url(#${gShadow})`}>
-        <path d="M32 6C21 15 11 26 9 36C18 33 25 36 32 58C29 41 31 25 32 6Z" fill={`url(#${gLeft})`} />
-        <path d="M32 6C43 15 53 26 55 36C46 33 39 36 32 58C35 41 33 25 32 6Z" fill={`url(#${gRight})`} />
-        <path d="M32 11L44 27.5L32 42L20 27.5L32 11Z" fill={`url(#${gPrism})`} />
-        <path d="M32 18L37.5 27.5L32 35L26.5 27.5L32 18Z" fill={`url(#${gLeft})`} fillOpacity="0.90" />
-      </g>
-    </svg>
-  );
-}
 
 function GoogleGIcon() {
   return (
@@ -382,52 +261,6 @@ const RK_SPRINGS = {
   reward: { type: 'spring', stiffness: 180, damping: 20, mass: 1.0 }
 };
 
-function AccuracyRing({ value = 0, size = 76, isDark = false, onDark = false }) {
-  const clamped = Math.max(0, Math.min(100, Math.round(value)));
-  const stroke = 6;
-  const radius = (size - stroke) / 2;
-  const circ = 2 * Math.PI * radius;
-  const offset = circ - (clamped / 100) * circ;
-  const strokeColor =
-    clamped >= 75
-      ? (isDark || onDark ? '#22C58B' : '#0D8A61')
-      : clamped >= 50
-        ? '#6352F5'
-        : clamped > 0
-          ? (isDark || onDark ? '#F45572' : '#D12C4E')
-          : (isDark || onDark ? 'rgba(245,240,230,0.2)' : 'rgba(20,18,38,0.16)');
-  const trackColor = onDark
-    ? 'rgba(255,255,255,0.14)'
-    : isDark
-      ? 'rgba(245,240,230,0.10)'
-      : 'rgba(20,18,38,0.08)';
-
-  return (
-    <div className="relative inline-flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
-        <circle cx={size / 2} cy={size / 2} r={radius} stroke={trackColor} strokeWidth={stroke} fill="none" />
-        <m.circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          stroke={strokeColor}
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          fill="none"
-          strokeDasharray={circ}
-          initial={{ strokeDashoffset: circ }}
-          animate={{ strokeDashoffset: offset }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className={`font-mono-num text-base font-bold leading-none ${onDark ? 'text-white' : 'text-[var(--rk-ink)]'}`}>
-          {clamped}%
-        </span>
-      </div>
-    </div>
-  );
-}
 
 const RANK_JOURNEY_TIERS = RANKVOLT_LEVEL_TIERS.map((tier) => ({
   level: tier.level,
@@ -638,81 +471,7 @@ function RankConduit({
   );
 }
 
-function RankJourneyRoadmap({ xp = 0, rankTier, isDark = false }) {
-  return <RankConduit xp={xp} rankTier={rankTier} variant="hero" isDark={isDark} />;
-}
 
-function WeeklyActivityStrip({ attempts = [], streakDays = 0, isDark = false }) {
-  const days = useMemo(() => {
-    const out = [];
-    const today = new Date();
-    const dayLetters = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
-      const key = getLocalDateKey(d);
-      const dayAttempts = attempts.filter((a) => a.date && getLocalDateKey(new Date(a.date)) === key);
-      const solved = dayAttempts.reduce((acc, a) => acc + (a.correct || 0) + (a.wrong || 0), 0);
-      out.push({
-        key,
-        label: dayLetters[d.getDay()],
-        isToday: i === 0,
-        active: dayAttempts.length > 0,
-        count: dayAttempts.length,
-        solved
-      });
-    }
-    return out;
-  }, [attempts]);
-
-  const activeDays = days.filter((d) => d.active).length;
-  const weekSolved = days.reduce((acc, d) => acc + d.solved, 0);
-
-  return (
-    <div className="rk-surface p-4 space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-rk-sm rk-pill-gold flex items-center justify-center shrink-0">
-            <Flame size={16} />
-          </div>
-          <div className="min-w-0">
-            <p className="rk-body font-bold truncate">Last 7 days</p>
-            <p className="rk-caption text-[var(--rk-muted)] truncate">
-              <span className="font-mono-num font-bold text-[var(--rk-ink)]">{formatCount(streakDays, 'day')}</span> streak · <span className="font-mono-num font-bold text-[var(--rk-ink)]">{formatCount(weekSolved, 'question', 'questions')}</span> solved
-            </p>
-          </div>
-        </div>
-        <span className="rk-pill-gold font-mono-num rk-caption font-bold px-2.5 py-1 rounded-rk-sm shrink-0">
-          {activeDays}/7d
-        </span>
-      </div>
-      <div className="grid grid-cols-7 gap-2">
-        {days.map((d) => (
-          <div
-            key={d.key}
-            title={`${d.key}: ${d.count} test(s), ${d.solved} Qs`}
-            className={`rounded-rk-sm py-2 flex flex-col items-center justify-center gap-1.5 border ${
-              d.active
-                ? 'rk-pill-gold'
-                : d.isToday
-                  ? 'border-dashed border-[var(--rk-action-border)] bg-[var(--rk-surface-2)] text-[var(--rk-ink)]'
-                  : 'border-[var(--rk-border)] bg-[var(--rk-surface-2)] text-[var(--rk-muted)]'
-            }`}
-          >
-            <span className="text-[11px] font-bold">{d.label}</span>
-            <span
-              className="w-2 h-2 rounded-full"
-              style={{
-                backgroundColor: d.active
-                  ? (isDark ? '#DFB96E' : '#B8862D')
-                  : 'var(--rk-border-strong)'
-              }}
-            />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 function ConfettiBurst({ active }) {
   if (!active) return null;
@@ -833,6 +592,8 @@ export default function App() {
   const [selectedExamId, setSelectedExamId] = useState(null);
   const [examInnerTab, setExamInnerTab] = useState('mock');
   const [examInitialFolder, setExamInitialFolder] = useState(null);
+  const [workspaceJump, setWorkspaceJump] = useState(null); // {examId, subject, slug, at} — Scorecard radar deep-link
+
   const [activeNoteId, setActiveNoteId] = useState(null);
   const [showAvatarPicker, setShowAvatarPicker] = useState(false);
   const [showQuickSearch, setShowQuickSearch] = useState(false);
@@ -896,15 +657,6 @@ export default function App() {
     setTimeout(() => setShowConfetti(false), 2600);
   }, []);
 
-  const awardXp = useCallback((amount, reason) => {
-    if (!amount || amount <= 0) return;
-    const curWeek = getISOWeekKey();
-    setAppState((prev) => {
-      const baseWeekly = prev.weekKey === curWeek ? (prev.weeklyXp || 0) : 0;
-      return { ...prev, xp: (prev.xp || 0) + amount, weeklyXp: baseWeekly + amount, weekKey: curWeek };
-    });
-    if (reason) showToast(`+${amount} XP • ${reason}`, 'success');
-  }, [showToast]);
 
   useEffect(() => {
     if (!toast) return;
@@ -1390,24 +1142,6 @@ export default function App() {
     showToast(`Avatar switched to ${chosen ? chosen.name : 'New Character'}!`, 'success');
   };
 
-  const handleVoteExam = (examId) => {
-    if (!appState.user) return;
-    const emailKey = userVoteKey(appState.user); // null-safe: never throws on partial users
-    const votedList = appState.userVotes[emailKey] || [];
-    if (votedList.includes(examId)) {
-      showToast('You already voted for this exam', 'info');
-      return;
-    }
-    setAppState((prev) => ({
-      ...prev,
-      exams: prev.exams.map((ex) => (ex.id === examId ? { ...ex, votes: (ex.votes || 0) + 1 } : ex)),
-      userVotes: {
-        ...prev.userVotes,
-        [emailKey]: [...(prev.userVotes[emailKey] || []), examId]
-      }
-    }));
-    showToast('Vote recorded — thanks for backing this exam!', 'success');
-  };
 
   const handleToggleMistake = (testId, examId, subject, question) => {
     const key = `${testId}__${question.id}`;
@@ -1443,6 +1177,17 @@ export default function App() {
     });
   };
 
+  const handleJumpToChapterBlocks = useCallback((examId, subjectName, chapterSlug = null) => {
+    if (!examId) return;
+    setScorecardAttempt(null);
+    setSpecialView(null);
+    setSelectedExamId(examId);
+    setActiveTab('practice');
+    setExamInnerTab('mock');
+    setExamInitialFolder('chapter');
+    setWorkspaceJump({ examId, subject: subjectName || null, slug: chapterSlug, at: Date.now() });
+  }, []);
+
   const handleCompleteTest = async (attemptObj) => {
     const isFirstCompletedTest = (appState.attempts || []).length === 0;
     const earnedXp = typeof attemptObj.earnedXp === 'number' ? attemptObj.earnedXp : 50 + (attemptObj.correct || 0) * 10;
@@ -1455,7 +1200,12 @@ export default function App() {
       : verifiedQuestions.length > 0
         ? { ...(catalogTest || {}), questions: verifiedQuestions }
         : catalogTest;
-    const historyAttempt = { ...attemptObj };
+    const completionKind = classifyCompletion({
+      mode: activeSession?.mode || attemptObj.mode || 'timed',
+      priorAttempts: appState.attempts || [],
+      testId: attemptObj.testId
+    });
+    const historyAttempt = { ...attemptObj, attemptKind: completionKind.attemptKind, isFirstAttempt: completionKind.isFirstAttempt };
     delete historyAttempt.questions;
     delete historyAttempt.subjectBreakdown;
     delete historyAttempt.slowestQuestions;
@@ -1517,7 +1267,7 @@ export default function App() {
         earnedXp
       });
     }
-    setScorecardAttempt({ ...attemptObj, earnedXp });
+    setScorecardAttempt({ ...historyAttempt, earnedXp });
     const scorePct = Math.round((attemptObj.score / Math.max(1, attemptObj.maxScore)) * 100);
     const wrongSuffix = autoSavedWrong > 0 ? ` • ${autoSavedWrong} wrong auto-saved to Vault` : '';
     if (scorePct >= 75) {
@@ -1740,7 +1490,6 @@ export default function App() {
     () => getRankTier(appState.xp || 0, appState.attempts || [], appState.streakDays || 0),
     [appState.xp, appState.attempts, appState.streakDays]
   );
-  const activeNavIndex = Math.max(0, NAV_TABS.findIndex((t) => t.id === activeTab));
   const rankvoltRoutePath = useMemo(() => buildRankvoltRoute({
     activeTab,
     selectedExamId,
@@ -2073,6 +1822,7 @@ export default function App() {
             const t = appState.tests.find((x) => x.id === scorecardAttempt.testId);
             if (t) startTestSession(t, 'timed', 'home');
           }}
+          onJumpToChapterBlocks={handleJumpToChapterBlocks}
         />
       ) : (
         /* AUTHENTICATED SHELL */
@@ -2167,6 +1917,7 @@ export default function App() {
             ) : resolvedSelectedExamId ? (
               <ExamWorkspace
                 exam={resolvedSelectedExam}
+                externalJump={workspaceJump}
                 registerBackHandler={registerBackHandler}
                 onBackDepthChange={setChildBackDepth}
                 tests={appState.tests.filter((t) => t.exam_id === resolvedSelectedExamId)}

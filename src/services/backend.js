@@ -126,7 +126,7 @@ function mapNoteRow(row) {
 }
 
 function noteToRow(note) {
-  const { id, slug, exam_id, subject, chapter, title, version, is_published, is_free, created_at, updated_at, ...body } = note || {};
+  const { id, slug, exam_id, subject, chapter, title, version, is_published, is_free, created_at: _createdAt, updated_at: _updatedAt, ...body } = note || {};
   return {
     slug: String(slug || id || '').trim(),
     exam_id: String(exam_id || '').trim(),
@@ -605,7 +605,11 @@ const dbService = {
         marksNegative: attempt.marksNegative ?? null,
         scorePct: attempt.scorePct ?? null,
         avgTimeSec: attempt.avgTimeSec ?? null,
-        tabSwitchCount: attempt.tabSwitchCount ?? 0
+        tabSwitchCount: attempt.tabSwitchCount ?? 0,
+        attemptKind: attempt.attemptKind || 'official',
+        isFirstAttempt: attempt.isFirstAttempt === true,
+        bookmarkedQuestions: Array.isArray(attempt.bookmarkedQuestions) ? attempt.bookmarkedQuestions : [],
+        markedQuestions: Array.isArray(attempt.markedQuestions) ? attempt.markedQuestions : []
       };
       const row = {
         status: 'completed',

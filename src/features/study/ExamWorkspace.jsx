@@ -169,12 +169,19 @@ export function ExamWorkspace({
   tests = [], notes = [], attempts = [], bookmarkedNotes = [], revisedNotes = [],
   catalogEmpty = false, isOwner = false, onOpenOwnerStudio,
   onToggleBookmark, onToggleRevised, showToast,
-  innerTab = 'mock', setInnerTab, initialFolder,
+  innerTab = 'mock', setInnerTab, initialFolder, externalJump = null,
   activeNoteId, setActiveNoteId,
   onBack, onStartTest, onViewAttempt, onNoteReadComplete,
 }) {
   const [folder, setFolder] = useState(initialFolder === 'full' ? 'full' : 'chapter');
   const [blockJump, setBlockJump] = useState(null); // {subject, slug} from Notes "Practice this chapter"
+  // Scorecard radar deep-link (Phase 3): land on Blocks at a subject/chapter.
+  useEffect(() => {
+    if (externalJump?.subject && (!externalJump.examId || externalJump.examId === exam?.id)) {
+      setFolder('chapter');
+      setBlockJump({ subject: externalJump.subject, slug: externalJump.slug || null });
+    }
+  }, [externalJump, exam?.id]);
   const pillar = innerTab === 'notes' ? 'notes'
     : innerTab === 'cards' ? 'cards'
     : innerTab === 'pyq' ? 'pyq'

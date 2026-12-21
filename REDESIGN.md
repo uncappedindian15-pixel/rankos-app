@@ -10,8 +10,8 @@
 
 | Item | Value |
 |---|---|
-| **Current phase** | **Phase 2 — 5-Pillar Study Screens (code complete; SQL §8.1–8.3 drafted, NOT applied)** |
-| **Status** | ⏸️ **STOPPED — Phase 2 QA gate passed; awaiting owner approval of §8.1–8.3 SQL, then Phase 3** |
+| **Current phase** | **Phase 3 — CBT Hardening, 1st-Attempt Rank, Deep Analytics (code complete; §8.4/8.5/8.7 drafted, NOT applied)** |
+| **Status** | ⏸️ **STOPPED — Phase 2 SQL applied+verified; Phase 3 QA gate passed; awaiting approval of §8.4/8.5/8.7 SQL before Phase 4** |
 | Repo | `uncappedindian15-pixel/rankos-app` |
 | Working branch (this session) | `arena/7e5ae161-rankos-app`, branched from `53a8edc` (`main`) |
 | Base commit audited | `53a8edc` (plus read-only live-state checks, see §3) |
@@ -282,6 +282,15 @@ Free-plan safe: no new extensions, no realtime/storage buckets, indexes only whe
 queries filter. Each item ships as a dated file in `supabase/migrations/` and is
 applied via the connector only after the owner approves that phase.
 
+> **✅ APPLIED 2026-12-21 (owner-approved, Phase 2→3 gate):**
+> `20261221101606 phase2_81_tests_block_freemium_columns` ·
+> `20261221101612 phase2_83_flashcard_decks_progress` ·
+> `20261221101624 phase2_notes_freemium_progress`.
+> Verified live: `tests` +6 columns & 2 indexes; `notes.is_free`;
+> `note_progress` (RLS on, 1 policy), `flashcard_decks` (RLS on, 2 policies),
+> `flashcard_progress` (RLS on, 1 policy) — all checks via `pg_class`/`pg_policies`.
+> §8.4 / §8.5 / §8.7 below remain **DRAFT — not applied** (Phase 3 approval gate).
+
 ### 8.1 `tests` — block ladder, freemium, benchmarks (Phase 2 + 4)
 ```sql
 alter table public.tests
@@ -359,8 +368,20 @@ alter table public.attempts
 -- exactly one official first attempt per (user, test):
 create unique index if not exists attempts_one_first_idx
   on public.attempts (user_id, test_id) where is_first_attempt;
--- Backfill (run once, in the same approved migration; catalog was empty at audit):
--- update … set is_first_attempt = (row is the earliest completed attempt per user+test)
+-- Backfill A: lift flags the Phase-3 app already stores inside answers_json
+-- (attemptKind / isFirstAttempt written by App.handleCompleteTest since 2026-12-21):
+update public.attempts set
+  is_first_attempt = coalesce((answers_json->>'isFirstAttempt')::boolean, false),
+  attempt_kind = coalesce(answers_json->>'attemptKind', 'official')
+where answers_json is not null;
+-- Backfill B: any remaining official rows → earliest completed becomes first:
+update public.attempts a set is_first_attempt = true
+where a.status = 'completed' and a.attempt_kind = 'official'
+  and not exists (
+    select 1 from public.attempts b
+    where b.user_id = a.user_id and b.test_id = a.test_id
+      and b.status = 'completed' and b.attempt_kind = 'official'
+      and b.created_at < a.created_at);
 ```
 App-side rule (`data/attempts.js`): on completion, `is_first_attempt = true` only if no
 prior `completed` attempt exists for that (user, test); in-exam **Question Reattempt
@@ -370,13 +391,54 @@ compute client-side from them; no new columns needed for timings.
 
 ### 8.5 Privacy-safe rank RPCs (Phase 3) — replace fake estimates
 ```sql
--- get_test_leaderboard(p_exam_id text, p_test_id uuid, p_limit int)
---   SECURITY DEFINER, search_path pinned, returns {rank, full_name, avatar_id,
---   score, max_score, time_taken_sec, accuracy} — 1st attempts ONLY,
---   order score desc, time_taken_sec asc. No emails, no ids beyond rank row.
--- get_my_test_rank(p_test_id uuid) → {my_rank, total_1st_attempts, percentile,
---   avg_score, top_score, avg_time_sec, top_time_sec} for the scorecard
---   You-vs-Average-vs-Topper + cutoff bar. Percentile = 100*(attempts below me)/total.
+-- Rank = 1st attempts ONLY. Tie-break: score desc, then lower time wins (D5).
+create or replace function public.get_my_test_rank(p_test_id uuid)
+returns table (my_rank int, total_1st_attempts int, percentile numeric,
+               avg_score numeric, top_score numeric, avg_time_sec numeric, top_time_sec numeric)
+language sql stable security definer set search_path = public as $$
+  with firsts as (
+    select user_id, score, time_taken_sec from public.attempts
+    where test_id = p_test_id and status = 'completed' and is_first_attempt
+  ), mine as (
+    select score, time_taken_sec from firsts where user_id = auth.uid() limit 1
+  )
+  select
+    case when exists (select 1 from mine)
+      then (select count(*)::int + 1 from firsts, mine
+              where firsts.score > mine.score
+                 or (firsts.score = mine.score and firsts.time_taken_sec < mine.time_taken_sec))
+      else null end as my_rank,
+    (select count(*)::int from firsts) as total_1st_attempts,
+    case when exists (select 1 from mine) and (select count(*) from firsts) > 0
+      then round(100.0 * (select count(*) from firsts, mine where firsts.score < mine.score)
+                 / (select count(*) from firsts), 2)
+      else null end as percentile,
+    (select round(avg(score), 2) from firsts) as avg_score,
+    (select max(score) from firsts) as top_score,
+    (select round(avg(time_taken_sec), 2) from firsts) as avg_time_sec,
+    (select time_taken_sec from firsts order by score desc, time_taken_sec asc limit 1) as top_time_sec;
+$$;
+revoke all on function public.get_my_test_rank(uuid) from public;
+grant execute on function public.get_my_test_rank(uuid) to authenticated;
+
+-- Privacy-safe leaderboard: name + badge + score/time ONLY (no email/phone/ids).
+create or replace function public.get_test_leaderboard(p_exam_id text, p_test_id uuid, p_limit int default 10)
+returns table (rank int, full_name text, avatar_id text, score numeric,
+               max_score numeric, time_taken_sec int, accuracy numeric)
+language sql stable security definer set search_path = public as $$
+  select row_number() over (order by a.score desc, a.time_taken_sec asc)::int as rank,
+         p.full_name, p.avatar_id, a.score, a.max_score, a.time_taken_sec, a.accuracy
+  from public.attempts a
+  join public.profiles p on p.id = a.user_id
+  join public.tests t on t.id = a.test_id
+  where a.test_id = p_test_id
+    and (p_exam_id is null or t.exam_id = p_exam_id)
+    and a.status = 'completed' and a.is_first_attempt
+  order by a.score desc, a.time_taken_sec asc
+  limit least(greatest(coalesce(p_limit, 10), 1), 100);
+$$;
+revoke all on function public.get_test_leaderboard(text, uuid, int) from public;
+grant execute on function public.get_test_leaderboard(text, uuid, int) to authenticated;
 ```
 Old XP-based `get_leaderboard` stays untouched until the new leaderboard UI ships
 (Phase 3), then is deprecated in a follow-up migration. **Phase 2 owner note:**
@@ -424,7 +486,18 @@ create table if not exists public.question_reports (
     check (status in ('open','resolved')),
   admin_note text, created_at timestamptz not null default now(),
   resolved_at timestamptz);
--- RLS: insert-own, select-own, admin-all.
+alter table public.question_reports enable row level security;
+drop policy if exists question_reports_insert_own on public.question_reports;
+create policy question_reports_insert_own on public.question_reports
+  for insert with check (auth.uid() = user_id);
+drop policy if exists question_reports_select_own on public.question_reports;
+create policy question_reports_select_own on public.question_reports
+  for select using (auth.uid() = user_id or is_admin());
+drop policy if exists question_reports_admin_update on public.question_reports;
+create policy question_reports_admin_update on public.question_reports
+  for update using (is_admin()) with check (is_admin());
+-- Client already sends user_id (data/rankService.js); until this migration
+-- runs, reports queue safely on-device (rankvolt_question_reports_queue_v1).
 ```
 
 All migrations: `enable row level security`, `search_path` pinned on DEFINER
@@ -586,7 +659,10 @@ Scorecard, Revise, Admin) keep their existing skins until their phases rewrite t
 - [x] **Phase 2 (code)** — 5-pillar Soft-UI workspace for all 5 exams + IDB decks service →
       QA gate passed (0 ESLint errors, 19/19 tests, build green). **⏸️ STOPPED: §8.1–8.3 SQL
       drafted in §8 above — awaiting owner approval before applying; Phase 3 not started.**
-- [ ] Phase 3 — CBT hardening, 1st-attempt ranks, deep scorecard + migrations 8.4–8.5/8.7 → QA gate → STOP
+- [x] **Phase 3 (code)** — CBT report/bookmark hardening, 1st-attempt semantics (client+local),
+      deep scorecard (comparison/cutoff/buckets/radar/reattempt), Soft-UI Leaderboard in
+      Rank & Profile → QA gate passed (0 ESLint errors, 29/29 tests, build green).
+      **⏸️ STOPPED: §8.4/8.5/8.7 drafted above — awaiting owner approval before applying.**
 - [ ] Phase 4 — Pass (₹99/₹249) + Admin Studio 2.0 + migration 8.6 → QA gate → STOP
 - [ ] Phase 5 — E2E QA, perf audit, merge checklist → owner go-ahead
 
@@ -650,3 +726,63 @@ Update §0 status + §12 ticks at the end of every phase. No phase starts withou
 Known caveats unchanged: preview has no Supabase env vars (designs inspectable, sign-in
 needs Vercel env); `Scorecard.jsx` legacy share URL + old skins in TestEngine/Scorecard/
 Revise/Admin are Phase 3–4 rewrite scope.
+
+---
+
+## 15. Phase 3 completion log (2026-12-21) — code complete, Phase-3 SQL NOT applied
+
+**Prerequisite done first (owner-approved):** §8.1–8.3 applied to `rankvolt` and verified
+live (migrations `20261221101606/12/24`; RLS confirmed on all 3 new tables — see §8 banner).
+
+**Delivered (code-only beyond §8.1–8.3; zero other Supabase changes):**
+
+- **Rank core** — `src/core/rank.js` (pure, node-tested): attempt-kind classification
+  (`official|practice|sprint|reattempt|mistake_drill`), `countsForRank` (1st-official-only),
+  percentile + rank-with-time-tiebreak, zero-NaN field summaries, 4 time buckets
+  (Fast & Correct / Overtime Correct / Silly Mistake ≤20s wrong / Time Sink), chapter
+  radar (weakest-first), cutoff verdict. `src/data/rankService.js` calls the §8.5 RPCs
+  when present and degrades to honest nulls until they're applied.
+- **1st-attempt semantics (live now, client-side)** — `App.handleCompleteTest` classifies
+  every completion via `classifyCompletion` (practice never burns the official slot),
+  stamps `attemptKind`/`isFirstAttempt`, persists them into `answers_json` today
+  (`backend.js` whitelist) so §8.4 can lift them into columns later. Unlimited
+  re-attempts + in-solution **Question Reattempt Mode** never touch the stored attempt.
+- **CBT engine hardening** — was already strong (deadline `ExamClock`, per-question
+  times, Eng⇄Hin, deselect-via-retap, Mark-for-Review, scrollable palettes,
+  resume-safe autosave, distraction-free full-screen since the shell unmounts during a
+  test). Added: **Report-typo button + modal** (→ `question_reports` when migrated,
+  else on-device queue), **Bookmark** relabel (still feeds Mistake Vault), and
+  `bookmarkedQuestions`/`markedQuestions`/`mode` in the attempt payload.
+- **Scorecard** — fake "%ile est." **removed** (honest label until RPC data exists);
+  **You vs Average vs Topper** (score+time; field stats activate with §8.5);
+  **Cutoff Benchmark Bar** from the new `tests.cutoff_benchmark` column
+  (Cleared/Missed by X, marker at benchmark); **4 Time-vs-Accuracy buckets**;
+  **Strong/Weak Radar** with 1-tap deep-link into that subject's 20-Q Blocks
+  (`onJumpToChapterBlocks` → `ExamWorkspace` externalJump); filters now exactly
+  **All / Wrong / Unattempted / Bookmarked / Overtime**; **Grid⇄List** toggle;
+  **Question Reattempt Mode** per wrong/skipped question; share-canvas legacy
+  `rankos-app-gamma` URLs fixed to `window.location.origin`; dead `/art/` hero removed.
+- **Mistake Vault** — auto-capture of wrong answers already wired; bookmarks now also
+  flow into the attempt record. Revise hub mastery loop unchanged (Phase 4 polish).
+- **Leaderboard** — clean Soft-UI **1st-Attempt Leaderboard** in Rank & Profile:
+  rank/name/badge/score/time only (privacy-safe by RPC design), honest empty states
+  until §8.5 lands. No emails/phones anywhere.
+- **Warning burn-down** — dead code in `App.jsx` (unused emblems/rings/helpers/handlers)
+  + stray React imports pruned: **ESLint warnings 38 → 9** (remaining: OwnerAdminStudio,
+  ProgressHub, ReviseSuperHub, ExamDirectory, offlineCache, content — Phase 4 files).
+
+**Phase 3 QA gate results:**
+
+| Gate | Result |
+|---|---|
+| ESLint | ✅ **0 errors, 9 warnings** (untouched Phase-4 files only) |
+| `npm test` | ✅ **29/29 pass** (26 node incl. 10 new `rank.test.js` semantics tests + 3 Vitest incl. empty-DB Leaderboard render; zero `NaN` paths locked by tests) |
+| `npm run build` | ✅ clean; engine/scorecard/profile remain lazy chunks (~40/34/31 KB) |
+| 360–390 px | ✅ audit: no fixed widths >390px in new code; palette 5-col×44px cells scrolls; scorecard grids collapse to 1-col |
+
+**⏸️ STOPPED for owner approval of the Phase-3 SQL (§8.4 attempts flags · §8.5 rank RPCs ·
+§8.7 question_reports — all drafted exactly in §8 above).** Approving applies them
+additively; the app already speaks to them. Then Phase 4 (Pass ₹99/₹249 + Admin Studio 2.0).
+
+Known caveats unchanged: preview has no Supabase env vars (sign-in needs Vercel env);
+field comparison numbers stay "—" until §8.5 is applied (by design — never invented).

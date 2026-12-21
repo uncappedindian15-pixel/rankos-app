@@ -10,7 +10,6 @@
  * The real Supabase client and the IndexedDB cache are mocked so the suite is
  * fully offline and deterministic.
  */
-import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, within, fireEvent, cleanup } from '@testing-library/react';
 import { LazyMotion, domAnimation } from 'framer-motion';
@@ -221,6 +220,10 @@ describe('logged-in + empty DB → every tab renders crash-free', () => {
     // ---- Stats ----
     fireEvent.click(within(dock).getByText('Stats'));
     await screen.findByText('Target Exam Pass', undefined, { timeout: 5000 });
+    // Phase 3: privacy-safe 1st-Attempt Leaderboard renders honest empty state (no RPC yet)
+    await screen.findByText('1st-Attempt Leaderboard', undefined, { timeout: 5000 });
+    await screen.findByText(/No papers published for this exam yet/, undefined, { timeout: 5000 });
+    noCrash();
     noCrash();
 
     // ---- Owner Studio (owner-only, via TopBar Studio button) ----
