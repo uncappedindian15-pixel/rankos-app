@@ -952,4 +952,18 @@ paywall is client-side until Phase 5 adds the payload RPC (metadata stays openly
 8. **Rollback if needed**: Vercel → previous deployment → "Promote to Production" (instant);
    DB migrations are additive-only, so no data rollback is required.
 
-**⏸️ STOPPED. No merge performed.** Awaiting the owner's final go-ahead (step 4 above).
+---
+
+### ✅ MERGED & LIVE (2026-12-21, owner final go-ahead)
+
+- Branch pushed → **PR #38** created (`arena/7e5ae161-rankos-app` → `main`) → **MERGED** as
+  **`be4059f`** ("Merge pull request #38 … RankVolt 2.0 — full redesign (Phases 1–5 …)").
+- Vercel production deployment **`dpl_We66x7GQtx9wSUcDim3rzaUufkSy`** (commit `be4059f`, ref `main`):
+  **READY + PROMOTED**, alias `rankos-in.vercel.app` assigned.
+- Vercel env verified: `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` present for
+  production/preview/development (anon key only; legacy Firebase vars still on the project but unused).
+- Live smoke fetch of `https://rankos-in.vercel.app/`: title "RankVolt — Defence & Aviation Officer Exam Prep",
+  landing shows all 5 exams (AAI ATC · AFCAT · ICG AC · CDS · NDA) + Google sign-in gate — RankVolt 2.0 build serving.
+- Remaining owner-side nice-to-haves (not blockers): Supabase Auth redirect allowlist already covers
+  `rankos-in.vercel.app` (login worked pre-merge on this domain); delete stale Firebase env vars in Vercel
+  at leisure; monetize later via Pass Manager (`manual_upi`) — mode is DB-backed `free_beta` now.
