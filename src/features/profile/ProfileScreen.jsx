@@ -35,7 +35,7 @@ export function ProfileScreen({
   appState, targetExam, isDark, uiLang,
   onToggleTheme, onToggleUiLang, onToggleLiteMode,
   onOpenTargetPicker, onOpenAvatarPicker, onSaveWhatsapp,
-  onOpenLegal, onExportMyData, onDeleteAccount, onSignOut, onResetProgress,
+  onOpenLegal, onExportMyData, onDeleteAccount, onSignOut, onResetProgress, onLaunchWeakDrill, onViewAttempt,
 }) {
   const user = appState?.user || {};
   const displayName = user.displayName || user.full_name || user.name || 'Aspirant';
@@ -211,7 +211,7 @@ export function ProfileScreen({
       </section>
 
       {/* Progress charts (existing hub, untouched) */}
-      <ProgressHub attempts={attempts} streakDays={appState?.streakDays || 0} xp={appState?.xp || 0} isDark={isDark} uiLang={uiLang} />
+      <ProgressHub attempts={attempts} streakDays={appState?.streakDays || 0} xp={appState?.xp || 0} isDark={isDark} uiLang={uiLang} targetExam={targetExam} onPracticeSubject={onLaunchWeakDrill} onViewAttempt={onViewAttempt} />
 
       {/* 1st-Attempt Leaderboard (Phase 3) — privacy-safe, first attempts only */}
       <section className="rk-raised overflow-hidden" aria-label="1st-attempt leaderboard">

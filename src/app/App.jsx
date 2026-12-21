@@ -2132,6 +2132,7 @@ export default function App() {
                 onToggleLiteMode={toggleLiteMode}
                 onInstallApp={handleInstallApp}
                 onOpenTargetPicker={() => setShowTargetPicker(true)}
+                onViewAttempt={(attempt) => setScorecardAttempt(attempt)}
                 onOpenAvatarPicker={() => setShowAvatarPicker(true)}
                 onSaveWhatsapp={handleSaveWhatsapp}
                 onOpenLegal={(which) => setLegalModal(which)}
