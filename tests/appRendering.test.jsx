@@ -269,7 +269,7 @@ describe('logged-in + empty DB → every tab renders crash-free', () => {
 
     // ---- Home (target exam preselected → shell, no picker) ----
     await screen.findByText('Hello, Pushpendra', undefined, { timeout: 5000 });
-    await screen.findByText('Tests coming soon', undefined, { timeout: 5000 });
+    await screen.findByRole('button', { name: /Browse Chapter Blocks/ }, { timeout: 5000 });
     noCrash();
 
     const dock = screen.getByLabelText('Bottom navigation');

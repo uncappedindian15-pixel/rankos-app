@@ -222,8 +222,8 @@ export function MobileDock({ navTabs, activeTab, selectedExamId, mistakesCount =
               className="rv-dock-link rk-press rk-focus-ring relative min-h-[52px] rounded-full flex flex-col items-center justify-center gap-0.5"
               style={active ? { background: 'var(--rk-action)', color: 'var(--rk-action-text)' } : { color: 'var(--rk-muted)' }}
             >
-              <Icon size={20} aria-hidden="true" />
-              <span className="text-[10px] font-extrabold leading-none">{tab.label}</span>
+              <Icon size={24} aria-hidden="true" />
+              <span className="text-[11px] font-extrabold leading-none">{tab.label}</span>
               {tab.id === 'revise' && mistakesCount > 0 ? (
                 <span className="absolute top-1 right-[22%] min-w-[17px] h-[17px] px-1 rounded-full text-[9px] font-extrabold flex items-center justify-center" style={{ background: 'var(--rk-danger)', color: '#fff' }}>
                   {mistakesCount > 99 ? '99+' : mistakesCount}
