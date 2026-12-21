@@ -1,7 +1,45 @@
 const OAUTH_ERROR_KEYS = ['error', 'error_code', 'error_description'];
+const OAUTH_QUERY_KEYS = new Set([
+  'code',
+  'state',
+  'error',
+  'error_code',
+  'error_description',
+  'access_token',
+  'refresh_token',
+  'id_token',
+  'token_type',
+  'expires_in',
+  'expires_at',
+  'provider_token',
+  'provider_refresh_token',
+  'sb_flow_id'
+]);
 
 function readParams(value) {
   return new URLSearchParams(String(value || '').replace(/^#/, ''));
+}
+
+function hasAnyOAuthParam(params) {
+  return [...OAUTH_QUERY_KEYS].some((key) => params.has(key));
+}
+
+/** True for Supabase/Google callback URLs in either query or fragment. */
+export function hasOAuthCallbackParams(locationLike) {
+  const query = readParams(locationLike?.search);
+  const hash = readParams(locationLike?.hash);
+  return hasAnyOAuthParam(query) || hasAnyOAuthParam(hash);
+}
+
+/** Remove only OAuth callback material; preserve unrelated route/query/hash state. */
+export function stripOAuthCallbackParams(locationLike) {
+  const href = locationLike?.href || `${locationLike?.pathname || '/'}${locationLike?.search || ''}${locationLike?.hash || ''}`;
+  const url = new URL(href, 'https://callback.invalid');
+  for (const key of OAUTH_QUERY_KEYS) url.searchParams.delete(key);
+
+  const hash = readParams(url.hash);
+  if (hasAnyOAuthParam(hash)) url.hash = '';
+  return `${url.pathname}${url.search}${url.hash}`;
 }
 
 /** Read Supabase/Google OAuth error parameters from either query or fragment. */
@@ -23,6 +61,9 @@ export function formatOAuthCallbackError(error) {
   const code = String(error.error_code || error.error || '').toLowerCase();
   const description = String(error.error_description || error.message || '').toLowerCase();
 
+  if (code.includes('pkce') || /code verifier|verifier.{0,20}(missing|not found)/.test(description)) {
+    return 'Google sign-in could not complete in this browser. Please close the sign-in tab and retry from the same RankVolt window.';
+  }
   if (code.includes('access_denied') || code.includes('cancel') || description.includes('user cancelled')) {
     return 'Google sign-in was cancelled. You can try again.';
   }

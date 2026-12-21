@@ -1,5 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import { hasOAuthCallbackParams } from './src/features/auth/oauthCallback.js';
 import './index.css';
 import './src/design-system/soft-ui.css';
 import './src/design-system/voltage.css';
@@ -83,15 +84,16 @@ class ErrorBoundary extends React.Component {
 
 // One-time mobile viewport rescue: when Android Chrome/PWA opens zoomed out in
 // "desktop mode" (layout viewport far wider than the physical screen), reload
-// once with a clean URL so the meta viewport applies again. The flag clears
-// itself as soon as a normal width is confirmed.
+// once while preserving the URL. OAuth callbacks bypass this rescue entirely.
+// The flag clears itself as soon as a normal width is confirmed.
 try {
   const sw = (window.screen && window.screen.width) || 0;
   const cw = document.documentElement.clientWidth || 0;
   if (sw > 0 && sw <= 640 && cw > sw + 60) {
-    if (sessionStorage.getItem('rv_vp_fix') !== '1') {
+    if (sessionStorage.getItem('rv_vp_fix') !== '1' && !hasOAuthCallbackParams(window.location)) {
       sessionStorage.setItem('rv_vp_fix', '1');
-      window.location.replace(window.location.origin + window.location.pathname);
+      // Preserve query/hash state; this rescue must never discard an OAuth response.
+      window.location.replace(window.location.href);
     }
   } else if (sw > 0 && cw <= sw + 60) {
     sessionStorage.removeItem('rv_vp_fix');
