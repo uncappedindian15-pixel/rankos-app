@@ -21,7 +21,8 @@ test('theme preboot script is external and included in offline assets', async ()
   const script = await readFile(new URL('../public/preboot.js', import.meta.url), 'utf8');
   assert.match(html, /<script src="\/preboot\.js"><\/script>/);
   assert.match(worker, /'\/preboot\.js'/);
-  assert.match(script, /rankos_prod_state_v4/);
+  assert.match(script, /rankvolt_prod_state_v1/);
+  assert.match(script, /rankos_prod_state_v4/); // legacy devices keep their key
   const rewrite = config.rewrites.find((entry) => entry.destination === '/index.html');
   assert.ok(rewrite.source.includes('preboot'));
 });

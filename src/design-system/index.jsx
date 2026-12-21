@@ -1,7 +1,7 @@
 import React from 'react';
 
 /*
- * RANKOS primitives. Presentation only: no data access, no side effects.
+ * RankVolt primitives. Presentation only: no data access, no side effects.
  * Colours come from --rk-* tokens so light/dark themes stay consistent.
  */
 

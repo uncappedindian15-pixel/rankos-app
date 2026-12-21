@@ -238,7 +238,7 @@ export function UltraCommandPalette({
             {/* Section Caption */}
             <div className="px-4 pt-2.5 pb-1 flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)]">
               <span>{q.trim() ? `Results (${results.length})` : 'Quick Launch & Live Exams'}</span>
-              <span className="font-mono-num">{targetExam?.short || 'RANKOS'}</span>
+              <span className="font-mono-num">{targetExam?.short || 'RankVolt'}</span>
             </div>
 
             {/* Results List */}
@@ -324,7 +324,7 @@ export function UltraCommandPalette({
                   <span>Close</span>
                 </span>
               </div>
-              <span className="font-mono-num text-[10px] font-bold">RANKOS SPOTLIGHT</span>
+              <span className="font-mono-num text-[10px] font-bold">RankVolt SPOTLIGHT</span>
             </div>
           </m.div>
         </m.div>

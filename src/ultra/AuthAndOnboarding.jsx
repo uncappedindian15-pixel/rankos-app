@@ -27,7 +27,7 @@ export function UltraLoginScreen({
   return (
     <div
       data-theme={isDark ? 'dark' : 'light'}
-      className="rankos-root login-canvas min-h-screen flex flex-col justify-between relative overflow-hidden"
+      className="rankvolt-root login-canvas min-h-screen flex flex-col justify-between relative overflow-hidden"
     >
       {/* Top Minimal Architectural Header */}
       <header className="relative z-20 max-w-7xl w-full mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
@@ -42,7 +42,7 @@ export function UltraLoginScreen({
             <UltraRankEmblem size={22} isDark={true} />
           </div>
           <div className="leading-none">
-            <span className="font-display text-lg font-bold tracking-tight text-[var(--rk-ink)]">RANKOS</span>
+            <span className="font-display text-lg font-bold tracking-tight text-[var(--rk-ink)]">RankVolt</span>
             <span className="block text-[9px] font-bold uppercase tracking-[0.18em] text-[var(--rk-muted)] mt-0.5">
               {isDark ? 'NOVA OBSIDIAN' : 'PLATINUM SAPPHIRE'}
             </span>
@@ -149,7 +149,7 @@ export function UltraLoginScreen({
                   Begin Your Ascent
                 </p>
                 <h2 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-[var(--rk-ink)] mt-0.5">
-                  Enter RANKOS
+                  Enter RankVolt
                 </h2>
                 <p className="text-xs sm:text-sm text-[var(--rk-muted)] mt-1">
                   Cloud-synced attempts, streak protection, and cross-device Mistake Vault with one tap.
@@ -278,7 +278,7 @@ export function UltraOnboardingScreen({
   const selectedNotesCount = notes.filter((n) => n.exam_id === selectedExam?.id).length;
 
   return (
-    <div data-theme={isDark ? 'dark' : 'light'} className="rankos-root min-h-screen pb-28">
+    <div data-theme={isDark ? 'dark' : 'light'} className="rankvolt-root min-h-screen pb-28">
       {/* Top Bar */}
       <header
         className="sticky top-0 z-30 border-b"

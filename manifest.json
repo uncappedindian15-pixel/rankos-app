@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "RANKOS — Govt Exams, NEET & JEE Prep",
-  "short_name": "RANKOS",
+  "name": "RankVolt — Govt Exams, NEET & JEE Prep",
+  "short_name": "RankVolt",
   "description": "India's cleanest bilingual mock tests, PYQs, flashcards & revision notes for Govt Exams, NEET & JEE.",
   "start_url": "/?source=pwa",
   "scope": "/",

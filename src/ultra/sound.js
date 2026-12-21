@@ -1,10 +1,10 @@
 // ================================================================
-// RANKOS ULTRA PRO MAX — ZERO-WEIGHT WEB AUDIO + HAPTIC ENGINE
+// RankVolt ULTRA PRO MAX — ZERO-WEIGHT WEB AUDIO + HAPTIC ENGINE
 // Pure synthesized glass ticks, harmonic chimes & Android micro-haptics
 // Zero external audio files · Instant response · 1-tap mute toggle
 // ================================================================
 
-const SOUND_STORAGE_KEY = 'rankos_sound_enabled';
+const SOUND_STORAGE_KEY = 'rankvolt_sound_enabled';
 
 let audioCtx = null;
 

@@ -2,10 +2,10 @@ import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import { ArrowRight, ArrowUp, Calendar, FileText, Flame, Sparkles, Check, Compass } from 'lucide-react';
 import { playTick } from './sound';
-import { computeUserLevelStats, RANKOS_LEVEL_TIERS, formatCount } from '../shared/testUtils';
+import { computeUserLevelStats, RANKVOLT_LEVEL_TIERS, formatCount } from '../shared/testUtils';
 
 // ================================================================
-// RANKOS ULTRA PRO MAX — MOTION SPRINGS & CHOREOGRAPHY
+// RankVolt ULTRA PRO MAX — MOTION SPRINGS & CHOREOGRAPHY
 // GPU-only transforms & opacity — silky 60fps on mid-range Android
 // ================================================================
 export const ULTRA_SPRINGS = {
@@ -37,7 +37,7 @@ export const BENTO_ITEM = {
   }
 };
 
-export const RANK_ROADMAP_TIERS = RANKOS_LEVEL_TIERS.map((tier) => ({
+export const RANK_ROADMAP_TIERS = RANKVOLT_LEVEL_TIERS.map((tier) => ({
   step: tier.level,
   name: tier.name,
   short: tier.short,
@@ -138,7 +138,7 @@ export function BentoCard({ children, className = '', onClick, interactive = fal
 }
 
 // ================================================================
-// SIGNATURE RANKOS TRIANGLE-PRISM EMBLEM (Matches Image 1 Center Orb)
+// SIGNATURE RankVolt TRIANGLE-PRISM EMBLEM (Matches Image 1 Center Orb)
 // ================================================================
 export function UltraRankEmblem({ size = 32, isDark = true, className = '' }) {
   const strokeMain = isDark ? '#E6BE73' : '#0B1221';
@@ -735,7 +735,7 @@ export function ExamAdmitPass({
         <div className="flex items-center justify-between gap-2">
           <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-accent)] flex items-center gap-1.5">
             <Compass size={12} />
-            <span>RANKOS EXAM PASS</span>
+            <span>RankVolt EXAM PASS</span>
           </span>
           {onSwitchExam && (
             <button

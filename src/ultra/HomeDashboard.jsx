@@ -279,7 +279,7 @@ export function UltraHomeDashboard({
 
       {showInstallBanner && (
         <m.div variants={BENTO_ITEM} className="sm:hidden rk-surface px-4 py-3.5 flex items-center justify-between gap-3 border-[var(--rk-gold-border)]">
-          <div className="flex items-center gap-2.5 min-w-0"><span className="rk-hardware-squircle w-9 h-9 flex items-center justify-center shrink-0"><Download size={15} /></span><div className="min-w-0"><p className="text-sm font-bold text-[var(--rk-ink)]">Install RANKOS App</p><p className="text-[11px] text-[var(--rk-muted)] mt-0.5">2 MB · Full-screen &amp; offline</p></div></div>
+          <div className="flex items-center gap-2.5 min-w-0"><span className="rk-hardware-squircle w-9 h-9 flex items-center justify-center shrink-0"><Download size={15} /></span><div className="min-w-0"><p className="text-sm font-bold text-[var(--rk-ink)]">Install RankVolt App</p><p className="text-[11px] text-[var(--rk-muted)] mt-0.5">2 MB · Full-screen &amp; offline</p></div></div>
           <div className="flex items-center gap-1.5 shrink-0"><button type="button" onClick={onInstallApp} className="rk-btn-primary h-9 px-4 text-xs font-extrabold">Install</button><button type="button" onClick={onDismissInstallBanner} className="w-9 h-9 rounded-full rk-btn-secondary flex items-center justify-center" aria-label="Dismiss install prompt"><X size={14} /></button></div>
         </m.div>
       )}

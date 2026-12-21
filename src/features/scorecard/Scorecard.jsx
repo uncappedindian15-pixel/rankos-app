@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { m, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Bookmark, BookmarkCheck, CheckCircle2, ChevronLeft, Flag, Share2, XCircle } from 'lucide-react';
+import { Bookmark, BookmarkCheck, CheckCircle2, ChevronLeft, Share2, XCircle } from 'lucide-react';
 import { AnimatedProgressRing } from '../../ultra/motion';
 import { playChime, playSoftTap, playTick } from '../../ultra/sound';
-import { dbService } from '../../services/firebase';
+import { dbService } from '../../services/backend';
 import { RichMathText, getBilingualText } from '../../shared/content.jsx';
 import { extractQuestionSubject, getEffectiveMarking, formatCount } from '../../shared/testUtils';
 
@@ -18,10 +18,6 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
   const RankConduit = RankConduitComponent;
   const [filter, setFilter] = useState('All');
   const [lang, setLang] = useState('en');
-  const [issueQuestion, setIssueQuestion] = useState(null);
-  const [issueType, setIssueType] = useState('wrong_answer');
-  const [issueMessage, setIssueMessage] = useState('');
-  const [reportingIssue, setReportingIssue] = useState(false);
   const toMetric = (value, fallback = 0) => {
     const numeric = Number(value);
     return Number.isFinite(numeric) ? numeric : fallback;
@@ -86,7 +82,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
 
       ctx.fillStyle = '#E6BE73';
       ctx.font = 'bold 20px sans-serif';
-      ctx.fillText('RANKOS  •  NOVA PERFORMANCE TROPHY', 114, 82);
+      ctx.fillText('RankVolt  •  NOVA PERFORMANCE TROPHY', 114, 82);
 
       // Top-Right Percentile Pill
       const estBand = scorePct >= 90 ? 'TOP 1% PACE' : scorePct >= 80 ? 'TOP 5% ZONE' : scorePct >= 68 ? 'TOP 15% PACE' : `${scorePct}% SCORE`;
@@ -145,12 +141,12 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
 
       ctx.fillStyle = '#E6BE73';
       ctx.font = 'bold 18px sans-serif';
-      ctx.fillText('Practice free CBT Mocks & PYQs at rankos-app-gamma.vercel.app', 58, 548);
+      ctx.fillText('Practice free CBT Mocks & PYQs at rankvolt-app-gamma.vercel.app', 58, 548);
 
       const url = c.toDataURL('image/png');
       const a = document.createElement('a');
       a.href = url;
-      a.download = `rankos-trophy-${Date.now()}.png`;
+      a.download = `rankvolt-trophy-${Date.now()}.png`;
       a.click();
     } catch {}
   };
@@ -162,7 +158,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
       canvas.width = 1080;
       canvas.height = 1920;
       const ctx = canvas.getContext('2d');
-      const examName = String(test?.examName || test?.exam_id || attempt.examId || 'RANKOS Exam').replace(/[-_]/g, ' ');
+      const examName = String(test?.examName || test?.exam_id || attempt.examId || 'RankVolt Exam').replace(/[-_]/g, ' ');
       const deepLink = `https://rankos-app-gamma.vercel.app/exam/${encodeURIComponent(test?.exam_id || attempt.examId || 'exams')}`;
       const fastest = subjectBreakdown
         .filter((subject) => subject.avgSec !== null && subject.attempted > 0)
@@ -192,7 +188,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
       ctx.strokeRect(30, 30, 1020, 1860);
       ctx.fillStyle = '#E6BE73';
       ctx.font = 'bold 24px sans-serif';
-      ctx.fillText('RANKOS  •  NOVA PERFORMANCE TROPHY', 72, 112);
+      ctx.fillText('RankVolt  •  NOVA PERFORMANCE TROPHY', 72, 112);
       ctx.fillStyle = '#FAF8F4';
       ctx.font = 'bold 56px sans-serif';
       ctx.fillText(examName.slice(0, 24), 72, 255);
@@ -256,14 +252,14 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
       ctx.fillText('Share your climb with your study circle', 72, 1665);
       ctx.fillStyle = '#BFC8DB';
       ctx.font = '23px sans-serif';
-      ctx.fillText('Practice free CBT mocks and PYQs at RANKOS', 72, 1720);
+      ctx.fillText('Practice free CBT mocks and PYQs at RankVolt', 72, 1720);
       ctx.fillStyle = '#60A5FA';
       ctx.font = 'bold 20px sans-serif';
       ctx.fillText(deepLink, 72, 1780);
 
       const anchor = document.createElement('a');
       anchor.href = canvas.toDataURL('image/png');
-      anchor.download = `rankos-status-${Date.now()}.png`;
+      anchor.download = `rankvolt-status-${Date.now()}.png`;
       anchor.click();
     } catch {
       // Browser canvas/download permissions can reject silently.
@@ -296,8 +292,8 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
     if (!attempt?.testId) return;
     let active = true;
     setLoadingSolutions(true);
-    const versionHash = test?.versionHash || test?.contentHash || test?.updatedAt?.seconds || 'latest';
-    dbService.fetchTestQuestions(attempt.testId, versionHash, test?.publicPath).then((qs) => {
+    const payloadVersion = test?.version ?? 'latest';
+    dbService.fetchTestQuestions(attempt.testId, payloadVersion).then((qs) => {
       if (!active) return;
       if (Array.isArray(qs) && qs.length > 0) setLoadedQuestions(qs);
       setLoadingSolutions(false);
@@ -773,15 +769,6 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
                             {isSaved ? <BookmarkCheck size={15} /> : <Bookmark size={15} />}
                             <span>{isSaved ? 'In Mistake Vault' : 'Add to Mistake Vault'}</span>
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => { playTick(); setIssueQuestion(q); setIssueMessage(''); setIssueType('wrong_answer'); }}
-                            className="min-h-[44px] px-3.5 rounded-full rk-caption font-bold flex items-center gap-1.5 rk-btn-secondary"
-                            aria-label={`Flag issue in question ${idx + 1}`}
-                          >
-                            <Flag size={15} />
-                            <span>Flag issue</span>
-                          </button>
                         </div>
 
                         <p className="rk-body-lg font-bold min-w-0 overflow-x-auto">
@@ -870,44 +857,6 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
         )}
       </AnimatePresence>
 
-      {issueQuestion && (
-        <div className="fixed inset-0 z-[70] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="flag-question-title">
-          <div className="rk-glass-modal w-full max-w-md p-5 space-y-4">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="rk-caption text-[var(--rk-muted)]">Question {questions.findIndex((q) => q.id === issueQuestion.id) + 1}</p>
-                <h3 id="flag-question-title" className="font-display text-lg font-bold">Flag Question Issue</h3>
-              </div>
-              <button type="button" onClick={() => setIssueQuestion(null)} className="w-9 h-9 rounded-full rk-btn-secondary flex items-center justify-center" aria-label="Close flag dialog"><XCircle size={17} /></button>
-            </div>
-            <p className="rk-caption text-[var(--rk-muted)]">Tell the RANKOS team what needs review. This report is sent to the admin question queue.</p>
-            <select value={issueType} onChange={(event) => setIssueType(event.target.value)} className="rk-input w-full rounded-xl px-3 py-2.5 text-sm">
-              <option value="wrong_answer">Answer key appears wrong</option>
-              <option value="translation">Hindi / English translation issue</option>
-              <option value="typo">Typo or formatting issue</option>
-              <option value="other">Something else</option>
-            </select>
-            <textarea value={issueMessage} onChange={(event) => setIssueMessage(event.target.value)} rows={4} maxLength={500} placeholder="Optional note (up to 500 characters)" className="rk-input w-full rounded-xl p-3 text-sm resize-none" />
-            <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setIssueQuestion(null)} className="rk-btn-secondary min-h-[44px] px-4 rounded-full rk-caption font-bold">Cancel</button>
-              <button
-                type="button"
-                disabled={reportingIssue}
-                onClick={async () => {
-                  setReportingIssue(true);
-                  const ok = await dbService.reportQuestionIssue({ testId: test?.id || attempt.testId, questionId: issueQuestion.id, uid: userId, issueType, message: issueMessage });
-                  setReportingIssue(false);
-                  if (ok) {
-                    setIssueQuestion(null);
-                    setIssueMessage('');
-                  }
-                }}
-                className="rk-btn-primary min-h-[44px] px-4 rounded-full rk-caption font-bold disabled:opacity-50"
-              >{reportingIssue ? 'Sending…' : 'Send report'}</button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

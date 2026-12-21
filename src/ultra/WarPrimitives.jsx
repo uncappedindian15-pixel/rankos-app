@@ -79,9 +79,9 @@ export function TiltSpotlightCard({
 }
 
 // ================================================================
-// 2. PHYSICAL BRUSHED-TITANIUM "RANKOS PRIME" CARD (Image 1 Right Column!)
+// 2. PHYSICAL BRUSHED-TITANIUM "RankVolt PRIME" CARD (Image 1 Right Column!)
 // ================================================================
-export function RankosPrimeMetalCard({
+export function RankvoltPrimeMetalCard({
   user,
   targetExam,
   rankTier,
@@ -121,7 +121,7 @@ export function RankosPrimeMetalCard({
               <path d="M14 1V31M28 1V31M1 11H14M28 11H41M1 21H14M28 21H41" stroke="#4D360C" strokeOpacity="0.55" strokeWidth="1.2" />
             </svg>
             <span className="text-[10px] font-mono-num font-bold uppercase tracking-[0.22em] text-[#E5BA69]">
-              RANKOS PRIME
+              RankVolt PRIME
             </span>
           </div>
 
@@ -265,7 +265,7 @@ export function CrystalCircuitEngine({ targetExam, fullCount, subjCount, mockCou
       {/* Swiss Architectural Header (Directly evoking Image 2 top header!) */}
       <div className="text-center space-y-2 py-2">
         <p className="font-display text-2xl sm:text-3xl font-extrabold tracking-[0.04em] uppercase text-[var(--rk-ink)]">
-          RANKOS ENGINE
+          RankVolt ENGINE
         </p>
         <div className="flex items-center justify-center gap-3">
           <span className="h-[1px] w-12 sm:w-20 bg-[var(--rk-border-strong)]" />
@@ -378,7 +378,7 @@ export function CrystalCircuitEngine({ targetExam, fullCount, subjCount, mockCou
             >
               <Sparkles size={18} className="text-[#E5BA69] mb-1.5" />
               <span className="font-display text-sm font-extrabold tracking-[0.1em] text-white leading-tight">
-                RANKOS
+                RankVolt
               </span>
               <span className="font-display text-xs font-bold tracking-[0.14em] text-[#E5BA69] leading-tight mt-0.5">
                 ENGINE

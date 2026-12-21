@@ -1,0 +1,1003 @@
+/**
+ * RankVolt backend service — Supabase (PostgreSQL + RLS) replacement for the
+ * legacy Firebase layer. Keeps the same authService/dbService surface the UI
+ * already consumes, so screens stay intact while the storage engine changes.
+ *
+ * Security model:
+ *  - Browser uses ONLY the public anon key; Row Level Security enforces access.
+ *  - Listings read `public.tests` metadata only — never `questions_json`.
+ *  - Question payloads are fetched on demand and cached in IndexedDB with a
+ *    `version` check (`test_payload_${id}`) so students refetch only updates.
+ *  - Attempts/mistakes/profile writes are scoped to `auth.uid()` by RLS.
+ *  - Leaderboard goes through the privacy-safe `get_leaderboard` RPC (no emails).
+ */
+import { getSupabase, signInWithGoogle as supabaseSignInWithGoogle, getAuthSession, getAccessToken, onAuthStateChange as supabaseOnAuthStateChange, signOut as supabaseSignOut, fetchProfile, saveProfilePatch, setProfileXp, addProfileXp, isOwnerEmail, OWNER_EMAIL } from '../lib/supabase';
+import {
+  getCachedTestPayload,
+  setCachedTestPayload,
+  getCachedNotes,
+  setCachedNotes,
+  getCatalogManifest,
+  setCatalogManifest,
+  clearOfflineCache
+} from '../lib/idbCache';
+import { getISOWeekKey, getLocalDateKey } from '../shared/testUtils';
+
+export const APP_CONFIG = {
+  APP_NAME: 'RankVolt',
+  OWNER_EMAIL,
+  ONESIGNAL_APP_ID: 'd22489fd-5052-40ca-ae1b-dc6ad052da32',
+  SUPABASE_ENABLED: Boolean(getSupabase())
+};
+
+export const APP_NAME = APP_CONFIG.APP_NAME;
+export { OWNER_EMAIL };
+export const STORAGE_KEY = 'rankvolt_prod_state_v1';
+export const ACTIVE_TEST_KEY = 'rankvolt_active_test_v1';
+const GUEST_ID_KEY = 'rankvolt_guest_id_v1';
+const GUEST_HANDOFF_KEY = 'rankvolt_guest_handoff_v1';
+const CATALOG_CACHE_KEY = 'rankvolt_catalog_cache_v1';
+const CATALOG_CACHE_TTL_MS = 15 * 60 * 1000;
+
+export const IS_LOCAL_DEV = typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname);
+export const IS_PREVIEW_HOST = IS_LOCAL_DEV || (typeof window !== 'undefined' && window.location.hostname.endsWith('.e2b.app'));
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const LIST_LIMIT = 1000;
+
+function isUuid(value) {
+  return UUID_RE.test(String(value || ''));
+}
+
+function sb() {
+  return getSupabase();
+}
+
+async function fetchAllPages(table, select, pageSize = LIST_LIMIT, maxRows = 20000) {
+  const client = sb();
+  if (!client) throw new Error('Supabase is not configured');
+  let out = [];
+  let from = 0;
+  for (;;) {
+    const { data, error } = await client.from(table).select(select).range(from, from + pageSize - 1);
+    if (error) throw error;
+    const rows = Array.isArray(data) ? data : [];
+    out = out.concat(rows);
+    if (rows.length < pageSize || out.length >= maxRows) break;
+    from += pageSize;
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Row → app shape mappers
+// ---------------------------------------------------------------------------
+
+function mapTestRow(row) {
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    exam_id: row.exam_id,
+    category: row.category,
+    subject: row.subject ?? null,
+    chapter: row.chapter ?? null,
+    topic: row.subject ?? null,
+    shift_label: row.shift_label ?? null,
+    year: row.year ?? null,
+    duration_mins: row.duration_mins ?? 120,
+    duration_minutes: row.duration_mins ?? 120,
+    total_questions: row.total_questions ?? 0,
+    questionCount: row.total_questions ?? 0,
+    positive_marks: Number(row.positive_marks ?? 1),
+    negative_marks: Number(row.negative_marks ?? 0),
+    marks_positive: Number(row.positive_marks ?? 1),
+    marks_negative: Number(row.negative_marks ?? 0),
+    sections_meta: Array.isArray(row.sections_meta) ? row.sections_meta : [],
+    version: row.version ?? 1,
+    is_published: row.is_published !== false,
+    created_at: row.created_at,
+    updated_at: row.updated_at
+  };
+}
+
+function mapNoteRow(row) {
+  const { content_json, ...top } = row;
+  const body = content_json && typeof content_json === 'object' ? content_json : {};
+  return {
+    id: top.id,
+    slug: top.slug,
+    exam_id: top.exam_id,
+    subject: top.subject,
+    chapter: top.chapter,
+    title: top.title,
+    version: top.version ?? 1,
+    is_published: top.is_published !== false,
+    created_at: top.created_at,
+    updated_at: top.updated_at,
+    ...body
+  };
+}
+
+function noteToRow(note) {
+  const { id, slug, exam_id, subject, chapter, title, version, is_published, created_at, updated_at, ...body } = note || {};
+  return {
+    slug: String(slug || id || '').trim(),
+    exam_id: String(exam_id || '').trim(),
+    subject: String(subject || '').trim(),
+    chapter: String(chapter || title || '').trim(),
+    title: String(title || chapter || '').trim(),
+    version: Number(version) || 1,
+    is_published: is_published !== false,
+    content_json: body
+  };
+}
+
+function mapAttemptRow(row) {
+  const extra = row.answers_json && typeof row.answers_json === 'object' ? row.answers_json : {};
+  return {
+    ...extra,
+    id: row.id,
+    testId: row.test_id,
+    date: row.completed_at || row.created_at,
+    score: Number(row.score) || 0,
+    maxScore: Number(row.max_score) || 0,
+    scorePct: Number(extra.scorePct) || (Number(row.max_score) > 0 ? Math.round((Number(row.score) / Number(row.max_score)) * 100) : 0),
+    correct: Number(row.correct_count) || 0,
+    wrong: Number(row.wrong_count) || 0,
+    skipped: Number(row.unattempted_count) || 0,
+    accuracy: Number(row.accuracy) || 0,
+    timeTakenSec: Number(row.time_taken_sec) || 0
+  };
+}
+
+function mapMistakeRow(row) {
+  const createdAt = Date.parse(row.created_at || '') || Date.now();
+  return {
+    key: row.question_key,
+    testId: row.test_id || String(row.question_key || '').split('__')[0] || null,
+    examId: row.exam_id,
+    subject: row.subject || 'General',
+    topic: row.chapter || row.subject || 'General',
+    question: row.question_snapshot || {},
+    savedAt: createdAt,
+    intervalDays: 1,
+    nextReviewAt: createdAt + 86400000
+  };
+}
+
+// ---------------------------------------------------------------------------
+// AUTH SERVICE
+// ---------------------------------------------------------------------------
+
+const authService = {
+  isAdmin(user) {
+    // Owner-only, derived from the locked owner email (matches is_admin() RLS).
+    return Boolean(user && !user.isDemo && !user.isGuest && isOwnerEmail(user.email));
+  },
+  isOwner(user) {
+    return this.isAdmin(user);
+  },
+  normalizeUser(authUser) {
+    if (!authUser) return null;
+    const email = String(authUser.email || '').trim().toLowerCase();
+    const meta = authUser.user_metadata || {};
+    const rawName = meta.full_name || meta.name || meta.avatar_name || email.split('@')[0] || 'Aspirant';
+    const nameParts = rawName.trim().split(/\s+/).filter(Boolean);
+    const parsedFirst = nameParts.length > 1 && nameParts[0].toLowerCase() === 'the'
+      ? nameParts[1]
+      : nameParts[0] || 'Aspirant';
+    const firstName = isOwnerEmail(email) ? 'Pushpendra' : parsedFirst;
+    const photoURL = meta.avatar_url || meta.picture || '';
+    return {
+      uid: authUser.id,
+      email,
+      firstName,
+      displayName: isOwnerEmail(email) ? 'Pushpendra Singh' : rawName,
+      photoURL,
+      photoInitial: firstName.charAt(0).toUpperCase(),
+      provider: 'supabase_google',
+      isAdmin: isOwnerEmail(email),
+      isDemo: false
+    };
+  },
+  // Back-compat alias used by older call sites.
+  normalizeFirebaseUser(authUser) {
+    return this.normalizeUser(authUser);
+  },
+  buildGuestUser() {
+    let uid = 'guest_local';
+    try {
+      uid = window.localStorage.getItem(GUEST_ID_KEY) || `guest_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+      window.localStorage.setItem(GUEST_ID_KEY, uid);
+    } catch {
+      // A stable-enough in-memory guest id is fine when storage is blocked.
+    }
+    return {
+      uid,
+      email: 'guest@local.rankvolt',
+      firstName: 'Guest',
+      displayName: 'Guest Aspirant',
+      photoURL: '',
+      photoInitial: 'G',
+      provider: 'guest_local',
+      isDemo: true,
+      isGuest: true
+    };
+  },
+  saveGuestHandoff({ state, activeTest = null, pendingAction = null } = {}) {
+    if (!state || typeof state !== 'object') return false;
+    const progress = {
+      targetExamId: state.targetExamId || null,
+      hasSelectedExam: Boolean(state.hasSelectedExam),
+      attempts: Array.isArray(state.attempts) ? state.attempts.slice(0, 50) : [],
+      mistakes: Array.isArray(state.mistakes) ? state.mistakes.slice(0, 100) : [],
+      masteredMistakeKeys: Array.isArray(state.masteredMistakeKeys) ? state.masteredMistakeKeys.slice(0, 500) : [],
+      mistakesClearedToday: state.mistakesClearedToday || 0,
+      mistakesClearedDate: state.mistakesClearedDate || null,
+      bookmarkedNotes: Array.isArray(state.bookmarkedNotes) ? state.bookmarkedNotes : [],
+      examDates: state.examDates || {},
+      dailyGoals: Array.isArray(state.dailyGoals) ? state.dailyGoals : [],
+      dailyGoalsDate: state.dailyGoalsDate || getLocalDateKey(),
+      streakDays: state.streakDays || 0,
+      lastActiveDate: state.lastActiveDate || null,
+      xp: state.xp || 0,
+      weeklyXp: state.weeklyXp || 0,
+      weekKey: state.weekKey || getISOWeekKey(),
+      focusSessionsCompleted: state.focusSessionsCompleted || 0,
+      bestBlitzXp: state.bestBlitzXp || 0,
+      avatarId: state.avatarId || 'sky_fox',
+      equippedBadgeId: state.equippedBadgeId || null,
+      userVotes: state.userVotes || {},
+      theme: state.theme || 'dark',
+      uiLang: state.uiLang || 'en',
+      liteMode: Boolean(state.liteMode)
+    };
+    const payload = { version: 1, savedAt: Date.now(), progress, activeTest, pendingAction };
+    try {
+      const serialized = JSON.stringify(payload);
+      window.sessionStorage?.setItem(GUEST_HANDOFF_KEY, serialized);
+      window.localStorage?.setItem(GUEST_HANDOFF_KEY, serialized);
+      return true;
+    } catch {
+      return false;
+    }
+  },
+  readGuestHandoff() {
+    try {
+      const raw = window.sessionStorage?.getItem(GUEST_HANDOFF_KEY) || window.localStorage?.getItem(GUEST_HANDOFF_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch {
+      return null;
+    }
+  },
+  clearGuestHandoff() {
+    try {
+      window.sessionStorage?.removeItem(GUEST_HANDOFF_KEY);
+      window.localStorage?.removeItem(GUEST_HANDOFF_KEY);
+    } catch {
+      // Best-effort cleanup only.
+    }
+  },
+  buildDemoUserFromEmail(email) {
+    const clean = email.trim().toLowerCase();
+    const prefix = clean.split('@')[0] || 'aspirant';
+    const parts = prefix.replace(/[._-]+/g, ' ').split(' ').filter(Boolean);
+    const firstName = isOwnerEmail(clean)
+      ? 'Pushpendra'
+      : parts[0]
+        ? parts[0].charAt(0).toUpperCase() + parts[0].slice(1)
+        : 'Aspirant';
+    const displayName = isOwnerEmail(clean)
+      ? 'Pushpendra Singh'
+      : parts.map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(' ') || 'Aspirant';
+    return {
+      uid: `demo_${clean.replace(/[^a-z0-9]/g, '_')}`,
+      email: clean,
+      firstName,
+      displayName,
+      photoURL: '',
+      photoInitial: firstName.charAt(0).toUpperCase(),
+      provider: 'demo_preview',
+      isDemo: true
+    };
+  },
+  async signInWithGoogle() {
+    // Google OAuth — full-page redirect flow; session settles via detectSessionInUrl.
+    return supabaseSignInWithGoogle();
+  },
+  async checkRedirectResult() {
+    const session = await getAuthSession();
+    return session?.user ? this.normalizeUser(session.user) : null;
+  },
+  onAuthChange(callback) {
+    return supabaseOnAuthStateChange((authUser) => {
+      callback(this.normalizeUser(authUser));
+    });
+  },
+  async getIdToken(forceRefresh = false) {
+    return getAccessToken(forceRefresh);
+  },
+  async signOut() {
+    await supabaseSignOut();
+    return true;
+  }
+};
+
+// ---------------------------------------------------------------------------
+// DB SERVICE
+// ---------------------------------------------------------------------------
+
+const dbService = {
+  // -------------------------------------------------- local light state
+  loadLocal() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  },
+  saveLocal(state) {
+    try {
+      // Never dump the full tests/notes catalog into STORAGE_KEY (quota safety).
+      const light = {
+        theme: state.theme,
+        uiLang: state.uiLang,
+        liteMode: state.liteMode,
+        targetExamId: state.targetExamId,
+        hasSelectedExam: state.hasSelectedExam,
+        examDates: state.examDates || {},
+        attempts: (state.attempts || []).slice(0, 50),
+        mistakes: (state.mistakes || []).slice(0, 100),
+        masteredMistakeKeys: (state.masteredMistakeKeys || []).slice(0, 500),
+        mistakesClearedToday: state.mistakesClearedToday || 0,
+        mistakesClearedDate: state.mistakesClearedDate || null,
+        bookmarkedNotes: state.bookmarkedNotes || [],
+        dailyGoals: state.dailyGoals || [],
+        streakDays: state.streakDays || 0,
+        lastActiveDate: state.lastActiveDate || null,
+        xp: state.xp || 0,
+        weeklyXp: state.weeklyXp || 0,
+        weekKey: state.weekKey || getISOWeekKey(),
+        focusSessionsCompleted: state.focusSessionsCompleted || 0,
+        dailyGoalsDate: state.dailyGoalsDate || getLocalDateKey(),
+        avatarId: state.avatarId || 'sky_fox',
+        equippedBadgeId: state.equippedBadgeId || null,
+        bestBlitzXp: state.bestBlitzXp || 0
+      };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(light));
+      return true;
+    } catch {
+      return false;
+    }
+  },
+
+  // -------------------------------------------------- 15-min catalog cache
+  readCatalogCache() {
+    try {
+      const raw = window.localStorage.getItem(CATALOG_CACHE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed.cachedAt !== 'number') return null;
+      if (Date.now() - parsed.cachedAt > CATALOG_CACHE_TTL_MS) return null;
+      return parsed;
+    } catch {
+      return null;
+    }
+  },
+  writeCatalogCache(payload) {
+    try {
+      window.localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({ ...payload, cachedAt: Date.now() }));
+    } catch {
+      // ignore quota errors
+    }
+  },
+  clearCatalogCache() {
+    try {
+      window.localStorage.removeItem(CATALOG_CACHE_KEY);
+    } catch {
+      // ignore
+    }
+  },
+
+  // -------------------------------------------------- catalog (listings)
+  /**
+   * Listings query ONLY `public.tests` metadata + `public.notes` (versioned).
+   * `questions_json` is NEVER touched here — payloads load per-test on demand.
+   */
+  async fetchCatalog({ forceRefresh = false } = {}) {
+    const client = sb();
+    if (!forceRefresh) {
+      const cached = this.readCatalogCache();
+      if (cached) return { ...cached, fromCache: true, cloudLive: true };
+    }
+    if (!client) return { tests: null, notes: null, examConfig: {}, voteCounts: {}, votedByUid: {}, globalSettings: null, cloudLive: false };
+    try {
+      const [testsRes, notesMetaRes] = await Promise.all([
+        client
+          .from('tests')
+          .select('id,slug,title,exam_id,category,subject,chapter,shift_label,year,duration_mins,total_questions,positive_marks,negative_marks,sections_meta,version,is_published,created_at,updated_at')
+          .eq('is_published', true)
+          .limit(LIST_LIMIT),
+        client
+          .from('notes')
+          .select('id,slug,exam_id,subject,chapter,title,version,is_published,created_at,updated_at')
+          .eq('is_published', true)
+          .limit(LIST_LIMIT)
+      ]);
+      if (testsRes.error) throw testsRes.error;
+
+      const tests = (testsRes.data || []).map(mapTestRow).sort((a, b) => {
+        const yearDiff = (Number(b.year) || 0) - (Number(a.year) || 0);
+        if (yearDiff !== 0) return yearDiff;
+        return String(a.title || '').localeCompare(String(b.title || ''));
+      });
+
+      // Notes: metadata query first; reuse the versioned IndexedDB copy when
+      // every note's version still matches, otherwise refetch bodies once.
+      let notes = [];
+      const meta = notesMetaRes.data || [];
+      const signature = meta.map((n) => `${n.id}@${n.version}`).sort().join('|');
+      const cachedNotes = await getCachedNotes(signature);
+      if (cachedNotes && Array.isArray(cachedNotes)) {
+        notes = cachedNotes;
+      } else if (!notesMetaRes.error && meta.length > 0) {
+        const fullRes = await client.from('notes').select('*').eq('is_published', true).limit(LIST_LIMIT);
+        if (fullRes.error) throw fullRes.error;
+        notes = (fullRes.data || []).map(mapNoteRow);
+        if (notes.length > 0) await setCachedNotes(signature, notes);
+      }
+      // Signature mismatch / empty catalog → notes stay []; the manifest cache
+      // below covers offline shell loads.
+
+      const payload = {
+        tests,
+        notes,
+        examConfig: {},
+        voteCounts: {},
+        votedByUid: {},
+        globalSettings: null,
+        catalogSource: 'supabase'
+      };
+      this.writeCatalogCache(payload);
+      await setCatalogManifest(payload);
+      return { ...payload, fromCache: false, cloudLive: true };
+    } catch (err) {
+      console.warn('[RankVolt] catalog fetch fallback:', err);
+      const stale = await getCatalogManifest();
+      if (stale && Array.isArray(stale.tests) && stale.tests.length > 0) {
+        return { ...stale, fromCache: true, cloudLive: true };
+      }
+      return { tests: null, notes: null, examConfig: {}, voteCounts: {}, votedByUid: {}, globalSettings: null, cloudLive: false };
+    }
+  },
+
+  // -------------------------------------------------- profile hydration
+  /**
+   * Assembles the legacy-shaped profile the UI expects from:
+   *   public.profiles + own public.attempts + own public.mistake_vault.
+   * Distinguishes not_found vs error so local progress is never overwritten
+   * on a network failure, and never auto-selects an exam.
+   */
+  async fetchUserProfile(uid) {
+    const client = sb();
+    if (!client || !uid || uid.startsWith('demo_')) return { status: 'not_found', data: null };
+    try {
+      const profileRes = await fetchProfile(uid);
+      if (profileRes.status === 'error') return { status: 'error', data: null, error: profileRes.error };
+      if (profileRes.status === 'not_found') return { status: 'not_found', data: null };
+
+      const profile = profileRes.data;
+
+      // One-time legacy XP migration: if the cloud total is still 0 but this
+      // device earned XP locally, carry it up once so leaderboard & UI agree.
+      let xp = Number(profile.total_xp) || 0;
+      if (xp === 0) {
+        const local = this.loadLocal();
+        const localXp = Number(local?.xp) || 0;
+        if (localXp > 0) {
+          const pushed = await setProfileXp(uid, localXp);
+          if (pushed) xp = localXp;
+        }
+      }
+
+      const [attemptsRes, mistakesRes] = await Promise.all([
+        client
+          .from('attempts')
+          .select('id,test_id,status,score,max_score,accuracy,correct_count,wrong_count,unattempted_count,time_taken_sec,answers_json,completed_at,created_at')
+          .eq('user_id', uid)
+          .eq('status', 'completed')
+          .order('completed_at', { ascending: false })
+          .limit(500),
+        client
+          .from('mistake_vault')
+          .select('question_key,test_id,exam_id,subject,chapter,question_snapshot,is_mastered,created_at')
+          .eq('user_id', uid)
+          .order('created_at', { ascending: false })
+          .limit(500)
+      ]);
+
+      const completedAttempts = (attemptsRes.data || []).map(mapAttemptRow);
+      const savedMistakes = (mistakesRes.data || []).map(mapMistakeRow);
+
+      const data = {
+        ...profile,
+        xp,
+        completedAttempts,
+        savedMistakes,
+        targetExam: profile.selected_exam || null,
+        hasSelectedExam: Boolean(profile.selected_exam),
+        avatarId: profile.avatar_id || 'avatar_1',
+        displayName: profile.full_name || ''
+      };
+      return { status: 'found', data };
+    } catch (err) {
+      console.warn('[RankVolt] fetchUserProfile network error:', err);
+      return { status: 'error', data: null, error: err };
+    }
+  },
+
+  /**
+   * Cosmetic-only profile sync (own row, RLS profiles_update_own).
+   * Writes selected_exam ONLY when truthy — a null value can never clobber an
+   * existing choice during async hydration (no auto-selection, no overwrite).
+   */
+  async saveUserProfile(uid, profileData) {
+    if (!uid || uid.startsWith('demo_')) return false;
+    const patch = {};
+    const displayName = profileData?.user?.displayName || profileData?.user?.firstName;
+    if (displayName) patch.full_name = String(displayName).slice(0, 120);
+    if (profileData?.avatarId) patch.avatar_id = String(profileData.avatarId);
+    if (profileData?.targetExamId) patch.selected_exam = String(profileData.targetExamId);
+    if (Object.keys(patch).length === 0) return true;
+    return saveProfilePatch(uid, patch);
+  },
+
+  /** Optional WhatsApp number from profile settings (own row only). */
+  async saveWhatsAppNumber(uid, number) {
+    if (!uid || uid.startsWith('demo_')) return false;
+    const clean = String(number || '').replace(/[^\d+\-\s()]/g, '').slice(0, 20);
+    return saveProfilePatch(uid, { whatsapp_number: clean || null });
+  },
+
+  async recordUserLogin() {
+    // Login analytics/identity fields are server-owned; no browser writes.
+    return false;
+  },
+
+  async deleteUserAccountData(uid) {
+    // DPDP-style erasure of student data the client can reach under RLS:
+    // attempts + mistake vault rows are deleted, profile fields are blanked.
+    // (Deleting auth.users itself requires a server workflow.)
+    const client = sb();
+    if (!client || !uid || uid.startsWith('demo_')) return false;
+    try {
+      await client.from('mistake_vault').delete().eq('user_id', uid);
+      await client.from('attempts').delete().eq('user_id', uid);
+      await saveProfilePatch(uid, {
+        full_name: '',
+        selected_exam: null,
+        whatsapp_number: null,
+        total_xp: 0,
+        badges: [],
+        avatar_id: 'avatar_1'
+      });
+      this.clearCatalogCache();
+      return true;
+    } catch (err) {
+      console.warn('[RankVolt] deleteUserAccountData error:', err);
+      return false;
+    }
+  },
+
+  // -------------------------------------------------- attempts & XP
+  /** Create (or reuse) an `in_progress` attempt row at test start — resume-safe. */
+  async beginAttempt(testId) {
+    const client = sb();
+    if (!client || !isUuid(testId)) return null;
+    try {
+      const { data: sessionData } = await client.auth.getSession();
+      const uid = sessionData?.session?.user?.id;
+      if (!uid) return null;
+      const existing = await client
+        .from('attempts')
+        .select('id')
+        .eq('user_id', uid)
+        .eq('test_id', testId)
+        .eq('status', 'in_progress')
+        .order('created_at', { ascending: false })
+        .limit(1);
+      if (existing.data && existing.data[0]) return existing.data[0].id;
+      const inserted = await client
+        .from('attempts')
+        .insert({ user_id: uid, test_id: testId, status: 'in_progress' })
+        .select('id')
+        .maybeSingle();
+      if (inserted.error) {
+        console.warn('[RankVolt] beginAttempt error:', inserted.error.message);
+        return null;
+      }
+      return inserted.data?.id || null;
+    } catch (err) {
+      console.warn('[RankVolt] beginAttempt fallback:', err);
+      return null;
+    }
+  },
+
+  /**
+   * Persist a finished attempt to `public.attempts` (status → completed) and
+   * bump `profiles.total_xp`. Reuses the open in_progress row when present so
+   * a crash-resumed session completes the same attempt.
+   */
+  async completeAttempt({ attemptDbId = null, testId = null, attempt = null, earnedXp = 0 } = {}) {
+    const client = sb();
+    if (!client || !attempt) return false;
+    try {
+      const { data: sessionData } = await client.auth.getSession();
+      const uid = sessionData?.session?.user?.id;
+      if (!uid) return false;
+      const targetTestId = isUuid(testId || attempt.testId) ? (testId || attempt.testId) : null;
+      if (!targetTestId && !attemptDbId) return false; // seeded/local papers stay local
+
+      const answersJson = {
+        answers: attempt.answers || {},
+        questionTimes: attempt.questionTimes || {},
+        testTitle: attempt.testTitle || null,
+        examId: attempt.examId || null,
+        subject: attempt.subject || null,
+        topic: attempt.topic || null,
+        marksPositive: attempt.marksPositive ?? null,
+        marksNegative: attempt.marksNegative ?? null,
+        scorePct: attempt.scorePct ?? null,
+        avgTimeSec: attempt.avgTimeSec ?? null,
+        tabSwitchCount: attempt.tabSwitchCount ?? 0
+      };
+      const row = {
+        status: 'completed',
+        score: Number(attempt.score) || 0,
+        max_score: Number(attempt.maxScore) || 0,
+        accuracy: Number(attempt.accuracy) || 0,
+        correct_count: Number(attempt.correct) || 0,
+        wrong_count: Number(attempt.wrong) || 0,
+        unattempted_count: Number(attempt.skipped) || 0,
+        time_taken_sec: Number(attempt.timeTakenSec) || Number(attempt.avgTimeSec ? attempt.avgTimeSec * (Number(attempt.correct || 0) + Number(attempt.wrong || 0) + Number(attempt.skipped || 0)) : 0) || 0,
+        remaining_sec: null,
+        answers_json: answersJson,
+        completed_at: new Date().toISOString()
+      };
+
+      let targetId = attemptDbId;
+      if (!targetId && targetTestId) {
+        const open = await client
+          .from('attempts')
+          .select('id')
+          .eq('user_id', uid)
+          .eq('test_id', targetTestId)
+          .eq('status', 'in_progress')
+          .order('created_at', { ascending: false })
+          .limit(1);
+        targetId = open.data?.[0]?.id || null;
+      }
+
+      if (targetId) {
+        const updated = await client.from('attempts').update(row).eq('id', targetId).eq('user_id', uid);
+        if (updated.error) console.warn('[RankVolt] completeAttempt update error:', updated.error.message);
+      } else if (targetTestId) {
+        const inserted = await client.from('attempts').insert({ user_id: uid, test_id: targetTestId, ...row });
+        if (inserted.error) console.warn('[RankVolt] completeAttempt insert error:', inserted.error.message);
+      }
+
+      const xpDelta = Number(earnedXp) || 0;
+      if (xpDelta > 0) await addProfileXp(uid, xpDelta);
+      return true;
+    } catch (err) {
+      console.warn('[RankVolt] completeAttempt fallback:', err);
+      return false;
+    }
+  },
+
+  /** Mirror a Mistake Vault toggle into `public.mistake_vault` (own rows only). */
+  async syncMistake({ add = true, key = null, testId = null, examId = null, subject = null, topic = null, question = null } = {}) {
+    const client = sb();
+    if (!client || !key) return false;
+    try {
+      const { data: sessionData } = await client.auth.getSession();
+      const uid = sessionData?.session?.user?.id;
+      if (!uid) return false;
+      if (!add) {
+        await client.from('mistake_vault').delete().eq('user_id', uid).eq('question_key', key);
+        return true;
+      }
+      const row = {
+        user_id: uid,
+        test_id: isUuid(testId) ? testId : null,
+        question_key: String(key),
+        exam_id: String(examId || 'unknown'),
+        subject: subject || null,
+        chapter: topic || subject || null,
+        question_snapshot: question || {},
+        is_mastered: false
+      };
+      const { error } = await client
+        .from('mistake_vault')
+        .upsert(row, { onConflict: 'user_id,question_key' });
+      if (error) {
+        console.warn('[RankVolt] syncMistake error:', error.message);
+        return false;
+      }
+      return true;
+    } catch (err) {
+      console.warn('[RankVolt] syncMistake fallback:', err);
+      return false;
+    }
+  },
+
+  // -------------------------------------------------- leaderboard (RPC)
+  async fetchLeaderboard() {
+    const client = sb();
+    if (!client) return null;
+    try {
+      const { data, error } = await client.rpc('get_leaderboard', { exam_filter: null, max_rows: 50 });
+      if (error) throw error;
+      return (data || []).map((r) => ({
+        id: r.user_id,
+        uid: r.user_id,
+        name: r.full_name,
+        fullName: r.full_name,
+        photoURL: '',
+        avatarId: r.avatar_id || 'avatar_1',
+        avatar_id: r.avatar_id || 'avatar_1',
+        xp: Number(r.total_xp) || 0,
+        targetExam: r.selected_exam || null,
+        testsCompleted: Number(r.tests_completed) || 0
+      }));
+    } catch (err) {
+      console.warn('[RankVolt] fetchLeaderboard fallback:', err);
+      return null;
+    }
+  },
+
+  // -------------------------------------------------- test payloads (on demand)
+  /**
+   * Versioned payload load: check `test_payload_${id}` in IndexedDB first;
+   * only when `version` differs do we hit `public.test_payloads`.
+   */
+  async fetchTestQuestions(testId, version = 'latest', _publicPath = null) {
+    const client = sb();
+    if (!client || !testId) return null;
+    const versionKey = String(version || 'latest');
+    try {
+      const cached = await getCachedTestPayload(testId, versionKey);
+      if (Array.isArray(cached) && cached.length > 0) return cached;
+      const { data, error } = await client
+        .from('test_payloads')
+        .select('questions_json')
+        .eq('test_id', testId)
+        .maybeSingle();
+      if (error) {
+        console.warn('[RankVolt] fetchTestQuestions error:', error.message);
+        return null;
+      }
+      const raw = data?.questions_json;
+      const questions = Array.isArray(raw) ? raw : Array.isArray(raw?.questions) ? raw.questions : [];
+      if (questions.length > 0) {
+        await setCachedTestPayload(testId, versionKey, questions);
+        return questions;
+      }
+      return null;
+    } catch (err) {
+      console.warn('[RankVolt] fetchTestQuestions fallback:', err);
+      return null;
+    }
+  },
+
+  // -------------------------------------------------- admin: students & analytics
+  async fetchAllUsers() {
+    const client = sb();
+    if (!client) return { status: 'error', users: [], error: 'Supabase not connected' };
+    try {
+      const [profileRows, attemptRows] = await Promise.all([
+        fetchAllPages('profiles', 'id,email,full_name,avatar_id,selected_exam,total_xp,created_at,updated_at'),
+        fetchAllPages('attempts', 'user_id,status,correct_count,wrong_count')
+      ]);
+
+      const agg = new Map();
+      attemptRows.forEach((a) => {
+        if (a.status !== 'completed') return;
+        let entry = agg.get(a.user_id);
+        if (!entry) {
+          entry = { tests: 0, solved: 0 };
+          agg.set(a.user_id, entry);
+        }
+        entry.tests += 1;
+        entry.solved += (Number(a.correct_count) || 0) + (Number(a.wrong_count) || 0);
+      });
+
+      const users = profileRows.map((p) => {
+        const stats = agg.get(p.id) || { tests: 0, solved: 0 };
+        const name = String(p.full_name || '').trim();
+        return {
+          id: p.id,
+          uid: p.id,
+          email: p.email || '',
+          displayName: name || (p.email ? String(p.email).split('@')[0] : 'Student'),
+          firstName: name ? name.split(/\s+/)[0] : 'Student',
+          photoURL: '',
+          avatarId: p.avatar_id || 'avatar_1',
+          targetExam: p.selected_exam || null,
+          xp: Number(p.total_xp) || 0,
+          streak: 0,
+          testsCompletedCount: stats.tests,
+          totalSolvedCount: stats.solved,
+          completedAttempts: null,
+          loginCount: 1,
+          deviceType: 'Web',
+          lastLoginAt: p.updated_at || null,
+          updatedAt: p.updated_at || null,
+          joinedAt: p.created_at || null
+        };
+      });
+
+      return { status: 'ok', users, error: null };
+    } catch (err) {
+      const message = String(err?.message || err || 'Failed to fetch users');
+      if (/permission|rls|row-level/i.test(message)) {
+        return { status: 'permission_denied', users: [], error: 'RLS blocked the students listing for this account.' };
+      }
+      return { status: 'error', users: [], error: message };
+    }
+  },
+
+  // -------------------------------------------------- admin: content management
+  /**
+   * Deploy/update a test: metadata → `public.tests`, questions →
+   * `public.test_payloads`. Updating by slug auto-increments `version` so every
+   * student's cached payload refetches automatically.
+   * Returns the canonical mapped test row (server uuid id).
+   */
+  async saveTest(testObj) {
+    const client = sb();
+    if (!client) throw new Error('Supabase not connected');
+    const questions = Array.isArray(testObj?.questions) ? testObj.questions : [];
+    const slug = String(testObj.slug || testObj.id || '').trim();
+    if (!slug) throw new Error('Test needs an id/slug before deploy.');
+
+    const { data: existingRes, error: lookupError } = await client
+      .from('tests')
+      .select('id,version')
+      .eq('slug', slug)
+      .maybeSingle();
+    if (lookupError) throw new Error(lookupError.message);
+
+    const nextVersion = existingRes ? (Number(existingRes.version) || 1) + 1 : 1;
+    const meta = {
+      slug,
+      title: String(testObj.title || slug),
+      exam_id: String(testObj.exam_id || ''),
+      category: String(testObj.category || 'Mock'),
+      subject: testObj.subject ?? null,
+      chapter: testObj.chapter ?? null,
+      shift_label: testObj.shift_label ?? null,
+      year: testObj.year != null ? Number(testObj.year) : null,
+      duration_mins: Number(testObj.duration_mins || testObj.duration_minutes || 120),
+      total_questions: questions.length,
+      positive_marks: Number(testObj.positive_marks ?? testObj.marks_positive ?? 1),
+      negative_marks: Number(testObj.negative_marks ?? testObj.marks_negative ?? 0),
+      sections_meta: Array.isArray(testObj.sections_meta) ? testObj.sections_meta : [],
+      version: nextVersion,
+      is_published: testObj.is_published !== false
+    };
+
+    let rowId;
+    if (existingRes) {
+      const { data: updated, error } = await client.from('tests').update(meta).eq('id', existingRes.id).select('*').maybeSingle();
+      if (error) throw new Error(error.message);
+      rowId = updated?.id || existingRes.id;
+    } else {
+      if (questions.length === 0) throw new Error('A new test needs at least one question.');
+      const { data: inserted, error } = await client.from('tests').insert(meta).select('*').maybeSingle();
+      if (error) throw new Error(error.message);
+      rowId = inserted?.id;
+    }
+    if (!rowId) throw new Error('Test deploy did not return a row id.');
+
+    // Payload upsert only when questions are present — metadata-only updates
+    // (publish toggle, quick edit without loaded questions) never wipe content.
+    if (questions.length > 0) {
+      const { error: payloadError } = await client
+        .from('test_payloads')
+        .upsert({ test_id: rowId, questions_json: questions, updated_at: new Date().toISOString() });
+      if (payloadError) throw new Error(payloadError.message);
+    }
+
+    this.clearCatalogCache();
+    const { data: finalRow } = await client.from('tests').select('*').eq('id', rowId).maybeSingle();
+    return mapTestRow(finalRow || { id: rowId, ...meta });
+  },
+
+  async deleteTest(testId) {
+    const client = sb();
+    if (!client) throw new Error('Supabase not connected');
+    const { error } = await client.from('tests').delete().eq('id', testId);
+    if (error) throw new Error(error.message);
+    this.clearCatalogCache();
+    return true;
+  },
+
+  /** Deploy/update a short note; slug updates auto-increment `version`. */
+  async saveNote(noteObj) {
+    const client = sb();
+    if (!client) throw new Error('Supabase not connected');
+    const row = noteToRow(noteObj);
+    if (!row.slug) throw new Error('Note needs an id/slug before deploy.');
+
+    const { data: existingRes, error: lookupError } = await client
+      .from('notes')
+      .select('id,version')
+      .eq('slug', row.slug)
+      .maybeSingle();
+    if (lookupError) throw new Error(lookupError.message);
+
+    let rowId;
+    if (existingRes) {
+      row.version = (Number(existingRes.version) || 1) + 1;
+      const { data: updated, error } = await client.from('notes').update(row).eq('id', existingRes.id).select('id').maybeSingle();
+      if (error) throw new Error(error.message);
+      rowId = updated?.id || existingRes.id;
+    } else {
+      const { data: inserted, error } = await client.from('notes').insert(row).select('id').maybeSingle();
+      if (error) throw new Error(error.message);
+      rowId = inserted?.id;
+    }
+    this.clearCatalogCache();
+    // Version bumped → the notes signature changes → students refetch next load.
+    return { ...noteObj, id: rowId, version: row.version, slug: row.slug };
+  },
+
+  async deleteNote(noteId) {
+    const client = sb();
+    if (!client) throw new Error('Supabase not connected');
+    const { error } = await client.from('notes').delete().eq('id', noteId);
+    if (error) throw new Error(error.message);
+    this.clearCatalogCache();
+    return true;
+  },
+
+  /** Bulk starter-pack deploy (tests + notes). Exam statuses stay code-local. */
+  async uploadStarterSeedPacks(_exams, tests = [], notes = []) {
+    for (const t of tests || []) {
+      try {
+        await this.saveTest(t);
+      } catch (err) {
+        console.warn('[RankVolt] seed test failed:', t?.id, err?.message);
+      }
+    }
+    for (const n of notes || []) {
+      try {
+        await this.saveNote(n);
+      } catch (err) {
+        console.warn('[RankVolt] seed note failed:', n?.id, err?.message);
+      }
+    }
+    this.clearCatalogCache();
+    return true;
+  },
+
+  /** Settings → Clear Offline Cache (IndexedDB + fallback entries). */
+  async clearOfflineCache() {
+    const removed = await clearOfflineCache();
+    this.clearCatalogCache();
+    try {
+      window.localStorage.removeItem('rankvolt_exam_referral_v1');
+    } catch {
+      // ignore
+    }
+    return removed;
+  }
+};
+
+export { authService, dbService };
+export default { APP_CONFIG, authService, dbService };

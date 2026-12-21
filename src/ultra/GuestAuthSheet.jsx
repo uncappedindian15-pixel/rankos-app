@@ -26,7 +26,7 @@ const REASON_COPY = {
   },
   backup: {
     eyebrow: 'Profile backup',
-    title: 'Back Up Your RANKOS Journey',
+    title: 'Back Up Your RankVolt Journey',
     body: 'Connect Google to protect your attempts, XP, streak, bookmarks, and personal data export.'
   }
 };
@@ -94,7 +94,7 @@ export function GuestAuthSheet({
 
             {isInAppBrowser ? (
               <div className="space-y-2.5">
-                <p className="text-xs font-semibold text-[var(--rk-muted)]">Open RANKOS in Chrome first for Google&apos;s secure sign-in window.</p>
+                <p className="text-xs font-semibold text-[var(--rk-muted)]">Open RankVolt in Chrome first for Google&apos;s secure sign-in window.</p>
                 {chromeIntentUrl ? (
                   <a href={chromeIntentUrl} className="rk-btn-primary min-h-[50px] rounded-full px-5 text-sm font-extrabold flex items-center justify-center gap-2">
                     <span>Open in Chrome</span>

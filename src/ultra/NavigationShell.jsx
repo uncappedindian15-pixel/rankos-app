@@ -62,7 +62,7 @@ export function UltraLeftOsRail({
         whileTap={{ scale: 0.92 }}
         transition={ULTRA_SPRINGS.bounce}
         onClick={() => onSelectTab('home')}
-        title="RANKOS Command Center"
+        title="RankVolt Command Center"
         className="w-12 h-12 rounded-rk-md flex items-center justify-center shrink-0 border"
         style={{
           background: isDark ? 'var(--rk-nav-dark-core)' : 'var(--rk-nav-core-bg, linear-gradient(145deg, #2557F5 0%, #0B1221 100%))',
@@ -237,7 +237,7 @@ export function UltraTopBar({
             type="button"
             onClick={() => onSelectTab('home')}
             className="flex items-center gap-2 sm:gap-2.5 text-left min-w-0 shrink-0"
-            aria-label="Open RANKOS home"
+            aria-label="Open RankVolt home"
           >
             <div
               className="lg:hidden w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center border shrink-0"
@@ -251,9 +251,9 @@ export function UltraTopBar({
             <div className="hidden sm:block leading-none min-w-0">
               <div className="flex items-center gap-2">
                 <span className="font-display text-[16px] sm:text-[19px] font-extrabold tracking-tight text-[var(--rk-ink)] truncate">
-                  <span className="hidden sm:inline lg:hidden">RANKOS</span>
+                  <span className="hidden sm:inline lg:hidden">RankVolt</span>
                   <span className="hidden lg:inline">
-                    {appState.user ? `Hello, ${appState.user.firstName || 'Aspirant'}` : 'RANKOS'}
+                    {appState.user ? `Hello, ${appState.user.firstName || 'Aspirant'}` : 'RankVolt'}
                   </span>
                 </span>
                 <span className="hidden sm:inline-flex px-1.5 py-0.5 rounded-md text-[9px] font-mono-num font-extrabold uppercase tracking-widest rk-pill-gold shrink-0">
@@ -298,7 +298,7 @@ export function UltraTopBar({
               whileTap={{ scale: 0.94 }}
               onClick={onInstallApp}
               className="hidden sm:inline-flex rk-btn-secondary h-9 px-3 rounded-full text-[11px] font-extrabold items-center gap-1.5 shrink-0 whitespace-nowrap"
-              title="Install RANKOS · 2MB"
+              title="Install RankVolt · 2MB"
             >
               <Download size={13} />
               <span>Install · 2MB</span>
@@ -612,7 +612,7 @@ export function UltraQuickLaunchSheet({
               <div className="flex items-center gap-2">
                 <Sparkles size={16} className="text-[var(--rk-gold)]" />
                 <h3 className="font-display text-base font-bold text-[var(--rk-ink)]">
-                  RANKOS Quick Study Tools
+                  RankVolt Quick Study Tools
                 </h3>
               </div>
               <button
