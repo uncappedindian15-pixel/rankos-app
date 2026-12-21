@@ -16,7 +16,7 @@ import { AtmosphericQuoteCard } from './WarPrimitives';
 import { ExamCockpitCard } from './ExamCockpitCard';
 import { computeUserLevelStats, formatCount } from '../shared/testUtils';
 import { playChime, playSoftTap, playTick } from './sound';
-import { HomeGreeting, ContinueCard, RevisionDueCard } from './HomeComponents';
+import { HomeGreeting, ContinueCard, RevisionDueCard, CatalogEmptyState } from './HomeComponents';
 
 function getMockType(test, getTestQuestionCount) {
   if (test?.mock_type === 'full') return 'full';
@@ -34,6 +34,9 @@ function getMockType(test, getTestQuestionCount) {
 // queue, and one knowledge capsule so the first screen answers "what next?".
 export function UltraHomeDashboard({
   hydrated = true,
+  catalogEmpty = false,
+  isOwner = false,
+  onOpenOwnerStudio,
   appState,
   setAppState,
   targetExam,
@@ -342,10 +345,14 @@ export function UltraHomeDashboard({
         </div>
         <div className="rk-scroll-list divide-y divide-[var(--rk-border)]">
           {upNextQueue.length === 0 ? (
-            <div className="p-6 text-center space-y-3">
-              <p className="text-xs text-[var(--rk-muted)]">You have cleared every queued item. Open Practice for the full catalog.</p>
-              <button type="button" onClick={() => onOpenExam(safeExam.id, 'mock', 'chapter')} className="rk-btn-secondary rk-press rk-focus-ring h-9 px-4 text-xs font-extrabold">Open Practice</button>
-            </div>
+            catalogEmpty ? (
+              <CatalogEmptyState isOwner={isOwner} onOpenOwnerStudio={onOpenOwnerStudio} />
+            ) : (
+              <div className="p-6 text-center space-y-3">
+                <p className="text-xs text-[var(--rk-muted)]">You have cleared every queued item. Open Practice for the full catalog.</p>
+                <button type="button" onClick={() => onOpenExam(safeExam.id, 'mock', 'chapter')} className="rk-btn-secondary rk-press rk-focus-ring h-9 px-4 text-xs font-extrabold">Open Practice</button>
+              </div>
+            )
           ) : upNextQueue.map((item, index) => (
             <div key={item.id} className="rk-scroll-list-item px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[var(--rk-surface-2)]/60 transition-colors">
               <div className="flex items-center gap-3 min-w-0"><span className="font-mono-num text-xs font-extrabold text-[var(--rk-muted)] w-5 shrink-0">{String(index + 1).padStart(2, '0')}</span><div className="min-w-0"><div className="flex items-center gap-2 flex-wrap"><span className="rk-pill-accent px-2 py-0.5 rounded-md text-[10px] font-bold uppercase whitespace-nowrap">{item.badge}</span></div><h3 className="text-sm font-bold text-[var(--rk-ink)] break-words leading-snug mt-1">{item.title}</h3><p className="text-[11px] font-mono-num text-[var(--rk-muted)]">{item.meta}</p></div></div>

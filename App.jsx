@@ -6,6 +6,7 @@ import { BrowserEnvBanner } from './src/ultra/BrowserEnvBanner';
 import { NetworkStatus } from './src/ultra/NetworkStatus';
 import { getBrowserEnv } from './src/utils/browserEnv';
 import { UltraHomeDashboard } from './src/ultra/HomeDashboard';
+import { CatalogEmptyState } from './src/ultra/HomeComponents';
 import { AnimatedProgressRing, ScrollToTopPill, SculptedEmptyState } from './src/ultra/motion';
 import { playTick, playChime, playSuccess, playSoftTap } from './src/ultra/sound';
 import {
@@ -811,21 +812,24 @@ function getGreetingPrefix() {
 // COMPLETE 28-EXAM REGISTRY (GOVT EXAMS + NEET & JEE)
 // ================================================================
 const INITIAL_EXAMS = [
-  // Medical & Engineering (NEET & JEE) — 3 Exams
+  // ACTIVE LAUNCH ORDER (mobile picker priority): AAI JE (ATC) → AFCAT → ICG CGCAT →
+  // UPSC CDS → UPSC NDA → SSC CGL/CHSL → RRB NTPC → NEET UG → JEE Main, then the rest.
+  { id: 'aai-je-atc', name: 'AAI JE (ATC)', fullName: 'Airports Authority of India Air Traffic Control', category: 'Defence & Aviation', status: 'LIVE', votes: 156, accent: '#0EA5E9' },
+  { id: 'afcat', name: 'AFCAT', fullName: 'Air Force Common Admission Test', category: 'Defence & Aviation', status: 'LIVE', votes: 77, accent: '#0EA5E9' },
+  { id: 'icg-cgcat', name: 'ICG Assistant Commandant (CGCAT)', fullName: 'Indian Coast Guard Assistant Commandant (CGCAT)', category: 'Defence & Aviation', status: 'LIVE', votes: 0, accent: '#0891B2' },
+  { id: 'upsc-cds', name: 'UPSC CDS', fullName: 'Combined Defence Services', category: 'Defence & Aviation', status: 'LIVE', votes: 91, accent: '#1D4ED8' },
+  { id: 'upsc-nda', name: 'UPSC NDA', fullName: 'National Defence Academy & NA', category: 'Defence & Aviation', status: 'LIVE', votes: 83, accent: '#2563EB' },
+  { id: 'ssc-cgl', name: 'SSC CGL', fullName: 'Combined Graduate Level', category: 'SSC', status: 'LIVE', votes: 142, accent: '#2563EB' },
+  { id: 'ssc-chsl', name: 'SSC CHSL', fullName: 'Combined Higher Secondary Level', category: 'SSC', status: 'LIVE', votes: 98, accent: '#3B82F6' },
+  { id: 'rrb-ntpc', name: 'RRB NTPC', fullName: 'Non-Technical Popular Categories', category: 'Railways', status: 'LIVE', votes: 135, accent: '#2563EB' },
   { id: 'neet-ug', name: 'NEET UG', short: 'NEET', fullName: 'National Eligibility cum Entrance Test (Medical)', category: 'Medical & Engg', status: 'LIVE', votes: 214, accent: '#10B981' },
   { id: 'jee-main', name: 'JEE Main', fullName: 'Joint Entrance Examination (NITs, IIITs & GFTIs)', category: 'Medical & Engg', status: 'LIVE', votes: 198, accent: '#6366F1' },
   { id: 'jee-advanced', name: 'JEE Advanced', fullName: 'Joint Entrance Examination for IITs', category: 'Medical & Engg', status: 'COMING_SOON', votes: 147, accent: '#8B5CF6' },
-
-  // SSC (7)
-  { id: 'ssc-cgl', name: 'SSC CGL', fullName: 'Combined Graduate Level', category: 'SSC', status: 'LIVE', votes: 142, accent: '#2563EB' },
-  { id: 'ssc-chsl', name: 'SSC CHSL', fullName: 'Combined Higher Secondary Level', category: 'SSC', status: 'COMING_SOON', votes: 98, accent: '#3B82F6' },
   { id: 'ssc-cpo', name: 'SSC CPO', fullName: 'Sub-Inspector in Delhi Police & CAPF', category: 'SSC', status: 'COMING_SOON', votes: 64, accent: '#0EA5E9' },
   { id: 'ssc-mts', name: 'SSC MTS', fullName: 'Multi-Tasking Staff & Havaldar', category: 'SSC', status: 'COMING_SOON', votes: 71, accent: '#0284C7' },
   { id: 'ssc-gd', name: 'SSC GD Constable', fullName: 'General Duty Constable (CAPFs)', category: 'SSC', status: 'COMING_SOON', votes: 89, accent: '#2563EB' },
   { id: 'ssc-je', name: 'SSC JE', fullName: 'Junior Engineer (Civil/Mech/Elec)', category: 'SSC', status: 'COMING_SOON', votes: 53, accent: '#1D4ED8' },
   { id: 'ssc-steno', name: 'SSC Stenographer', fullName: 'Grade C & D Stenographer', category: 'SSC', status: 'COMING_SOON', votes: 37, accent: '#38BDF8' },
-
-  // Banking & Insurance (7)
   { id: 'sbi-po', name: 'SBI PO', fullName: 'State Bank of India Probationary Officer', category: 'Banking', status: 'LIVE', votes: 128, accent: '#0284C7' },
   { id: 'sbi-clerk', name: 'SBI Clerk', fullName: 'Junior Associate (Customer Support)', category: 'Banking', status: 'COMING_SOON', votes: 94, accent: '#0EA5E9' },
   { id: 'ibps-po', name: 'IBPS PO', fullName: 'Probationary Officer / Management Trainee', category: 'Banking', status: 'COMING_SOON', votes: 112, accent: '#2563EB' },
@@ -833,24 +837,12 @@ const INITIAL_EXAMS = [
   { id: 'ibps-rrb-po', name: 'IBPS RRB PO', fullName: 'Regional Rural Banks Officer Scale-I', category: 'Banking', status: 'COMING_SOON', votes: 67, accent: '#0284C7' },
   { id: 'rbi-grade-b', name: 'RBI Grade B', fullName: 'Reserve Bank of India Officer Grade B', category: 'Banking', status: 'COMING_SOON', votes: 84, accent: '#1D4ED8' },
   { id: 'lic-aao', name: 'LIC AAO', fullName: 'Assistant Administrative Officer', category: 'Banking', status: 'COMING_SOON', votes: 46, accent: '#0EA5E9' },
-
-  // Railways (4)
-  { id: 'rrb-ntpc', name: 'RRB NTPC', fullName: 'Non-Technical Popular Categories', category: 'Railways', status: 'LIVE', votes: 135, accent: '#2563EB' },
   { id: 'rrb-alp', name: 'RRB ALP', fullName: 'Assistant Loco Pilot & Technician', category: 'Railways', status: 'COMING_SOON', votes: 88, accent: '#0284C7' },
   { id: 'rrb-je', name: 'RRB JE', fullName: 'Railway Junior Engineer', category: 'Railways', status: 'COMING_SOON', votes: 61, accent: '#0EA5E9' },
   { id: 'rrb-group-d', name: 'RRB Group D', fullName: 'Level-1 Track Maintainer & Posts', category: 'Railways', status: 'COMING_SOON', votes: 105, accent: '#3B82F6' },
-
-  // Defence & Aviation (5)
-  { id: 'upsc-cds', name: 'UPSC CDS', fullName: 'Combined Defence Services', category: 'Defence & Aviation', status: 'COMING_SOON', votes: 91, accent: '#1D4ED8' },
-  { id: 'afcat', name: 'AFCAT', fullName: 'Air Force Common Admission Test', category: 'Defence & Aviation', status: 'COMING_SOON', votes: 77, accent: '#0EA5E9' },
-  { id: 'upsc-nda', name: 'UPSC NDA', fullName: 'National Defence Academy & NA', category: 'Defence & Aviation', status: 'COMING_SOON', votes: 83, accent: '#2563EB' },
   { id: 'capf-ac', name: 'CAPF AC', fullName: 'Central Armed Police Forces Asst. Commandant', category: 'Defence & Aviation', status: 'COMING_SOON', votes: 52, accent: '#0284C7' },
-  { id: 'aai-je-atc', name: 'AAI JE (ATC)', fullName: 'Airports Authority of India Air Traffic Control', category: 'Defence & Aviation', status: 'LIVE', votes: 156, accent: '#0EA5E9' },
-
-  // UPSC & Teaching (2)
   { id: 'upsc-cse', name: 'UPSC CSE Prelims', fullName: 'Civil Services Examination (GS & CSAT)', category: 'UPSC & Teaching', status: 'COMING_SOON', votes: 119, accent: '#1D4ED8' },
-  { id: 'ctet', name: 'CTET', fullName: 'Central Teacher Eligibility Test', category: 'UPSC & Teaching', status: 'COMING_SOON', votes: 68, accent: '#3B82F6' }
-];
+]
 
 const EXAM_CATEGORIES = ['All', 'Medical & Engg', 'SSC', 'Banking', 'Railways', 'Defence & Aviation', 'UPSC & Teaching'];
 
@@ -2365,8 +2357,10 @@ function createDefaultState() {
     liteMode: false,
     user: null,
     exams: INITIAL_EXAMS,
-    tests: INITIAL_TESTS,
-    notes: INITIAL_NOTES,
+    // With Supabase connected, never seed bundled demo papers into the live
+    // catalog — an empty database must render clean empty states instead.
+    tests: APP_CONFIG.SUPABASE_ENABLED ? [] : INITIAL_TESTS,
+    notes: APP_CONFIG.SUPABASE_ENABLED ? [] : INITIAL_NOTES,
     gkCapsules: INITIAL_GK_CAPSULES,
     userVotes: {},
     ...createFreshUserProgress()
@@ -3328,6 +3322,8 @@ export default function App() {
   };
 
   const isOwner = authService.isOwner(appState.user);
+  // Live Supabase project with zero deployed content → clean empty states only.
+  const catalogEmpty = Boolean(APP_CONFIG.SUPABASE_ENABLED) && (appState.tests?.length === 0);
   const isGuestUser = Boolean(appState.user?.isGuest || appState.user?.provider === 'guest_local');
 
   const issueGuestAction = useCallback((intent) => {
@@ -3345,10 +3341,12 @@ export default function App() {
       return;
     }
     setCloudStatus('live');
-    if (Array.isArray(res.tests) && res.tests.length > 0) catalogHydratedRef.current = true;
+    if (Array.isArray(res.tests)) catalogHydratedRef.current = true;
     setAppState((prev) => {
-      const nextTests = Array.isArray(res.tests) && res.tests.length > 0 ? res.tests : prev.tests;
-      const nextNotes = Array.isArray(res.notes) && res.notes.length > 0 ? res.notes : prev.notes;
+      // An empty database is a valid answer: accept [] so bundled demo cards
+      // never masquerade as live content (null/undefined keeps the local list).
+      const nextTests = Array.isArray(res.tests) ? res.tests : prev.tests;
+      const nextNotes = Array.isArray(res.notes) ? res.notes : prev.notes;
       const nextExams = prev.exams.map((ex) => {
         const cfg = res.examConfig?.[ex.id];
         const extraVotes = res.voteCounts?.[ex.id] || 0;
@@ -4675,6 +4673,9 @@ export default function App() {
             ) : activeTab === 'home' ? (
               <UltraHomeDashboard
                 hydrated={!authChecking}
+                catalogEmpty={catalogEmpty}
+                isOwner={isOwner}
+                onOpenOwnerStudio={() => setIsAdminMode(true)}
                 appState={appState}
                 setAppState={setAppState}
                 targetExam={targetExam}
@@ -6280,6 +6281,8 @@ function ExamDetailScreen({
               </div>
               {fullMocks.length > 0 ? (
                 <div className="space-y-3">{fullMocks.map((t) => renderTestCard(t, true))}</div>
+              ) : catalogEmpty ? (
+                <div className="rk-surface"><CatalogEmptyState isOwner={isOwner} onOpenOwnerStudio={() => setIsAdminMode(true)} /></div>
               ) : (
                 <div className="rk-surface p-7 sm:p-8 text-center space-y-3">
                   <div className="w-12 h-12 mx-auto rounded-2xl rk-surface-sunken flex items-center justify-center text-[var(--rk-muted)]">
@@ -6324,7 +6327,9 @@ function ExamDetailScreen({
                 )}
               </div>
 
-              {chapterRegistry ? (
+              {catalogEmpty ? (
+                <div className="rk-surface"><CatalogEmptyState isOwner={isOwner} onOpenOwnerStudio={() => setIsAdminMode(true)} /></div>
+              ) : chapterRegistry ? (
                 renderRegistrySubjectGrid('mock')
               ) : dynamicMockSubjectGroups.length > 0 ? (
                 <>
@@ -6726,14 +6731,16 @@ function ExamDetailScreen({
 
               <div className="space-y-3">
                 {filteredFullPyqs.map((test) => renderTestCard(test, false))}
-                {filteredFullPyqs.length === 0 && (
+                {filteredFullPyqs.length === 0 && (catalogEmpty ? (
+                  <div className="rk-surface"><CatalogEmptyState isOwner={isOwner} onOpenOwnerStudio={() => setIsAdminMode(true)} /></div>
+                ) : (
                   <div className="rk-surface p-8 text-center space-y-3">
                     <p className="text-sm font-semibold text-[var(--rk-muted)]">No full PYQ papers found for this year.</p>
                     <button type="button" onClick={() => { playTick(); onNotify?.(); }} className="rk-btn-secondary px-4 py-2 rounded-full text-xs inline-flex items-center gap-1.5">
                       <Bell size={13} /> Notify me
                     </button>
                   </div>
-                )}
+                ))}
               </div>
             </div>
           )}
@@ -6789,6 +6796,8 @@ function ExamDetailScreen({
                     );
                   })}
                 </div>
+              ) : catalogEmpty ? (
+                <div className="rk-surface"><CatalogEmptyState isOwner={isOwner} onOpenOwnerStudio={() => setIsAdminMode(true)} /></div>
               ) : (
                 <div className="rk-surface p-8 text-center space-y-2">
                   <div className="w-11 h-11 rounded-2xl pill-violet mx-auto flex items-center justify-center">

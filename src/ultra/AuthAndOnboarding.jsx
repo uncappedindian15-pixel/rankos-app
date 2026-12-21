@@ -255,12 +255,12 @@ export function UltraOnboardingScreen({
   const hasVoted = (id) => (Array.isArray(userVotes) ? userVotes.includes(id) : !!userVotes?.[id]);
 
   const liveExams = useMemo(() => exams.filter(isExamLive), [exams]);
-  const upcomingExams = useMemo(
-    () => [...exams.filter((e) => !isExamLive(e))].sort((a, b) => (b.votes || 0) - (a.votes || 0)),
-    [exams]
-  );
+  // Upcoming exams keep registry priority order — never sort by fake vote counts.
+  const upcomingExams = useMemo(() => exams.filter((e) => !isExamLive(e)), [exams]);
 
-  const [selectedId, setSelectedId] = useState(liveExams[0]?.id || exams[0]?.id || '');
+  // Strictly no default selection: the picker starts empty and the learner must
+  // tap an exam before the "Enter Dashboard" dock appears.
+  const [selectedId, setSelectedId] = useState('');
   const [catFilter, setCatFilter] = useState('All');
 
   const categories = useMemo(() => {
@@ -273,7 +273,7 @@ export function UltraOnboardingScreen({
     [liveExams, catFilter]
   );
 
-  const selectedExam = liveExams.find((e) => e.id === selectedId) || liveExams[0] || exams[0];
+  const selectedExam = liveExams.find((e) => e.id === selectedId) || null;
   const selectedTestsCount = tests.filter((t) => t.exam_id === selectedExam?.id).length;
   const selectedNotesCount = notes.filter((n) => n.exam_id === selectedExam?.id).length;
 
@@ -444,14 +444,22 @@ export function UltraOnboardingScreen({
                     {ex.fullName || ex.tagline || 'Structured PYQs, 5-Set Mocks & Notes'}
                   </p>
 
-                  <div className="flex items-center gap-3 mt-4 pt-3 border-t border-[var(--rk-border)] text-[11px] font-mono-num text-[var(--rk-muted)]">
-                    <span className="flex items-center gap-1">
-                      <FileText size={12} /> {formatCount(tCount, 'test')}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <BookOpen size={12} /> {formatCount(nCount, 'note')}
-                    </span>
-                  </div>
+                  {(tCount + nCount) > 0 ? (
+                    <div className="flex items-center gap-3 mt-4 pt-3 border-t border-[var(--rk-border)] text-[11px] font-mono-num text-[var(--rk-muted)]">
+                      <span className="flex items-center gap-1">
+                        <FileText size={12} /> {formatCount(tCount, 'test')}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <BookOpen size={12} /> {formatCount(nCount, 'note')}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-3 mt-4 pt-3 border-t border-[var(--rk-border)] text-[11px] font-mono-num text-[var(--rk-muted)]">
+                      <span className="flex items-center gap-1">
+                        <FileText size={12} /> Tests coming soon
+                      </span>
+                    </div>
+                  )}
                 </m.button>
               );
             })}
@@ -474,11 +482,8 @@ export function UltraOnboardingScreen({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {upcomingExams.map((ex, idx) => {
+              {upcomingExams.map((ex) => {
                 const voted = hasVoted(ex.id);
-                const votes = ex.votes || 0;
-                const milestone = Math.max(250, Math.ceil((votes + 60) / 100) * 100);
-                const pct = Math.min(100, Math.round((votes / milestone) * 100));
                 return (
                   <m.div
                     key={ex.id}
@@ -488,11 +493,6 @@ export function UltraOnboardingScreen({
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-2">
-                          {idx === 0 && (
-                            <span className="rk-pill-gold px-2 py-0.5 rounded-md text-[10px] font-bold uppercase">
-                              #1 Most Requested
-                            </span>
-                          )}
                           <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)] flex items-center gap-1">
                             <Lock size={10} /> Coming Soon
                           </span>
@@ -525,21 +525,6 @@ export function UltraOnboardingScreen({
                       </div>
                     </div>
 
-                    <div>
-                      <div className="flex items-center justify-between text-[11px] font-mono-num text-[var(--rk-muted)] mb-1.5">
-                        <span>{votes.toLocaleString()} aspirants backing</span>
-                        <span>{pct}% to launch</span>
-                      </div>
-                      <div className="h-1.5 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
-                        <m.div
-                          initial={{ scaleX: 0 }}
-                          animate={{ scaleX: Math.min(1, Math.max(0, (Math.max(8, pct)) / 100)) }}
-                          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-                          className="h-full w-full origin-left rounded-full"
-                          style={{ backgroundColor: 'var(--rk-gold)' }}
-                        />
-                      </div>
-                    </div>
                   </m.div>
                 );
               })}

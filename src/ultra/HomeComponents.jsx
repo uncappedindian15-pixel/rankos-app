@@ -107,6 +107,30 @@ export function ContinueCard({ title, questionNumber = null, onResume }) {
   );
 }
 
+/**
+ * Clean empty state for an empty Supabase catalog — students see
+ * "Tests coming soon", owners get a direct Studio deploy CTA.
+ */
+export function CatalogEmptyState({ isOwner = false, onOpenOwnerStudio, title = 'Tests coming soon' }) {
+  return (
+    <div className="p-6 text-center space-y-3">
+      <p className="text-sm font-extrabold text-[var(--rk-ink)]">{title}</p>
+      <p className="text-xs text-[var(--rk-muted)] max-w-xs mx-auto">
+        Fresh papers and notes are on the way — check back soon.
+      </p>
+      {isOwner && onOpenOwnerStudio && (
+        <button
+          type="button"
+          onClick={onOpenOwnerStudio}
+          className="rk-btn-primary rk-press rk-focus-ring h-10 px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-2"
+        >
+          Open Owner Studio to Deploy JSON
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function RevisionDueCard({ count, onOpen }) {
   if (count <= 0) return null;
   return (

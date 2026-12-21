@@ -201,16 +201,21 @@ export async function addProfileXp(uid: string, delta: number): Promise<number |
 
 /** Canonical exam choices offered on first login / from the target-exam modal. */
 export const EXAM_PICKER_OPTIONS: Array<{ id: string; name: string; group: string }> = [
+  // Active-launch priority order — mirrors the onboarding picker.
   { id: 'aai-je-atc', name: 'AAI JE ATC', group: 'Govt' },
+  { id: 'afcat', name: 'AFCAT', group: 'Defence' },
+  { id: 'icg-cgcat', name: 'ICG Assistant Commandant (CGCAT)', group: 'Defence' },
+  { id: 'upsc-cds', name: 'UPSC CDS', group: 'Defence' },
+  { id: 'upsc-nda', name: 'UPSC NDA', group: 'Defence' },
   { id: 'ssc-cgl', name: 'SSC CGL', group: 'Govt' },
   { id: 'ssc-chsl', name: 'SSC CHSL', group: 'Govt' },
   { id: 'rrb-ntpc', name: 'RRB NTPC', group: 'Govt' },
+  { id: 'neet-ug', name: 'NEET UG', group: 'Medical' },
+  { id: 'jee-main', name: 'JEE Main', group: 'Engineering' },
   { id: 'rrb-group-d', name: 'RRB Group D', group: 'Govt' },
   { id: 'sbi-po', name: 'Banking — SBI PO', group: 'Banking' },
   { id: 'ibps-po', name: 'Banking — IBPS PO', group: 'Banking' },
   { id: 'ibps-clerk', name: 'Banking — IBPS Clerk', group: 'Banking' },
-  { id: 'neet-ug', name: 'NEET UG', group: 'Medical' },
-  { id: 'jee-main', name: 'JEE Main', group: 'Engineering' },
   { id: 'upsc-cse', name: 'UPSC CSE', group: 'Govt' },
   { id: 'ctet', name: 'CTET', group: 'Teaching' }
 ];
