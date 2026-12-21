@@ -1,30 +1,26 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import { m, AnimatePresence, MotionConfig, useReducedMotion, useMotionValue, useTransform } from 'framer-motion';
+import { m, AnimatePresence, MotionConfig, useReducedMotion } from 'framer-motion';
 import { LeftRail, TopBar, MobileDock, ResumeSheet, BrowserEnvBanner, NetworkStatus, TargetExamModal, AvatarBadgePicker, ConfirmModal, InstallSheet } from './Shell.jsx';
-import { LoginScreen, GoogleG } from '../features/auth/LoginScreen.jsx';
+import { LoginScreen } from '../features/auth/LoginScreen.jsx';
 import { ExamPicker } from '../features/auth/ExamPicker.jsx';
 import { getBrowserEnv } from '../utils/browserEnv';
-import { CatalogEmptyState, AnimatedProgressRing, ScrollToTopPill, SculptedEmptyState, AppToast } from '../design-system/primitives.jsx';
-import { safeLower, userVoteKey } from '../shared/sessionSafety';
-import { playTick, playChime, playSuccess, playSoftTap } from '../shared/sound.js';
-import { EXAMS, EXAM_IDS, EXAM_CATEGORIES, getExamById } from '../core/exams.js';
+import { ScrollToTopPill, SculptedEmptyState, AppToast } from '../design-system/primitives.jsx';
+import { userVoteKey } from '../shared/sessionSafety';
+import { playTick } from '../shared/sound.js';
+import { EXAMS, EXAM_IDS } from '../core/exams.js';
 import { getEffectiveMarking, getTestQuestionCount } from '../core/marking.js';
-import { CHAPTER_SET_LADDER, EXAM_CHAPTER_REGISTRY } from '../core/syllabi.js';
-import { isSubjectWisePyq, compareFullPyqs, compareSubjectWisePyqs, formatCleanTestTitle, getTestAttemptSummary, getMockType, extractQuestionSubject } from '../core/examHelpers.js';
+import { EXAM_CHAPTER_REGISTRY } from '../core/syllabi.js';
+import { isSubjectWisePyq, compareFullPyqs, compareSubjectWisePyqs, formatCleanTestTitle, getTestAttemptSummary, extractQuestionSubject } from '../core/examHelpers.js';
 import { validateTestJson, validateNoteJson, buildChapter5SetPrompt, buildChapterNotePrompt } from '../core/contentSchemas.js';
 import { DefenceAvatar, getUserInitials } from '../design-system/avatarBadges.jsx';
 import {
   APP_CONFIG,
-  APP_NAME,
-  OWNER_EMAIL,
   STORAGE_KEY,
   ACTIVE_TEST_KEY,
-  IS_LOCAL_DEV,
   authService,
   dbService
 } from '../services/backend';
 import { offlineCache } from '../services/offlineCache';
-import { RichMathText, getBilingualText, isValidBilingualSolutionField } from '../shared/content.jsx';
 import { computeUserLevelStats, RANKVOLT_LEVEL_TIERS, formatCount } from '../shared/testUtils';
 import { buildRankvoltRoute, currentRankvoltUrl, parseRankvoltRoute } from '../services/router';
 import { AppStateProvider } from './AppStateContext.jsx';
@@ -32,7 +28,7 @@ import { AppStateProvider } from './AppStateContext.jsx';
 import {
   MissionCockpit,
   ExamDirectory,
-  ExamDetailScreen,
+  ExamWorkspace,
   ReviseSuperHub,
   TestEngineScreen,
   ScorecardScreen,
@@ -46,8 +42,6 @@ const INITIAL_EXAMS = EXAMS;
 import {
   Home,
   Cloud,
-  CloudOff,
-  Database,
   Loader2,
   BookOpen,
   Layers,
@@ -55,64 +49,22 @@ import {
   Shield,
   Sun,
   Moon,
-  ArrowRight,
-  ChevronRight,
-  ChevronLeft,
-  ChevronDown,
-  Search,
-  Clock,
-  CheckCircle2,
-  XCircle,
-  Bookmark,
-  BookmarkCheck,
   Flame,
   Target,
   Sparkles,
-  Flag,
-  Eye,
-  EyeOff,
-  Upload,
-  Copy,
   Check,
   Edit3,
-  Trash2,
-  Download,
-  RotateCcw,
   LogOut,
-  ThumbsUp,
   Play,
-  Pause,
-  FileJson,
   X,
-  Grid,
-  Lightbulb,
   AlertTriangle,
   FileText,
-  Zap,
   RefreshCw,
-  TrendingUp,
-  Timer,
-  Menu,
-  Trophy,
   Compass,
-  Brain,
-  Share2,
-  Calendar,
-  Newspaper,
-  Cpu,
   Globe,
   Scale,
   Smartphone,
-  Folder,
-  FolderOpen,
   Lock,
-  Crown,
-  Users,
-  Megaphone,
-  Plus,
-  Activity,
-  Bell,
-  BellOff
 } from 'lucide-react';
 
 const UI_I18N = {
@@ -341,6 +293,7 @@ function createFreshUserProgress() {
     mistakesClearedToday: 0,
     mistakesClearedDate: null,
     bookmarkedNotes: [],
+    revisedNotes: [],
     examDates: {},
     dailyGoals: getFreshDailyGoals(),
     dailyGoalsDate: getLocalDateKey(),
@@ -1480,6 +1433,16 @@ export default function App() {
     });
   };
 
+  const handleToggleRevised = (noteId) => {
+    setAppState((prev) => {
+      const exists = (prev.revisedNotes || []).includes(noteId);
+      return {
+        ...prev,
+        revisedNotes: exists ? prev.revisedNotes.filter((id) => id !== noteId) : [...(prev.revisedNotes || []), noteId]
+      };
+    });
+  };
+
   const handleCompleteTest = async (attemptObj) => {
     const isFirstCompletedTest = (appState.attempts || []).length === 0;
     const earnedXp = typeof attemptObj.earnedXp === 'number' ? attemptObj.earnedXp : 50 + (attemptObj.correct || 0) * 10;
@@ -2202,7 +2165,7 @@ export default function App() {
                 />
               </React.Suspense>
             ) : resolvedSelectedExamId ? (
-              <ExamDetailScreen
+              <ExamWorkspace
                 exam={resolvedSelectedExam}
                 registerBackHandler={registerBackHandler}
                 onBackDepthChange={setChildBackDepth}
@@ -2228,6 +2191,9 @@ export default function App() {
                 onStartTest={(test, mode) => startTestSession(test, mode, 'exam')}
                 onViewAttempt={(attempt) => setScorecardAttempt(attempt)}
                 onNotify={() => showToast(`We’ll notify you when ${resolvedSelectedExam?.name || targetExam?.name || 'this exam'} papers go live.`, 'info')}
+                showToast={showToast}
+                revisedNotes={appState.revisedNotes || []}
+                onToggleRevised={handleToggleRevised}
                 onNoteReadComplete={() => {
                   setAppState((prev) => ({
                     ...prev,
@@ -2582,7 +2548,8 @@ export default function App() {
                       { label: `All Exams (${appState.exams.length} Defence & Aviation)`, icon: Compass, active: activeTab === 'exams' && !selectedExamId && !specialView, onClick: () => { playTick(); selectPrimaryTab('exams'); } },
                       { label: 'Mock Tests', icon: Play, active: Boolean(selectedExamId) && examInnerTab === 'mock', onClick: () => { playTick(); openExamSurface(targetExam.id, 'mock', 'chapter'); } },
                       { label: 'PYQ Vault', icon: BookOpen, active: Boolean(selectedExamId) && examInnerTab === 'pyq', onClick: () => { playTick(); openExamSurface(targetExam.id, 'pyq'); } },
-                      { label: 'Short Notes Library', icon: FileText, active: Boolean(selectedExamId) && examInnerTab === 'notes', onClick: () => { playTick(); openExamSurface(targetExam.id, 'notes'); } }
+                      { label: 'Short Notes Library', icon: FileText, active: Boolean(selectedExamId) && examInnerTab === 'notes', onClick: () => { playTick(); openExamSurface(targetExam.id, 'notes'); } },
+                      { label: 'Flashcards', icon: Sparkles, active: Boolean(selectedExamId) && examInnerTab === 'cards', onClick: () => { playTick(); openExamSurface(targetExam.id, 'cards'); } }
                     ].map((row) => {
                       const Icon = row.icon;
                       return (

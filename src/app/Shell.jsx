@@ -3,10 +3,10 @@
  * dock, and the small modal/sheet family. Replaces src/ultra/NavigationShell,
  * CollectorOverlays and InstallBottomSheet (all deleted).
  */
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Menu, Home, BookOpen, Layers, BarChart3, Sun, Moon, Download,
-  Shield, Zap, X, Check, Wifi, WifiOff, Compass, Smartphone,
+  Shield, Zap, X, Check, WifiOff, Compass, Smartphone,
 } from 'lucide-react';
 import { EXAMS } from '../core/exams.js';
 import { DEFENCE_BADGES, DefenceBadge, MonogramAvatar } from '../design-system/avatarBadges.jsx';

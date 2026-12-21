@@ -3,9 +3,9 @@
  * Deep analytics (radar, buckets, rank) land in Phase 3; this screen keeps
  * identity, target exam, badges, settings and account controls clean.
  */
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
-  Sun, Moon, Languages, Zap, Download, Trash2, RotateCcw, LogOut,
+  Sun, Moon, Languages, Zap, Download, RotateCcw, LogOut,
   Target, Award, FileJson, ShieldAlert,
 } from 'lucide-react';
 import { DEFENCE_BADGES, DefenceBadge } from '../../design-system/avatarBadges.jsx';
@@ -58,7 +58,7 @@ export function ProfileScreen({
       <section className="rk-raised overflow-hidden" aria-label="Target exam">
         <div className="px-4 pt-4 pb-2 flex items-center justify-between gap-2">
           <h2 className="font-display text-base font-extrabold" style={{ color: 'var(--rk-ink)' }}>Target Exam Pass</h2>
-          <span className="rk-chip-soft" data-active="true"><Award size={13} aria-hidden="true" /> Active</span>
+          <span className="rk-chip-soft" data-active="true"><Award size={13} aria-hidden="true" /> Free Beta</span>
         </div>
         <div className="px-4 pb-4">
           <p className="text-sm font-bold" style={{ color: 'var(--rk-ink)' }}>{targetExam ? `${targetExam.name} — ${targetExam.tagline}` : 'No exam selected'}</p>

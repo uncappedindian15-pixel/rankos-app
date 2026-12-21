@@ -10,8 +10,8 @@
 
 | Item | Value |
 |---|---|
-| **Current phase** | **Phase 1 — Cleanup, Modular Shell & Tactile Soft-UI System (complete)** |
-| **Status** | ⏸️ **STOPPED — Phase 1 QA gate passed; awaiting owner approval to start Phase 2** |
+| **Current phase** | **Phase 2 — 5-Pillar Study Screens (code complete; SQL §8.1–8.3 drafted, NOT applied)** |
+| **Status** | ⏸️ **STOPPED — Phase 2 QA gate passed; awaiting owner approval of §8.1–8.3 SQL, then Phase 3** |
 | Repo | `uncappedindian15-pixel/rankos-app` |
 | Working branch (this session) | `arena/7e5ae161-rankos-app`, branched from `53a8edc` (`main`) |
 | Base commit audited | `53a8edc` (plus read-only live-state checks, see §3) |
@@ -310,7 +310,12 @@ create table if not exists public.note_progress (
   revised_at timestamptz not null default now(),
   primary key (user_id, note_id));
 alter table public.note_progress enable row level security;
--- RLS: own-all (same pattern as mistake_vault)
+drop policy if exists note_progress_own_all on public.note_progress;
+create policy note_progress_own_all on public.note_progress
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+-- notes.is_free needs no policy change: it inherits the existing notes RLS
+-- (published-read for students, admin-write via is_admin()). Phase 4 gates
+-- PRO notes client-side until payload RPCs land (see §8.6 note).
 ```
 
 ### 8.3 `flashcard_decks` + mastery (Phase 2 tables, Phase 3 sync)
@@ -332,7 +337,17 @@ create table if not exists public.flashcard_progress (
   card_key text not null, status text not null check (status in ('known','again')),
   updated_at timestamptz not null default now(),
   primary key (user_id, deck_id, card_key));
--- RLS: decks published-read/admin-write (mirror notes); progress own-all.
+alter table public.flashcard_decks enable row level security;
+alter table public.flashcard_progress enable row level security;
+drop policy if exists flashcard_decks_read_published on public.flashcard_decks;
+create policy flashcard_decks_read_published on public.flashcard_decks
+  for select using (is_published = true or is_admin());
+drop policy if exists flashcard_decks_admin_write on public.flashcard_decks;
+create policy flashcard_decks_admin_write on public.flashcard_decks
+  for all using (is_admin()) with check (is_admin());
+drop policy if exists flashcard_progress_own_all on public.flashcard_progress;
+create policy flashcard_progress_own_all on public.flashcard_progress
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 ```
 
 ### 8.4 `attempts` — official first-attempt semantics (Phase 3)
@@ -364,7 +379,10 @@ compute client-side from them; no new columns needed for timings.
 --   You-vs-Average-vs-Topper + cutoff bar. Percentile = 100*(attempts below me)/total.
 ```
 Old XP-based `get_leaderboard` stays untouched until the new leaderboard UI ships
-(Phase 3), then is deprecated in a follow-up migration. Tie-break = lower time wins
+(Phase 3), then is deprecated in a follow-up migration. **Phase 2 owner note:**
+since the legacy ultra Leaderboard was stripped in Phase 1, Phase 3 rebuilds a
+clean Soft-UI, privacy-safe **1st-Attempt Leaderboard** inside Rank & Profile
+(name + badge + score/time only — no emails, no user ids) on top of these RPCs. Tie-break = lower time wins
 *(Decision D5 — owner may prefer shared ranks)*.
 
 ### 8.6 `subscriptions` — RankVolt Pass (Phase 4, pre-Razorpay)
@@ -458,8 +476,8 @@ contrast check on changed screens · summary → **STOP for owner approval**.
   viewer** (KaTeX, IDB-cached, **Mark Revised**), **3D Flip Flashcards** (real decks).
 - Migrations: §8.1–8.3 (content_type/block_number/is_free columns, notes progress,
   flashcard decks) — *applied only after approval*.
-- (Rank-percentile note: CDS negative normalised to −0.33 in stored rows; scoring
-  uses per-test stored marks — see Decision D7.)
+- CDS marking corrected per owner Phase-2 note: English/GK **+0.833/−0.278**,
+  Elementary Maths **+1/−0.333** (supersedes D7's −0.33 normalisation).
 
 ### Phase 3 — CBT engine upgrade & analytics
 - TestEngine: drift-proof `ExamClock` audit, report-typo + bookmark, instant
@@ -470,6 +488,8 @@ contrast check on changed screens · summary → **STOP for owner approval**.
   Silly Mistake / Time Sink), Strong/Weak chapter radar → deep-link to weak 20-Q
   blocks, Solutions filters (Wrong/Unattempted/Bookmarked/Overtime) + Grid/List,
   **Question Reattempt Mode** (never pollutes rank). Auto Mistake Vault polish.
+  Clean Soft-UI privacy-safe **1st-Attempt Leaderboard** inside Rank & Profile
+  (rebuilt fresh — legacy ultra leaderboard was stripped in Phase 1).
   Migrations: §8.4–8.5 + §8.7 (reports table).
 
 ### Phase 4 — RankVolt Pass & Admin Studio 2.0
@@ -500,7 +520,7 @@ contrast check on changed screens · summary → **STOP for owner approval**.
 | D4 | Anime avatars/art | ✅ **RESOLVED Phase 1: all 12 avatars + 6 art files deleted** + removed from SW precache; replaced by SVG monograms + 6 Defence & Aviation vector badges |
 | D5 | Rank tie-break: lower time wins, or shared ("122nd") ranks | Lower time wins (matches real CBT merit lists) |
 | D6 | Profiles with legacy `selected_exam` (SSC/NEET/…): force re-pick vs map | Force re-pick on first v2 login (no silent mapping) |
-| D7 | CDS negative: store −0.33 (current) vs −0.333… | Store per-test marks as-is; normalise CDS to −0.33 for display consistency with UPSC keys |
+| D7 | CDS negative: store −0.33 (current) vs −0.333… | ✅ **SUPERSEDED Phase 2 (owner): Eng/GK +0.833/−0.278, Maths +1/−0.333** |
 
 Also confirm before Phase 2 content work: syllabus sources for AFCAT/ICG/CDS/NDA
 (latest official notifications) and whether founding-offer `is_free` seed =
@@ -562,11 +582,71 @@ Scorecard, Revise, Admin) keep their existing skins until their phases rewrite t
 - [x] **Phase 0** — Audit complete; build/test/lint measured; live DB read-only verified;
       this blueprint written. Owner approved 2026-12-21 (D0/D3/D4 calls recorded).
 - [x] **Phase 1** — 5-exam lock, de-bloat, modular shell, Soft-UI Login + Mission Cockpit →
-      QA gate passed (0 ESLint errors, 18/18 tests, build green). **⏸️ Awaiting approval.**
-- [ ] Phase 2 — 5-Pillar study screens + migrations 8.1–8.3 → QA gate → STOP
+      QA gate passed (0 ESLint errors, 18/18 tests, build green). Owner approved Phase 2.
+- [x] **Phase 2 (code)** — 5-pillar Soft-UI workspace for all 5 exams + IDB decks service →
+      QA gate passed (0 ESLint errors, 19/19 tests, build green). **⏸️ STOPPED: §8.1–8.3 SQL
+      drafted in §8 above — awaiting owner approval before applying; Phase 3 not started.**
 - [ ] Phase 3 — CBT hardening, 1st-attempt ranks, deep scorecard + migrations 8.4–8.5/8.7 → QA gate → STOP
 - [ ] Phase 4 — Pass (₹99/₹249) + Admin Studio 2.0 + migration 8.6 → QA gate → STOP
 - [ ] Phase 5 — E2E QA, perf audit, merge checklist → owner go-ahead
 
 *Resume protocol: read this file top-to-bottom; the first unchecked box is the next task.
 Update §0 status + §12 ticks at the end of every phase. No phase starts without owner approval.*
+
+---
+
+## 14. Phase 2 completion log (2026-12-21) — code complete, SQL NOT applied
+
+**Delivered (code-only; zero Supabase changes — §8.1–8.3 below are drafts for approval):**
+
+- **CDS marking corrected (owner note)** — `core/exams.js`: English & GK
+  **120 Qs · +0.833/−0.278**, Elementary Mathematics **100 Qs · +1/−0.333**
+  (supersedes D7). Tests updated.
+- **Chapter registries for all 5 exams** — `core/syllabi.js` gains
+  `DRAFT_CHAPTER_REGISTRY` + `getChapterRegistryForExam()` (live AAI 83-chapter
+  registry wins; AFCAT **40**, ICG **52**, CDS **36**, NDA **31** use owner-confirmed
+  counts with standard-syllabus subject/chapter names — fine-tune names before
+  content production) + `getRegistryChaptersTotal()`.
+- **New Soft-UI workspace** — `features/study/ExamWorkspace.jsx` replaces the
+  salvaged `ExamDetailScreen.jsx` (deleted). All 5 pillars, all 5 exams:
+  1. **Chapter-Wise 20-Q Blocks** — subject → chapter → 5-block mastery ladder
+     (B1 FREE badge, empty blocks show clean "Coming soon"), Practice (instant
+     solutions) ⇄ Timed Sprint toggle, chapter search, best-% chip per block,
+     unmatched-test safety net.
+  2. **PYQ Vault** — Full Papers (year + shift tags, year filter) / Subject-wise
+     PYQs (subject filter), sorted newest-first.
+  3. **Full-Length Mocks** — official-pattern card from `PAPERS` (exact Qs/minutes/
+     marking + CDS tracks) above the mock list.
+  4. **Short Notes** — KaTeX reader (Core Concept & Formulas, mint 10-second-trick
+     box with Self-Test hide mode, coral PYQ-Trap box), bookmark, font-size cycle,
+     **Mark Revised** (persists in profile state; server sync via `note_progress`
+     arrives with §8.2), "Practice this chapter" deep-link into Blocks.
+  5. **Flashcards** — 3D flip cards (existing GPU flip CSS), **Revise Again / Got It**
+     SR loop with local mastery progress; decks load from `src/data/decks.js`
+     (IDB-cached) and degrade to a clean "Decks coming soon" until §8.3 is applied.
+- **Backend passthroughs** (`services/backend.js`) — new columns mapped on read
+  (`content_type, block_number, paper, track, is_free, cutoff_benchmark`) and
+  notes `is_free` written only when defined, so the app works before and after
+  the migrations.
+- **Drawer** gains a **Flashcards** entry (`openExamSurface(id, 'cards')`).
+- **Warning burn-down** — added `eslint-plugin-react` (`jsx-uses-vars`), pruned
+  unused imports across Phase-1 screens + `App.jsx` pins: **ESLint warnings
+  316 → 38** (0 errors throughout). Dev-only dependency; no runtime cost.
+
+**Phase 2 QA gate results:**
+
+| Gate | Result |
+|---|---|
+| ESLint | ✅ **0 errors, 38 warnings** (legacy salvaged screens; burn down in Phases 3–4) |
+| `npm test` | ✅ **19/19 pass** (16 node incl. CDS marking + registry counts + 3 Vitest: login gate, full empty-DB tab tour, **new: empty-DB render of all 5 exams × all 5 pillars**, zero ErrorBoundary crashes) |
+| `npm run build` | ✅ clean; `ExamWorkspace` lazy chunk 36.1 KB (9.0 gz); entry ~169 KB |
+| 360–390 px | ✅ static audit: no fixed widths >390px in new/touched code; pillar tabs scroll horizontally; all targets ≥44px |
+
+**⏸️ STOPPED for owner approval.** Next steps need your go-ahead:
+1. Approve (or edit) the **§8.1–8.3 SQL** above → I apply via migrations, cost-free/additive.
+2. Then Phase 3: CBT hardening + scorecard analytics + **1st-Attempt Leaderboard in
+   Rank & Profile** (§8.5) + §8.4/§8.7.
+
+Known caveats unchanged: preview has no Supabase env vars (designs inspectable, sign-in
+needs Vercel env); `Scorecard.jsx` legacy share URL + old skins in TestEngine/Scorecard/
+Revise/Admin are Phase 3–4 rewrite scope.

@@ -3,7 +3,7 @@
  * Replaces UltraHomeDashboard: 5-exam switcher, today's target, pillars,
  * continue/resume — zero arcade clutter.
  */
-import React from 'react';
+
 import { Target, BookOpen, FileText, Layers, Play, Zap, Flame, Check, AlertTriangle, ArrowRight } from 'lucide-react';
 import { EXAMS, SYLLABUS_SUMMARY } from '../../core/exams.js';
 import { CatalogEmptyState } from '../../design-system/primitives.jsx';

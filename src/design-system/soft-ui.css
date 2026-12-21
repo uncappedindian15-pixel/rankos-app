@@ -470,3 +470,13 @@
 .rk-exam-chip[data-active="true"] {
   background: var(--rk-action); color: var(--rk-action-text); border-color: transparent;
 }
+
+.rk-progress-track {
+  height: 8px; border-radius: 9999px; overflow: hidden;
+  background: var(--rk-surface-2); border: 1px solid var(--rk-border);
+  box-shadow: inset 2px 2px 5px var(--rk-soft-inset-lo, rgba(0,0,0,0.15));
+}
+.rk-progress-fill {
+  height: 100%; border-radius: 9999px; background: var(--rk-accent);
+  transition: width var(--rk-dur-base, 220ms) var(--rk-ease-out, ease);
+}

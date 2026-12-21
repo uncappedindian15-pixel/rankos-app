@@ -33,8 +33,8 @@ export const ExamDirectory = withSuspense(
   named(() => import('../features/study/ExamDirectory.jsx'), 'ExamDirectory'),
   <ScreenFallback />
 );
-export const ExamDetailScreen = withSuspense(
-  named(() => import('../features/study/ExamDetailScreen.jsx'), 'ExamDetailScreen'),
+export const ExamWorkspace = withSuspense(
+  named(() => import('../features/study/ExamWorkspace.jsx'), 'ExamWorkspace'),
   <ScreenFallback />
 );
 export const TestEngineScreen = withSuspense(

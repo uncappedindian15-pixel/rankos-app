@@ -91,6 +91,14 @@ function mapTestRow(row) {
     marks_positive: Number(row.positive_marks ?? 1),
     marks_negative: Number(row.negative_marks ?? 0),
     sections_meta: Array.isArray(row.sections_meta) ? row.sections_meta : [],
+    // Phase 2 study pillars (columns land with the approved §8.1 migration —
+    // read-side passthrough only, so this is safe before the migration runs):
+    content_type: row.content_type || null,
+    block_number: typeof row.block_number === 'number' ? row.block_number : null,
+    paper: row.paper || null,
+    track: row.track || null,
+    is_free: row.is_free === true,
+    cutoff_benchmark: typeof row.cutoff_benchmark === 'number' ? row.cutoff_benchmark : null,
     version: row.version ?? 1,
     is_published: row.is_published !== false,
     created_at: row.created_at,
@@ -109,6 +117,7 @@ function mapNoteRow(row) {
     chapter: top.chapter,
     title: top.title,
     version: top.version ?? 1,
+    is_free: top.is_free === true,
     is_published: top.is_published !== false,
     created_at: top.created_at,
     updated_at: top.updated_at,
@@ -117,7 +126,7 @@ function mapNoteRow(row) {
 }
 
 function noteToRow(note) {
-  const { id, slug, exam_id, subject, chapter, title, version, is_published, created_at, updated_at, ...body } = note || {};
+  const { id, slug, exam_id, subject, chapter, title, version, is_published, is_free, created_at, updated_at, ...body } = note || {};
   return {
     slug: String(slug || id || '').trim(),
     exam_id: String(exam_id || '').trim(),
@@ -125,6 +134,8 @@ function noteToRow(note) {
     chapter: String(chapter || title || '').trim(),
     title: String(title || chapter || '').trim(),
     version: Number(version) || 1,
+    // is_free column arrives with the §8.2 migration; only send when set.
+    ...(is_free !== undefined ? { is_free: is_free === true } : {}),
     is_published: is_published !== false,
     content_json: body
   };

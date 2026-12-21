@@ -3,7 +3,7 @@
  * NOTHING is auto-selected: the student explicitly picks one of the 5 exams
  * (legacy profiles holding old slugs land here too — see App sanitize logic).
  */
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Check, LogOut, Sun, Moon, Shield, Clock3, Layers } from 'lucide-react';
 import { EXAMS, SYLLABUS_SUMMARY } from '../../core/exams.js';
 import { RankvoltMark } from '../../app/Shell.jsx';

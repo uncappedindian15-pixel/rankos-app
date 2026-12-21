@@ -2,7 +2,7 @@
  * RankVolt — hard Google Login gate (Phase 1 showcase screen #1).
  * No guest/demo path of any kind: signed-out students see ONLY this screen.
  */
-import React from 'react';
+
 import { Loader2, Sun, Moon, Target, BookOpen, FileText, Layers, ShieldCheck } from 'lucide-react';
 import { EXAMS } from '../../core/exams.js';
 import { RankvoltMark } from '../../app/Shell.jsx';

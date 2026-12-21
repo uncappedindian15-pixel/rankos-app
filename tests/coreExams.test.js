@@ -15,9 +15,10 @@ test('official marking schemes incl. ICG CGCAT +4/-1 (Phase 0 audit bug)', () =>
   assert.deepEqual(getExamMarking('icg-cgcat'), { positive: 4, negative: 1 });
   assert.deepEqual(getPaperMarking('upsc-nda', 'nda-maths'), { positive: 2.5, negative: 0.83 });
   assert.deepEqual(getPaperMarking('upsc-nda', 'nda-gat'), { positive: 4, negative: 1.33 });
-  for (const paperId of ['cds-eng', 'cds-gk', 'cds-maths']) {
-    assert.deepEqual(getPaperMarking('upsc-cds', paperId), { positive: 1, negative: 0.33 });
+  for (const paperId of ['cds-eng', 'cds-gk']) {
+    assert.deepEqual(getPaperMarking('upsc-cds', paperId), { positive: 0.833, negative: 0.278 });
   }
+  assert.deepEqual(getPaperMarking('upsc-cds', 'cds-maths'), { positive: 1, negative: 0.333 });
 });
 
 test('paper shapes match official patterns (Qs/minutes)', () => {

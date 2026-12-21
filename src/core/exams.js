@@ -24,10 +24,11 @@ export const PAPERS = {
   'icg-cgcat': [
     { id: 'icg-cgcat', name: 'ICG AC (CGCAT) Paper', questions: 100, minutes: 120, positive: 4, negative: 1 },
   ],
+  // Real UPSC CDS: Eng & GK are 120 Qs for 100 marks (+0.833/-0.278); Maths is 100 Qs for 100 (+1/-0.333).
   'upsc-cds': [
-    { id: 'cds-eng', name: 'English', questions: 120, minutes: 120, positive: 1, negative: 0.33 },
-    { id: 'cds-gk', name: 'General Knowledge', questions: 120, minutes: 120, positive: 1, negative: 0.33 },
-    { id: 'cds-maths', name: 'Elementary Mathematics', questions: 100, minutes: 120, positive: 1, negative: 0.33 },
+    { id: 'cds-eng', name: 'English', questions: 120, minutes: 120, positive: 0.833, negative: 0.278 },
+    { id: 'cds-gk', name: 'General Knowledge', questions: 120, minutes: 120, positive: 0.833, negative: 0.278 },
+    { id: 'cds-maths', name: 'Elementary Mathematics', questions: 100, minutes: 120, positive: 1, negative: 0.333 },
   ],
   'upsc-nda': [
     { id: 'nda-maths', name: 'Mathematics', questions: 120, minutes: 150, positive: 2.5, negative: 0.83 },
@@ -149,7 +150,7 @@ export const EXAMS = [
     category: 'Defence & Aviation',
     status: 'LIVE',
     accent: '#1D4ED8',
-    tagline: 'Eng 120 · GK 120 · Maths 100 · −⅓ per paper',
+    tagline: 'Eng 120 (+0.833/−0.278) · GK 120 · Maths 100 (+1/−0.333)',
     papers: PAPERS['upsc-cds'],
     tracks: ['IMA', 'INA', 'AFA', 'OTA'],
   },
