@@ -1,11 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
-  Bell,
   CheckCircle2,
   Cloud,
   CloudOff,
-  Copy,
   Database,
   Download,
   Edit3,
@@ -14,21 +12,16 @@ import {
   FileText,
   Flame,
   Loader2,
-  Megaphone,
-  Newspaper,
-  Plus,
   RefreshCw,
   Search,
   Shield,
   Sparkles,
   Trash2,
   Upload,
-  Users,
   X,
   XCircle
 } from 'lucide-react';
-import { dbService, APP_CONFIG } from '../../services/firebase';
-import { ApiClientError, publishTestToR2 } from '../../services/apiClient';
+import { dbService, APP_CONFIG } from '../../services/backend';
 import { RichMathText, getBilingualText } from '../../shared/content.jsx';
 import { computeUserLevelStats, getLocalDateKey, getTestQuestionCount } from '../../shared/testUtils';
 
@@ -128,7 +121,6 @@ export function OwnerAdminStudio({
     SAMPLE_CHAPTER_5SET_BUNDLE = {},
     SAMPLE_TEST_JSON = {},
     SAMPLE_NOTE_JSON = {},
-    OWNER_FIRESTORE_RULES_SNIPPET = '',
     validateTestJson,
     validateNoteJson,
     buildChapter5SetPrompt,
@@ -143,17 +135,6 @@ export function OwnerAdminStudio({
   const [userFilter, setUserFilter] = useState('all'); // 'all' | 'today' | 'week' | 'mobile' | 'desktop'
   const [userSort, setUserSort] = useState('recent'); // 'recent' | 'xp' | 'tests' | 'joined'
   const [fallbackLeaderboardUsers, setFallbackLeaderboardUsers] = useState([]);
-  const [questionReports, setQuestionReports] = useState([]);
-  const [questionReportsStatus, setQuestionReportsStatus] = useState('idle');
-  const [questionReportsError, setQuestionReportsError] = useState('');
-
-  // Broadcast & Daily GK Manager state
-  const [annMessage, setAnnMessage] = useState(globalAnnouncement?.message || '');
-  const [annTone, setAnnTone] = useState(globalAnnouncement?.tone || 'blue');
-  const [annActive, setAnnActive] = useState(Boolean(globalAnnouncement?.active));
-  const [newGkTag, setNewGkTag] = useState('Current Affairs');
-  const [newGkTitle, setNewGkTitle] = useState('');
-  const [newGkSummary, setNewGkSummary] = useState('');
 
   const [testJsonText, setTestJsonText] = useState('');
   const [loadedTestFile, setLoadedTestFile] = useState(null); // { name, sizeKb, raw } for large bulk files (zero textarea lag)
@@ -164,8 +145,14 @@ export function OwnerAdminStudio({
   const [helperChSlug, setHelperChSlug] = useState('electromagnetic-waves');
   const [previewLang, setPreviewLang] = useState('en');
   const [manageQuery, setManageQuery] = useState('');
+  const [manageExam, setManageExam] = useState('');
+  const [manageCategory, setManageCategory] = useState('');
+  const [manageSubject, setManageSubject] = useState('');
+  const [manageChapter, setManageChapter] = useState('');
+  const [manageStatus, setManageStatus] = useState('all'); // 'all' | 'published' | 'unpublished'
+  const [manageSelected, setManageSelected] = useState([]); // [{ type: 'test'|'note', id }]
   const [editingItem, setEditingItem] = useState(null);
-  const [cloudBusy, setCloudBusy] = useState(null); // string key when writing to Firestore
+  const [cloudBusy, setCloudBusy] = useState(null); // string key while writing to Supabase
 
   const validExamIds = useMemo(() => appState.exams.map((e) => e.id), [appState.exams]);
   const effectiveTestRaw = loadedTestFile ? loadedTestFile.raw : testJsonText;
@@ -190,19 +177,6 @@ export function OwnerAdminStudio({
     }
   }, []);
 
-  const loadQuestionReports = useCallback(async () => {
-    setQuestionReportsStatus('loading');
-    setQuestionReportsError('');
-    const res = await dbService.fetchQuestionReports(100);
-    if (res.status === 'ok') {
-      setQuestionReports(res.reports);
-      setQuestionReportsStatus('ok');
-    } else {
-      setQuestionReportsStatus(res.status || 'error');
-      setQuestionReportsError(res.error || 'Could not load question reports');
-    }
-  }, []);
-
   useEffect(() => {
     if (!onBackDepthChange) return undefined;
     onBackDepthChange(editingItem ? 1 : 0);
@@ -224,18 +198,7 @@ export function OwnerAdminStudio({
     if (adminTab === 'users' && cloudStatus === 'live' && usersStatus === 'idle') {
       loadAllUsers();
     }
-    if (adminTab === 'reports' && cloudStatus === 'live' && questionReportsStatus === 'idle') {
-      loadQuestionReports();
-    }
-  }, [adminTab, cloudStatus, usersStatus, loadAllUsers, questionReportsStatus, loadQuestionReports]);
-
-  useEffect(() => {
-    if (globalAnnouncement) {
-      setAnnMessage(globalAnnouncement.message || '');
-      setAnnTone(globalAnnouncement.tone || 'blue');
-      setAnnActive(Boolean(globalAnnouncement.active));
-    }
-  }, [globalAnnouncement]);
+  }, [adminTab, cloudStatus, usersStatus, loadAllUsers]);
 
   const userStats = useMemo(() => {
     const now = Date.now();
@@ -308,10 +271,8 @@ export function OwnerAdminStudio({
         return b.lastSeenMs - a.lastSeenMs;
       });
 
-    const unsyncedEmailCount = normalized.filter((u) => !u.hasSyncedEmail).length;
     return {
       totalUsers: normalized.length,
-      unsyncedEmailCount,
       activeToday,
       activeWeek,
       totalAttemptsAll,
@@ -320,70 +281,6 @@ export function OwnerAdminStudio({
       filtered
     };
   }, [usersList, appState.exams, userSearch, userFilter, userSort]);
-
-  const handleSaveAnnouncement = async () => {
-    if (cloudStatus !== 'live') {
-      showToast('Firestore offline — cannot broadcast live', 'error');
-      return;
-    }
-    setCloudBusy('save-ann');
-    try {
-      const nextAnn = annMessage.trim()
-        ? { id: `ann_${Date.now()}`, message: annMessage.trim(), tone: annTone, active: annActive, updatedAt: new Date().toISOString() }
-        : { id: `ann_${Date.now()}`, message: '', tone: annTone, active: false, updatedAt: new Date().toISOString() };
-      await dbService.saveGlobalSettings({ announcement: nextAnn });
-      setGlobalAnnouncement(nextAnn);
-      showToast(nextAnn.active && nextAnn.message ? 'Live announcement published to all users!' : 'Announcement cleared', 'success');
-    } catch (err) {
-      showToast(`Broadcast failed: ${err?.message || 'Check Firestore rules'}`, 'error');
-    } finally {
-      setCloudBusy(null);
-    }
-  };
-
-  const handleAddDailyGk = async () => {
-    if (!newGkTitle.trim() || !newGkSummary.trim()) {
-      showToast('Enter both GK Title and Summary', 'error');
-      return;
-    }
-    const nextItem = {
-      id: `gk_${Date.now()}`,
-      tag: newGkTag.trim() || 'GK',
-      title: newGkTitle.trim(),
-      summary: newGkSummary.trim()
-    };
-    const nextList = [nextItem, ...(appState.gkCapsules || INITIAL_GK_CAPSULES)].slice(0, 15);
-    setCloudBusy('save-gk');
-    try {
-      if (cloudStatus === 'live') {
-        await dbService.saveGlobalSettings({ gkCapsules: nextList });
-      }
-      setAppState((prev) => ({ ...prev, gkCapsules: nextList }));
-      setNewGkTitle('');
-      setNewGkSummary('');
-      showToast('Daily GK capsule published live!', 'success');
-    } catch (err) {
-      showToast(`GK save failed: ${err?.message || 'Check Firestore rules'}`, 'error');
-    } finally {
-      setCloudBusy(null);
-    }
-  };
-
-  const handleDeleteDailyGk = async (gkId) => {
-    const nextList = (appState.gkCapsules || []).filter((g) => g.id !== gkId);
-    setCloudBusy('save-gk');
-    try {
-      if (cloudStatus === 'live') {
-        await dbService.saveGlobalSettings({ gkCapsules: nextList });
-      }
-      setAppState((prev) => ({ ...prev, gkCapsules: nextList }));
-      showToast('GK capsule removed', 'info');
-    } catch (err) {
-      showToast(`Delete failed: ${err?.message || 'Error'}`, 'error');
-    } finally {
-      setCloudBusy(null);
-    }
-  };
 
   const bulkSummary = useMemo(() => {
     if (!testValidation.valid || !testValidation.data) return null;
@@ -427,56 +324,41 @@ export function OwnerAdminStudio({
   const publishTest = async () => {
     if (!testValidation.valid || !testValidation.data) return;
     const items = Array.isArray(testValidation.data) ? testValidation.data : [testValidation.data];
+    if (cloudStatus !== 'live') {
+      showToast('Supabase offline — cannot publish live. Check your connection.', 'error');
+      return;
+    }
     setCloudBusy('publish-test');
     const publishedItems = [];
     const mergeLocalTests = (list) => {
       setAppState((prev) => {
         let next = [...prev.tests];
-        list.forEach((rawTest) => {
-          const newTest = { ...rawTest, questionCount: (rawTest.questions || []).length };
-          const exists = next.some((t) => t.id === newTest.id);
-          next = exists ? next.map((t) => (t.id === newTest.id ? newTest : t)) : [newTest, ...next];
+        list.forEach((canonical) => {
+          const newTest = { ...canonical, questionCount: canonical.questionCount ?? (canonical.questions || []).length };
+          // Server rows carry a uuid id + slug; drop any local row that shares
+          // the slug or the old client id so no duplicates appear in listings.
+          next = next.filter((t) => t.id !== newTest.id && (!newTest.slug || t.slug !== newTest.slug));
+          next = [newTest, ...next];
         });
         return { ...prev, tests: next };
       });
     };
     try {
-      // Preferred zero-trust path: the Admin SDK splits public/private artifacts and updates R2.
-      setUploadProgress({ current: 0, total: items.length, title: 'Preparing R2 CDN publish…' });
-      try {
-        await publishTestToR2(items.length === 1 ? items[0] : items);
-        publishedItems.push(...items);
-        mergeLocalTests(publishedItems);
-        const totalQs = publishedItems.reduce((acc, x) => acc + (x.questions?.length || 0), 0);
-        showToast(`Published ${publishedItems.length} test${publishedItems.length > 1 ? 's' : ''} (${totalQs.toLocaleString()} Qs) to R2 CDN!`, 'success');
-        setTestJsonText('');
-        setLoadedTestFile(null);
-        return;
-      } catch (apiError) {
-        if (apiError instanceof ApiClientError && ['AUTH_REQUIRED', 'TOKEN_EXPIRED', 'INVALID_TOKEN', 'ADMIN_REQUIRED'].includes(apiError.code)) {
-          throw apiError;
-        }
-        if (cloudStatus !== 'live') {
-          throw new Error('R2 CDN is not configured and the Firestore compatibility path is offline.');
-        }
-        showToast('R2 CDN is not configured yet — using the Firestore compatibility path.', 'info');
-      }
-
-      // Graceful Phase 3 fallback for an already-connected Firestore project.
       for (let i = 0; i < items.length; i++) {
         const item = items[i];
-        setUploadProgress({ current: i + 1, total: items.length, title: item.title });
-        await dbService.saveTest(item);
-        publishedItems.push(item);
+        setUploadProgress({ current: i + 1, total: items.length, title: item.title || item.id });
+        const canonical = await dbService.saveTest(item);
+        publishedItems.push({ ...item, ...canonical, questions: item.questions });
       }
       mergeLocalTests(publishedItems);
       const totalQs = publishedItems.reduce((acc, x) => acc + (x.questions?.length || 0), 0);
-      showToast(`Published ${publishedItems.length} test${publishedItems.length > 1 ? 's' : ''} (${totalQs.toLocaleString()} Qs) to Firestore compatibility storage.`, 'success');
+      showToast(`Deployed ${publishedItems.length} test${publishedItems.length > 1 ? 's' : ''} (${totalQs.toLocaleString()} Qs) to Supabase — student caches refresh via version bump.`, 'success');
       setTestJsonText('');
       setLoadedTestFile(null);
+      void onRefreshCloud(true);
     } catch (err) {
       if (publishedItems.length > 0) mergeLocalTests(publishedItems);
-      showToast(`Publish paused after ${publishedItems.length}/${items.length}: ${err?.message || 'Check server configuration'}`, 'error');
+      showToast(`Publish paused after ${publishedItems.length}/${items.length}: ${err?.message || 'Check Supabase RLS (owner sign-in required)'}`, 'error');
     } finally {
       setUploadProgress(null);
       setCloudBusy(null);
@@ -486,7 +368,7 @@ export function OwnerAdminStudio({
   const publishNote = async () => {
     if (!noteValidation.valid || !noteValidation.data) return;
     if (cloudStatus !== 'live') {
-      showToast('Cloud Firestore offline — cannot publish live! Check connection/rules.', 'error');
+      showToast('Supabase offline — cannot publish live. Check your connection.', 'error');
       return;
     }
     const items = Array.isArray(noteValidation.data) ? noteValidation.data : [noteValidation.data];
@@ -494,26 +376,27 @@ export function OwnerAdminStudio({
     const published = [];
     try {
       for (let i = 0; i < items.length; i++) {
-        await dbService.saveNote(items[i]);
-        published.push(items[i]);
+        const canonical = await dbService.saveNote(items[i]);
+        published.push(canonical);
       }
       setAppState((prev) => {
         let next = [...prev.notes];
         published.forEach((n) => {
-          const exists = next.some((x) => x.id === n.id);
-          next = exists ? next.map((x) => (x.id === n.id ? n : x)) : [n, ...next];
+          next = next.filter((x) => x.id !== n.id && (!n.slug || x.slug !== n.slug));
+          next = [n, ...next];
         });
         return { ...prev, notes: next };
       });
       showToast(
         published.length > 1
-          ? `Published ${published.length} Chapter Notes live to Firestore!`
-          : `Published "${published[0].chapter}" live to Firestore!`,
+          ? `Deployed ${published.length} Chapter Notes to Supabase — caches refresh via version bump.`
+          : `Published "${published[0].chapter}" live to Supabase!`,
         'success'
       );
       setNoteJsonText('');
+      void onRefreshCloud(true);
     } catch (err) {
-      showToast(`Firestore publish failed: ${err?.message || 'Check rules'}`, 'error');
+      showToast(`Note publish failed: ${err?.message || 'Check Supabase RLS (owner sign-in required)'}`, 'error');
     } finally {
       setCloudBusy(null);
     }
@@ -523,10 +406,10 @@ export function OwnerAdminStudio({
     setCloudBusy('seed-cloud');
     try {
       await dbService.uploadStarterSeedPacks(INITIAL_EXAMS, INITIAL_TESTS, INITIAL_NOTES);
-      await onRefreshCloud();
-      showToast('All 6 live exam starter packs uploaded to Cloud Firestore!', 'success');
+      await onRefreshCloud(true);
+      showToast('All starter packs deployed to Supabase!', 'success');
     } catch (err) {
-      showToast(`Seed upload failed: ${err?.message || 'Check Firestore rules'}`, 'error');
+      showToast(`Seed upload failed: ${err?.message || 'Check Supabase RLS'}`, 'error');
     } finally {
       setCloudBusy(null);
     }
@@ -553,7 +436,7 @@ export function OwnerAdminStudio({
           notes: parsed.notes,
           userVotes: parsed.userVotes || prev.userVotes
         }));
-        showToast(cloudStatus === 'live' ? 'Backup restored to Firestore!' : 'Backup restored locally!', 'success');
+        showToast(cloudStatus === 'live' ? 'Backup restored to Supabase!' : 'Backup restored locally!', 'success');
       } catch (err) {
         showToast(`Could not restore backup: ${err?.message || 'Invalid JSON'}`, 'error');
       } finally {
@@ -561,6 +444,83 @@ export function OwnerAdminStudio({
       }
     };
     reader.readAsText(file);
+  };
+
+  const manageFilterMatch = (item) => {
+    const q = manageQuery.trim().toLowerCase();
+    if (q) {
+      const hay = `${item.title || ''} ${item.exam_id || ''} ${item.subject || ''} ${item.chapter || ''} ${item.slug || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    if (manageExam && item.exam_id !== manageExam) return false;
+    if (manageCategory && item.category !== manageCategory) return false;
+    if (manageSubject && !String(item.subject || '').toLowerCase().includes(manageSubject.trim().toLowerCase())) return false;
+    if (manageChapter && !String(item.chapter || '').toLowerCase().includes(manageChapter.trim().toLowerCase())) return false;
+    if (manageStatus === 'published' && item.is_published === false) return false;
+    if (manageStatus === 'unpublished' && item.is_published !== false) return false;
+    return true;
+  };
+
+  const toggleManageSelection = (type, id) => {
+    setManageSelected((prev) => {
+      const exists = prev.some((s) => s.type === type && s.id === id);
+      return exists ? prev.filter((s) => !(s.type === type && s.id === id)) : [...prev, { type, id }];
+    });
+  };
+
+  const togglePublish = async (type, item) => {
+    setCloudBusy(`pub-${item.id}`);
+    try {
+      const nextPublished = item.is_published === false;
+      if (type === 'test') {
+        const canonical = await dbService.saveTest({ ...item, is_published: nextPublished });
+        setAppState((prev) => ({ ...prev, tests: prev.tests.map((t) => (t.id === item.id ? { ...t, ...canonical } : t)) }));
+      } else {
+        const canonical = await dbService.saveNote({ ...item, is_published: nextPublished });
+        setAppState((prev) => ({ ...prev, notes: prev.notes.map((n) => (n.id === item.id ? { ...n, ...canonical } : n)) }));
+      }
+      showToast(nextPublished ? 'Published — live for students now.' : 'Unpublished — hidden from student listings.', 'success');
+      void onRefreshCloud(true);
+    } catch (err) {
+      showToast(`Publish toggle failed: ${err?.message || 'Error'}`, 'error');
+    } finally {
+      setCloudBusy(null);
+    }
+  };
+
+  const handleBulkDelete = () => {
+    if (manageSelected.length === 0) return;
+    setConfirmDialog({
+      title: `Delete ${manageSelected.length} item${manageSelected.length > 1 ? 's' : ''}?`,
+      message: 'This permanently removes the selected tests/notes (and their question payloads) from Supabase. Student attempt history for deleted tests is also removed by cascade. This cannot be undone.',
+      confirmLabel: 'Delete Permanently',
+      danger: true,
+      onConfirm: async () => {
+        setCloudBusy('bulk-delete');
+        let done = 0;
+        try {
+          for (const sel of manageSelected) {
+            if (sel.type === 'test') {
+              await dbService.deleteTest(sel.id);
+              setAppState((prev) => ({ ...prev, tests: prev.tests.filter((t) => t.id !== sel.id) }));
+            } else {
+              await dbService.deleteNote(sel.id);
+              setAppState((prev) => ({ ...prev, notes: prev.notes.filter((n) => n.id !== sel.id) }));
+            }
+            done += 1;
+          }
+          showToast(`Deleted ${done}/${manageSelected.length} items from Supabase.`, 'success');
+          setManageSelected([]);
+          setConfirmDialog(null);
+          void onRefreshCloud(true);
+        } catch (err) {
+          showToast(`Bulk delete stopped after ${done}: ${err?.message || 'Error'}`, 'error');
+          setConfirmDialog(null);
+        } finally {
+          setCloudBusy(null);
+        }
+      }
+    });
   };
 
   return (
@@ -571,7 +531,7 @@ export function OwnerAdminStudio({
           <span className="pill-ice text-[11px] font-bold px-2.5 py-0.5 rounded-full">Owner</span>
           <span className={`${cloudStatus === 'live' ? 'pill-mint' : 'pill-butter'} text-[11px] font-extrabold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1`}>
             {cloudStatus === 'live' ? <Cloud size={12} /> : <CloudOff size={12} />}
-            <span>{cloudStatus === 'live' ? 'Firestore Live' : 'Sandbox Fallback'}</span>
+            <span>{cloudStatus === 'live' ? 'Supabase Live' : 'Offline Cache'}</span>
           </span>
         </div>
         <p className={`text-xs font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
@@ -581,12 +541,10 @@ export function OwnerAdminStudio({
 
       <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
         {[
-          { id: 'users', label: `Users & Pulse${usersStatus === 'ok' ? ` (${userStats.totalUsers})` : ''}` },
+          { id: 'users', label: `Students & Analytics${usersStatus === 'ok' ? ` (${userStats.totalUsers})` : ''}` },
           { id: 'upload-tests', label: 'Upload Tests' },
           { id: 'upload-notes', label: 'Upload Notes' },
-          { id: 'broadcast', label: 'Broadcast & GK' },
-          { id: 'reports', label: `Question Reports${questionReports.length ? ` (${questionReports.length})` : ''}` },
-          { id: 'manage', label: 'Manage & Edit' },
+          { id: 'manage', label: 'Content Manager' },
           { id: 'exams', label: 'Exams & Backup' }
         ].map((t) => (
           <button
@@ -626,7 +584,7 @@ export function OwnerAdminStudio({
                   type="button"
                   onClick={() => {
                     downloadCsvFile(
-                      `rankos-users-${getLocalDateKey()}.csv`,
+                      `rankvolt-users-${getLocalDateKey()}.csv`,
                       ['Name', 'Email', 'Target Exam', 'XP', 'Streak', 'Tests Completed', 'Questions Solved', 'Logins', 'Device', 'Last Active', 'Joined'],
                       userStats.filtered.map((u) => [
                         u.displayName,
@@ -662,7 +620,7 @@ export function OwnerAdminStudio({
             </div>
           </div>
 
-          {/* Permission Denied Helper (One-Time Firestore Rule Setup!) */}
+          {/* Permission Denied Helper (RLS owner notice) */}
           {usersStatus === 'permission_denied' && (
             <div className="rk-surface p-5 space-y-3 border border-[var(--rk-gold-border)]">
               <div className="flex items-start gap-3">
@@ -670,28 +628,16 @@ export function OwnerAdminStudio({
                   <Shield size={18} />
                 </div>
                 <div className="space-y-1 flex-1 min-w-0">
-                  <h3 className="text-sm font-extrabold">One-Time Firebase Rule Update Needed</h3>
+                  <h3 className="text-sm font-extrabold">Students listing blocked by Row Level Security</h3>
                   <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                    Abhi Firestore rules sirf individual user ko apna doc read karne dete hain. Apne Firebase Console → <strong>Firestore Database → Rules</strong> mein yeh owner rule paste karke <strong>Publish</strong> kar do — uske baad saare logged-in users ki full list yahan live aa jayegi:
+                    The full students directory is owner-only (<code>is_admin()</code> RLS policy). Sign in with the owner account
+                    (<strong>pushpendrasinghnitharwal@gmail.com</strong>) and retry — no rule paste needed anymore.
                   </p>
                 </div>
               </div>
-              <pre className={`rounded-2xl p-3.5 text-[11px] font-mono overflow-x-auto ${isDark ? 'bg-slate-950/80 text-sky-300' : 'bg-slate-900 text-sky-200'}`}>
-                {OWNER_FIRESTORE_RULES_SNIPPET}
-              </pre>
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => copyTextSafe(OWNER_FIRESTORE_RULES_SNIPPET).then(() => showToast('Firestore Owner Rules copied! Paste in Firebase Console.', 'success'))}
-                  className="rk-btn-primary px-4 py-2 text-xs flex items-center gap-1.5"
-                >
-                  <Copy size={13} />
-                  <span>Copy Firestore Rules</span>
-                </button>
-                <button type="button" onClick={loadAllUsers} className="rk-btn-secondary px-4 py-2 rounded-full text-xs font-bold">
-                  I&apos;ve Updated Rules — Retry
-                </button>
-              </div>
+              <button type="button" onClick={loadAllUsers} className="rk-btn-primary px-4 py-2 text-xs flex items-center gap-1.5">
+                <RefreshCw size={13} /> Retry as owner
+              </button>
               {fallbackLeaderboardUsers.length > 0 && (
                 <div className="pt-3 border-t border-slate-200/60 dark:border-slate-700/60 space-y-2">
                   <p className="text-xs font-extrabold opacity-80">Public Leaderboard Active Learners ({fallbackLeaderboardUsers.length}):</p>
@@ -724,7 +670,7 @@ export function OwnerAdminStudio({
           {usersStatus === 'loading' && (
             <div className="rk-surface p-10 text-center flex flex-col items-center gap-2">
               <Loader2 size={22} className="animate-spin text-blue-500" />
-              <p className="text-xs font-bold opacity-75">Loading registered users from Firestore...</p>
+              <p className="text-xs font-bold opacity-75">Loading registered students from Supabase...</p>
             </div>
           )}
 
@@ -753,28 +699,6 @@ export function OwnerAdminStudio({
                   <p className={`text-[10px] font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{userStats.totalSolvedAll.toLocaleString()} Qs solved</p>
                 </div>
               </div>
-
-              {/* Legacy Users Info Banner (Only shown if pre-update accounts haven't reopened yet) */}
-              {userStats.unsyncedEmailCount > 0 && (
-                <div className="rk-surface p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2.5 border border-[var(--rk-gold-border)]">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-extrabold text-[var(--rk-gold-ink)]">
-                      {userStats.unsyncedEmailCount} account{userStats.unsyncedEmailCount === 1 ? '' : 's'} logged in before today&apos;s update
-                    </p>
-                    <p className={`text-[11px] mt-0.5 leading-snug ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                      Their Google Name &amp; Email will auto-sync the moment they reopen RANKOS. You can see all emails right now in Firebase Authentication.
-                    </p>
-                  </div>
-                  <a
-                    href={`https://console.firebase.google.com/project/${APP_CONFIG.FIREBASE_CONFIG.projectId}/authentication/users`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="rk-btn-secondary px-3.5 py-2 rounded-full text-[11px] font-extrabold text-blue-600 dark:text-sky-400 shrink-0"
-                  >
-                    Open Firebase Auth ↗
-                  </a>
-                </div>
-              )}
 
               {/* Target Exam Distribution Bar */}
               {userStats.examDistribution.length > 0 && (
@@ -894,174 +818,6 @@ export function OwnerAdminStudio({
               </div>
             </>
           )}
-        </div>
-      )}
-
-      {/* ============================================================
-          ADMIN TAB: BROADCAST ANNOUNCEMENT & LIVE DAILY GK MANAGER
-          ============================================================ */}
-      {adminTab === 'broadcast' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          {/* Left Column: Live Home Broadcast + OneSignal Push Launcher */}
-          <div className="lg:col-span-5 space-y-4">
-          {/* OneSignal Mobile Push Quick-Launcher */}
-          <div className="navy-card p-5 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 rounded-2xl bg-sky-400/20 border border-sky-300/35 flex items-center justify-center text-sky-300 shrink-0">
-                  <Bell size={17} />
-                </div>
-                <div className="min-w-0">
-                  <h3 className="text-sm font-extrabold text-white truncate">Mobile Push (OneSignal)</h3>
-                  <p className="text-[10px] text-sky-300 font-semibold truncate">Connected • Auto Exam Tagging ON</p>
-                </div>
-              </div>
-              <span className="bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shrink-0">
-                LIVE
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-300 leading-relaxed">
-              Send push alerts to phones even when RANKOS is closed. Filter by exam tag: <code className="bg-white/10 px-1.5 py-0.5 rounded text-sky-200">target_exam = aai-je-atc</code> (or <code className="bg-white/10 px-1.5 py-0.5 rounded text-sky-200">ssc-cgl</code>, <code className="bg-white/10 px-1.5 py-0.5 rounded text-sky-200">neet-ug</code>, <code className="bg-white/10 px-1.5 py-0.5 rounded text-sky-200">jee-main</code>).
-            </p>
-            <a
-              href={`https://dashboard.onesignal.com/apps/${APP_CONFIG.ONESIGNAL_APP_ID}/notifications/new`}
-              target="_blank"
-              rel="noreferrer"
-              className="rk-btn-primary w-full py-2.5 text-xs flex items-center justify-center gap-1.5"
-            >
-              <Bell size={13} />
-              <span>Send Push Notification ↗</span>
-            </a>
-          </div>
-
-          {/* Live Global Announcement Banner */}
-          <div className="rk-surface p-5 space-y-4">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-2xl pill-ice flex items-center justify-center shrink-0">
-                <Megaphone size={17} />
-              </div>
-              <div>
-                <h3 className="text-sm font-extrabold">Live Home Broadcast</h3>
-                <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Shows at the top of every student&apos;s Home screen</p>
-              </div>
-            </div>
-
-            <textarea
-              value={annMessage}
-              onChange={(e) => setAnnMessage(e.target.value)}
-              rows={3}
-              placeholder="e.g., New AAI JE (ATC) Physics Chapter-wise Mocks are LIVE! Check Mocks tab."
-              className="rk-input w-full rounded-2xl p-3.5 text-xs font-semibold resize-none"
-            />
-
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5">
-                {[
-                  { id: 'blue', label: 'Blue', cls: 'pill-ice' },
-                  { id: 'mint', label: 'Green', cls: 'pill-mint' },
-                  { id: 'amber', label: 'Alert', cls: 'pill-butter' }
-                ].map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setAnnTone(t.id)}
-                    className={`px-3 py-1 rounded-full text-[11px] font-extrabold ${annTone === t.id ? `${t.cls} ring-2 ring-blue-500` : 'rk-btn-secondary opacity-70'}`}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-              <button
-                type="button"
-                onClick={() => setAnnActive((v) => !v)}
-                className={`px-3 py-1.5 rounded-full text-[11px] font-extrabold ${annActive ? 'pill-mint' : 'rk-btn-secondary'}`}
-              >
-                {annActive ? 'Banner: ON' : 'Banner: OFF'}
-              </button>
-            </div>
-
-            <button
-              type="button"
-              disabled={cloudBusy === 'save-ann'}
-              onClick={handleSaveAnnouncement}
-              className="rk-btn-primary w-full py-2.5 text-xs flex items-center justify-center gap-1.5 disabled:opacity-50"
-            >
-              {cloudBusy === 'save-ann' && <Loader2 size={14} className="animate-spin" />}
-              <span>Save Broadcast Live</span>
-            </button>
-          </div>
-          </div>
-
-          {/* Live Daily GK & Current Affairs Publisher */}
-          <div className="lg:col-span-7 rk-surface p-5 space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-2xl pill-butter flex items-center justify-center shrink-0">
-                  <Newspaper size={17} />
-                </div>
-                <div>
-                  <h3 className="text-sm font-extrabold">Daily GK &amp; Current Affairs</h3>
-                  <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Push fresh daily capsules without editing code</p>
-                </div>
-              </div>
-              <span className="pill-ice text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
-                {(appState.gkCapsules || []).length} Live
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input
-                type="text"
-                value={newGkTag}
-                onChange={(e) => setNewGkTag(e.target.value)}
-                placeholder="Tag (Polity / Science)"
-                className="rk-input rounded-xl px-3 py-2 text-xs font-bold"
-              />
-              <input
-                type="text"
-                value={newGkTitle}
-                onChange={(e) => setNewGkTitle(e.target.value)}
-                placeholder="Capsule Headline..."
-                className="rk-input sm:col-span-2 rounded-xl px-3 py-2 text-xs font-bold"
-              />
-            </div>
-            <textarea
-              value={newGkSummary}
-              onChange={(e) => setNewGkSummary(e.target.value)}
-              rows={2}
-              placeholder="Crisp 1-2 line exam-oriented summary or trick..."
-              className="rk-input w-full rounded-2xl p-3 text-xs resize-none"
-            />
-            <button
-              type="button"
-              disabled={cloudBusy === 'save-gk'}
-              onClick={handleAddDailyGk}
-              className="rk-btn-primary px-5 py-2.5 text-xs flex items-center gap-1.5 disabled:opacity-50"
-            >
-              <Plus size={14} />
-              <span>Add &amp; Publish GK Capsule</span>
-            </button>
-
-            <div className="space-y-2 max-h-64 overflow-y-auto pr-1 pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
-              {(appState.gkCapsules || []).map((g) => (
-                <div key={g.id} className={`p-3 rounded-2xl flex items-start justify-between gap-2 ${isDark ? 'bg-slate-900/50' : 'bg-white/75'}`}>
-                  <div className="min-w-0">
-                    <span className="pill-butter text-[9px] font-extrabold px-2 py-0.5 rounded-full">{g.tag}</span>
-                    <p className="text-xs font-extrabold mt-1">{g.title}</p>
-                    <p className={`text-[11px] mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{g.summary}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteDailyGk(g.id)}
-                    className="w-7 h-7 rounded-full rk-btn-secondary flex items-center justify-center text-rose-500 shrink-0"
-                    title="Remove capsule"
-                  >
-                    <Trash2 size={12} />
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
       )}
 
@@ -1200,7 +956,7 @@ export function OwnerAdminStudio({
                 onChange={(e) => setTestJsonText(e.target.value)}
                 rows={12}
                 spellCheck={false}
-                placeholder='Paste RANKOS Test / PYQ JSON object or array of tests [ { ... }, { ... } ]'
+                placeholder='Paste RankVolt Test / PYQ JSON object or array of tests [ { ... }, { ... } ]'
                 className="rk-input w-full rounded-2xl p-4 font-mono text-xs leading-relaxed resize-y"
               />
             )}
@@ -1248,8 +1004,8 @@ export function OwnerAdminStudio({
                 {cloudBusy === 'publish-test' && uploadProgress
                   ? `Uploading ${uploadProgress.current} / ${uploadProgress.total}...`
                   : bulkSummary?.isArray
-                    ? `Publish All ${bulkSummary.list.length} Tests to R2 CDN`
-                    : 'Publish to R2 CDN'}
+                    ? `Deploy All ${bulkSummary.list.length} Tests to Supabase`
+                    : 'Deploy to Supabase'}
               </span>
             </button>
           </div>
@@ -1458,67 +1214,130 @@ export function OwnerAdminStudio({
         );
       })()}
 
-      {adminTab === 'reports' && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-extrabold">Question Reports</h2>
-              <p className="text-xs text-[var(--rk-muted)]">Review learner flags from the Firestore question_reports queue.</p>
-            </div>
-            <button type="button" onClick={loadQuestionReports} disabled={questionReportsStatus === 'loading'} className="rk-btn-secondary px-3 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 disabled:opacity-50">
-              <RefreshCw size={13} className={questionReportsStatus === 'loading' ? 'animate-spin' : ''} /> Refresh
-            </button>
-          </div>
-          {questionReportsError && <div className="rk-surface p-4 text-xs text-rose-600">{questionReportsError}</div>}
-          {questionReports.length === 0 ? (
-            <div className="rk-surface p-8 text-center text-sm font-semibold text-[var(--rk-muted)]">{questionReportsStatus === 'loading' ? 'Loading reports…' : 'No question reports yet.'}</div>
-          ) : (
-            <div className="space-y-3">
-              {questionReports.map((report) => (
-                <article key={report.id} className="rk-surface p-4 space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="pill-butter text-[10px] font-extrabold px-2 py-1 rounded-full">{report.issueType || 'content'}</span>
-                      <span className="text-xs font-mono-num font-bold">{report.testId} · {report.questionId}</span>
-                    </div>
-                    <span className="text-[10px] text-[var(--rk-muted)]">{toTimestampMs(report.createdAt) ? new Date(toTimestampMs(report.createdAt)).toLocaleString('en-IN') : 'Recently reported'}</span>
-                  </div>
-                  <p className="text-sm leading-relaxed">{report.message || 'No learner note provided.'}</p>
-                  <p className="text-[10px] text-[var(--rk-muted)]">Reporter: {report.uid || 'Anonymous session'}</p>
-                </article>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {adminTab === 'manage' && (
+      {adminTab === 'manage' && (() => {
+        const filteredTests = appState.tests.filter(manageFilterMatch);
+        const filteredNotes = appState.notes.filter(manageFilterMatch);
+        const examOptions = Array.from(new Set([...appState.tests, ...appState.notes].map((i) => i.exam_id).filter(Boolean))).sort();
+        const categoryOptions = Array.from(new Set(appState.tests.map((t) => t.category).filter(Boolean))).sort();
+        const isSelected = (type, id) => manageSelected.some((s) => s.type === type && s.id === id);
+        const filterInput = (value, onChange, placeholder) => (
+          <input type="text" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="rk-input rounded-xl px-3 py-2 text-xs min-h-[40px]" />
+        );
+        const selectInput = (value, onChange, options, placeholder) => (
+          <select value={value} onChange={(e) => onChange(e.target.value)} className="rk-input rounded-xl px-3 py-2 text-xs min-h-[40px]">
+            <option value="">{placeholder}</option>
+            {options.map((o) => <option key={o} value={o}>{o}</option>)}
+          </select>
+        );
+        return (
         <div className="space-y-4">
           <div className="relative">
             <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input type="text" value={manageQuery} onChange={(e) => setManageQuery(e.target.value)} placeholder="Search live tests, PYQs, or short notes..." className="rk-input w-full rounded-full pl-11 pr-4 py-2.5 text-sm" />
+            <input type="text" value={manageQuery} onChange={(e) => setManageQuery(e.target.value)} placeholder="Search by title, slug, subject or chapter..." className="rk-input w-full rounded-full pl-11 pr-4 py-2.5 text-sm" />
           </div>
+
+          {/* Spec 6.2 — filter by exam / category / subject / chapter / status */}
+          <div className="flex flex-wrap items-center gap-2">
+            {selectInput(manageExam, setManageExam, examOptions, 'All exams')}
+            {selectInput(manageCategory, setManageCategory, categoryOptions, 'All categories')}
+            {filterInput(manageSubject, setManageSubject, 'Subject contains…')}
+            {filterInput(manageChapter, setManageChapter, 'Chapter contains…')}
+            <select value={manageStatus} onChange={(e) => setManageStatus(e.target.value)} className="rk-input rounded-xl px-3 py-2 text-xs min-h-[40px]">
+              <option value="all">All status</option>
+              <option value="published">Published</option>
+              <option value="unpublished">Unpublished</option>
+            </select>
+            <span className="text-[11px] font-bold text-[var(--rk-muted)] ml-auto">{filteredTests.length} tests · {filteredNotes.length} notes</span>
+          </div>
+
+          {/* Bulk actions bar */}
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const all = [
+                  ...filteredTests.map((t) => ({ type: 'test', id: t.id })),
+                  ...filteredNotes.map((n) => ({ type: 'note', id: n.id }))
+                ];
+                const allSelected = all.length > 0 && all.every((s) => isSelected(s.type, s.id));
+                setManageSelected(allSelected ? [] : all);
+              }}
+              className="rk-btn-secondary px-3.5 py-2 rounded-full text-xs font-bold"
+            >
+              {(filteredTests.length + filteredNotes.length) > 0 && manageSelected.length >= filteredTests.length + filteredNotes.length && manageSelected.length > 0 ? 'Clear selection' : 'Select all visible'}
+            </button>
+            <button
+              type="button"
+              disabled={manageSelected.length === 0 || cloudBusy === 'bulk-delete'}
+              onClick={handleBulkDelete}
+              className="px-3.5 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5 rk-btn-secondary text-rose-500 disabled:opacity-45"
+            >
+              <Trash2 size={13} /> Delete selected ({manageSelected.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                downloadJsonFile(`rankvolt-content-backup-${getLocalDateKey()}.json`, {
+                  app: APP_NAME,
+                  exportedAt: new Date().toISOString(),
+                  tests: filteredTests,
+                  notes: filteredNotes
+                });
+                showToast('Filtered content backup downloaded!', 'success');
+              }}
+              className="rk-btn-secondary px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5"
+            >
+              <Download size={13} /> Export JSON backup
+            </button>
+          </div>
+
           <div className="space-y-3">
-            {appState.tests.filter((t) => !manageQuery.trim() || t.title.toLowerCase().includes(manageQuery.toLowerCase()) || t.exam_id.includes(manageQuery.toLowerCase())).map((t) => (
-              <div key={t.id} className="rk-surface p-4 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="pill-ice text-[10px] font-bold px-2 py-0.5 rounded-full">{t.exam_id}</span>
-                    <span className="pill-butter text-[10px] font-bold px-2 py-0.5 rounded-full">{t.category}</span>
-                    <span className="text-xs font-semibold opacity-70">{getTestQuestionCount(t)} Qs</span>
+            {filteredTests.length === 0 && filteredNotes.length === 0 && (
+              <div className="rk-surface p-8 text-center text-sm font-semibold text-[var(--rk-muted)]">No tests or notes match these filters.</div>
+            )}
+            {filteredTests.map((t) => (
+              <div key={t.id} className={`rk-surface p-4 flex flex-wrap items-center justify-between gap-3 ${isSelected('test', t.id) ? 'border border-[var(--rk-gold-border)]' : ''}`}>
+                <div className="flex items-center gap-3 min-w-0">
+                  <input
+                    type="checkbox"
+                    checked={isSelected('test', t.id)}
+                    onChange={() => toggleManageSelection('test', t.id)}
+                    aria-label={`Select ${t.title}`}
+                    className="w-5 h-5 rounded accent-[var(--rk-accent)] shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
+                      <span className="pill-ice text-[10px] font-bold px-2 py-0.5 rounded-full">{t.exam_id}</span>
+                      <span className="pill-butter text-[10px] font-bold px-2 py-0.5 rounded-full">{t.category}</span>
+                      {t.subject && <span className="pill-mint text-[10px] font-bold px-2 py-0.5 rounded-full">{t.subject}</span>}
+                      <span className="text-xs font-semibold opacity-70">{getTestQuestionCount(t)} Qs</span>
+                      <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${t.is_published === false ? 'pill-coral' : 'pill-mint'}`}>
+                        {t.is_published === false ? 'Draft' : 'Published'}
+                      </span>
+                      <span className="text-[10px] font-mono opacity-60">v{t.version || 1}</span>
+                    </div>
+                    <h4 className="text-sm font-extrabold truncate">{t.title}</h4>
                   </div>
-                  <h4 className="text-sm font-extrabold">{t.title}</h4>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <button
+                    type="button"
+                    disabled={cloudBusy === `pub-${t.id}`}
+                    onClick={() => togglePublish('test', t)}
+                    className="rk-btn-secondary px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 disabled:opacity-50"
+                    title={t.is_published === false ? 'Publish' : 'Unpublish'}
+                  >
+                    {t.is_published === false ? <><Eye size={13} /> Publish</> : <><Eye size={13} /> Unpublish</>}
+                  </button>
                   <button
                     type="button"
                     onClick={async () => {
                       let ready = t;
                       if (!Array.isArray(t.questions) || t.questions.length === 0) {
                         showToast('Loading questions for editor...', 'info');
-                        const qs = await dbService.fetchTestQuestions(t.id);
+                        const qs = await dbService.fetchTestQuestions(t.id, t.version ?? 'latest');
                         if (!qs || qs.length === 0) {
-                          showToast('Could not load questions from Firestore', 'error');
+                          showToast('Could not load questions from Supabase', 'error');
                           return;
                         }
                         ready = { ...t, questions: qs, questionCount: qs.length };
@@ -1536,10 +1355,10 @@ export function OwnerAdminStudio({
                       let ready = t;
                       if (!Array.isArray(t.questions) || t.questions.length === 0) {
                         showToast('Fetching full questions for export...', 'info');
-                        const qs = await dbService.fetchTestQuestions(t.id);
+                        const qs = await dbService.fetchTestQuestions(t.id, t.version ?? 'latest');
                         if (qs && qs.length > 0) ready = { ...t, questions: qs, questionCount: qs.length };
                       }
-                      downloadJsonFile(`${ready.id}.json`, ready);
+                      downloadJsonFile(`${ready.slug || ready.id}.json`, ready);
                     }}
                     className="rk-btn-secondary w-8 h-8 rounded-full flex items-center justify-center"
                     title="Export JSON"
@@ -1550,7 +1369,7 @@ export function OwnerAdminStudio({
                     type="button"
                     onClick={() => setConfirmDialog({
                       title: 'Delete Test?',
-                      message: `Delete "${t.title}" permanently?`,
+                      message: `Delete "${t.title}" permanently (question payload + student attempt history cascade)?`,
                       confirmLabel: 'Delete',
                       danger: true,
                       onConfirm: async () => {
@@ -1559,7 +1378,7 @@ export function OwnerAdminStudio({
                           if (cloudStatus === 'live') await dbService.deleteTest(t.id);
                           setAppState((prev) => ({ ...prev, tests: prev.tests.filter((x) => x.id !== t.id) }));
                           setConfirmDialog(null);
-                          showToast('Test deleted from Cloud', 'info');
+                          showToast('Test deleted from Supabase', 'info');
                         } catch (err) {
                           showToast(`Delete failed: ${err?.message || 'Error'}`, 'error');
                         } finally {
@@ -1575,19 +1394,41 @@ export function OwnerAdminStudio({
                 </div>
               </div>
             ))}
-            {appState.notes.filter((n) => !manageQuery.trim() || n.chapter.toLowerCase().includes(manageQuery.toLowerCase()) || n.exam_id.includes(manageQuery.toLowerCase())).map((n) => (
-              <div key={n.id} className="rk-surface p-4 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="pill-ice text-[10px] font-bold px-2 py-0.5 rounded-full">{n.exam_id}</span>
-                    <span className="pill-mint text-[10px] font-bold px-2 py-0.5 rounded-full">Short Note</span>
-                    <span className="text-xs font-semibold opacity-70">{n.sections.length} sections</span>
+            {filteredNotes.map((n) => (
+              <div key={n.id} className={`rk-surface p-4 flex flex-wrap items-center justify-between gap-3 ${isSelected('note', n.id) ? 'border border-[var(--rk-gold-border)]' : ''}`}>
+                <div className="flex items-center gap-3 min-w-0">
+                  <input
+                    type="checkbox"
+                    checked={isSelected('note', n.id)}
+                    onChange={() => toggleManageSelection('note', n.id)}
+                    aria-label={`Select note ${n.chapter}`}
+                    className="w-5 h-5 rounded accent-[var(--rk-accent)] shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
+                      <span className="pill-ice text-[10px] font-bold px-2 py-0.5 rounded-full">{n.exam_id}</span>
+                      <span className="pill-mint text-[10px] font-bold px-2 py-0.5 rounded-full">Short Note</span>
+                      {n.subject && <span className="text-[10px] font-bold opacity-70">{n.subject}</span>}
+                      <span className="text-xs font-semibold opacity-70">{Array.isArray(n.sections) ? n.sections.length : 0} sections</span>
+                      <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${n.is_published === false ? 'pill-coral' : 'pill-mint'}`}>
+                        {n.is_published === false ? 'Draft' : 'Published'}
+                      </span>
+                      <span className="text-[10px] font-mono opacity-60">v{n.version || 1}</span>
+                    </div>
+                    <h4 className="text-sm font-extrabold truncate">{n.chapter}</h4>
                   </div>
-                  <h4 className="text-sm font-extrabold">{n.chapter}</h4>
                 </div>
                 <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={cloudBusy === `pub-${n.id}`}
+                    onClick={() => togglePublish('note', n)}
+                    className="rk-btn-secondary px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 disabled:opacity-50"
+                  >
+                    {n.is_published === false ? <><Eye size={13} /> Publish</> : <><Eye size={13} /> Unpublish</>}
+                  </button>
                   <button type="button" onClick={() => setEditingItem({ type: 'note', data: JSON.parse(JSON.stringify(n)), qIndex: 0 })} className="rk-btn-secondary px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1"><Edit3 size={13} /><span>Quick Edit</span></button>
-                  <button type="button" onClick={() => downloadJsonFile(`${n.id}.json`, n)} className="rk-btn-secondary w-8 h-8 rounded-full flex items-center justify-center" title="Export JSON"><Download size={13} /></button>
+                  <button type="button" onClick={() => downloadJsonFile(`${n.slug || n.id}.json`, n)} className="rk-btn-secondary w-8 h-8 rounded-full flex items-center justify-center" title="Export JSON"><Download size={13} /></button>
                   <button
                     type="button"
                     onClick={() => setConfirmDialog({
@@ -1601,7 +1442,7 @@ export function OwnerAdminStudio({
                           if (cloudStatus === 'live') await dbService.deleteNote(n.id);
                           setAppState((prev) => ({ ...prev, notes: prev.notes.filter((x) => x.id !== n.id) }));
                           setConfirmDialog(null);
-                          showToast('Short Note deleted from Cloud', 'info');
+                          showToast('Short Note deleted from Supabase', 'info');
                         } catch (err) {
                           showToast(`Delete failed: ${err?.message || 'Error'}`, 'error');
                         } finally {
@@ -1619,7 +1460,8 @@ export function OwnerAdminStudio({
             ))}
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {adminTab === 'exams' && (
         <div className="space-y-5">
@@ -1630,7 +1472,7 @@ export function OwnerAdminStudio({
                 <span className="pill-mint text-[10px] font-extrabold px-2 py-0.5 rounded-full">6 Live Exams</span>
               </div>
               <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                Push SSC CGL, SBI PO, RRB NTPC, AAI JE ATC, NEET UG &amp; JEE Main starter PYQs, Short Notes, and 28-exam statuses into Firestore in one tap.
+                Push SSC CGL, SBI PO, RRB NTPC, AAI JE ATC, NEET UG &amp; JEE Main starter PYQs and Short Notes into Supabase in one tap.
               </p>
             </div>
             <button
@@ -1653,7 +1495,7 @@ export function OwnerAdminStudio({
               <button
                 type="button"
                 onClick={() => {
-                  downloadJsonFile(`rankos-backup-${new Date().toISOString().slice(0, 10)}.json`, {
+                  downloadJsonFile(`rankvolt-backup-${new Date().toISOString().slice(0, 10)}.json`, {
                     app: APP_NAME,
                     exportedAt: new Date().toISOString(),
                     exams: appState.exams,
@@ -1689,44 +1531,6 @@ export function OwnerAdminStudio({
             </div>
           </div>
 
-          <div className="rk-surface p-5 space-y-3">
-            <h3 className="text-base font-extrabold">{appState.exams.length}-Exam Rollout Control</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {appState.exams.map((ex) => (
-                <div key={ex.id} className={`p-3.5 rounded-2xl flex items-center justify-between gap-2 border ${isDark ? 'bg-slate-900/40 border-slate-700/60' : 'bg-white/70 border-white'}`}>
-                  <div>
-                    <p className="text-sm font-extrabold">{ex.name}</p>
-                    <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{ex.category} • {ex.votes} votes</p>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    {['LIVE', 'BETA', 'COMING_SOON'].map((st) => (
-                      <button
-                        key={st}
-                        type="button"
-                        onClick={async () => {
-                          setCloudBusy(`exam-${ex.id}`);
-                          try {
-                            if (cloudStatus === 'live') await dbService.saveExamStatus(ex.id, st);
-                            setAppState((prev) => ({ ...prev, exams: prev.exams.map((x) => (x.id === ex.id ? { ...x, status: st } : x)) }));
-                            showToast(`${ex.name} set to ${st}`, 'success');
-                          } catch (err) {
-                            showToast(`Status sync failed: ${err?.message || 'Error'}`, 'error');
-                          } finally {
-                            setCloudBusy(null);
-                          }
-                        }}
-                        className={`px-2 py-1 rounded-full text-[10px] font-extrabold transition-[transform,opacity,background-color,border-color,color,box-shadow] ${
-                          ex.status === st ? (st === 'LIVE' ? 'pill-mint' : st === 'BETA' ? 'pill-butter' : 'bg-slate-700 text-white') : 'opacity-45 hover:opacity-80'
-                        }`}
-                      >
-                        {st === 'COMING_SOON' ? 'SOON' : st}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
       )}
 
@@ -1739,14 +1543,31 @@ export function OwnerAdminStudio({
             setCloudBusy('quick-edit');
             try {
               if (editingItem.type === 'test') {
-                if (cloudStatus === 'live') await dbService.saveTest(editingItem.data);
-                setAppState((prev) => ({ ...prev, tests: prev.tests.map((t) => (t.id === editingItem.data.id ? editingItem.data : t)) }));
+                if (cloudStatus === 'live') {
+                  const canonical = await dbService.saveTest(editingItem.data);
+                  const merged = { ...editingItem.data, ...canonical };
+                  setAppState((prev) => ({
+                    ...prev,
+                    tests: [...prev.tests.filter((t) => t.id !== merged.id && (!merged.slug || t.slug !== merged.slug)), merged]
+                  }));
+                } else {
+                  setAppState((prev) => ({ ...prev, tests: prev.tests.map((t) => (t.id === editingItem.data.id ? editingItem.data : t)) }));
+                }
               } else {
-                if (cloudStatus === 'live') await dbService.saveNote(editingItem.data);
-                setAppState((prev) => ({ ...prev, notes: prev.notes.map((n) => (n.id === editingItem.data.id ? editingItem.data : n)) }));
+                if (cloudStatus === 'live') {
+                  const canonical = await dbService.saveNote(editingItem.data);
+                  const merged = { ...editingItem.data, ...canonical };
+                  setAppState((prev) => ({
+                    ...prev,
+                    notes: [...prev.notes.filter((n) => n.id !== merged.id && (!merged.slug || n.slug !== merged.slug)), merged]
+                  }));
+                } else {
+                  setAppState((prev) => ({ ...prev, notes: prev.notes.map((n) => (n.id === editingItem.data.id ? editingItem.data : n)) }));
+                }
               }
               setEditingItem(null);
-              showToast(cloudStatus === 'live' ? 'Changes saved to Firestore!' : 'Changes saved locally!', 'success');
+              showToast(cloudStatus === 'live' ? 'Changes saved to Supabase — version bumped, caches refresh!' : 'Changes saved locally!', 'success');
+              void onRefreshCloud(true);
             } catch (err) {
               showToast(`Save failed: ${err?.message || 'Error'}`, 'error');
             } finally {

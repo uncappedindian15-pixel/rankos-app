@@ -11,7 +11,7 @@ function copyPwaAssets() {
       const assets = [
         'manifest.json',
         'sw.js',
-        'rankos-icon.svg',
+        'rankvolt-icon.svg',
         'icon-192.png',
         'icon-512.png',
         'icon-maskable-512.png',
@@ -49,7 +49,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           vendor: ['react', 'react-dom'],
-          firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore'],
+          supabase: ['@supabase/supabase-js'],
           motion: ['framer-motion'],
           icons: ['lucide-react']
         }

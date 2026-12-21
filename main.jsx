@@ -41,7 +41,7 @@ class ErrorBoundary extends React.Component {
     return { hasError: true, errorMessage: error?.message || 'Unexpected rendering error' };
   }
   componentDidCatch(error, info) {
-    console.error('[RANKOS ErrorBoundary]', error, info);
+    console.error('[RankVolt ErrorBoundary]', error, info);
   }
   render() {
     if (this.state.hasError) {
@@ -50,7 +50,7 @@ class ErrorBoundary extends React.Component {
           <div style={{ maxWidth: 420, width: '100%', background: '#FFFFFF', borderRadius: 24, padding: 28, boxShadow: '0 20px 50px rgba(37,99,235,0.15)', textAlign: 'center' }}>
             <h2 style={{ margin: '0 0 8px', fontSize: 20, color: '#0F172A' }}>Something went wrong</h2>
             <p style={{ margin: '0 0 18px', fontSize: 13, color: '#475569', lineHeight: 1.5 }}>
-              RANKOS caught a display error so your progress stays safe. ({this.state.errorMessage})
+              RankVolt caught a display error so your progress stays safe. ({this.state.errorMessage})
             </p>
             <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
               <button
@@ -62,6 +62,9 @@ class ErrorBoundary extends React.Component {
               <button
                 onClick={() => {
                   try {
+                    // Purge both generations of catalog/active-test keys.
+                    window.localStorage.removeItem('rankvolt_catalog_cache_v1');
+                    window.localStorage.removeItem('rankvolt_active_test_v1');
                     window.localStorage.removeItem('rankos_firestore_catalog_cache_v1');
                     window.localStorage.removeItem('rankos_active_test_v1');
                   } catch {}

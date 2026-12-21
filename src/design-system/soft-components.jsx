@@ -1,7 +1,7 @@
 import React, { useEffect, useId } from 'react';
 
 /*
- * RANKOS Soft component set (Part 2). Presentation only: no data access,
+ * RankVolt Soft component set (Part 2). Presentation only: no data access,
  * no side effects beyond local UI state owned by the parent.
  * Tokens come from --rk-* / --ds-* (src/design-system/soft-theme.css).
  * Tap targets >= 44px. Focus ring via .rk-focus-ring. Motion is transform/opacity only.

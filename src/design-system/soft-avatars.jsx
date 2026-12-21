@@ -1,7 +1,7 @@
 import React from 'react';
 
 /*
- * RANKOS Soft avatars and empty-state illustrations (Part 3).
+ * RankVolt Soft avatars and empty-state illustrations (Part 3).
  * Original vector art (no real people, no brand marks). Premium flat
  * characters: layered gradients, soft shading, expressive faces and
  * per-avatar styling, drawn in a 96-unit square (avatars) or a

@@ -30,15 +30,15 @@ function ensureKatexLoaded() {
     notifyListeners();
   };
 
-  if (!document.getElementById('rankos-katex-css')) {
+  if (!document.getElementById('rankvolt-katex-css')) {
     const link = document.createElement('link');
-    link.id = 'rankos-katex-css';
+    link.id = 'rankvolt-katex-css';
     link.rel = 'stylesheet';
     link.href = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css';
     document.head.appendChild(link);
   }
 
-  const existingScript = document.getElementById('rankos-katex-js') || document.querySelector('script[src*="katex"]');
+  const existingScript = document.getElementById('rankvolt-katex-js') || document.querySelector('script[src*="katex"]');
   if (existingScript) {
     existingScript.addEventListener('load', notifyReady, { once: true });
     const poll = setInterval(() => {
@@ -57,7 +57,7 @@ function ensureKatexLoaded() {
   }
 
   const script = document.createElement('script');
-  script.id = 'rankos-katex-js';
+  script.id = 'rankvolt-katex-js';
   script.src = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js';
   script.async = true;
   script.onload = notifyReady;

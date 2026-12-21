@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import { Check, Crown, Lock, ShieldCheck, X, Zap } from 'lucide-react';
-import { createRazorpayOrder, loadRazorpayCheckout } from '../../services/apiClient';
 
 const PLANS = [
   {
@@ -35,52 +34,16 @@ const PLANS = [
 export function PassModal({ open, onClose, appState, isDark, showToast, onRequireSignIn }) {
   const [busyPlan, setBusyPlan] = useState(null);
   const [creatorCode, setCreatorCode] = useState('');
-  const razorpayKeyId = String(import.meta.env.VITE_RAZORPAY_KEY_ID || '').trim();
-  const configured = Boolean(razorpayKeyId);
+  // Payments are intentionally paused while the backend lives on the free
+  // Supabase migration — no checkout, no charges, no fake entitlements.
+  const configured = false;
 
   const beginCheckout = async (plan) => {
     if (plan.free) {
       showToast?.('The Free plan is already active on this account.', 'info');
       return;
     }
-    if (!configured) {
-      showToast?.('Razorpay checkout is coming soon.', 'info');
-      return;
-    }
-    if (appState?.user?.isGuest || appState?.user?.provider === 'guest_local') {
-      onRequireSignIn?.({ action: 'signin' });
-      showToast?.('Sign in to activate a RANKOS Pass.', 'info');
-      return;
-    }
-    setBusyPlan(plan.id);
-    try {
-      const order = await createRazorpayOrder(plan.id, creatorCode);
-      const Razorpay = await loadRazorpayCheckout();
-      if (!Razorpay) throw new Error('Razorpay Checkout is unavailable in this browser.');
-      const checkout = new Razorpay({
-        key: order.keyId || razorpayKeyId,
-        amount: order.amount,
-        currency: order.currency || 'INR',
-        name: 'RANKOS',
-        description: order.planName || plan.title,
-        order_id: order.orderId,
-        prefill: {
-          name: appState?.user?.displayName || appState?.user?.firstName || '',
-          email: appState?.user?.email || ''
-        },
-        notes: { plan: plan.id },
-        theme: { color: isDark ? '#E6BE73' : '#2557F5' },
-        modal: { ondismiss: () => setBusyPlan(null) },
-        handler: () => {
-          setBusyPlan(null);
-          showToast?.('Payment received. Your pass will unlock after secure verification.', 'success');
-        }
-      });
-      checkout.open();
-    } catch (error) {
-      setBusyPlan(null);
-      showToast?.(error?.message || 'Could not open secure checkout.', 'error');
-    }
+    showToast?.('RankVolt Pass payments resume after the backend migration — nothing was charged.', 'info');
   };
 
   return (
@@ -101,16 +64,16 @@ export function PassModal({ open, onClose, appState, isDark, showToast, onRequir
             className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-rk-lg sm:rounded-rk-lg border border-[var(--rk-border-strong)] bg-[var(--rk-surface-1)] p-5 sm:p-7"
             role="dialog"
             aria-modal="true"
-            aria-labelledby="rankos-pass-title"
+            aria-labelledby="rankvolt-pass-title"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2 text-[var(--rk-gold)]">
                   <Crown size={17} />
-                  <span className="text-[10px] font-extrabold uppercase tracking-[0.2em]">RANKOS Pass</span>
+                  <span className="text-[10px] font-extrabold uppercase tracking-[0.2em]">RankVolt Pass</span>
                 </div>
-                <h2 id="rankos-pass-title" className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--rk-ink)] mt-1">Unlock your exam runway</h2>
-                <p className="text-sm text-[var(--rk-muted)] mt-1 max-w-xl">Secure one-time UPI checkout. Entitlements are granted only after the server verifies the Razorpay webhook.</p>
+                <h2 id="rankvolt-pass-title" className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--rk-ink)] mt-1">Unlock your exam runway</h2>
+                <p className="text-sm text-[var(--rk-muted)] mt-1 max-w-xl">Every core prep feature — mocks, PYQs, notes, Mistake Vault and leaderboards — is free while payments are being re-wired for the RankVolt backend.</p>
               </div>
               <button type="button" onClick={onClose} aria-label="Close pass pricing" className="rk-btn-secondary w-9 h-9 rounded-full flex items-center justify-center shrink-0"><X size={16} /></button>
             </div>
@@ -118,7 +81,7 @@ export function PassModal({ open, onClose, appState, isDark, showToast, onRequir
             {!configured && (
               <div className="mt-5 rounded-2xl border border-[var(--rk-gold-border)] bg-[var(--rk-gold-soft)] px-4 py-3 flex items-center gap-2 text-sm font-bold text-[var(--rk-ink)]">
                 <Lock size={15} className="text-[var(--rk-gold)] shrink-0" />
-                <span>Payments are being wired for Phase 3.</span>
+                <span>Payments are paused during the RankVolt backend migration — all core prep features stay free.</span>
                 <span className="ml-auto rounded-full px-2 py-1 text-[10px] font-extrabold uppercase tracking-wide rk-pill-gold">Coming Soon</span>
               </div>
             )}

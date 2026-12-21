@@ -9,7 +9,7 @@ export function formatDayCount(value) {
   return formatCount(value, 'day');
 }
 
-export const RANKOS_LEVEL_TIERS = [
+export const RANKVOLT_LEVEL_TIERS = [
   { level: 1, name: 'Starter', short: 'Foundation', minXp: 0 },
   { level: 2, name: 'Contender', short: 'Consistency', minXp: 300 },
   { level: 3, name: 'Strategist', short: 'Precision', minXp: 800 },
@@ -22,17 +22,17 @@ export function computeUserLevelStats(xp = 0, attempts = [], streak = 0) {
   const safeAttempts = Array.isArray(attempts) ? attempts : [];
   const attemptsCount = Array.isArray(attempts) ? safeAttempts.length : Math.max(0, Number(attempts) || 0);
   let tierIndex = 0;
-  RANKOS_LEVEL_TIERS.forEach((tier, index) => {
+  RANKVOLT_LEVEL_TIERS.forEach((tier, index) => {
     if (safeXp >= tier.minXp) tierIndex = index;
   });
-  const current = RANKOS_LEVEL_TIERS[tierIndex];
-  const next = RANKOS_LEVEL_TIERS[tierIndex + 1] || null;
+  const current = RANKVOLT_LEVEL_TIERS[tierIndex];
+  const next = RANKVOLT_LEVEL_TIERS[tierIndex + 1] || null;
   const span = next ? Math.max(1, next.minXp - current.minXp) : 1;
   const levelProgressPct = next
     ? Math.min(100, Math.max(0, Math.round(((safeXp - current.minXp) / span) * 100)))
     : 100;
   const overallProgressPct = next
-    ? Math.min(100, Math.max(0, Math.round(((tierIndex + levelProgressPct / 100) / (RANKOS_LEVEL_TIERS.length - 1)) * 100)))
+    ? Math.min(100, Math.max(0, Math.round(((tierIndex + levelProgressPct / 100) / (RANKVOLT_LEVEL_TIERS.length - 1)) * 100)))
     : 100;
   const totalSolved = safeAttempts.reduce((sum, attempt) => (
     sum + (Number(attempt?.correct) || 0) + (Number(attempt?.wrong) || 0)

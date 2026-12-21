@@ -28,7 +28,7 @@ export function InstallBottomSheet({ open, isDark, isIos = false, hasPrompt = fa
                   <Download size={20} />
                 </span>
                 <div>
-                  <p className="rk-kicker text-[var(--rk-gold-ink)]">RANKOS · READY WHEN YOU ARE</p>
+                  <p className="rk-kicker text-[var(--rk-gold-ink)]">RankVolt · READY WHEN YOU ARE</p>
                   <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[var(--rk-ink)] mt-1">Install your CBT command center</h2>
                 </div>
               </div>
@@ -52,7 +52,7 @@ export function InstallBottomSheet({ open, isDark, isIos = false, hasPrompt = fa
 
             {isIos ? (
               <div className="rk-surface p-4 space-y-3">
-                <p className="text-sm font-extrabold text-[var(--rk-ink)]">Add RANKOS to your Home Screen</p>
+                <p className="text-sm font-extrabold text-[var(--rk-ink)]">Add RankVolt to your Home Screen</p>
                 <ol className="text-xs text-[var(--rk-muted)] space-y-2.5 leading-relaxed">
                   <li className="flex gap-2.5"><span className="w-5 h-5 rounded-full rk-pill-gold flex items-center justify-center font-mono-num font-extrabold shrink-0">1</span><span>Tap <Share size={13} className="inline-block align-[-2px] mx-0.5" /> <strong>Share</strong> in Safari.</span></li>
                   <li className="flex gap-2.5"><span className="w-5 h-5 rounded-full rk-pill-gold flex items-center justify-center font-mono-num font-extrabold shrink-0">2</span><span>Choose <strong>Add to Home Screen</strong>, then tap Add.</span></li>

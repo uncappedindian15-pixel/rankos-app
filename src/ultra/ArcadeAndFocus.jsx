@@ -732,7 +732,7 @@ export function UltraLeaderboardScreen({
           <div className="min-w-0">
             <p className="text-[10px] font-bold uppercase tracking-[0.20em] text-[#E6BE73] flex items-center gap-1.5">
               <Crown size={13} />
-              <span>RANKOS League · Resets {resetCountdown}</span>
+              <span>RankVolt League · Resets {resetCountdown}</span>
             </p>
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">
               Your Standing: <span className="text-[#E6BE73] font-mono-num">#{myRank}</span>

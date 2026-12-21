@@ -3,7 +3,7 @@ import { m, AnimatePresence } from 'framer-motion';
 import {
   Edit3, Trophy, Target, Sun, Moon, Globe, Zap, Bell, Download, LogIn,
   ChevronRight, Shield, LogOut, Trash2, RotateCcw, AlertTriangle,
-  Sparkles, ArrowRight, FileText, BarChart3, Crown
+  Sparkles, ArrowRight, FileText, BarChart3, Crown, MessageCircle, Check, X
 } from 'lucide-react';
 import {
   BENTO_CONTAINER, BENTO_ITEM, AnimatedNumber,
@@ -45,6 +45,7 @@ export function UltraProfileScreen({
   onDeleteAccount,
   onSignOut,
   onResetProgress,
+  onSaveWhatsapp,
   helpers,
   CharacterAvatarComponent
 }) {
@@ -52,6 +53,9 @@ export function UltraProfileScreen({
   const { user, attempts = [], tests = [] } = appState;
   const [showDangerZone, setShowDangerZone] = useState(false);
   const [soundOn, setSoundOn] = useState(() => isSoundEnabled());
+  const [whatsappEdit, setWhatsappEdit] = useState(false);
+  const [whatsappDraft, setWhatsappDraft] = useState('');
+  const [whatsappSaving, setWhatsappSaving] = useState(false);
 
   const currentAvatar = CHARACTER_AVATARS.find((a) => a.id === (appState.avatarId || 'sky_fox')) || CHARACTER_AVATARS[0];
   const totalXp = appState.xp || 0;
@@ -98,7 +102,7 @@ export function UltraProfileScreen({
       : []),
     {
       icon: Crown,
-      label: 'Unlock RANKOS Pass',
+      label: 'Unlock RankVolt Pass',
       value: '₹199 · ₹449',
       onClick: onOpenPassModal
     },
@@ -108,6 +112,17 @@ export function UltraProfileScreen({
       value: targetExam?.name || 'Select Exam',
       onClick: onOpenTargetPicker
     },
+    ...(isGuest
+      ? []
+      : [{
+          icon: MessageCircle,
+          label: 'WhatsApp Number',
+          value: appState.whatsappNumber || 'Add (optional)',
+          onClick: () => {
+            setWhatsappDraft(appState.whatsappNumber || '');
+            setWhatsappEdit(true);
+          }
+        }]),
     {
       icon: isDark ? Sun : Moon,
       label: 'Appearance Theme',
@@ -147,7 +162,7 @@ export function UltraProfileScreen({
     ...(!isInstalledPwa && !isInAppBrowser
       ? [{
           icon: Download,
-          label: 'Install RANKOS PWA',
+          label: 'Install RankVolt PWA',
           value: 'Install · 2MB',
           onClick: onInstallApp
         }]
@@ -203,7 +218,7 @@ export function UltraProfileScreen({
 
           {/* Top Embossed Collector Slab Header (Serial + Equipped Seal) */}
           <div className="relative z-10 flex items-center justify-between gap-2 text-[9px] font-mono-num uppercase tracking-[0.22em] text-white/60 mb-4">
-            <span>RANKOS COLLECTOR FOIL</span>
+            <span>RankVolt COLLECTOR FOIL</span>
             <span>
               #RK-2026-{String(Math.min(9999, Math.max(1001, ((totalXp * 17 + (user?.email?.length || 7) * 131) % 8998) + 1001)))}
             </span>
@@ -437,6 +452,49 @@ export function UltraProfileScreen({
               </m.button>
             );
           })}
+
+          {/* Optional WhatsApp number (public.profiles.whatsapp_number) */}
+          {whatsappEdit && (
+            <div className="px-5 py-4 space-y-2.5 bg-[var(--rk-surface-2)]/60 border-t border-[var(--rk-border)]">
+              <label className="text-xs font-bold text-[var(--rk-muted)]" htmlFor="whatsapp-number-input">
+                WhatsApp Number <span className="font-normal">(optional — used only to reach you for result/updates)</span>
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  id="whatsapp-number-input"
+                  type="tel"
+                  inputMode="tel"
+                  value={whatsappDraft}
+                  onChange={(event) => setWhatsappDraft(event.target.value)}
+                  placeholder="+91 98765 43210"
+                  maxLength={20}
+                  className="rk-input flex-1 min-w-0 rounded-xl px-3 py-2.5 text-sm"
+                />
+                <button
+                  type="button"
+                  disabled={whatsappSaving}
+                  onClick={async () => {
+                    setWhatsappSaving(true);
+                    const ok = await onSaveWhatsapp?.(whatsappDraft.trim());
+                    setWhatsappSaving(false);
+                    setWhatsappEdit(false);
+                    if (ok) playTick();
+                  }}
+                  className="rk-btn-primary min-h-[44px] px-4 rounded-xl text-xs font-extrabold flex items-center gap-1.5 disabled:opacity-50"
+                >
+                  <Check size={14} /> {whatsappSaving ? 'Saving…' : 'Save'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setWhatsappEdit(false)}
+                  className="rk-btn-secondary min-h-[44px] w-11 rounded-xl flex items-center justify-center"
+                  aria-label="Cancel WhatsApp edit"
+                >
+                  <X size={15} />
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Sign Out */}
           <button

@@ -1,4 +1,6 @@
-const CACHE_NAME = 'rankos-shell-v20';
+// RankVolt shell cache — bump on release; activation purges every other
+// cache including legacy `rankos-*` entries from the old brand.
+const CACHE_NAME = 'rankvolt-v1';
 const SHELL_URLS = [
   '/',
   '/index.html',
@@ -8,7 +10,7 @@ const SHELL_URLS = [
   '/icon-512.png',
   '/icon-maskable-512.png',
   '/apple-touch-icon.png',
-  '/rankos-icon.svg',
+  '/rankvolt-icon.svg',
   '/art/nova-hero-eclipse.webp',
   '/art/nova-streak-ember.webp',
   '/art/platinum-pass-horizon.webp',
@@ -52,12 +54,13 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   // API and authenticated responses must never enter the offline cache.
   if (url.origin !== self.location.origin || url.pathname === '/api' || url.pathname.startsWith('/api/') || req.headers.has('Authorization')) return;
-  // Never intercept Firebase / Google APIs
+  // Never intercept auth/provider or Supabase API traffic — API and
+  // authenticated responses must never enter the offline cache.
   if (
     url.hostname.includes('googleapis.com') ||
-    url.hostname.includes('firebaseio.com') ||
     url.hostname.includes('gstatic.com') ||
-    url.hostname.includes('google.com')
+    url.hostname.includes('google.com') ||
+    url.hostname.includes('supabase.co')
   ) {
     return;
   }

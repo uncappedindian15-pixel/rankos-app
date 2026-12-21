@@ -14,14 +14,14 @@
 }
 
 /* ==================================================================
-   RANKOS Soft theme (Part 1 foundation, plan v2: docs/SOFT_REDESIGN_PLAN.md)
+   RankVolt Soft theme (Part 1 foundation, plan v2: docs/SOFT_REDESIGN_PLAN.md)
    Single source for the Soft skin. Applies when data-accent="soft"
    (default). Base tokens are --ds-*; existing --rk-* names are mapped
    onto them so every component picks up the palette without logic edits.
    Presentation only.
    ================================================================== */
 
-.rankos-root[data-accent="soft"] {
+.rankvolt-root[data-accent="soft"] {
   /* Base palette, light */
   --ds-canvas: #EEF1F6;
   --ds-surface: #F5F7FA;
@@ -84,7 +84,7 @@
   --rk-hero-dark-border: rgba(127, 184, 255, 0.3);
 }
 
-.rankos-root[data-accent="soft"][data-theme="dark"] {
+.rankvolt-root[data-accent="soft"][data-theme="dark"] {
   /* Base palette, dark */
   --ds-canvas: #15181F;
   --ds-surface: #1C2029;
@@ -141,59 +141,59 @@
 }
 
 /* Raised and inset surfaces */
-.rankos-root[data-accent="soft"] .rk-surface,
-.rankos-root[data-accent="soft"] .rk-bento-card,
-.rankos-root[data-accent="soft"] .rk-pass-ticket {
+.rankvolt-root[data-accent="soft"] .rk-surface,
+.rankvolt-root[data-accent="soft"] .rk-bento-card,
+.rankvolt-root[data-accent="soft"] .rk-pass-ticket {
   background: var(--rk-bg-0);
   border: 1px solid transparent;
   box-shadow: var(--rk-elev-1);
   border-radius: 24px;
 }
-.rankos-root[data-accent="soft"] .rk-surface-sunken,
-.rankos-root[data-accent="soft"] .rk-input {
+.rankvolt-root[data-accent="soft"] .rk-surface-sunken,
+.rankvolt-root[data-accent="soft"] .rk-input {
   background: var(--rk-bg-0);
   box-shadow: inset 4px 4px 8px var(--ds-shadow-well-dark), inset -4px -4px 8px var(--ds-shadow-well-lift);
   border: 1px solid transparent;
 }
 
 /* Exam cockpit: raised card (light) or charcoal card (dark). Temporary until Part 5. */
-.rankos-root[data-accent="soft"] .rk-cockpit-hero {
+.rankvolt-root[data-accent="soft"] .rk-cockpit-hero {
   background: linear-gradient(160deg, var(--ds-canvas) 0%, var(--ds-canvas) 100%);
   border: 1px solid rgba(255, 255, 255, 0.6);
   box-shadow: 10px 10px 22px var(--ds-shadow-light), -10px -10px 22px var(--ds-shadow-lift);
   color: var(--ds-ink);
 }
-.rankos-root[data-accent="soft"][data-theme="dark"] .rk-cockpit-hero {
+.rankvolt-root[data-accent="soft"][data-theme="dark"] .rk-cockpit-hero {
   background: linear-gradient(160deg, #1E222B 0%, #181B23 100%);
   border: 1px solid rgba(255, 255, 255, 0.05);
   box-shadow: 10px 10px 22px #101216, -10px -10px 22px #262B35;
 }
-.rankos-root[data-accent="soft"] .rk-cockpit-kpi {
+.rankvolt-root[data-accent="soft"] .rk-cockpit-kpi {
   border: 1px solid transparent;
   background: var(--ds-canvas);
   box-shadow: inset 4px 4px 8px var(--ds-shadow-well-dark), inset -4px -4px 8px var(--ds-shadow-well-lift);
 }
-.rankos-root[data-accent="soft"][data-theme="dark"] .rk-cockpit-kpi {
+.rankvolt-root[data-accent="soft"][data-theme="dark"] .rk-cockpit-kpi {
   background: #15181F;
   box-shadow: inset 4px 4px 8px #101216, inset -4px -4px 8px #262B35;
 }
-.rankos-root[data-accent="soft"] .rk-cockpit-cta {
+.rankvolt-root[data-accent="soft"] .rk-cockpit-cta {
   color: #F4F6FA !important;
   background: var(--ds-ink);
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 8px 8px 18px #B9C1CE, -6px -6px 14px #FFFFFF;
 }
-.rankos-root[data-accent="soft"] .rk-cockpit-cta span,
-.rankos-root[data-accent="soft"] .rk-cockpit-cta svg {
+.rankvolt-root[data-accent="soft"] .rk-cockpit-cta span,
+.rankvolt-root[data-accent="soft"] .rk-cockpit-cta svg {
   color: #F4F6FA !important;
 }
-.rankos-root[data-accent="soft"][data-theme="dark"] .rk-cockpit-cta {
+.rankvolt-root[data-accent="soft"][data-theme="dark"] .rk-cockpit-cta {
   color: #15181F !important;
   background: #EEF1F7;
   box-shadow: 8px 8px 18px #101216, -6px -6px 14px #262B35;
 }
-.rankos-root[data-accent="soft"][data-theme="dark"] .rk-cockpit-cta span,
-.rankos-root[data-accent="soft"][data-theme="dark"] .rk-cockpit-cta svg {
+.rankvolt-root[data-accent="soft"][data-theme="dark"] .rk-cockpit-cta span,
+.rankvolt-root[data-accent="soft"][data-theme="dark"] .rk-cockpit-cta svg {
   color: #15181F !important;
 }
 
@@ -201,7 +201,7 @@
    Part 4: navigation shell (dock, centre quick-launch key, desktop rail)
    Read by NavigationShell through existing --rk-nav-* vars and classes.
    ================================================================== */
-.rankos-root[data-accent="soft"] {
+.rankvolt-root[data-accent="soft"] {
   --rk-nav-core-bg: linear-gradient(145deg, #1F2633 0%, #121826 100%);
   --rk-nav-core-border: rgba(255, 255, 255, 0.5);
   --rk-nav-core-shadow: 8px 8px 18px #B9C1CE, -6px -6px 14px #FFFFFF;
@@ -211,7 +211,7 @@
   --rk-nav-drawer-bg: var(--ds-canvas);
   --rk-nav-progress: linear-gradient(90deg, #2F6BFF, #7FB8FF);
 }
-.rankos-root[data-accent="soft"][data-theme="dark"] {
+.rankvolt-root[data-accent="soft"][data-theme="dark"] {
   --rk-nav-core-bg: linear-gradient(145deg, #F4F6FA 0%, #C4CBD8 100%);
   --rk-nav-core-border: rgba(255, 255, 255, 0.2);
   --rk-nav-core-shadow: 8px 8px 18px #101216, -6px -6px 14px #262B35;
@@ -223,28 +223,28 @@
 }
 
 /* Floating bottom dock: raised canvas pill, no glass blur */
-.rankos-root[data-accent="soft"] .rk-glass-dock {
+.rankvolt-root[data-accent="soft"] .rk-glass-dock {
   background: var(--ds-canvas);
   border: 1px solid transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   box-shadow: 10px 10px 22px var(--ds-shadow-light), -10px -10px 22px var(--ds-shadow-lift);
 }
-.rankos-root[data-accent="soft"] .rk-dock-scrim {
+.rankvolt-root[data-accent="soft"] .rk-dock-scrim {
   background: linear-gradient(180deg, rgba(238, 241, 246, 0) 0%, rgba(238, 241, 246, 0.8) 60%, var(--ds-canvas) 100%);
 }
-.rankos-root[data-accent="soft"][data-theme="dark"] .rk-dock-scrim {
+.rankvolt-root[data-accent="soft"][data-theme="dark"] .rk-dock-scrim {
   background: linear-gradient(180deg, rgba(21, 24, 31, 0) 0%, rgba(21, 24, 31, 0.8) 60%, var(--ds-canvas) 100%);
 }
 
 /* Centre quick-launch key: charcoal raised key (light) / ice key (dark) */
-.rankos-root[data-accent="soft"] .rk-dock-center-orb {
+.rankvolt-root[data-accent="soft"] .rk-dock-center-orb {
   background: linear-gradient(145deg, #1F2633 0%, #121826 100%);
   color: #F4F6FA;
   border: 2px solid #FFFFFF;
   box-shadow: 8px 8px 18px #B9C1CE, -6px -6px 14px #FFFFFF;
 }
-.rankos-root[data-accent="soft"][data-theme="dark"] .rk-dock-center-orb {
+.rankvolt-root[data-accent="soft"][data-theme="dark"] .rk-dock-center-orb {
   background: linear-gradient(145deg, #232833 0%, #1C2029 100%);
   color: #7DB7FF;
   border: 1.5px solid rgba(125, 183, 255, 0.45);
@@ -252,7 +252,7 @@
 }
 
 /* Desktop rail: raised canvas column */
-.rankos-root[data-accent="soft"] .rk-os-rail {
+.rankvolt-root[data-accent="soft"] .rk-os-rail {
   background: var(--ds-canvas);
   border: 1px solid transparent;
   box-shadow: 10px 10px 22px var(--ds-shadow-light), -10px -10px 22px var(--ds-shadow-lift);
@@ -263,24 +263,24 @@
    (daily capsule) keeps its photographic dark look, with cobalt/ice
    accents instead of gold on the tag and the next button.
    ================================================================== */
-.rankos-root[data-accent="soft"] {
+.rankvolt-root[data-accent="soft"] {
   --rk-bento-accent: var(--ds-accent);
 }
-.rankos-root[data-accent="soft"] .rk-bento-blue,
-.rankos-root[data-accent="soft"] .rk-bento-teal,
-.rankos-root[data-accent="soft"] .rk-bento-violet,
-.rankos-root[data-accent="soft"] .rk-bento-amber-rose {
+.rankvolt-root[data-accent="soft"] .rk-bento-blue,
+.rankvolt-root[data-accent="soft"] .rk-bento-teal,
+.rankvolt-root[data-accent="soft"] .rk-bento-violet,
+.rankvolt-root[data-accent="soft"] .rk-bento-amber-rose {
   --rk-bento-accent: var(--ds-accent);
   --rk-bento-soft: color-mix(in srgb, var(--ds-accent) 12%, transparent);
 }
 
 /* Part 14: onboarding hero panels and accents (other skins keep their old hex fallbacks) */
-.rankos-root[data-accent="soft"] {
+.rankvolt-root[data-accent="soft"] {
   --rk-onb-bg: #121826;
   --rk-onb-panel: #121826;
   --rk-onb-accent: #7DB7FF;
 }
-.rankos-root[data-accent="soft"][data-theme="dark"] {
+.rankvolt-root[data-accent="soft"][data-theme="dark"] {
   --rk-onb-bg-dark: #101216;
   --rk-onb-panel-dark: #101216;
   --rk-onb-accent: #7DB7FF;

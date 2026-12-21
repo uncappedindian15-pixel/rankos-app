@@ -1,8 +1,8 @@
 {
-  "packageId": "com.rankos.app",
-  "host": "rankos-app-gamma.vercel.app",
-  "name": "RANKOS — Exam Intelligence",
-  "launcherName": "RANKOS",
+  "packageId": "com.rankvolt.app",
+  "host": "rankvolt-app-gamma.vercel.app",
+  "name": "RankVolt — Exam Intelligence",
+  "launcherName": "RankVolt",
   "display": "standalone",
   "startUrl": "/",
   "webManifestUrl": "https://rankos-app-gamma.vercel.app/manifest.json",

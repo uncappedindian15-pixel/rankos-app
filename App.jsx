@@ -18,12 +18,11 @@ import {
   IS_PREVIEW_HOST,
   authService,
   dbService
-} from './src/services/firebase';
+} from './src/services/backend';
 import { offlineCache } from './src/services/offlineCache';
-import { ApiClientError, startServerTest, submitServerTest } from './src/services/apiClient';
 import { RichMathText, getBilingualText, isValidBilingualSolutionField } from './src/shared/content.jsx';
-import { computeUserLevelStats, RANKOS_LEVEL_TIERS, formatCount } from './src/shared/testUtils';
-import { buildRankosRoute, currentRankosUrl, parseRankosRoute } from './src/services/router';
+import { computeUserLevelStats, RANKVOLT_LEVEL_TIERS, formatCount } from './src/shared/testUtils';
+import { buildRankvoltRoute, currentRankvoltUrl, parseRankvoltRoute } from './src/services/router';
 import { AppStateProvider } from './src/app/AppStateContext.jsx';
 import { AvatarArt, AVATARS } from './src/design-system/soft-avatars';
 // Lazy route/overlay boundaries (see src/app/lazyScreens.jsx). Same names and props as before.
@@ -449,7 +448,7 @@ function extractChapterSetNumber(test) {
 function buildChapter5SetPrompt(examId, subjectName, chObj) {
   const isTech = ['Physics', 'Maths'].includes(subjectName);
   const duration = isTech ? 18 : 15;
-  return `Generate a SINGLE valid JSON object for RANKOS (AAI JE ATC 10+2 NCERT Pattern, No Negative Marking) containing ALL 5 SETS (20 Qs each = 100 Qs total) for this exact chapter. Return ONLY raw valid JSON (no markdown fences):
+  return `Generate a SINGLE valid JSON object for RankVolt (AAI JE ATC 10+2 NCERT Pattern, No Negative Marking) containing ALL 5 SETS (20 Qs each = 100 Qs total) for this exact chapter. Return ONLY raw valid JSON (no markdown fences):
 {
   "bundle_type": "chapter_5sets",
   "exam_id": "${examId}",
@@ -495,7 +494,7 @@ High-Yield Focus Areas to cover thoroughly: ${chObj.focus}.`;
 }
 
 function buildChapterNotePrompt(examId, subjectName, chObj) {
-  return `Generate a valid RANKOS Short Notes JSON for "${chObj.name}" (${subjectName}, AAI JE ATC 10+2 NCERT Pattern). Return ONLY raw valid JSON:
+  return `Generate a valid RankVolt Short Notes JSON for "${chObj.name}" (${subjectName}, AAI JE ATC 10+2 NCERT Pattern). Return ONLY raw valid JSON:
 {
   "id": "note-${examId}-${subjectName.toLowerCase()}-${chObj.slug}",
   "exam_id": "${examId}",
@@ -645,29 +644,6 @@ function downloadCsvFile(filename, headers, rows) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   } catch {}
 }
-
-const OWNER_FIRESTORE_RULES_SNIPPET = `rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
-    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
-    match /users/{uid} {
-      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
-      allow create: if isAdmin() || (signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['displayName', 'avatar', 'accentSkin', 'targetExam', 'examDate', 'liteMode']));
-      allow update: if isAdmin() || (signedIn() && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'avatar', 'accentSkin', 'targetExam', 'examDate', 'liteMode']));
-    }
-    match /leaderboard/{uid} { allow read: if true; allow write: if isAdmin(); }
-    match /attempts/{attemptId} { allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid); allow write: if isAdmin(); }
-    match /mistake_vault/{mistakeId} { allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid); allow write: if isAdmin(); }
-    match /question_reports/{reportId} { allow create: if signedIn() && request.resource.data.uid == request.auth.uid; allow read, update, delete: if isAdmin(); }
-    match /exam_votes/{voteId} { allow read: if true; allow create: if signedIn() && request.resource.data.uid == request.auth.uid; }
-    match /app_settings/{settingId} { allow read: if true; allow write: if isAdmin(); }
-    match /test_private/{testId} { allow read, write: if isAdmin(); }
-    match /{collection}/{docId} { allow read: if collection in ['tests', 'test_meta', 'test_questions', 'notes', 'exam_config']; allow write: if isAdmin(); }
-  }
-}`;
 
 function getWeeklyResetCountdown() {
   const now = new Date();
@@ -1995,7 +1971,7 @@ const SAMPLE_NOTE_JSON = {
   ]
 };
 
-const AI_TEST_PROMPT = `Generate a valid JSON object for RANKOS (Govt Exams, NEET & JEE) following this EXACT schema. Return ONLY raw valid JSON (no markdown fences):
+const AI_TEST_PROMPT = `Generate a valid JSON object for RankVolt (Govt Exams, NEET & JEE) following this EXACT schema. Return ONLY raw valid JSON (no markdown fences):
 {
   "id": "unique-slug-id",
   "exam_id": "ssc-cgl | neet-ug | jee-main | sbi-po | rrb-ntpc | aai-je-atc",
@@ -2025,7 +2001,7 @@ const AI_TEST_PROMPT = `Generate a valid JSON object for RANKOS (Govt Exams, NEE
 }
 Create 5 authentic bilingual questions for [EXAM NAME] on [TOPIC].`;
 
-const AI_NOTE_PROMPT = `Generate a valid JSON object for RANKOS Short Notes following this EXACT schema. Return ONLY raw valid JSON:
+const AI_NOTE_PROMPT = `Generate a valid JSON object for RankVolt Short Notes following this EXACT schema. Return ONLY raw valid JSON:
 {
   "id": "note-unique-slug",
   "exam_id": "ssc-cgl | neet-ug | jee-main",
@@ -2314,6 +2290,19 @@ function validateNoteJson(rawStr, validExamIds) {
 // ================================================================
 // DEFAULT APP STATE
 // ================================================================
+/**
+ * Merge a remote (Supabase) list with the local one without ever dropping
+ * local-only history during async hydration: remote entries win by key, then
+ * any local entry the server doesn't know about is appended.
+ */
+function mergeRemoteLists(remote, local, keyFn) {
+  const remoteList = Array.isArray(remote) ? remote : [];
+  const localList = Array.isArray(local) ? local : [];
+  const seen = new Set(remoteList.map(keyFn).filter(Boolean));
+  const extra = localList.filter((item) => item && keyFn(item) && !seen.has(keyFn(item)));
+  return [...remoteList, ...extra];
+}
+
 function getLocalDateKey(dateObj = new Date()) {
   const y = dateObj.getFullYear();
   const m = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -2347,6 +2336,7 @@ function createFreshUserProgress() {
   return {
     targetExamId: null,
     hasSelectedExam: false,
+    whatsappNumber: '',
     attempts: [],
     mistakes: [],
     masteredMistakeKeys: [],
@@ -2435,7 +2425,7 @@ function mergeGuestProgressIntoState(baseState, handoff) {
 // ================================================================
 // CUSTOM SVG EMBLEM, GOOGLE ICON, ACCURACY RING & CONFETTI BURST
 // ================================================================
-function RankosEmblem({ size = 44, uid = 'main', isDark = false }) {
+function RankvoltEmblem({ size = 44, uid = 'main', isDark = false }) {
   const gLeft = `rkLeft_${uid}`;
   const gRight = `rkRight_${uid}`;
   const gPrism = `rkPrism_${uid}`;
@@ -2536,7 +2526,7 @@ function AccuracyRing({ value = 0, size = 76, isDark = false, onDark = false }) 
   );
 }
 
-const RANK_JOURNEY_TIERS = RANKOS_LEVEL_TIERS.map((tier) => ({
+const RANK_JOURNEY_TIERS = RANKVOLT_LEVEL_TIERS.map((tier) => ({
   level: tier.level,
   name: tier.name,
   short: tier.level === 5 ? 'AIR' : tier.name,
@@ -2912,7 +2902,7 @@ export default function App() {
   const installSheetShownRef = useRef(false);
   const [installBannerDismissed, setInstallBannerDismissed] = useState(() => {
     try {
-      return Number(window.localStorage.getItem('rankos_install_dismissed_until_v1') || 0) > Date.now();
+      return Number(window.localStorage.getItem('rankvolt_install_dismissed_until_v1') || 0) > Date.now();
     } catch {
       return false;
     }
@@ -2957,7 +2947,7 @@ export default function App() {
   const [scorecardAttempt, setScorecardAttempt] = useState(null);
   const initialRoute = useMemo(() => {
     if (typeof window === 'undefined') return { name: 'home' };
-    return parseRankosRoute(window.location.pathname, window.location.search);
+    return parseRankvoltRoute(window.location.pathname, window.location.search);
   }, []);
   const initialRouteRef = useRef(initialRoute);
   const routeHydratedRef = useRef(false);
@@ -2997,7 +2987,7 @@ export default function App() {
     const voteExamId = params.get('vote');
     if (!referrerUid || !voteExamId) return;
     try {
-      window.localStorage.setItem('rankos_exam_referral_v1', JSON.stringify({
+      window.localStorage.setItem('rankvolt_exam_referral_v1', JSON.stringify({
         referrerUid,
         examId: voteExamId,
         visitedAt: new Date().toISOString()
@@ -3009,7 +2999,8 @@ export default function App() {
 
   const buildExamVoteReferralUrl = useCallback((examId) => {
     const uid = appState.user?.uid || 'guest';
-    return `https://rankos-app-gamma.vercel.app/exams?ref=${encodeURIComponent(uid)}&vote=${encodeURIComponent(examId)}`;
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    return `${origin}/exams?ref=${encodeURIComponent(uid)}&vote=${encodeURIComponent(examId)}`;
   }, [appState.user?.uid]);
 
   const handleShareExamReferral = useCallback(async (examId) => {
@@ -3095,16 +3086,16 @@ export default function App() {
       }
       event.preventDefault();
       installPromptRef.current = event;
-      window.__rankosInstallPrompt = event;
+      window.__rankvoltInstallPrompt = event;
       setInstallPromptReady(true);
     };
     const onAppInstalled = () => {
       installPromptRef.current = null;
-      window.__rankosInstallPrompt = null;
+      window.__rankvoltInstallPrompt = null;
       setInstallPromptReady(false);
       setInstallSheetOpen(false);
       setIsInstalledPwa(true);
-      showToast('RANKOS installed on your device!', 'success');
+      showToast('RankVolt installed on your device!', 'success');
     };
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
     window.addEventListener('appinstalled', onAppInstalled);
@@ -3115,10 +3106,10 @@ export default function App() {
   }, [browserEnv.isInAppBrowser, showToast]);
 
   const canShowInstallSheet = !isInstalledPwa && !browserEnv.isInAppBrowser;
-  const hasNativeInstallPrompt = typeof window !== 'undefined' && Boolean(window.__rankosInstallPrompt);
+  const hasNativeInstallPrompt = typeof window !== 'undefined' && Boolean(window.__rankvoltInstallPrompt);
   const isInstallDismissed = useCallback(() => {
     try {
-      return Number(window.localStorage.getItem('rankos_install_dismissed_until_v1') || 0) > Date.now();
+      return Number(window.localStorage.getItem('rankvolt_install_dismissed_until_v1') || 0) > Date.now();
     } catch {
       return false;
     }
@@ -3126,7 +3117,7 @@ export default function App() {
 
   const dismissInstallSheet = useCallback(() => {
     try {
-      window.localStorage.setItem('rankos_install_dismissed_until_v1', String(Date.now() + 7 * 86400000));
+      window.localStorage.setItem('rankvolt_install_dismissed_until_v1', String(Date.now() + 7 * 86400000));
     } catch {
       // Best effort — the in-memory guard still prevents repeat prompts this session.
     }
@@ -3150,9 +3141,9 @@ export default function App() {
   // Count browser visits, not React renders. The second visit is one of the two intentional install moments.
   useEffect(() => {
     try {
-      const previous = Number(window.localStorage.getItem('rankos_visit_count_v1') || 0);
+      const previous = Number(window.localStorage.getItem('rankvolt_visit_count_v1') || 0);
       const next = previous + 1;
-      window.localStorage.setItem('rankos_visit_count_v1', String(next));
+      window.localStorage.setItem('rankvolt_visit_count_v1', String(next));
       setVisitCount(next);
     } catch {
       setVisitCount(1);
@@ -3224,7 +3215,7 @@ export default function App() {
           });
         }
       } catch (err) {
-        console.warn('[RANKOS] OneSignal init warning:', err);
+        console.warn('[RankVolt] OneSignal init warning:', err);
       }
     });
   }, [syncPushStatusFromSdk]);
@@ -3267,7 +3258,7 @@ export default function App() {
     if (typeof window === 'undefined' || typeof Notification === 'undefined') {
       if (isIosDevice && !isInstalledPwa) {
         setShowIosInstallModal(true);
-        showToast('On iPhone, install RANKOS to Home Screen first to enable alerts', 'info');
+        showToast('On iPhone, install RankVolt to Home Screen first to enable alerts', 'info');
       } else {
         showToast('Push notifications are not supported on this browser', 'info');
       }
@@ -3304,7 +3295,7 @@ export default function App() {
         }
       }
     } catch (err) {
-      console.warn('[RANKOS] Push toggle error:', err);
+      console.warn('[RankVolt] Push toggle error:', err);
       showToast('Could not update notification settings. Please retry.', 'error');
     } finally {
       setPushBusy(false);
@@ -3313,7 +3304,7 @@ export default function App() {
 
   const handleInstallApp = async () => {
     if (browserEnv.isInAppBrowser) {
-      showToast('Tap ⋮ → Open in Chrome to install RANKOS', 'info');
+      showToast('Tap ⋮ → Open in Chrome to install RankVolt', 'info');
       return;
     }
     if (isIosDevice) {
@@ -3321,15 +3312,15 @@ export default function App() {
       return;
     }
     const promptEvent = installPromptRef.current
-      || (typeof window !== 'undefined' ? window.__rankosInstallPrompt : null);
+      || (typeof window !== 'undefined' ? window.__rankvoltInstallPrompt : null);
     if (promptEvent) {
       promptEvent.prompt();
       const choice = await promptEvent.userChoice.catch(() => null);
       installPromptRef.current = null;
-      window.__rankosInstallPrompt = null;
+      window.__rankvoltInstallPrompt = null;
       setInstallPromptReady(false);
       if (choice?.outcome === 'accepted') {
-        showToast('Installing RANKOS...', 'success');
+        showToast('Installing RankVolt...', 'success');
       }
       return;
     }
@@ -3480,8 +3471,6 @@ export default function App() {
               streakDays: typeof remoteProfile.streak === 'number' ? remoteProfile.streak : prev.streakDays,
               lastActiveDate: remoteProfile.lastActiveDate || prev.lastActiveDate,
               focusSessionsCompleted: typeof remoteProfile.focusSessionsCompleted === 'number' ? remoteProfile.focusSessionsCompleted : prev.focusSessionsCompleted,
-              attempts: realAttempts,
-              mistakes: cleanMistakes,
               masteredMistakeKeys: Array.isArray(remoteProfile.masteredMistakeKeys) ? remoteProfile.masteredMistakeKeys : prev.masteredMistakeKeys,
               mistakesClearedToday: remoteProfile.mistakesClearedDate === todayKey ? (remoteProfile.mistakesClearedToday || 0) : 0,
               mistakesClearedDate: remoteProfile.mistakesClearedDate || null,
@@ -3491,6 +3480,11 @@ export default function App() {
               liteMode: typeof remoteProfile.liteMode === 'boolean' ? remoteProfile.liteMode : prev.liteMode,
               avatarId: remoteProfile.avatarId || remoteProfile.avatar || prev.avatarId || 'sky_fox',
               bestBlitzXp: typeof remoteProfile.bestBlitzXp === 'number' ? remoteProfile.bestBlitzXp : prev.bestBlitzXp,
+              // Never drop local-only history when the cloud list arrives:
+              // remote rows lead, unknown local rows (legacy) are kept.
+              attempts: mergeRemoteLists(realAttempts, prev.attempts, (a) => a?.id),
+              mistakes: mergeRemoteLists(cleanMistakes, prev.mistakes, (m) => m?.key),
+              whatsappNumber: remoteProfile.whatsapp_number || prev.whatsappNumber || '',
               dailyGoalsDate: todayKey,
               dailyGoals: remoteProfile.dailyGoalsDate === todayKey && Array.isArray(remoteProfile.dailyGoals) && remoteProfile.dailyGoals.length > 0
                 ? remoteProfile.dailyGoals
@@ -3567,6 +3561,14 @@ export default function App() {
   const isDark = appState.theme === 'dark';
   const uiLang = appState.uiLang === 'hi' ? 'hi' : 'en';
   const tUi = UI_I18N[uiLang];
+  // Optional WhatsApp number from profile settings (public.profiles.whatsapp_number).
+  const handleSaveWhatsapp = useCallback(async (number) => {
+    if (!appState.user || appState.user.isDemo || appState.user.isGuest) return false;
+    const ok = await dbService.saveWhatsAppNumber(appState.user.uid, number);
+    if (ok) setAppState((prev) => ({ ...prev, whatsappNumber: String(number || '') }));
+    return ok;
+  }, [appState.user]);
+
   const toggleTheme = () => setAppState((prev) => ({ ...prev, theme: prev.theme === 'light' ? 'dark' : 'light' }));
   const toggleUiLang = () => setAppState((prev) => ({ ...prev, uiLang: prev.uiLang === 'hi' ? 'en' : 'hi' }));
   const toggleLiteMode = () => setAppState((prev) => ({ ...prev, liteMode: !prev.liteMode }));
@@ -3649,7 +3651,7 @@ export default function App() {
       handleGuestRequireSignIn({ action: 'backup' });
       return;
     }
-    downloadJsonFile(`rankos-my-data-${getLocalDateKey()}.json`, {
+    downloadJsonFile(`rankvolt-my-data-${getLocalDateKey()}.json`, {
       user: { email: appState.user?.email, name: appState.user?.displayName },
       exportedAt: new Date().toISOString(),
       xp: appState.xp,
@@ -3685,7 +3687,7 @@ export default function App() {
       const code = err?.code || '';
       if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
         showToast('Google Sign-In cancelled', 'info');
-      } else if (IS_PREVIEW_HOST && (code === 'auth/unauthorized-domain' || code === 'auth/operation-not-supported-in-this-environment')) {
+      } else if (IS_PREVIEW_HOST && (code === 'auth/unauthorized-domain' || code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/provider-not-enabled')) {
         setSandboxAuthFallback(true);
         setShowGoogleModal(true);
         showToast('Preview sandbox — choose a Demo account to explore the redesign.', 'info');
@@ -3739,7 +3741,7 @@ export default function App() {
     } else if (action.action === 'signin') {
       showToast('Signed in — your local progress is now protected.', 'success');
     } else if (action.action === 'backup') {
-      downloadJsonFile(`rankos-my-data-${getLocalDateKey()}.json`, {
+      downloadJsonFile(`rankvolt-my-data-${getLocalDateKey()}.json`, {
         user: { email: appState.user?.email, name: appState.user?.displayName },
         exportedAt: new Date().toISOString(),
         xp: appState.xp,
@@ -3773,7 +3775,7 @@ export default function App() {
   const handleRequestSignOut = () => {
     setIsDrawerOpen(false);
     setConfirmDialog({
-      title: 'Sign out of RANKOS?',
+      title: 'Sign out of RankVolt?',
       message: 'Your XP, streak, attempts, avatar, and Mistake Vault stay safely synced in the cloud.',
       confirmLabel: 'Sign Out',
       danger: false,
@@ -3807,24 +3809,21 @@ export default function App() {
         [emailKey]: [...(prev.userVotes[emailKey] || []), examId]
       }
     }));
-    let referralUid = null;
-    try {
-      const referral = JSON.parse(window.localStorage.getItem('rankos_exam_referral_v1') || 'null');
-      if (referral?.examId === examId && referral.referrerUid && referral.referrerUid !== appState.user.uid) referralUid = referral.referrerUid;
-    } catch {}
-    if (appState.user && !appState.user.isDemo) {
-      dbService.castExamVote(examId, appState.user.uid, referralUid);
-    }
     showToast('Vote recorded! Top-voted exams unlock first.', 'success');
   };
 
   const handleToggleMistake = (testId, examId, subject, question) => {
     const key = `${testId}__${question.id}`;
+    const adding = !appState.mistakes.some((m) => m.key === key);
     setAppState((prev) => {
       const exists = prev.mistakes.some((m) => m.key === key);
       if (exists) return { ...prev, mistakes: prev.mistakes.filter((m) => m.key !== key) };
       return { ...prev, mistakes: [{ key, testId, examId, subject, question, savedAt: Date.now() }, ...prev.mistakes] };
     });
+    // Mirror the toggle into public.mistake_vault (own rows only, RLS-enforced).
+    if (appState.user && !appState.user.isDemo && !appState.user.isGuest) {
+      void dbService.syncMistake({ add: adding, key, testId, examId, subject, topic: subject, question });
+    }
   };
 
   const handleToggleBookmarkNote = (noteId) => {
@@ -3837,48 +3836,14 @@ export default function App() {
     });
   };
 
-  const clearActiveTestRecovery = () => {
-    try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
-    offlineCache.clearActiveTest();
-  };
-
   const handleCompleteTest = async (attemptObj) => {
-    if (attemptObj?.__serverSubmit) {
-      try {
-        const response = await submitServerTest({
-          testId: attemptObj.testId,
-          responses: attemptObj.responses,
-          perQuestionSeconds: attemptObj.perQuestionSeconds,
-          tabSwitchCount: attemptObj.tabSwitchCount,
-          attemptId: attemptObj.attemptId
-        });
-        clearActiveTestRecovery();
-        const verifiedAttempt = {
-          ...(response.attempt || response.scorecard),
-          serverVerified: true,
-          earnedXp: response.earnedXp || response.attempt?.earnedXp || 0
-        };
-        handleCompleteTest(verifiedAttempt);
-      } catch (error) {
-        const hardSecurityErrors = new Set(['TEST_EXPIRED', 'TEST_SESSION_REQUIRED', 'ENTITLEMENT_REQUIRED', 'AUTH_REQUIRED', 'TOKEN_EXPIRED', 'INVALID_TOKEN']);
-        if (hardSecurityErrors.has(error?.code)) {
-          showToast(error?.message || 'Secure submission was rejected.', 'error');
-        } else if (attemptObj.fallbackAttempt) {
-          // The app remains usable in local/preview deployments until server env vars are populated.
-          showToast('Secure grading is unavailable — using local fallback for this preview.', 'info');
-          handleCompleteTest(attemptObj.fallbackAttempt);
-        } else {
-          showToast(error?.message || 'Could not submit this paper. Please retry.', 'error');
-        }
-      }
-      return;
-    }
     if (isGuestUser) {
       handleGuestRequireSignIn({ action: 'submit' });
       return;
     }
     const isFirstCompletedTest = (appState.attempts || []).length === 0;
     const earnedXp = typeof attemptObj.earnedXp === 'number' ? attemptObj.earnedXp : 50 + (attemptObj.correct || 0) * 10;
+    const sessionAttemptDbId = activeSession?.attemptDbId ?? null;
     const curWeek = getISOWeekKey();
     const catalogTest = appState.tests.find((t) => t.id === attemptObj.testId) || activeSession?.test;
     const verifiedQuestions = Array.isArray(attemptObj.questions) ? attemptObj.questions : [];
@@ -3938,6 +3903,17 @@ export default function App() {
       };
     });
     setActiveSession(null);
+    // Resume-safe cloud write: close the in_progress attempt row and add XP to
+    // the profile (RLS scopes both to this user). Best-effort — local state is
+    // already updated above, so a flaky network never blocks the scorecard.
+    if (appState.user && !appState.user.isDemo && !isGuestUser) {
+      void dbService.completeAttempt({
+        attemptDbId: sessionAttemptDbId,
+        testId: attemptObj.testId,
+        attempt: historyAttempt,
+        earnedXp
+      });
+    }
     setScorecardAttempt({ ...attemptObj, earnedXp });
     const scorePct = Math.round((attemptObj.score / Math.max(1, attemptObj.maxScore)) * 100);
     const wrongSuffix = autoSavedWrong > 0 ? ` • ${autoSavedWrong} wrong auto-saved to Vault` : '';
@@ -3952,47 +3928,13 @@ export default function App() {
 
   const startTestSession = useCallback(async (test, mode = 'timed', returnTo = 'exam', resumeData = null) => {
     let readyTest = test;
-    let serverBacked = false;
-    let serverLaunch = null;
 
-    const isPaidTest = Boolean(test.isPaid || test.is_paid || test.paid);
-    const hasClientAnswerKeys = Array.isArray(test.questions)
-      && test.questions.some((question) => Number.isInteger(question?.correct_index));
-    const requiresServer = mode !== 'practice' || isPaidTest || !hasClientAnswerKeys;
-    if (requiresServer && isGuestUser && (isPaidTest || !hasClientAnswerKeys)) {
-      handleGuestRequireSignIn({ action: 'signin' });
-      showToast('Sign in to unlock this secure paper.', 'info');
-      return;
-    }
-
-    // Ask the zero-trust function first for authenticated timed/live papers and paid practice.
-    // This prevents a legacy cached Firestore pack containing answer_index/correct_index from
-    // entering a server-backed session. Free practice keeps the existing local/offline path.
-    if (requiresServer && !isGuestUser) {
-      try {
-        serverLaunch = await startServerTest(test.id, mode);
-        serverBacked = Boolean(serverLaunch?.ok);
-        if (serverLaunch?.test?.questions?.length) {
-          readyTest = { ...test, ...serverLaunch.test, questions: serverLaunch.test.questions };
-        }
-      } catch (error) {
-        if (error instanceof ApiClientError && error.code === 'ENTITLEMENT_REQUIRED') {
-          showToast('This paper needs an active RANKOS Pass.', 'info');
-          return;
-        }
-        if (isPaidTest || !hasClientAnswerKeys) {
-          showToast('Secure grading is not configured yet for this paper.', 'info');
-          return;
-        }
-        // Preview/local deployments continue with the seeded client path until server env vars are populated.
-        serverLaunch = null;
-      }
-    }
-
+    // Load questions on demand: idbCache `test_payload_${id}` (version-checked)
+    // first, then `public.test_payloads`. Listings never carry questions.
     if (!Array.isArray(readyTest.questions) || readyTest.questions.length === 0) {
       showToast('Loading test questions...', 'info');
-      const versionHash = test.versionHash || test.contentHash || test.updatedAt?.seconds || 'latest';
-      const loadedQs = await dbService.fetchTestQuestions(test.id, versionHash, test.publicPath);
+      const payloadVersion = test.version ?? 'latest';
+      const loadedQs = await dbService.fetchTestQuestions(test.id, payloadVersion);
       if (loadedQs && loadedQs.length > 0) {
         readyTest = { ...readyTest, questions: loadedQs, questionCount: loadedQs.length };
         setAppState((prev) => ({
@@ -4008,8 +3950,14 @@ export default function App() {
     }
     setScorecardAttempt(null);
     setSpecialView(null);
-    setActiveSession({ test: readyTest, mode, returnTo, resumeData, serverBacked });
-  }, [isGuestUser, handleGuestRequireSignIn, showToast]);
+    // Resume-safe: open (or reuse) an `in_progress` row in public.attempts so a
+    // crash/interruption completes into the same attempt on retry.
+    let attemptDbId = null;
+    if (!isGuestUser && appState.user?.uid) {
+      attemptDbId = await dbService.beginAttempt(test.id);
+    }
+    setActiveSession({ test: readyTest, mode, returnTo, resumeData, serverBacked: false, attemptDbId });
+  }, [isGuestUser, appState.user?.uid, showToast]);
 
   useEffect(() => {
     const action = guestActionRequest;
@@ -4021,7 +3969,7 @@ export default function App() {
     startTestSession(test, action.snapshot.mode || 'timed', 'home', action.snapshot);
   }, [activeSession, appState.tests, appState.user, guestActionRequest, isGuestUser, startTestSession]);
 
-  const applyRankosRoute = useCallback((route) => {
+  const applyRankvoltRoute = useCallback((route) => {
     if (!route) return;
     setIsDrawerOpen(false);
     setScorecardAttempt(null);
@@ -4129,9 +4077,9 @@ export default function App() {
       routeHydratedRef.current = true;
       return;
     }
-    applyRankosRoute(route);
+    applyRankvoltRoute(route);
     routeHydratedRef.current = true;
-  }, [appState.user, appState.hasSelectedExam, appState.tests, isOwner, isGuestUser, initialBootDone, authChecking, applyRankosRoute]);
+  }, [appState.user, appState.hasSelectedExam, appState.tests, isOwner, isGuestUser, initialBootDone, authChecking, applyRankvoltRoute]);
 
   const handleSelectOnboardingExam = (examId) => {
     const picked = appState.exams.find((e) => e.id === examId);
@@ -4198,7 +4146,7 @@ export default function App() {
     [appState.xp, appState.attempts, appState.streakDays]
   );
   const activeNavIndex = Math.max(0, NAV_TABS.findIndex((t) => t.id === activeTab));
-  const rankosRoutePath = useMemo(() => buildRankosRoute({
+  const rankvoltRoutePath = useMemo(() => buildRankvoltRoute({
     activeTab,
     selectedExamId,
     activeSession,
@@ -4218,10 +4166,10 @@ export default function App() {
   useEffect(() => {
     if (!routeHydratedRef.current || authChecking) return;
     if (pendingDeepRouteRef.current && !activeSession) return;
-    if (currentRankosUrl() === rankosRoutePath) return;
+    if (currentRankvoltUrl() === rankvoltRoutePath) return;
     const currentState = typeof window !== 'undefined' ? (window.history.state || {}) : {};
-    window.history.replaceState({ ...currentState, rankosRoute: true }, '', rankosRoutePath);
-  }, [rankosRoutePath, authChecking, activeSession]);
+    window.history.replaceState({ ...currentState, rankvoltRoute: true }, '', rankvoltRoutePath);
+  }, [rankvoltRoutePath, authChecking, activeSession]);
 
   // ================================================================
   // NATIVE ANDROID / PWA HARDWARE BACK BUTTON MANAGER (V2 — HASH STACK)
@@ -4366,7 +4314,7 @@ export default function App() {
   useEffect(() => {
     if (typeof window === 'undefined' || !window.history?.replaceState) return;
     const baseUrl = window.location.pathname + window.location.search;
-    window.history.replaceState({ rankosIdx: 0, seq: 0 }, '', baseUrl);
+    window.history.replaceState({ rankvoltIdx: 0, seq: 0 }, '', baseUrl);
     historyDepthRef.current = 0;
   }, []);
 
@@ -4389,7 +4337,7 @@ export default function App() {
         const nextSeq = historySeqRef.current + 1;
         historyDepthRef.current = nextDepth;
         historySeqRef.current = nextSeq;
-        window.history.pushState({ rankosIdx: nextDepth, seq: nextSeq, rankosRoute: true }, '', `${rankosRoutePath}#r${nextSeq}`);
+        window.history.pushState({ rankvoltIdx: nextDepth, seq: nextSeq, rankvoltRoute: true }, '', `${rankvoltRoutePath}#r${nextSeq}`);
       }
     } else if (currentNavDepth < historyDepthRef.current) {
       // User clicked an inbuilt Back button or Home tab -> keep browser history 100% synced!
@@ -4398,7 +4346,7 @@ export default function App() {
       ignorePopCountRef.current += 1;
       window.history.go(-stepsBack);
     }
-  }, [currentNavDepth, authChecking, rankosRoutePath]);
+  }, [currentNavDepth, authChecking, rankvoltRoutePath]);
 
   // Listen for Android hardware Back button / swipe-back gesture
   useEffect(() => {
@@ -4408,8 +4356,8 @@ export default function App() {
         ignorePopCountRef.current -= 1;
         return;
       }
-      const nextIdx = typeof event?.state?.rankosIdx === 'number'
-        ? event.state.rankosIdx
+      const nextIdx = typeof event?.state?.rankvoltIdx === 'number'
+        ? event.state.rankvoltIdx
         : Math.max(0, historyDepthRef.current - 1);
       historyDepthRef.current = nextIdx;
       handlingPopRef.current = true;
@@ -4468,7 +4416,7 @@ export default function App() {
       data-lite={appState.liteMode ? "true" : "false"}
       data-lang={uiLang}
       data-mood={currentMood}
-      className="rankos-root min-h-screen w-full"
+      className="rankvolt-root min-h-screen w-full"
     >
 
       <ConfettiBurst active={showConfetti && !appState.liteMode} />
@@ -4628,7 +4576,6 @@ export default function App() {
                     SAMPLE_CHAPTER_5SET_BUNDLE,
                     SAMPLE_TEST_JSON,
                     SAMPLE_NOTE_JSON,
-                    OWNER_FIRESTORE_RULES_SNIPPET,
                     validateTestJson,
                     validateNoteJson,
                     buildChapter5SetPrompt,
@@ -4864,6 +4811,7 @@ export default function App() {
                 onOpenAvatarPicker={() => setShowAvatarPicker(true)}
                 onOpenLeaderboard={handleOpenLeaderboard}
                 onOpenPassModal={() => setPassModalOpen(true)}
+                onSaveWhatsapp={handleSaveWhatsapp}
                 onOpenLegal={(which) => setLegalModal(which)}
                 helpers={{ CHARACTER_AVATARS }}
                 CharacterAvatarComponent={CharacterAvatar}
@@ -4894,7 +4842,7 @@ export default function App() {
                 onDeleteAccount={() => {
                   setConfirmDialog({
                     title: 'Delete My Account & Data?',
-                    message: 'This permanently deletes your RANKOS cloud profile, attempts, mistakes, XP, and leaderboard entry (DPDP Act right to erasure).',
+                    message: 'This permanently deletes your RankVolt cloud profile, attempts, mistakes, XP, and leaderboard entry (DPDP Act right to erasure).',
                     confirmLabel: 'Delete Permanently',
                     danger: true,
                     onConfirm: async () => {
@@ -4936,7 +4884,7 @@ export default function App() {
             ) : (
               <SculptedEmptyState
                 icon={RefreshCw}
-                kicker="RANKOS · RECOVERED"
+                kicker="RankVolt · RECOVERED"
                 title="This workspace was reset safely"
                 description="Choose a primary tab to continue. Your cached catalog and progress remain intact."
                 actionLabel="Open Home"
@@ -4945,7 +4893,7 @@ export default function App() {
             )}
           </m.main>
 
-          {/* 5-SLOT FLOATING MOBILE DOCK WITH ELEVATED CENTER RANKOS ORB + QUICK LAUNCH SHEET */}
+          {/* 5-SLOT FLOATING MOBILE DOCK WITH ELEVATED CENTER RankVolt ORB + QUICK LAUNCH SHEET */}
           {!isAdminMode && (
             <>
               <UltraMobileDock
@@ -5231,7 +5179,7 @@ export default function App() {
                       className="rk-btn-primary w-full py-2.5 px-4 text-xs flex items-center justify-center gap-2"
                     >
                       <Smartphone size={14} />
-                      <span>Install RANKOS App</span>
+                      <span>Install RankVolt App</span>
                     </button>
                   )}
                   <div className="grid grid-cols-2 gap-2">
@@ -5395,14 +5343,14 @@ export default function App() {
             <div className="overflow-y-auto text-xs leading-relaxed space-y-3 pr-1 text-[var(--rk-muted)]">
               {legalModal === 'privacy' ? (
                 <>
-                  <p><strong>1. Data We Collect:</strong> When you sign in with Google, RANKOS stores your name, email, profile photo URL, selected target exam, test attempts, XP, saved mistakes, and bookmarks in Google Firebase (Mumbai region — asia-south1).</p>
+                  <p><strong>1. Data We Collect:</strong> When you sign in with Google, RankVolt stores your name, email, profile photo URL, selected target exam, test attempts, XP, saved mistakes, and bookmarks in Google Firebase (Mumbai region — asia-south1).</p>
                   <p><strong>2. Purpose:</strong> Your data is used solely to sync your exam preparation progress across devices and power the optional Weekly Rankers leaderboard. We never sell or share your personal data with third-party advertisers.</p>
                   <p><strong>3. Your Rights (India DPDP Act):</strong> You can export a complete copy of your data (.json) or permanently erase your entire account &amp; cloud profile anytime from <strong>Insights → Account &amp; Privacy</strong>.</p>
                   <p><strong>4. Contact:</strong> For data requests, email <strong>pushpendrasinghnitharwal@gmail.com</strong>.</p>
                 </>
               ) : (
                 <>
-                  <p><strong>1. Educational Purpose:</strong> RANKOS is an independent exam preparation platform for Indian Government Exams, NEET, and JEE. It is not affiliated with SSC, IBPS, RRB, NTA, UPSC, or AAI.</p>
+                  <p><strong>1. Educational Purpose:</strong> RankVolt is an independent exam preparation platform for Indian Government Exams, NEET, and JEE. It is not affiliated with SSC, IBPS, RRB, NTA, UPSC, or AAI.</p>
                   <p><strong>2. Fair Use:</strong> Automated scraping, attempting to manipulate leaderboard scores, or abusing database APIs may result in account suspension.</p>
                   <p><strong>3. Content Accuracy:</strong> While every PYQ and short trick is curated carefully, always verify official exam notifications and answer keys on respective government portals.</p>
                 </>
@@ -5423,7 +5371,7 @@ export default function App() {
             <div className="flex items-center justify-between">
               <h3 id="ios-install-title" className="font-display text-base font-extrabold flex items-center gap-2 text-[var(--rk-ink)]">
                 <Smartphone size={16} className="text-[var(--rk-accent)]" />
-                <span>Install RANKOS on iPhone</span>
+                <span>Install RankVolt on iPhone</span>
               </h3>
               <button type="button" onClick={() => setShowIosInstallModal(false)} aria-label="Close" className="w-8 h-8 rounded-full rk-btn-secondary flex items-center justify-center"><X size={15} /></button>
             </div>

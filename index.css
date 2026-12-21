@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* ================================================================
-   RANKOS ULTRA PRO MAX — LUXURY TECH DESIGN SYSTEM
+   RankVolt ULTRA PRO MAX — LUXURY TECH DESIGN SYSTEM
    - LIGHT: "PLATINUM SAPPHIRE" (Cool Pearl + Crystal Acrylic + Obsidian Navy + Royal Sapphire + Gold)
    - DARK:  "NOVA OBSIDIAN"     (Jet Obsidian + Smoked Carbon Glass + Champagne Gold Eclipse + Ice Sapphire)
    Zero muddy orange. Pure Swiss/Apple Titanium engineering.
@@ -344,7 +344,7 @@ html, body {
 /* ================================================================
    ARCHITECTURAL STUDIO CANVAS (Micro-Dot Blueprint + Soft Studio Light)
    ================================================================ */
-.rankos-root {
+.rankvolt-root {
   font-family: var(--rk-font-sans);
   background-color: var(--rk-bg-0);
   background-image:
@@ -359,7 +359,7 @@ html, body {
   isolation: isolate;
 }
 
-.rankos-root[data-theme="dark"] {
+.rankvolt-root[data-theme="dark"] {
   background-image:
     radial-gradient(1100px 500px at 50% -110px, rgba(230, 190, 115, 0.12), transparent 66%),
     radial-gradient(680px 420px at 88% 12%, rgba(59, 123, 255, 0.09), transparent 65%),
@@ -368,7 +368,7 @@ html, body {
 }
 
 /* Matte Hardware Micro Film-Grain (2.4% Photographic Anodized Texture) */
-.rankos-root::before {
+.rankvolt-root::before {
   content: '';
   position: fixed;
   inset: 0;
@@ -379,12 +379,12 @@ html, body {
   background-repeat: repeat;
 }
 
-.rankos-root[data-theme="dark"]::before {
+.rankvolt-root[data-theme="dark"]::before {
   opacity: 0.032;
 }
 
-.rankos-root[data-lite="true"]::before,
-.rankos-root[data-mood="calm"]::before {
+.rankvolt-root[data-lite="true"]::before,
+.rankvolt-root[data-mood="calm"]::before {
   display: none;
 }
 
@@ -393,7 +393,7 @@ html, body {
 }
 
 /* Calm Mode (CBT Test Engine, Revise, Focus) */
-.rankos-root[data-mood="calm"],
+.rankvolt-root[data-mood="calm"],
 [data-mood="calm"] {
   --rk-elev-1: none;
   background-image: none;
@@ -488,7 +488,7 @@ html, body {
     0 24px 48px -14px rgba(0, 0, 0, 0.98);
 }
 
-/* Brushed Black-Titanium & Champagne-Gold "RANKOS PRIME" Physical Metal Card */
+/* Brushed Black-Titanium & Champagne-Gold "RankVolt PRIME" Physical Metal Card */
 .rk-titanium-card {
   position: relative;
   border-radius: 24px;
@@ -1136,7 +1136,7 @@ button, a, [role="button"] {
 }
 
 /* Smooth Platinum Sapphire <-> NOVA Obsidian Theme Crossfade */
-.rankos-root,
+.rankvolt-root,
 .rk-surface,
 .rk-crystal-block,
 .rk-surface-sunken,
@@ -1202,36 +1202,36 @@ button, a, [role="button"] {
 }
 
 @media (max-width: 639px) {
-  .rankos-root { padding-bottom: env(safe-area-inset-bottom); }
-  .rankos-root header.sticky { padding-top: max(8px, env(safe-area-inset-top)); }
+  .rankvolt-root { padding-bottom: env(safe-area-inset-bottom); }
+  .rankvolt-root header.sticky { padding-top: max(8px, env(safe-area-inset-top)); }
 }
 
 /* ================================================================
    LITE MODE & ACCESSIBILITY
    ================================================================ */
-.rankos-root[data-lite="true"] {
+.rankvolt-root[data-lite="true"] {
   background-image: none !important;
 }
-.rankos-root[data-lite="true"] .rk-os-rail {
+.rankvolt-root[data-lite="true"] .rk-os-rail {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   background: var(--rk-surface-1) !important;
 }
-.rankos-root[data-lite="true"] .rk-ambient-motion,
-.rankos-root[data-lite="true"] .rk-shimmer {
+.rankvolt-root[data-lite="true"] .rk-ambient-motion,
+.rankvolt-root[data-lite="true"] .rk-shimmer {
   animation: none !important;
 }
-.rankos-root[data-lite="true"] .rk-glass-hero,
-.rankos-root[data-lite="true"] .login-glass-card {
+.rankvolt-root[data-lite="true"] .rk-glass-hero,
+.rankvolt-root[data-lite="true"] .login-glass-card {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   background: var(--rk-hero-dark-bg) !important;
 }
-.rankos-root[data-lite="true"] .confetti-piece,
-.rankos-root[data-lite="true"] .rk-ember-dot { display: none !important; }
-.rankos-root[data-lite="true"] *,
-.rankos-root[data-lite="true"] *::before,
-.rankos-root[data-lite="true"] *::after {
+.rankvolt-root[data-lite="true"] .confetti-piece,
+.rankvolt-root[data-lite="true"] .rk-ember-dot { display: none !important; }
+.rankvolt-root[data-lite="true"] *,
+.rankvolt-root[data-lite="true"] *::before,
+.rankvolt-root[data-lite="true"] *::after {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;

@@ -183,7 +183,7 @@ function RadarChart({ subjects }) {
   );
 }
 
-/* ---------- Share card (client-side canvas, RANKOS branding) ---------- */
+/* ---------- Share card (client-side canvas, RankVolt branding) ---------- */
 async function renderShareCard(stats) {
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
@@ -208,7 +208,7 @@ async function renderShareCard(stats) {
 
   ctx.fillStyle = '#E6BE73';
   ctx.font = `800 52px ${font}`;
-  ctx.fillText('RANKOS', 80, 120);
+  ctx.fillText('RankVolt', 80, 120);
   ctx.fillStyle = '#9AA6BF';
   ctx.font = `600 34px ${font}`;
   ctx.fillText('My Progress', 80, 176);
@@ -310,14 +310,14 @@ export function ProgressHub({ attempts = [], streakDays = 0, xp = 0, isDark = tr
       });
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
       if (!blob) return;
-      const file = new File([blob], 'rankos-progress.png', { type: 'image/png' });
+      const file = new File([blob], 'rankvolt-progress.png', { type: 'image/png' });
       if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: 'My RANKOS progress' });
+        await navigator.share({ files: [file], title: 'My RankVolt progress' });
       } else {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'rankos-progress.png';
+        a.download = 'rankvolt-progress.png';
         document.body.appendChild(a);
         a.click();
         a.remove();

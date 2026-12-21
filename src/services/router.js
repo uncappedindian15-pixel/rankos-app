@@ -11,7 +11,7 @@ function cleanPath(pathname = '/') {
   return value || '/';
 }
 
-export function parseRankosRoute(pathname = '/', search = '') {
+export function parseRankvoltRoute(pathname = '/', search = '') {
   const path = cleanPath(pathname);
   const params = new URLSearchParams(search || '');
   const segments = path.split('/').filter(Boolean).map(safeDecodeSegment);
@@ -33,7 +33,7 @@ export function parseRankosRoute(pathname = '/', search = '') {
   return { name: 'home' };
 }
 
-export function buildRankosRoute({
+export function buildRankvoltRoute({
   activeTab = 'home',
   selectedExamId = null,
   activeSession = null,
@@ -58,7 +58,7 @@ export function buildRankosRoute({
   return '/';
 }
 
-export function currentRankosUrl() {
+export function currentRankvoltUrl() {
   if (typeof window === 'undefined') return '/';
   return `${window.location.pathname}${window.location.search}`;
 }
