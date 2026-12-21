@@ -58,77 +58,10 @@ export function computeUserLevelStats(xp = 0, attempts = [], streak = 0) {
   };
 }
 
-const EXAM_MARKING_SCHEMES = {
-  'neet-ug': { positive: 4, negative: 1 },
-  'jee-main': { positive: 4, negative: 1 },
-  'jee-advanced': { positive: 4, negative: 1 },
-  'ssc-cgl': { positive: 2, negative: 0.5 },
-  'ssc-chsl': { positive: 2, negative: 0.5 },
-  'ssc-cpo': { positive: 1, negative: 0.25 },
-  'ssc-mts': { positive: 3, negative: 1 },
-  'ssc-gd': { positive: 2, negative: 0.25 },
-  'ssc-je': { positive: 1, negative: 0.25 },
-  'ssc-steno': { positive: 1, negative: 0.25 },
-  'sbi-po': { positive: 1, negative: 0.25 },
-  'sbi-clerk': { positive: 1, negative: 0.25 },
-  'ibps-po': { positive: 1, negative: 0.25 },
-  'ibps-clerk': { positive: 1, negative: 0.25 },
-  'ibps-rrb-po': { positive: 1, negative: 0.25 },
-  'rbi-grade-b': { positive: 1, negative: 0.25 },
-  'lic-aao': { positive: 1, negative: 0 },
-  'rrb-ntpc': { positive: 1, negative: 0.33 },
-  'rrb-alp': { positive: 1, negative: 0.33 },
-  'rrb-je': { positive: 1, negative: 0.33 },
-  'rrb-group-d': { positive: 1, negative: 0.33 },
-  'upsc-cds': { positive: 1, negative: 0.33 },
-  afcat: { positive: 3, negative: 1 },
-  'upsc-nda': { positive: 2.5, negative: 0.83 },
-  'capf-ac': { positive: 2, negative: 0.66 },
-  'aai-je-atc': { positive: 1, negative: 0 },
-  'upsc-cse': { positive: 2, negative: 0.66 },
-  ctet: { positive: 1, negative: 0 }
-};
+// Marking/count/subject helpers now live in src/core (single source of truth).
+export { getEffectiveMarking, getTestQuestionCount } from '../core/marking.js';
 
-export function getEffectiveMarking(test) {
-  const fallback = EXAM_MARKING_SCHEMES[test?.exam_id] || { positive: 1, negative: 0 };
-  return {
-    positive: typeof test?.marks_positive === 'number' && test.marks_positive > 0 ? test.marks_positive : fallback.positive,
-    negative: typeof test?.marks_negative === 'number' && test.marks_negative >= 0 ? test.marks_negative : fallback.negative
-  };
-}
-
-export function getTestQuestionCount(test) {
-  if (!test) return 0;
-  if (Array.isArray(test.questions) && test.questions.length > 0) return test.questions.length;
-  return typeof test.questionCount === 'number' && test.questionCount > 0 ? test.questionCount : 0;
-}
-
-export function extractQuestionSubject(q, fallbackSubject = 'General') {
-  const rawExplicit = q?.section || q?.subject;
-  let raw = typeof rawExplicit === 'string' && rawExplicit.trim() ? rawExplicit.trim() : '';
-  if (!raw && typeof q?.pyq_tag === 'string' && q.pyq_tag.includes('•')) {
-    const parts = String(q.pyq_tag ?? '').split('•').map((part) => part.trim()).filter(Boolean);
-    if (parts.length > 1) raw = parts[parts.length - 1];
-  }
-  if (!raw && typeof q?.id === 'string') {
-    const lowerId = String(q.id ?? '').toLowerCase();
-    if (/-gk\d+$/.test(lowerId)) raw = 'GK';
-    else if (/-gi\d+$/.test(lowerId)) raw = 'Reasoning';
-    else if (/-qa\d+$/.test(lowerId)) raw = 'Quant';
-    else if (/-en\d+$/.test(lowerId)) raw = 'English';
-  }
-  if (!raw) return fallbackSubject || 'General';
-  const low = raw.toLowerCase();
-  if (low.startsWith('english')) return 'English';
-  if (low === 'gk' || low.includes('general knowledge') || low.includes('general awareness')) return 'GK';
-  if (low.includes('reason') || low.includes('intelligence')) return 'Reasoning';
-  if (low.includes('quant') || low.includes('aptitude') || low.includes('numerical')) return 'Quant';
-  if (low.includes('phys')) return 'Physics';
-  if (low.includes('math')) return 'Maths';
-  if (low.includes('chem')) return 'Chemistry';
-  if (low.includes('bio')) return 'Biology';
-  return raw;
-}
+export { extractQuestionSubject } from '../core/examHelpers.js';
 
 export function getLocalDateKey(dateObj = new Date()) {
   const year = dateObj.getFullYear();

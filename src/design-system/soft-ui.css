@@ -1,3 +1,109 @@
+/* ==================================================================
+   RankVolt DESIGN SYSTEM — unified (Phase 1)
+   Single stylesheet replacing tokens.css + soft-theme.css.
+   Base --rk-* palette still lives in index.css (migrated per-feature
+   in Phases 2-4); this file owns elevation/motion/type tokens,
+   the Soft accent remap, and Tactile Soft-UI utilities.
+   ================================================================== */
+
+/* ==================================================================
+   RankVolt DESIGN SYSTEM — additive foundation (v2)
+   Extends the existing --rk-* tokens in index.css. Nothing here
+   overrides an existing variable. See docs/redesign/DESIGN_SYSTEM.md.
+   ================================================================== */
+
+:root {
+  /* Elevation (shadows are paint-only; never animated) */
+  --rk-elev-1: 0 1px 2px rgba(2, 6, 23, 0.16), 0 1px 1px rgba(2, 6, 23, 0.1);
+  --rk-elev-2: 0 8px 24px -10px rgba(2, 6, 23, 0.35);
+  --rk-elev-3: 0 24px 48px -16px rgba(2, 6, 23, 0.5);
+
+  /* Motion: durations + easings (transform/opacity only in components) */
+  --rk-dur-fast: 120ms;
+  --rk-dur-base: 220ms;
+  --rk-dur-slow: 420ms;
+  --rk-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --rk-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Type scale (px, with matching line-heights). Hindi (data-lang="hi") gets taller leading via index.css. */
+  --rk-type-xs: 12px;
+  --rk-type-sm: 14px;
+  --rk-type-md: 16px;
+  --rk-type-lg: 20px;
+  --rk-type-xl: 28px;
+  --rk-type-2xl: 36px;
+
+  /* Safe areas (notch / gesture bar) */
+  --rk-safe-t: env(safe-area-inset-top, 0px);
+  --rk-safe-b: env(safe-area-inset-bottom, 0px);
+
+  /* Focus ring for keyboard users (opt-in via .rk-focus-ring) */
+  --rk-focus-ring: 0 0 0 2px var(--rk-bg-0), 0 0 0 4px #5b8cff;
+
+  /* Minimum touch target */
+  --rk-tap-min: 44px;
+}
+
+/* Keyboard focus only, never on mouse/touch click */
+.rk-focus-ring:focus-visible {
+  outline: none;
+  box-shadow: var(--rk-focus-ring);
+}
+
+/* Tactile press feedback: transform only */
+.rk-press {
+  transition: transform var(--rk-dur-fast) var(--rk-ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.rk-press:active {
+  transform: scale(0.97);
+}
+
+/* Skeleton shimmer: moves a pseudo-element with transform (GPU), no background-position repaint */
+.rk-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--rk-surface-2);
+  border-radius: var(--rk-r-sm, 12px);
+  isolation: isolate;
+}
+.rk-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+  animation: rk-shimmer 1.4s var(--rk-ease-out) infinite;
+}
+@keyframes rk-shimmer {
+  to { transform: translateX(100%); }
+}
+
+/* Fade + rise entrance used for staggered lists (opacity + transform only) */
+@keyframes rk-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.rk-rise {
+  animation: rk-rise var(--rk-dur-slow) var(--rk-ease-out) both;
+  animation-delay: var(--rk-delay, 0ms);
+}
+
+/* Reduced motion and low-end devices: keep state changes, drop decorative motion */
+@media (prefers-reduced-motion: reduce) {
+  .rk-skeleton::after,
+  .rk-rise {
+    animation: none;
+  }
+  .rk-press:active {
+    transform: none;
+  }
+}
+[data-lite="true"] .rk-skeleton::after,
+[data-lite="true"] .rk-rise {
+  animation: none;
+}
+
 /* Fixed brand tones used by the drawer / nav in dark mode. Theme-independent. */
 :root {
   --rk-nav-dark-core: #0B0E15;
@@ -295,4 +401,72 @@
   border-radius: var(--rk-r-lg);
   box-shadow: var(--rk-elev-2);
   color: var(--rk-ink);
+}
+
+/* ==================================================================
+   RankVolt Tactile Soft-UI utilities (Neumorphism 2.0) — Phase 1.
+   Raised / inset / pressed surfaces for Light + Dark. Shadows are
+   paint-only; press feedback is transform-only (60fps guarantee).
+   ================================================================== */
+.rankvolt-root {
+  --rk-soft-hi: #FFFFFF;
+  --rk-soft-lo: #C9D2E0;
+  --rk-soft-inset-lo: #B9C4D6;
+}
+.rankvolt-root[data-theme="dark"] {
+  --rk-soft-hi: rgba(255,255,255,0.07);
+  --rk-soft-lo: rgba(0,0,0,0.55);
+  --rk-soft-inset-lo: rgba(0,0,0,0.65);
+}
+.rk-raised {
+  background: var(--rk-surface-1);
+  border: 1px solid var(--rk-border);
+  border-radius: var(--rk-r-md, 20px);
+  box-shadow: 6px 6px 14px var(--rk-soft-lo), -6px -6px 14px var(--rk-soft-hi);
+}
+.rk-inset {
+  background: var(--rk-surface-2);
+  border: 1px solid var(--rk-border);
+  border-radius: var(--rk-r-md, 20px);
+  box-shadow: inset 4px 4px 8px var(--rk-soft-inset-lo), inset -4px -4px 8px var(--rk-soft-hi);
+}
+.rk-pressed:active {
+  box-shadow: inset 3px 3px 7px var(--rk-soft-inset-lo), inset -3px -3px 7px var(--rk-soft-hi);
+}
+.rk-monogram {
+  border-radius: 9999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-weight: 800; letter-spacing: 0.02em;
+  color: var(--rk-ink); background: var(--rk-surface-2);
+  border: 1px solid var(--rk-border);
+  box-shadow: 3px 3px 7px var(--rk-soft-lo), -3px -3px 7px var(--rk-soft-hi);
+}
+.rk-chip-soft {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 36px; padding: 6px 14px; border-radius: 9999px;
+  border: 1px solid var(--rk-border); background: var(--rk-surface-1);
+  color: var(--rk-ink-2); font-size: 12px; font-weight: 700;
+  box-shadow: 3px 3px 8px var(--rk-soft-lo), -3px -3px 8px var(--rk-soft-hi);
+  transition: transform var(--rk-dur-fast, 120ms) var(--rk-ease-out, ease);
+}
+.rk-chip-soft:active { transform: scale(0.96); }
+.rk-chip-soft[data-active="true"] {
+  background: var(--rk-action); color: var(--rk-action-text); border-color: transparent;
+  box-shadow: inset 3px 3px 7px rgba(0,0,0,0.25), inset -3px -3px 7px rgba(255,255,255,0.10);
+}
+.rk-exam-switcher {
+  display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.rk-exam-switcher::-webkit-scrollbar { display: none; }
+.rk-exam-chip {
+  flex: 0 0 auto; min-height: 44px; padding: 8px 16px; border-radius: 9999px;
+  border: 1px solid var(--rk-border); background: var(--rk-surface-1);
+  color: var(--rk-ink); font-size: 13px; font-weight: 800; white-space: nowrap;
+  box-shadow: 4px 4px 10px var(--rk-soft-lo), -4px -4px 10px var(--rk-soft-hi);
+  transition: transform var(--rk-dur-fast, 120ms) var(--rk-ease-out, ease);
+}
+.rk-exam-chip:active { transform: scale(0.95); }
+.rk-exam-chip[data-active="true"] {
+  background: var(--rk-action); color: var(--rk-action-text); border-color: transparent;
 }

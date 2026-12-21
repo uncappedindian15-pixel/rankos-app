@@ -10,8 +10,8 @@
 
 | Item | Value |
 |---|---|
-| **Current phase** | **Phase 0 — Audit & Master Blueprint (this document)** |
-| **Status** | ⏸️ **STOPPED — awaiting owner approval to start Phase 1** |
+| **Current phase** | **Phase 1 — Cleanup, Modular Shell & Tactile Soft-UI System (complete)** |
+| **Status** | ⏸️ **STOPPED — Phase 1 QA gate passed; awaiting owner approval to start Phase 2** |
 | Repo | `uncappedindian15-pixel/rankos-app` |
 | Working branch (this session) | `arena/7e5ae161-rankos-app`, branched from `53a8edc` (`main`) |
 | Base commit audited | `53a8edc` (plus read-only live-state checks, see §3) |
@@ -494,10 +494,10 @@ contrast check on changed screens · summary → **STOP for owner approval**.
 | ID | Decision | Recommendation |
 |---|---|---|
 | D0 | Branch name `arena/…` (session-pinned) vs literal `redesign/rankvolt-v2` | Work here; create/rename at landing with your go-ahead |
-| D1 | Keep `framer-motion` (LazyMotion, ~29 KB gz) or CSS-only motion | Keep for Phase 1–2 salvaged screens; re-evaluate Phase 5 |
+| D1 | Keep `framer-motion` (LazyMotion, ~29 KB gz) or CSS-only motion | ✅ Proceeding with recommendation: kept (LazyMotion/domAnimation); re-evaluate Phase 5 |
 | D2 | KaTeX via jsDelivr CDN (today) vs npm `katex` lazy chunk | Keep CDN lazy-load (zero bundle, CSP ready); npm only if offline-CDN failures observed |
-| D3 | OneSignal push: keep, or strip for speed/simplicity | Keep but lazy-after-login (already); strip is a 1-file change if you prefer |
-| D4 | Anime avatars/art: delete all, or keep a defence-themed minimal set | Delete all precache art/avatars; use initial-monograms (biggest first-paint win) |
+| D3 | OneSignal push | ✅ **RESOLVED Phase 1: stripped completely** (worker, SDK init, CSP origins deleted) |
+| D4 | Anime avatars/art | ✅ **RESOLVED Phase 1: all 12 avatars + 6 art files deleted** + removed from SW precache; replaced by SVG monograms + 6 Defence & Aviation vector badges |
 | D5 | Rank tie-break: lower time wins, or shared ("122nd") ranks | Lower time wins (matches real CBT merit lists) |
 | D6 | Profiles with legacy `selected_exam` (SSC/NEET/…): force re-pick vs map | Force re-pick on first v2 login (no silent mapping) |
 | D7 | CDS negative: store −0.33 (current) vs −0.333… | Store per-test marks as-is; normalise CDS to −0.33 for display consistency with UPSC keys |
@@ -508,11 +508,61 @@ Block 1 + 1 mock + 1 PYQ set + starter notes/deck per exam (recommended).
 
 ---
 
+## 13. Phase 1 completion log (2026-12-21)
+
+**Delivered (code-only; zero Supabase changes):**
+
+- **5-exam lock** — `src/core/exams.js` is now the single registry (papers, per-paper
+  marking incl. ICG +4/−1 fix, NDA Maths +2.5/−0.83 & GAT +4/−1.33, CDS −0.33/paper,
+  syllabus summaries). `core/marking.js` resolves per-test → per-paper → exam default.
+  Picker (`supabase.ts`), validators (`core/contentSchemas.js`), helpers
+  (`core/examHelpers.js`), duplicate marking in `testUtils.js`, manifest/index.html
+  copy all trimmed to the 5. Legacy `selected_exam` slugs force a fresh pick
+  (local-state sanitize + remote-profile flag + `needsExamPicker`).
+- **De-bloat** — deleted `src/ultra/` (17 files), `public/art/` (6), `public/avatars/`
+  (12, incl. `doctor-in-making.webp`), `OneSignalSDKWorker.js` + all OneSignal code/CSP,
+  `soft-avatars.jsx`, Blitz/Focus/Leaderboard/Command-Palette surfaces and routes.
+  Net: **57 files changed, +2,908 / −12,967 lines**.
+- **Monolith split** — `App.jsx` (5,528 lines) → `src/app/App.jsx` (~2,900) +
+  `core/{syllabi,examHelpers,contentSchemas}.js` (mechanically extracted, behaviour
+  preserved) + `features/study/ExamDetailScreen.jsx` (lazy chunk) + new
+  `app/Shell.jsx`, `features/auth/{LoginScreen,ExamPicker}.jsx`,
+  `features/home/MissionCockpit.jsx`, `features/study/ExamDirectory.jsx`,
+  `features/profile/ProfileScreen.jsx`, `design-system/{avatarBadges,primitives}.jsx`.
+- **Soft-UI system** — unified `tokens.css`+`soft-theme.css`+new utilities into
+  `design-system/soft-ui.css` (raised/inset/pressed, monogram, chips, exam switcher;
+  transform-only press states). Showcase screens: **Google Login** (hard gate, theme
+  toggle, 5-exam chips) and **Mission Cockpit** (5-exam switcher, pillars, today's
+  target, resume card) + 4-tab dock / desktop rail / drawer / TopBar.
+- **Syllabus chapter counts** (in `core/exams.js` SYLLABUS_SUMMARY): AAI JE ATC **83**
+  (Physics 26 · Maths 24 · Reasoning 10 · Quant 10 · GK 7 · English 6 — live registry);
+  AFCAT **40** draft (GA 12 · English 10 · Numerical+Reasoning 12 · Military Aptitude 6);
+  ICG CGCAT **52** draft (Maths 14 · Physics 12 · GK 10 · English 8 · Reasoning 8);
+  CDS **36** draft (GK 14 · Elem. Maths 12 · English 10);
+  NDA **31** draft (GAT 18 · Maths 13). Drafts to be owner-confirmed in Phase 2.
+
+**Phase 1 QA gate results:**
+
+| Gate | Result |
+|---|---|
+| ESLint (`no-undef` strict) | ✅ **0 errors** (316 warnings remain — unused vars in salvaged legacy screens, burned down per-phase in Phases 2–4) |
+| `npm test` | ✅ **18/18 pass** (16 node incl. new `coreExams` registry tests + 2 Vitest empty-DB renders across all tabs, zero ErrorBoundary crashes) |
+| `npm run build` | ✅ clean; entry **264.7 KB → 158.1 KB** (75.8 → 48.9 KB gz), CSS 98.2 → 84 KB |
+| 360–390 px overflow | ✅ static audit: no fixed widths >390px in new code; switcher scrolls horizontally; ≥44px targets; verify visually in the live preview (Light/Dark toggle on Login + in-app) |
+
+**Known Phase-1 caveats:** preview runs without Supabase env vars, so Google sign-in
+shows a config toast — the Login/Cockpit *designs* are fully inspectable, live auth
+needs the Vercel env (unchanged from before). Salvaged screens (ExamDetail, TestEngine,
+Scorecard, Revise, Admin) keep their existing skins until their phases rewrite them.
+
+---
+
 ## 12. Phase checklist (living)
 
 - [x] **Phase 0** — Audit complete; build/test/lint measured; live DB read-only verified;
-      this blueprint written. **⏸️ Awaiting approval.**
-- [ ] Phase 1 — Shell + Soft-UI + Login/Cockpit (+5-exam lock, de-bloat) → QA gate → STOP
+      this blueprint written. Owner approved 2026-12-21 (D0/D3/D4 calls recorded).
+- [x] **Phase 1** — 5-exam lock, de-bloat, modular shell, Soft-UI Login + Mission Cockpit →
+      QA gate passed (0 ESLint errors, 18/18 tests, build green). **⏸️ Awaiting approval.**
 - [ ] Phase 2 — 5-Pillar study screens + migrations 8.1–8.3 → QA gate → STOP
 - [ ] Phase 3 — CBT hardening, 1st-attempt ranks, deep scorecard + migrations 8.4–8.5/8.7 → QA gate → STOP
 - [ ] Phase 4 — Pass (₹99/₹249) + Admin Studio 2.0 + migration 8.6 → QA gate → STOP

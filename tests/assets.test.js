@@ -1,15 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile, stat } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 
 const root = new URL('../', import.meta.url);
 
-test('all artwork cached by the service worker exists as WebP', async () => {
+// Phase 1 (owner decision D4): all legacy art/avatars were deleted and the
+// service worker must NOT precache any of them — instant first paint wins.
+test('service worker precaches no legacy artwork or avatars (v2)', async () => {
   const worker = await readFile(new URL('sw.js', root), 'utf8');
-  const paths = [...worker.matchAll(/'\/(art\/[^']+\.webp)'/g)].map((match) => match[1]);
-  assert.ok(paths.length > 0);
-  for (const path of paths) {
-    const info = await stat(new URL(`public/${path}`, root));
-    assert.ok(info.size > 0, `${path} should not be empty`);
-  }
+  assert.doesNotMatch(worker, /\/art\//);
+  assert.doesNotMatch(worker, /\/avatars\//);
+  assert.doesNotMatch(worker, /doctor-in-making/);
+  assert.match(worker, /rankvolt-v4/);
 });

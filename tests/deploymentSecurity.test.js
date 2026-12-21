@@ -10,8 +10,8 @@ test('deployment CSP blocks inline JavaScript and framing', () => {
   assert.match(csp, /script-src 'self'/);
   assert.doesNotMatch(csp, /script-src[^;]*'unsafe-inline'/);
   assert.match(csp, /frame-ancestors 'none'/);
-  assert.match(csp, /https:\/\/cdn\.onesignal\.com/);
-  assert.match(csp, /https:\/\/\*\.onesignal\.com/);
+  // Phase 1 (owner decision D3): OneSignal stripped — no push origins in CSP.
+  assert.doesNotMatch(csp, /onesignal/i);
   assert.equal(headers.find((header) => header.key === 'Strict-Transport-Security').value.includes('max-age='), true);
 });
 

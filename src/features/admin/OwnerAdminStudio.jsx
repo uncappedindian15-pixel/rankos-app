@@ -516,7 +516,7 @@ export function OwnerAdminStudio({
           </span>
         </div>
         <p className={`text-xs font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-          Publish single or multi-test JSON bundles &amp; notes, edit questions inline, and manage all {appState.exams.length} exams (Govt, NEET &amp; JEE).
+          Publish single or multi-test JSON bundles &amp; notes, edit questions inline, and manage all {appState.exams.length} exams (Defence &amp; Aviation).
         </p>
       </div>
 

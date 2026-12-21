@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { m, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Bookmark, BookmarkCheck, CheckCircle2, ChevronLeft, Share2, XCircle } from 'lucide-react';
-import { AnimatedProgressRing } from '../../ultra/motion';
-import { playChime, playSoftTap, playTick } from '../../ultra/sound';
+import { AnimatedProgressRing } from '../../design-system/primitives.jsx';
+import { playChime, playSoftTap, playTick } from '../../shared/sound.js';
 import { dbService } from '../../services/backend';
 import { RichMathText, getBilingualText } from '../../shared/content.jsx';
 import { extractQuestionSubject, getEffectiveMarking, formatCount } from '../../shared/testUtils';

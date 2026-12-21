@@ -26,7 +26,6 @@ import { getISOWeekKey, getLocalDateKey } from '../shared/testUtils';
 export const APP_CONFIG = {
   APP_NAME: 'RankVolt',
   OWNER_EMAIL,
-  ONESIGNAL_APP_ID: 'd22489fd-5052-40ca-ae1b-dc6ad052da32',
   SUPABASE_ENABLED: Boolean(getSupabase())
 };
 

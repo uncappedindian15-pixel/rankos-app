@@ -105,15 +105,14 @@ vi.mock('../src/lib/idbCache', () => ({
   clearOfflineCache: async () => {}
 }));
 
-// eslint-disable-next-line import/first
-import App from '../App.jsx';
+import App from '../src/app/App.jsx';
 
 const OWNER_PROFILE = {
   id: 'u-test-00000000-0000-4000-8000-000000000001',
   email: OWNER_EMAIL,
   full_name: 'Pushpendra Singh',
   avatar_id: 'avatar_1',
-  selected_exam: 'neet-ug',
+  selected_exam: 'aai-je-atc',
   whatsapp_number: null,
   total_xp: 0,
   badges: [],
@@ -204,10 +203,10 @@ describe('logged-in + empty DB → every tab renders crash-free', () => {
     expect((await screen.findAllByText('Coming Soon')).length).toBeGreaterThan(0);
     noCrash();
 
-    // ---- Short Notes Library (drawer → notes tab, empty catalog) ----
+    // ---- Short Notes Library (drawer → notes tab; AAI registry subjects render) ----
     fireEvent.click(screen.getByLabelText('Open navigation menu'));
     fireEvent.click(await screen.findByText('Short Notes Library'));
-    await screen.findByText('Tests coming soon', undefined, { timeout: 5000 });
+    await screen.findByText(/Chapter-wise Short Notes/, undefined, { timeout: 5000 });
     noCrash();
 
     // ---- Revise ----
