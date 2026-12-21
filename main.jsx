@@ -1,9 +1,8 @@
 import React from 'react';
-import { LazyMotion, domAnimation } from 'framer-motion';
 import ReactDOM from 'react-dom/client';
-import App from './src/app/App.jsx';
 import './index.css';
 import './src/design-system/soft-ui.css';
+import './src/design-system/voltage.css';
 // Self-hosted fonts (replaces render-blocking Google Fonts). Only the latin and devanagari
 // subsets are imported: the stylesheet stays small, and each woff2 is downloaded only when
 // the browser actually renders glyphs from that subset (font-display: swap).
@@ -99,18 +98,32 @@ try {
   }
 } catch { /* storage may be blocked */ }
 
-if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+if ('serviceWorker' in navigator && window.location.protocol === 'https:' && window.location.pathname.replace(/\/$/, '') !== '/design-lab' && !(import.meta.env.DEV && !import.meta.env.VITE_SUPABASE_URL)) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
   });
 }
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <ErrorBoundary>
-      <LazyMotion features={domAnimation}>
-        <App />
-      </LazyMotion>
-    </ErrorBoundary>
-  </React.StrictMode>
-);
+const root = ReactDOM.createRoot(document.getElementById('root'));
+const isDesignLabRoute = window.location.pathname.replace(/\/$/, '') === '/design-lab';
+const renderDesignLab = isDesignLabRoute || (import.meta.env.DEV && !import.meta.env.VITE_SUPABASE_URL);
+
+// Keep the concept lab isolated. In a dev checkout without Supabase config,
+// make it the root preview so the mobile Arena pane opens directly to the lab.
+// Production builds and configured development runs keep the app at /.
+Promise.all(renderDesignLab
+  ? [import('./src/design-lab/DesignLab.jsx')]
+  : [import('framer-motion'), import('./src/app/App.jsx')]
+).then((modules) => {
+  const page = renderDesignLab
+    ? React.createElement(modules[0].DesignLab)
+    : React.createElement(modules[0].LazyMotion, { features: modules[0].domAnimation }, React.createElement(modules[1].default));
+  root.render(
+    <React.StrictMode>
+      <ErrorBoundary>{page}</ErrorBoundary>
+    </React.StrictMode>
+  );
+}).catch((error) => {
+  console.error('[RankVolt] Unable to start preview', error);
+  root.render(<div style={{ padding: 24, fontFamily: 'sans-serif' }}>Unable to load this preview. Please refresh.</div>);
+});

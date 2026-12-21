@@ -511,7 +511,7 @@ export function OwnerAdminStudio({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="rv-admin-studio space-y-5">
       <div>
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-2xl font-extrabold tracking-tight">Admin Studio</h1>
@@ -526,7 +526,7 @@ export function OwnerAdminStudio({
         </p>
       </div>
 
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+      <div className="rv-admin-tabs flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
         {[
           { id: 'users', label: `Students & Analytics${usersStatus === 'ok' ? ` (${userStats.totalUsers})` : ''}` },
           { id: 'upload-tests', label: 'Upload Tests' },

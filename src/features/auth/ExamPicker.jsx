@@ -15,7 +15,7 @@ export function ExamPicker({ user, isOwner = false, isDark, onToggleTheme, onCon
   const pickedExam = EXAMS.find((e) => e.id === picked) || null;
 
   return (
-    <div className="min-h-[100dvh] w-full px-4 py-8">
+    <div className="rv-auth-screen rv-exam-picker min-h-[100dvh] w-full px-4 py-8">
       <div className="max-w-2xl mx-auto space-y-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">

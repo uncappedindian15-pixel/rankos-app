@@ -1799,6 +1799,7 @@ export default function App() {
     <MotionConfig reducedMotion={appState.liteMode ? 'always' : 'user'}>
     <div
       data-theme={appState.theme}
+      data-design="voltage"
       data-accent="soft"
       data-lite={appState.liteMode ? "true" : "false"}
       data-lang={uiLang}
@@ -2127,6 +2128,7 @@ export default function App() {
                 targetExam={targetExam}
                 isDark={isDark}
                 uiLang={uiLang}
+                liteMode={appState.liteMode}
                 onToggleTheme={toggleTheme}
                 onToggleUiLang={toggleUiLang}
                 onToggleLiteMode={toggleLiteMode}

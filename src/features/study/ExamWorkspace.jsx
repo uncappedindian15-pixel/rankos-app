@@ -225,9 +225,9 @@ export function ExamWorkspace({
   const pillarLabel = (p) => (pillarCounts[p.id] !== null ? `${p.label} (${pillarCounts[p.id]})` : p.label);
 
   return (
-    <div className="space-y-4">
+    <div className="rv-exam-workspace space-y-4">
       {/* Header */}
-      <header className="rk-raised p-4 flex items-start gap-3">
+      <header className="rv-workspace-header rk-raised p-4 flex items-start gap-3">
         <button
           type="button"
           onClick={() => { playTick(); onBack?.(); }}

@@ -72,8 +72,8 @@ export function TopBar({
 }) {
   const user = appState?.user || {};
   return (
-    <header className="sticky top-0 z-40 backdrop-blur-md" style={{ background: 'var(--rk-bg-0)', borderBottom: '1px solid var(--rk-border)' }}>
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center gap-2.5">
+    <header className="rv-topbar sticky top-0 z-40 backdrop-blur-md" style={{ background: 'var(--rk-bg-0)', borderBottom: '1px solid var(--rk-border)' }}>
+      <div className="rv-topbar-inner max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center gap-2.5">
         <button
           type="button"
           aria-label="Open navigation menu"
@@ -85,13 +85,13 @@ export function TopBar({
         <button
           type="button"
           onClick={onOpenTargetPicker}
-          className="rk-press rk-focus-ring flex items-center gap-2.5 min-h-[44px] px-1.5 rounded-full text-left"
+          className="rv-brand-switch rk-press rk-focus-ring flex items-center gap-2.5 min-h-[44px] px-1.5 rounded-full text-left"
           aria-label="Active exam. Tap to change."
         >
           <RankvoltMark size={34} />
           <span className="leading-tight min-w-0">
-            <span className="block font-display font-extrabold text-[15px] truncate" style={{ color: 'var(--rk-ink)' }}>RankVolt</span>
-            <span className="block text-[10px] font-bold truncate" style={{ color: 'var(--rk-muted)' }}>
+            <span className="rv-brand-name block font-display font-extrabold text-[15px] truncate" style={{ color: 'var(--rk-ink)' }}>RankVolt</span>
+            <span className="rv-brand-exam block text-[10px] font-bold truncate" style={{ color: 'var(--rk-muted)' }}>
               {targetExam ? targetExam.name : 'Choose your exam'}
             </span>
           </span>
@@ -129,7 +129,7 @@ export function TopBar({
             title="Owner Admin Studio"
             aria-label="Owner Admin Studio"
             onClick={() => { playTick(); onToggleAdmin?.(); }}
-            className={`rk-press rk-focus-ring min-h-[44px] px-3.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 ${isAdminMode ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
+            className={`rv-owner-toggle rk-press rk-focus-ring min-h-[44px] px-3.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 ${isAdminMode ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
           >
             <Shield size={15} aria-hidden="true" /> Studio
           </button>
@@ -157,7 +157,7 @@ const TAB_ICONS = { home: Home, practice: BookOpen, revise: Layers, insights: Ba
 
 export function LeftRail({ navTabs, activeTab, mistakesCount = 0, onSelectTab, onOpenDrawer }) {
   return (
-    <aside aria-label="Primary" className="hidden lg:flex fixed left-0 top-0 bottom-0 w-[96px] z-40 flex-col items-center py-4 gap-2" style={{ background: 'var(--rk-bg-0)', borderRight: '1px solid var(--rk-border)' }}>
+    <aside aria-label="Primary" className="rv-rail hidden lg:flex fixed left-0 top-0 bottom-0 w-[96px] z-40 flex-col items-center py-4 gap-2" style={{ background: 'var(--rk-bg-0)', borderRight: '1px solid var(--rk-border)' }}>
       <RankvoltMark size={40} />
       <nav className="flex flex-col gap-1.5 mt-6 w-full px-2.5" aria-label="Sections">
         {(navTabs || []).map((tab) => {
@@ -169,7 +169,7 @@ export function LeftRail({ navTabs, activeTab, mistakesCount = 0, onSelectTab, o
               type="button"
               onClick={() => { playTick(); onSelectTab?.(tab.id); }}
               aria-current={active ? 'page' : undefined}
-              className={`rk-press rk-focus-ring relative min-h-[52px] rounded-[var(--rk-r-md)] flex flex-col items-center justify-center gap-1 text-[10px] font-extrabold ${active ? '' : ''}`}
+              className={`rv-rail-link rk-press rk-focus-ring relative min-h-[52px] rounded-[var(--rk-r-md)] flex flex-col items-center justify-center gap-1 text-[10px] font-extrabold ${active ? '' : ''}`}
               style={active
                 ? { background: 'var(--rk-action)', color: 'var(--rk-action-text)' }
                 : { color: 'var(--rk-muted)', background: 'var(--rk-surface-1)', border: '1px solid var(--rk-border)' }}
@@ -206,7 +206,7 @@ export function MobileDock({ navTabs, activeTab, selectedExamId, mistakesCount =
   return (
     <nav
       aria-label="Bottom navigation"
-      className="lg:hidden fixed bottom-0 inset-x-0 z-40"
+      className="rv-dock lg:hidden fixed bottom-0 inset-x-0 z-40"
       style={{ background: 'var(--rk-surface-1)', borderTop: '1px solid var(--rk-border)', paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       <div className="grid grid-cols-4 max-w-lg mx-auto px-2 pt-1.5 pb-2">
@@ -219,7 +219,7 @@ export function MobileDock({ navTabs, activeTab, selectedExamId, mistakesCount =
               type="button"
               onClick={() => { playTick(); onSelectTab?.(tab.id); }}
               aria-current={active ? 'page' : undefined}
-              className="rk-press rk-focus-ring relative min-h-[52px] rounded-full flex flex-col items-center justify-center gap-0.5"
+              className="rv-dock-link rk-press rk-focus-ring relative min-h-[52px] rounded-full flex flex-col items-center justify-center gap-0.5"
               style={active ? { background: 'var(--rk-action)', color: 'var(--rk-action-text)' } : { color: 'var(--rk-muted)' }}
             >
               <Icon size={20} aria-hidden="true" />
@@ -281,7 +281,7 @@ export function TargetExamModal({ open, exams, targetExamId, onClose, onSelect }
   return (
     <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/55 p-3">
       <button type="button" aria-label="Close target exam picker" onClick={onClose} className="absolute inset-0 cursor-default" />
-      <div role="dialog" aria-modal="true" aria-label="Choose target exam" className="rk-surface rk-raised w-full max-w-lg max-h-[86vh] overflow-y-auto p-5 space-y-3">
+      <div role="dialog" aria-modal="true" aria-label="Choose target exam" className="rv-dialog rk-surface rk-raised w-full max-w-lg max-h-[86vh] overflow-y-auto p-5 space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="font-display text-base font-extrabold" style={{ color: 'var(--rk-ink)' }}>Target exam</h3>
           <button type="button" onClick={onClose} aria-label="Close target exam picker" className="rk-btn-secondary rk-press rk-focus-ring w-10 h-10 rounded-full flex items-center justify-center"><X size={16} /></button>
@@ -317,7 +317,7 @@ export function AvatarBadgePicker({ open, currentAvatarId, onSelect, onClose, us
   return (
     <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/55 p-3">
       <button type="button" aria-label="Close badge picker" onClick={onClose} className="absolute inset-0 cursor-default" />
-      <div role="dialog" aria-modal="true" aria-label="Choose your badge" className="rk-surface rk-raised w-full max-w-lg p-5 space-y-4">
+      <div role="dialog" aria-modal="true" aria-label="Choose your badge" className="rv-dialog rk-surface rk-raised w-full max-w-lg p-5 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="font-display text-base font-extrabold" style={{ color: 'var(--rk-ink)' }}>Your badge</h3>
           <button type="button" onClick={onClose} aria-label="Close badge picker" className="rk-btn-secondary rk-press rk-focus-ring w-10 h-10 rounded-full flex items-center justify-center"><X size={16} /></button>
