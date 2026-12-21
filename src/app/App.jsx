@@ -3,6 +3,7 @@ import { m, AnimatePresence, MotionConfig, useReducedMotion } from 'framer-motio
 import { LeftRail, TopBar, MobileDock, ResumeSheet, BrowserEnvBanner, NetworkStatus, TargetExamModal, AvatarBadgePicker, ConfirmModal, InstallSheet } from './Shell.jsx';
 import { LoginScreen } from '../features/auth/LoginScreen.jsx';
 import { ExamPicker } from '../features/auth/ExamPicker.jsx';
+import { formatOAuthCallbackError, getOAuthCallbackError } from '../features/auth/oauthCallback.js';
 import { getBrowserEnv } from '../utils/browserEnv';
 import { ScrollToTopPill, SculptedEmptyState, AppToast } from '../design-system/primitives.jsx';
 import { playTick } from '../shared/sound.js';
@@ -558,6 +559,7 @@ export default function App() {
     setAuthChecking(false);
   }, []);
   const [googleSigningIn, setGoogleSigningIn] = useState(false);
+  const [googleSignInError, setGoogleSignInError] = useState('');
   const [cloudStatus, setCloudStatus] = useState('checking'); // 'checking' | 'live' | 'fallback'
   const [profileReadyUid, setProfileReadyUid] = useState(null);
   const [profileLoadError, setProfileLoadError] = useState(false);
@@ -888,6 +890,13 @@ export default function App() {
   // Profile/catalog reads remain background work after the shell is visible.
   useEffect(() => {
     let mounted = true;
+    const oauthError = getOAuthCallbackError(window.location);
+    if (oauthError) {
+      // Don't leave provider error details (or callback parameters) in the address bar.
+      try { window.history.replaceState({}, '', window.location.pathname); } catch { /* history may be unavailable */ }
+      setGoogleSignInError(formatOAuthCallbackError(oauthError));
+    }
+
     const resolveInitialAuth = () => {
       if (initialAuthResolvedRef.current) return;
       initialAuthResolvedRef.current = true;
@@ -1009,7 +1018,7 @@ export default function App() {
       }
       unsub();
     };
-  }, [finishInitialBoot, refreshCloudCatalog]);
+  }, [finishInitialBoot, refreshCloudCatalog, showToast]);
 
   // Debounced Student Profile Sync to Firestore users/{uid} (only after profile load finishes)
   const profileSyncTimerRef = useRef(null);
@@ -1124,6 +1133,7 @@ export default function App() {
   const handleGoogleSignIn = async () => {
     if (googleSigningIn) return;
     setGoogleSigningIn(true);
+    setGoogleSignInError('');
     try {
       const userObj = await authService.signInWithGoogle();
       // Only a settled, normalized identity may enter app state — the OAuth
@@ -1137,7 +1147,7 @@ export default function App() {
       if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
         showToast('Google Sign-In cancelled', 'info');
       } else {
-        showToast(err?.message || 'Google Sign-In failed. Please retry.', 'error');
+        setGoogleSignInError(formatOAuthCallbackError({ error_code: code, message: err?.message }));
       }
     } finally {
       setGoogleSigningIn(false);
@@ -1828,6 +1838,7 @@ export default function App() {
           onToggleTheme={toggleTheme}
           onGoogleSignIn={handleGoogleSignIn}
           signingIn={googleSigningIn}
+          authError={googleSignInError}
           onOpenLegal={(which) => setLegalModal(which)}
           GoogleGIconComponent={GoogleGIcon}
         />

@@ -15,7 +15,7 @@ const PILLARS = [
   { icon: Layers, label: 'Notes & flashcards' },
 ];
 
-export function LoginScreen({ isDark, onToggleTheme, onGoogleSignIn, signingIn = false, onOpenLegal }) {
+export function LoginScreen({ isDark, onToggleTheme, onGoogleSignIn, signingIn = false, authError = '', onOpenLegal }) {
   return (
     <div className="rv-auth-screen rv-login-screen min-h-[100dvh] w-full flex flex-col items-center justify-center px-4 py-10 relative">
       <button
@@ -61,6 +61,12 @@ export function LoginScreen({ isDark, onToggleTheme, onGoogleSignIn, signingIn =
             {signingIn ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : null}
             {signingIn ? 'Signing in…' : 'Continue with Google'}
           </button>
+
+          {authError ? (
+            <p className="pill-coral rounded-[var(--rk-r-sm)] p-3 text-xs font-semibold leading-relaxed" role="alert" aria-live="assertive">
+              {authError}
+            </p>
+          ) : null}
 
           <p className="text-[11px] text-center leading-relaxed" style={{ color: 'var(--rk-muted)' }}>
             <ShieldCheck size={12} className="inline -mt-0.5 mr-1" aria-hidden="true" />

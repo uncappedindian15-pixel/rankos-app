@@ -19,7 +19,8 @@ const OWNER_EMAIL = 'pushpendrasinghnitharwal@gmail.com';
 // Mutable harness shared with the vi.mock factories (hoisted).
 const h = vi.hoisted(() => ({
   loggedIn: false,
-  profile: null
+  profile: null,
+  signInError: null
 }));
 
 vi.mock('../src/lib/supabase', () => {
@@ -67,7 +68,10 @@ vi.mock('../src/lib/supabase', () => {
     OWNER_EMAIL: OWNER,
     supabase: client,
     getSupabase: () => client,
-    signInWithGoogle: async () => null,
+    signInWithGoogle: async () => {
+      if (h.signInError) throw h.signInError;
+      return null;
+    },
     getAuthSession: async () => (h.loggedIn ? { user: authUser } : null),
     getAccessToken: async () => 'test-access-token',
     onAuthStateChange: (callback) => {
@@ -134,6 +138,7 @@ const noCrash = () => {
 beforeEach(() => {
   h.loggedIn = false;
   h.profile = null;
+  h.signInError = null;
 });
 
 afterEach(() => {
@@ -161,6 +166,28 @@ describe('logged-out → Google Login only (no guest mode)', () => {
     expect(screen.queryByText('Hello,')).toBeNull();
 
     // Crash-free.
+    noCrash();
+  });
+});
+
+describe('Google sign-in failures stay visible and actionable', () => {
+  it('shows a callback error after returning from OAuth and removes it from the URL', async () => {
+    window.history.replaceState({}, '', '/?error=access_denied&error_description=User%20cancelled');
+    renderApp();
+
+    const alert = await screen.findByRole('alert', undefined, { timeout: 5000 });
+    expect(alert.textContent).toMatch(/Google sign-in was cancelled/i);
+    expect(window.location.search).toBe('');
+    noCrash();
+  });
+
+  it('shows a persistent message when starting Google sign-in throws', async () => {
+    h.signInError = Object.assign(new Error('Google Sign-In is not enabled yet'), { code: 'auth/provider-not-enabled' });
+    renderApp();
+    fireEvent.click(await screen.findByRole('button', { name: 'Continue with Google' }));
+
+    const alert = await screen.findByRole('alert', undefined, { timeout: 5000 });
+    expect(alert.textContent).toMatch(/Google sign-in is unavailable/i);
     noCrash();
   });
 });
