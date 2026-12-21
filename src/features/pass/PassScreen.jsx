@@ -26,17 +26,17 @@ export function PassScreen({ settings, onBack, onCheckout, hasPass = false }) {
   return (
     <main className="space-y-4 pb-8" aria-label="RankVolt Pass">
       <button type="button" onClick={onBack} className="rk-btn-secondary min-h-[44px] rounded-full px-4 text-xs font-extrabold inline-flex items-center gap-2"><ArrowLeft size={15} /> Back to training</button>
-      <section className="rk-raised overflow-hidden p-5 sm:p-7 space-y-4">
+      <section className="rv-pass-hero rk-raised overflow-hidden p-5 sm:p-7 space-y-4">
         <span className="rk-chip-soft" data-active="true"><Sparkles size={13} /> FOUNDING ASPIRANT OFFER</span>
         <h1 className="font-display text-3xl sm:text-4xl font-extrabold" style={{ color: 'var(--rk-ink)' }}>Your preparation. <span style={{ color: 'var(--rk-accent)' }}>No ceiling.</span></h1>
         <p className="max-w-2xl text-sm leading-relaxed" style={{ color: 'var(--rk-muted)' }}>One RankVolt Pass unlocks the complete study system across all five Defence and Aviation exams.</p>
         <div className="grid sm:grid-cols-2 gap-3">
-          <button type="button" onClick={() => offerAction('pass_3m')} className="rk-inset p-4 rounded-2xl text-left">
+          <button type="button" onClick={() => offerAction('pass_3m')} className="rv-pass-offer rk-inset p-4 rounded-2xl text-left">
             <span className="block text-xs font-extrabold" style={{ color: 'var(--rk-muted)' }}><s>₹499</s> &nbsp; FOUNDING PRICE</span>
             <span className="block font-mono-num text-3xl font-black" style={{ color: 'var(--rk-ink)' }}>₹{price3m}</span>
             <span className="block text-sm font-extrabold">3 Months · unlock everything</span>
           </button>
-          <button type="button" onClick={() => offerAction('pass_1y')} className="rk-raised p-4 rounded-2xl text-left" style={{ outline: '2px solid var(--rk-accent)' }}>
+          <button type="button" onClick={() => offerAction('pass_1y')} className="rv-pass-offer rk-raised p-4 rounded-2xl text-left" style={{ outline: '2px solid var(--rk-gold)' }}>
             <span className="block text-xs font-extrabold" style={{ color: 'var(--rk-muted)' }}><s>₹999</s> &nbsp; BEST VALUE</span>
             <span className="block font-mono-num text-3xl font-black" style={{ color: 'var(--rk-ink)' }}>₹{price1y}</span>
             <span className="block text-sm font-extrabold">1 Year · about ₹21/month</span>

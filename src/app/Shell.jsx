@@ -212,7 +212,7 @@ export function MobileDock({ navTabs, activeTab, selectedExamId, mistakesCount =
       <div className="grid grid-cols-4 max-w-lg mx-auto px-2 pt-1.5 pb-2">
         {(navTabs || []).map((tab) => {
           const Icon = tab.icon || TAB_ICONS[tab.id] || Home;
-          const active = activeTab === tab.id || (Boolean(selectedExamId) && tab.id === 'practice');
+          const active = activeTab === tab.id;
           return (
             <button
               key={tab.id}

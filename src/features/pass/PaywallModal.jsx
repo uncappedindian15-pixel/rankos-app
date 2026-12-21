@@ -56,7 +56,7 @@ export function PaywallModal({ testTitle, test, settings, onClose, onPayOnline, 
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-            className="relative rk-raised w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-6 space-y-4 max-h-[92dvh] overflow-y-auto"
+            className="rv-paywall-sheet relative rk-raised w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-6 space-y-4 max-h-[92dvh] overflow-y-auto"
           >
             <div className="flex items-start justify-between gap-2">
               <span className="rk-inset w-12 h-12 rounded-full flex items-center justify-center shrink-0" style={{ color: 'var(--rk-accent)' }}>

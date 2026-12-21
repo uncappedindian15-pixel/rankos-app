@@ -72,9 +72,9 @@ function attemptPct(attempt) {
 
 function FreeProBadge({ free }) {
   return free ? (
-    <span className="rk-chip-soft shrink-0" data-active="true" style={{ minHeight: 26, padding: '2px 10px', fontSize: 10 }}>FREE</span>
+    <span className="rv-access-badge rv-access-free shrink-0" style={{ minHeight: 26, padding: '2px 10px', fontSize: 10 }}>FREE</span>
   ) : (
-    <span className="rk-chip-soft shrink-0" style={{ minHeight: 26, padding: '2px 10px', fontSize: 10 }}>
+    <span className="rv-access-badge rv-access-pro shrink-0" style={{ minHeight: 26, padding: '2px 10px', fontSize: 10 }}>
       <Lock size={11} aria-hidden="true" /> PRO
     </span>
   );

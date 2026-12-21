@@ -71,6 +71,7 @@ import {
   Globe,
   Scale,
   Smartphone,
+  ShieldCheck,
 } from 'lucide-react';
 
 const UI_I18N = {
@@ -2061,6 +2062,8 @@ export default function App() {
                 isDark={isDark}
                 onOpenExam={openExamSurface}
                 onOpenPass={() => { resetSubviewState(); setSpecialView('pass'); }}
+                passSettings={passSettings}
+                showPassPromo={previewAsFreeStudent || (!isOwner && subscriptionState(mySubscription).status !== 'active')}
                 onStartTest={(test, mode) => startTestSession(test, mode, 'home')}
                 onViewAttempt={(attempt) => setScorecardAttempt(attempt)}
                 onGoRevise={() => selectPrimaryTab('revise')}
@@ -2306,7 +2309,7 @@ export default function App() {
                 animate={{ x: 0 }}
                 exit={{ x: -320 }}
                 transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
-                className="rounded-l-none rounded-r-rk-lg w-[314px] max-w-[86vw] h-full flex flex-col overflow-hidden border-r"
+                className="rv-menu-drawer rounded-l-none rounded-r-rk-lg w-[314px] max-w-[86vw] h-full flex flex-col overflow-hidden border-r"
                 style={{
                   willChange: 'transform',
                   backgroundColor: isDark ? '#090C14' : '#FFFFFF',
@@ -2380,18 +2383,18 @@ export default function App() {
                 </div>
 
                 {/* Scrollable Drawer Sections (100% Unified Platinum Sapphire / NOVA Obsidian Tokens) */}
-                <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-5">
+                <div className="rv-menu-drawer-scroll flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-5">
                   {/* Section 1: Study Hub */}
                   <div className="space-y-1">
                     <p className="px-3 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--rk-muted)]">Study Hub</p>
                     {[
                       { label: 'Home Dashboard', icon: Home, active: activeTab === 'home' && !selectedExamId && !specialView, onClick: () => { playTick(); selectPrimaryTab('home'); } },
-                      { label: 'Practice', icon: BookOpen, active: activeTab === 'practice' && !specialView, onClick: () => { playTick(); selectPrimaryTab('practice'); } },
+                      { label: 'Practice', icon: BookOpen, active: activeTab === 'practice' && !selectedExamId && !specialView, onClick: () => { playTick(); selectPrimaryTab('practice'); } },
                       { label: `All Exams (${appState.exams.length} Defence & Aviation)`, icon: Compass, active: activeTab === 'exams' && !selectedExamId && !specialView, onClick: () => { playTick(); selectPrimaryTab('exams'); } },
-                      { label: 'Mock Tests', icon: Play, active: Boolean(selectedExamId) && examInnerTab === 'mock', onClick: () => { playTick(); openExamSurface(targetExam.id, 'mock', 'chapter'); } },
-                      { label: 'PYQ Vault', icon: BookOpen, active: Boolean(selectedExamId) && examInnerTab === 'pyq', onClick: () => { playTick(); openExamSurface(targetExam.id, 'pyq'); } },
-                      { label: 'Short Notes Library', icon: FileText, active: Boolean(selectedExamId) && examInnerTab === 'notes', onClick: () => { playTick(); openExamSurface(targetExam.id, 'notes'); } },
-                      { label: 'Flashcards', icon: Sparkles, active: Boolean(selectedExamId) && examInnerTab === 'cards', onClick: () => { playTick(); openExamSurface(targetExam.id, 'cards'); } }
+                      { label: 'Mock Tests', icon: Play, active: Boolean(selectedExamId) && examInnerTab === 'mock' && !specialView, onClick: () => { playTick(); openExamSurface(targetExam.id, 'mock', 'chapter'); } },
+                      { label: 'PYQ Vault', icon: BookOpen, active: Boolean(selectedExamId) && examInnerTab === 'pyq' && !specialView, onClick: () => { playTick(); openExamSurface(targetExam.id, 'pyq'); } },
+                      { label: 'Short Notes Library', icon: FileText, active: Boolean(selectedExamId) && examInnerTab === 'notes' && !specialView, onClick: () => { playTick(); openExamSurface(targetExam.id, 'notes'); } },
+                      { label: 'Flashcards', icon: Sparkles, active: Boolean(selectedExamId) && examInnerTab === 'cards' && !specialView, onClick: () => { playTick(); openExamSurface(targetExam.id, 'cards'); } }
                     ].map((row) => {
                       const Icon = row.icon;
                       return (
@@ -2420,7 +2423,6 @@ export default function App() {
                     <p className="px-3 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--rk-muted)]">Power Tools &amp; Revision</p>
                     {[
                       { label: 'Mistake Vault', icon: AlertTriangle, active: activeTab === 'revise' && reviseSegment === 'mistakes' && !specialView, badge: appState.mistakes.length > 0 ? String(appState.mistakes.length) : null, onClick: () => { playTick(); selectPrimaryTab('revise'); } },
-                      { label: '3D Formula Flashcards', icon: Layers, active: activeTab === 'revise' && reviseSegment === 'flashcards' && !specialView, onClick: () => { playTick(); selectPrimaryTab('revise'); setReviseSegment('flashcards'); } },
                     ].map((row) => {
                       const Icon = row.icon;
                       return (
@@ -2466,6 +2468,18 @@ export default function App() {
                     </button>
                   </div>
 
+                  <div className="space-y-1">
+                    <button
+                      type="button"
+                      onClick={() => { playTick(); resetSubviewState(); setSpecialView('pass'); setIsDrawerOpen(false); }}
+                      aria-current={specialView === 'pass' ? 'page' : undefined}
+                      className={`rv-menu-item w-full px-3 py-2.5 rounded-rk-sm flex items-center justify-between gap-2 text-xs font-bold transition-colors border ${specialView === 'pass' ? 'bg-[var(--rk-surface-2)] border-[var(--rk-border-strong)] text-[var(--rk-ink)]' : 'border-transparent text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'}`}
+                    >
+                      <span className="flex items-center gap-3 min-w-0"><ShieldCheck size={16} className="text-[var(--rk-gold-ink)] shrink-0" /><span>RankVolt Pass</span></span>
+                      <span className="rv-menu-pass-badge">PRO</span>
+                    </button>
+                  </div>
+
                   {/* Section 4: STRICTLY OWNER ONLY */}
                   {isOwner && (
                     <div className="space-y-1.5 pt-1">
@@ -2487,7 +2501,7 @@ export default function App() {
                 </div>
 
                 {/* Drawer Bottom Footer */}
-                <div className="p-3.5 border-t border-[var(--rk-border)] space-y-2 shrink-0">
+                <div className="rv-menu-drawer-footer p-3.5 border-t border-[var(--rk-border)] space-y-2 shrink-0">
                   {!isInstalledPwa && !browserEnv.isInAppBrowser && (
                     <button
                       type="button"
