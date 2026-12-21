@@ -1,0 +1,522 @@
+# RankVolt v2 — Redesign Blueprint & Living Tracker
+
+> **Brand:** RankVolt · **Positioning:** India's cleanest, fastest Defence & Aviation
+> Officer Exam Prep App (AAI JE ATC · AFCAT · ICG AC · UPSC CDS · UPSC NDA).
+> **Scope lock:** the 5 exams only. No NEET/JEE/SSC/Banking/Railways anywhere in v2.
+
+---
+
+## 0. Document control
+
+| Item | Value |
+|---|---|
+| **Current phase** | **Phase 0 — Audit & Master Blueprint (this document)** |
+| **Status** | ⏸️ **STOPPED — awaiting owner approval to start Phase 1** |
+| Repo | `uncappedindian15-pixel/rankos-app` |
+| Working branch (this session) | `arena/7e5ae161-rankos-app`, branched from `53a8edc` (`main`) |
+| Base commit audited | `53a8edc` (plus read-only live-state checks, see §3) |
+| Production DB | Supabase Free project **`rankvolt`** (`ap-south-1`/Mumbai, PG 17, `ACTIVE_HEALTHY`) — **read-only inspected; nothing modified** |
+| Owner Admin (locked) | `pushpendrasinghnitharwal@gmail.com` (`OWNER_EMAIL` in `src/lib/supabase.ts`, `is_admin()` in Postgres — already consistent) |
+
+**Branch guardrail (read before Phase 1).** The owner asked for a fresh
+`redesign/rankvolt-v2` branch and "never merge to `main` without explicit approval".
+This Arena session is pinned to `arena/7e5ae161-rankos-app` and cannot switch/create
+branches, so **all v2 work will land here as regular commits**; nothing is merged to
+`main`, pushed to production, or applied to live Supabase without the owner's explicit
+per-phase approval. If the owner wants the literal `redesign/rankvolt-v2` branch name,
+that needs a separate session/landing step before Phase 1 code starts. *(Decision D0.)*
+
+**Hard rules honoured so far:** Phase 0 = audit + this file only. No app code changed,
+no Supabase writes, no merges, no production deploys in this phase.
+
+---
+
+## 1. Verified stack (audited, not assumed)
+
+| Layer | Reality in repo |
+|---|---|
+| Framework | React 18.3.1 + Vite 6.4, JSX (no TSX app code), PWA (`sw.js`, `manifest.json`, `public/preboot.js`) |
+| Styling | Tailwind 3.4 (`darkMode: 'class'`) + CSS variables `--rk-*` (401 references in `index.css` alone) |
+| Motion | `framer-motion` 11 via `LazyMotion`/`domAnimation` in `main.jsx` (already the light way) |
+| Icons | `lucide-react` (manual chunk `icons-*.js`) |
+| Math | **KaTeX is NOT an npm dependency.** `src/shared/content.jsx` lazy-loads `katex@0.16.11` JS+CSS from `cdn.jsdelivr.net` at first `$…$` render. CSP in `vercel.json` already allows jsDelivr. *(Decision D2.)* |
+| Backend | Supabase JS v2 (`@supabase/supabase-js`), anon/publishable key only in browser — **no `service_role` anywhere in frontend** (verified) |
+| Offline | IndexedDB wrapper `src/lib/idbCache.ts` — versioned `{version, data}` entries in DB `rankvolt-cache`, localStorage fallback |
+| Fonts | `@fontsource/*` self-hosted (Plus Jakarta Sans, Space Grotesk, JetBrains Mono, Instrument Serif, Noto Sans Devanagari) |
+| Push | OneSignal v16 lazy-injected from `App.jsx` + `OneSignalSDKWorker.js` *(Decision D3: keep or strip)* |
+| Tests | `npm test` = Node test runner (`tests/*.test.js`, 11 tests) + Vitest/jsdom (`tests/appRendering.test.jsx`, 2 tests) |
+| Lint | ESLint 9 flat config (`eslint.config.js`), `no-undef: error` |
+| CI | GitHub Actions keep-alive only (`.github/workflows/supabase-keepalive.yml`, every 3 days) |
+| Hosting | Vercel SPA (`vercel.json`: SPA rewrite + strict CSP/HSTS headers) |
+| Payments plumbing | CSP already permits Razorpay checkout frames/scripts; **no Razorpay code exists yet** (`.env.example` has `VITE_RAZORPAY_KEY_ID` placeholder) |
+
+Local files live at repo **root** (Vite root): `App.jsx` (266 KB), `main.jsx`,
+`index.css`, `index.html`, `sw.js`, `manifest.json`. Phase 1 moves app code under
+`src/` while keeping `index.html` at root.
+
+---
+
+## 2. Phase 0 QA gate — measured results (2026-12-21, this machine)
+
+Fresh `npm ci` → lint → test → build. **No changes were made to source to get these.**
+
+| Gate | Result | Detail |
+|---|---|---|
+| ESLint (`no-undef` across `src/`) | ⚠️ **2 errors / 406 warnings** (408 problems) | **Zero `no-undef` in real app code.** The 2 errors are config artefacts: (1) `OneSignalSDKWorker.js` — `importScripts is not defined` (service-worker globals missing from flat config); (2) `tests/appRendering.test.jsx` — `Definition for rule 'import/first' was not found` (stale eslint-disable for a plugin that isn't installed). 406 warnings are overwhelmingly `no-unused-vars` in `src/ultra/*` + `App.jsx`. |
+| `npm test` | ✅ **13/13 pass** | Node suite 11/11; Vitest 2/2: logged-out → login screen only (no guest/dashboard), logged-in + **empty DB** → every tab renders with **zero ErrorBoundary crashes**. Two harmless React DOM warnings (`stroke-width`/`stroke-linejoin` attributes in preboot SVG). |
+| `npm run build` | ✅ **passes in 5.6 s** | Entry `index-*.js` **264.7 KB / 75.8 KB gz** · `supabase-*.js` 232.7 KB / 60.8 gz · `vendor` (React) 134.7 / 43.2 gz · `motion` 81.5 / 29.0 gz · lazy `OwnerAdminStudio` 55.0 KB, `TestEngine` 36.3 KB, `Scorecard` 24.4 KB · CSS 98.2 KB / 19.9 gz. ~35 font files emitted (woff+woff2 pairs; browsers fetch woff2 only). |
+| Mobile 360–390 px + light/dark | ⏸️ **Deferred to Phase 1** | Cannot meaningfully sign off the *new* Soft-UI until it exists. Existing mitigations noted: viewport-rescue reload in `main.jsx`, min 44 px targets, `viewport-fit=cover`, preboot splash. Phase 1 gate adds explicit 360 px overflow + contrast checks per screen. |
+
+**Phase 1 lint exit criteria:** ESLint **0 errors** (fix worker globals + stale disable
+comment in config), warnings burned down as dead files are deleted. Build budget:
+entry JS ≤ 200 KB gz by end of Phase 5, no regression vs today's ~280 KB total gz JS.
+
+---
+
+## 3. Live Supabase audit (read-only — zero writes performed)
+
+Project `rankvolt` (`abqhlzkrbrgoyzsbmwel`, Mumbai, Free). Public schema today:
+
+| Table | Columns (essentials) | Notes |
+|---|---|---|
+| `profiles` | `id` (=auth uid), `email`, `full_name`, `avatar_id`, `selected_exam`, `whatsapp_number`, `total_xp`, `badges jsonb` | RLS: own insert/select/update |
+| `tests` | `id`, `slug` unique, `title`, `exam_id`, `category`, `subject`, `chapter`, `shift_label`, `year`, `duration_mins`, `total_questions`, `positive_marks`, `negative_marks`, `sections_meta jsonb`, `version`, `is_published` | **0 rows at audit time** |
+| `test_payloads` | `test_id` PK/FK, `questions_json jsonb`, `updated_at` | Questions live here, fetched on demand, IDB-cached by `version` |
+| `notes` | `id`, `slug`, `exam_id`, `subject`, `chapter`, `title`, `content_json jsonb`, `version`, `is_published` | **0 rows at audit time** |
+| `attempts` | `id`, `user_id`, `test_id`, `status`, `score`, `max_score`, `accuracy`, `correct/wrong/unattempted_count`, `time_taken_sec`, `remaining_sec`, `answers_json jsonb`, `completed_at` | Answers+per-question times stored inside `answers_json` |
+| `mistake_vault` | `id`, `user_id`, `test_id`, `question_key`, `exam_id`, `subject`, `chapter`, `question_snapshot jsonb`, `is_mastered` | unique `(user_id, question_key)` upsert used by app |
+
+Functions: `get_leaderboard(exam_filter, max_rows)` (SECURITY DEFINER, **XP-ordered —
+not score/rank based**), `handle_new_user()`, `is_admin()` (JWT email == owner),
+`set_updated_at()`. RLS: 14 policies; admin = owner email; students read published
+tests/notes/payloads, own attempts/mistakes/profile only.
+
+**Consequences:** (a) catalog is **empty**, so the 5-exam lock-down needs **no legacy-row
+cleanup in production** (code-side registries are the problem, see §5); (b) every v2
+schema change can be purely **additive**; (c) `selected_exam` is free text — existing
+profiles may hold legacy slugs (e.g. `ssc-cgl`); Phase 1 app logic must force a fresh
+5-exam pick for non-v2 values instead of auto-mapping silently. *(Decision D6.)*
+
+---
+
+## 4. Codebase anatomy (what actually exists today)
+
+### 4.1 `App.jsx` — 5,528 lines, ~266 KB (the monolith)
+
+One file owns: the **28-exam registry** (`INITIAL_EXAMS`, lines ~764–799) and
+`EXAM_CATEGORIES` incl. *Medical & Engg / SSC / Banking / Railways*; the
+**`EXAM_MARKING_SCHEMES`** table for all 28 exams; the **AAI-only chapter registry**
+(`EXAM_CHAPTER_REGISTRY` — 83 chapters, only `aai-je-atc` key exists); AI prompt
+builders + JSON validators for tests/notes; the giant **`ExamDetailScreen`**
+(~lines 3998→EOF: Chapters | PYQs | Full Mocks segments, subject/chapter drill-downs,
+notes reader); the main `App` shell (auth gate, nav state machine `activeTab /
+specialView / selectedExamId / examInnerTab`, onboarding gate, OneSignal init,
+local-state persistence `rankvolt_prod_state_v1`); gamification-flavoured widgets
+(RankJourney, confetti, character avatars incl. `chai_panda`…); and legacy-exam
+copy throughout (legal modal, meta strings, "Govt, NEET & JEE" labels).
+
+### 4.2 `src/ultra/` — 17 files, ~7,100 lines (heavy-motion arcade layer)
+
+| File | Lines | Verdict for v2 |
+|---|---|---|
+| `AuthAndOnboarding.jsx` | 486 | **Rewrite** (Phase 1 login + exam picker; behaviour is right — hard Google gate, no auto-select — skin is not) |
+| `NavigationShell.jsx` | 657 | **Rewrite** (Phase 1 bottom dock + top bar in Soft-UI) |
+| `motion.jsx` | 922 | **Salvage primitives only** (progress ring, empty state); rest deleted. Replace most motion with CSS (transform/opacity only) |
+| `sound.js` | 119 | Keep tiny tick/chime util or drop — *owner call, cheap either way* |
+| `HomeDashboard.jsx` | 395 | **Rewrite** → Mission Cockpit (Phase 1) |
+| `ExamsExperience.jsx` | 250 | **Delete** → replaced by 5-exam switcher + study screens |
+| `ArcadeAndFocus.jsx` | 922 | **Delete** (Speed Blitz, Focus/Pomodoro, leaderboard screen) — out of scope clutter |
+| `CollectorOverlays.jsx` | 424 | **Delete** (avatar showcase, trophy collectors) → one simple toast/confirm (Phase 1 shell) |
+| `CommandPalette.jsx` | 334 | **Delete** (desktop power-toy; zero value on budget Android) |
+| `WarPrimitives.jsx` | 663 | **Delete** (war/arcade primitives) |
+| `ProfileAndRevise.jsx` | 541 | **Salvage** profile bits into new shell/profile (Phase 3); delete as-is |
+| `HomeComponents.jsx` | 154 | Salvage `CatalogEmptyState` pattern into design-system empty state |
+| `ExamCockpitCard.jsx` | 137 | Rewrite as exam card (Phase 1/2) |
+| `StudyHeatmap.jsx` | 235 | Delete in v2 (or fold a tiny streak strip into Progress, Phase 3) |
+| `BrowserEnvBanner.jsx` / `NetworkStatus.jsx` / `InstallBottomSheet.jsx` | 51/44/93 | Keep concepts, rewrite minimal in shell (Phase 1) |
+
+### 4.3 `src/features/` — the salvageable core (keep & evolve)
+
+| File | Lines | State today |
+|---|---|---|
+| `cbt-engine/TestEngine.jsx` (+ `QuestionPalette`, `StopwatchPill`) | 1,218 | **Strong bones:** option **deselect** on re-tap ✅, Eng⇄Hin toggle ✅, Mark-for-Review ✅, palette ✅, resume via `resumeData` + end-time ref (drift-resistant pattern) ✅, per-question timing ✅. Missing: report-typo, bookmark-in-exam, timed-sprint/practice distinction polish. **Evolve in Phase 3, don't rewrite.** |
+| `scorecard/Scorecard.jsx` | 862 | Subject time/accuracy breakdown ✅, filters (All/Correct/Wrong/Skipped/Slowest) partially ✅. **Rank is fake** — percentile estimated from score bands ("99th %ile est."). No You-vs-Avg-vs-Topper, no cutoff bar, no time buckets, no weak-chapter deep links, no Grid/List toggle, no question reattempt. **Major upgrade Phase 3.** |
+| `revise/ReviseSuperHub.jsx` | 615 | Mistake Vault queue ✅ (auto-filled from wrong answers, synced to `mistake_vault`), 3D flip flashcards ✅ (swipe + Got It / Review Again) — **but cards are derived from notes, not real decks**; no server mastery. **Evolve Phase 2/3.** |
+| `admin/OwnerAdminStudio.jsx` | 1,636 | Paste + file-upload JSON deployer for **tests & notes only**, strict validation (validators live in `App.jsx`, keyed to 28 exams), live preview, publish/unpublish, bulk delete, JSON export, users CSV, `version` bump on publish ✅. Missing: drag-drop, flashcards/PYQ/mock as first-class types, `is_free`, Pass Manager, Reports queue. **Modularise Phase 4.** |
+| `progress/ProgressHub.jsx` | 476 | Charts hub — fold into Phase 3 analytics/profile. |
+
+### 4.4 Data & shared layer (keep, split, extend)
+
+- `src/services/backend.js` (945 lines): `authService`/`dbService` facade over the 6
+  tables; `mapTestRow/mapNoteRow/mapAttemptRow`; `beginAttempt` reuses the open
+  `in_progress` row (resume-safe ✅); `completeAttempt` writes score+times into
+  `attempts.answers_json`; leaderboard via `get_leaderboard` RPC. No `block_number`,
+  `is_free`, `is_first_attempt`, pass or report concepts exist **anywhere** (grep-verified).
+- `src/lib/supabase.ts` (226): Google OAuth (`redirectTo: location.origin`), profile
+  helpers, `EXAM_PICKER_OPTIONS` lists **16 exams** (NEET, JEE, SSC, Banking, CTET,
+  UPSC CSE…) — must become the 5. `needsExamPicker()` correctly never auto-selects ✅.
+- `src/lib/idbCache.ts` (246): versioned IDB cache ✅ — extend keys for decks/pass.
+- `src/shared/content.jsx`: bilingual text + KaTeX lazy renderer ✅. `src/app/lazyScreens.jsx`:
+  route-level code-splitting ✅ (keep pattern). `src/app/AppStateContext.jsx`: thin ✅.
+- `src/services/offlineCache.js` + `router.js`: keep router; merge offlineCache into
+  idbCache usage during Phase 2 tidy.
+
+### 4.5 Assets & branding debt
+
+- `public/avatars/` (12 webp, incl. **`doctor-in-making.webp`**) + `public/art/`
+  (6 "nova/platinum" webp) ≈ 484 KB, **all precached by `sw.js`** (`rankvolt-v3`).
+  Prime Phase 1 deletion candidates (precache bloat hurts first paint on 2G/3G).
+- `manifest.json`, `index.html`, `sw.js`, `.env.example` still brand RankVolt as
+  *"Govt Exams, NEET & JEE Prep"* / SSC-SBI-RRB. Phase 1 copy rewrite (non-functional,
+  safe): *"Defence & Aviation Officer Exams — AAI JE, AFCAT, ICG AC, CDS, NDA"*.
+- Three overlapping CSS layers today: `index.css` (1,271 lines) + `tokens.css` (97) +
+  `soft-theme.css` (298, maps `--ds-*`→`--rk-*` under `data-accent="soft"`). Phase 1
+  unifies into **one** token file + Soft-UI utility layer; `--rk-*` names retained
+  during migration to minimise churn in salvaged components.
+
+---
+
+## 5. Product gaps vs the v2 spec (gap register)
+
+| # | Spec requirement | Today | Phase |
+|---|---|---|---|
+| G1 | 5 exams only | 28-exam registry everywhere (App, picker, marking, categories, manifest/meta, prompts, `EXAM_PICKER_OPTIONS`) | 1 |
+| G2 | Exact marking per exam/paper | AAI +1/0 ✅, AFCAT +3/−1 ✅, CDS +1/−0.33 ✅-ish, NDA-Maths +2.5/−0.83 ✅-ish — **but ICG (CGCAT) is missing → falls back to +1/0 (wrong; spec +4/−1)**; NDA-GAT +4/−1.33 & CDS per-paper values don't exist at exam level | 1 (registry) + 2/3 (per-test `sections_meta` authoritative) |
+| G3 | Chapter-wise 20-Q blocks (mastery ladder) | AAI "5-Set × 20Q" ladder exists for **AAI only**; no `block_number` column; other 4 exams have no syllabus registry at all | 2 |
+| G4 | Practice (instant solution) vs Timed Sprint modes | TestEngine has modes plumbing (`practice`/`timed`) but no chapter-block mastery UX | 2/3 |
+| G5 | PYQ Vault (year/shift full + subject-wise) | Sorting/tag helpers exist (`parseShiftMeta`, subject-wise detection); needs vault UX hardening + `content_type` clarity | 2 |
+| G6 | Full-length CBT mocks (TCS-iON grade) | Engine exists (see §4.3); report-typo + bookmark missing; timer needs drift-proof audit | 3 |
+| G7 | Short Notes + KaTeX + "Mark Revised" | Notes reader inside `ExamDetailScreen`; IDB-cached ✅; **no revised/mastered state** (local or server) | 2 |
+| G8 | Flashcard decks (Formulas/Vocab/GK) + mastery loop | Cards derived from notes; no decks table, no persisted mastery | 2 (deck read path) + 3 (progress sync) |
+| G9 | Real 1st-attempt AIR rank & percentile | **Fake band estimates** in Scorecard; leaderboard is XP-based | 3 |
+| G10 | Deep scorecard (vs Avg/Topper, cutoff bar, time buckets, radar→weak blocks, filtered solutions grid/list, question reattempt) | Partial (subject breakdown + basic filters only) | 3 |
+| G11 | Auto Mistake Vault → Revise Hub | Works (wrong+bookmarked flow, `mistake_vault` sync) — keep, polish | 3 |
+| G12 | RankVolt Pass ₹99/₹249, freemium `is_free`, Beta/UPI/Razorpay modes | **Nothing exists** (no table, no gating, no UI) | 4 |
+| G13 | Admin Studio 2.0 (5 content types, drag-drop, Pass Manager, Reports) | Tests+notes only; no pass/reports | 4 |
+| G14 | Report question typo (student→admin queue) | Missing end-to-end | 3 (button) + 4 (queue) |
+
+---
+
+## 6. Target architecture & folder structure (Phase 1+)
+
+Design rules: one exam registry as single source of truth; `App.jsx` shell < ~300 lines;
+features own their data calls; CSS = one design system; heavy screens stay lazy.
+
+```
+index.html                     (stays at root; title/meta/PWA copy → 5 exams)
+src/
+  main.jsx                     (slim: fonts, ErrorBoundary → own file, SW register)
+  app/
+    App.jsx                    (shell: auth gate → onboarding | cockpit; <300 lines)
+    router.js                  (existing hash/query router, extended)
+    lazyScreens.jsx            (existing pattern, re-pointed)
+    providers/                 AuthProvider · ExamProvider · PassProvider (phase-wise)
+  core/
+    exams.js                   ★ THE 5-EXAM REGISTRY (only place exams are defined)
+    syllabi/                   aai-je-atc.js · afcat.js · icg-cgcat.js ·
+                               upsc-cds.js · upsc-nda.js (subjects→chapters→blocks)
+    marking.js                 getEffectiveMarking (per-paper aware)
+    config.js                  PASS_CONFIG { price3m: 99, price1y: 249,
+                                             mode: 'beta'|'manual_upi'|'razorpay' }
+    session.js                 login persistence + safety (from sessionSafety)
+  data/
+    supabase.ts                (kept; picker trimmed to 5 via core/exams.js)
+    idbCache.ts                (kept; + deck/pass cache keys)
+    tests.js                   catalog + payload fetch (versioned IDB)
+    notes.js  decks.js  attempts.js  mistakes.js
+    leaderboard.js             (1st-attempt RPCs, Phase 3)
+    pass.js                    (Phase 4)   reports.js (Phase 3/4)   admin.js (Phase 4)
+    backend.js                 (compatibility facade during migration, deleted by Phase 4)
+  design-system/
+    tokens.css                 (★ unified Light+Dark tokens; replaces 3-layer stack)
+    soft-ui.css                (Neumorphism 2.0: raised/inset/pressed surfaces)
+    primitives.jsx             (Button, Surface, Chip, Sheet, Skeleton, EmptyState…)
+    RichMathText               (KaTeX renderer — from shared/content.jsx)
+  features/
+    auth/        LoginScreen · ExamPicker (no auto-select, ever)
+    home/        MissionCockpit (5-exam switcher, continue-study, today's target)
+    study/       BlockList (20-Q ladder+mastery) · PyqVault · MockList ·
+                 NotesViewer ("Mark Revised") · Flashcards (3D flip, SR loop)
+    exam/        TestEngine (evolved) · QuestionPalette · ExamClock (drift-proof)
+    analytics/   Scorecard (deep) · MistakeVault/ReviseHub · ProgressHub
+    pass/        PassPage · PaywallGate (is_free-aware) · ManualUpiFlow
+    admin/       StudioShell · Deployer (5 types) · ContentManager ·
+                 PassManager · ReportsQueue
+  shared/        sessionSafety · testUtils · format helpers (kept)
+public/          art/avatars pruned (Phase 1 decision D4); preboot.js kept
+tests/           existing suites + per-phase additions (empty-DB render per exam/tab)
+supabase/migrations/   ★ versioned SQL in repo; applied ONLY after owner approval
+REDESIGN.md      (this file — living tracker, updated every phase)
+```
+
+Migration safety: salvaged components keep `--rk-*` variable names until their feature
+phase rewrites them, so tokens.css can carry both old aliases and new Soft-UI tokens
+without a big-bang break. `backend.js` facade stays until `data/*.js` services cover
+all call sites feature-by-feature.
+
+---
+
+## 7. The 5 exams — canonical registry spec (Phase 1 implements exactly this)
+
+Slugs preserved from today (DB compatibility). Marking at **paper** level; the stored
+per-test `positive_marks`/`negative_marks` + `sections_meta` remain authoritative when
+present, registry is the fallback.
+
+| Slug | Exam | Papers (Qs · mins · marking) |
+|---|---|---|
+| `aai-je-atc` | AAI JE (ATC) — Junior Executive (Air Traffic Control) | Single paper · 120 Qs · 120 min · **+1 / 0** |
+| `afcat` | AFCAT — Air Force Common Admission Test | Single paper · 100 Qs · 120 min · **+3 / −1** |
+| `icg-cgcat` | ICG AC (CGCAT) — Assistant Commandant | Single paper · 100 Qs · 120 min · **+4 / −1** |
+| `upsc-cds` | UPSC CDS (IMA/INA/AFA + OTA tracks) | English 120 · GK 120 · Elementary Maths 100 · 120 min each · **+1 / −⅓ per paper** (OTA: Eng+GK only) |
+| `upsc-nda` | UPSC NDA & NA | Maths 120 · 150 min · **+2.5 / −0.83**; GAT 150 · 150 min · **+4 / −1.33** |
+
+Syllabus registries for AFCAT / ICG / CDS / NDA must be drafted in Phase 2 from the
+latest official notifications (marked **DRAFT — owner to confirm** before content
+production); AAI's existing 83-chapter registry is carried over as-is.
+
+---
+
+## 8. Additive Supabase plan (DRAFT SQL — nothing applied without approval)
+
+Free-plan safe: no new extensions, no realtime/storage buckets, indexes only where
+queries filter. Each item ships as a dated file in `supabase/migrations/` and is
+applied via the connector only after the owner approves that phase.
+
+### 8.1 `tests` — block ladder, freemium, benchmarks (Phase 2 + 4)
+```sql
+alter table public.tests
+  add column if not exists content_type text not null default 'mock_full'
+    check (content_type in ('block','pyq_full','pyq_subject','mock_full')),
+  add column if not exists block_number int,              -- 1..5 within a chapter (20-Q ladder)
+  add column if not exists paper text,                    -- 'nda-maths'|'nda-gat'|'cds-eng'|… (null = single-paper exam)
+  add column if not exists track text,                    -- 'ima'|'ota'|… (CDS; else null)
+  add column if not exists is_free boolean not null default false,
+  add column if not exists cutoff_benchmark numeric;      -- reference cutoff for scorecard bar (nullable)
+create index if not exists tests_exam_block_idx
+  on public.tests (exam_id, content_type, subject, chapter, block_number);
+create index if not exists tests_exam_published_idx
+  on public.tests (exam_id, is_published);
+-- Phase 4 (separate migration, after confirming zero legacy rows):
+-- alter table public.tests add constraint tests_exam_lock
+--   check (exam_id in ('aai-je-atc','afcat','icg-cgcat','upsc-cds','upsc-nda'));
+```
+
+### 8.2 `notes` — freemium + revised state (Phase 2/4)
+```sql
+alter table public.notes add column if not exists is_free boolean not null default false;
+create table if not exists public.note_progress (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  note_id uuid not null references public.notes(id) on delete cascade,
+  revised_at timestamptz not null default now(),
+  primary key (user_id, note_id));
+alter table public.note_progress enable row level security;
+-- RLS: own-all (same pattern as mistake_vault)
+```
+
+### 8.3 `flashcard_decks` + mastery (Phase 2 tables, Phase 3 sync)
+```sql
+create table if not exists public.flashcard_decks (
+  id uuid primary key default gen_random_uuid(),
+  exam_id text not null, slug text not null,
+  title text not null, subject text, category text not null default 'formula'
+    check (category in ('formula','vocab','gk')),
+  cards_json jsonb not null default '[]'::jsonb,   -- [{front, back}] bilingual-ready
+  is_free boolean not null default false,
+  is_published boolean not null default true,
+  version int not null default 1,
+  created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
+  unique (exam_id, slug));
+create table if not exists public.flashcard_progress (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  deck_id uuid not null references public.flashcard_decks(id) on delete cascade,
+  card_key text not null, status text not null check (status in ('known','again')),
+  updated_at timestamptz not null default now(),
+  primary key (user_id, deck_id, card_key));
+-- RLS: decks published-read/admin-write (mirror notes); progress own-all.
+```
+
+### 8.4 `attempts` — official first-attempt semantics (Phase 3)
+```sql
+alter table public.attempts
+  add column if not exists is_first_attempt boolean not null default false,
+  add column if not exists attempt_kind text not null default 'official'
+    check (attempt_kind in ('official','reattempt','practice','sprint','mistake_drill'));
+-- exactly one official first attempt per (user, test):
+create unique index if not exists attempts_one_first_idx
+  on public.attempts (user_id, test_id) where is_first_attempt;
+-- Backfill (run once, in the same approved migration; catalog was empty at audit):
+-- update … set is_first_attempt = (row is the earliest completed attempt per user+test)
+```
+App-side rule (`data/attempts.js`): on completion, `is_first_attempt = true` only if no
+prior `completed` attempt exists for that (user, test); in-exam **Question Reattempt
+Mode** and unlimited retries write `attempt_kind='reattempt'` and never touch rank.
+Per-question times already live in `answers_json.questionTimes` — scorecard buckets
+compute client-side from them; no new columns needed for timings.
+
+### 8.5 Privacy-safe rank RPCs (Phase 3) — replace fake estimates
+```sql
+-- get_test_leaderboard(p_exam_id text, p_test_id uuid, p_limit int)
+--   SECURITY DEFINER, search_path pinned, returns {rank, full_name, avatar_id,
+--   score, max_score, time_taken_sec, accuracy} — 1st attempts ONLY,
+--   order score desc, time_taken_sec asc. No emails, no ids beyond rank row.
+-- get_my_test_rank(p_test_id uuid) → {my_rank, total_1st_attempts, percentile,
+--   avg_score, top_score, avg_time_sec, top_time_sec} for the scorecard
+--   You-vs-Average-vs-Topper + cutoff bar. Percentile = 100*(attempts below me)/total.
+```
+Old XP-based `get_leaderboard` stays untouched until the new leaderboard UI ships
+(Phase 3), then is deprecated in a follow-up migration. Tie-break = lower time wins
+*(Decision D5 — owner may prefer shared ranks)*.
+
+### 8.6 `subscriptions` — RankVolt Pass (Phase 4, pre-Razorpay)
+```sql
+create table if not exists public.subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  plan text not null check (plan in ('pass_3m','pass_1y')),
+  status text not null default 'active' check (status in ('active','expired','revoked')),
+  source text not null check (source in ('beta','manual_upi','admin_grant','razorpay')),
+  starts_at timestamptz not null default now(),
+  ends_at timestamptz not null,
+  razorpay_order_id text, razorpay_payment_id text,   -- nullable until Razorpay goes live
+  granted_by uuid references auth.users(id),
+  created_at timestamptz not null default now());
+create unique index if not exists subs_one_active_idx
+  on public.subscriptions (user_id) where status = 'active';
+-- RLS: own-read; admin-all via is_admin(). Helper RPC has_active_pass() for gating.
+```
+Pricing/mode live in `core/config.js` (`PASS_CONFIG`: ₹99/3 mo, ₹249/1 yr,
+`mode: 'beta' | 'manual_upi' | 'razorpay'`) — owner-editable by redeploy; a DB
+`app_config` override is a Phase-4 stretch goal, not a blocker. **Enforcement note:**
+`test_payloads` RLS currently lets any signed-in student fetch any published payload,
+so `is_free` gating is client-side until Phase 4 adds a
+`fetch_test_payload(p_test_id)` RPC that checks `is_free OR has_active_pass()` —
+recommended in Phase 4 (the payload is the paid asset; metadata stays openly listable
+for the storefront). Beta mode = everyone pass-active via one seeded `beta` row or a
+config short-circuit; manual-UPI mode = student pays → owner 1-click grant (no
+auto-reconciliation, zero AutoPay).
+
+### 8.7 `question_reports` (Phase 3 button + Phase 4 queue)
+```sql
+create table if not exists public.question_reports (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  test_id uuid references public.tests(id) on delete set null,
+  question_key text not null, question_id text,
+  note text, status text not null default 'open'
+    check (status in ('open','resolved')),
+  admin_note text, created_at timestamptz not null default now(),
+  resolved_at timestamptz);
+-- RLS: insert-own, select-own, admin-all.
+```
+
+All migrations: `enable row level security`, `search_path` pinned on DEFINER
+functions, owner-email admin via existing `is_admin()`, anon key only in frontend. ✅ Free-plan compliant.
+
+---
+
+## 9. Design system direction (Neumorphism 2.0 / Tactile Soft-UI)
+
+One token file, both themes, 360 px-first. Principles locked for Phase 1:
+
+- **Surfaces:** raised (dual soft shadow: light-grey + white) / inset-well / pressed —
+  defined per theme in `soft-ui.css`; **shadows are paint-only, never animated**;
+  motion = transform/opacity only (GPU, 60 fps on budget Android).
+- **Type:** existing self-hosted stack kept (Plus Jakarta Sans UI, Space Grotesk display,
+  JetBrains Mono numerals, Noto Devanagari for Hin). No new webfonts.
+- **Targets:** ≥44 px touch, ≥4.5:1 text contrast both themes, visible `:focus-visible`
+  rings, `prefers-reduced-motion` respected.
+- **Exam identity:** one accent system for all 5 exams (blueprint navy + volt accent);
+  per-exam hue chips only as tiny identifiers, never full reskins.
+- **Dark mode:** class-based (`darkMode: 'class'` already), tokens flip centrally;
+  preboot splash colours updated to match (no light-flash desktop-viewport glitch;
+  existing `main.jsx` viewport-rescue + preboot retained).
+
+---
+
+## 10. Refined phase plan (each phase ends with the QA gate + STOP & wait)
+
+**QA gate (every phase):** ESLint 0 errors (`no-undef` clean) · `npm test` incl.
+empty-DB render across all 5 exams × all tabs, zero ErrorBoundary crashes ·
+`npm run build` clean + bundle budget check · 360–390 px overflow + light/dark
+contrast check on changed screens · summary → **STOP for owner approval**.
+
+### Phase 1 — Cleanup, modular shell & Soft-UI system (Login + Mission Cockpit)
+- Land `core/exams.js` (5 exams, per-paper marking incl. **ICG +4/−1 fix**), trim
+  picker/marking/prompts/copy to the 5; legacy `selected_exam` → forced re-pick.
+- De-bloat v1: delete `src/ultra` arcade/palette/collector/war files + unused art/
+  avatars + `doctor-in-making.webp` (SW precache shrink); break `App.jsx` into
+  `src/app/App.jsx` shell + providers; unify CSS → `tokens.css` + `soft-ui.css` +
+  primitives; fix ESLint config (worker globals, stale disable) → 0 errors.
+- Showcase: **Google Login** (hard gate, zero guest) + **Home Mission Cockpit**
+  (5-exam switcher, continue-study, today's target) in Light + Dark at 360 px.
+- *No Supabase migrations in Phase 1* (code-only; DB already empty & compatible).
+
+### Phase 2 — 5-Pillar study screens
+- Syllabus registries for all 5 exams (DRAFT → owner-confirmed); Chapter-Wise
+  **20-Q Block ladder** (mastery states, Practice instant-solution + Timed Sprint),
+  **PYQ Vault** (year/shift full + subject-wise), **Full Mock list**, **Short Notes
+  viewer** (KaTeX, IDB-cached, **Mark Revised**), **3D Flip Flashcards** (real decks).
+- Migrations: §8.1–8.3 (content_type/block_number/is_free columns, notes progress,
+  flashcard decks) — *applied only after approval*.
+- (Rank-percentile note: CDS negative normalised to −0.33 in stored rows; scoring
+  uses per-test stored marks — see Decision D7.)
+
+### Phase 3 — CBT engine upgrade & analytics
+- TestEngine: drift-proof `ExamClock` audit, report-typo + bookmark, instant
+  Eng⇄Hin, deselect, Mark-for-Review, scrollable palette, resume-safe autosave
+  (already largely present — harden, don't rewrite).
+- 1st-attempt rank engine (§8.4–8.5 RPCs) + deep Scorecard: You vs Avg vs Topper
+  (score+time), cutoff benchmark bar, time buckets (Fast Correct / Overtime /
+  Silly Mistake / Time Sink), Strong/Weak chapter radar → deep-link to weak 20-Q
+  blocks, Solutions filters (Wrong/Unattempted/Bookmarked/Overtime) + Grid/List,
+  **Question Reattempt Mode** (never pollutes rank). Auto Mistake Vault polish.
+  Migrations: §8.4–8.5 + §8.7 (reports table).
+
+### Phase 4 — RankVolt Pass & Admin Studio 2.0
+- `subscriptions` (§8.6), `PASS_CONFIG` (₹99 3-mo / ₹249 1-yr; modes beta →
+  manual-UPI → Razorpay hook, zero AutoPay), `is_free` paywall gates + payload RPC.
+- Admin Studio modularised: **1-Click JSON Deployer** (drag-drop + paste, strict
+  validation, live preview, auto version-bump IDB refresh) for all 5 content types
+  (20-Q Blocks, PYQs, Full Mocks, Short Notes, Flashcard Decks) with Free/Pro toggle;
+  Content Manager (filter/publish/export/bulk-delete); **Pass Manager** (search email
+  → grant/extend/revoke 3M/1Y in 1 click); Reports queue. Still locked to owner email.
+
+### Phase 5 — Final QA, performance & merge prep
+- Full regression (empty-DB + seeded-content renders, all 5 exams), 360 px/PWA
+  audit, Lighthouse + bundle budgets, framer-motion/KaTeX decision cleanup,
+  `backend.js` facade deletion, merge checklist → **owner's final go-ahead** before
+  any merge to `main` or production promotion.
+
+---
+
+## 11. Decisions needed from owner (no code will pre-empt these)
+
+| ID | Decision | Recommendation |
+|---|---|---|
+| D0 | Branch name `arena/…` (session-pinned) vs literal `redesign/rankvolt-v2` | Work here; create/rename at landing with your go-ahead |
+| D1 | Keep `framer-motion` (LazyMotion, ~29 KB gz) or CSS-only motion | Keep for Phase 1–2 salvaged screens; re-evaluate Phase 5 |
+| D2 | KaTeX via jsDelivr CDN (today) vs npm `katex` lazy chunk | Keep CDN lazy-load (zero bundle, CSP ready); npm only if offline-CDN failures observed |
+| D3 | OneSignal push: keep, or strip for speed/simplicity | Keep but lazy-after-login (already); strip is a 1-file change if you prefer |
+| D4 | Anime avatars/art: delete all, or keep a defence-themed minimal set | Delete all precache art/avatars; use initial-monograms (biggest first-paint win) |
+| D5 | Rank tie-break: lower time wins, or shared ("122nd") ranks | Lower time wins (matches real CBT merit lists) |
+| D6 | Profiles with legacy `selected_exam` (SSC/NEET/…): force re-pick vs map | Force re-pick on first v2 login (no silent mapping) |
+| D7 | CDS negative: store −0.33 (current) vs −0.333… | Store per-test marks as-is; normalise CDS to −0.33 for display consistency with UPSC keys |
+
+Also confirm before Phase 2 content work: syllabus sources for AFCAT/ICG/CDS/NDA
+(latest official notifications) and whether founding-offer `is_free` seed =
+Block 1 + 1 mock + 1 PYQ set + starter notes/deck per exam (recommended).
+
+---
+
+## 12. Phase checklist (living)
+
+- [x] **Phase 0** — Audit complete; build/test/lint measured; live DB read-only verified;
+      this blueprint written. **⏸️ Awaiting approval.**
+- [ ] Phase 1 — Shell + Soft-UI + Login/Cockpit (+5-exam lock, de-bloat) → QA gate → STOP
+- [ ] Phase 2 — 5-Pillar study screens + migrations 8.1–8.3 → QA gate → STOP
+- [ ] Phase 3 — CBT hardening, 1st-attempt ranks, deep scorecard + migrations 8.4–8.5/8.7 → QA gate → STOP
+- [ ] Phase 4 — Pass (₹99/₹249) + Admin Studio 2.0 + migration 8.6 → QA gate → STOP
+- [ ] Phase 5 — E2E QA, perf audit, merge checklist → owner go-ahead
+
+*Resume protocol: read this file top-to-bottom; the first unchecked box is the next task.
+Update §0 status + §12 ticks at the end of every phase. No phase starts without owner approval.*
