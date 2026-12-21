@@ -8,7 +8,8 @@ import { ScrollToTopPill, SculptedEmptyState, AppToast } from '../design-system/
 import { playTick } from '../shared/sound.js';
 import { EXAMS, EXAM_IDS } from '../core/exams.js';
 import { classifyCompletion } from '../core/rank.js';
-import { resolveAccess } from '../core/pass.js';
+import { resolveAccess, subscriptionState } from '../core/pass.js';
+import { idbKeys, idbDel, TEST_PAYLOAD_PREFIX, NOTES_CACHE_KEY } from '../lib/idbCache.ts';
 import { getPassSettings, fetchMySubscription, openRazorpayCheckout } from '../data/passService.js';
 import { isOwnerEmail } from '../lib/supabase.ts';
 import { PaywallModal } from '../features/pass/PaywallModal.jsx';
@@ -610,14 +611,38 @@ export default function App() {
   const [passSettings, setPassSettings] = useState({ mode: 'free_beta', price3m: 99, price1y: 249, upiId: '', razorpayKeyId: '' });
   const [mySubscription, setMySubscription] = useState(null);
   const [paywallTest, setPaywallTest] = useState(null); // locked test awaiting Pass (Phase 4)
+  const [passReady, setPassReady] = useState(false); // settings+subscription settled (Phase 5)
 
   useEffect(() => {
     let alive = true;
-    getPassSettings().then(({ settings }) => { if (alive) setPassSettings(settings); });
     const uid = appState.user?.uid;
-    if (uid) fetchMySubscription(uid).then((sub) => { if (alive) setMySubscription(sub); });
+    Promise.allSettled([
+      getPassSettings().then(({ settings }) => { if (alive) setPassSettings(settings); }),
+      uid ? fetchMySubscription(uid).then((sub) => { if (alive) setMySubscription(sub); }) : Promise.resolve(),
+    ]).then(() => { if (alive) setPassReady(true); });
     return () => { alive = false; };
   }, [appState.user?.uid]);
+  // Phase 5: in gated modes (manual_upi/razorpay) without an active Pass,
+  // purge cached PRO payloads/notes from IndexedDB (cached during beta) so
+  // offline access cannot bypass the server-side RLS gate. Refetch of free
+  // content afterwards is automatic and cheap.
+  useEffect(() => {
+    if (!passReady || !appState.user?.uid) return undefined;
+    if (passSettings.mode === 'free_beta') return undefined;
+    if (isOwnerEmail(appState.user?.email)) return undefined;
+    if (subscriptionState(mySubscription).status === 'active') return undefined;
+    (async () => {
+      try {
+        const keys = await idbKeys();
+        const doomed = keys.filter((k) => k.startsWith(TEST_PAYLOAD_PREFIX) || k === NOTES_CACHE_KEY);
+        await Promise.all(doomed.map((k) => idbDel(k)));
+      } catch {
+        // cache purge is best-effort; server RLS remains the hard gate
+      }
+    })();
+    return undefined;
+  }, [passReady, passSettings.mode, mySubscription, appState.user?.uid, appState.user?.email]);
+
   const initialRoute = useMemo(() => {
     if (typeof window === 'undefined') return { name: 'home' };
     return parseRankvoltRoute(window.location.pathname, window.location.search);

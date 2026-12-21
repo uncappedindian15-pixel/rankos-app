@@ -10,8 +10,8 @@
 
 | Item | Value |
 |---|---|
-| **Current phase** | **Phase 4 — RankVolt Pass + Owner Admin Studio 2.0 (code complete; §8.6/8.8 drafted, NOT applied)** |
-| **Status** | ⏸️ **STOPPED — Phase-3 SQL applied+verified; Phase 4 QA gate passed (0 ESLint warnings); awaiting approval of §8.6/8.8 SQL before Phase 5** |
+| **Current phase** | **Phase 5 — Final hardening + QA (complete). Pre-merge: NO merge without owner go-ahead** |
+| **Status** | ⏸️ **STOPPED — all migrations applied+verified; Phase 5 QA passed; awaiting owner's final merge go-ahead** |
 | Repo | `uncappedindian15-pixel/rankos-app` |
 | Working branch (this session) | `arena/7e5ae161-rankos-app`, branched from `53a8edc` (`main`) |
 | Base commit audited | `53a8edc` (plus read-only live-state checks, see §3) |
@@ -706,7 +706,9 @@ Scorecard, Revise, Admin) keep their existing skins until their phases rewrite t
       deck studio, Pass Manager, Reports Queue), DB-config plumbing → QA gate passed
       (0 ESLint errors/warnings, 39/39 tests, build green). **⏸️ STOPPED: §8.6/8.8 drafted
       in §8 — awaiting owner approval before applying.**
-- [ ] Phase 5 — E2E QA, perf audit, merge checklist → owner go-ahead
+- [x] **Phase 5 (code)** — server-side payload gating (RLS), SW `rankvolt-v2-prod` purge,
+      PWA/icon/viewport verification, full regression + bundle audit, security greps.
+      **⏸️ STOPPED pre-merge — §17 checklist below; merge only on owner's final go-ahead.**
 
 *Resume protocol: read this file top-to-bottom; the first unchecked box is the next task.
 Update §0 status + §12 ticks at the end of every phase. No phase starts without owner approval.*
@@ -886,3 +888,68 @@ merge checklist → your final go-ahead.
 
 Caveats unchanged: preview has no Supabase env vars; in `manual_upi`/`razorpay` modes the
 paywall is client-side until Phase 5 adds the payload RPC (metadata stays openly listable).
+
+---
+
+## 17. Phase 5 completion log + merge checklist (2026-12-21) — STOPPED pre-merge
+
+**Prerequisite done first (owner-approved):** §8.6 `subscriptions` + §8.8 `app_settings`
+(+ `pass` seed `mode=free_beta`) applied and verified — RLS active on both
+(`pg_class.relrowsecurity = true`; subs: select-own/admin-write · settings: public-read/admin-write).
+
+**Delivered:**
+
+- **Server-side payload gating (RLS, no client trust)** — migration
+  `phase5_payload_gating_has_active_pass`: `pass_mode()` + `has_active_pass()` SECURITY
+  DEFINER helpers (pinned `search_path`, `authenticated`-only execute; they read
+  `app_settings`/`subscriptions` only → **zero recursion** with the gated tables).
+  SELECT policies on `test_payloads`, `notes`, `flashcard_decks` now require
+  `is_free = true OR pass_mode() = 'free_beta' OR has_active_pass() OR is_admin()`
+  (payloads via their parent test's `is_free`). Console bypass is closed in
+  `manual_upi`/`razorpay`; `free_beta` + owner + active-Pass paths verified by policy
+  construction + the node gating matrix. Client mirror: in gated modes without a Pass,
+  cached PRO payloads/notes are purged from IndexedDB on login (server RLS is the hard gate).
+- **PWA / SW / mobile** — SW cache bumped to **`rankvolt-v2-prod`**; activate handler
+  deletes every other cache (all legacy `rankos-*` and `rankvolt-v1..v4` gone on first
+  activate). Viewport meta verified zoom-safe (`maximum-scale=5`, no `user-scalable=no`,
+  `viewport-fit=cover`); `preboot.js` theme-only (no width hacks). Hard Google gate intact
+  (zero guest paths; Vitest-covered). Icons verified: gold-bolt RankVolt mark on
+  `icon-192/512/maskable/apple-touch`, all present in `dist/`; legacy gamma OG hosts removed.
+- **E2E QA + bundle audit** — full suite below. Security greps: **zero Firebase**
+  imports/deps (only historical comments + one internal helper name), **zero
+  `service_role`** keys (only warning comments), **no fake/demo catalog data**
+  (`tests: []` boot; Admin "seed packs" deploy only owner-provided JSON),
+  `backup/rankos-firebase` does not exist in this repo and was never touched by any commit here.
+
+**Phase 5 QA gate results:**
+
+| Gate | Result |
+|---|---|
+| ESLint | ✅ **0 errors / 0 warnings** (entire repo) |
+| `npm test` | ✅ **39/39 pass** (36 node: exams/marking, rank semantics, time buckets, Pass matrix, 5-type validators, assets/CSP; 3 Vitest: login gate, full empty-DB tab tour incl. Leaderboard + Admin 2.0 tabs, 5 exams × 5 pillars) |
+| `npm run build` | ✅ clean |
+| Entry gzip (budget ≤200 KB) | ✅ **entry `index` 185.95 KB / 56.74 KB gz** (Phase 0 baseline: 264.7/75.8 KB) |
+| Lazy chunks (gz) | supabase 60.82 · vendor 43.22 · motion 28.78 · OwnerAdminStudio 21.01 · CSS 81.66/16.92 · TestEngine 10.60 · ProfileScreen 11.10 · Scorecard 9.19 · ExamWorkspace 8.62 · ReviseSuperHub 5.24 (initial set ≈206 KB gz; everything else lazy) |
+| Live DB | ✅ 9 migrations applied+verified (§8 banner); RLS on every table incl. gated selects |
+
+### 🚀 Exact merge & post-deploy checklist (owner executes the final go-ahead)
+
+1. **Review**: `git log --oneline 53a8edc..arena/7e5ae161-rankos-app` + skim `git diff --stat 53a8edc..HEAD`.
+2. **Vercel env** (Production): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (anon only — never service_role);
+   optional later: `VITE_RAZORPAY_KEY_ID`.
+3. **Supabase Auth**: add the production origin (e.g. `https://rankos-app.vercel.app`) to
+   Authentication → URL Configuration redirect allowlist (Google OAuth callback).
+4. **Merge** (choose one):
+   - PR: `gh pr create --base main --head arena/7e5ae161-rankos-app` → review → merge; or
+   - Direct: `git checkout main && git merge arena/7e5ae161-rankos-app && git push origin main`.
+5. **Deploy**: Vercel auto-deploys `main`; confirm the deployment shows the new bundle
+   (hard-refresh once — SW `rankvolt-v2-prod` purges old caches on activate).
+6. **Smoke test on the live URL**: Google login → exam pick → open Block 1 → submit →
+   scorecard (buckets/radar) → Rank & Profile leaderboard empty state → PWA install prompt →
+   (owner) Admin Studio: Upload Decks sample deploy → Pass Manager shows `free_beta` from DB.
+7. **Monetize when ready**: Admin Studio → Pass Manager → set mode `manual_upi` + UPI ID → Save
+   (DB-backed via `app_settings`; PRO content locks server-side immediately).
+8. **Rollback if needed**: Vercel → previous deployment → "Promote to Production" (instant);
+   DB migrations are additive-only, so no data rollback is required.
+
+**⏸️ STOPPED. No merge performed.** Awaiting the owner's final go-ahead (step 4 above).

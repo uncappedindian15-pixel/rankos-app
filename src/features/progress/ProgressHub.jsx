@@ -246,7 +246,7 @@ async function renderShareCard(stats) {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#9AA6BF';
   ctx.font = `600 32px ${font}`;
-  ctx.fillText('rankos-in.vercel.app', 540, 1265);
+  ctx.fillText(window.location.host, 540, 1265);
   return canvas;
 }
 

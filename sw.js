@@ -1,6 +1,8 @@
 // RankVolt shell cache — bump on release; activation purges every other
-// cache. v4 (Phase 1): no art/avatar precaching (deleted assets).
-const CACHE_NAME = 'rankvolt-v4';
+// cache (so legacy rankos-* / rankvolt-v1..v4 shell caches are deleted on
+// first activate and phones pick up RankVolt 2.0 immediately).
+// v2-prod (Phase 5): no art/avatar precaching (deleted assets, Phase 1).
+const CACHE_NAME = 'rankvolt-v2-prod';
 const SHELL_URLS = [
   '/',
   '/index.html',
