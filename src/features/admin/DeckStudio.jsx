@@ -8,6 +8,7 @@ import { Upload, FileJson, CheckCircle2, XCircle, Copy, Eye, EyeOff, Trash2, Lay
 import { validateDeckJson, templateToString } from './adminTemplates.js';
 import { saveDeck, fetchAllDecks, setDeckPublished, setDeckFree, deleteDeck } from '../../data/decks.js';
 import { playTick, playSuccess } from '../../shared/sound.js';
+import { EXAMS, SYLLABUS_SUMMARY } from '../../core/exams.js';
 
 async function copySafe(text) {
   try {
@@ -19,6 +20,7 @@ async function copySafe(text) {
 }
 
 export function DeckStudio({ showToast, validExamIds = [] }) {
+  const [examId, setExamId] = useState('aai-je-atc');
   const [raw, setRaw] = useState('');
   const [busy, setBusy] = useState(false);
   const [decks, setDecks] = useState([]);
@@ -90,13 +92,15 @@ export function DeckStudio({ showToast, validExamIds = [] }) {
   return (
     <div className="space-y-5">
       <div className="rk-surface p-5 space-y-4">
+        <label className="block text-xs font-extrabold">Target Exam<select aria-label="Target Exam" value={examId} onChange={(e) => setExamId(e.target.value)} className="rk-input mt-1 w-full rounded-xl px-3 py-2">{EXAMS.map((exam) => <option key={exam.id} value={exam.id}>{exam.name}</option>)}</select></label>
+        <p className="text-[10px] font-bold text-[var(--rk-muted)]">{(SYLLABUS_SUMMARY[examId]?.subjects || []).map((subject) => subject.name).join(' · ')}</p>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-base font-extrabold flex items-center gap-2">
             <Layers size={17} aria-hidden="true" /> Flashcard Deck Deployer
           </h2>
           <button
             type="button"
-            onClick={async () => { playTick(); const ok = await copySafe(templateToString('deck')); showToast?.(ok ? 'Sample deck JSON copied' : 'Copy failed — select manually', ok ? 'success' : 'error'); }}
+            onClick={async () => { playTick(); const sample = JSON.parse(templateToString('deck')); const subject = SYLLABUS_SUMMARY[examId]?.subjects?.[0]?.name || 'General'; sample.exam_id = examId; sample.subject = subject; sample.chapter = `${examId}-${subject.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-1`; const ok = await copySafe(JSON.stringify(sample, null, 2)); showToast?.(ok ? 'Exam-specific sample deck JSON copied' : 'Copy failed — select manually', ok ? 'success' : 'error'); }}
             className="rk-btn-secondary rk-press rk-focus-ring min-h-[40px] px-3.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5"
           >
             <Copy size={13} aria-hidden="true" /> Copy Sample JSON Template

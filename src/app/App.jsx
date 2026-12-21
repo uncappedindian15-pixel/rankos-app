@@ -1815,7 +1815,7 @@ export default function App() {
         <div className="rk-preboot" role="status" aria-live="polite" aria-label="Loading RankVolt">
           <div className="rk-preboot-emblem">
             <svg width="40" height="40" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <path d="M27.5 4L10 27h11L18.5 44 38 20H26.5L27.5 4Z" fill="#F8E2A8" stroke="#E6BE73" stroke-width="2" stroke-linejoin="round" />
+              <path d="M27.5 4L10 27h11L18.5 44 38 20H26.5L27.5 4Z" fill="#F8E2A8" stroke="#E6BE73" strokeWidth="2" strokeLinejoin="round" />
             </svg>
           </div>
           <div style={{ fontSize: 20, fontWeight: 800, letterSpacing: '0.14em' }}>RankVolt</div>
@@ -2253,25 +2253,17 @@ export default function App() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18 }}
-              className="fixed inset-0 z-50 bg-black/65 backdrop-blur-md flex"
+              className="fixed inset-0 z-50 bg-black/45 flex"
               onClick={() => setIsDrawerOpen(false)}
             >
               <m.aside
                 initial={{ x: -320 }}
                 animate={{ x: 0 }}
                 exit={{ x: -320 }}
-                drag="x"
-                dragConstraints={{ left: -320, right: 0 }}
-                dragElastic={{ left: 0.15, right: 0 }}
-                onDragEnd={(_, info) => {
-                  if (info.offset.x < -80 || info.velocity.x < -400) {
-                    playTick();
-                    setIsDrawerOpen(false);
-                  }
-                }}
-                transition={{ type: 'spring', stiffness: 360, damping: 34 }}
+                transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
                 className="rounded-l-none rounded-r-rk-lg w-[314px] max-w-[86vw] h-full flex flex-col overflow-hidden border-r"
                 style={{
+                  willChange: 'transform',
                   backgroundColor: isDark ? '#090C14' : '#FFFFFF',
                   borderColor: isDark ? 'rgba(230,190,115,0.28)' : 'rgba(11,18,33,0.12)',
                   boxShadow: '24px 0 60px -16px rgba(0, 0, 0, 0.55)'
@@ -2343,7 +2335,7 @@ export default function App() {
                 </div>
 
                 {/* Scrollable Drawer Sections (100% Unified Platinum Sapphire / NOVA Obsidian Tokens) */}
-                <div className="flex-1 overflow-y-auto p-4 space-y-5">
+                <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-5">
                   {/* Section 1: Study Hub */}
                   <div className="space-y-1">
                     <p className="px-3 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--rk-muted)]">Study Hub</p>

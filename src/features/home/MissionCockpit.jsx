@@ -5,7 +5,7 @@
  */
 
 import { Target, BookOpen, FileText, Layers, Play, Zap, Flame, Check, AlertTriangle, ArrowRight } from 'lucide-react';
-import { EXAMS, SYLLABUS_SUMMARY } from '../../core/exams.js';
+import { SYLLABUS_SUMMARY } from '../../core/exams.js';
 import { CatalogEmptyState } from '../../design-system/primitives.jsx';
 import { playTick } from '../../shared/sound.js';
 
@@ -19,7 +19,12 @@ export function MissionCockpit({
   const tests = Array.isArray(appState?.tests) ? appState.tests : [];
   const attempts = Array.isArray(appState?.attempts) ? appState.attempts : [];
   const mistakes = Array.isArray(appState?.mistakes) ? appState.mistakes : [];
-  const goals = Array.isArray(appState?.dailyGoals) ? appState.dailyGoals : [];
+  const goals = Array.isArray(appState?.dailyGoals) && appState.dailyGoals.length ? appState.dailyGoals : [
+    { id: 'chapter-block', label: 'Complete 1 × 20-Q Chapter Block', done: false },
+    { id: 'revision', label: 'Review 10 Flashcards (or 1 Short Note)', done: false },
+    { id: 'mistakes', label: 'Clear Pending Mistakes (or 10 min Practice)', done: false },
+  ];
+  const completedGoals = goals.filter((goal) => goal.done).length;
   const activeExamId = targetExam?.id || appState?.targetExamId || null;
   const syllabus = activeExamId ? SYLLABUS_SUMMARY[activeExamId] : null;
 
@@ -45,29 +50,11 @@ export function MissionCockpit({
         </p>
       </section>
 
-      {/* 5-exam switcher */}
-      <section aria-label="Switch exam">
-        <div className="rk-exam-switcher" role="tablist" aria-label="Your five exams">
-          {EXAMS.map((exam) => (
-            <button
-              key={exam.id}
-              type="button"
-              role="tab"
-              aria-selected={exam.id === activeExamId}
-              data-active={exam.id === activeExamId ? 'true' : undefined}
-              onClick={() => { playTick(); onOpenExam?.(exam.id, 'mock', 'chapter'); }}
-              className="rk-exam-chip rk-focus-ring"
-            >
-              {exam.short}
-            </button>
-          ))}
-        </div>
-        {syllabus ? (
-          <p className="text-[11px] font-bold px-1" style={{ color: 'var(--rk-muted)' }}>
-            {syllabus.subjects.length} subjects · {syllabus.totalChapters} chapters · {syllabus.note}
-          </p>
-        ) : null}
-      </section>
+      {syllabus ? (
+        <p className="text-[11px] font-bold px-1" style={{ color: 'var(--rk-muted)' }}>
+          {syllabus.subjects.length} subjects · {syllabus.totalChapters} chapters · {syllabus.note}
+        </p>
+      ) : null}
 
       {/* Unfinished paper resume */}
       {unfinishedTest ? (
@@ -106,7 +93,7 @@ export function MissionCockpit({
       {/* Today's target + stats */}
       <section className="grid sm:grid-cols-2 gap-3">
         <div className="rk-raised p-4" aria-label="Today's target">
-          <h2 className="text-xs font-extrabold uppercase tracking-[0.14em]" style={{ color: 'var(--rk-muted)' }}>Today&apos;s target</h2>
+          <div className="flex items-center justify-between gap-2"><h2 className="text-xs font-extrabold uppercase tracking-[0.14em]" style={{ color: 'var(--rk-muted)' }}>Today&apos;s target</h2><span className="text-xs font-extrabold" style={{ color: 'var(--rk-accent)' }}>{completedGoals}/3</span></div>
           <ul className="mt-3 space-y-2">
             {goals.length > 0 ? goals.map((g) => (
               <li key={g.id} className="flex items-center gap-2.5 text-sm">

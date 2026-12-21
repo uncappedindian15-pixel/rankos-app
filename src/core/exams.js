@@ -176,6 +176,11 @@ export function isV2ExamId(id) {
   return EXAM_IDS.includes(String(id || ''));
 }
 
+export function needsExamSelection(profile) {
+  const id = profile?.selectedExam ?? profile?.selected_exam ?? null;
+  return !isV2ExamId(id);
+}
+
 export function getExamById(id) {
   return EXAMS.find((e) => e.id === id) || null;
 }
