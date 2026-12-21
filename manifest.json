@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "RankVolt — Govt Exams, NEET & JEE Prep",
+  "name": "RankVolt \u2014 Defence & Aviation Officer Exams",
   "short_name": "RankVolt",
-  "description": "India's cleanest bilingual mock tests, PYQs, flashcards & revision notes for Govt Exams, NEET & JEE.",
+  "description": "India's cleanest prep for AAI JE ATC, AFCAT, ICG AC, UPSC CDS & NDA \u2014 20-Q chapter blocks, PYQs, CBT mocks, notes & flashcards.",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",

@@ -1,0 +1,281 @@
+/**
+ * RankVolt Admin Studio 2.0 — Pass & Students Manager (Phase 4).
+ * Search students · active Pass status/expiry · 1-click Grant 3M / 1Y / Revoke ·
+ * Monetization Mode + pricing + UPI settings (DB-backed via app_settings §8.8,
+ * device-local until that migration is approved — never fakes a sync).
+ */
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Search, Crown, ShieldCheck, XCircle, CheckCircle2, Loader2 } from 'lucide-react';
+import { dbService } from '../../services/backend';
+import { getPassSettings, savePassSettings, fetchAllSubscriptions, grantPass, revokePass } from '../../data/passService.js';
+import { subscriptionState } from '../../core/pass.js';
+import { playTick, playSuccess } from '../../shared/sound.js';
+
+function fmtDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+export function PassManager({ showToast }) {
+  const [users, setUsers] = useState([]);
+  const [usersStatus, setUsersStatus] = useState('loading');
+  const [search, setSearch] = useState('');
+  const [subs, setSubs] = useState([]);
+  const [subsSynced, setSubsSynced] = useState(false);
+  const [settings, setSettings] = useState({ mode: 'free_beta', price3m: 99, price1y: 249, upiId: '', razorpayKeyId: '' });
+  const [settingsSource, setSettingsSource] = useState('default');
+  const [saving, setSaving] = useState(false);
+  const [busyUser, setBusyUser] = useState(null);
+
+  const loadSubs = useCallback(async () => {
+    const res = await fetchAllSubscriptions();
+    setSubs(res.rows);
+    setSubsSynced(res.synced);
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const res = await dbService.fetchAllUsers();
+      if (!alive) return;
+      if (res.status === 'ok') {
+        setUsers(res.users || []);
+        setUsersStatus('ok');
+      } else {
+        setUsersStatus(res.status === 'permission_denied' ? 'permission_denied' : 'error');
+      }
+    })();
+    getPassSettings().then(({ settings: s, source }) => {
+      if (!alive) return;
+      setSettings(s);
+      setSettingsSource(source);
+    });
+    void loadSubs();
+    return () => { alive = false; };
+  }, [loadSubs]);
+
+  const subByUser = useMemo(() => {
+    const map = new Map();
+    for (const row of subs) {
+      if (!map.has(row.user_id)) map.set(row.user_id, row);
+    }
+    return map;
+  }, [subs]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = users.map((u) => ({
+      id: u.id || u.uid || u.user_id,
+      name: u.name || u.full_name || u.displayName || 'Aspirant',
+      email: u.email || '',
+      xp: Number(u.total_xp ?? u.xp) || 0,
+    })).filter((u) => u.id);
+    if (!q) return list;
+    return list.filter((u) => u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q));
+  }, [users, search]);
+
+  const handleSaveSettings = async () => {
+    setSaving(true);
+    try {
+      const res = await savePassSettings(settings);
+      setSettings(res.settings);
+      setSettingsSource(res.synced ? 'db' : 'local');
+      playSuccess();
+      showToast?.(res.synced ? 'Monetization settings saved to database.' : 'Settings saved on this device — DB sync activates with §8.8.', 'success');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleGrant = async (user, plan) => {
+    setBusyUser(user.id);
+    try {
+      const res = await grantPass({ userId: user.id, plan });
+      if (res.synced) {
+        playSuccess();
+        showToast?.(`${plan === 'pass_1y' ? '1-Year' : '3-Month'} Pass granted to ${user.name}.`, 'success');
+      } else {
+        showToast?.(`Grant pending: subscriptions table activates after §8.6 approval (${res.reason || 'not synced'}).`, 'error');
+      }
+      await loadSubs();
+    } finally {
+      setBusyUser(null);
+    }
+  };
+
+  const handleRevoke = async (user) => {
+    setBusyUser(user.id);
+    try {
+      const res = await revokePass(user.id);
+      if (res.synced) showToast?.(`Pass revoked for ${user.name}.`, 'success');
+      else showToast?.(`Revoke pending §8.6 approval (${res.reason || 'not synced'}).`, 'error');
+      await loadSubs();
+    } finally {
+      setBusyUser(null);
+    }
+  };
+
+  const fieldCls = 'rk-input w-full rounded-xl px-3 py-2.5 text-sm font-bold outline-none';
+
+  return (
+    <div className="space-y-5">
+      {/* Monetization settings */}
+      <section className="rk-surface p-5 space-y-4" aria-label="Monetization settings">
+        <h2 className="font-display text-base font-extrabold flex items-center gap-2">
+          <Crown size={17} aria-hidden="true" /> Monetization Mode & Pricing
+          <span className="rk-chip-soft" style={{ minHeight: 24, fontSize: 10 }}>source: {settingsSource}</span>
+        </h2>
+        <div className="grid sm:grid-cols-3 gap-3">
+          <label className="space-y-1 block">
+            <span className="text-[11px] font-extrabold text-[var(--rk-muted)]">GLOBAL MODE</span>
+            <select
+              value={settings.mode}
+              onChange={(e) => setSettings((s) => ({ ...s, mode: e.target.value }))}
+              className={fieldCls}
+              aria-label="Monetization mode"
+            >
+              <option value="free_beta">Free Beta (all open)</option>
+              <option value="manual_upi">Manual UPI (PRO gated)</option>
+              <option value="razorpay">Razorpay (online checkout)</option>
+            </select>
+          </label>
+          <label className="space-y-1 block">
+            <span className="text-[11px] font-extrabold text-[var(--rk-muted)]">3-MONTH PRICE (₹)</span>
+            <input
+              type="number" min="1" inputMode="numeric"
+              value={settings.price3m}
+              onChange={(e) => setSettings((s) => ({ ...s, price3m: Number(e.target.value) }))}
+              className={fieldCls} aria-label="3 month price in rupees"
+            />
+          </label>
+          <label className="space-y-1 block">
+            <span className="text-[11px] font-extrabold text-[var(--rk-muted)]">1-YEAR PRICE (₹)</span>
+            <input
+              type="number" min="1" inputMode="numeric"
+              value={settings.price1y}
+              onChange={(e) => setSettings((s) => ({ ...s, price1y: Number(e.target.value) }))}
+              className={fieldCls} aria-label="1 year price in rupees"
+            />
+          </label>
+        </div>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <label className="space-y-1 block">
+            <span className="text-[11px] font-extrabold text-[var(--rk-muted)]">UPI ID (manual_upi mode)</span>
+            <input
+              type="text"
+              value={settings.upiId}
+              onChange={(e) => setSettings((s) => ({ ...s, upiId: e.target.value }))}
+              placeholder="rankvolt@okhdfc"
+              className={fieldCls} aria-label="UPI ID"
+            />
+          </label>
+          <label className="space-y-1 block">
+            <span className="text-[11px] font-extrabold text-[var(--rk-muted)]">RAZORPAY KEY ID (razorpay mode)</span>
+            <input
+              type="text"
+              value={settings.razorpayKeyId}
+              onChange={(e) => setSettings((s) => ({ ...s, razorpayKeyId: e.target.value }))}
+              placeholder="rzp_live_…"
+              className={fieldCls} aria-label="Razorpay key ID"
+            />
+          </label>
+        </div>
+        <p className="text-[11px] font-bold text-[var(--rk-muted)] flex items-center gap-1.5">
+          <ShieldCheck size={13} aria-hidden="true" /> One-Time Payment · Zero AutoPay — students are never auto-charged.
+        </p>
+        <button
+          type="button"
+          disabled={saving}
+          onClick={() => { void handleSaveSettings(); }}
+          className="rk-btn-primary rk-press rk-focus-ring min-h-[46px] px-6 rounded-full text-sm font-extrabold inline-flex items-center gap-2 disabled:opacity-50"
+        >
+          {saving ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : null}
+          {saving ? 'Saving…' : 'Save monetization settings'}
+        </button>
+      </section>
+
+      {/* Students + passes */}
+      <section className="rk-surface p-5 space-y-3" aria-label="Students and passes">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-base font-extrabold">Students & Passes</h2>
+          <span className="text-[11px] font-bold text-[var(--rk-muted)]">
+            {subsSynced ? `${subs.length} subscription row(s)` : 'subscriptions table pending §8.6'}
+          </span>
+        </div>
+        <div className="rk-inset rounded-full flex items-center gap-2 px-4 min-h-[48px]">
+          <Search size={16} style={{ color: 'var(--rk-muted)' }} aria-hidden="true" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by name or email…"
+            aria-label="Search students"
+            className="flex-1 min-w-0 bg-transparent outline-none text-sm font-bold"
+          />
+        </div>
+
+        {usersStatus === 'loading' ? (
+          <p className="text-xs font-bold text-[var(--rk-muted)]" aria-busy="true">Loading students…</p>
+        ) : usersStatus !== 'ok' ? (
+          <p className="rk-inset rounded-2xl p-4 text-xs font-bold text-[var(--rk-muted)]">
+            Student directory unavailable right now ({usersStatus}). On live Supabase this loads from profiles.
+          </p>
+        ) : filtered.length === 0 ? (
+          <p className="rk-inset rounded-2xl p-4 text-xs font-bold text-[var(--rk-muted)]">No students match “{search}”.</p>
+        ) : (
+          <div className="space-y-2">
+            {filtered.slice(0, 100).map((user) => {
+              const state = subscriptionState(subByUser.get(user.id) || null);
+              const busy = busyUser === user.id;
+              return (
+                <div key={user.id} className="rk-inset rounded-2xl p-3.5 space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex-1 min-w-[140px]">
+                      <p className="text-sm font-extrabold break-words">{user.name}</p>
+                      <p className="text-[11px] font-bold text-[var(--rk-muted)] break-all">{user.email || '—'} · {user.xp.toLocaleString('en-IN')} XP</p>
+                    </div>
+                    {state.status === 'active' ? (
+                      <span className="pill-mint rk-caption font-bold px-2.5 py-1 rounded-full inline-flex items-center gap-1">
+                        <CheckCircle2 size={12} aria-hidden="true" /> Pass till {fmtDate(state.endsAt)} ({state.daysLeft}d)
+                      </span>
+                    ) : (
+                      <span className="rk-chip-soft" style={{ minHeight: 28, fontSize: 11 }}>
+                        {state.status === 'expired' ? `Expired ${fmtDate(state.endsAt)}` : 'No Pass'}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button" disabled={busy}
+                      onClick={() => { playTick(); void handleGrant(user, 'pass_3m'); }}
+                      className="rk-btn-primary rk-press rk-focus-ring min-h-[40px] px-3.5 rounded-full text-[11px] font-extrabold disabled:opacity-50"
+                    >
+                      {busy ? 'Working…' : 'Grant 3M Pass'}
+                    </button>
+                    <button
+                      type="button" disabled={busy}
+                      onClick={() => { playTick(); void handleGrant(user, 'pass_1y'); }}
+                      className="rk-btn-secondary rk-press rk-focus-ring min-h-[40px] px-3.5 rounded-full text-[11px] font-extrabold disabled:opacity-50"
+                    >
+                      Grant 1Y Pass
+                    </button>
+                    {state.status === 'active' ? (
+                      <button
+                        type="button" disabled={busy}
+                        onClick={() => { playTick(); void handleRevoke(user); }}
+                        className="rk-btn-secondary rk-focus-ring min-h-[40px] px-3.5 rounded-full text-[11px] font-extrabold inline-flex items-center gap-1.5 disabled:opacity-50"
+                        style={{ color: 'var(--rk-danger)', borderColor: 'var(--rk-danger)' }}
+                      >
+                        <XCircle size={13} aria-hidden="true" /> Revoke
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

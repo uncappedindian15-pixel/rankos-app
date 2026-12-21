@@ -1,10 +1,9 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   CheckCircle2,
   Cloud,
   CloudOff,
-  Database,
   Download,
   Edit3,
   Eye,
@@ -21,8 +20,13 @@ import {
   X,
   XCircle
 } from 'lucide-react';
-import { dbService, APP_CONFIG, APP_NAME } from '../../services/backend';
+import { dbService, APP_NAME } from '../../services/backend';
+import { DeckStudio } from './DeckStudio.jsx';
+import { PassManager } from './PassManager.jsx';
+import { ReportsQueue } from './ReportsQueue.jsx';
+import { templateToString } from './adminTemplates.js';
 import { RichMathText, getBilingualText } from '../../shared/content.jsx';
+import { playTick } from '../../shared/sound.js';
 import { computeUserLevelStats, getLocalDateKey, getTestQuestionCount } from '../../shared/testUtils';
 
 function toTimestampMs(value) {
@@ -113,7 +117,6 @@ export function OwnerAdminStudio({
   CharacterAvatarComponent
 }) {
   const {
-    INITIAL_EXAMS = [],
     EXAM_CHAPTER_REGISTRY = {},
     validateTestJson,
     validateNoteJson,
@@ -516,7 +519,7 @@ export function OwnerAdminStudio({
           </span>
         </div>
         <p className={`text-xs font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-          Publish single or multi-test JSON bundles &amp; notes, edit questions inline, and manage all {appState.exams.length} exams (Govt, NEET &amp; JEE).
+          Publish single or multi-test JSON bundles &amp; notes, edit questions inline, and manage all {appState.exams.length} exams (Defence &amp; Aviation).
         </p>
       </div>
 
@@ -525,6 +528,9 @@ export function OwnerAdminStudio({
           { id: 'users', label: `Students & Analytics${usersStatus === 'ok' ? ` (${userStats.totalUsers})` : ''}` },
           { id: 'upload-tests', label: 'Upload Tests' },
           { id: 'upload-notes', label: 'Upload Notes' },
+          { id: 'upload-decks', label: 'Upload Decks' },
+          { id: 'pass', label: 'Pass Manager' },
+          { id: 'reports', label: 'Reports Queue' },
           { id: 'manage', label: 'Content Manager' },
           { id: 'exams', label: 'Exams & Backup' }
         ].map((t) => (
@@ -862,6 +868,20 @@ export function OwnerAdminStudio({
               );
             })()}
 
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--rk-muted)]">Sample templates:</span>
+              {[['block', '20-Q Block'], ['pyq', 'PYQ'], ['mock', 'Full Mock']].map(([type, label]) => (
+                <button
+                  key={type}
+                  type="button"
+                  onClick={() => { playTick(); copyTextSafe(templateToString(type)).then(() => showToast(`${label} sample JSON copied — paste it below to preview.`, 'success')); }}
+                  className="rk-btn-secondary px-3 py-1.5 rounded-full text-[11px] font-extrabold"
+                >
+                  Copy {label} Template
+                </button>
+              ))}
+            </div>
+
             <label
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => { e.preventDefault(); handleTestFileUpload(e.dataTransfer.files?.[0]); }}
@@ -1059,6 +1079,13 @@ export function OwnerAdminStudio({
               <div className="p-3.5 rounded-2xl pill-ice space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-extrabold uppercase tracking-wider">AAI ATC Chapter Notes Helper (Single or Bulk Array)</span>
+                  <button
+                    type="button"
+                    onClick={() => { playTick(); copyTextSafe(templateToString('note')).then(() => showToast('Short Note sample JSON copied.', 'success')); }}
+                    className="text-[10px] font-extrabold bg-white/70 dark:bg-slate-900/60 px-2 py-0.5 rounded-full"
+                  >
+                    Copy Note Template
+                  </button>
                   <span className="text-[10px] font-extrabold bg-white/70 dark:bg-slate-900/60 px-2 py-0.5 rounded-full">{chObj.slug}</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1419,6 +1446,18 @@ export function OwnerAdminStudio({
         </div>
         );
       })()}
+
+      {adminTab === 'upload-decks' && (
+        <DeckStudio showToast={showToast} validExamIds={validExamIds} />
+      )}
+
+      {adminTab === 'pass' && (
+        <PassManager showToast={showToast} />
+      )}
+
+      {adminTab === 'reports' && (
+        <ReportsQueue showToast={showToast} tests={appState.tests} />
+      )}
 
       {adminTab === 'exams' && (
         <div className="space-y-5">

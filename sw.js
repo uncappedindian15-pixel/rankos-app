@@ -1,6 +1,8 @@
 // RankVolt shell cache — bump on release; activation purges every other
-// cache including legacy `rankos-*` entries from the old brand.
-const CACHE_NAME = 'rankvolt-v3';
+// cache (so legacy rankos-* / rankvolt-v1..v4 shell caches are deleted on
+// first activate and phones pick up RankVolt 2.0 immediately).
+// v2-prod (Phase 5): no art/avatar precaching (deleted assets, Phase 1).
+const CACHE_NAME = 'rankvolt-v2-prod';
 const SHELL_URLS = [
   '/',
   '/index.html',
@@ -11,25 +13,6 @@ const SHELL_URLS = [
   '/icon-maskable-512.png',
   '/apple-touch-icon.png',
   '/rankvolt-icon.svg',
-  '/art/nova-hero-eclipse.webp',
-  '/art/nova-streak-ember.webp',
-  '/art/platinum-pass-horizon.webp',
-  '/art/nova-warrior-stage.webp',
-  '/art/nova-avatar-halo.webp',
-  '/art/platinum-summit-diorama.webp',
-  // Anime avatar portraits (precached so profile/picker avatars work offline).
-  '/avatars/focus.webp',
-  '/avatars/night-owl.webp',
-  '/avatars/topper.webp',
-  '/avatars/explorer.webp',
-  '/avatars/bookworm.webp',
-  '/avatars/sprinter.webp',
-  '/avatars/analyst.webp',
-  '/avatars/mentor.webp',
-  '/avatars/calm.webp',
-  '/avatars/strategist.webp',
-  '/avatars/coder.webp',
-  '/avatars/doctor-in-making.webp',
 ];
 
 self.addEventListener('install', (event) => {

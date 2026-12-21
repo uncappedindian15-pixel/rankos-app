@@ -5,7 +5,7 @@ function readUserAgent(userAgent) {
 }
 
 export function getChromeIntentUrl(href) {
-  const source = href || (typeof window !== 'undefined' ? window.location.href : 'https://rankos-app-gamma.vercel.app/');
+  const source = href || (typeof window !== 'undefined' ? window.location.href : '/');
   try {
     const url = new URL(source);
     const path = `${url.host}${url.pathname}${url.search}${url.hash}`;

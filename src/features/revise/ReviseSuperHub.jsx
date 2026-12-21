@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { m, AnimatePresence, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
 import {
   AlertTriangle,
@@ -14,11 +14,11 @@ import {
   RotateCcw,
   Bookmark
 } from 'lucide-react';
-import { playChime, playSoftTap, playSuccess, playTick } from '../../ultra/sound';
-import { SculptedEmptyState } from '../../ultra/motion';
+import { playChime, playSoftTap, playSuccess, playTick } from '../../shared/sound.js';
+import { SculptedEmptyState } from '../../design-system/primitives.jsx';
 import { RichMathText, getBilingualText } from '../../shared/content.jsx';
 import { formatCount, formatDayCount } from '../../shared/testUtils';
-import { CatalogEmptyState } from '../../ultra/HomeComponents';
+import { CatalogEmptyState } from '../../design-system/primitives.jsx';
 
 const RK_SPRINGS = {
   tap: { type: 'spring', stiffness: 520, damping: 32, mass: 0.6 },

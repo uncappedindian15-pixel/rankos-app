@@ -1,0 +1,25 @@
+/**
+ * RankVolt — app-wide config (Phase 1; Pass config wired fully in Phase 4).
+ * Prices/mode live here so the owner can edit founding-offer values in one
+ * place (redeploy). A DB-backed override is a Phase-4 stretch goal.
+ */
+
+export const PASS_CONFIG = {
+  brand: 'RankVolt Pass',
+  coversAllExams: true, // one pass unlocks all 5 exams
+  prices: {
+    pass_3m: 99, // ₹99 / 3 months (founding offer)
+    pass_1y: 249, // ₹249 / 1 year (founding offer)
+  },
+  // 'beta' (everyone pass-active) → 'manual_upi' (pay ₹, owner grants 1-click)
+  // → 'razorpay' (checkout hook; NO AutoPay/subscriptions billing).
+  mode: 'beta',
+  upiId: '', // set when manual_upi mode goes live
+  razorpayKeyId: '', // VITE_RAZORPAY_KEY_ID mirrors this for checkout.js
+};
+
+export const APP_BRAND = {
+  name: 'RankVolt',
+  tagline: 'Defence & Aviation Officer Exams',
+  examsLine: 'AAI JE ATC · AFCAT · ICG AC · UPSC CDS · UPSC NDA',
+};

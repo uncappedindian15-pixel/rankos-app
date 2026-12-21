@@ -10,9 +10,8 @@
  * The real Supabase client and the IndexedDB cache are mocked so the suite is
  * fully offline and deterministic.
  */
-import React from 'react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, within, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, within, fireEvent, cleanup } from '@testing-library/react';
 import { LazyMotion, domAnimation } from 'framer-motion';
 
 const OWNER_EMAIL = 'pushpendrasinghnitharwal@gmail.com';
@@ -105,15 +104,14 @@ vi.mock('../src/lib/idbCache', () => ({
   clearOfflineCache: async () => {}
 }));
 
-// eslint-disable-next-line import/first
-import App from '../App.jsx';
+import App from '../src/app/App.jsx';
 
 const OWNER_PROFILE = {
   id: 'u-test-00000000-0000-4000-8000-000000000001',
   email: OWNER_EMAIL,
   full_name: 'Pushpendra Singh',
   avatar_id: 'avatar_1',
-  selected_exam: 'neet-ug',
+  selected_exam: 'aai-je-atc',
   whatsapp_number: null,
   total_xp: 0,
   badges: [],
@@ -136,6 +134,10 @@ const noCrash = () => {
 beforeEach(() => {
   h.loggedIn = false;
   h.profile = null;
+});
+
+afterEach(() => {
+  cleanup();
 });
 
 describe('logged-out → Google Login only (no guest mode)', () => {
@@ -178,17 +180,17 @@ describe('logged-in + empty DB → every tab renders crash-free', () => {
 
     // ---- Practice → auto-opens the target-exam workspace (Chapter Sets cockpit) ----
     fireEvent.click(within(dock).getByText('Practice'));
-    await screen.findByText('Chapters (0)', undefined, { timeout: 5000 });
-    await screen.findByText('Tests coming soon', undefined, { timeout: 5000 });
-    await screen.findByText('Open Owner Studio to Deploy JSON'); // owner-only CTA
+    await screen.findByText('Blocks (0)', undefined, { timeout: 5000 });
+    await screen.findByText('Physics'); // AAI subject grid renders (empty catalog)
+    noCrash();
     noCrash();
 
     // ---- Chapter Sets (drawer → Mock Tests → chapter segment) ----
     fireEvent.click(screen.getByLabelText('Open navigation menu'));
     fireEvent.click(await screen.findByText('Mock Tests'));
-    await screen.findByText('Chapters (0)', undefined, { timeout: 5000 });
+    await screen.findByText('Blocks (0)', undefined, { timeout: 5000 });
     await screen.findByText('Full Mocks (0)');
-    await screen.findByText('Tests coming soon'); // chapter registry → catalog empty card
+    await screen.findByText('Chapter-Wise 20-Q Blocks');
     noCrash();
 
     // ---- Full Mocks segment ----
@@ -199,15 +201,15 @@ describe('logged-in + empty DB → every tab renders crash-free', () => {
     // ---- PYQ Vault (drawer → PYQ Vault) ----
     fireEvent.click(screen.getByLabelText('Open navigation menu'));
     fireEvent.click(await screen.findByText('PYQ Vault'));
-    await screen.findByText('Full PYQ Papers', undefined, { timeout: 5000 });
-    await screen.findByText('Subject-wise PYQs');
-    expect((await screen.findAllByText('Coming Soon')).length).toBeGreaterThan(0);
+    await screen.findByText(/Full PYQ Papers/, undefined, { timeout: 5000 });
+    await screen.findByText(/Subject-wise PYQs/);
+    expect((await screen.findAllByText('Tests coming soon')).length).toBeGreaterThan(0);
     noCrash();
 
-    // ---- Short Notes Library (drawer → notes tab, empty catalog) ----
+    // ---- Short Notes Library (drawer → notes tab; AAI registry subjects render) ----
     fireEvent.click(screen.getByLabelText('Open navigation menu'));
     fireEvent.click(await screen.findByText('Short Notes Library'));
-    await screen.findByText('Tests coming soon', undefined, { timeout: 5000 });
+    await screen.findByText(/Chapter-wise Short Notes/, undefined, { timeout: 5000 });
     noCrash();
 
     // ---- Revise ----
@@ -218,6 +220,10 @@ describe('logged-in + empty DB → every tab renders crash-free', () => {
     // ---- Stats ----
     fireEvent.click(within(dock).getByText('Stats'));
     await screen.findByText('Target Exam Pass', undefined, { timeout: 5000 });
+    // Phase 3: privacy-safe 1st-Attempt Leaderboard renders honest empty state (no RPC yet)
+    await screen.findByText('1st-Attempt Leaderboard', undefined, { timeout: 5000 });
+    await screen.findByText(/No papers published for this exam yet/, undefined, { timeout: 5000 });
+    noCrash();
     noCrash();
 
     // ---- Owner Studio (owner-only, via TopBar Studio button) ----
@@ -225,7 +231,69 @@ describe('logged-in + empty DB → every tab renders crash-free', () => {
     await screen.findByText('Admin Studio', undefined, { timeout: 5000 });
     noCrash();
 
+    // Phase 4: Admin Studio 2.0 new tabs render crash-free on empty DB.
+    fireEvent.click(await screen.findByText('Upload Decks'));
+    await screen.findByText('Flashcard Deck Deployer', undefined, { timeout: 5000 });
+    noCrash();
+
+    fireEvent.click(await screen.findByText('Pass Manager'));
+    await screen.findByText(/Monetization Mode & Pricing/, undefined, { timeout: 5000 });
+    await screen.findByText(/One-Time Payment · Zero AutoPay/);
+    noCrash();
+
+    fireEvent.click(await screen.findByText('Reports Queue'));
+    await screen.findByText('No open reports', undefined, { timeout: 5000 });
+    noCrash();
+
     // Still zero crashes after the full tour.
     expect(screen.queryByText('Something went wrong')).toBeNull();
   }, 30000);
+});
+
+
+describe('empty DB → all 5 exams × all 5 pillars render crash-free (Phase 2)', () => {
+  it('opens every exam workspace and visits Blocks, PYQ Vault, Full Mocks, Notes, Flashcards', async () => {
+    h.loggedIn = true;
+    h.profile = { ...OWNER_PROFILE };
+    renderApp();
+    await screen.findByText('Hello, Pushpendra', undefined, { timeout: 5000 });
+
+    // Drawer -> All Exams directory (exactly the 5 v2 exams)
+    fireEvent.click(screen.getByLabelText('Open navigation menu'));
+    fireEvent.click(await screen.findByText(/All Exams \(5/));
+    const examNames = ['AAI JE (ATC)', 'AFCAT', 'ICG AC (CGCAT)', 'UPSC CDS', 'UPSC NDA'];
+    for (const name of examNames) {
+      await screen.findByLabelText(`Open ${name} workspace`, undefined, { timeout: 5000 });
+    }
+    noCrash();
+
+    for (const name of examNames) {
+      fireEvent.click(screen.getByLabelText(`Open ${name} workspace`));
+      // Pillar tabs present
+      await screen.findByRole('tab', { name: /Blocks \(/ }, { timeout: 5000 });
+      await screen.findByRole('tab', { name: /PYQ Vault/ });
+      await screen.findByRole('tab', { name: /Full Mocks \(/ });
+      await screen.findByRole('tab', { name: /Notes \(/ });
+      await screen.findByRole('tab', { name: /Flashcards/ });
+      noCrash();
+
+      // Flashcards pillar empty state (no decks migrated/deployed yet)
+      fireEvent.click(screen.getByRole('tab', { name: /Flashcards/ }));
+      await screen.findByText('Decks coming soon', undefined, { timeout: 5000 });
+      noCrash();
+
+      // Notes pillar renders registry subjects
+      fireEvent.click(screen.getByRole('tab', { name: /Notes \(/ }));
+      await screen.findByText(/Chapter-wise Short Notes/, undefined, { timeout: 5000 });
+      noCrash();
+
+      // Back home for the next exam
+      fireEvent.click(screen.getByLabelText('Back to Home'));
+      await screen.findByText('Hello, Pushpendra', undefined, { timeout: 5000 });
+      fireEvent.click(screen.getByLabelText('Open navigation menu'));
+      fireEvent.click(await screen.findByText(/All Exams \(5/));
+      await screen.findByLabelText('Open UPSC NDA workspace', undefined, { timeout: 5000 });
+      noCrash();
+    }
+  }, 60000);
 });
