@@ -1,0 +1,337 @@
+
+/* Voltage flightline palette — scoped to the real app shell. */
+.rankvolt-root[data-design="voltage"] .rv-topbar { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--rk-bg-0); box-shadow: 0 1px 0 var(--rk-border); }
+.rankvolt-root[data-design="voltage"] .rv-topbar-inner { max-width: 1160px; }
+.rankvolt-root[data-design="voltage"] .rv-rail { width: 82px; background: var(--rk-bg-0); border-right-color: var(--rk-border); }
+.rankvolt-root[data-design="voltage"] .rv-rail nav { margin-top: 18px; }
+.rankvolt-root[data-design="voltage"] .rv-rail-link { border-radius: 11px; transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease; }
+.rankvolt-root[data-design="voltage"] .rv-rail-link[aria-current="page"] { box-shadow: 0 3px 12px rgba(36, 53, 46, .14); }
+.rankvolt-root[data-design="voltage"] .rv-rail-link:not([aria-current="page"]):hover { border-color: var(--rk-accent-border) !important; color: var(--rk-ink) !important; }
+.rankvolt-root[data-design="voltage"] .rv-dock { background: var(--rk-surface-1); border-top-color: var(--rk-border); box-shadow: 0 -8px 26px rgba(10, 17, 13, .09); }
+.rankvolt-root[data-design="voltage"] .rv-dock-link { transition: background-color 120ms ease, color 120ms ease; }
+.rankvolt-root[data-design="voltage"] .rv-dock-link[aria-current="page"] { box-shadow: 0 2px 10px rgba(36,53,46,.12); }
+.rankvolt-root[data-design="voltage"] .rv-dialog { border: 1px solid var(--rk-border); border-radius: 16px; background: var(--rk-surface-1); box-shadow: 0 24px 80px rgba(0,0,0,.24); }
+.rankvolt-root[data-design="voltage"] [role="dialog"] h3 { color: var(--rk-ink); }
+.rankvolt-root[data-design="voltage"] .rv-dialog [aria-pressed="true"] { outline: 2px solid var(--rk-accent); outline-offset: -2px; background: var(--rk-accent-soft); }
+
+.rankvolt-root[data-design="voltage"] {
+  --rk-r-sm: 8px;
+  --rk-r-md: 14px;
+  --rk-r-lg: 20px;
+  --rk-accent: #526B12;
+  --rk-accent-deep: #3E510B;
+  --rk-accent-soft: rgba(146, 186, 31, .12);
+  --rk-accent-border: rgba(146, 186, 31, .36);
+  --rk-action-soft: rgba(146, 186, 31, .12);
+  --rk-action-border: rgba(146, 186, 31, .36);
+  --rk-action-ink: #667F12;
+  --rk-action: #B6DF32;
+  --rk-action-hover: #C9EF4A;
+  --rk-action-text: #14180B;
+  --rk-gold: #526B12;
+  --rk-gold-bright: #B6DF32;
+  --rk-gold-ink: #526B12;
+  --rk-gold-soft: rgba(146, 186, 31, .12);
+  --rk-gold-border: rgba(146, 186, 31, .36);
+  --rk-border: rgba(36, 53, 46, .13);
+  --rk-border-strong: rgba(36, 53, 46, .24);
+  --rk-success: #14865B;
+  --rk-success-soft: rgba(20, 134, 91, .12);
+  --rk-bg-0: #F1F3EC;
+  --rk-bg-1: #E9EDE3;
+  --rk-surface-1: #FBFCF8;
+  --rk-surface-2: #F0F2EA;
+  --rk-surface-3: #E5E9DF;
+  --rk-ink: #19231F;
+  --rk-ink-2: #35423A;
+  --rk-muted: #667269;
+  background: var(--rk-bg-0);
+  color: var(--rk-ink);
+  font-family: var(--rk-font-sans);
+}
+.rankvolt-root[data-design="voltage"][data-theme="dark"] {
+  --rk-accent: #D6FF42;
+  --rk-accent-deep: #A8D021;
+  --rk-accent-soft: rgba(214, 255, 66, .1);
+  --rk-accent-border: rgba(214, 255, 66, .28);
+  --rk-action-soft: rgba(214, 255, 66, .1);
+  --rk-action-border: rgba(214, 255, 66, .28);
+  --rk-action-ink: #D6FF42;
+  --rk-action: #D6FF42;
+  --rk-action-hover: #E3FF77;
+  --rk-action-text: #13170B;
+  --rk-gold: #D6FF42;
+  --rk-gold-bright: #E3FF77;
+  --rk-gold-ink: #D6FF42;
+  --rk-gold-soft: rgba(214, 255, 66, .1);
+  --rk-gold-border: rgba(214, 255, 66, .28);
+  --rk-border: rgba(218, 231, 214, .11);
+  --rk-border-strong: rgba(218, 231, 214, .22);
+  --rk-success: #44D69A;
+  --rk-success-soft: rgba(68, 214, 154, .13);
+  --rk-bg-0: #111713;
+  --rk-bg-1: #151D18;
+  --rk-surface-1: #1A231D;
+  --rk-surface-2: #151D18;
+  --rk-surface-3: #253128;
+  --rk-ink: #F0F4EB;
+  --rk-ink-2: #D1DACB;
+  --rk-muted: #9AA89B;
+  background: var(--rk-bg-0);
+  color: var(--rk-ink);
+}
+.rankvolt-root[data-design="voltage"] .rv-dashboard { display: grid; gap: 16px; max-width: 1160px; margin: 0 auto; padding-bottom: 28px; }
+.rankvolt-root[data-design="voltage"] .rv-panel { min-width: 0; border: 1px solid var(--rk-border); border-radius: var(--rk-r-md); background: var(--rk-surface-1); box-shadow: 0 3px 14px rgba(15, 24, 18, .035); }
+.rankvolt-root[data-design="voltage"][data-theme="dark"] .rv-panel { background: var(--rk-surface-1); box-shadow: 0 9px 28px rgba(0, 0, 0, .14); }
+.rankvolt-root[data-design="voltage"] .rv-dashboard-title { margin: 0; color: var(--rk-ink); font: 600 clamp(27px, 4vw, 40px)/1 var(--rk-font-display); letter-spacing: -.055em; }
+.rankvolt-root[data-design="voltage"] .rv-hero-art { position: relative; min-height: 190px; overflow: hidden; border: 1px solid rgba(214,255,66,.18); border-radius: 12px; background: #161E1A; isolation: isolate; }
+.rankvolt-root[data-design="voltage"] .rv-hero-art::after { position: absolute; z-index: 1; inset: 0; content: ''; pointer-events: none; background: linear-gradient(90deg, rgba(12,18,15,.02) 15%, rgba(12,18,15,.14) 48%, rgba(12,18,15,.83) 100%); }
+.rankvolt-root[data-design="voltage"] .rv-hero-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.rankvolt-root[data-design="voltage"] .rv-hero-data { position: absolute; z-index: 2; top: 50%; right: 14px; width: min(40%, 175px); transform: translateY(-50%); }
+.rankvolt-root[data-design="voltage"] .rv-enter { animation: rv-dashboard-enter 430ms cubic-bezier(.22,1,.36,1) both; }
+.rankvolt-root[data-design="voltage"] .rv-delay-1 { animation-delay: 55ms; }
+.rankvolt-root[data-design="voltage"] .rv-delay-2 { animation-delay: 95ms; }
+.rankvolt-root[data-design="voltage"] .rv-delay-3 { animation-delay: 135ms; }
+@keyframes rv-dashboard-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+
+.rankvolt-root[data-design="voltage"] .rk-character-avatar { display: inline-flex; flex: 0 0 auto; overflow: hidden; align-items: center; justify-content: center; border: 1px solid var(--rk-accent-border); border-radius: 50%; vertical-align: middle; }
+.rankvolt-root[data-design="voltage"] .rk-character-avatar svg { display: block; width: 100%; height: 100%; }
+
+.rankvolt-root[data-design="voltage"] .rv-auth-screen { background-color: var(--rk-bg-0); background-image: linear-gradient(rgba(122,154,22,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(122,154,22,.035) 1px, transparent 1px); background-size: 28px 28px; }
+.rankvolt-root[data-design="voltage"][data-theme="dark"] .rv-auth-screen { background-image: linear-gradient(rgba(214,255,66,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(214,255,66,.035) 1px, transparent 1px); }
+.rankvolt-root[data-design="voltage"] .rv-auth-card { border: 1px solid var(--rk-border); border-radius: 14px; background: var(--rk-surface-1); box-shadow: 0 12px 32px rgba(16,24,18,.07); }
+.rankvolt-root[data-design="voltage"] .rv-exam-picker [role="radio"] { border-color: var(--rk-border); border-radius: 12px; background: var(--rk-surface-1); transition: border-color 130ms ease, background-color 130ms ease, transform 130ms ease; }
+.rankvolt-root[data-design="voltage"] .rv-exam-picker [role="radio"]:hover { border-color: var(--rk-accent); transform: translateY(-1px); }
+
+.rankvolt-root[data-design="voltage"] .rv-profile-screen > section { border: 1px solid var(--rk-border); border-radius: var(--rk-r-md); background: var(--rk-surface-1); box-shadow: 0 3px 14px rgba(15,24,18,.035); }
+.rankvolt-root[data-design="voltage"][data-theme="dark"] .rv-profile-screen > section { box-shadow: 0 9px 28px rgba(0,0,0,.14); }
+.rankvolt-root[data-design="voltage"] .rv-profile-screen .rk-inset { border-radius: 9px; }
+.rankvolt-root[data-design="voltage"] .rv-profile-screen [aria-label="Profile"] { border-left: 3px solid var(--rk-accent); }
+.rankvolt-root[data-design="voltage"] .rv-profile-screen [aria-label="Settings"] > div + div,
+.rankvolt-root[data-design="voltage"] .rv-profile-screen [aria-label="Privacy and account"] > div + div { border-top-color: var(--rk-border); }
+
+.rankvolt-root[data-design="voltage"] .rv-exam-directory h1 { font-size: clamp(24px,4vw,32px); letter-spacing: -.045em; }
+.rankvolt-root[data-design="voltage"] .rv-exam-card { position: relative; overflow: hidden; border: 1px solid var(--rk-border); border-radius: 13px; background: var(--rk-surface-1); box-shadow: 0 4px 16px rgba(10,17,13,.04); transition: transform 130ms ease, border-color 130ms ease; }
+.rankvolt-root[data-design="voltage"] .rv-exam-card::after { position: absolute; right: 0; bottom: 0; width: 52px; height: 3px; content: ''; background: var(--rk-accent); transform: scaleX(0); transform-origin: right; transition: transform 150ms ease; }
+.rankvolt-root[data-design="voltage"] .rv-exam-card:hover { transform: translateY(-2px); border-color: var(--rk-accent-border); }
+.rankvolt-root[data-design="voltage"] .rv-exam-card:hover::after,
+.rankvolt-root[data-design="voltage"] .rv-exam-card[data-target="true"]::after { transform: scaleX(1); }
+.rankvolt-root[data-design="voltage"] .rv-exam-workspace { display: grid; gap: 14px; }
+.rankvolt-root[data-design="voltage"] .rv-workspace-header { border: 1px solid var(--rk-border); border-radius: var(--rk-r-md); background: var(--rk-surface-1); box-shadow: 0 3px 14px rgba(15,24,18,.035); }
+.rankvolt-root[data-design="voltage"] .rv-exam-workspace .rk-exam-switcher { gap: 7px; padding: 2px 0 7px; }
+.rankvolt-root[data-design="voltage"] .rv-exam-workspace .rk-exam-chip { border-radius: 9px; box-shadow: none; font-size: 11px; }
+.rankvolt-root[data-design="voltage"] .rv-exam-workspace .rk-exam-chip[data-active="true"] { background: var(--rk-action); color: var(--rk-action-text); border-color: var(--rk-action); }
+.rankvolt-root[data-design="voltage"] .rv-exam-workspace .rk-raised { border: 1px solid var(--rk-border); border-radius: 12px; background: var(--rk-surface-1); box-shadow: none; }
+.rankvolt-root[data-design="voltage"] .rv-cbt-screen { background: var(--rk-bg-0); color: var(--rk-ink); }
+.rankvolt-root[data-design="voltage"] .rv-cbt-header { background: var(--rk-surface-1); border-color: var(--rk-border); box-shadow: 0 2px 12px rgba(10,17,13,.055); }
+.rankvolt-root[data-design="voltage"] .rv-cbt-footer { background: var(--rk-surface-1); border-color: var(--rk-border); box-shadow: 0 -6px 20px rgba(10,17,13,.08); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.rankvolt-root[data-design="voltage"] .rv-question-card { border: 1px solid var(--rk-border); border-radius: 14px; background: var(--rk-surface-1); box-shadow: 0 4px 18px rgba(10,17,13,.045); }
+.rankvolt-root[data-design="voltage"] .rv-cbt-screen [role="radiogroup"] [role="radio"] { border-radius: 10px; border-color: var(--rk-border-strong); }
+.rankvolt-root[data-design="voltage"] .rv-cbt-screen [role="radiogroup"] [role="radio"][aria-checked="true"] { border-color: var(--rk-accent); box-shadow: inset 3px 0 var(--rk-accent); }
+.rankvolt-root[data-design="voltage"] .rv-cbt-screen [role="radiogroup"] [role="radio"]:focus-visible { outline: 2px solid var(--rk-accent); outline-offset: 2px; }
+.rankvolt-root[data-design="voltage"] .rv-cbt-screen .backdrop-blur-sm,
+.rankvolt-root[data-design="voltage"] .rv-cbt-screen .backdrop-blur-md { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.rankvolt-root[data-design="voltage"] .rv-cbt-brief { --rk-brief-head-bg: #18261B; --rk-brief-head-border: rgba(214,255,66,.24); --rk-brief-title: #F2F6EA; --rk-brief-head-glow: radial-gradient(320px 180px at 88% 15%, rgba(214,255,66,.16), rgba(36,68,41,.1) 55%, transparent 80%); border-color: var(--rk-accent-border) !important; border-radius: 16px; background: var(--rk-surface-1) !important; color: var(--rk-ink); }
+.rankvolt-root[data-design="voltage"] .rv-cbt-brief-chip { border: 1px solid rgba(214,255,66,.26); background: rgba(214,255,66,.1); color: #D6FF42; }
+.rankvolt-root[data-design="voltage"] .rv-cbt-brief .pill-mint,
+.rankvolt-root[data-design="voltage"] .rv-cbt-brief .pill-coral { border-radius: 10px; }
+
+.rankvolt-root[data-design="voltage"] .rv-scorecard-page .rk-reward-stage { border: 1px solid rgba(214,255,66,.24); border-radius: 16px; background: radial-gradient(450px 220px at 88% 5%, rgba(214,255,66,.12), transparent 72%), linear-gradient(145deg,#17221A,#111713 68%); box-shadow: 0 12px 34px rgba(0,0,0,.2); }
+.rankvolt-root[data-design="voltage"] .rv-scorecard-page .rk-reward-stage > div:first-child { opacity: .8; }
+.rankvolt-root[data-design="voltage"] .rv-scorecard-page > section[aria-label] { border-color: var(--rk-border); border-radius: 13px; }
+
+.rankvolt-root[data-design="voltage"] .rv-revise-hub { min-width: 0; }
+.rankvolt-root[data-design="voltage"] .rv-revise-tabs { border: 1px solid var(--rk-border); border-radius: 12px; background: var(--rk-surface-2); }
+.rankvolt-root[data-design="voltage"] .rv-revise-meter,
+.rankvolt-root[data-design="voltage"] .rv-mistake-card { border: 1px solid var(--rk-border); border-radius: 13px; background: var(--rk-surface-1); box-shadow: 0 3px 14px rgba(15,24,18,.035); }
+.rankvolt-root[data-design="voltage"] .rv-mistake-card { border-left: 3px solid var(--rk-accent-border); }
+.rankvolt-root[data-design="voltage"] .rv-vault-flashcards .flip-card { min-height: 300px; }
+.rankvolt-root[data-design="voltage"] .rv-vault-flashcards .flip-face,
+.rankvolt-root[data-design="voltage"] .rv-exam-workspace .flip-face { border: 1px solid var(--rk-border); border-radius: 16px; background: var(--rk-surface-1); box-shadow: 0 8px 22px rgba(10,17,13,.06); }
+.rankvolt-root[data-design="voltage"] .rv-vault-flashcards .rv-flashcard-back,
+.rankvolt-root[data-design="voltage"] .rv-exam-workspace .flip-face.flip-back { background: radial-gradient(380px 220px at 90% 4%,rgba(214,255,66,.12),transparent 75%),linear-gradient(145deg,#19251B,#111713) !important; border-color: rgba(214,255,66,.24); color: #F1F5EA; }
+.rankvolt-root[data-design="voltage"] .rv-vault-flashcards .rv-flashcard-back > div:first-child,
+.rankvolt-root[data-design="voltage"] .rv-exam-workspace .flip-face.flip-back > div:first-child { color: #D6FF42 !important; }
+.rankvolt-root[data-design="voltage"] .rv-vault-flashcards .rv-flashcard-back .rv-trick-contrast { background: rgba(68,214,154,.13); border-color: rgba(68,214,154,.27); color: #B7F1D9; }
+.rankvolt-root[data-design="voltage"] .rv-vault-flashcards .rv-flashcard-back .rv-trap-contrast { background: rgba(242,85,112,.14); border-color: rgba(242,85,112,.28); color: #FFD4DB; }
+.rankvolt-root[data-design="voltage"] .rv-vault-flashcards .rv-flashcard-back .rv-trick-label { color: #77E5B3; }
+.rankvolt-root[data-design="voltage"] .rv-vault-flashcards .rv-flashcard-back .rv-trap-label { color: #FF9DAD; }
+.rankvolt-root[data-design="voltage"] .rv-revise-hub .rk-surface { border: 1px solid var(--rk-border); border-radius: 13px; background: var(--rk-surface-1); box-shadow: none; }
+.rankvolt-root[data-design="voltage"] .rv-revise-hub .rk-inset { border-radius: 9px; }
+.rankvolt-root[data-design="voltage"] .rv-revise-hub .rv-saved-notes > div { border-radius: 12px; }
+.rankvolt-root[data-design="voltage"] .rv-revise-hub .backdrop-blur-sm { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.rankvolt-root[data-design="voltage"] .rv-revise-hub [data-mood="calm"] { color: var(--rk-ink); }
+.rankvolt-root[data-design="voltage"] .rv-exam-workspace .pill-mint,
+.rankvolt-root[data-design="voltage"] .rv-revise-hub .pill-mint { border-radius: 10px; }
+.rankvolt-root[data-design="voltage"] .rv-exam-workspace .pill-coral,
+.rankvolt-root[data-design="voltage"] .rv-revise-hub .pill-coral { border-radius: 10px; }
+
+.rankvolt-root[data-design="voltage"] .rv-admin-studio { min-width: 0; }
+.rankvolt-root[data-design="voltage"] .rv-admin-studio > .rv-admin-tabs { min-width: 0; padding: 5px; border: 1px solid var(--rk-border); border-radius: 12px; background: var(--rk-surface-2); }
+.rankvolt-root[data-design="voltage"] .rv-admin-tabs button { min-height: 38px; border-radius: 9px; }
+.rankvolt-root[data-design="voltage"] .rv-admin-studio :is(input, select, textarea) { border-color: var(--rk-border-strong); border-radius: 9px; background-color: var(--rk-surface-1); color: var(--rk-ink); }
+.rankvolt-root[data-design="voltage"] .rv-admin-studio :is(input, select, textarea):focus-visible { outline: 2px solid var(--rk-accent); outline-offset: 1px; }
+.rankvolt-root[data-design="voltage"] .rv-admin-studio [role="tabpanel"] { min-width: 0; }
+
+/* The analytics hub shares the same instrument-panel language. */
+.rankvolt-root[data-design="voltage"] .rv-progress-hub { display: grid; gap: 14px; }
+.rankvolt-root[data-design="voltage"] .rv-progress-hub > [aria-label],
+.rankvolt-root[data-design="voltage"] .rv-progress-hub > .flex.items-center { border-color: var(--rk-border); border-radius: var(--rk-r-md); background: var(--rk-surface-1); box-shadow: 0 3px 14px rgba(15,24,18,.035); }
+.rankvolt-root[data-design="voltage"][data-theme="dark"] .rv-progress-hub > [aria-label],
+.rankvolt-root[data-design="voltage"][data-theme="dark"] .rv-progress-hub > .flex.items-center { box-shadow: 0 9px 28px rgba(0,0,0,.14); }
+.rankvolt-root[data-design="voltage"] .rv-progress-hub h2,
+.rankvolt-root[data-design="voltage"] .rv-progress-hub h3 { letter-spacing: -.025em; }
+.rankvolt-root[data-design="voltage"] .rv-progress-hub [aria-label="7-day consistency"] > div > div > div { min-height: 5px; border-radius: 5px 5px 2px 2px; background: linear-gradient(180deg, var(--rk-accent), color-mix(in srgb, var(--rk-accent) 46%, transparent)); }
+.rankvolt-root[data-design="voltage"] .rv-progress-hub [aria-label="Subject-wise mastery breakdown"] li,
+.rankvolt-root[data-design="voltage"] .rv-progress-hub [aria-label="Recent attempts history"] li { border: 1px solid var(--rk-border); border-radius: 9px; }
+.rankvolt-root[data-design="voltage"] .rv-progress-hub [aria-label="Recent attempts history"] button,
+.rankvolt-root[data-design="voltage"] .rv-progress-hub [aria-label="Subject-wise mastery breakdown"] button { min-height: 36px; padding: 0 8px; border-radius: 7px; color: var(--rk-accent); }
+.rankvolt-root[data-design="voltage"] .rv-progress-hub [role="tablist"] { border-radius: 9px; }
+.rankvolt-root[data-design="voltage"] .rv-progress-hub [role="tab"] { border-radius: 7px; }
+
+/* Voltage dashboard components */
+.rankvolt-root[data-design="voltage"] .rv-live-dot { display: inline-flex; align-items: center; gap: 6px; color: var(--rk-muted); font: 500 8px/1 var(--rk-font-mono); letter-spacing: .1em; }
+.rankvolt-root[data-design="voltage"] .rv-live-dot::before { width: 6px; height: 6px; border-radius: 50%; content: ''; background: var(--rk-accent); box-shadow: 0 0 0 3px var(--rk-accent-soft); }
+.rankvolt-root[data-design="voltage"] .rv-title-subline { display: block; margin-top: 4px; color: var(--rk-accent); font: 500 .78em/1.1 var(--rk-font-display); letter-spacing: -.035em; }
+.rankvolt-root[data-design="voltage"] .rv-active-exam { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px; border: 1px solid var(--rk-accent-border); border-radius: 8px; background: var(--rk-accent-soft); color: var(--rk-accent); font-size: 11px; font-weight: 800; }
+.rankvolt-root[data-design="voltage"] .rv-exam-signal { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 2px; background: var(--rk-accent); }
+.rankvolt-root[data-design="voltage"] .rv-switch-copy { display: inline-flex; align-items: center; gap: 2px; margin-left: 5px; padding-left: 8px; border-left: 1px solid var(--rk-accent-border); font: 500 8px/1 var(--rk-font-mono); letter-spacing: .08em; }
+.rankvolt-root[data-design="voltage"] .rv-meta-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 10px; border: 1px solid var(--rk-border); border-radius: 8px; color: var(--rk-muted); font-size: 10px; }
+.rankvolt-root[data-design="voltage"] .rv-meta-chip i { width: 3px; height: 3px; border-radius: 50%; background: var(--rk-accent); }
+.rankvolt-root[data-design="voltage"] .rv-hero-kicker { display: block; color: rgba(245,248,237,.72); font: 500 8px/1 var(--rk-font-mono); letter-spacing: .13em; }
+.rankvolt-root[data-design="voltage"] .rv-hero-data > strong { display: block; margin: 7px 0 4px; color: #F5F8ED; font: 600 clamp(31px,4vw,48px)/.95 var(--rk-font-display); letter-spacing: -.06em; }
+.rankvolt-root[data-design="voltage"] .rv-hero-data > strong small { margin-left: 2px; color: #D6FF42; font-size: .48em; }
+.rankvolt-root[data-design="voltage"] .rv-hero-readiness { display: block; color: rgba(245,248,237,.8); font-size: 9px; }
+.rankvolt-root[data-design="voltage"] .rv-hero-progress { display: block; height: 4px; margin: 10px 0 9px; overflow: hidden; border-radius: 99px; background: rgba(245,248,237,.18); }
+.rankvolt-root[data-design="voltage"] .rv-hero-progress i { display: block; height: 100%; border-radius: inherit; background: #D6FF42; transition: width 420ms ease; }
+.rankvolt-root[data-design="voltage"] .rv-hero-footer { display: flex; justify-content: space-between; color: rgba(245,248,237,.72); font: 7px/1 var(--rk-font-mono); letter-spacing: .08em; }
+.rankvolt-root[data-design="voltage"] .rv-hero-footer span:last-child { display: inline-flex; align-items: center; gap: 4px; }
+.rankvolt-root[data-design="voltage"] .rv-hero-footer i { width: 5px; height: 5px; border-radius: 50%; background: #D6FF42; }
+.rankvolt-root[data-design="voltage"] .rv-hero-corner { position: absolute; z-index: 2; top: 9px; right: 10px; color: rgba(245,248,237,.65); font: 7px var(--rk-font-mono); letter-spacing: .1em; }
+.rankvolt-root[data-design="voltage"] .rv-resume-panel,
+.rankvolt-root[data-design="voltage"] .rv-next-action { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--rk-accent-border); border-radius: var(--rk-r-md); background: var(--rk-accent-soft); }
+.rankvolt-root[data-design="voltage"] .rv-resume-icon,
+.rankvolt-root[data-design="voltage"] .rv-next-icon { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border-radius: 10px; background: var(--rk-accent); color: var(--rk-action-text); }
+.rankvolt-root[data-design="voltage"] .rv-kicker { display: block; color: var(--rk-accent); font: 500 8px/1.4 var(--rk-font-mono); letter-spacing: .11em; text-transform: uppercase; }
+.rankvolt-root[data-design="voltage"] .rv-next-title { margin: 4px 0 3px; color: var(--rk-ink); font-size: 13px; font-weight: 800; line-height: 1.35; }
+.rankvolt-root[data-design="voltage"] .rv-next-meta { margin: 0; color: var(--rk-muted); font-size: 10px; }
+.rankvolt-root[data-design="voltage"] .rv-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+.rankvolt-root[data-design="voltage"] .rv-section-head h2 { margin: 4px 0 0; color: var(--rk-ink); font: 600 17px/1.15 var(--rk-font-display); letter-spacing: -.035em; }
+.rankvolt-root[data-design="voltage"] .rv-section-index,
+.rankvolt-root[data-design="voltage"] .rv-report-range { color: var(--rk-muted); font: 500 8px/1.2 var(--rk-font-mono); letter-spacing: .09em; white-space: nowrap; }
+.rankvolt-root[data-design="voltage"] .rv-pillar-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 9px; }
+.rankvolt-root[data-design="voltage"] .rv-pillar-card { position: relative; display: grid; min-width: 0; min-height: 119px; align-content: start; gap: 8px; padding: 11px; border: 1px solid var(--rk-border); border-radius: 12px; background: var(--rk-surface-1); color: var(--rk-ink); text-align: left; transition: transform 140ms ease, border-color 140ms ease, background-color 140ms ease; }
+.rankvolt-root[data-design="voltage"] .rv-pillar-card:hover { transform: translateY(-2px); border-color: var(--rk-accent-border); }
+.rankvolt-root[data-design="voltage"] .rv-pillar-mark { display: grid; width: 31px; height: 31px; place-items: center; border: 1px solid var(--rk-accent-border); border-radius: 8px; background: var(--rk-accent-soft); color: var(--rk-accent); }
+.rankvolt-root[data-design="voltage"] .rv-pillar-number { position: absolute; top: 12px; right: 10px; color: var(--rk-muted); font: 8px var(--rk-font-mono); }
+.rankvolt-root[data-design="voltage"] .rv-pillar-card strong { align-self: end; overflow: hidden; color: var(--rk-ink); font: 700 11px/1.2 var(--rk-font-display); text-overflow: ellipsis; }
+.rankvolt-root[data-design="voltage"] .rv-pillar-card small { overflow: hidden; color: var(--rk-muted); font-size: 9px; line-height: 1.3; text-overflow: ellipsis; }
+.rankvolt-root[data-design="voltage"] .rv-pillar-arrow { position: absolute; right: 10px; bottom: 12px; color: var(--rk-accent); }
+.rankvolt-root[data-design="voltage"] .rv-report-grid { display: grid; grid-template-columns: minmax(0,1.08fr) minmax(270px,.92fr); gap: 14px; }
+.rankvolt-root[data-design="voltage"] .rv-kpi-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
+.rankvolt-root[data-design="voltage"] .rv-kpi { min-width: 0; min-height: 80px; padding: 10px; border: 1px solid var(--rk-border); border-radius: 10px; background: var(--rk-surface-2); animation: rv-dashboard-enter 380ms cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--rv-index, 0) * 28ms); }
+.rankvolt-root[data-design="voltage"] .rv-kpi-label { display: block; overflow: hidden; color: var(--rk-muted); font: 500 8px/1.3 var(--rk-font-mono); letter-spacing: .06em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.rankvolt-root[data-design="voltage"] .rv-kpi strong { display: block; overflow: hidden; margin-top: 5px; color: var(--rk-ink); font: 600 19px/1 var(--rk-font-display); letter-spacing: -.04em; text-overflow: ellipsis; white-space: nowrap; }
+.rankvolt-root[data-design="voltage"] .rv-kpi small { display: block; overflow: hidden; margin-top: 4px; color: var(--rk-muted); font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.rankvolt-root[data-design="voltage"] .rv-trend-icon { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 8px; background: var(--rk-accent-soft); color: var(--rk-accent); }
+.rankvolt-root[data-design="voltage"] .rv-trend-figure { margin: 0; }
+.rankvolt-root[data-design="voltage"] .rv-trend-figure svg { display: block; width: 100%; height: auto; min-height: 110px; overflow: visible; }
+.rankvolt-root[data-design="voltage"] .rv-trend-figure figcaption { display: flex; justify-content: space-between; margin-top: 3px; color: var(--rk-muted); font: 8px var(--rk-font-mono); letter-spacing: .07em; }
+.rankvolt-root[data-design="voltage"] .rv-trend-foot { display: flex; justify-content: space-between; gap: 8px; margin: 10px 0 0; color: var(--rk-muted); font-size: 9px; }
+.rankvolt-root[data-design="voltage"] .rv-trend-foot span:first-child { display: inline-flex; align-items: center; gap: 5px; font: 8px var(--rk-font-mono); }
+.rankvolt-root[data-design="voltage"] .rv-trend-foot i { width: 6px; height: 6px; border-radius: 50%; background: var(--rk-accent); }
+.rankvolt-root[data-design="voltage"] .rv-trend-empty { display: flex; min-height: 132px; align-items: center; gap: 11px; padding: 13px; border: 1px dashed var(--rk-border-strong); border-radius: 10px; color: var(--rk-muted); }
+.rankvolt-root[data-design="voltage"] .rv-empty-spark { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 9px; background: var(--rk-accent-soft); color: var(--rk-accent); }
+.rankvolt-root[data-design="voltage"] .rv-trend-empty p { max-width: 22ch; margin: 0; font-size: 10px; line-height: 1.5; }
+.rankvolt-root[data-design="voltage"] .rv-progress-grid { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(285px,.9fr); gap: 14px; align-items: start; }
+.rankvolt-root[data-design="voltage"] .rv-subject-list { display: grid; }
+.rankvolt-root[data-design="voltage"] .rv-progress-row { display: grid; grid-template-columns: 30px minmax(0,1fr) 32px; gap: 10px; align-items: center; padding: 11px 0; }
+.rankvolt-root[data-design="voltage"] .rv-subject-avatar { display: grid; width: 28px; height: 28px; place-items: center; border: 1px solid var(--rk-accent-border); border-radius: 8px; background: var(--rk-accent-soft); color: var(--rk-accent); font: 8px var(--rk-font-mono); }
+.rankvolt-root[data-design="voltage"] .rv-subject-main { min-width: 0; }
+.rankvolt-root[data-design="voltage"] .rv-subject-meta { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.rankvolt-root[data-design="voltage"] .rv-subject-meta strong { min-width: 0; overflow: hidden; color: var(--rk-ink); font: 600 11px var(--rk-font-display); text-overflow: ellipsis; white-space: nowrap; }
+.rankvolt-root[data-design="voltage"] .rv-subject-meta span { flex: 0 0 auto; color: var(--rk-muted); font-size: 8px; }
+.rankvolt-root[data-design="voltage"] .rv-subject-meta b { color: var(--rk-accent); }
+.rankvolt-root[data-design="voltage"] .rv-subject-caption { display: block; margin-top: 4px; color: var(--rk-muted); font: 8px var(--rk-font-mono); }
+.rankvolt-root[data-design="voltage"] .rv-subject-go { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid var(--rk-border); border-radius: 8px; background: var(--rk-surface-2); color: var(--rk-accent); }
+.rankvolt-root[data-design="voltage"] .rv-empty-note { margin: 0; color: var(--rk-muted); font-size: 11px; }
+.rankvolt-root[data-design="voltage"] .rv-side-stack { display: grid; gap: 14px; }
+.rankvolt-root[data-design="voltage"] .rv-goal-count { color: var(--rk-accent); font: 600 19px var(--rk-font-display); }
+.rankvolt-root[data-design="voltage"] .rv-goal-count i { color: var(--rk-muted); font-size: 11px; font-style: normal; }
+.rankvolt-root[data-design="voltage"] .rv-goal-list { display: grid; }
+.rankvolt-root[data-design="voltage"] .rv-goal-row { display: grid; grid-template-columns: 24px 19px minmax(0,1fr) 28px; gap: 7px; align-items: center; min-height: 46px; border-top: 1px solid var(--rk-border); }
+.rankvolt-root[data-design="voltage"] .rv-goal-check { display: grid; width: 22px; height: 22px; place-items: center; border: 1px solid var(--rk-border-strong); border-radius: 6px; background: var(--rk-surface-2); color: transparent; }
+.rankvolt-root[data-design="voltage"] .rv-goal-row.is-done .rv-goal-check { border-color: var(--rk-success); background: var(--rk-success); color: #fff; }
+.rankvolt-root[data-design="voltage"] .rv-goal-index { color: var(--rk-muted); font: 8px var(--rk-font-mono); }
+.rankvolt-root[data-design="voltage"] .rv-goal-label { overflow: hidden; color: var(--rk-ink); font-size: 9px; font-weight: 700; line-height: 1.3; text-overflow: ellipsis; }
+.rankvolt-root[data-design="voltage"] .rv-goal-row.is-done .rv-goal-label { color: var(--rk-muted); text-decoration: line-through; }
+.rankvolt-root[data-design="voltage"] .rv-goal-go { display: grid; width: 26px; height: 26px; place-items: center; border: 0; border-radius: 7px; background: transparent; color: var(--rk-accent); }
+.rankvolt-root[data-design="voltage"] .rv-countdown-row { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; }
+.rankvolt-root[data-design="voltage"] .rv-days-count { display: grid; width: 65px; height: 65px; flex: 0 0 auto; place-items: center; align-content: center; border: 1px solid var(--rk-accent-border); border-radius: 11px; background: var(--rk-accent-soft); }
+.rankvolt-root[data-design="voltage"] .rv-days-count strong { color: var(--rk-accent); font: 600 25px/1 var(--rk-font-display); }
+.rankvolt-root[data-design="voltage"] .rv-days-count span { margin-top: 4px; color: var(--rk-muted); font: 7px var(--rk-font-mono); }
+.rankvolt-root[data-design="voltage"] .rv-countdown-meta { display: grid; flex: 1; gap: 4px; min-width: 0; color: var(--rk-muted); font-size: 9px; }
+.rankvolt-root[data-design="voltage"] .rv-countdown-meta label { color: var(--rk-ink); font-weight: 700; }
+.rankvolt-root[data-design="voltage"] .rv-countdown-meta input { width: 100%; min-height: 34px; padding: 0 8px; font-size: 10px; }
+.rankvolt-root[data-design="voltage"] .rv-countdown-note { margin: 8px 0 0; color: var(--rk-muted); font-size: 9px; line-height: 1.45; }
+.rankvolt-root[data-design="voltage"] .rv-open-workspace { display: inline-flex; align-items: center; gap: 5px; min-height: 38px; padding: 0 8px; border: 0; border-radius: 8px; background: var(--rk-accent-soft); color: var(--rk-accent); font-size: 10px; font-weight: 800; }
+.rankvolt-root[data-design="voltage"] .rv-paper-list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.rankvolt-root[data-design="voltage"] .rv-paper-row { display: flex; min-width: 0; align-items: center; gap: 10px; padding: 9px; border: 1px solid var(--rk-border); border-radius: 10px; background: var(--rk-surface-2); }
+.rankvolt-root[data-design="voltage"] .rv-paper-type { display: grid; width: 39px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 7px; background: var(--rk-accent-soft); color: var(--rk-accent); font: 8px var(--rk-font-mono); }
+.rankvolt-root[data-design="voltage"] .rv-paper-row strong { display: block; overflow: hidden; color: var(--rk-ink); font: 600 11px var(--rk-font-display); text-overflow: ellipsis; white-space: nowrap; }
+.rankvolt-root[data-design="voltage"] .rv-paper-row small { display: block; margin-top: 3px; overflow: hidden; color: var(--rk-muted); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 900px) {
+  .rankvolt-root[data-design="voltage"] .rv-pillar-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .rankvolt-root[data-design="voltage"] .rv-report-grid,
+  .rankvolt-root[data-design="voltage"] .rv-progress-grid { grid-template-columns: 1fr; }
+  .rankvolt-root[data-design="voltage"] .rv-side-stack { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 390px) {
+  .rankvolt-root[data-design="voltage"] .rv-topbar-inner { gap: 5px; padding-right: 8px; padding-left: 8px; }
+  .rankvolt-root[data-design="voltage"] .rv-brand-switch { max-width: calc(100vw - 202px); gap: 6px; padding-right: 0; padding-left: 0; }
+  .rankvolt-root[data-design="voltage"] .rv-brand-name { font-size: 13px; }
+  .rankvolt-root[data-design="voltage"] .rv-brand-exam { font-size: 9px; }
+  .rankvolt-root[data-design="voltage"] .rv-owner-toggle { width: 38px; padding-right: 0; padding-left: 0; justify-content: center; gap: 0; overflow: hidden; font-size: 0; }
+}
+@media (max-width: 600px) {
+  .rankvolt-root[data-design="voltage"] .rv-pillar-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+  .rankvolt-root[data-design="voltage"] .rv-pillar-card { min-height: 105px; padding: 9px; }
+  .rankvolt-root[data-design="voltage"] .rv-pillar-card:last-child { grid-column: 1 / -1; min-height: 76px; grid-template-columns: 31px 1fr; grid-template-rows: auto auto; }
+  .rankvolt-root[data-design="voltage"] .rv-pillar-card:last-child .rv-pillar-arrow { display: block; }
+  .rankvolt-root[data-design="voltage"] .rv-kpi-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .rankvolt-root[data-design="voltage"] .rv-kpi { min-height: 75px; }
+  .rankvolt-root[data-design="voltage"] .rv-side-stack { grid-template-columns: 1fr; }
+  .rankvolt-root[data-design="voltage"] .rv-resume-panel,
+  .rankvolt-root[data-design="voltage"] .rv-next-action { align-items: flex-start; flex-wrap: wrap; padding: 12px; }
+  .rankvolt-root[data-design="voltage"] .rv-next-action > div:nth-child(2) { flex: 1 1 calc(100% - 56px); }
+  .rankvolt-root[data-design="voltage"] .rv-next-action > button,
+  .rankvolt-root[data-design="voltage"] .rv-resume-panel > button { width: 100%; margin-left: 0; justify-content: space-between; }
+  .rankvolt-root[data-design="voltage"] .rv-section-head h2 { font-size: 15px; }
+  .rankvolt-root[data-design="voltage"] .rv-subject-meta span { font-size: 7px; }
+  .rankvolt-root[data-design="voltage"] .rv-subject-caption { font-size: 7px; }
+  .rankvolt-root[data-design="voltage"] .rv-report-range { font-size: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rankvolt-root[data-design="voltage"] .rv-enter,
+  .rankvolt-root[data-design="voltage"] .rv-kpi { animation: none; }
+  .rankvolt-root[data-design="voltage"] .rv-hero-progress i,
+  .rankvolt-root[data-design="voltage"] .rv-pillar-card,
+  .rankvolt-root[data-design="voltage"] .rv-rail-link,
+  .rankvolt-root[data-design="voltage"] .rv-dock-link,
+  .rankvolt-root[data-design="voltage"] .rv-exam-card,
+  .rankvolt-root[data-design="voltage"] .rv-exam-workspace .rk-exam-chip,
+  .rankvolt-root[data-design="voltage"] .rv-exam-picker [role="radio"] { transition: none; }
+  .rankvolt-root[data-design="voltage"] .rv-exam-card:hover,
+  .rankvolt-root[data-design="voltage"] .rv-exam-picker [role="radio"]:hover { transform: none; }
+}
+.rankvolt-root[data-design="voltage"][data-lite="true"] .rv-enter,
+.rankvolt-root[data-design="voltage"][data-lite="true"] .rv-kpi { animation: none; }
+.rankvolt-root[data-design="voltage"][data-lite="true"] .rv-pillar-card,
+.rankvolt-root[data-design="voltage"][data-lite="true"] .rv-rail-link,
+.rankvolt-root[data-design="voltage"][data-lite="true"] .rv-dock-link,
+.rankvolt-root[data-design="voltage"][data-lite="true"] .rv-exam-card,
+.rankvolt-root[data-design="voltage"][data-lite="true"] .rv-exam-workspace .rk-exam-chip,
+.rankvolt-root[data-design="voltage"][data-lite="true"] .rv-exam-picker [role="radio"] { transition: none; }
+.rankvolt-root[data-design="voltage"][data-lite="true"] .rv-exam-card:hover,
+.rankvolt-root[data-design="voltage"][data-lite="true"] .rv-exam-picker [role="radio"]:hover { transform: none; }

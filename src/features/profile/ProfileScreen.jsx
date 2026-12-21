@@ -32,7 +32,7 @@ function Row({ icon: Icon, title, sub, children }) {
 }
 
 export function ProfileScreen({
-  appState, targetExam, isDark, uiLang,
+  appState, targetExam, isDark, uiLang, liteMode = false,
   onToggleTheme, onToggleUiLang, onToggleLiteMode,
   onOpenTargetPicker, onOpenAvatarPicker, onSaveWhatsapp,
   onOpenLegal, onExportMyData, onDeleteAccount, onSignOut, onResetProgress, onLaunchWeakDrill, onViewAttempt,
@@ -104,7 +104,7 @@ export function ProfileScreen({
   }, [leaderboardTest?.id, leaderboardTest?.exam_id]);
 
   return (
-    <div className="space-y-4">
+    <div className="rv-profile-screen space-y-4">
       {/* Identity */}
       <section className="rk-raised p-4 flex items-center gap-3.5" aria-label="Profile">
         <button type="button" onClick={() => { playTick(); onOpenAvatarPicker?.(); }} className="rk-focus-ring rk-press rounded-full shrink-0" aria-label="Change your badge">
@@ -211,7 +211,7 @@ export function ProfileScreen({
       </section>
 
       {/* Progress charts (existing hub, untouched) */}
-      <ProgressHub attempts={attempts} streakDays={appState?.streakDays || 0} xp={appState?.xp || 0} isDark={isDark} uiLang={uiLang} targetExam={targetExam} onPracticeSubject={onLaunchWeakDrill} onViewAttempt={onViewAttempt} />
+      <ProgressHub attempts={attempts} streakDays={appState?.streakDays || 0} xp={appState?.xp || 0} isDark={isDark} uiLang={uiLang} liteMode={liteMode} targetExam={targetExam} onPracticeSubject={onLaunchWeakDrill} onViewAttempt={onViewAttempt} />
 
       {/* 1st-Attempt Leaderboard (Phase 3) — privacy-safe, first attempts only */}
       <section className="rk-raised overflow-hidden" aria-label="1st-attempt leaderboard">

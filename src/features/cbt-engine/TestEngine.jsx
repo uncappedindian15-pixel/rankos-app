@@ -554,9 +554,9 @@ export function TestEngineScreen({
   };
 
   return (
-    <div data-mood="calm" className="h-[100dvh] flex flex-col overflow-hidden bg-[var(--rk-bg-0)] text-[var(--rk-ink)]">
+    <div data-mood="calm" className="rv-cbt-screen h-[100dvh] flex flex-col overflow-hidden bg-[var(--rk-bg-0)] text-[var(--rk-ink)]">
       {/* CALM MODE CBT HEADER (360px-SAFE, ZERO ORNAMENT) */}
-      <header className="sticky top-0 z-30 shrink-0 bg-[var(--rk-surface-1)] border-b border-[var(--rk-border-strong)]">
+      <header className="rv-cbt-header sticky top-0 z-30 shrink-0 bg-[var(--rk-surface-1)] border-b border-[var(--rk-border-strong)]">
         <div className="max-w-6xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <button
@@ -680,7 +680,7 @@ export function TestEngineScreen({
       </header>
 
       {/* MAIN CBT STAGE (Touch-Swipe Enabled on Mobile) */}
-      <main data-scroll-container="active" className="flex-1 min-h-0 overflow-y-auto max-w-6xl w-full mx-auto px-3 sm:px-4 pt-4 pb-28 grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <main data-scroll-container="active" className="rv-cbt-main flex-1 min-h-0 overflow-y-auto max-w-6xl w-full mx-auto px-3 sm:px-4 pt-4 pb-28 grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div
           className="lg:col-span-8 space-y-4 min-w-0"
           onTouchStart={handleCardTouchStart}
@@ -693,7 +693,7 @@ export function TestEngineScreen({
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: slideDir * -22 }}
             transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            className={`rk-surface p-4 sm:p-6 space-y-4 min-w-0 ${lang === 'hi' ? 'rk-lang-hi' : ''}`}
+            className={`rv-question-card rk-surface p-4 sm:p-6 space-y-4 min-w-0 ${lang === 'hi' ? 'rk-lang-hi' : ''}`}
           >
             {/* Question Metadata Bar */}
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--rk-border)]">
@@ -888,7 +888,7 @@ export function TestEngineScreen({
 
       {/* THUMB-REACHABLE CBT BOTTOM BAR (ALL TARGETS >= 48px) */}
       <footer
-        className="fixed bottom-0 inset-x-0 z-30 rk-glass-dock border-t border-[var(--rk-border-strong)]"
+        className="rv-cbt-footer fixed bottom-0 inset-x-0 z-30 rk-glass-dock border-t border-[var(--rk-border-strong)]"
         style={{ paddingBottom: 'max(8px, env(safe-area-inset-bottom))' }}
       >
         <div className="max-w-6xl mx-auto px-3 sm:px-4 pt-2 flex items-center justify-between gap-2">
@@ -1040,7 +1040,7 @@ export function TestEngineScreen({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 8 }}
             transition={RK_SPRINGS.layout}
-            className="w-full max-w-md rounded-rk-lg overflow-hidden border"
+            className="rv-cbt-brief w-full max-w-md rounded-rk-lg overflow-hidden border"
             style={{
               backgroundColor: isDark ? '#0B0E15' : '#FFFFFF',
               borderColor: isDark ? 'rgba(230,190,115,0.34)' : 'rgba(11,18,33,0.14)',
@@ -1064,7 +1064,7 @@ export function TestEngineScreen({
               />
               <div className="relative z-10 flex items-start justify-between gap-3">
                 <div className="space-y-1.5 min-w-0">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold uppercase tracking-[0.16em] bg-[#E6BE73]/15 text-[#FAEAAC] border border-[#E6BE73]/30">
+                  <span className="rv-cbt-brief-chip inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold uppercase tracking-[0.16em]">
                     <Sparkles size={10} />
                     <span>{mode === 'timed' ? 'CBT Exam Hall Launchpad' : 'Guided Practice Brief'}</span>
                   </span>

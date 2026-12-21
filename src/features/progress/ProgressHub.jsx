@@ -26,6 +26,7 @@ function scorePctOf(a) {
   return null;
 }
 function studySecondsOf(a) {
+  if (isNum(a?.timeTakenSec) && a.timeTakenSec > 0) return a.timeTakenSec;
   if (a?.questionTimes && typeof a.questionTimes === 'object') {
     const sum = Object.values(a.questionTimes).reduce((s, v) => s + (Number(v) || 0), 0);
     if (sum > 0) return sum;
@@ -51,19 +52,19 @@ const fmtDuration = (sec) => {
 };
 
 // Prefers-reduced-motion and low-end (data saver / low memory) disable count-up animation.
-function shouldAnimate() {
-  if (typeof window === 'undefined') return false;
+function shouldAnimate(liteMode = false) {
+  if (liteMode || typeof window === 'undefined') return false;
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
   if (navigator.connection?.saveData) return false;
   if ((navigator.deviceMemory || 8) <= 2) return false;
   return true;
 }
 
-function CountUp({ value, suffix = '' }) {
+function CountUp({ value, suffix = '', liteMode = false }) {
   const [shown, setShown] = useState(isNum(value) ? value : 0);
   useEffect(() => {
     if (!isNum(value)) return undefined;
-    if (!shouldAnimate()) { setShown(value); return undefined; }
+    if (!shouldAnimate(liteMode)) { setShown(value); return undefined; }
     let raf = 0;
     const start = performance.now();
     const dur = 650;
@@ -74,7 +75,7 @@ function CountUp({ value, suffix = '' }) {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [value]);
+  }, [value, liteMode]);
   return <>{isNum(value) ? `${shown}${suffix}` : '—'}</>;
 }
 
@@ -197,17 +198,17 @@ async function renderShareCard(stats) {
   }
   const font = '"Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, sans-serif';
   const bg = ctx.createLinearGradient(0, 0, 0, 1350);
-  bg.addColorStop(0, '#06070B');
-  bg.addColorStop(1, '#0F1B3D');
+  bg.addColorStop(0, '#111713');
+  bg.addColorStop(1, '#1A231D');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, 1080, 1350);
   const glow = ctx.createRadialGradient(540, 420, 40, 540, 420, 520);
-  glow.addColorStop(0, 'rgba(37,87,245,0.45)');
-  glow.addColorStop(1, 'rgba(37,87,245,0)');
+  glow.addColorStop(0, 'rgba(214,255,66,0.22)');
+  glow.addColorStop(1, 'rgba(214,255,66,0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, 1080, 1350);
 
-  ctx.fillStyle = '#E6BE73';
+  ctx.fillStyle = '#D6FF42';
   ctx.font = `800 52px ${font}`;
   ctx.fillText('RankVolt', 80, 120);
   ctx.fillStyle = '#9AA6BF';
@@ -251,13 +252,16 @@ async function renderShareCard(stats) {
   return canvas;
 }
 
-export function ProgressHub({ attempts = [], streakDays = 0, xp = 0, isDark = true, uiLang = 'en', targetExam, onPracticeSubject, onViewAttempt }) {
+export function ProgressHub({ attempts = [], streakDays = 0, xp = 0, isDark = true, uiLang = 'en', liteMode = false, targetExam, onPracticeSubject, onViewAttempt }) {
   const [metric, setMetric] = useState('score');
   const [sharing, setSharing] = useState(false);
   const hi = uiLang === 'hi';
   const t = (en, hiText) => (hi ? hiText : en);
 
-  const examAttempts = useMemo(() => attempts.filter((attempt) => !targetExam?.id || !attempt.exam_id || attempt.exam_id === targetExam.id), [attempts, targetExam?.id]);
+  const examAttempts = useMemo(() => attempts.filter((attempt) => {
+    const attemptExamId = attempt.examId || attempt.exam_id;
+    return !targetExam?.id || !attemptExamId || attemptExamId === targetExam.id;
+  }), [attempts, targetExam?.id]);
   const sorted = useMemo(() => [...examAttempts].sort((a, b) => attemptTime(a) - attemptTime(b)), [examAttempts]);
 
   const overview = useMemo(() => {
@@ -358,7 +362,7 @@ export function ProgressHub({ attempts = [], streakDays = 0, xp = 0, isDark = tr
   });
 
   return (
-    <section aria-labelledby="progress-hub-title" className="space-y-4">
+    <section aria-labelledby="progress-hub-title" className="rv-progress-hub space-y-4">
       {noAttempts ? <Card><h3 className="font-extrabold">Your analytics start here</h3><p className="rk-body text-[var(--rk-muted)]">No completed attempts for {targetExam?.name || 'this exam'} yet. Finish a block or mock to populate scores, accuracy, speed, and subject mastery.</p></Card> : null}
       <Card aria-label="7-day consistency"><h3 className="text-[15px] font-extrabold mb-3">7-day consistency · questions solved</h3><div className="grid grid-cols-7 gap-2 items-end h-28">{weekActivity.map((day) => <div key={day.key} className="h-full flex flex-col justify-end items-center gap-1"><span className="text-[9px]">{day.questions}</span><div title={`${day.questions} questions`} className="w-full rounded-t bg-[var(--rk-action)]" style={{ height: `${Math.max(4, Math.min(100, day.questions / Math.max(1, ...weekActivity.map((x) => x.questions)) * 100))}%`, opacity: day.questions ? 1 : 0.25 }} /><span className="text-[9px]">{day.label}</span></div>)}</div></Card>
       <Card aria-label="Subject-wise mastery breakdown"><h3 className="text-[15px] font-extrabold mb-3">Subject-wise mastery breakdown</h3>{masteryRows.length ? <ul className="space-y-3">{masteryRows.map((row) => <li key={row.name} className="rounded-xl bg-[var(--rk-surface-2)] p-3"><div className="flex flex-wrap justify-between gap-2"><strong>{row.name}</strong><Chip tone={row.status === 'Strong' ? 'success' : row.status === 'Needs Work' ? 'warning' : 'neutral'}>{row.status}</Chip></div><p className="text-xs text-[var(--rk-muted)] mt-1">Accuracy: {row.accuracyValue == null ? '—' : `${row.accuracyValue}%`} · {row.questions} Qs · Avg speed: {row.speed == null ? '—' : `${Math.round(row.speed)} sec/Q`}</p><button type="button" onClick={() => onPracticeSubject?.(row.name)} className="text-xs font-extrabold mt-2 text-[var(--rk-action-ink)]">Practice Now →</button></li>)}</ul> : <p className="rk-body">Exam subject data is not available yet.</p>}</Card>
@@ -373,7 +377,7 @@ export function ProgressHub({ attempts = [], streakDays = 0, xp = 0, isDark = tr
           <h2 id="progress-hub-title" className="text-[18px] font-extrabold text-[var(--rk-ink)]">{t('My Progress', 'मेरी प्रगति')}</h2>
           <p className="rk-caption text-[var(--rk-muted)] truncate">{levelStats.levelName} · {formatCount(overview.attempts, 'mock', 'mocks')}</p>
           <p className="font-mono-num text-[var(--rk-type-xl)] font-extrabold text-[var(--rk-ink)] leading-tight mt-1">
-            <CountUp value={overview.avgScore} suffix="%" />
+            <CountUp value={overview.avgScore} suffix="%" liteMode={liteMode} />
             <span className="rk-caption font-bold text-[var(--rk-muted)] ml-2">{t('avg score', 'औसत स्कोर')}</span>
           </p>
         </div>
@@ -385,9 +389,9 @@ export function ProgressHub({ attempts = [], streakDays = 0, xp = 0, isDark = tr
 
       {/* Overview tiles */}
       <div className="grid grid-cols-2 gap-3">
-        <StatTile label={t('Accuracy', 'सटीकता')} value={overview.accuracy == null ? '—' : <CountUp value={overview.accuracy} suffix="%" />} icon={Target} hint={`${t('Best', 'सर्वश्रेष्ठ')} ${overview.bestScore ?? '—'}%`} />
-        <StatTile label={t('Streak', 'स्ट्रीक')} value={<CountUp value={streakDays} />} icon={Flame} tone="warning" hint={t('days in a row', 'लगातार दिन')} />
-        <StatTile label={t('Mocks', 'मॉक')} value={<CountUp value={overview.attempts} />} icon={Trophy} hint={t('completed', 'पूरे किए')} />
+        <StatTile label={t('Accuracy', 'सटीकता')} value={overview.accuracy == null ? '—' : <CountUp value={overview.accuracy} suffix="%" liteMode={liteMode} />} icon={Target} hint={`${t('Best', 'सर्वश्रेष्ठ')} ${overview.bestScore ?? '—'}%`} />
+        <StatTile label={t('Streak', 'स्ट्रीक')} value={<CountUp value={streakDays} liteMode={liteMode} />} icon={Flame} tone="warning" hint={t('days in a row', 'लगातार दिन')} />
+        <StatTile label={t('Mocks', 'मॉक')} value={<CountUp value={overview.attempts} liteMode={liteMode} />} icon={Trophy} hint={t('completed', 'पूरे किए')} />
         <StatTile label={t('Study time', 'अध्ययन समय')} value={overview.studyTime} icon={Clock} hint={t('across all mocks', 'सभी मॉक में')} />
       </div>
 

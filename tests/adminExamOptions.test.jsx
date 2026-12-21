@@ -33,6 +33,16 @@ describe('exam-driven admin selectors and session routing', () => {
       unmount();
     }
   });
+  it('filters Stats data by either camelCase or snake_case exam ids and uses recorded duration', () => {
+    render(<ProgressHub attempts={[
+      { id: 'current', examId: EXAMS[0].id, testTitle: 'Selected exam run', scorePct: 74, accuracy: 80, correct: 8, wrong: 2, skipped: 0, timeTakenSec: 3600, date: '2026-02-01T10:00:00Z' },
+      { id: 'other', exam_id: EXAMS[1].id, testTitle: 'Other exam run', scorePct: 99, accuracy: 100, correct: 10, wrong: 0, skipped: 0, timeTakenSec: 120, date: '2026-02-02T10:00:00Z' },
+    ]} streakDays={0} xp={0} targetExam={EXAMS[0]} />);
+    const history = screen.getByLabelText('Recent attempts history');
+    expect(history.textContent).toContain('Selected exam run');
+    expect(history.textContent).not.toContain('Other exam run');
+    expect(screen.getByText('1h 0m')).toBeTruthy();
+  });
   it('routes null and legacy neet-ug profiles to the exam picker', () => {
     expect(needsExamSelection({ selected_exam: null })).toBe(true);
     expect(needsExamSelection({ selected_exam: 'neet-ug' })).toBe(true);

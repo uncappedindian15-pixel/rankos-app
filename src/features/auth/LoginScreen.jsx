@@ -17,7 +17,7 @@ const PILLARS = [
 
 export function LoginScreen({ isDark, onToggleTheme, onGoogleSignIn, signingIn = false, onOpenLegal }) {
   return (
-    <div className="min-h-[100dvh] w-full flex flex-col items-center justify-center px-4 py-10 relative">
+    <div className="rv-auth-screen rv-login-screen min-h-[100dvh] w-full flex flex-col items-center justify-center px-4 py-10 relative">
       <button
         type="button"
         onClick={() => { playTick(); onToggleTheme?.(); }}
@@ -43,7 +43,7 @@ export function LoginScreen({ isDark, onToggleTheme, onGoogleSignIn, signingIn =
           </div>
         </div>
 
-        <div className="rk-raised p-5 space-y-4">
+        <div className="rv-auth-card rk-raised p-5 space-y-4">
           <div className="flex flex-wrap justify-center gap-2" aria-label="Supported exams">
             {EXAMS.map((exam) => (
               <span key={exam.id} className="rk-chip-soft" data-active={exam.id === 'upsc-nda' ? 'true' : undefined}>

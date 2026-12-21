@@ -120,7 +120,7 @@ export function ReviseSuperHub({
   }, [currentCard, dragX, showToast]);
 
   return (
-    <div data-mood="calm" className="space-y-5">
+    <div data-mood="calm" className="rv-revise-hub space-y-5">
       <div className="space-y-1">
         <h1 className="rk-display-md">Revise</h1>
         <p className="rk-body text-[var(--rk-muted)]">
@@ -129,7 +129,7 @@ export function ReviseSuperHub({
       </div>
 
       {/* Animated Segmented Control */}
-      <div className="rk-surface-sunken p-1.5 rounded-rk-md grid grid-cols-3 gap-1 max-w-lg">
+      <div className="rv-revise-tabs rk-surface-sunken p-1.5 rounded-rk-md grid grid-cols-3 gap-1 max-w-lg">
         {[
           { id: 'mistakes', label: `Mistakes (${mistakes.length})` },
           { id: 'flashcards', label: 'Flashcards' },
@@ -161,7 +161,7 @@ export function ReviseSuperHub({
       {segment === 'mistakes' && (
         <div className="space-y-4">
           {/* Queue Progress Bar Card */}
-          <div className="rk-surface p-4 sm:p-5 space-y-3.5">
+          <div className="rv-revise-meter rk-surface p-4 sm:p-5 space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-0.5">
                 <p className="font-display text-[17px] font-bold">
@@ -267,7 +267,7 @@ export function ReviseSuperHub({
                       animate={{ opacity: 1, y: 0 }}
                       exit={reducedMotion ? { opacity: 0 } : { opacity: 0, x: 40 }}
                       transition={RK_SPRINGS.layout}
-                      className="rk-surface p-4 sm:p-5 space-y-3.5"
+                      className="rv-mistake-card rk-surface p-4 sm:p-5 space-y-3.5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5 flex-wrap">
@@ -370,7 +370,7 @@ export function ReviseSuperHub({
 
       {/* SEGMENT 2: 3D FLIP FLASHCARDS + ONE-GESTURE KNOW / DON'T-KNOW SWIPE */}
       {segment === 'flashcards' && (
-        <div className="max-w-xl mx-auto space-y-4">
+        <div className="rv-vault-flashcards max-w-xl mx-auto space-y-4">
           <div className="flex items-center justify-between gap-2">
             <span className="font-mono-num rk-caption font-bold rk-pill-gold px-3 py-1 rounded-rk-sm">
               {formatCount(gotItIds.length, 'card')} / {formatCount(allCards.length, 'card')} mastered
@@ -454,7 +454,7 @@ export function ReviseSuperHub({
                 >
                   <div className={`flip-card ${isFlipped ? 'is-flipped' : ''}`}>
                     {/* FRONT FACE */}
-                    <div className="flip-face rk-surface p-5 sm:p-6 flex flex-col justify-between">
+                    <div className="rv-flashcard-front flip-face rk-surface p-5 sm:p-6 flex flex-col justify-between">
                       <div className="flex items-center justify-between gap-2">
                         <span className="rk-pill-neutral rk-caption font-bold px-2.5 py-0.5 rounded-rk-sm">
                           {currentCard.examName} · {currentCard.subject}
@@ -479,7 +479,7 @@ export function ReviseSuperHub({
                     </div>
 
                     {/* BACK FACE */}
-                    <div className="flip-face flip-back navy-card p-5 sm:p-6 flex flex-col justify-between overflow-y-auto">
+                    <div className="rv-flashcard-back flip-face flip-back navy-card p-5 sm:p-6 flex flex-col justify-between overflow-y-auto">
                       <div className="flex items-center justify-between mb-2">
                         <span className="rk-caption font-bold text-[var(--rk-gold-soft-fixed)]">Formulas &amp; 10s Trick</span>
                         <span className="rk-caption text-white/60">Tap to flip back</span>
@@ -490,11 +490,11 @@ export function ReviseSuperHub({
                             <RichMathText text={f} />
                           </div>
                         ))}
-                        <div className="bg-emerald-500/20 border border-emerald-400/35 rounded-rk-sm p-3 rk-caption text-emerald-100 min-w-0 overflow-x-auto">
-                          <strong className="text-emerald-300">10s Trick:</strong> <RichMathText text={currentCard.short_trick} />
+                        <div className="rv-trick-contrast bg-emerald-500/20 border border-emerald-400/35 rounded-rk-sm p-3 rk-caption text-emerald-100 min-w-0 overflow-x-auto">
+                          <strong className="rv-trick-label text-emerald-300">10s Trick:</strong> <RichMathText text={currentCard.short_trick} />
                         </div>
-                        <div className="bg-rose-500/20 border border-rose-400/35 rounded-rk-sm p-3 rk-caption text-rose-100 min-w-0 overflow-x-auto">
-                          <strong className="text-rose-300">Trap:</strong> <RichMathText text={currentCard.exam_trap} />
+                        <div className="rv-trap-contrast bg-rose-500/20 border border-rose-400/35 rounded-rk-sm p-3 rk-caption text-rose-100 min-w-0 overflow-x-auto">
+                          <strong className="rv-trap-label text-rose-300">Trap:</strong> <RichMathText text={currentCard.exam_trap} />
                         </div>
                       </div>
                     </div>
@@ -562,7 +562,7 @@ export function ReviseSuperHub({
 
       {/* SEGMENT 3: SAVED NOTES */}
       {segment === 'saved' && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div className="rv-saved-notes grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           {savedNotesList.map((note) => {
             const ex = exams.find((e) => e.id === note.exam_id);
             return (

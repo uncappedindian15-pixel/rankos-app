@@ -8,7 +8,7 @@ import { playTick } from '../../shared/sound.js';
 
 export function ExamDirectory({ tests = [], attempts = [], targetExamId, onOpenExam }) {
   return (
-    <section aria-label="All exams" className="space-y-4">
+    <section aria-label="All exams" className="rv-exam-directory space-y-4">
       <div>
         <h1 className="font-display text-2xl font-extrabold" style={{ color: 'var(--rk-ink)' }}>All Exams</h1>
         <p className="text-sm mt-1" style={{ color: 'var(--rk-muted)' }}>
@@ -25,7 +25,8 @@ export function ExamDirectory({ tests = [], attempts = [], targetExamId, onOpenE
               key={exam.id}
               type="button"
               onClick={() => { playTick(); onOpenExam?.(exam.id, 'mock', 'chapter'); }}
-              className="rk-press rk-focus-ring rk-raised w-full text-left p-4 min-h-[120px] flex flex-col gap-1.5"
+              className="rv-exam-card rk-press rk-focus-ring rk-raised w-full text-left p-4 min-h-[120px] flex flex-col gap-1.5"
+              data-target={isTarget ? 'true' : undefined}
               aria-label={`Open ${exam.name} workspace`}
             >
               <span className="flex items-center justify-between gap-2">
