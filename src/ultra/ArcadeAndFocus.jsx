@@ -648,7 +648,7 @@ export function UltraLeaderboardScreen({
       exam: targetExam.name,
       xp: boardScope === 'weekly' ? myWeeklyXp : Math.max(0, safeNumber(appState.xp)),
       accuracy: latestAcc,
-      initial: appState.user.photoInitial || (appState.user.firstName || 'Y').charAt(0).toUpperCase(),
+      initial: appState.user?.photoInitial || (appState.user?.firstName || 'Y').charAt(0).toUpperCase(),
       avatarId: appState.avatarId || 'sky_fox',
       isMe: true
     };

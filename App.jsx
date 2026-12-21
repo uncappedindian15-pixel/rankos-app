@@ -7,6 +7,7 @@ import { NetworkStatus } from './src/ultra/NetworkStatus';
 import { getBrowserEnv } from './src/utils/browserEnv';
 import { UltraHomeDashboard } from './src/ultra/HomeDashboard';
 import { CatalogEmptyState } from './src/ultra/HomeComponents';
+import { safeLower, userVoteKey } from './src/shared/sessionSafety';
 import { AnimatedProgressRing, ScrollToTopPill, SculptedEmptyState } from './src/ultra/motion';
 import { playTick, playChime, playSuccess, playSoftTap } from './src/ultra/sound';
 import {
@@ -214,7 +215,7 @@ function isSubjectWisePyq(test) {
   if (!subj || subj.includes('full') || subj.includes('mixed') || subj.includes('&') || subj.includes('+')) return false;
   const idLow = String(test.id || '').toLowerCase();
   const titleLow = String(test.title || '').toLowerCase();
-  if (idLow.includes('subject') || titleLow.includes('set ') || CANONICAL_PYQ_SUBJECT_ORDER.some((s) => s.toLowerCase() === subj)) {
+  if (idLow.includes('subject') || titleLow.includes('set ') || CANONICAL_PYQ_SUBJECT_ORDER.some((s) => s.toLowerCase() === safeLower(subj))) {
     return true;
   }
   return false;
@@ -497,7 +498,7 @@ High-Yield Focus Areas to cover thoroughly: ${chObj.focus}.`;
 function buildChapterNotePrompt(examId, subjectName, chObj) {
   return `Generate a valid RankVolt Short Notes JSON for "${chObj.name}" (${subjectName}, AAI JE ATC 10+2 NCERT Pattern). Return ONLY raw valid JSON:
 {
-  "id": "note-${examId}-${subjectName.toLowerCase()}-${chObj.slug}",
+  "id": "note-${examId}-${safeLower(subjectName)}-${chObj.slug}",
   "exam_id": "${examId}",
   "subject": "${subjectName}",
   "chapter_slug": "${chObj.slug}",
@@ -2102,7 +2103,7 @@ function expandChapterBundleToTests(bundleObj, validExamIds) {
     }
   }
   if (!resolvedSlug) {
-    resolvedSlug = chapterName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    resolvedSlug = safeLower(chapterName).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   }
 
   const category = ['PYQ', 'Mock'].includes(bundleObj.category) ? bundleObj.category : 'Mock';
@@ -2114,7 +2115,7 @@ function expandChapterBundleToTests(bundleObj, validExamIds) {
   const defaultDuration = typeof bundleObj.duration_minutes === 'number' && bundleObj.duration_minutes > 0
     ? bundleObj.duration_minutes
     : (['Physics', 'Maths'].includes(subject) ? 18 : 15);
-  const subjSlug = subject.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const subjSlug = safeLower(subject).replace(/[^a-z0-9]+/g, '-');
 
   let rawSets = [];
   if (Array.isArray(bundleObj.sets) && bundleObj.sets.length > 0) {
@@ -3325,6 +3326,13 @@ export default function App() {
   // Live Supabase project with zero deployed content → clean empty states only.
   const catalogEmpty = Boolean(APP_CONFIG.SUPABASE_ENABLED) && (appState.tests?.length === 0);
   const isGuestUser = Boolean(appState.user?.isGuest || appState.user?.provider === 'guest_local');
+  // Full-screen gate: while the OAuth callback exchanges or public.profiles is
+  // still hydrating, render ONLY the RankVolt loader — never a half-hydrated
+  // Dashboard/ExamPicker (profileLoadError falls through to cached home).
+  const identityLoading = authChecking || (
+    Boolean(appState.user) && !isGuestUser && !appState.user.isDemo && !profileLoadError
+    && profileReadyUid !== appState.user.uid
+  );
 
   const issueGuestAction = useCallback((intent) => {
     if (!intent?.action || guestActionHandledRef.current) return;
@@ -3379,8 +3387,25 @@ export default function App() {
       }
     };
 
+    const isOAuthCallback = /[?&]code=/.test(window.location.search) || /access_token=/.test(window.location.hash);
     bootTimeoutRef.current = window.setTimeout(() => {
       if (!mounted || initialAuthResolvedRef.current) return;
+      if (isOAuthCallback) {
+        // Google OAuth callback (?code= / #access_token=) is being exchanged —
+        // keep the full-screen RankVolt loader up and wait for onAuthChange
+        // instead of flashing a half-hydrated guest shell. Safety valve at 12s.
+        bootTimeoutRef.current = window.setTimeout(() => {
+          if (!mounted || initialAuthResolvedRef.current) return;
+          initialAuthResolvedRef.current = true;
+          bootTimeoutRef.current = null;
+          setAppState((prev) => ({
+            ...prev,
+            user: prev.user || authService.buildGuestUser()
+          }));
+          finishInitialBoot();
+        }, 12000);
+        return;
+      }
       initialAuthResolvedRef.current = true;
       bootTimeoutRef.current = null;
       setAppState((prev) => ({
@@ -3482,7 +3507,7 @@ export default function App() {
               // remote rows lead, unknown local rows (legacy) are kept.
               attempts: mergeRemoteLists(realAttempts, prev.attempts, (a) => a?.id),
               mistakes: mergeRemoteLists(cleanMistakes, prev.mistakes, (m) => m?.key),
-              whatsappNumber: remoteProfile.whatsapp_number || prev.whatsappNumber || '',
+              whatsappNumber: remoteProfile.whatsappNumber || prev.whatsappNumber || '',
               dailyGoalsDate: todayKey,
               dailyGoals: remoteProfile.dailyGoalsDate === todayKey && Array.isArray(remoteProfile.dailyGoals) && remoteProfile.dailyGoals.length > 0
                 ? remoteProfile.dailyGoals
@@ -3675,11 +3700,15 @@ export default function App() {
     setGoogleSigningIn(true);
     try {
       const userObj = await authService.signInWithGoogle();
-      if (userObj) {
+      // signInWithOAuth hands the browser off to Google and returns no user
+      // (null here). Only a settled, normalized identity may enter app state —
+      // storing the {provider,url} handshake object crashed the next render
+      // with "Cannot read properties of undefined (reading 'toLowerCase')".
+      if (userObj && (userObj.uid || userObj.email)) {
         setAppState((prev) => ({ ...prev, user: userObj }));
         if (pendingIntent) issueGuestAction(pendingIntent);
         setGuestAuthSheet(null);
-        showToast(`Signed in as ${userObj.firstName}`, 'success');
+        showToast(`Signed in as ${userObj.firstName || 'Aspirant'}`, 'success');
       }
     } catch (err) {
       const code = err?.code || '';
@@ -3698,7 +3727,7 @@ export default function App() {
   };
 
   const handleLogin = (email) => {
-    const clean = email.trim();
+    const clean = String(email ?? '').trim();
     if (!clean || !clean.includes('@') || !clean.includes('.')) {
       setCustomEmailError('Please enter a valid email address.');
       return;
@@ -3793,7 +3822,7 @@ export default function App() {
 
   const handleVoteExam = (examId) => {
     if (!appState.user) return;
-    const emailKey = appState.user.email.toLowerCase();
+    const emailKey = userVoteKey(appState.user); // null-safe: never throws on partial users
     const votedList = appState.userVotes[emailKey] || [];
     if (votedList.includes(examId)) {
       showToast('You already voted for this exam', 'info');
@@ -3807,7 +3836,7 @@ export default function App() {
         [emailKey]: [...(prev.userVotes[emailKey] || []), examId]
       }
     }));
-    showToast('Vote recorded! Top-voted exams unlock first.', 'success');
+    showToast('Vote recorded — thanks for backing this exam!', 'success');
   };
 
   const handleToggleMistake = (testId, examId, subject, question) => {
@@ -4421,8 +4450,18 @@ export default function App() {
       <NetworkStatus />
       <BrowserEnvBanner env={browserEnv} isDark={isDark} />
 
-      {/* Guest-first shell: the HTML preboot is the only startup splash. */}
-      {!appState.user ? (
+      {/* Identity gate: OAuth exchange / profile hydration → full-screen loader. */}
+      {identityLoading ? (
+        <div className="rk-preboot" role="status" aria-live="polite" aria-label="Loading RankVolt">
+          <div className="rk-preboot-emblem">
+            <svg width="40" height="40" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="M27.5 4L10 27h11L18.5 44 38 20H26.5L27.5 4Z" fill="#F8E2A8" stroke="#E6BE73" stroke-width="2" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div style={{ fontSize: 20, fontWeight: 800, letterSpacing: '0.14em' }}>RankVolt</div>
+          <div className="rk-preboot-bar"></div>
+        </div>
+      ) : !appState.user ? (
         <div className="min-h-[100dvh]" aria-hidden="true" />
       ) : !appState.hasSelectedExam && !isGuestUser && !(isOwner && isAdminMode) ? (
         <UltraOnboardingScreen
@@ -4430,7 +4469,7 @@ export default function App() {
           exams={appState.exams}
           tests={appState.tests}
           notes={appState.notes}
-          userVotes={appState.userVotes[appState.user.email.toLowerCase()] || []}
+          userVotes={appState.userVotes[userVoteKey(appState.user)] || []}
           isOwner={isOwner}
           isDark={isDark}
           onToggleTheme={toggleTheme}
@@ -4729,7 +4768,7 @@ export default function App() {
                 notes={appState.notes}
                 attempts={appState.attempts}
                 targetExamId={appState.targetExamId}
-                userVotes={appState.userVotes[appState.user.email.toLowerCase()] || []}
+                userVotes={appState.userVotes[userVoteKey(appState.user)] || []}
                 isDark={isDark}
                 onVote={handleVoteExam}
                 onShareReferral={handleShareExamReferral}
@@ -5308,7 +5347,7 @@ export default function App() {
         open={showTargetPicker}
         exams={appState.exams}
         targetExamId={appState.targetExamId}
-        userVotes={appState.userVotes[appState.user.email.toLowerCase()] || []}
+        userVotes={appState.userVotes[userVoteKey(appState.user)] || []}
         isDark={isDark}
         onClose={() => setShowTargetPicker(false)}
         onVote={handleVoteExam}
@@ -5673,8 +5712,8 @@ function ExamDetailScreen({
     });
     return Object.keys(map)
       .sort((a, b) => {
-        const ia = CANONICAL_PYQ_SUBJECT_ORDER.findIndex((x) => x.toLowerCase() === a.toLowerCase());
-        const ib = CANONICAL_PYQ_SUBJECT_ORDER.findIndex((x) => x.toLowerCase() === b.toLowerCase());
+        const ia = CANONICAL_PYQ_SUBJECT_ORDER.findIndex((x) => x.toLowerCase() === safeLower(a));
+        const ib = CANONICAL_PYQ_SUBJECT_ORDER.findIndex((x) => x.toLowerCase() === safeLower(b));
         const ra = ia === -1 ? 999 : ia;
         const rb = ib === -1 ? 999 : ib;
         return ra !== rb ? ra - rb : a.localeCompare(b);
@@ -5765,7 +5804,7 @@ function ExamDetailScreen({
     const summary = getTestAttemptSummary(test.id, attempts);
     const mk = getEffectiveMarking(test);
     const cleanTitle = formatCleanTestTitle(test.title, exam.name);
-    const showTopic = showTopicSubtitle && test.topic && !test.topic.toLowerCase().includes(cleanTitle.toLowerCase());
+    const showTopic = showTopicSubtitle && test.topic && !safeLower(test.topic).includes(safeLower(cleanTitle));
 
     return (
       <div
@@ -6344,7 +6383,7 @@ function ExamDetailScreen({
                     />
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  {dynamicMockSubjectGroups.filter((g) => !chapterSearch.trim() || g.subject.toLowerCase().includes(chapterSearch.trim().toLowerCase())).map((g) => {
+                  {dynamicMockSubjectGroups.filter((g) => !chapterSearch.trim() || safeLower(g.subject).includes(chapterSearch.trim().toLowerCase())).map((g) => {
                     const st = getSubjectAccent(g.subject);
                     const pct = Math.round((g.doneCount / Math.max(1, g.items.length)) * 100);
                     return (
@@ -6375,7 +6414,7 @@ function ExamDetailScreen({
                     );
                   })}
                 </div>
-                {dynamicMockSubjectGroups.filter((g) => !chapterSearch.trim() || g.subject.toLowerCase().includes(chapterSearch.trim().toLowerCase())).length === 0 && (
+                {dynamicMockSubjectGroups.filter((g) => !chapterSearch.trim() || safeLower(g.subject).includes(chapterSearch.trim().toLowerCase())).length === 0 && (
                   <div className="rk-surface p-7 text-center text-xs text-[var(--rk-muted)]">No subjects match that search.</div>
                 )}
                 </>
@@ -6407,7 +6446,7 @@ function ExamDetailScreen({
             const filteredChapters = activeMockSubjObj.chapters
               .map((ch, idx) => ({ ...ch, num: idx + 1 }))
               .filter((ch) => (chapterPriorityFilter === 'All' ? true : ch.priority === chapterPriorityFilter))
-              .filter((ch) => !q || ch.name.toLowerCase().includes(q) || ch.focus.toLowerCase().includes(q))
+              .filter((ch) => !q || safeLower(ch.name).includes(q) || safeLower(ch.focus).includes(q))
               .sort((a, b) => (priorityRank[a.priority] ?? 9) - (priorityRank[b.priority] ?? 9) || a.num - b.num);
             const hiCount = activeMockSubjObj.chapters.filter((c) => c.priority === 'High').length;
             const medCount = activeMockSubjObj.chapters.filter((c) => c.priority === 'Medium').length;
@@ -6867,7 +6906,7 @@ function ExamDetailScreen({
               const filteredChs = activeNoteSubjObj.chapters
                 .map((ch, idx) => ({ ...ch, num: idx + 1, note: getNoteForChapter(activeNoteSubjObj.name, ch) }))
                 .filter((ch) => (notePriorityFilter === 'All' ? true : ch.priority === notePriorityFilter))
-                .filter((ch) => !q || ch.name.toLowerCase().includes(q) || ch.focus.toLowerCase().includes(q));
+                .filter((ch) => !q || safeLower(ch.name).includes(q) || safeLower(ch.focus).includes(q));
               const liveNotesCount = activeNoteSubjObj.chapters.filter((c) => Boolean(getNoteForChapter(activeNoteSubjObj.name, c))).length;
 
               return (

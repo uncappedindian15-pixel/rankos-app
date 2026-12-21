@@ -38,8 +38,8 @@ export function UltraExamsDirectory({
       .filter(isExamLive)
       .filter((e) => category === 'All' || e.category === category)
       .filter((e) => {
-        if (!query.trim()) return true;
-        const q = query.toLowerCase();
+        if (!String(query ?? '').trim()) return true;
+        const q = String(query).toLowerCase();
         return (
           (e.name || '').toLowerCase().includes(q) ||
           (e.fullName || e.tagline || '').toLowerCase().includes(q) ||
@@ -53,8 +53,8 @@ export function UltraExamsDirectory({
       .filter((e) => !isExamLive(e))
       .filter((e) => category === 'All' || e.category === category)
       .filter((e) => {
-        if (!query.trim()) return true;
-        const q = query.toLowerCase();
+        if (!String(query ?? '').trim()) return true;
+        const q = String(query).toLowerCase();
         return (e.name || '').toLowerCase().includes(q) || (e.fullName || e.tagline || '').toLowerCase().includes(q);
       });
   }, [exams, category, query]);
