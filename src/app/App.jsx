@@ -1134,7 +1134,25 @@ export default function App() {
     if (googleSigningIn) return;
     setGoogleSigningIn(true);
     setGoogleSignInError('');
+    // Keep the installed Android PWA alive while Google opens in Chrome. The
+    // external tab shares this origin's Supabase storage and the auth listener
+    // below observes the completed session when the user returns to the PWA.
+    let oauthTab = null;
     try {
+      if (browserEnv.isStandalone) {
+        oauthTab = window.open('about:blank', '_blank');
+        if (!oauthTab) {
+          const popupError = new Error('Allow pop-ups for RankVolt, or sign in from RankVolt in a regular Chrome tab.');
+          popupError.code = 'auth/popup-blocked';
+          throw popupError;
+        }
+        const oauthResult = await authService.signInWithGoogle({ skipBrowserRedirect: true });
+        if (!oauthResult?.url) throw new Error('Google sign-in did not return an authorization URL. Please retry.');
+        oauthTab.location.replace(oauthResult.url);
+        showToast('Finish Google sign-in in Chrome, then return to this app.', 'info');
+        return;
+      }
+
       const userObj = await authService.signInWithGoogle();
       // Only a settled, normalized identity may enter app state — the OAuth
       // handshake object {provider,url} must never be stored as the user.
@@ -1143,9 +1161,12 @@ export default function App() {
         showToast(`Signed in as ${userObj.firstName || 'Aspirant'}`, 'success');
       }
     } catch (err) {
+      try { oauthTab?.close(); } catch { /* the browser may already have closed it */ }
       const code = err?.code || '';
       if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
         showToast('Google Sign-In cancelled', 'info');
+      } else if (code === 'auth/popup-blocked') {
+        setGoogleSignInError(err.message);
       } else {
         setGoogleSignInError(formatOAuthCallbackError({ error_code: code, message: err?.message }));
       }

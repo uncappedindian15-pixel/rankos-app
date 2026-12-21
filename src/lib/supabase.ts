@@ -43,12 +43,15 @@ export function getSupabase(): SupabaseClient | null {
 // ---------------------------------------------------------------------------
 
 /** Exact Google Sign-In flow required by the RankVolt spec. */
-export async function signInWithGoogle(): Promise<{ provider: string; url: string; flowId?: string }> {
+export async function signInWithGoogle(options: { skipBrowserRedirect?: boolean } = {}): Promise<{ provider: string; url: string; flowId?: string }> {
   if (!client) throw new Error('Supabase is not configured in this environment.');
   try {
     const { data, error } = await client.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: window.location.origin }
+      options: {
+        redirectTo: window.location.origin,
+        ...(options.skipBrowserRedirect ? { skipBrowserRedirect: true } : {})
+      }
     });
     if (error) throw error;
     if (!data?.url) throw new Error('Google sign-in did not return an authorization URL. Please retry.');
