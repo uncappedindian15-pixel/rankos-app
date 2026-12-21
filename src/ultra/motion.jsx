@@ -781,7 +781,7 @@ export function ExamAdmitPass({
               <span>Papers</span>
             </div>
             <p className="font-mono-num text-sm font-extrabold text-[var(--rk-ink)] mt-0.5">
-              {formatCount(displayedPaperCount, 'Paper', 'Papers')}
+              {displayedPaperCount > 0 ? formatCount(displayedPaperCount, 'Paper', 'Papers') : 'Coming soon'}
             </p>
           </div>
           <div>

@@ -56,8 +56,7 @@ export function UltraExamsDirectory({
         if (!query.trim()) return true;
         const q = query.toLowerCase();
         return (e.name || '').toLowerCase().includes(q) || (e.fullName || e.tagline || '').toLowerCase().includes(q);
-      })
-      .sort((a, b) => (b.votes || 0) - (a.votes || 0));
+      });
   }, [exams, category, query]);
 
   return (
@@ -129,7 +128,7 @@ export function UltraExamsDirectory({
           <span className="text-xs text-[var(--rk-muted)]">Tap any pass to enter its Study Engine</span>
         </div>
 
-        <div className="rk-scroll-list grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="rk-scroll-list grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {liveExams.map((exam) => {
             const examTests = tests.filter((t) => t.exam_id === exam.id);
             const tCount = examTests.length;
@@ -202,7 +201,9 @@ export function UltraExamsDirectory({
                       <span className="font-bold text-[var(--rk-muted)]">
                         {doneCount > 0
                           ? `${doneCount}/${tCount} ${tCount === 1 ? 'paper' : 'papers'} mastered`
-                          : `${formatCount(tCount, 'paper')} · ${formatCount(nCount, 'guide')}`}
+                          : (tCount + nCount) > 0
+                            ? `${formatCount(tCount, 'paper')} · ${formatCount(nCount, 'guide')}`
+                            : 'Tests coming soon'}
                       </span>
                       <span className={`font-extrabold ${doneCount > 0 ? 'text-[var(--rk-gold-ink)]' : 'text-[var(--rk-muted)]'}`}>
                         {masteryPct}%
@@ -272,17 +273,11 @@ export function UltraExamsDirectory({
                 Vote to Unlock Next
               </h2>
             </div>
-            <span className="rk-pill-gold px-3 py-1 rounded-full text-xs font-bold">
-              Top voted launches first
-            </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {upcomingExams.map((exam, idx) => {
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {upcomingExams.map((exam) => {
               const voted = hasVoted(exam.id);
-              const votes = exam.votes || 0;
-              const milestone = Math.max(250, Math.ceil((votes + 60) / 100) * 100);
-              const pct = Math.min(100, Math.round((votes / milestone) * 100));
 
               return (
                 <m.div
@@ -294,11 +289,6 @@ export function UltraExamsDirectory({
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        {idx === 0 && (
-                          <span className="rk-pill-gold px-2 py-0.5 rounded-md text-[10px] font-bold uppercase">
-                            #1 Most Requested
-                          </span>
-                        )}
                         <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)] flex items-center gap-1">
                           <Lock size={10} /> Coming Soon
                         </span>
@@ -336,25 +326,6 @@ export function UltraExamsDirectory({
                     )}
                   </div>
 
-                  <div>
-                    <div className="flex items-center justify-between text-[11px] font-mono-num text-[var(--rk-muted)] mb-1.5">
-                      <span>{votes.toLocaleString()} aspirants backing</span>
-                      <span>{pct}% of {milestone.toLocaleString()}</span>
-                    </div>
-                    <div className="h-2 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
-                      <m.div
-                        initial={{ scaleX: 0 }}
-                        animate={{ scaleX: Math.min(1, Math.max(0, (Math.max(8, pct)) / 100)) }}
-                        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                        className="h-full w-full origin-left rounded-full"
-                        style={{
-                          background: isDark
-                            ? 'linear-gradient(90deg, #B88830, #E6BE73)'
-                            : 'var(--rk-exam-progress, linear-gradient(90deg, #0B1221, #2557F5))'
-                        }}
-                      />
-                    </div>
-                  </div>
                 </m.div>
               );
             })}
