@@ -67,6 +67,7 @@ vi.mock('../src/lib/supabase', () => {
 
   return {
     SUPABASE_ENABLED: true,
+    BOOTED_FROM_OAUTH: false,
     OWNER_EMAIL: OWNER,
     supabase: client,
     getSupabase: () => client,
