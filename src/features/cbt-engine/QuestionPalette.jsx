@@ -26,7 +26,7 @@ export function QuestionPalette({
           </span>
         </div>
         {mobile && onClose && (
-          <button type="button" onClick={onClose} aria-label="Close Question Palette" className="w-10 h-10 rounded-[12px] rk-btn-secondary flex items-center justify-center">×</button>
+          <button type="button" onClick={onClose} aria-label="Close Question Palette" className="w-10 h-10 rounded-rk-sm rk-btn-secondary flex items-center justify-center">×</button>
         )}
       </div>
       <div className="flex-1 overflow-y-auto min-h-0 py-3 pr-1">
@@ -40,7 +40,7 @@ export function QuestionPalette({
                 type="button"
                 onClick={() => onSelect(questionIndex)}
                 aria-label={`Jump to question ${questionIndex + 1}`}
-                className={`rk-palette-cell relative min-h-[44px] rounded-[12px] border font-mono-num rk-caption font-bold flex items-center justify-center ${getPaletteStyle(question)}`}
+                className={`rk-palette-cell relative min-h-[44px] rounded-rk-sm border font-mono-num rk-caption font-bold flex items-center justify-center ${getPaletteStyle(question)}`}
               >
                 <span>{questionIndex + 1}</span>
                 {isAnsweredAndMarked && <span className="w-2 h-2 rounded-full bg-[var(--rk-success)] ring-1 ring-white absolute top-1 right-1" />}
@@ -51,10 +51,10 @@ export function QuestionPalette({
       </div>
       <div className="pt-3 border-t border-[var(--rk-border)] space-y-2.5 shrink-0">
         <div className="grid grid-cols-2 gap-2 rk-caption font-semibold">
-          <div className="flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-[4px] bg-[var(--rk-success)]" /> Answered ({paletteCounts.ans})</div>
-          <div className="flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-[4px] bg-[var(--rk-danger)]" /> Not Answered ({paletteCounts.notAns})</div>
-          <div className="flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-[4px] bg-[var(--rk-action)]" /> Marked ({paletteCounts.mrk})</div>
-          <div className="flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-[4px] bg-[var(--rk-surface-2)] border border-[var(--rk-border-strong)]" /> Not Visited ({paletteCounts.notVis})</div>
+          <div className="flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-rk-xs bg-[var(--rk-success)]" /> Answered ({paletteCounts.ans})</div>
+          <div className="flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-rk-xs bg-[var(--rk-danger)]" /> Not Answered ({paletteCounts.notAns})</div>
+          <div className="flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-rk-xs bg-[var(--rk-action)]" /> Marked ({paletteCounts.mrk})</div>
+          <div className="flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-rk-xs bg-[var(--rk-surface-2)] border border-[var(--rk-border-strong)]" /> Not Visited ({paletteCounts.notVis})</div>
         </div>
         {!mobile && <p className="rk-caption text-[var(--rk-muted)]">Keys: 1-4 select · ←/→ move · M mark · +{marksPositive} / -{marksNegative}</p>}
       </div>

@@ -517,7 +517,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
               initial={reducedMotion ? false : { opacity: 0, scale: 0.88 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={RK_SPRINGS.reward}
-              className="rk-pill-gold font-mono-num rk-caption font-bold px-3 py-1.5 rounded-[12px] shrink-0"
+              className="rk-pill-gold font-mono-num rk-caption font-bold px-3 py-1.5 rounded-rk-sm shrink-0"
             >
               +{attempt.earnedXp} XP
             </m.span>
@@ -545,11 +545,11 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
           </div>
 
           <div className="sm:col-span-5 grid grid-cols-2 gap-3">
-            <div className="rounded-[16px] bg-white/[0.06] border border-white/10 p-3.5">
+            <div className="rounded-rk-md bg-white/[0.06] border border-white/10 p-3.5">
               <p className="rk-caption text-white/60">Accuracy</p>
               <p className="font-mono-num text-2xl font-extrabold text-white mt-0.5">{accuracy}%</p>
             </div>
-            <div className="rounded-[16px] bg-white/[0.06] border border-white/10 p-3.5">
+            <div className="rounded-rk-md bg-white/[0.06] border border-white/10 p-3.5">
               <p className="rk-caption text-white/60">Avg time / Q</p>
               <p className="font-mono-num text-2xl font-extrabold text-white mt-0.5">{avgTimeSec}s</p>
             </div>
@@ -570,7 +570,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
                   <p className="rk-caption text-white/60">Estimated Standing</p>
                   <p className="font-display text-[18px] font-bold text-[#F3D999] mt-0.5">{rankEstimate.band}</p>
                 </div>
-                <span className="font-mono-num rk-caption font-bold px-3 py-1 rounded-[12px] bg-white/10 text-white">
+                <span className="font-mono-num rk-caption font-bold px-3 py-1 rounded-rk-sm bg-white/10 text-white">
                   {rankEstimate.percentile}
                 </span>
               </div>
@@ -605,7 +605,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
               </div>
 
               {/* Single proportional bar */}
-              <div className="w-full h-3 rounded-[12px] overflow-hidden flex bg-[var(--rk-surface-2)]">
+              <div className="w-full h-3 rounded-rk-sm overflow-hidden flex bg-[var(--rk-surface-2)]">
                 {correctPctBar > 0 && (
                   <div style={{ width: `${correctPctBar}%`, backgroundColor: 'var(--rk-success)' }} />
                 )}
@@ -618,15 +618,15 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
               </div>
 
               <div className="grid grid-cols-3 gap-2.5">
-                <div className="pill-mint rounded-[12px] px-3 py-2.5 flex items-center justify-between">
+                <div className="pill-mint rounded-rk-sm px-3 py-2.5 flex items-center justify-between">
                   <span className="rk-caption font-bold">Correct</span>
                   <span className="font-mono-num rk-body font-bold">{correct}</span>
                 </div>
-                <div className="pill-coral rounded-[12px] px-3 py-2.5 flex items-center justify-between">
+                <div className="pill-coral rounded-rk-sm px-3 py-2.5 flex items-center justify-between">
                   <span className="rk-caption font-bold">Wrong</span>
                   <span className="font-mono-num rk-body font-bold">{wrong}</span>
                 </div>
-                <div className="rk-pill-neutral rounded-[12px] px-3 py-2.5 flex items-center justify-between">
+                <div className="rk-pill-neutral rounded-rk-sm px-3 py-2.5 flex items-center justify-between">
                   <span className="rk-caption font-bold">Skipped</span>
                   <span className="font-mono-num rk-body font-bold">{skipped}</span>
                 </div>
@@ -643,12 +643,12 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
                   </div>
                   <div className="flex items-center gap-1.5 flex-wrap">
                     {strongestSub && (
-                      <span className="pill-mint rk-caption font-bold px-2.5 py-0.5 rounded-[12px]">
+                      <span className="pill-mint rk-caption font-bold px-2.5 py-0.5 rounded-rk-sm">
                         Best: {strongestSub.subject} ({strongestSub.accuracy}%)
                       </span>
                     )}
                     {weakestSub && strongestSub && weakestSub.subject !== strongestSub.subject && (
-                      <span className="pill-coral rk-caption font-bold px-2.5 py-0.5 rounded-[12px]">
+                      <span className="pill-coral rk-caption font-bold px-2.5 py-0.5 rounded-rk-sm">
                         Focus: {weakestSub.subject} ({weakestSub.accuracy}%)
                       </span>
                     )}
@@ -671,10 +671,10 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
                             {sec.score} / {sec.maxScore}
                           </span>
                         </div>
-                        <div className="w-full h-2 rounded-[12px] bg-[var(--rk-surface-3)] overflow-hidden">
+                        <div className="w-full h-2 rounded-rk-sm bg-[var(--rk-surface-3)] overflow-hidden">
                           {sec.scorePct > 0 && (
                             <div
-                              className="h-full rounded-[12px]"
+                              className="h-full rounded-rk-sm"
                               style={{ width: `${sec.scorePct}%`, backgroundColor: barColor }}
                             />
                           )}
@@ -743,19 +743,19 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span
-                              className={`rk-caption font-bold px-2.5 py-1 rounded-[12px] ${
+                              className={`rk-caption font-bold px-2.5 py-1 rounded-rk-sm ${
                                 isSkipped ? 'rk-pill-neutral' : isCorrect ? 'pill-mint' : 'pill-coral'
                               }`}
                             >
                               {isSkipped ? 'Skipped' : isCorrect ? 'Correct' : 'Wrong'}
                             </span>
                             {qTime !== undefined && (
-                              <span className="font-mono-num rk-caption font-bold px-2.5 py-1 rounded-[12px] rk-pill-neutral">
+                              <span className="font-mono-num rk-caption font-bold px-2.5 py-1 rounded-rk-sm rk-pill-neutral">
                                 {qTime}s
                               </span>
                             )}
                             {!isSkipped && !isCorrect && qTime !== undefined && (
-                              <span className="rk-pill-gold rk-caption font-bold px-2.5 py-1 rounded-[12px]">
+                              <span className="rk-pill-gold rk-caption font-bold px-2.5 py-1 rounded-rk-sm">
                                 {qTime < 15 ? 'Rushed' : qTime > 60 ? 'Concept gap' : 'Review'}
                               </span>
                             )}
@@ -796,7 +796,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
                             return (
                               <div
                                 key={oIdx}
-                                className={`px-3.5 py-2.5 rounded-[12px] rk-body font-semibold flex items-center justify-between gap-2 border ${
+                                className={`px-3.5 py-2.5 rounded-rk-sm rk-body font-semibold flex items-center justify-between gap-2 border ${
                                   right
                                     ? 'pill-mint'
                                     : picked
@@ -815,7 +815,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
                           })}
                         </div>
 
-                        <div className="pill-mint rounded-[12px] p-3.5 space-y-1">
+                        <div className="pill-mint rounded-rk-sm p-3.5 space-y-1">
                           <p className="rk-caption font-bold">{lang === 'hi' ? '10-सेकंड शॉर्ट ट्रिक' : '10-Second Short Trick'}</p>
                           <p className="rk-body font-medium min-w-0 overflow-x-auto">
                             <RichMathText text={getBilingualText(q.solution.short_trick, lang)} />
@@ -829,7 +829,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
                           </p>
                         </div>
 
-                        <div className="pill-coral rounded-[12px] p-3.5 space-y-1">
+                        <div className="pill-coral rounded-rk-sm p-3.5 space-y-1">
                           <p className="rk-caption font-bold">{lang === 'hi' ? 'सामान्य परीक्षा जाल' : 'Common Exam Trap'}</p>
                           <p className="rk-body font-medium min-w-0 overflow-x-auto">
                             <RichMathText text={getBilingualText(q.solution.exam_trap, lang)} />

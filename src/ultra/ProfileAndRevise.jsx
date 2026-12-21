@@ -326,7 +326,7 @@ export function UltraProfileScreen({
       <m.section variants={BENTO_ITEM} className="rk-surface p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-terracotta)]">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-accent)]">
               Weakest-First Diagnostic
             </p>
             <h2 className="font-display text-lg font-bold text-[var(--rk-ink)] mt-0.5">
@@ -376,7 +376,7 @@ export function UltraProfileScreen({
                           type="button"
                           whileTap={{ scale: 0.94 }}
                           onClick={() => onLaunchWeakDrill(s.name)}
-                          className="text-[11px] font-bold text-[var(--rk-terracotta)] hover:underline flex items-center gap-0.5"
+                          className="text-[11px] font-bold text-[var(--rk-accent)] hover:underline flex items-center gap-0.5"
                         >
                           <span>Fix next</span>
                           <ArrowRight size={11} />
@@ -423,7 +423,7 @@ export function UltraProfileScreen({
                 className="w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--rk-surface-2)]/70 transition-colors"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="w-8 h-8 rounded-[10px] bg-[var(--rk-surface-2)] border border-[var(--rk-border)] flex items-center justify-center text-[var(--rk-terracotta)] shrink-0">
+                  <span className="w-8 h-8 rounded-rk-sm bg-[var(--rk-surface-2)] border border-[var(--rk-border)] flex items-center justify-center text-[var(--rk-accent)] shrink-0">
                     <Icon size={15} />
                   </span>
                   <span className="text-sm font-semibold text-[var(--rk-ink)] truncate">
@@ -445,7 +445,7 @@ export function UltraProfileScreen({
             className="w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--rk-danger-soft)]/50 transition-colors"
           >
             <div className="flex items-center gap-3">
-              <span className="w-8 h-8 rounded-[10px] pill-coral flex items-center justify-center">
+              <span className="w-8 h-8 rounded-rk-sm pill-coral flex items-center justify-center">
                 {isGuest ? <LogIn size={15} /> : <LogOut size={15} />}
               </span>
               <span className="text-sm font-bold text-[var(--rk-danger-ink)]">{isGuest ? 'Sign In & Save Progress' : 'Sign Out'}</span>
@@ -488,7 +488,7 @@ export function UltraProfileScreen({
               <button
                 type="button"
                 onClick={onDeleteAccount}
-                className="pill-coral h-10 px-4 rounded-[12px] text-xs font-bold flex items-center gap-1.5"
+                className="pill-coral h-10 px-4 rounded-rk-sm text-xs font-bold flex items-center gap-1.5"
               >
                 <Trash2 size={13} />
                 <span>Delete Account & Cloud Data</span>

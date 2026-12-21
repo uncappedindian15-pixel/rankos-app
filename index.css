@@ -28,7 +28,7 @@
   /* Three Radii */
   --rk-r-sm: 12px;
   --rk-r-md: 20px;
-  --rk-r-lg: 32px;
+  --rk-r-lg: 28px;
 
   /* Motion */
   --rk-dur-tap: 150ms;
@@ -58,10 +58,10 @@
   --rk-action-border: rgba(37, 87, 245, 0.28);
 
   /* Signature Electric Accent: Royal Cobalt Sapphire (#2557F5) */
-  --rk-terracotta: #2557F5;
-  --rk-terracotta-deep: #1B42C4;
-  --rk-terracotta-soft: rgba(37, 87, 245, 0.10);
-  --rk-terracotta-border: rgba(37, 87, 245, 0.28);
+  --rk-accent: #2557F5;
+  --rk-accent-deep: #1B42C4;
+  --rk-accent-soft: rgba(37, 87, 245, 0.10);
+  --rk-accent-border: rgba(37, 87, 245, 0.28);
 
   /* Achievement Accent: Brushed Champagne Gold (#B88830) */
   --rk-gold: #B88830;
@@ -129,10 +129,10 @@
   --rk-action-border: rgba(230, 190, 115, 0.36);
 
   /* Harmonized Champagne Gold / Ice Accent in Dark */
-  --rk-terracotta: #E6BE73;
-  --rk-terracotta-deep: #C49742;
-  --rk-terracotta-soft: rgba(230, 190, 115, 0.13);
-  --rk-terracotta-border: rgba(230, 190, 115, 0.34);
+  --rk-accent: #E6BE73;
+  --rk-accent-deep: #C49742;
+  --rk-accent-soft: rgba(230, 190, 115, 0.13);
+  --rk-accent-border: rgba(230, 190, 115, 0.34);
 
   /* Achievement Gold */
   --rk-gold: #E6BE73;
@@ -202,6 +202,72 @@ html, body {
   font-variant-numeric: tabular-nums lining-nums;
   font-feature-settings: 'tnum' 1, 'lnum' 1;
   letter-spacing: -0.01em;
+}
+
+/* Shimmering placeholder for content that is about to hydrate. */
+.rk-skeleton {
+  background-image: linear-gradient(
+    100deg,
+    var(--rk-surface-3) 38%,
+    rgba(255, 255, 255, 0.55) 50%,
+    var(--rk-surface-3) 62%
+  );
+  background-size: 200% 100%;
+  animation: rk-skeleton-shimmer 1.5s var(--rk-ease) infinite;
+  border-radius: var(--rk-r-sm);
+}
+
+@keyframes rk-skeleton-shimmer {
+  to {
+    background-position-x: -200%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rk-skeleton {
+    animation: none;
+  }
+}
+
+/* CBT practice reveal: correct option blooms once, wrong pick gets a small nudge. */
+@keyframes rk-reveal-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(12, 148, 108, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgba(12, 148, 108, 0);
+  }
+}
+
+.rk-reveal-pulse {
+  animation: rk-reveal-pulse 0.55s ease-out;
+}
+
+@keyframes rk-reveal-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-3px);
+  }
+  55% {
+    transform: translateX(3px);
+  }
+  80% {
+    transform: translateX(-1px);
+  }
+}
+
+.rk-reveal-nudge {
+  animation: rk-reveal-nudge 0.35s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rk-reveal-pulse,
+  .rk-reveal-nudge {
+    animation: none;
+  }
 }
 
 .rk-display-lg {
@@ -333,8 +399,7 @@ html, body {
   background-image: none;
 }
 
-[data-mood="calm"] .rk-surface,
-[data-mood="calm"] .glass-card {
+[data-mood="calm"] .rk-surface {
   box-shadow: none;
   border-color: var(--rk-border-strong);
 }
@@ -348,9 +413,7 @@ html, body {
 /* ================================================================
    SCULPTED LUXURY SURFACES + LUMINOUS SPECULAR TOP HAIRLINES
    ================================================================ */
-.rk-surface,
-.glass-card,
-.rk-acrylic-tile {
+.rk-surface {
   position: relative;
   background-color: var(--rk-surface-1);
   border: 1px solid var(--rk-border);
@@ -359,15 +422,11 @@ html, body {
   transition: transform var(--rk-dur-tap) var(--rk-ease), border-color var(--rk-dur-tap) var(--rk-ease), box-shadow 0.25s var(--rk-ease);
 }
 
-[data-theme="dark"] .rk-surface,
-[data-theme="dark"] .glass-card,
-[data-theme="dark"] .rk-acrylic-tile {
+[data-theme="dark"] .rk-surface {
   box-shadow: inset 0 1px 0 rgba(250, 234, 172, 0.14), var(--rk-elev-1);
 }
 
-.rk-surface:hover,
-.glass-card:hover,
-.rk-acrylic-tile:hover {
+.rk-surface:hover {
   border-color: var(--rk-border-strong);
 }
 
@@ -385,7 +444,7 @@ html, body {
 }
 
 .rk-acrylic-block:hover {
-  border-color: var(--rk-terracotta-border);
+  border-color: var(--rk-accent-border);
 }
 
 /* Image 2: Thick Chamfered Crystal-Bevel Acrylic Glass Tile (Platinum & Obsidian) */
@@ -870,24 +929,24 @@ html, body {
 }
 
 /* Electric Signature Accent CTA (Adapts to the active theme) */
-.rk-btn-terracotta {
-  background: linear-gradient(135deg, var(--rk-terracotta) 0%, var(--rk-terracotta-deep) 100%);
+.rk-btn-accent {
+  background: linear-gradient(135deg, var(--rk-accent) 0%, var(--rk-accent-deep) 100%);
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: var(--rk-r-sm);
   color: #FFFFFF !important;
   font-weight: 700;
-  box-shadow: 0 8px 20px -6px var(--rk-terracotta-border);
+  box-shadow: 0 8px 20px -6px var(--rk-accent-border);
   transition: transform var(--rk-dur-tap) var(--rk-ease), filter var(--rk-dur-tap) var(--rk-ease);
 }
 
-[data-theme="dark"] .rk-btn-terracotta {
-  background: linear-gradient(135deg, var(--rk-action) 0%, var(--rk-terracotta-deep) 100%);
+[data-theme="dark"] .rk-btn-accent {
+  background: linear-gradient(135deg, var(--rk-action) 0%, var(--rk-accent-deep) 100%);
   color: var(--rk-action-text) !important;
   box-shadow: 0 8px 22px -6px var(--rk-action-border);
 }
 
-.rk-btn-terracotta:hover { filter: brightness(1.06); }
-.rk-btn-terracotta:active { transform: scale(0.97); }
+.rk-btn-accent:hover { filter: brightness(1.06); }
+.rk-btn-accent:active { transform: scale(0.97); }
 
 .rk-btn-secondary,
 .tactile-btn {
@@ -902,7 +961,7 @@ html, body {
 .rk-btn-secondary:hover,
 .tactile-btn:hover {
   background-color: var(--rk-surface-2);
-  border-color: var(--rk-terracotta-border);
+  border-color: var(--rk-accent-border);
 }
 
 .rk-btn-secondary:active,
@@ -922,7 +981,7 @@ html, body {
 
 .rk-input:focus,
 .tactile-input:focus {
-  border-color: var(--rk-terracotta);
+  border-color: var(--rk-accent);
   background-color: var(--rk-surface-1);
 }
 
@@ -932,7 +991,7 @@ html, body {
 .pill-ice,
 .pill-violet {
   background-color: var(--rk-action-soft);
-  color: var(--rk-terracotta-deep);
+  color: var(--rk-accent-deep);
   border: 1px solid var(--rk-action-border);
 }
 [data-theme="dark"] .pill-ice,
@@ -947,12 +1006,12 @@ html, body {
   border: 1px solid var(--rk-gold-border);
 }
 
-.rk-pill-terracotta {
-  background-color: var(--rk-terracotta-soft);
-  color: var(--rk-terracotta-deep);
-  border: 1px solid var(--rk-terracotta-border);
+.rk-pill-accent {
+  background-color: var(--rk-accent-soft);
+  color: var(--rk-accent-deep);
+  border: 1px solid var(--rk-accent-border);
 }
-[data-theme="dark"] .rk-pill-terracotta {
+[data-theme="dark"] .rk-pill-accent {
   color: #F8E2A8;
 }
 
@@ -975,8 +1034,8 @@ html, body {
 }
 
 .dock-active-pill {
-  background-color: var(--rk-terracotta-soft);
-  color: var(--rk-terracotta);
+  background-color: var(--rk-accent-soft);
+  color: var(--rk-accent);
 }
 
 /* Center Elevated Dock Medallion: Royal Sapphire in Light | Champagne Gold Eclipse in Dark */
@@ -1180,7 +1239,7 @@ button, a, [role="button"] {
 
 button:focus-visible, a:focus-visible, input:focus-visible,
 select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
-  outline: 2px solid var(--rk-terracotta);
+  outline: 2px solid var(--rk-accent);
   outline-offset: 2px;
 }
 

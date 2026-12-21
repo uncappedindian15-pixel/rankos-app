@@ -199,7 +199,7 @@ export function RankosPrimeMetalCard({
                 onClick={() => { playTick(); act.onClick?.(); }}
                 className="flex flex-col items-center gap-1.5 group"
               >
-                <span className="w-11 h-11 rounded-full border border-[var(--rk-border-strong)] bg-[var(--rk-surface-2)] group-hover:border-[var(--rk-gold)] flex items-center justify-center text-[var(--rk-ink)] group-hover:text-[var(--rk-terracotta)] transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]">
+                <span className="w-11 h-11 rounded-full border border-[var(--rk-border-strong)] bg-[var(--rk-surface-2)] group-hover:border-[var(--rk-gold)] flex items-center justify-center text-[var(--rk-ink)] group-hover:text-[var(--rk-accent)] transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]">
                   <Icon size={16} />
                 </span>
                 <span className="text-[10px] font-bold text-[var(--rk-muted)] group-hover:text-[var(--rk-ink)] truncate max-w-full">
@@ -334,7 +334,7 @@ export function CrystalCircuitEngine({ targetExam, fullCount, subjCount, mockCou
                       <h3 className="font-display text-base sm:text-lg font-extrabold tracking-[0.04em] text-[var(--rk-ink)]">
                         {mod.title}
                       </h3>
-                      <ArrowRight size={15} className="text-[var(--rk-terracotta)] group-hover:translate-x-1 transition-transform shrink-0" />
+                      <ArrowRight size={15} className="text-[var(--rk-accent)] group-hover:translate-x-1 transition-transform shrink-0" />
                     </div>
                     <p className="text-xs text-[var(--rk-muted)] mt-1 leading-relaxed">
                       {mod.subtitle}
@@ -342,7 +342,7 @@ export function CrystalCircuitEngine({ targetExam, fullCount, subjCount, mockCou
                     <div className="mt-3 pt-2.5 border-t border-[var(--rk-border)] space-y-1">
                       {mod.bullets.map((b) => (
                         <p key={b} className="text-[11px] font-semibold text-[var(--rk-ink-2)] flex items-center gap-1.5">
-                          <span className="w-1 h-1 rounded-full bg-[var(--rk-terracotta)] shrink-0" />
+                          <span className="w-1 h-1 rounded-full bg-[var(--rk-accent)] shrink-0" />
                           <span className="truncate">{b}</span>
                         </p>
                       ))}
@@ -357,7 +357,7 @@ export function CrystalCircuitEngine({ targetExam, fullCount, subjCount, mockCou
         {/* Center 3D Stacked Crystal Core Engine Cube (Desktop — Directly Image 2 Centerpiece!) */}
         <div className="hidden lg:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none">
           <div
-            className="p-3 rounded-[26px]"
+            className="p-3 rounded-rk-lg"
             style={{
               background: isDark
                 ? 'linear-gradient(145deg, rgba(229,186,105,0.18), rgba(10,12,18,0.92))'
@@ -369,7 +369,7 @@ export function CrystalCircuitEngine({ targetExam, fullCount, subjCount, mockCou
             }}
           >
             <div
-              className="w-[128px] h-[128px] rounded-[18px] flex flex-col items-center justify-center text-center px-3 border"
+              className="w-[128px] h-[128px] rounded-rk-md flex flex-col items-center justify-center text-center px-3 border"
               style={{
                 backgroundColor: isDark ? '#080A10' : '#0F1E30',
                 borderColor: isDark ? 'rgba(229,186,105,0.55)' : 'rgba(255,255,255,0.18)',
@@ -391,7 +391,7 @@ export function CrystalCircuitEngine({ targetExam, fullCount, subjCount, mockCou
       {/* Authoritative Output Bar (Directly honoring Image 2 Bottom Bar!) */}
       <div className="flex flex-col items-center pt-1">
         <div
-          className="px-6 sm:px-10 py-3 rounded-[14px] text-center border"
+          className="px-6 sm:px-10 py-3 rounded-rk-sm text-center border"
           style={{
             backgroundColor: isDark ? '#0D1017' : '#0F1E30',
             borderColor: isDark ? 'rgba(229,186,105,0.35)' : '#0F1E30',
@@ -433,7 +433,7 @@ export function SummitDioramaStage({ xp = 0, targetExam, isDark, onExplorePath }
     <TiltSpotlightCard
       maxTilt={3.5}
       spotlightColor={isDark ? 'rgba(230,190,115,0.16)' : 'rgba(37,87,245,0.15)'}
-      className="rounded-[28px] border border-[var(--rk-border-strong)] overflow-hidden h-full"
+      className="rounded-rk-lg border border-[var(--rk-border-strong)] overflow-hidden h-full"
       style={{
         backgroundColor: isDark ? '#0B0E15' : '#EEF2F8',
         boxShadow: 'var(--rk-elev-2)'
@@ -462,13 +462,13 @@ export function SummitDioramaStage({ xp = 0, targetExam, isDark, onExplorePath }
 
           {/* Top-Left Floating Expedition Sign */}
           <div
-            className="absolute top-4 left-4 z-10 px-3.5 py-2 rounded-[14px] border"
+            className="absolute top-4 left-4 z-10 px-3.5 py-2 rounded-rk-sm border"
             style={{
               backgroundColor: isDark ? 'rgba(8,10,16,0.84)' : 'rgba(255,255,255,0.92)',
               borderColor: isDark ? 'rgba(230,190,115,0.38)' : 'rgba(11,18,33,0.12)'
             }}
           >
-            <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[var(--rk-terracotta)] flex items-center gap-1">
+            <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[var(--rk-accent)] flex items-center gap-1">
               <Compass size={11} />
               <span>3D Rank Summit</span>
             </p>
@@ -517,7 +517,7 @@ export function SummitDioramaStage({ xp = 0, targetExam, isDark, onExplorePath }
         >
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="rk-pill-terracotta px-2.5 py-1 rounded-full text-[10px] font-mono-num font-extrabold uppercase">
+              <span className="rk-pill-accent px-2.5 py-1 rounded-full text-[10px] font-mono-num font-extrabold uppercase">
                 Stage 0{activeTier.step} / 05
               </span>
               <span className="font-mono-num text-xs font-bold text-[var(--rk-muted)]">
@@ -529,7 +529,7 @@ export function SummitDioramaStage({ xp = 0, targetExam, isDark, onExplorePath }
               <h3 className="font-display text-2xl font-extrabold text-[var(--rk-ink)]">
                 {activeTier.name}
               </h3>
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--rk-terracotta)] mt-0.5">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--rk-accent)] mt-0.5">
                 {activeTier.short} Milestone
               </p>
               <p className="text-xs sm:text-[13px] text-[var(--rk-muted)] mt-2 leading-relaxed">
@@ -589,7 +589,7 @@ export function KaizenDisciplineMonolith({ accuracy = 0, focusSessions = 0, stre
     <TiltSpotlightCard
       maxTilt={5}
       spotlightColor="rgba(229, 186, 105, 0.18)"
-      className="rounded-[28px] border border-[#E5BA69]/30 min-h-[370px] flex flex-col justify-between p-6 relative"
+      className="rounded-rk-lg border border-[#E5BA69]/30 min-h-[370px] flex flex-col justify-between p-6 relative"
       style={{ backgroundColor: '#06070B', color: '#FAF6EE', boxShadow: 'var(--rk-elev-2)' }}
     >
       <img
@@ -626,7 +626,7 @@ export function KaizenDisciplineMonolith({ accuracy = 0, focusSessions = 0, stre
             ].map((st) => (
               <div
                 key={st.label}
-                className="px-3 py-1.5 rounded-[12px] bg-[#090B12]/95 border border-[#E5BA69]/25 w-[108px]"
+                className="px-3 py-1.5 rounded-rk-sm bg-[#090B12]/95 border border-[#E5BA69]/25 w-[108px]"
               >
                 <p className="text-[8px] font-mono-num uppercase tracking-[0.18em] text-[#A8A194]">
                   {st.label}
@@ -664,7 +664,7 @@ export function KaizenDisciplineMonolith({ accuracy = 0, focusSessions = 0, stre
 export function AtmosphericQuoteCard({ tag, title, body, indexLabel, onPrev, onNext }) {
   return (
     <div
-      className="rk-quote-card relative rounded-[24px] overflow-hidden border p-5 sm:p-6 min-h-[210px] flex flex-col justify-between"
+      className="rk-quote-card relative rounded-rk-lg overflow-hidden border p-5 sm:p-6 min-h-[210px] flex flex-col justify-between"
       style={{
         background: 'linear-gradient(150deg, var(--rk-surface-1) 0%, var(--rk-bento-soft) 140%)',
         borderColor: 'var(--rk-border)',

@@ -7,7 +7,15 @@ export default {
   ],
   darkMode: "class",
   theme: {
-    extend: {},
+    extend: {
+      borderRadius: {
+        // Canonical scale mirrored from --rk-r-* tokens in index.css.
+        'rk-xs': '4px',
+        'rk-sm': '12px',
+        'rk-md': '20px',
+        'rk-lg': '28px'
+      }
+    }
   },
   plugins: [],
 };

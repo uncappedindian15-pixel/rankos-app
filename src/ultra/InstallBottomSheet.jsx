@@ -20,11 +20,11 @@ export function InstallBottomSheet({ open, isDark, isIos = false, hasPrompt = fa
             exit={{ opacity: 0, y: 24, scale: 0.98 }}
             transition={ULTRA_SPRINGS.fluid}
             onClick={(event) => event.stopPropagation()}
-            className="rk-glass-modal w-full max-w-lg rounded-t-[28px] sm:rounded-[28px] p-5 sm:p-7 space-y-5"
+            className="rk-glass-modal w-full max-w-lg rounded-t-rk-lg sm:rounded-rk-lg p-5 sm:p-7 space-y-5"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
-                <span className="w-11 h-11 rounded-[14px] rk-pill-gold flex items-center justify-center shrink-0">
+                <span className="w-11 h-11 rounded-rk-sm rk-pill-gold flex items-center justify-center shrink-0">
                   <Download size={20} />
                 </span>
                 <div>
@@ -43,7 +43,7 @@ export function InstallBottomSheet({ open, isDark, isIos = false, hasPrompt = fa
                 { icon: Wifi, label: 'Offline CBT & Mistake Vault' },
                 { icon: Download, label: 'No Play Store needed' }
               ].map(({ icon: Icon, label }) => (
-                <div key={label} className="rk-surface-sunken rounded-[14px] px-3 py-3 text-center">
+                <div key={label} className="rk-surface-sunken rounded-rk-sm px-3 py-3 text-center">
                   <Icon size={17} className="mx-auto mb-1.5 text-[var(--rk-action-ink)]" />
                   <p className="text-[11px] font-extrabold text-[var(--rk-ink)] leading-snug">{label}</p>
                 </div>

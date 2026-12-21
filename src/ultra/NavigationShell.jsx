@@ -53,7 +53,7 @@ export function UltraLeftOsRail({
   return (
     <aside
       aria-label="Primary desktop navigation"
-      className="hidden lg:flex flex-col items-center justify-between fixed left-4 top-4 bottom-4 z-40 w-[76px] py-3.5 rounded-[28px] rk-os-rail"
+      className="hidden lg:flex flex-col items-center justify-between fixed left-4 top-4 bottom-4 z-40 w-[76px] py-3.5 rounded-rk-lg rk-os-rail"
     >
       {/* Top Signature Emblem Medallion */}
       <m.button
@@ -63,7 +63,7 @@ export function UltraLeftOsRail({
         transition={ULTRA_SPRINGS.bounce}
         onClick={() => onSelectTab('home')}
         title="RANKOS Command Center"
-        className="w-12 h-12 rounded-[16px] flex items-center justify-center shrink-0 border"
+        className="w-12 h-12 rounded-rk-md flex items-center justify-center shrink-0 border"
         style={{
           background: isDark ? 'var(--rk-nav-dark-core)' : 'var(--rk-nav-core-bg, linear-gradient(145deg, #2557F5 0%, #0B1221 100%))',
           borderColor: isDark ? 'rgba(230,190,115,0.65)' : 'var(--rk-nav-core-border, rgba(37,87,245,0.28))',
@@ -87,14 +87,14 @@ export function UltraLeftOsRail({
               onClick={item.onClick}
               aria-current={item.active ? 'page' : undefined}
               title={item.label}
-              className={`relative w-full py-2 rounded-[16px] flex flex-col items-center justify-center gap-1 transition-colors ${
+              className={`relative w-full py-2 rounded-rk-md flex flex-col items-center justify-center gap-1 transition-colors ${
                 item.active ? 'text-[var(--rk-ink)]' : 'text-[var(--rk-muted)] hover:text-[var(--rk-ink)]'
               }`}
             >
               {item.active && (
                 <m.span
                   transition={ULTRA_SPRINGS.fluid}
-                  className="absolute inset-0 rounded-[16px] border"
+                  className="absolute inset-0 rounded-rk-md border"
                   style={{
                     backgroundColor: isDark ? 'rgba(230,190,115,0.14)' : 'var(--rk-nav-active-bg, rgba(37,87,245,0.10))',
                     borderColor: isDark ? 'rgba(230,190,115,0.45)' : 'var(--rk-nav-active-border, rgba(37,87,245,0.32))',
@@ -107,7 +107,7 @@ export function UltraLeftOsRail({
                   <Icon
                     size={19}
                     strokeWidth={item.active ? 2.3 : 1.8}
-                    style={{ color: item.active ? 'var(--rk-terracotta)' : undefined }}
+                    style={{ color: item.active ? 'var(--rk-accent)' : undefined }}
                   />
                   {item.badge && (
                     <span className="w-2 h-2 rounded-full bg-[var(--rk-danger)] ring-2 ring-[var(--rk-surface-1)] absolute -top-0.5 -right-1" />
@@ -130,7 +130,7 @@ export function UltraLeftOsRail({
           whileTap={{ scale: 0.92 }}
           onClick={onOpenLeaderboard}
           title="Weekly League"
-          className={`w-11 h-11 rounded-[14px] flex items-center justify-center border transition-colors ${
+          className={`w-11 h-11 rounded-rk-sm flex items-center justify-center border transition-colors ${
             specialView === 'leaderboard' ? 'rk-pill-gold' : 'rk-btn-secondary'
           }`}
         >
@@ -142,7 +142,7 @@ export function UltraLeftOsRail({
           onClick={onOpenDrawer}
           title="Full Menu"
           aria-label="Open full navigation drawer"
-          className="w-11 h-11 rounded-[14px] flex items-center justify-center border"
+          className="w-11 h-11 rounded-rk-sm flex items-center justify-center border"
           style={{
             backgroundColor: isDark ? 'var(--rk-nav-dark-drawer)' : 'var(--rk-nav-drawer-bg, #0F1E30)',
             borderColor: isDark ? 'rgba(229,186,105,0.28)' : 'var(--rk-nav-drawer-bg, #0F1E30)',
@@ -228,7 +228,7 @@ export function UltraTopBar({
             transition={ULTRA_SPRINGS.tap}
             onClick={onOpenDrawer}
             aria-label="Open navigation menu"
-            className="lg:hidden rk-btn-secondary w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-[12px] flex items-center justify-center shrink-0"
+            className="lg:hidden rk-btn-secondary w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-rk-sm flex items-center justify-center shrink-0"
           >
             <Menu size={17} />
           </m.button>
@@ -278,7 +278,7 @@ export function UltraTopBar({
                   key={item.id}
                   type="button"
                   onClick={() => onSelectTab(item.id)}
-                  className={`rk-tab-transition relative px-3.5 h-9 rounded-[12px] text-xs font-bold flex items-center gap-1.5 ${
+                  className={`rk-tab-transition relative px-3.5 h-9 rounded-rk-sm text-xs font-bold flex items-center gap-1.5 ${
                     active ? 'text-[var(--rk-ink)] rk-pill-gold' : 'text-[var(--rk-muted)]'
                   }`}
                 >
@@ -324,7 +324,7 @@ export function UltraTopBar({
               className="inline-flex items-center gap-1 h-9 px-2 sm:px-3 rounded-full text-[10px] sm:text-xs font-bold border border-[var(--rk-border-strong)] bg-[var(--rk-surface-1)] text-[var(--rk-ink)] hover:border-[var(--rk-gold)] transition-colors max-w-[110px] sm:max-w-[168px] shrink-0 whitespace-normal"
               title={`Switch active exam · ${targetExam.name}`}
             >
-              <Target size={13} className="text-[var(--rk-terracotta)] shrink-0" />
+              <Target size={13} className="text-[var(--rk-accent)] shrink-0" />
               <span className="break-words text-left leading-tight">{targetExam.short || targetExam.name}</span>
               <ChevronDown size={13} className="text-[var(--rk-muted)] shrink-0" />
             </m.button>
@@ -414,7 +414,7 @@ export function UltraTopBar({
               whileTap={{ scale: 0.94 }}
               onClick={onToggleAdmin}
               className={`hidden sm:flex h-9 px-3 rounded-full text-[11px] font-bold items-center gap-1.5 shrink-0 ${
-                isAdminMode ? 'rk-btn-terracotta' : 'rk-btn-secondary'
+                isAdminMode ? 'rk-btn-accent' : 'rk-btn-secondary'
               }`}
               title="Owner Admin Studio"
             >
@@ -477,17 +477,17 @@ export function UltraMobileDock({
         transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
         onClick={() => onSelectTab(item.id)}
         aria-current={active ? 'page' : undefined}
-        className={`rk-gpu-tap relative flex flex-col items-center justify-center min-h-[50px] py-1 rounded-[18px] transition-colors ${
-          active ? 'text-[var(--rk-terracotta)]' : 'text-[var(--rk-muted)]'
+        className={`rk-gpu-tap relative flex flex-col items-center justify-center min-h-[50px] py-1 rounded-rk-md transition-colors ${
+          active ? 'text-[var(--rk-accent)]' : 'text-[var(--rk-muted)]'
         }`}
       >
         {active && (
           <>
             <m.span
               transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-x-1.5 inset-y-1 rounded-[16px]"
+              className="absolute inset-x-1.5 inset-y-1 rounded-rk-md"
               style={{
-                backgroundColor: 'var(--rk-terracotta-soft)',
+                backgroundColor: 'var(--rk-accent-soft)',
                 boxShadow: isDark
                   ? 'inset 0 1px 0 rgba(255,255,255,0.14)'
                   : 'inset 0 1px 0 rgba(255,255,255,0.9)'
@@ -497,8 +497,8 @@ export function UltraMobileDock({
               transition={ULTRA_SPRINGS.fluid}
               className="absolute bottom-0.5 w-5 h-[3px] rounded-full"
               style={{
-                backgroundColor: 'var(--rk-terracotta)',
-                boxShadow: '0 0 10px var(--rk-terracotta)'
+                backgroundColor: 'var(--rk-accent)',
+                boxShadow: '0 0 10px var(--rk-accent)'
               }}
             />
           </>
@@ -530,7 +530,7 @@ export function UltraMobileDock({
         className="lg:hidden fixed bottom-3 inset-x-3 z-40 max-w-md mx-auto"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
-        <div className="rk-glass-dock rounded-[32px] px-2 py-1.5 grid grid-cols-5 items-center relative">
+        <div className="rk-glass-dock rounded-rk-lg px-2 py-1.5 grid grid-cols-5 items-center relative">
           {leftTabs.map(renderDockTab)}
 
         {/* CENTER ELEVATED EMBLEM ORB */}
@@ -600,7 +600,7 @@ export function UltraQuickLaunchSheet({
               if (info.offset.y > 75 || info.velocity.y > 380) onClose();
             }}
             onClick={(e) => e.stopPropagation()}
-            className="rk-glass-modal w-full max-w-md rounded-t-[28px] sm:rounded-[26px] p-5 space-y-4"
+            className="rk-glass-modal w-full max-w-md rounded-t-rk-lg sm:rounded-rk-lg p-5 space-y-4"
             style={{ paddingBottom: 'max(22px, calc(16px + env(safe-area-inset-bottom)))' }}
           >
             {/* Mobile Native Sheet Grab Handle */}
@@ -630,7 +630,7 @@ export function UltraQuickLaunchSheet({
                 type="button"
                 whileTap={{ scale: 0.97 }}
                 onClick={() => { onClose(); onResumeUnfinished(); }}
-                className="w-full p-3.5 rounded-[16px] flex items-center justify-between gap-3 text-left"
+                className="w-full p-3.5 rounded-rk-md flex items-center justify-between gap-3 text-left"
                 style={{
                   backgroundColor: isDark ? 'rgba(229,186,105,0.16)' : 'var(--rk-nav-drawer-bg, #0F1E30)',
                   border: isDark ? '1px solid rgba(229,186,105,0.45)' : '1px solid var(--rk-nav-drawer-bg, #0F1E30)',
@@ -686,7 +686,7 @@ export function UltraQuickLaunchSheet({
               onClick={() => { onClose(); onOpenTargetPicker(); }}
               className="w-full rk-btn-secondary min-h-[44px] text-xs font-bold flex items-center justify-center gap-2"
             >
-              <Target size={14} className="text-[var(--rk-terracotta)]" />
+              <Target size={14} className="text-[var(--rk-accent)]" />
               <span>Switch Target Exam</span>
             </button>
           </m.div>

@@ -129,7 +129,7 @@ export function ReviseSuperHub({
       </div>
 
       {/* Animated Segmented Control */}
-      <div className="rk-surface-sunken p-1.5 rounded-[16px] grid grid-cols-3 gap-1 max-w-lg">
+      <div className="rk-surface-sunken p-1.5 rounded-rk-md grid grid-cols-3 gap-1 max-w-lg">
         {[
           { id: 'mistakes', label: `Mistakes (${mistakes.length})` },
           { id: 'flashcards', label: 'Flashcards' },
@@ -141,14 +141,14 @@ export function ReviseSuperHub({
               key={seg.id}
               type="button"
               onClick={() => setSegment(seg.id)}
-              className={`rk-tab-transition relative min-h-[44px] px-2 py-1.5 rounded-[12px] rk-caption font-bold leading-tight text-center whitespace-normal break-words ${
+              className={`rk-tab-transition relative min-h-[44px] px-2 py-1.5 rounded-rk-sm rk-caption font-bold leading-tight text-center whitespace-normal break-words ${
                 active ? 'text-[var(--rk-action-text)]' : 'text-[var(--rk-muted)] hover:text-[var(--rk-ink)]'
               }`}
             >
               {active && (
                 <m.span
                   transition={RK_SPRINGS.layout}
-                  className="absolute inset-0 rounded-[12px] bg-[var(--rk-action)]"
+                  className="absolute inset-0 rounded-rk-sm bg-[var(--rk-action)]"
                 />
               )}
               <span className="relative z-10 whitespace-nowrap">{seg.label}</span>
@@ -207,9 +207,9 @@ export function ReviseSuperHub({
                 <span>Session cleared: {masteredCountSession}</span>
                 <span>{masteryPct}%</span>
               </div>
-              <div className="w-full h-2.5 rounded-[12px] bg-[var(--rk-surface-2)] overflow-hidden">
+              <div className="w-full h-2.5 rounded-rk-sm bg-[var(--rk-surface-2)] overflow-hidden">
                 <m.div
-                  className="h-full origin-left rounded-[12px]"
+                  className="h-full origin-left rounded-rk-sm"
                   style={{ backgroundColor: 'var(--rk-gold)' }}
                   initial={false}
                   animate={{ scaleX: masteryPct / 100 }}
@@ -285,10 +285,10 @@ export function ReviseSuperHub({
                           <span className="font-mono-num rk-caption font-bold text-[var(--rk-muted)]">
                             #{idx + 1}
                           </span>
-                          <span className="rk-pill-neutral rk-caption font-bold px-2.5 py-0.5 rounded-[12px]">
+                          <span className="rk-pill-neutral rk-caption font-bold px-2.5 py-0.5 rounded-rk-sm">
                             {ex ? ex.name : item.examId}
                           </span>
-                          <span className="rk-pill-neutral rk-caption font-bold px-2.5 py-0.5 rounded-[12px]">
+                          <span className="rk-pill-neutral rk-caption font-bold px-2.5 py-0.5 rounded-rk-sm">
                             {item.subject}
                           </span>
                         </div>
@@ -301,7 +301,7 @@ export function ReviseSuperHub({
                         <RichMathText text={item.question.question[vaultLang] || item.question.question.en} />
                       </p>
 
-                      <div className="pill-coral rounded-[12px] p-3 rk-caption font-semibold flex items-start gap-2">
+                      <div className="pill-coral rounded-rk-sm p-3 rk-caption font-semibold flex items-start gap-2">
                         <AlertTriangle size={15} className="shrink-0 mt-0.5" />
                         <span className="min-w-0 overflow-x-auto">
                           <strong>{vaultLang === 'hi' ? 'परीक्षा जाल:' : 'Exam Trap:'}</strong>{' '}
@@ -313,7 +313,7 @@ export function ReviseSuperHub({
                         <button
                           type="button"
                           onClick={() => { playTick(); setRevealedTricks((prev) => ({ ...prev, [item.key]: !prev[item.key] })); }}
-                          className="rk-btn-secondary w-full min-h-[44px] px-3.5 rounded-[12px] rk-caption font-bold flex items-center justify-between"
+                          className="rk-btn-secondary w-full min-h-[44px] px-3.5 rounded-rk-sm rk-caption font-bold flex items-center justify-between"
                         >
                           <span className="flex items-center gap-2 text-[var(--rk-success-ink)]">
                             <Lightbulb size={15} />
@@ -326,7 +326,7 @@ export function ReviseSuperHub({
                           <ChevronDown size={15} className={`transition-transform ${isTrickOpen ? 'rotate-180' : ''}`} />
                         </button>
                         {isTrickOpen && (
-                          <div className="pill-mint rounded-[12px] p-3.5 mt-2 rk-body font-medium min-w-0 overflow-x-auto">
+                          <div className="pill-mint rounded-rk-sm p-3.5 mt-2 rk-body font-medium min-w-0 overflow-x-auto">
                             <RichMathText text={getBilingualText(item.question.solution.short_trick, vaultLang)} />
                           </div>
                         )}
@@ -383,7 +383,7 @@ export function ReviseSuperHub({
       {segment === 'flashcards' && (
         <div className="max-w-xl mx-auto space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono-num rk-caption font-bold rk-pill-gold px-3 py-1 rounded-[12px]">
+            <span className="font-mono-num rk-caption font-bold rk-pill-gold px-3 py-1 rounded-rk-sm">
               {formatCount(gotItIds.length, 'card')} / {formatCount(allCards.length, 'card')} mastered
             </span>
             {gotItIds.length > 0 && (
@@ -414,26 +414,26 @@ export function ReviseSuperHub({
                 {deckIds.length > 2 && (
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-6 top-5 bottom-0 rounded-[24px] border border-[var(--rk-border)] bg-[var(--rk-surface-2)]/70 opacity-55 scale-[0.92] transition-transform duration-300"
+                    className="pointer-events-none absolute inset-x-6 top-5 bottom-0 rounded-rk-lg border border-[var(--rk-border)] bg-[var(--rk-surface-2)]/70 opacity-55 scale-[0.92] transition-transform duration-300"
                   />
                 )}
                 {deckIds.length > 1 && (
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-3 top-3 bottom-2 rounded-[24px] border border-[var(--rk-border-strong)] bg-[var(--rk-surface-1)]/85 opacity-80 scale-[0.96] shadow-md transition-transform duration-300"
+                    className="pointer-events-none absolute inset-x-3 top-3 bottom-2 rounded-rk-lg border border-[var(--rk-border-strong)] bg-[var(--rk-surface-1)]/85 opacity-80 scale-[0.96] shadow-md transition-transform duration-300"
                   />
                 )}
 
                 {/* Directional Swipe Feedback Overlays */}
                 <m.div
                   style={{ opacity: knowOpacity }}
-                  className="pointer-events-none absolute top-4 right-4 z-20 pill-mint px-3 py-1.5 rounded-[12px] rk-caption font-bold"
+                  className="pointer-events-none absolute top-4 right-4 z-20 pill-mint px-3 py-1.5 rounded-rk-sm rk-caption font-bold"
                 >
                   Know it ✓
                 </m.div>
                 <m.div
                   style={{ opacity: reviewOpacity }}
-                  className="pointer-events-none absolute top-4 left-4 z-20 pill-coral px-3 py-1.5 rounded-[12px] rk-caption font-bold"
+                  className="pointer-events-none absolute top-4 left-4 z-20 pill-coral px-3 py-1.5 rounded-rk-sm rk-caption font-bold"
                 >
                   Review again
                 </m.div>
@@ -467,7 +467,7 @@ export function ReviseSuperHub({
                     {/* FRONT FACE */}
                     <div className="flip-face rk-surface p-5 sm:p-6 flex flex-col justify-between">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="rk-pill-neutral rk-caption font-bold px-2.5 py-0.5 rounded-[12px]">
+                        <span className="rk-pill-neutral rk-caption font-bold px-2.5 py-0.5 rounded-rk-sm">
                           {currentCard.examName} · {currentCard.subject}
                         </span>
                         <span className="rk-caption font-mono-num text-[var(--rk-muted)]">Front</span>
@@ -482,7 +482,7 @@ export function ReviseSuperHub({
                       </div>
 
                       <div className="text-center">
-                        <span className="rk-pill-neutral inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[12px] rk-caption font-bold">
+                        <span className="rk-pill-neutral inline-flex items-center gap-1.5 px-3 py-1.5 rounded-rk-sm rk-caption font-bold">
                           <RotateCcw size={12} />
                           <span>Tap to flip for formula &amp; trick</span>
                         </span>
@@ -497,14 +497,14 @@ export function ReviseSuperHub({
                       </div>
                       <div className="space-y-2.5 my-auto">
                         {currentCard.formulas.slice(0, 3).map((f, idx) => (
-                          <div key={idx} className="bg-white/10 border border-white/15 rounded-[12px] px-3 py-2 rk-caption font-bold text-white min-w-0 overflow-x-auto">
+                          <div key={idx} className="bg-white/10 border border-white/15 rounded-rk-sm px-3 py-2 rk-caption font-bold text-white min-w-0 overflow-x-auto">
                             <RichMathText text={f} />
                           </div>
                         ))}
-                        <div className="bg-emerald-500/20 border border-emerald-400/35 rounded-[12px] p-3 rk-caption text-emerald-100 min-w-0 overflow-x-auto">
+                        <div className="bg-emerald-500/20 border border-emerald-400/35 rounded-rk-sm p-3 rk-caption text-emerald-100 min-w-0 overflow-x-auto">
                           <strong className="text-emerald-300">10s Trick:</strong> <RichMathText text={currentCard.short_trick} />
                         </div>
-                        <div className="bg-rose-500/20 border border-rose-400/35 rounded-[12px] p-3 rk-caption text-rose-100 min-w-0 overflow-x-auto">
+                        <div className="bg-rose-500/20 border border-rose-400/35 rounded-rk-sm p-3 rk-caption text-rose-100 min-w-0 overflow-x-auto">
                           <strong className="text-rose-300">Trap:</strong> <RichMathText text={currentCard.exam_trap} />
                         </div>
                       </div>
@@ -533,9 +533,18 @@ export function ReviseSuperHub({
                 </button>
               </div>
             </>
+          ) : allCards.length === 0 ? (
+            <SculptedEmptyState
+              icon={Award}
+              kicker="FLASHCARDS · DECK EMPTY"
+              title="No flashcards yet"
+              description="Formula cards are built from short notes. Bookmark a chapter in Exams → Notes and it lands here as a swipeable card."
+              actionLabel="Explore Short Notes"
+              onAction={onExploreShortNotes}
+            />
           ) : (
             <div className="rk-surface p-8 sm:p-10 text-center space-y-3">
-              <div className="w-12 h-12 rounded-[12px] rk-pill-gold mx-auto flex items-center justify-center">
+              <div className="w-12 h-12 rounded-rk-sm rk-pill-gold mx-auto flex items-center justify-center">
                 <Award size={22} />
               </div>
               <h3 className="font-display text-[18px] font-bold">Flashcard deck complete</h3>
@@ -567,7 +576,7 @@ export function ReviseSuperHub({
               <div key={note.id} className="rk-surface p-5 flex flex-col justify-between gap-4">
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rk-pill-neutral rk-caption font-bold px-2.5 py-0.5 rounded-[12px]">
+                    <span className="rk-pill-neutral rk-caption font-bold px-2.5 py-0.5 rounded-rk-sm">
                       {ex ? ex.name : note.exam_id} · {note.subject}
                     </span>
                     <span className="font-mono-num rk-caption text-[var(--rk-muted)]">{formatCount(note.estimated_read_mins, 'min')} read</span>

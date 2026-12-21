@@ -112,7 +112,7 @@ export function UltraAvatarShowcaseModal({
               if (info.offset.y > 90 || info.velocity.y > 420) onClose();
             }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg max-h-[90vh] sm:max-h-[88vh] rounded-t-[28px] sm:rounded-[28px] overflow-hidden flex flex-col border"
+            className="w-full max-w-lg max-h-[90vh] sm:max-h-[88vh] rounded-t-rk-lg sm:rounded-rk-lg overflow-hidden flex flex-col border"
             style={{
               backgroundColor: isDark ? '#0B0E15' : '#FFFFFF',
               borderColor: isDark ? 'rgba(230,190,115,0.32)' : 'rgba(11,18,33,0.14)',
@@ -195,7 +195,7 @@ export function UltraAvatarShowcaseModal({
                       playTick();
                       setPreviewId(av.id);
                     }}
-                    className="p-2.5 rounded-[18px] flex items-center gap-3 text-left border transition-[transform,opacity,background-color,border-color,color,box-shadow]"
+                    className="p-2.5 rounded-rk-md flex items-center gap-3 text-left border transition-[transform,opacity,background-color,border-color,color,box-shadow]"
                     style={
                       selected
                         ? {
@@ -275,7 +275,7 @@ export function UltraTargetExamModal({ open, exams = [], targetExamId, userVotes
               if (info.offset.y > 85 || info.velocity.y > 400) onClose();
             }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md max-h-[86vh] sm:max-h-[82vh] rounded-t-[28px] sm:rounded-[26px] border flex flex-col overflow-hidden"
+            className="w-full max-w-md max-h-[86vh] sm:max-h-[82vh] rounded-t-rk-lg sm:rounded-rk-lg border flex flex-col overflow-hidden"
             style={{
               backgroundColor: isDark ? '#0B0E15' : '#FFFFFF',
               borderColor: isDark ? 'rgba(230,190,115,0.30)' : 'rgba(11,18,33,0.14)',
@@ -290,7 +290,7 @@ export function UltraTargetExamModal({ open, exams = [], targetExamId, userVotes
 
             <div className="px-5 py-3.5 sm:py-4 border-b border-[var(--rk-border)] flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <span className="w-8 h-8 rounded-[10px] rk-pill-terracotta flex items-center justify-center">
+                <span className="w-8 h-8 rounded-rk-sm rk-pill-accent flex items-center justify-center">
                   <Target size={15} />
                 </span>
                 <div>
@@ -325,7 +325,7 @@ export function UltraTargetExamModal({ open, exams = [], targetExamId, userVotes
                         onSelect(exam);
                       }
                     }}
-                    className={`w-full p-3.5 rounded-[18px] flex items-center justify-between gap-3 text-left border transition-[transform,opacity,background-color,border-color,color,box-shadow] ${isLive ? 'cursor-pointer' : 'opacity-90'}`}
+                    className={`w-full p-3.5 rounded-rk-md flex items-center justify-between gap-3 text-left border transition-[transform,opacity,background-color,border-color,color,box-shadow] ${isLive ? 'cursor-pointer' : 'opacity-90'}`}
                     style={selected
                       ? { backgroundColor: isDark ? 'rgba(230,190,115,0.14)' : '#0B1221', borderColor: isDark ? '#E6BE73' : '#0B1221', color: isDark ? '#FAF8F4' : '#FFFFFF' }
                       : { backgroundColor: 'var(--rk-surface-2)', borderColor: 'var(--rk-border)', color: 'var(--rk-ink)' }}
@@ -343,7 +343,7 @@ export function UltraTargetExamModal({ open, exams = [], targetExamId, userVotes
                         <button
                           type="button"
                           onClick={(event) => { event.stopPropagation(); onVote?.(exam.id); }}
-                          className={`min-h-[34px] px-2.5 rounded-[10px] text-[10px] font-bold inline-flex items-center gap-1 ${voted ? 'rk-pill-gold' : 'rk-btn-secondary'}`}
+                          className={`min-h-[34px] px-2.5 rounded-rk-sm text-[10px] font-bold inline-flex items-center gap-1 ${voted ? 'rk-pill-gold' : 'rk-btn-secondary'}`}
                         >
                           <ThumbsUp size={11} />{voted ? 'Backed' : 'Vote'}
                         </button>
@@ -380,7 +380,7 @@ export function UltraConfirmModal({ dialog, isDark, onCancel }) {
             exit={{ opacity: 0, scale: 0.95, y: 8 }}
             transition={ULTRA_SPRINGS.fluid}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-[24px] border p-6 space-y-4"
+            className="w-full max-w-sm rounded-rk-lg border p-6 space-y-4"
             style={{
               backgroundColor: isDark ? '#0B0E15' : '#FFFFFF',
               borderColor: dialog.danger
@@ -393,7 +393,7 @@ export function UltraConfirmModal({ dialog, isDark, onCancel }) {
           >
             <div className="flex items-start gap-3">
               {dialog.danger && (
-                <span className="w-9 h-9 rounded-[12px] pill-coral flex items-center justify-center shrink-0">
+                <span className="w-9 h-9 rounded-rk-sm pill-coral flex items-center justify-center shrink-0">
                   <ShieldAlert size={18} />
                 </span>
               )}

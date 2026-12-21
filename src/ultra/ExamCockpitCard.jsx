@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Calendar, CheckCircle2, Flame, Target } from 'lucide-react';
+import { ArrowRight, Calendar, CheckCircle2, Target } from 'lucide-react';
 import { formatCount, formatDayCount } from '../shared/testUtils';
 import { AnimatedProgressRing } from './motion';
 
@@ -57,9 +57,6 @@ export function ExamCockpitCard({
   daysLeft,
   dailyPace,
   accuracy = 0,
-  dailyGoalDone = 0,
-  dailyGoalTotal = 3,
-  streakDays = 0,
   masteryPct = 0,
   primaryLabel,
   onPrimary,
@@ -75,7 +72,7 @@ export function ExamCockpitCard({
   return (
     <section
       aria-labelledby="exam-cockpit-title"
-      className="rk-cockpit-hero relative isolate overflow-hidden rounded-[30px] border p-4 sm:p-6"
+      className="rk-cockpit-hero relative isolate overflow-hidden rounded-rk-lg border p-4 sm:p-6"
       data-motif={motifKind}
     >
       <div className="rk-cockpit-motif" aria-hidden="true">
@@ -85,10 +82,10 @@ export function ExamCockpitCard({
       <div className="relative z-10 space-y-4 sm:space-y-5">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 sm:gap-5">
           <div className="min-w-0">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.20em] text-[color:var(--rk-terracotta)]">Exam command cockpit</p>
-            <h1 id="exam-cockpit-title" className="font-display text-xl sm:text-2xl font-extrabold text-[color:var(--rk-ink)] mt-1 leading-tight break-words">
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.20em] text-[color:var(--rk-accent)]">Exam command cockpit</p>
+            <h2 id="exam-cockpit-title" className="font-display text-xl sm:text-2xl font-extrabold text-[color:var(--rk-ink)] mt-1 leading-tight break-words">
               Ready for the next set?
-            </h1>
+            </h2>
             <button
               type="button"
               onClick={onSwitchExam}
@@ -106,48 +103,27 @@ export function ExamCockpitCard({
 
         <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono-num font-bold text-[color:var(--rk-muted)]">
           <button type="button" onClick={onSetDate} className="inline-flex items-center gap-1.5 hover:text-[color:var(--rk-ink)]">
-            <Calendar size={13} className="shrink-0 text-[color:var(--rk-terracotta)]" />
+            <Calendar size={13} className="shrink-0 text-[color:var(--rk-accent)]" />
             <span>{countdown}</span>
           </button>
-          <span className="text-[color:var(--rk-muted)] opacity-50">·</span>
-          <span>{Math.round(Number(masteryPct) || 0)}% mastery tracked</span>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3">
           <div className="rk-cockpit-kpi">
             <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-[color:var(--rk-muted)]">Accuracy</p>
             <p className="font-mono-num text-xl sm:text-2xl font-extrabold text-[color:var(--rk-ink)] mt-1">{Math.round(Number(accuracy) || 0)}%</p>
           </div>
           <div className="rk-cockpit-kpi">
-            <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-[color:var(--rk-muted)]">Today</p>
-            <p className="font-mono-num text-xl sm:text-2xl font-extrabold text-[color:var(--rk-ink)] mt-1">{dailyGoalDone}/{dailyGoalTotal}</p>
-            <p className="text-[9px] text-[color:var(--rk-muted)] mt-0.5">sets complete</p>
-          </div>
-          <div className="rk-cockpit-kpi">
-            <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-[color:var(--rk-muted)]">Streak</p>
-            <p className="font-mono-num text-xl sm:text-2xl font-extrabold text-[color:var(--rk-ink)] mt-1 flex items-center gap-1">{streakDays}<Flame size={15} className="text-[color:var(--rk-gold)]" /></p>
-            <p className="text-[9px] text-[color:var(--rk-muted)] mt-0.5">{streakDays === 1 ? 'day' : 'days'}</p>
-          </div>
-        </div>
-
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-[10px] font-mono-num font-bold text-[color:var(--rk-muted)]">
-            <span>Mastery runway</span>
-            <span>{Math.round(Number(masteryPct) || 0)}%</span>
-          </div>
-          <div className="h-2 rounded-full bg-[color:var(--rk-surface-3)] overflow-hidden">
-            <div
-              aria-hidden="true"
-              className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[color:var(--rk-terracotta)] to-[color:var(--rk-gold)] transition-transform duration-300"
-              style={{ transform: `scaleX(${Math.min(1, Math.max(0, (Number(masteryPct) || 0) / 100))})` }}
-            />
+            <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-[color:var(--rk-muted)]">Daily pace</p>
+            <p className="font-mono-num text-xl sm:text-2xl font-extrabold text-[color:var(--rk-ink)] mt-1">{dailyPace ? `${dailyPace}` : '—'}</p>
+            <p className="text-[9px] text-[color:var(--rk-muted)] mt-0.5">{dailyPace ? (dailyPace === 1 ? 'paper / day' : 'papers / day') : 'set exam date'}</p>
           </div>
         </div>
 
         <button
           type="button"
           onClick={onPrimary}
-          className="rk-cockpit-cta w-full min-h-[50px] px-4 rounded-[16px] font-extrabold text-sm flex items-center justify-center gap-2"
+          className="rk-cockpit-cta w-full min-h-[50px] px-4 rounded-rk-md font-extrabold text-sm flex items-center justify-center gap-2"
         >
           <CheckCircle2 size={16} className="shrink-0" />
           <span className="min-w-0 break-words">{primaryLabel || 'Open Practice'}</span>
