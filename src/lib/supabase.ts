@@ -156,6 +156,12 @@ export type ProfileRow = {
   whatsapp_number: string | null;
   total_xp: number;
   badges: unknown[];
+  pro_expires_at?: string | null;
+  referral_code?: string | null;
+  referred_by_code?: string | null;
+  referred_by_user_id?: string | null;
+  role?: 'student' | 'partner' | 'admin' | string;
+  free_referral_days_earned?: number;
   created_at?: string;
   updated_at?: string;
 };

@@ -1,0 +1,363 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  UserPlus,
+  RefreshCw,
+  CheckCircle2,
+  PauseCircle,
+  Loader2,
+  Copy,
+  Check,
+  Search,
+  ExternalLink,
+} from 'lucide-react';
+import {
+  fetchAdminPartners,
+  adminUpsertPartner,
+  adminTogglePartnerActive,
+} from '../../data/growthService.js';
+import { normalizeGrowthCode, getPartnerTierInfo } from '../../core/growth.js';
+import { playTick, playSuccess } from '../../shared/sound.js';
+
+export function PartnersAdminPanel({ showToast }) {
+  const [partners, setPartners] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [togglingId, setTogglingId] = useState(null);
+  const [copiedId, setCopiedId] = useState(null);
+
+  const [form, setForm] = useState({
+    email: '',
+    partnerCode: '',
+    partnerName: '',
+    channelUrl: '',
+    discount99: 10,
+    discount249: 20,
+    upiId: '',
+  });
+
+  const loadPartners = useCallback(async () => {
+    setLoading(true);
+    const res = await fetchAdminPartners();
+    if (res.ok) {
+      setPartners(res.rows);
+    } else {
+      showToast?.(res.error || 'Could not load partners.', 'error');
+    }
+    setLoading(false);
+  }, [showToast]);
+
+  useEffect(() => {
+    void loadPartners();
+  }, [loadPartners]);
+
+  const handlePromote = async (e) => {
+    e.preventDefault();
+    if (submitting) return;
+    const email = form.email.trim().toLowerCase();
+    const code = normalizeGrowthCode(form.partnerCode);
+    const name = form.partnerName.trim();
+    if (!email || !code || !name) {
+      showToast?.('Email, Partner Code, and Partner Name are required.', 'error');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await adminUpsertPartner({
+        email,
+        partnerCode: code,
+        partnerName: name,
+        channelUrl: form.channelUrl.trim(),
+        discount99: Number(form.discount99) || 0,
+        discount249: Number(form.discount249) || 0,
+        upiId: form.upiId.trim(),
+      });
+      if (res.ok) {
+        playSuccess();
+        showToast?.(`Partner ${code} activated for ${email}!`, 'success');
+        setForm({
+          email: '',
+          partnerCode: '',
+          partnerName: '',
+          channelUrl: '',
+          discount99: 10,
+          discount249: 20,
+          upiId: '',
+        });
+        await loadPartners();
+      } else {
+        showToast?.(res.error || 'Could not promote partner.', 'error');
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleToggle = async (partner) => {
+    setTogglingId(partner.id);
+    playTick();
+    try {
+      const res = await adminTogglePartnerActive(partner, !partner.is_active);
+      if (res.ok) {
+        playSuccess();
+        showToast?.(`${partner.partner_code} is now ${partner.is_active ? 'paused' : 'active'}.`, 'success');
+        await loadPartners();
+      } else {
+        showToast?.(res.error || 'Could not update status.', 'error');
+      }
+    } finally {
+      setTogglingId(null);
+    }
+  };
+
+  const copyPartnerLink = async (partner) => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://rankos-in.vercel.app';
+    const url = `${origin}/?ref=${encodeURIComponent(partner.partner_code)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedId(partner.id);
+      playSuccess();
+      showToast?.(`Copied ${partner.partner_code} link!`, 'success');
+      window.setTimeout(() => setCopiedId(null), 1600);
+    } catch {
+      showToast?.('Could not copy link.', 'info');
+    }
+  };
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return partners;
+    return partners.filter((p) =>
+      String(p.partner_code || '').toLowerCase().includes(q)
+      || String(p.partner_name || '').toLowerCase().includes(q)
+      || String(p.user_email || '').toLowerCase().includes(q)
+    );
+  }, [partners, search]);
+
+  const fieldCls = 'rk-input w-full rounded-xl px-3 py-2.5 text-sm font-bold outline-none';
+
+  return (
+    <div className="space-y-5">
+      {/* Create / Promote Creator Partner Form */}
+      <form onSubmit={handlePromote} className="rk-surface p-5 space-y-4" aria-label="Promote partner form">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-base font-extrabold flex items-center gap-2">
+            <UserPlus size={17} aria-hidden="true" /> Promote User to Creator / Telegram Partner
+          </h2>
+          <span className="rk-pill-gold px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold">
+            Base ₹20/₹55 · Pro ₹25/₹65 · Elite ₹30/₹80
+          </span>
+        </div>
+
+        <div className="grid sm:grid-cols-3 gap-3">
+          <label className="space-y-1 block">
+            <span className="text-[11px] font-extrabold text-[var(--rk-muted)]">EXISTING USER EMAIL *</span>
+            <input
+              type="email"
+              required
+              value={form.email}
+              onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+              placeholder="creator@gmail.com"
+              className={fieldCls}
+            />
+          </label>
+          <label className="space-y-1 block">
+            <span className="text-[11px] font-extrabold text-[var(--rk-muted)]">PARTNER COUPON CODE *</span>
+            <input
+              type="text"
+              required
+              value={form.partnerCode}
+              onChange={(e) => setForm((f) => ({ ...f, partnerCode: e.target.value.toUpperCase() }))}
+              placeholder="ATC2026"
+              className={`${fieldCls} font-mono-num uppercase`}
+            />
+          </label>
+          <label className="space-y-1 block">
+            <span className="text-[11px] font-extrabold text-[var(--rk-muted)]">CHANNEL / PARTNER NAME *</span>
+            <input
+              type="text"
+              required
+              value={form.partnerName}
+              onChange={(e) => setForm((f) => ({ ...f, partnerName: e.target.value }))}
+              placeholder="Defence Radar Telegram"
+              className={fieldCls}
+            />
+          </label>
+        </div>
+
+        <div className="grid sm:grid-cols-4 gap-3">
+          <label className="space-y-1 block sm:col-span-2">
+            <span className="text-[11px] font-extrabold text-[var(--rk-muted)]">CHANNEL / TELEGRAM URL</span>
+            <input
+              type="url"
+              value={form.channelUrl}
+              onChange={(e) => setForm((f) => ({ ...f, channelUrl: e.target.value }))}
+              placeholder="https://t.me/channelname"
+              className={fieldCls}
+            />
+          </label>
+          <label className="space-y-1 block">
+            <span className="text-[11px] font-extrabold text-[var(--rk-muted)]">3M DISCOUNT (₹)</span>
+            <input
+              type="number"
+              min="0"
+              max="50"
+              value={form.discount99}
+              onChange={(e) => setForm((f) => ({ ...f, discount99: Number(e.target.value) }))}
+              className={fieldCls}
+            />
+          </label>
+          <label className="space-y-1 block">
+            <span className="text-[11px] font-extrabold text-[var(--rk-muted)]">1Y DISCOUNT (₹)</span>
+            <input
+              type="number"
+              min="0"
+              max="100"
+              value={form.discount249}
+              onChange={(e) => setForm((f) => ({ ...f, discount249: Number(e.target.value) }))}
+              className={fieldCls}
+            />
+          </label>
+        </div>
+
+        <div className="grid sm:grid-cols-2 gap-3 items-end">
+          <label className="space-y-1 block">
+            <span className="text-[11px] font-extrabold text-[var(--rk-muted)]">INITIAL UPI ID (OPTIONAL)</span>
+            <input
+              type="text"
+              value={form.upiId}
+              onChange={(e) => setForm((f) => ({ ...f, upiId: e.target.value }))}
+              placeholder="creator@okaxis"
+              className={`${fieldCls} font-mono-num`}
+            />
+          </label>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="rk-btn-primary rk-press min-h-[46px] px-6 rounded-full text-sm font-extrabold inline-flex items-center justify-center gap-2 disabled:opacity-50"
+          >
+            {submitting ? <Loader2 size={15} className="animate-spin" /> : <UserPlus size={15} />}
+            <span>{submitting ? 'Saving Partner…' : 'Promote / Update Partner'}</span>
+          </button>
+        </div>
+      </form>
+
+      {/* Active Partners Live Roster */}
+      <section className="rk-surface p-5 space-y-3" aria-label="Partners live table">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-base font-extrabold">
+            Active Partners ({partners.length})
+          </h2>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => { playTick(); void loadPartners(); }}
+            className="rk-btn-secondary min-h-[36px] px-3 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5"
+          >
+            <RefreshCw size={12} className={loading ? 'animate-spin' : ''} /> Refresh
+          </button>
+        </div>
+
+        <div className="rk-inset rounded-full flex items-center gap-2 px-4 min-h-[44px]">
+          <Search size={15} style={{ color: 'var(--rk-muted)' }} aria-hidden="true" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Filter by code, name, or email…"
+            aria-label="Filter partners"
+            className="flex-1 min-w-0 bg-transparent outline-none text-sm font-bold"
+          />
+        </div>
+
+        {loading && partners.length === 0 ? (
+          <p className="text-xs font-bold text-[var(--rk-muted)]">Loading partners…</p>
+        ) : filtered.length === 0 ? (
+          <div className="rk-inset rounded-2xl p-5 text-center text-xs font-bold text-[var(--rk-muted)]">
+            No partners found yet. Promote a signed-up creator email above to unlock their `/partner` dashboard.
+          </div>
+        ) : (
+          <div className="overflow-x-auto -mx-1 px-1">
+            <table className="w-full text-left text-xs min-w-[700px]">
+              <thead>
+                <tr className="text-[10px] font-mono-num uppercase tracking-wider text-[var(--rk-muted)] border-b border-[var(--rk-border)]">
+                  <th className="py-2.5 pr-3">Partner</th>
+                  <th className="py-2.5 px-2">Code &amp; Discounts</th>
+                  <th className="py-2.5 px-2">Clicks / Signups / Sales</th>
+                  <th className="py-2.5 px-2">Pending / Paid</th>
+                  <th className="py-2.5 px-2">UPI ID</th>
+                  <th className="py-2.5 pl-2 text-right">Status &amp; Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((p) => {
+                  const tier = getPartnerTierInfo(p.total_sales || 0);
+                  return (
+                    <tr key={p.id} className="border-b border-[var(--rk-border)] last:border-b-0">
+                      <td className="py-3 pr-3">
+                        <p className="font-extrabold text-[var(--rk-ink)]">{p.partner_name}</p>
+                        <p className="text-[10.5px] font-mono-num text-[var(--rk-muted)]">{p.user_email}</p>
+                        {p.channel_url ? (
+                          <a
+                            href={p.channel_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-[10px] font-bold text-[var(--rk-accent-ink)] inline-flex items-center gap-1 hover:underline"
+                          >
+                            Channel <ExternalLink size={9} />
+                          </a>
+                        ) : null}
+                      </td>
+                      <td className="py-3 px-2">
+                        <span className="rk-pill-gold px-2 py-0.5 rounded-full font-mono-num font-black text-[11px]">
+                          {p.partner_code}
+                        </span>
+                        <p className="text-[10px] text-[var(--rk-muted)] mt-1">
+                          -₹{p.discount_99} / -₹{p.discount_249} · {tier.label.split(' ')[0]}
+                        </p>
+                      </td>
+                      <td className="py-3 px-2 font-mono-num font-bold text-[var(--rk-ink)]">
+                        {p.total_clicks} / {p.total_signups} / <span className="text-emerald-600 dark:text-emerald-400">{p.total_sales}</span>
+                      </td>
+                      <td className="py-3 px-2 font-mono-num">
+                        <span className="font-black text-[var(--rk-gold-ink)]">₹{p.pending_payout}</span>
+                        <span className="text-[var(--rk-muted)]"> / ₹{p.total_paid_out}</span>
+                      </td>
+                      <td className="py-3 px-2 font-mono-num text-[11px] text-[var(--rk-muted)]">
+                        {p.upi_id || 'Not set'}
+                      </td>
+                      <td className="py-3 pl-2 text-right">
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => { void copyPartnerLink(p); }}
+                            className="rk-btn-secondary min-h-[32px] px-2.5 rounded-full text-[10.5px] font-extrabold inline-flex items-center gap-1"
+                          >
+                            {copiedId === p.id ? <Check size={11} /> : <Copy size={11} />} Link
+                          </button>
+                          <button
+                            type="button"
+                            disabled={togglingId === p.id}
+                            onClick={() => { void handleToggle(p); }}
+                            className={`min-h-[32px] px-3 rounded-full text-[10.5px] font-extrabold inline-flex items-center gap-1 border ${
+                              p.is_active
+                                ? 'pill-mint border-emerald-500/35'
+                                : 'bg-[var(--rk-surface-2)] text-[var(--rk-muted)] border-[var(--rk-border)]'
+                            }`}
+                          >
+                            {p.is_active ? <CheckCircle2 size={11} /> : <PauseCircle size={11} />}
+                            <span>{p.is_active ? 'Active' : 'Paused'}</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

@@ -23,6 +23,8 @@ import {
 import { dbService, APP_NAME } from '../../services/backend';
 import { DeckStudio } from './DeckStudio.jsx';
 import { PassManager } from './PassManager.jsx';
+import { PartnersAdminPanel } from './PartnersAdminPanel.jsx';
+import { WeeklyPayoutsPanel } from './WeeklyPayoutsPanel.jsx';
 import { ReportsQueue } from './ReportsQueue.jsx';
 import { templateToString } from './adminTemplates.js';
 import { EXAMS } from '../../core/exams.js';
@@ -570,6 +572,8 @@ export function OwnerAdminStudio({
           { id: 'upload-notes', label: 'Upload Notes' },
           { id: 'upload-decks', label: 'Upload Decks' },
           { id: 'pass', label: 'Pass Manager' },
+          { id: 'partners', label: 'Partners' },
+          { id: 'payouts', label: 'Weekly Payouts' },
           { id: 'reports', label: 'Reports Queue' },
           { id: 'manage', label: 'Content Manager' },
           { id: 'exams', label: 'Exams & Backup' }
@@ -1521,6 +1525,14 @@ export function OwnerAdminStudio({
 
       {adminTab === 'pass' && (
         <PassManager showToast={showToast} onPreviewAsFreeStudent={onPreviewAsFreeStudent} />
+      )}
+
+      {adminTab === 'partners' && (
+        <PartnersAdminPanel showToast={showToast} />
+      )}
+
+      {adminTab === 'payouts' && (
+        <WeeklyPayoutsPanel showToast={showToast} />
       )}
 
       {adminTab === 'reports' && (

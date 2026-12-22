@@ -10,6 +10,8 @@ const LOADERS = {
   ScorecardScreen: () => import('../features/scorecard/Scorecard.jsx'),
   ReviseSuperHub: () => import('../features/revise/ReviseSuperHub.jsx'),
   ProfileScreen: () => import('../features/profile/ProfileScreen.jsx'),
+  ReferEarnScreen: () => import('../features/growth/ReferEarnScreen.jsx'),
+  PartnerStudioScreen: () => import('../features/growth/PartnerStudioScreen.jsx'),
 };
 
 function ScreenFallback() {
@@ -47,6 +49,8 @@ export const TestEngineScreen = withSuspense(named(LOADERS.TestEngineScreen, 'Te
 export const ScorecardScreen = withSuspense(named(LOADERS.ScorecardScreen, 'ScorecardScreen', 'scorecard'));
 export const ReviseSuperHub = withSuspense(named(LOADERS.ReviseSuperHub, 'ReviseSuperHub', 'revise-hub'));
 export const ProfileScreen = withSuspense(named(LOADERS.ProfileScreen, 'ProfileScreen', 'profile-screen'));
+export const ReferEarnScreen = withSuspense(named(LOADERS.ReferEarnScreen, 'ReferEarnScreen', 'refer-earn'));
+export const PartnerStudioScreen = withSuspense(named(LOADERS.PartnerStudioScreen, 'PartnerStudioScreen', 'partner-studio'));
 
 let prefetched = false;
 

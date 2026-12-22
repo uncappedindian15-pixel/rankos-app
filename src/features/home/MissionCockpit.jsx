@@ -995,6 +995,26 @@ export function MissionCockpit({
               <ChevronRight size={14} className="text-[var(--rk-gold-ink)] shrink-0" />
             </button>
           )}
+          {onOpenTool && (
+            <button
+              type="button"
+              onClick={() => { playTick(); onOpenTool('refer'); }}
+              className="w-full p-3 rounded-[16px] flex items-center justify-between gap-2 border text-left transition-transform active:scale-[0.98] bg-[var(--rk-surface-2)] border-[var(--rk-border)] hover:border-[var(--rk-accent-border)]"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <Sparkles size={15} className="text-[var(--rk-accent)] shrink-0" />
+                <div className="min-w-0">
+                  <span className="block text-xs font-extrabold text-[var(--rk-ink)] truncate">
+                    Refer &amp; Earn · Unlock Pro Free
+                  </span>
+                  <span className="block text-[10.5px] text-[var(--rk-muted)] truncate">
+                    Invite friends → +5 days Pro each (5 friends = 1 month!)
+                  </span>
+                </div>
+              </div>
+              <ChevronRight size={14} className="text-[var(--rk-muted)] shrink-0" />
+            </button>
+          )}
         </div>
       </m.section>
 

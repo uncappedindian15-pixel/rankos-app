@@ -1,10 +1,13 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { m } from 'framer-motion';
 import {
-  ArrowLeft, Check, Copy, ShieldCheck, Crown,
+  ArrowLeft, Check, Copy, ShieldCheck, Crown, Tag, X, Loader2,
   Layers, BookOpen, FileCheck, Brain, SlidersHorizontal, Trophy, Lock, ArrowRight
 } from 'lucide-react';
 import { EXAMS } from '../../core/exams.js';
+import { computeDiscountedPrice, normalizeGrowthCode } from '../../core/growth.js';
+import { readStoredReferral } from '../../services/attribution.js';
+import { validatePromoCode as defaultValidatePromoCode } from '../../data/growthService.js';
 import { ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, UltraRankEmblem } from '../../ultra/motion.jsx';
 import { TiltSpotlightCard } from '../../ultra/WarPrimitives.jsx';
 import { playTick, playChime, playSuccess } from '../../shared/sound.js';
@@ -30,22 +33,107 @@ const PRO_ROWS = [
   'All Notes, Flashcards & Custom Tests',
 ];
 
-export function PassScreen({ settings, onBack, onCheckout, hasPass = false, isOwnerBypass = false, daysLeft = 0 }) {
-  const price3m = settings?.price3m || 99;
-  const price1y = settings?.price1y || 249;
-  const perMonth3m = Math.max(1, Math.round(price3m / 3));
-  const perMonth1y = Math.max(1, Math.round(price1y / 12));
-  const savePct = Math.max(10, Math.round((1 - price1y / (price3m * 4)) * 100));
+export function PassScreen({
+  settings,
+  onBack,
+  onCheckout,
+  hasPass = false,
+  isOwnerBypass = false,
+  daysLeft = 0,
+  referredByCode = null,
+  initialPromoCode = null,
+  validatePromoCodeFn = defaultValidatePromoCode,
+}) {
+  const basePrice3m = settings?.price3m || 99;
+  const basePrice1y = settings?.price1y || 249;
 
   const [selectedPlan, setSelectedPlan] = useState('pass_1y');
   const [manualPlan, setManualPlan] = useState(null);
   const [copiedUpi, setCopiedUpi] = useState(false);
 
+  // Promo / Referral / Creator Code state
+  const [promoInput, setPromoInput] = useState('');
+  const [appliedPromo, setAppliedPromo] = useState(null);
+  const [promoLoading, setPromoLoading] = useState(false);
+  const [promoError, setPromoError] = useState('');
+
+  const applyCode = useCallback(async (rawCode, { silent = false } = {}) => {
+    const normalized = normalizeGrowthCode(rawCode);
+    if (!normalized) {
+      if (!silent) setPromoError('Enter a referral or creator code first.');
+      return;
+    }
+    setPromoLoading(true);
+    setPromoError('');
+    try {
+      const rawRes = await validatePromoCodeFn(normalized);
+      const payload = rawRes?.data && typeof rawRes.data === 'object' ? rawRes.data : rawRes;
+      if (payload?.valid) {
+        setAppliedPromo({
+          ...payload,
+          type: payload.type || payload.code_type || 'partner',
+          code: payload.code || normalized,
+        });
+        setPromoInput(payload.code || normalized);
+        if (!silent) playSuccess();
+      } else {
+        setAppliedPromo(null);
+        if (!silent) {
+          const reason = payload?.reason;
+          setPromoError(
+            reason === 'self_code'
+              ? 'You cannot apply your own referral code.'
+              : reason === 'not_found' || reason === 'invalid_code' || reason === 'invalid_format'
+                ? 'Code not found or inactive.'
+                : (rawRes?.error || 'Could not validate code right now.')
+          );
+        }
+      }
+    } finally {
+      setPromoLoading(false);
+    }
+  }, [validatePromoCodeFn]);
+
+  // Auto-fill & validate from initialPromoCode, localStorage (?ref=), or profile referredByCode
+  useEffect(() => {
+    const candidate = normalizeGrowthCode(
+      initialPromoCode || readStoredReferral()?.code || referredByCode || ''
+    );
+    if (!candidate) return;
+    setPromoInput(candidate);
+    void applyCode(candidate, { silent: true });
+  }, [initialPromoCode, referredByCode, applyCode]);
+
+  const discount3m = appliedPromo?.valid ? Math.max(0, Number(appliedPromo.discount_99) || 0) : 0;
+  const discount1y = appliedPromo?.valid ? Math.max(0, Number(appliedPromo.discount_249) || 0) : 0;
+  const price3m = computeDiscountedPrice(basePrice3m, discount3m);
+  const price1y = computeDiscountedPrice(basePrice1y, discount1y);
+  const pricing3m = { final: price3m, discount: Math.max(0, basePrice3m - price3m) };
+  const pricing1y = { final: price1y, discount: Math.max(0, basePrice1y - price1y) };
+  const perMonth3m = Math.max(1, Math.round(price3m / 3));
+  const perMonth1y = Math.max(1, Math.round(price1y / 12));
+  const savePct = Math.max(10, Math.round((1 - price1y / (price3m * 4)) * 100));
+
   const offerAction = (plan) => {
     setSelectedPlan(plan);
     playChime();
-    if (settings?.mode === 'manual_upi' && settings.upiId) setManualPlan(plan);
-    else onCheckout?.(plan);
+    if (settings?.mode === 'manual_upi' && settings.upiId) {
+      setManualPlan(plan);
+      return;
+    }
+    const finalAmount = plan === 'pass_1y' ? price1y : price3m;
+    if (appliedPromo?.code) {
+      onCheckout?.(plan, { appliedCode: appliedPromo.code, finalAmountRupees: finalAmount });
+    } else {
+      onCheckout?.(plan);
+    }
+  };
+
+  const clearPromo = () => {
+    playTick();
+    setAppliedPromo(null);
+    setPromoInput('');
+    setPromoError('');
   };
 
   const copyUpi = async () => {
@@ -58,6 +146,9 @@ export function PassScreen({ settings, onBack, onCheckout, hasPass = false, isOw
       setCopiedUpi(false);
     }
   };
+
+  const manualPrice = manualPlan === 'pass_1y' ? price1y : price3m;
+  const manualUpiNote = appliedPromo?.code ? `RankVolt Pass ${appliedPromo.code}` : 'RankVolt Pass';
 
   return (
     <m.main
@@ -164,6 +255,68 @@ export function PassScreen({ settings, onBack, onCheckout, hasPass = false, isOw
               </div>
             ) : null}
 
+            {/* Promo / Creator / Referral Code Input */}
+            <div className="rounded-2xl p-3 sm:p-3.5 border border-white/14 bg-white/[0.04] space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="rk-pass-promo-input" className="text-[11px] font-extrabold text-[#E8EEF9] inline-flex items-center gap-1.5">
+                  <Tag size={12} className="text-[#FAEAAC]" />
+                  <span>Have a Referral or Creator Code?</span>
+                </label>
+                {appliedPromo ? (
+                  <button
+                    type="button"
+                    onClick={clearPromo}
+                    className="text-[10.5px] font-bold text-[#9FB2D3] hover:text-white inline-flex items-center gap-1"
+                  >
+                    <X size={11} /> Remove
+                  </button>
+                ) : null}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <input
+                  id="rk-pass-promo-input"
+                  type="text"
+                  value={promoInput}
+                  onChange={(e) => {
+                    setPromoInput(e.target.value.toUpperCase());
+                    if (promoError) setPromoError('');
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      void applyCode(promoInput);
+                    }
+                  }}
+                  placeholder="Enter code (e.g. ATC2026 or RV...)"
+                  aria-label="Referral or creator code"
+                  className="flex-1 min-w-0 rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-xs font-mono-num font-bold uppercase tracking-wider text-white placeholder:text-white/40 outline-none focus:border-[#E6BE73]"
+                />
+                <button
+                  type="button"
+                  disabled={promoLoading || !promoInput.trim()}
+                  onClick={() => { void applyCode(promoInput); }}
+                  className="min-h-[36px] px-4 rounded-xl text-xs font-extrabold bg-[#E6BE73] text-[#07090F] inline-flex items-center justify-center gap-1.5 shrink-0 disabled:opacity-45"
+                >
+                  {promoLoading ? <Loader2 size={13} className="animate-spin" /> : null}
+                  <span>Apply</span>
+                </button>
+              </div>
+
+              {promoError ? (
+                <p role="alert" className="text-[11px] font-bold text-rose-300">{promoError}</p>
+              ) : appliedPromo ? (
+                <p role="status" className="text-[11px] font-bold text-emerald-300 flex items-center gap-1.5">
+                  <Check size={12} className="shrink-0" />
+                  <span>
+                    {appliedPromo.type === 'student'
+                      ? `Friend code ${appliedPromo.code} applied — Save ₹${pricing3m.discount} on 3M or ₹${pricing1y.discount} on 1Y + your friend earns +30 Days Free Pro!`
+                      : `Code ${appliedPromo.code} applied (${appliedPromo.label || 'Creator Code'}) — Save ₹${pricing3m.discount} on 3M or ₹${pricing1y.discount} on 1Y!`}
+                  </span>
+                </p>
+              ) : null}
+            </div>
+
             {/* Clean 2-Card Plan Selector */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* 3 Months */}
@@ -186,11 +339,17 @@ export function PassScreen({ settings, onBack, onCheckout, hasPass = false, isOw
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[10px] font-mono-num font-extrabold uppercase tracking-[0.16em] text-[#93C5FD]">
-                      3 Months · <s>₹499</s>
+                      3 Months · <s>₹{pricing3m.discount > 0 ? basePrice3m : 499}</s>
                     </span>
-                    <span className="px-2 py-0.5 rounded-full text-[9.5px] font-mono-num font-bold bg-white/10 text-white/90">
-                      90 Days
-                    </span>
+                    {pricing3m.discount > 0 ? (
+                      <span className="px-2 py-0.5 rounded-full text-[9.5px] font-mono-num font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+                        Save ₹{pricing3m.discount}
+                      </span>
+                    ) : (
+                      <span className="px-2 py-0.5 rounded-full text-[9.5px] font-mono-num font-bold bg-white/10 text-white/90">
+                        90 Days
+                      </span>
+                    )}
                   </div>
                   <div className="flex items-baseline gap-2">
                     <span className="font-mono-num text-3xl sm:text-4xl font-black text-white">₹{price3m}</span>
@@ -221,17 +380,23 @@ export function PassScreen({ settings, onBack, onCheckout, hasPass = false, isOw
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[10px] font-mono-num font-extrabold uppercase tracking-[0.16em] text-[#FAEAAC]">
-                      1 Year · <s>₹999</s>
+                      1 Year · <s>₹{pricing1y.discount > 0 ? basePrice1y : 999}</s>
                     </span>
-                    <span
-                      className="px-2.5 py-0.5 rounded-full text-[9.5px] font-mono-num font-black inline-flex items-center gap-1"
-                      style={{
-                        background: 'linear-gradient(135deg, #FFF0C2 0%, #E6BE73 100%)',
-                        color: '#07090F',
-                      }}
-                    >
-                      SAVE {savePct}%
-                    </span>
+                    {pricing1y.discount > 0 ? (
+                      <span className="px-2.5 py-0.5 rounded-full text-[9.5px] font-mono-num font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+                        Save ₹{pricing1y.discount}
+                      </span>
+                    ) : (
+                      <span
+                        className="px-2.5 py-0.5 rounded-full text-[9.5px] font-mono-num font-black inline-flex items-center gap-1"
+                        style={{
+                          background: 'linear-gradient(135deg, #FFF0C2 0%, #E6BE73 100%)',
+                          color: '#07090F',
+                        }}
+                      >
+                        SAVE {savePct}%
+                      </span>
+                    )}
                   </div>
                   <div className="flex items-baseline gap-2">
                     <span className="font-mono-num text-3xl sm:text-4xl font-black text-[#FAEAAC]">₹{price1y}</span>
@@ -257,10 +422,17 @@ export function PassScreen({ settings, onBack, onCheckout, hasPass = false, isOw
               >
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-xs sm:text-sm font-extrabold text-white">
-                    Pay ₹{manualPlan === 'pass_1y' ? price1y : price3m} once via UPI
+                    Pay ₹{manualPrice} once via UPI
                   </h2>
-                  <span className="text-[10px] font-mono-num font-bold text-[#FAEAAC]">ZERO AUTOPAY</span>
+                  <span className="text-[10px] font-mono-num font-bold text-[#FAEAAC]">
+                    {appliedPromo?.code ? `CODE: ${appliedPromo.code}` : 'ZERO AUTOPAY'}
+                  </span>
                 </div>
+                {appliedPromo?.code ? (
+                  <p className="text-[11px] text-emerald-300 font-semibold">
+                    Mention code <strong className="font-mono-num text-white">{appliedPromo.code}</strong> in your UPI remark / activation message so your discount &amp; attribution are credited.
+                  </p>
+                ) : null}
                 <div className="flex flex-wrap items-center gap-2">
                   <code className="flex-1 min-w-0 rounded-xl px-3 py-2 text-xs sm:text-sm font-mono-num font-extrabold bg-black/50 text-[#FAEAAC] border border-white/15">
                     {settings.upiId}
@@ -279,7 +451,7 @@ export function PassScreen({ settings, onBack, onCheckout, hasPass = false, isOw
                     background: 'linear-gradient(135deg, #FFF0C2 0%, #E6BE73 100%)',
                     color: '#07090F',
                   }}
-                  href={`upi://pay?pa=${encodeURIComponent(settings.upiId)}&pn=RankVolt&am=${manualPlan === 'pass_1y' ? price1y : price3m}&cu=INR&tn=RankVolt%20Pass`}
+                  href={`upi://pay?pa=${encodeURIComponent(settings.upiId)}&pn=RankVolt&am=${manualPrice}&cu=INR&tn=${encodeURIComponent(manualUpiNote)}`}
                 >
                   Continue in UPI app <ArrowRight size={13} />
                 </a>
