@@ -49,9 +49,9 @@ export function ReviseSuperHub({
 
   const allCards = useMemo(() => {
     const cards = [];
-    notes.forEach((n) => {
-      const ex = exams.find((e) => e.id === n.exam_id);
-      n.sections.forEach((sec, idx) => {
+    (Array.isArray(notes) ? notes : []).forEach((n) => {
+      const ex = (Array.isArray(exams) ? exams : []).find((e) => e.id === n.exam_id);
+      (Array.isArray(n.sections) ? n.sections : []).forEach((sec, idx) => {
         cards.push({
           id: `${n.id}__${idx}`,
           examName: ex ? ex.name : n.exam_id,

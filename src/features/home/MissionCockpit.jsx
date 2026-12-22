@@ -3,7 +3,7 @@ import { m, AnimatePresence } from 'framer-motion';
 import {
   Play, ChevronRight, ArrowRight, Layers, FileText, BookOpen, Brain,
   Zap, Trophy, Flame, AlertTriangle, CheckCircle2, Circle, Sparkles,
-  Award, ShieldCheck, Clock
+  Award, ShieldCheck, Clock, SlidersHorizontal, Plus, X
 } from 'lucide-react';
 import { getExamById } from '../../core/exams.js';
 import { getChapterRegistryForExam } from '../../core/syllabi.js';
@@ -11,16 +11,16 @@ import { TiltSpotlightCard, RankosPrimeMetalCard } from '../../ultra/WarPrimitiv
 import {
   ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, AnimatedNumber
 } from '../../ultra/motion.jsx';
-import { playTick, playChime, playSuccess } from '../../shared/sound.js';
-
-const SUBJECT_PALETTE = [
-  { bg: 'rgba(37, 87, 245, 0.14)', bar: '#3B7BFF', text: '#60A5FA' },
-  { bg: 'rgba(230, 190, 115, 0.16)', bar: '#E6BE73', text: '#FAEAAC' },
-  { bg: 'rgba(16, 185, 129, 0.15)', bar: '#10B981', text: '#34D399' },
-  { bg: 'rgba(139, 92, 246, 0.16)', bar: '#8B5CF6', text: '#A78BFA' },
-];
+import { playTick, playChime, playSuccess, playSoftTap } from '../../shared/sound.js';
 
 const WEEK_LABELS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+const QUICK_TARGET_PRESETS = [
+  'Solve 1 Chapter Block (20 Qs)',
+  'Practice 25 PYQs',
+  'Revise 1 Short Note',
+  'Clear Mistake Vault',
+];
 
 function normalizeExamId(id) {
   return String(id || 'aai-je-atc').trim().toLowerCase();
@@ -79,7 +79,7 @@ function computeLast7DaysActivity(attempts) {
   for (let offset = 6; offset >= 0; offset -= 1) {
     const d = new Date(today);
     d.setDate(today.getDate() - offset);
-    const dayIdx = (d.getDay() + 6) % 7; // Mon=0..Sun=6
+    const dayIdx = (d.getDay() + 6) % 7;
     buckets.push({
       key: d.toISOString().slice(0, 10),
       label: WEEK_LABELS[dayIdx],
@@ -104,13 +104,28 @@ function computeLast7DaysActivity(attempts) {
   }));
 }
 
+function normalizeGoalItem(goal, idx) {
+  const rawLabel = String(goal?.text || goal?.title || '').trim();
+  const cleanLabel = /focus chamber|pomodoro/i.test(rawLabel)
+    ? 'Clear 5 Mistake Vault questions'
+    : rawLabel;
+  return {
+    id: goal?.id || `g-${idx + 1}`,
+    text: cleanLabel,
+    title: cleanLabel,
+    done: Boolean(goal?.done),
+    custom: Boolean(goal?.custom),
+  };
+}
+
 // =========================================================================
-// HOME STUDENT PROGRESS COCKPIT (Higher Above-the-Fold + Slim Action Bar)
+// HOME STUDENT PROGRESS COCKPIT (Compact 2-Square Bento + Manual Targets)
 // =========================================================================
 export function MissionCockpit({
   hydrated = true,
   catalogEmpty = false,
   isOwner = false,
+  isOwnerBypass = false,
   onOpenOwnerStudio,
   appState,
   setAppState,
@@ -119,6 +134,7 @@ export function MissionCockpit({
   uiLang = 'en',
   hasPass = false,
   passDaysLeft = 0,
+  passSettings,
   onOpenExam,
   onOpenTool,
   rankTier: rankTierProp,
@@ -135,6 +151,8 @@ export function MissionCockpit({
   onDiscardUnfinished,
 }) {
   const [pulseTick, setPulseTick] = useState(0);
+  const [newTargetText, setNewTargetText] = useState('');
+
   useEffect(() => {
     const t = setTimeout(() => setPulseTick(1), 60);
     return () => clearTimeout(t);
@@ -174,10 +192,11 @@ export function MissionCockpit({
   const starterTest = useMemo(() => findPrimaryStarterTest(examTests), [examTests]);
 
   const xp = Number(appState?.xp) || 0;
+  const weeklyXp = Number(appState?.weeklyXp) || 0;
   const streakDays = Number(appState?.streakDays) || 0;
   const rankTier = rankTierProp || computeRankTierFallback(xp);
 
-  // Accurate student telemetry (honest zeros/empty when no attempts)
+  // Accurate student telemetry (honest zeros when no attempts)
   const metrics = useMemo(() => {
     const attemptsCount = examAttempts.length;
     if (attemptsCount === 0) {
@@ -219,31 +238,19 @@ export function MissionCockpit({
   const registry = useMemo(() => getChapterRegistryForExam(examId), [examId]);
   const totalSyllabusChapters = registry?.totalChapters || 83;
 
-  const subjectStats = useMemo(() => {
+  const totalChaptersStarted = useMemo(() => {
     const subjects = Array.isArray(registry?.subjects) ? registry.subjects : [];
     const revisedSet = new Set(Array.isArray(appState?.revisedNotes) ? appState.revisedNotes : []);
-    return subjects.map((subj, idx) => {
+    return subjects.reduce((sum, subj) => {
       const chapters = Array.isArray(subj.chapters) ? subj.chapters : [];
-      const total = chapters.length || Number(subj.chapterCount) || 10;
-      const completed = chapters.filter((ch) => {
+      const doneCount = chapters.filter((ch) => {
         const slug = typeof ch === 'string' ? ch : ch.slug || ch.id || ch.name;
         return revisedSet.has(slug) || examAttempts.some((a) => String(a.chapter || a.title || '').toLowerCase().includes(String(slug || '').toLowerCase()));
       }).length;
-      const pct = total > 0 ? Math.min(100, Math.round((completed / total) * 100)) : 0;
-      return {
-        name: subj.name || subj.title || `Subject ${idx + 1}`,
-        total,
-        completed,
-        pct,
-        palette: SUBJECT_PALETTE[idx % SUBJECT_PALETTE.length],
-      };
-    });
+      return sum + doneCount;
+    }, 0);
   }, [registry, appState?.revisedNotes, examAttempts]);
 
-  const totalChaptersStarted = useMemo(
-    () => subjectStats.reduce((sum, s) => sum + s.completed, 0),
-    [subjectStats]
-  );
   const syllabusPct = useMemo(
     () => (totalSyllabusChapters > 0 ? Math.min(100, Math.round((totalChaptersStarted / totalSyllabusChapters) * 100)) : 0),
     [totalChaptersStarted, totalSyllabusChapters]
@@ -251,33 +258,60 @@ export function MissionCockpit({
 
   const weeklyActivity = useMemo(() => computeLast7DaysActivity(examAttempts), [examAttempts]);
 
+  // Student-editable Today's Targets (supports both `text` and legacy `title` cleanly)
   const dailyGoals = useMemo(() => {
-    if (Array.isArray(appState?.dailyGoals) && appState.dailyGoals.length > 0) {
-      return appState.dailyGoals.map((g) =>
-        /focus chamber|pomodoro/i.test(String(g.text || ''))
-          ? { ...g, text: 'Clear 5 Mistake Vault questions' }
-          : g
-      );
+    if (Array.isArray(appState?.dailyGoals)) {
+      return appState.dailyGoals
+        .map(normalizeGoalItem)
+        .filter((g) => g.text.length > 0);
     }
-    return [
-      { id: 'g1', text: 'Complete 1 Chapter Block (20 Qs)', done: examAttempts.length > 0 },
-      { id: 'g2', text: 'Revise 1 Formula Short Note', done: (appState?.revisedNotes?.length || 0) > 0 },
-      { id: 'g3', text: 'Clear 5 Mistake Vault questions', done: false },
-    ];
-  }, [appState?.dailyGoals, examAttempts.length, appState?.revisedNotes?.length]);
+    return [];
+  }, [appState?.dailyGoals]);
 
-  const toggleGoal = (goalId) => {
-    playTick();
+  const completedGoalsCount = dailyGoals.filter((g) => g.done).length;
+  const allTargetsDone = dailyGoals.length > 0 && completedGoalsCount === dailyGoals.length;
+
+  const updateDailyGoals = (updater) => {
     setAppState?.((prev) => {
-      const current = Array.isArray(prev.dailyGoals) && prev.dailyGoals.length > 0 ? prev.dailyGoals : dailyGoals;
-      const next = current.map((g) => (g.id === goalId ? { ...g, done: !g.done } : g));
-      const toggled = next.find((g) => g.id === goalId);
-      if (toggled?.done) playSuccess();
-      return { ...prev, dailyGoals: next };
+      const current = Array.isArray(prev.dailyGoals)
+        ? prev.dailyGoals.map(normalizeGoalItem).filter((g) => g.text.length > 0)
+        : [];
+      const next = updater(current);
+      const todayKey = new Date().toISOString().slice(0, 10);
+      return { ...prev, dailyGoals: next, dailyGoalsDate: todayKey };
     });
   };
 
-  // Primary CTA action (slim bar below Student Progress Dashboard)
+  const handleAddTarget = (rawText) => {
+    const clean = String(rawText ?? newTargetText).trim().slice(0, 90);
+    if (!clean) return;
+    playChime();
+    const id = `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    updateDailyGoals((list) => [...list, { id, text: clean, title: clean, done: false, custom: true }]);
+    setNewTargetText('');
+  };
+
+  const toggleGoal = (goalId) => {
+    playTick();
+    updateDailyGoals((list) => {
+      const next = list.map((g) => (g.id === goalId ? { ...g, done: !g.done } : g));
+      const toggled = next.find((g) => g.id === goalId);
+      if (toggled?.done) playSuccess();
+      return next;
+    });
+  };
+
+  const removeGoal = (goalId) => {
+    playSoftTap();
+    updateDailyGoals((list) => list.filter((g) => g.id !== goalId));
+  };
+
+  const availablePresets = useMemo(() => {
+    const existing = new Set(dailyGoals.map((g) => g.text.toLowerCase()));
+    return QUICK_TARGET_PRESETS.filter((p) => !existing.has(p.toLowerCase())).slice(0, 3);
+  }, [dailyGoals]);
+
+  // Primary CTA action (slim editorial obsidian & gold bar)
   const handlePrimaryAction = () => {
     playChime();
     if (starterTest && hasTestsForExam) {
@@ -368,7 +402,7 @@ export function MissionCockpit({
       )}
 
       {/* ============================================================
-          1. TIGHT HEADER ROW (Brings Dashboard Card Immediately High!)
+          1. TIGHT HEADER ROW
          ============================================================ */}
       <m.header
         variants={BENTO_ITEM}
@@ -402,14 +436,14 @@ export function MissionCockpit({
       </m.header>
 
       {/* ============================================================
-          2. COMPACT AESTHETIC 2-SQUARE PROGRESS BENTO (Apple / CRED Craft)
+          2. COMPACT AESTHETIC 2-SQUARE PROGRESS BENTO
          ============================================================ */}
       <m.section
         variants={BENTO_ITEM}
         aria-label="Your progress"
         className="grid grid-cols-2 gap-3"
       >
-        {/* Left Square Card: Matte Obsidian Readiness Gauge */}
+        {/* Left Square: Matte Obsidian Readiness Dial */}
         <TiltSpotlightCard
           maxTilt={5}
           isDark={true}
@@ -438,7 +472,6 @@ export function MissionCockpit({
             </span>
           </div>
 
-          {/* Sculpted Minimal Arc Dial */}
           <div className="relative z-10 flex items-center justify-center my-1">
             <div className="relative w-[86px] h-[86px] sm:w-[94px] sm:h-[94px]">
               <svg viewBox="0 0 112 112" className="w-full h-full -rotate-90" aria-hidden="true">
@@ -485,7 +518,7 @@ export function MissionCockpit({
           </div>
         </TiltSpotlightCard>
 
-        {/* Right Square Card: Porcelain/Obsidian Telemetry & 7-Day Spark */}
+        {/* Right Square: Porcelain/Obsidian Telemetry & 7-Day Spark */}
         <div
           className="rk-surface rounded-[24px] min-h-[168px] sm:min-h-[180px] p-3.5 sm:p-4 flex flex-col justify-between relative overflow-hidden"
         >
@@ -499,7 +532,6 @@ export function MissionCockpit({
             </span>
           </div>
 
-          {/* Clean Typographic Stat Pair (Zero Cluttered Sub-Boxes) */}
           <div className="grid grid-cols-2 gap-2 py-1">
             <div>
               <p className="font-mono-num text-xl sm:text-2xl font-black text-[var(--rk-ink)] leading-none">
@@ -518,7 +550,6 @@ export function MissionCockpit({
             </div>
           </div>
 
-          {/* Ultra-Minimal 7-Day Rhythm Micro-Bars */}
           <div className="pt-2 border-t border-[var(--rk-border)] space-y-1.5">
             <div className="grid grid-cols-7 gap-1 items-end h-[28px]">
               {weeklyActivity.map((day, idx) => (
@@ -626,17 +657,17 @@ export function MissionCockpit({
       </m.section>
 
       {/* ============================================================
-          4. BALANCED 3-PILL QUICK LAUNCH STRIP (Zero Clipping, No Focus Chamber)
+          4. BALANCED 3-PILL QUICK LAUNCH STRIP (Custom Test | Rankers | Mistakes)
          ============================================================ */}
       <m.section variants={BENTO_ITEM} className="grid grid-cols-3 gap-2">
         {[
           {
-            id: 'blitz',
-            label: '60s Blitz',
-            sub: 'Rapid XP',
-            icon: Zap,
+            id: 'custom-test',
+            label: 'Custom Test',
+            sub: 'Self-Made',
+            icon: SlidersHorizontal,
             tone: 'rk-pill-accent',
-            onClick: () => { playChime(); onOpenTool?.('blitz'); },
+            onClick: () => { playChime(); onOpenTool?.('custom-test'); },
           },
           {
             id: 'leaderboard',
@@ -669,10 +700,10 @@ export function MissionCockpit({
                 <Icon size={14} />
               </span>
               <div className="min-w-0">
-                <p className="text-[11.5px] sm:text-xs font-extrabold text-[var(--rk-ink)] truncate leading-tight">
+                <p className="text-[11px] sm:text-xs font-extrabold text-[var(--rk-ink)] truncate leading-tight">
                   {item.label}
                 </p>
-                <p className="text-[10px] font-semibold text-[var(--rk-muted)] truncate mt-0.5">
+                <p className="text-[9.5px] sm:text-[10px] font-semibold text-[var(--rk-muted)] truncate mt-0.5">
                   {item.sub}
                 </p>
               </div>
@@ -682,7 +713,7 @@ export function MissionCockpit({
       </m.section>
 
       {/* ============================================================
-          5. THE 5 STUDY PILLARS (Zero Orphan Tile on Mobile)
+          5. THE 5 STUDY PILLARS (Zero Mobile Truncation on "Chapter Blocks"!)
          ============================================================ */}
       <m.section variants={BENTO_ITEM} aria-label="Study" className="space-y-2.5">
         <div className="flex items-center justify-between px-0.5">
@@ -702,7 +733,7 @@ export function MissionCockpit({
             {
               id: 'blocks',
               label: 'Chapter Blocks',
-              sub: hasTestsForExam ? '5×20 Q mastery sets' : 'Coming soon',
+              sub: hasTestsForExam ? '5×20 Q mastery' : 'Coming soon',
               icon: Layers,
               pill: 'rk-pill-accent',
               route: () => onOpenExam?.(examId, 'mock', 'chapter'),
@@ -751,20 +782,20 @@ export function MissionCockpit({
                 whileTap={{ scale: 0.97 }}
                 transition={ULTRA_SPRINGS.tap}
                 onClick={() => { playTick(); tile.route(); }}
-                className={`rk-surface p-3.5 rounded-[20px] flex items-center sm:flex-col sm:items-start gap-3 sm:gap-2.5 text-left transition-all ${
+                className={`rk-surface p-3 sm:p-3.5 rounded-[20px] flex items-center sm:flex-col sm:items-start gap-2.5 text-left transition-all ${
                   tile.spanFullMobile ? 'col-span-2 sm:col-span-1' : ''
                 }`}
               >
-                <span className={`w-10 h-10 rounded-[13px] ${tile.pill} flex items-center justify-center shrink-0`}>
-                  <Icon size={17} />
+                <span className={`w-9 h-9 sm:w-10 sm:h-10 rounded-[12px] ${tile.pill} flex items-center justify-center shrink-0`}>
+                  <Icon size={16} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="font-display text-[13.5px] font-extrabold text-[var(--rk-ink)] leading-tight truncate">
+                  <p className="font-display text-[12.5px] sm:text-[13.5px] font-extrabold text-[var(--rk-ink)] leading-snug">
                     {tile.label}
                   </p>
-                  <p className="text-[11px] text-[var(--rk-muted)] truncate mt-0.5">{tile.sub}</p>
+                  <p className="text-[10.5px] sm:text-[11px] text-[var(--rk-muted)] truncate mt-0.5">{tile.sub}</p>
                 </div>
-                <ChevronRight size={14} className="sm:hidden text-[var(--rk-muted)] shrink-0" />
+                <ChevronRight size={13} className="sm:hidden text-[var(--rk-muted)] shrink-0 opacity-70" />
               </m.button>
             );
           })}
@@ -772,66 +803,177 @@ export function MissionCockpit({
       </m.section>
 
       {/* ============================================================
-          6. COLLECTOR METAL OFFICER PASS CARD + DAILY CHECKLIST
+          6. SOVEREIGN OFFICER PASS CARD + INTERACTIVE TODAY'S TARGETS
          ============================================================ */}
       <m.section variants={BENTO_ITEM} className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-7">
           <RankosPrimeMetalCard
+            user={user}
             userName={user.displayName || user.name || firstName}
+            targetExam={targetExam}
             examName={examDisplayName}
+            rankTier={rankTier}
             rankTitle={rankTier?.name || 'Officer Cadet'}
             xp={xp}
-            streakDays={streakDays}
+            weeklyXp={weeklyXp}
+            mistakesCount={allMistakes.length}
+            daysLeft={examDateInfo.daysLeft}
             hasPass={hasPass}
+            isOwnerBypass={isOwnerBypass}
             passDaysLeft={passDaysLeft}
-            isDark={isDark}
-            onStartBlitz={() => onOpenTool?.('blitz')}
+            price3m={passSettings?.price3m || 99}
+            price1y={passSettings?.price1y || 249}
+            onStartSprint={() => onOpenExam?.(examId, 'mock', 'chapter')}
+            onLaunchCustomTest={() => onOpenTool?.('custom-test')}
             onOpenLeaderboard={() => onOpenTool?.('leaderboard')}
+            onGoRevise={onGoRevise}
             onOpenPass={onOpenPass}
             onAction={(act) => {
-              if (act === 'blitz') onOpenTool?.('blitz');
+              if (act === 'custom-test' || act === 'blitz') onOpenTool?.('custom-test');
               else if (act === 'leaderboard') onOpenTool?.('leaderboard');
               else if (act === 'pass') onOpenPass?.();
+              else if (act === 'sprint') onOpenExam?.(examId, 'mock', 'chapter');
+              else if (act === 'vault') onGoRevise?.();
             }}
           />
         </div>
 
-        {/* Daily Discipline Checklist */}
-        <div className="lg:col-span-5 rk-surface p-4 sm:p-5 flex flex-col justify-between gap-3">
+        {/* Interactive Manual Today's Targets Card */}
+        <div className="lg:col-span-5 rk-surface p-4 sm:p-5 flex flex-col justify-between gap-3.5">
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div>
                 <p className="rk-kicker">Daily Discipline</p>
                 <h3 className="font-display text-base font-extrabold text-[var(--rk-ink)]">Today’s Targets</h3>
               </div>
-              <span className="rk-pill-accent px-2.5 py-0.5 rounded-full text-[11px] font-mono-num font-extrabold">
-                {dailyGoals.filter((g) => g.done).length}/{dailyGoals.length}
+              <span
+                className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono-num font-extrabold ${
+                  allTargetsDone ? 'pill-mint' : 'rk-pill-accent'
+                }`}
+              >
+                {completedGoalsCount}/{dailyGoals.length}
               </span>
             </div>
 
+            {/* Thin Live Progress Bar */}
+            {dailyGoals.length > 0 && (
+              <div className="h-1.5 rounded-full bg-[var(--rk-surface-3)] overflow-hidden">
+                <m.div
+                  animate={{ width: `${Math.round((completedGoalsCount / dailyGoals.length) * 100)}%` }}
+                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                  className="h-full rounded-full"
+                  style={{
+                    background: allTargetsDone
+                      ? 'linear-gradient(90deg, #10B981, #34D399)'
+                      : 'linear-gradient(90deg, #2557F5, #E6BE73)',
+                  }}
+                />
+              </div>
+            )}
+
+            {/* Inline Manual Target Creator */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleAddTarget();
+              }}
+              className="flex items-center gap-2"
+            >
+              <input
+                type="text"
+                value={newTargetText}
+                onChange={(e) => setNewTargetText(e.target.value)}
+                maxLength={90}
+                aria-label="Add today's study target"
+                placeholder="Write your target for today…"
+                className="flex-1 min-w-0 h-10 px-3.5 rounded-[13px] text-xs font-semibold bg-[var(--rk-surface-2)] border border-[var(--rk-border-strong)] text-[var(--rk-ink)] placeholder:text-[var(--rk-muted)] outline-none focus:border-[var(--rk-accent)] transition-colors"
+              />
+              <m.button
+                type="submit"
+                whileTap={{ scale: 0.94 }}
+                disabled={!newTargetText.trim()}
+                aria-label="Add target"
+                className="h-10 px-3.5 rounded-[13px] text-xs font-extrabold inline-flex items-center gap-1 shrink-0 transition-opacity disabled:opacity-40"
+                style={{
+                  background: isDark
+                    ? 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)'
+                    : 'linear-gradient(135deg, #0D1424 0%, #1B2C52 100%)',
+                  color: isDark ? '#07090F' : '#FFFFFF',
+                }}
+              >
+                <Plus size={14} />
+                <span>Add</span>
+              </m.button>
+            </form>
+
+            {/* Student Target List with Interactive Tick & Delete */}
             <div className="space-y-2">
-              {dailyGoals.map((goal) => (
-                <button
-                  key={goal.id}
-                  type="button"
-                  onClick={() => toggleGoal(goal.id)}
-                  className="w-full p-2.5 rounded-[14px] rk-surface-sunken flex items-center gap-2.5 text-left transition-colors hover:border-[var(--rk-accent-border)]"
-                >
-                  {goal.done ? (
-                    <CheckCircle2 size={17} className="text-[var(--rk-success)] shrink-0" />
-                  ) : (
-                    <Circle size={17} className="text-[var(--rk-muted)] shrink-0" />
-                  )}
-                  <span
-                    className={`text-xs font-bold leading-snug ${
-                      goal.done ? 'line-through text-[var(--rk-muted)]' : 'text-[var(--rk-ink)]'
+              {dailyGoals.length === 0 ? (
+                <p className="text-xs text-[var(--rk-muted)] py-1.5">
+                  Add your own study goals above or tap a quick target below, then tick them off as you finish.
+                </p>
+              ) : (
+                dailyGoals.map((goal) => (
+                  <div
+                    key={goal.id}
+                    className={`w-full p-2.5 rounded-[14px] flex items-center gap-2 border transition-colors ${
+                      goal.done
+                        ? 'bg-emerald-500/[0.07] border-emerald-500/25'
+                        : 'rk-surface-sunken hover:border-[var(--rk-accent-border)]'
                     }`}
                   >
-                    {goal.text}
-                  </span>
-                </button>
-              ))}
+                    <button
+                      type="button"
+                      onClick={() => toggleGoal(goal.id)}
+                      aria-pressed={goal.done}
+                      className="flex-1 min-w-0 flex items-center gap-2.5 text-left"
+                    >
+                      {goal.done ? (
+                        <CheckCircle2 size={18} className="text-[var(--rk-success)] shrink-0" />
+                      ) : (
+                        <Circle size={18} className="text-[var(--rk-muted)] shrink-0" />
+                      )}
+                      <span
+                        className={`text-xs font-bold leading-snug break-words ${
+                          goal.done ? 'line-through text-[var(--rk-muted)]' : 'text-[var(--rk-ink)]'
+                        }`}
+                      >
+                        {goal.text}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeGoal(goal.id)}
+                      aria-label={`Remove target ${goal.text}`}
+                      className="w-6 h-6 rounded-full flex items-center justify-center text-[var(--rk-muted)] hover:text-[var(--rk-ink)] hover:bg-[var(--rk-surface-3)] shrink-0 transition-colors"
+                    >
+                      <X size={12} />
+                    </button>
+                  </div>
+                ))
+              )}
             </div>
+
+            {/* Celebratory All-Done Pill OR 1-Tap Quick Suggestions */}
+            {allTargetsDone ? (
+              <div className="rounded-[13px] px-3 py-2 text-xs font-extrabold text-[var(--rk-success)] bg-emerald-500/10 border border-emerald-500/25 flex items-center gap-2">
+                <Sparkles size={14} className="shrink-0" />
+                <span>All targets completed today! Add one more to push further.</span>
+              </div>
+            ) : dailyGoals.length < 4 && availablePresets.length > 0 ? (
+              <div className="flex flex-wrap gap-1.5 pt-0.5">
+                {availablePresets.map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => handleAddTarget(preset)}
+                    className="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-[var(--rk-surface-2)] border border-[var(--rk-border)] text-[var(--rk-muted)] hover:text-[var(--rk-ink)] hover:border-[var(--rk-border-strong)] transition-colors"
+                  >
+                    + {preset}
+                  </button>
+                ))}
+              </div>
+            ) : null}
           </div>
 
           {showPassPromo && onOpenPass && (
@@ -840,7 +982,7 @@ export function MissionCockpit({
               onClick={() => { playChime(); onOpenPass(); }}
               className="w-full p-3 rounded-[16px] flex items-center justify-between gap-2 border text-left transition-transform active:scale-[0.98]"
               style={{
-                background: 'linear-gradient(135deg, rgba(230,190,115,0.14) 0%, rgba(37,87,245,0.10) 100%)',
+                background: 'linear-gradient(135deg, rgba(230,190,115,0.14) 0%, rgba(37,87,245,0.08) 100%)',
                 borderColor: 'rgba(230,190,115,0.45)',
               }}
             >
@@ -857,7 +999,7 @@ export function MissionCockpit({
       </m.section>
 
       {/* ============================================================
-          7. RECENT CBT RUNS (Honest Empty / Live Scorecard Links)
+          7. RECENT CBT RUNS
          ============================================================ */}
       {examAttempts.length > 0 && (
         <m.section variants={BENTO_ITEM} className="rk-surface p-4 sm:p-5 space-y-3">
@@ -868,7 +1010,7 @@ export function MissionCockpit({
             </div>
             <button
               type="button"
-              onClick={() => { playTick(); onOpenExam?.(examId, 'blocks'); }}
+              onClick={() => { playTick(); onOpenExam?.(examId, 'mock', 'chapter'); }}
               className="text-xs font-bold text-[var(--rk-accent)] hover:underline"
             >
               Practice more →
@@ -900,7 +1042,6 @@ export function MissionCockpit({
         </m.section>
       )}
 
-      {/* Hydration / Sync subtle footer badge */}
       {!hydrated && (
         <p className="text-center text-[11px] font-semibold text-[var(--rk-muted)] inline-flex items-center justify-center gap-1.5 w-full">
           <ShieldCheck size={13} /> Syncing telemetry…

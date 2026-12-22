@@ -1,7 +1,7 @@
 // RankVolt shell cache — bump on release; activation purges every other
 // cache so installed PWAs take the latest shell after an update.
-// v6-prod: network-first navigations plus post-OAuth viewport recovery; old chunk caches are purged.
-const CACHE_NAME = 'rankvolt-v6-prod';
+// v7-prod: network-first navigations, stale-chunk purge & Custom Test release.
+const CACHE_NAME = 'rankvolt-v7-prod';
 const SHELL_URLS = [
   '/',
   '/index.html',

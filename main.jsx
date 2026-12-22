@@ -44,23 +44,22 @@ class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, background: '#EFF5FC', fontFamily: 'sans-serif' }}>
-          <div style={{ maxWidth: 420, width: '100%', background: '#FFFFFF', borderRadius: 24, padding: 28, boxShadow: '0 20px 50px rgba(37,99,235,0.15)', textAlign: 'center' }}>
-            <h2 style={{ margin: '0 0 8px', fontSize: 20, color: '#0F172A' }}>Something went wrong</h2>
-            <p style={{ margin: '0 0 18px', fontSize: 13, color: '#475569', lineHeight: 1.5 }}>
+        <div style={{ minHeight: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, background: '#05070E', fontFamily: 'system-ui, -apple-system, sans-serif', color: '#FAF8F4' }}>
+          <div style={{ maxWidth: 400, width: '100%', background: '#0D1322', border: '1px solid rgba(230,190,115,0.34)', borderRadius: 24, padding: 28, boxShadow: '0 24px 60px rgba(0,0,0,0.65)', textAlign: 'center' }}>
+            <h2 style={{ margin: '0 0 8px', fontSize: 19, fontWeight: 800, color: '#FAF8F4' }}>Something went wrong</h2>
+            <p style={{ margin: '0 0 18px', fontSize: 13, color: '#9BA8C2', lineHeight: 1.5 }}>
               RankVolt caught a display error so your progress stays safe. ({this.state.errorMessage})
             </p>
-            <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
               <button
                 onClick={() => window.location.reload()}
-                style={{ padding: '10px 18px', borderRadius: 999, border: 'none', background: '#2563EB', color: '#fff', fontWeight: 700, cursor: 'pointer', fontSize: 13 }}
+                style={{ padding: '10px 18px', borderRadius: 999, border: 'none', background: 'linear-gradient(135deg, #FFF0C2, #E6BE73)', color: '#07090F', fontWeight: 800, cursor: 'pointer', fontSize: 13 }}
               >
                 Reload App
               </button>
               <button
                 onClick={() => {
                   try {
-                    // Purge both generations of catalog/active-test keys.
                     window.localStorage.removeItem('rankvolt_catalog_cache_v1');
                     window.localStorage.removeItem('rankvolt_active_test_v1');
                     window.localStorage.removeItem('rankos_firestore_catalog_cache_v1');
@@ -68,7 +67,7 @@ class ErrorBoundary extends React.Component {
                   } catch {}
                   window.location.reload();
                 }}
-                style={{ padding: '10px 16px', borderRadius: 999, border: '1px solid #CBD5E1', background: '#F8FAFC', color: '#334155', fontWeight: 700, cursor: 'pointer', fontSize: 13 }}
+                style={{ padding: '10px 16px', borderRadius: 999, border: '1px solid rgba(255,255,255,0.16)', background: 'rgba(255,255,255,0.06)', color: '#E2E8F0', fontWeight: 700, cursor: 'pointer', fontSize: 13 }}
               >
                 Clear Cache &amp; Reload
               </button>
@@ -120,5 +119,17 @@ Promise.all([import('framer-motion'), import('./src/app/App.jsx')]).then(([fm, a
   );
 }).catch((error) => {
   console.error('[RankVolt] Unable to start app', error);
-  root.render(<div style={{ padding: 24, fontFamily: 'sans-serif' }}>Unable to load RankVolt. Please refresh.</div>);
+  root.render(
+    <div style={{ minHeight: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, background: '#05070E', color: '#FAF8F4', fontFamily: 'system-ui, -apple-system, sans-serif', textAlign: 'center' }}>
+      <div>
+        <p style={{ margin: '0 0 14px', fontSize: 14, color: '#C8D1E6' }}>Unable to load RankVolt. Check your connection and retry.</p>
+        <button
+          onClick={() => window.location.reload()}
+          style={{ padding: '10px 20px', borderRadius: 999, border: 'none', background: '#E6BE73', color: '#07090F', fontWeight: 800, cursor: 'pointer', fontSize: 13 }}
+        >
+          Retry
+        </button>
+      </div>
+    </div>
+  );
 });

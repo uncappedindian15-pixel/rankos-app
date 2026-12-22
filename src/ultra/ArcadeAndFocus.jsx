@@ -734,7 +734,7 @@ export function UltraLeaderboardScreen({
       <m.div variants={BENTO_ITEM} className="rk-surface divide-y divide-[var(--rk-border)] overflow-hidden">
         {rest.length === 0 ? (
           <div className="p-6 text-center text-xs text-[var(--rk-muted)]">
-            Complete a timed paper or 60s Blitz to climb higher in the weekly league!
+            Complete a timed paper or Custom Test to climb higher in the weekly league!
           </div>
         ) : (
           rest.map((r, i) => (

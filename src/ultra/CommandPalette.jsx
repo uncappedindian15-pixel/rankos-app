@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import {
-  Search, X, ArrowRight, Zap, Trophy, Layers,
+  Search, X, ArrowRight, SlidersHorizontal, Trophy, Layers,
   BookOpen, FileText, Target, CornerDownLeft, Sparkles
 } from 'lucide-react';
 import { ULTRA_SPRINGS } from './motion.jsx';
@@ -42,7 +42,7 @@ export function UltraCommandPalette({
   const results = useMemo(() => {
     const term = q.trim().toLowerCase();
     const tools = [
-      { id: 'tool-blitz', kind: 'Tool', icon: Zap, title: '60-Sec Speed Blitz', sub: 'Rapid-fire combo XP arcade', action: () => onJumpTool('blitz') },
+      { id: 'tool-custom-test', kind: 'Tool', icon: SlidersHorizontal, title: 'Custom Test Studio', sub: 'Build subject-wise timed mock from Chapter Blocks', action: () => onJumpTool('custom-test') },
       { id: 'tool-lb', kind: 'Tool', icon: Trophy, title: 'Weekly Rankers Leaderboard', sub: 'Compare weekly & all-time XP', action: () => onJumpTool('leaderboard') },
       { id: 'tool-vault', kind: 'Tool', icon: Layers, title: 'Mistake Vault & 3D Flashcards', sub: 'Review saved traps & stacked formula deck', action: () => onJumpTool('revise') }
     ];
@@ -211,7 +211,7 @@ export function UltraCommandPalette({
                 type="text"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Jump to exams, chapters, PYQs, notes, Blitz, Focus..."
+                placeholder="Jump to exams, chapters, PYQs, notes, Custom Test..."
                 className="flex-1 bg-transparent text-sm font-semibold text-[var(--rk-ink)] outline-none placeholder:text-[var(--rk-muted)]"
               />
               {q && (
@@ -244,7 +244,7 @@ export function UltraCommandPalette({
               {results.length === 0 ? (
                 <div className="py-12 text-center space-y-1.5">
                   <p className="text-sm font-bold text-[var(--rk-ink)]">No commands matched &ldquo;{q}&rdquo;</p>
-                  <p className="text-xs text-[var(--rk-muted)]">Try searching an exam (ATC, AFCAT, CDS, NDA, CGCAT), chapter, PYQ, or Blitz.</p>
+                  <p className="text-xs text-[var(--rk-muted)]">Try searching an exam (ATC, AFCAT, CDS, NDA, CGCAT), chapter, PYQ, or Custom Test.</p>
                 </div>
               ) : (
                 results.map((item, idx) => {

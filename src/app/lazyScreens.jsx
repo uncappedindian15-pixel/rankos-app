@@ -5,6 +5,7 @@ const LOADERS = {
   MissionCockpit: () => import('../features/home/MissionCockpit.jsx'),
   ExamDirectory: () => import('../features/study/ExamDirectory.jsx'),
   ExamWorkspace: () => import('../features/study/ExamWorkspace.jsx'),
+  CustomTestBuilder: () => import('../features/custom-test/CustomTestBuilder.jsx'),
   TestEngineScreen: () => import('../features/cbt-engine/TestEngine.jsx'),
   ScorecardScreen: () => import('../features/scorecard/Scorecard.jsx'),
   ReviseSuperHub: () => import('../features/revise/ReviseSuperHub.jsx'),
@@ -41,6 +42,7 @@ const named = (loader, key, id) => lazyWithRetry(() => loader().then((module) =>
 export const MissionCockpit = withSuspense(named(LOADERS.MissionCockpit, 'MissionCockpit', 'mission-cockpit'));
 export const ExamDirectory = withSuspense(named(LOADERS.ExamDirectory, 'ExamDirectory', 'exam-directory'));
 export const ExamWorkspace = withSuspense(named(LOADERS.ExamWorkspace, 'ExamWorkspace', 'exam-workspace'));
+export const CustomTestBuilder = withSuspense(named(LOADERS.CustomTestBuilder, 'CustomTestBuilder', 'custom-test'));
 export const TestEngineScreen = withSuspense(named(LOADERS.TestEngineScreen, 'TestEngineScreen', 'test-engine'));
 export const ScorecardScreen = withSuspense(named(LOADERS.ScorecardScreen, 'ScorecardScreen', 'scorecard'));
 export const ReviseSuperHub = withSuspense(named(LOADERS.ReviseSuperHub, 'ReviseSuperHub', 'revise-hub'));

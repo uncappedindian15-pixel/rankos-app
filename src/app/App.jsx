@@ -7,12 +7,10 @@ import { formatOAuthCallbackError, getOAuthCallbackError, hasOAuthCallbackParams
 import { getBrowserEnv } from '../utils/browserEnv';
 import { ScrollToTopPill, SculptedEmptyState } from '../design-system/primitives.jsx';
 import { playTick } from '../shared/sound.js';
-import { RichMathText, getBilingualText } from '../shared/content.jsx';
 import { UltraBootSplash } from '../ultra/BootSplash.jsx';
 import { DynamicIslandToast } from '../ultra/CollectorOverlays.jsx';
 import { UltraCommandPalette } from '../ultra/CommandPalette.jsx';
 import {
-  UltraSpeedBlitzScreen,
   UltraLeaderboardScreen,
 } from '../ultra/ArcadeAndFocus.jsx';
 import { EXAMS, EXAM_IDS } from '../core/exams.js';
@@ -47,6 +45,7 @@ import {
   MissionCockpit,
   ExamDirectory,
   ExamWorkspace,
+  CustomTestBuilder,
   ReviseSuperHub,
   TestEngineScreen,
   ScorecardScreen,
@@ -81,7 +80,7 @@ import {
   Scale,
   Smartphone,
   ShieldCheck,
-  Zap,
+  SlidersHorizontal,
   Trophy,
 } from 'lucide-react';
 
@@ -209,9 +208,9 @@ function computeNextStreak(prevStreak = 0, lastActiveDate = null) {
 
 function getFreshDailyGoals() {
   return [
-    { id: 'g1', title: 'Solve 1 PYQ Set', subtitle: 'Build speed & pattern recall', done: false },
-    { id: 'g2', title: 'Review 1 Short Note', subtitle: 'Lock in formulas & traps', done: false },
-    { id: 'g3', title: 'Clear 2 Mistakes', subtitle: 'Master 2 items in Mistake Vault', done: false }
+    { id: 'g1', text: 'Solve 1 Chapter Block (20 Qs)', title: 'Solve 1 Chapter Block (20 Qs)', done: false },
+    { id: 'g2', text: 'Revise 1 Formula Short Note', title: 'Revise 1 Formula Short Note', done: false },
+    { id: 'g3', text: 'Clear 2 Mistake Vault questions', title: 'Clear 2 Mistake Vault questions', done: false }
   ];
 }
 
@@ -622,6 +621,7 @@ export default function App() {
   // Active Test / Practice Engine State
   const [activeSession, setActiveSession] = useState(null);
   const [scorecardAttempt, setScorecardAttempt] = useState(null);
+  const [lastCompletedTest, setLastCompletedTest] = useState(null);
   const [passSettings, setPassSettings] = useState({ mode: 'manual_upi', price3m: 99, price1y: 249, upiId: '', razorpayKeyId: '' });
   const [mySubscription, setMySubscription] = useState(null);
   const [paywallTest, setPaywallTest] = useState(null); // locked test awaiting Pass (Phase 4)
@@ -979,9 +979,14 @@ export default function App() {
 
       if (fbUser) {
         setProfileReadyUid(null);
-        // Preserve the local cached stats/catalog for the first authenticated paint.
-        // Remote profile hydration below replaces them silently when it arrives.
-        setAppState((prev) => ({ ...prev, user: fbUser }));
+        // Preserve local cached stats for the same account; if switching accounts on
+        // the same browser, clear target exam so first-time ExamPicker runs cleanly.
+        setAppState((prev) => {
+          const isAccountSwitch = Boolean(prev.user?.uid && prev.user.uid !== fbUser.uid);
+          return isAccountSwitch
+            ? { ...prev, ...createFreshUserProgress(), user: fbUser }
+            : { ...prev, user: fbUser };
+        });
         setProfileLoadError(false);
         finishInitialBoot();
 
@@ -995,7 +1000,14 @@ export default function App() {
           return;
         }
         const remoteProfile = profileRes.status === 'found' ? profileRes.data : null;
-        if (remoteProfile) {
+        if (profileRes.status === 'not_found') {
+          // Brand-new account: always prompt Target Exam selection on first login.
+          setAppState((prev) => ({
+            ...prev,
+            targetExamId: null,
+            hasSelectedExam: false,
+          }));
+        } else if (remoteProfile) {
           const chosenExamFlag = EXAM_IDS.includes(remoteProfile.targetExam);
           const remoteExamDates = remoteProfile.examDates && typeof remoteProfile.examDates === 'object'
             ? remoteProfile.examDates
@@ -1034,7 +1046,7 @@ export default function App() {
             dailyGoalsDate: todayKey,
             dailyGoals: remoteProfile.dailyGoalsDate === todayKey && Array.isArray(remoteProfile.dailyGoals) && remoteProfile.dailyGoals.length > 0
               ? remoteProfile.dailyGoals
-              : getFreshDailyGoals()
+              : (prev.dailyGoalsDate === todayKey && Array.isArray(prev.dailyGoals) ? prev.dailyGoals : getFreshDailyGoals())
           }));
         }
         dbService.recordUserLogin(fbUser, remoteProfile);
@@ -1361,6 +1373,7 @@ export default function App() {
         earnedXp
       });
     }
+    setLastCompletedTest(matchedTest || activeSession?.test || null);
     setScorecardAttempt({ ...historyAttempt, earnedXp });
     const scorePct = Math.round((attemptObj.score / Math.max(1, attemptObj.maxScore)) * 100);
     const wrongSuffix = autoSavedWrong > 0 ? ` • ${autoSavedWrong} wrong auto-saved to Vault` : '';
@@ -1548,6 +1561,12 @@ export default function App() {
     }
     setActiveTab('home');
     showToast(`Target exam set to ${picked ? picked.name : examId}`, 'success');
+    // Right after first-login exam selection, surface the floating Install App prompt cleanly
+    if (canShowInstallSheet) {
+      try { window.localStorage.removeItem('rankvolt_install_dismissed_until_v1'); } catch {}
+      installSheetShownRef.current = false;
+      window.setTimeout(() => requestInstallSheet(true), 550);
+    }
   };
 
   const targetExam = useMemo(
@@ -1859,27 +1878,6 @@ export default function App() {
     return () => { alive = false; };
   }, [specialView, appState.user]);
 
-  const awardArcadeXp = useCallback((delta, toastMessage) => {
-    const gain = Math.max(0, Number(delta) || 0);
-    if (!gain) return;
-    const curWeek = getISOWeekKey();
-    setAppState((prev) => {
-      const nextXp = (prev.xp || 0) + gain;
-      const baseWeekly = prev.weekKey === curWeek ? (prev.weeklyXp || 0) : 0;
-      const nextState = {
-        ...prev,
-        xp: nextXp,
-        weeklyXp: baseWeekly + gain,
-        weekKey: curWeek,
-      };
-      if (prev.user?.uid && cloudStatus === 'live') {
-        dbService.saveUserProfile(prev.user.uid, nextState);
-      }
-      return nextState;
-    });
-    if (toastMessage) showToast(toastMessage, 'success');
-  }, [cloudStatus, showToast]);
-
   const openPowerTool = useCallback((toolId, payload) => {
     setIsDrawerOpen(false);
     setQuickLaunchOpen(false);
@@ -1892,10 +1890,11 @@ export default function App() {
       if (payload.noteId) setActiveNoteId(payload.noteId);
       return;
     }
-    if (['blitz', 'focus', 'leaderboard', 'pass'].includes(toolId)) {
+    const normalizedTool = toolId === 'blitz' ? 'custom-test' : toolId;
+    if (['custom-test', 'leaderboard', 'pass'].includes(normalizedTool)) {
       resetSubviewState();
       setIsAdminMode(false);
-      setSpecialView(toolId);
+      setSpecialView(normalizedTool);
     }
   }, [openExamSurface, resetSubviewState, selectPrimaryTab]);
 
@@ -1945,6 +1944,8 @@ export default function App() {
           notes={appState.notes}
           isOwner={isOwner}
           isDark={isDark}
+          canInstall={canShowInstallSheet}
+          onInstallApp={handleInstallApp}
           onToggleTheme={toggleTheme}
           onConfirmExam={handleSelectOnboardingExam}
           onOpenAdmin={() => setIsAdminMode(true)}
@@ -1973,7 +1974,7 @@ export default function App() {
         /* POST-TEST SCORECARD & SOLUTIONS */
         <ScorecardScreen
           attempt={scorecardAttempt}
-          test={appState.tests.find((t) => t.id === scorecardAttempt.testId)}
+          test={appState.tests.find((t) => t.id === scorecardAttempt.testId) || (lastCompletedTest?.id === scorecardAttempt.testId ? lastCompletedTest : undefined)}
           isDark={isDark}
           contentLang={uiLang}
           mistakes={appState.mistakes}
@@ -1982,7 +1983,8 @@ export default function App() {
           RankConduitComponent={RankConduit}
           userId={appState.user?.uid || null}
           onRetake={() => {
-            const t = appState.tests.find((x) => x.id === scorecardAttempt.testId);
+            const t = appState.tests.find((x) => x.id === scorecardAttempt.testId)
+              || (lastCompletedTest?.id === scorecardAttempt.testId ? lastCompletedTest : null);
             if (t) startTestSession(t, 'timed', 'home');
           }}
           onJumpToChapterBlocks={handleJumpToChapterBlocks}
@@ -2049,16 +2051,19 @@ export default function App() {
           >
             {previewAsFreeStudent ? <div className="rk-inset rounded-2xl px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-2" role="status"><span className="text-xs font-extrabold">FREE STUDENT PREVIEW · content gates are active</span><button type="button" className="rk-btn-primary rounded-full px-4 min-h-[38px] text-xs font-extrabold" onClick={() => { setPreviewAsFreeStudent(false); setIsAdminMode(true); }}>Return to Admin</button></div> : null}
             <SectionErrorBoundary>
-            {specialView === 'blitz' ? (
-              <UltraSpeedBlitzScreen
+            {specialView === 'custom-test' || specialView === 'blitz' ? (
+              <CustomTestBuilder
                 tests={appState.tests}
+                exams={appState.exams}
                 targetExam={targetExam}
                 isDark={isDark}
                 contentLang={uiLang}
+                hasPass={hasActivePass}
+                passSettings={passSettings}
                 onBack={() => setSpecialView(null)}
-                onAwardXp={(earned) => awardArcadeXp(earned, `+${earned} XP · Speed Blitz!`)}
-                RichMathTextComponent={RichMathText}
-                getBilingualText={getBilingualText}
+                onOpenPass={() => setSpecialView('pass')}
+                onLaunchCustomTest={(customTest, mode) => startTestSession(customTest, mode, 'home')}
+                showToast={showToast}
               />
             ) : specialView === 'leaderboard' ? (
               <UltraLeaderboardScreen
@@ -2068,7 +2073,7 @@ export default function App() {
                 targetExam={targetExam}
                 isDark={isDark}
                 onBack={() => setSpecialView(null)}
-                onLaunchBlitz={() => setSpecialView('blitz')}
+                onLaunchBlitz={() => setSpecialView('custom-test')}
                 helpers={{ getISOWeekKey, getWeeklyResetCountdown }}
                 CharacterAvatarComponent={CharacterAvatar}
               />
@@ -2175,6 +2180,7 @@ export default function App() {
                 hydrated={!authChecking}
                 catalogEmpty={catalogEmpty}
                 isOwner={isOwner}
+                isOwnerBypass={isOwnerBypass}
                 onOpenOwnerStudio={() => setIsAdminMode(true)}
                 appState={appState}
                 setAppState={setAppState}
@@ -2572,7 +2578,7 @@ export default function App() {
                   <div className="space-y-1">
                     <p className="px-3 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--rk-muted)]">Power Tools &amp; Revision</p>
                     {[
-                      { label: '60-Sec Speed Blitz', icon: Zap, active: specialView === 'blitz', badge: 'XP', onClick: () => { playTick(); openPowerTool('blitz'); } },
+                      { label: 'Custom Test Studio', icon: SlidersHorizontal, active: specialView === 'custom-test' || specialView === 'blitz', badge: 'NEW', onClick: () => { playTick(); openPowerTool('custom-test'); } },
                       { label: 'Weekly Rankers Podium', icon: Trophy, active: specialView === 'leaderboard', badge: null, onClick: () => { playTick(); openPowerTool('leaderboard'); } },
                       { label: 'Mistake Vault', icon: AlertTriangle, active: activeTab === 'revise' && reviseSegment === 'mistakes' && !specialView, badge: appState.mistakes.length > 0 ? String(appState.mistakes.length) : null, onClick: () => { playTick(); selectPrimaryTab('revise'); } },
                     ].map((row) => {

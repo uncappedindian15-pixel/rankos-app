@@ -598,7 +598,12 @@ const dbService = {
       const uid = sessionData?.session?.user?.id;
       if (!uid) return false;
       const targetTestId = isUuid(testId || attempt.testId) ? (testId || attempt.testId) : null;
-      if (!targetTestId && !attemptDbId) return false; // seeded/local papers stay local
+      if (!targetTestId && !attemptDbId) {
+        // Synthetic tests (Custom Test / Mistake Drill) still award cloud XP safely.
+        const xpDelta = Number(earnedXp) || 0;
+        if (xpDelta > 0) await addProfileXp(uid, xpDelta);
+        return true;
+      }
 
       const answersJson = {
         answers: attempt.answers || {},
