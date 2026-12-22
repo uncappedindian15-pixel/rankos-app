@@ -51,7 +51,8 @@ import {
   ReviseSuperHub,
   TestEngineScreen,
   ScorecardScreen,
-  ProfileScreen
+  ProfileScreen,
+  prefetchCoreScreens
 } from './lazyScreens.jsx';
 
 const LazyOwnerAdminStudio = lazyWithRetry(() => import('../features/admin/OwnerAdminStudio.jsx'), 'owner-admin-studio');
@@ -618,26 +619,13 @@ export default function App() {
   const [showAvatarPicker, setShowAvatarPicker] = useState(false);
   const [showQuickSearch, setShowQuickSearch] = useState(false);
   const [cloudLeaderboard, setCloudLeaderboard] = useState([]);
-  const [accentSkin, setAccentSkin] = useState(() => {
-    try {
-      const saved = window.localStorage.getItem('rankvolt_accent_skin');
-      return ['sapphire', 'emerald', 'amethyst'].includes(saved) ? saved : 'sapphire';
-    } catch {
-      return 'sapphire';
-    }
-  });
-  const handleChangeAccentSkin = useCallback((nextSkin) => {
-    const valid = ['sapphire', 'emerald', 'amethyst'].includes(nextSkin) ? nextSkin : 'sapphire';
-    setAccentSkin(valid);
-    try { window.localStorage.setItem('rankvolt_accent_skin', valid); } catch {}
-  }, []);
   const [globalAnnouncement, setGlobalAnnouncement] = useState(null);
   const [dismissedAnnouncementId, setDismissedAnnouncementId] = useState(null);
 
   // Active Test / Practice Engine State
   const [activeSession, setActiveSession] = useState(null);
   const [scorecardAttempt, setScorecardAttempt] = useState(null);
-  const [passSettings, setPassSettings] = useState({ mode: 'free_beta', price3m: 99, price1y: 249, upiId: '', razorpayKeyId: '' });
+  const [passSettings, setPassSettings] = useState({ mode: 'manual_upi', price3m: 99, price1y: 249, upiId: '', razorpayKeyId: '' });
   const [mySubscription, setMySubscription] = useState(null);
   const [paywallTest, setPaywallTest] = useState(null); // locked test awaiting Pass (Phase 4)
   const [passReady, setPassReady] = useState(false); // settings+subscription settled (Phase 5)
@@ -878,14 +866,27 @@ export default function App() {
   };
 
   const isOwner = authService.isOwner(appState.user);
+  const passState = subscriptionState(mySubscription);
+  const hasActivePass = (!previewAsFreeStudent && (
+    passSettings.mode === 'free_beta' || isOwner || passState.status === 'active'
+  ));
   // Live Supabase project with zero deployed content → clean empty states only.
   const catalogEmpty = Boolean(APP_CONFIG.SUPABASE_ENABLED) && (appState.tests?.length === 0);
-  // Full-screen gate: while the OAuth callback exchanges or public.profiles is
-  // still hydrating, render ONLY the RankVolt loader — never a half-hydrated
-  // Dashboard/ExamPicker (profileLoadError falls through to cached home).
+  // Full-screen gate: while OAuth exchanges or a first-time user's profile
+  // hydrates, show the RankVolt boot stage. Returning cached users with an
+  // already-selected exam boot straight into the Dashboard while profile syncs
+  // silently in the background (eliminates slow perceived screen loads).
+  const hasCachedBootTarget = Boolean(appState.hasSelectedExam && appState.targetExamId);
   const identityLoading = authChecking || (
-    Boolean(appState.user) && !profileLoadError && profileReadyUid !== appState.user.uid
+    Boolean(appState.user) && !hasCachedBootTarget && !profileLoadError && profileReadyUid !== appState.user.uid
   );
+
+  // Warm all high-traffic screen chunks right after boot so tab switches are instant.
+  useEffect(() => {
+    if (!identityLoading && appState.user) {
+      prefetchCoreScreens();
+    }
+  }, [identityLoading, appState.user]);
 
 
   // Sync Catalog (tests, notes, exam_config, exam_votes) with 15-min localStorage cache
@@ -1034,7 +1035,11 @@ export default function App() {
             examDates: remoteExamDates,
             uiLang: remoteProfile.uiLang === 'hi' ? 'hi' : prev.uiLang,
             liteMode: typeof remoteProfile.liteMode === 'boolean' ? remoteProfile.liteMode : prev.liteMode,
-            avatarId: remoteProfile.avatarId || remoteProfile.avatar || prev.avatarId || 'monogram',
+            avatarId: (remoteProfile.avatarId && remoteProfile.avatarId !== 'monogram')
+              ? remoteProfile.avatarId
+              : (remoteProfile.avatar && remoteProfile.avatar !== 'monogram')
+              ? remoteProfile.avatar
+              : (prev.avatarId && prev.avatarId !== 'monogram' ? prev.avatarId : 'sky_fox'),
             bestBlitzXp: typeof remoteProfile.bestBlitzXp === 'number' ? remoteProfile.bestBlitzXp : prev.bestBlitzXp,
             attempts: mergeRemoteLists(remoteAttempts, prev.attempts, (a) => a?.id),
             mistakes: mergeRemoteLists(remoteMistakes, prev.mistakes, (m) => m?.key),
@@ -1098,10 +1103,22 @@ export default function App() {
   }, [isOwner, isAdminMode]);
 
   const isDark = appState.theme === 'dark';
+  // Scoped Study Content Language: `uiLang` controls ONLY study content data
+  // (chapters, questions, options, solutions, short notes & flashcards).
+  // App navigation, chrome, and Dashboard labels stay crisp in English.
   const uiLang = appState.uiLang === 'hi' ? 'hi' : 'en';
-  const tUi = UI_I18N[uiLang];
+  const tUi = UI_I18N.en;
   const toggleTheme = () => setAppState((prev) => ({ ...prev, theme: prev.theme === 'light' ? 'dark' : 'light' }));
-  const toggleUiLang = () => setAppState((prev) => ({ ...prev, uiLang: prev.uiLang === 'hi' ? 'en' : 'hi' }));
+  const toggleUiLang = () => {
+    const nextLang = appState.uiLang === 'hi' ? 'en' : 'hi';
+    setAppState((prev) => ({ ...prev, uiLang: nextLang }));
+    showToast(
+      nextLang === 'hi'
+        ? 'Study content set to हिंदी (Chapters, Questions, Notes & Flashcards)'
+        : 'Study content set to English',
+      'info'
+    );
+  };
   const toggleLiteMode = () => setAppState((prev) => ({ ...prev, liteMode: !prev.liteMode }));
 
   // One reset path for every root/dock transition. A tab change must never
@@ -1600,13 +1617,13 @@ export default function App() {
     isOwner
   }), [activeTab, selectedExamId, activeSession, specialView, isAdminMode, isOwner]);
 
-  // Every route/tab switch and every CBT launch starts at the top (instant, no half-finished smooth scroll).
+  // Every route/tab switch, Pass/Profile sheet, exam switch, and CBT launch starts cleanly at the top.
   useEffect(() => {
     if (typeof window === 'undefined') return;
     window.scrollTo({ top: 0, behavior: 'instant' });
     const main = document.querySelector('[data-scroll-container="active"]');
     if (main && main.scrollTop > 0) main.scrollTop = 0;
-  }, [activeTab, activeSession?.test?.id]);
+  }, [activeTab, activeSession?.test?.id, specialView, resolvedSelectedExamId, isAdminMode]);
 
   useEffect(() => {
     if (!routeHydratedRef.current || authChecking || hasOAuthCallbackParams(window.location)) return;
@@ -1908,7 +1925,7 @@ export default function App() {
     <MotionConfig reducedMotion={appState.liteMode ? 'always' : 'user'}>
     <div
       data-theme={appState.theme}
-      data-accent={accentSkin}
+      data-accent="sapphire"
       data-lite={appState.liteMode ? "true" : "false"}
       data-lang={uiLang}
       data-mood={currentMood}
@@ -1952,6 +1969,7 @@ export default function App() {
           registerBackHandler={registerBackHandler}
           onBackDepthChange={setChildBackDepth}
           isDark={isDark}
+          contentLang={uiLang}
           onToggleTheme={toggleTheme}
           mistakes={appState.mistakes}
           onToggleMistake={handleToggleMistake}
@@ -1969,6 +1987,7 @@ export default function App() {
           attempt={scorecardAttempt}
           test={appState.tests.find((t) => t.id === scorecardAttempt.testId)}
           isDark={isDark}
+          contentLang={uiLang}
           mistakes={appState.mistakes}
           onToggleMistake={handleToggleMistake}
           onBack={() => setScorecardAttempt(null)}
@@ -2025,23 +2044,15 @@ export default function App() {
               setIsAdminMode(nextAdminMode);
               if (!nextAdminMode) setActiveTab('home');
             }}
+            onOpenProfile={() => selectPrimaryTab('insights')}
             onOpenAvatarPicker={() => setShowAvatarPicker(true)}
             CharacterAvatarComponent={CharacterAvatar}
             canInstall={canShowInstallSheet}
             onInstallApp={handleInstallApp}
           />
 
-          {/* Main Content Area — no exit gap on route changes, so Android never sees a white frame. */}
-          <m.main
-            key={`${activeTab}_${specialView || ''}_${resolvedSelectedExamId || ''}_${isAdminMode ? 'admin' : 'user'}`}
-            initial={false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
-            onAnimationStart={() => {
-              if (typeof window !== 'undefined' && window.scrollY > 120) {
-                window.scrollTo({ top: 0, behavior: 'auto' });
-              }
-            }}
+          {/* Main Content Area — stable DOM root avoids full subtree remount jank on tab switch. */}
+          <main
             data-scroll-container="active"
             className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-32"
             style={{ paddingBottom: 'calc(8rem + env(safe-area-inset-bottom))' }}
@@ -2053,6 +2064,7 @@ export default function App() {
                 tests={appState.tests}
                 targetExam={targetExam}
                 isDark={isDark}
+                contentLang={uiLang}
                 onBack={() => setSpecialView(null)}
                 onAwardXp={(earned) => awardArcadeXp(earned, `+${earned} XP · Speed Blitz!`)}
                 RichMathTextComponent={RichMathText}
@@ -2086,7 +2098,8 @@ export default function App() {
             ) : specialView === 'pass' ? (
               <PassScreen
                 settings={passSettings}
-                hasPass={subscriptionState(mySubscription).status === 'active'}
+                hasPass={hasActivePass}
+                daysLeft={passState.daysLeft || 0}
                 onBack={() => setSpecialView(null)}
                 onCheckout={(plan) => {
                   void openRazorpayCheckout({ plan, settings: passSettings, user: { name: appState.user?.displayName || '', email: appState.user?.email || '' } }).then((result) => {
@@ -2138,6 +2151,10 @@ export default function App() {
                 bookmarkedNotes={appState.bookmarkedNotes}
                 catalogEmpty={catalogEmpty}
                 isOwner={isOwner}
+                hasPass={hasActivePass}
+                passSettings={passSettings}
+                contentLang={uiLang}
+                onOpenPass={() => { resetSubviewState(); setSpecialView('pass'); }}
                 onOpenOwnerStudio={() => setIsAdminMode(true)}
                 onToggleBookmark={handleToggleBookmarkNote}
                 innerTab={examInnerTab}
@@ -2185,14 +2202,17 @@ export default function App() {
                 setAppState={setAppState}
                 targetExam={targetExam}
                 isDark={isDark}
-                uiLang={uiLang}
+                uiLang="en"
+                contentLang={uiLang}
+                hasPass={hasActivePass}
+                passDaysLeft={passState.daysLeft || 0}
                 onOpenExam={openExamSurface}
                 onOpenTool={openPowerTool}
                 rankTier={rankTier}
                 showToast={showToast}
                 onOpenPass={() => { resetSubviewState(); setSpecialView('pass'); }}
                 passSettings={passSettings}
-                showPassPromo={previewAsFreeStudent || (!isOwner && subscriptionState(mySubscription).status !== 'active')}
+                showPassPromo={!hasActivePass}
                 onStartTest={(test, mode) => startTestSession(test, mode, 'home')}
                 onViewAttempt={(attempt) => setScorecardAttempt(attempt)}
                 onGoRevise={() => selectPrimaryTab('revise')}
@@ -2308,8 +2328,6 @@ export default function App() {
                 isDark={isDark}
                 uiLang={uiLang}
                 liteMode={appState.liteMode}
-                accentSkin={accentSkin}
-                onChangeAccentSkin={handleChangeAccentSkin}
                 onToggleTheme={toggleTheme}
                 onToggleUiLang={toggleUiLang}
                 onToggleLiteMode={toggleLiteMode}
@@ -2397,7 +2415,7 @@ export default function App() {
               />
             )}
             </SectionErrorBoundary>
-          </m.main>
+          </main>
 
           {/* 5-SLOT FLOATING MOBILE DOCK WITH ELEVATED CENTER RankVolt ORB + QUICK LAUNCH SHEET */}
           {!isAdminMode && (

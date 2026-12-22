@@ -23,7 +23,7 @@ export function PassManager({ showToast, onPreviewAsFreeStudent }) {
   const [search, setSearch] = useState('');
   const [subs, setSubs] = useState([]);
   const [subsSynced, setSubsSynced] = useState(false);
-  const [settings, setSettings] = useState({ mode: 'free_beta', price3m: 99, price1y: 249, upiId: '', razorpayKeyId: '' });
+  const [settings, setSettings] = useState({ mode: 'manual_upi', price3m: 99, price1y: 249, upiId: '', razorpayKeyId: '' });
   const [settingsSource, setSettingsSource] = useState('default');
   const [saving, setSaving] = useState(false);
   const [busyUser, setBusyUser] = useState(null);

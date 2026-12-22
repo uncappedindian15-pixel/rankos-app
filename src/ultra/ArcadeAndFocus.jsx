@@ -297,6 +297,7 @@ export function UltraSpeedBlitzScreen({
   targetExam,
   isDark,
   onBack,
+  contentLang = 'en',
   onAwardXp,
   RichMathTextComponent,
   getBilingualText
@@ -315,7 +316,11 @@ export function UltraSpeedBlitzScreen({
   const [phase, setPhase] = useState('ready');
   const [timeLeft, setTimeLeft] = useState(60);
   const [qIdx, setQIdx] = useState(0);
-  const [lang, setLang] = useState('en');
+  const [lang, setLang] = useState(contentLang === 'hi' ? 'hi' : 'en');
+
+  useEffect(() => {
+    setLang(contentLang === 'hi' ? 'hi' : 'en');
+  }, [contentLang]);
   const [combo, setCombo] = useState(0);
   const [bestCombo, setBestCombo] = useState(0);
   const [hits, setHits] = useState(0);

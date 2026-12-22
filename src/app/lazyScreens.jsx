@@ -1,12 +1,28 @@
 import { Suspense } from 'react';
 import { lazyWithRetry } from '../utils/lazyWithRetry.js';
 
+const LOADERS = {
+  MissionCockpit: () => import('../features/home/MissionCockpit.jsx'),
+  ExamDirectory: () => import('../features/study/ExamDirectory.jsx'),
+  ExamWorkspace: () => import('../features/study/ExamWorkspace.jsx'),
+  TestEngineScreen: () => import('../features/cbt-engine/TestEngine.jsx'),
+  ScorecardScreen: () => import('../features/scorecard/Scorecard.jsx'),
+  ReviseSuperHub: () => import('../features/revise/ReviseSuperHub.jsx'),
+  ProfileScreen: () => import('../features/profile/ProfileScreen.jsx'),
+};
+
 function ScreenFallback() {
   return (
-    <div aria-busy="true" aria-live="polite" className="min-h-[42vh] p-4 space-y-3">
-      <span className="block h-7 w-2/5 rounded-xl animate-pulse bg-[var(--rk-surface-2)]" />
-      <span className="block h-24 rounded-2xl animate-pulse bg-[var(--rk-surface-2)]" />
-      <span className="block h-24 rounded-2xl animate-pulse bg-[var(--rk-surface-2)]" />
+    <div aria-busy="true" aria-live="polite" className="min-h-[42vh] p-4 space-y-4">
+      <span className="block h-7 w-2/5 rounded-full animate-pulse bg-[var(--rk-surface-2)]" />
+      <div className="rk-surface p-5 space-y-3 animate-pulse">
+        <span className="block h-5 w-1/3 rounded-full bg-[var(--rk-surface-2)]" />
+        <span className="block h-20 rounded-2xl bg-[var(--rk-surface-2)]" />
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 animate-pulse">
+        <span className="block h-24 rounded-2xl rk-surface" />
+        <span className="block h-24 rounded-2xl rk-surface" />
+      </div>
       <span className="sr-only">Loading tab…</span>
     </div>
   );
@@ -22,10 +38,31 @@ function withSuspense(LazyComponent) {
 
 const named = (loader, key, id) => lazyWithRetry(() => loader().then((module) => ({ default: module[key] })), id);
 
-export const MissionCockpit = withSuspense(named(() => import('../features/home/MissionCockpit.jsx'), 'MissionCockpit', 'mission-cockpit'));
-export const ExamDirectory = withSuspense(named(() => import('../features/study/ExamDirectory.jsx'), 'ExamDirectory', 'exam-directory'));
-export const ExamWorkspace = withSuspense(named(() => import('../features/study/ExamWorkspace.jsx'), 'ExamWorkspace', 'exam-workspace'));
-export const TestEngineScreen = withSuspense(named(() => import('../features/cbt-engine/TestEngine.jsx'), 'TestEngineScreen', 'test-engine'));
-export const ScorecardScreen = withSuspense(named(() => import('../features/scorecard/Scorecard.jsx'), 'ScorecardScreen', 'scorecard'));
-export const ReviseSuperHub = withSuspense(named(() => import('../features/revise/ReviseSuperHub.jsx'), 'ReviseSuperHub', 'revise-hub'));
-export const ProfileScreen = withSuspense(named(() => import('../features/profile/ProfileScreen.jsx'), 'ProfileScreen', 'profile-screen'));
+export const MissionCockpit = withSuspense(named(LOADERS.MissionCockpit, 'MissionCockpit', 'mission-cockpit'));
+export const ExamDirectory = withSuspense(named(LOADERS.ExamDirectory, 'ExamDirectory', 'exam-directory'));
+export const ExamWorkspace = withSuspense(named(LOADERS.ExamWorkspace, 'ExamWorkspace', 'exam-workspace'));
+export const TestEngineScreen = withSuspense(named(LOADERS.TestEngineScreen, 'TestEngineScreen', 'test-engine'));
+export const ScorecardScreen = withSuspense(named(LOADERS.ScorecardScreen, 'ScorecardScreen', 'scorecard'));
+export const ReviseSuperHub = withSuspense(named(LOADERS.ReviseSuperHub, 'ReviseSuperHub', 'revise-hub'));
+export const ProfileScreen = withSuspense(named(LOADERS.ProfileScreen, 'ProfileScreen', 'profile-screen'));
+
+let prefetched = false;
+
+/**
+ * Warms all high-traffic lazy route chunks during browser idle time right after
+ * authentication so tab switches and test launches render with zero spinner lag.
+ */
+export function prefetchCoreScreens() {
+  if (prefetched || typeof window === 'undefined') return;
+  prefetched = true;
+  const warm = () => {
+    Object.values(LOADERS).forEach((load) => {
+      try { void load().catch(() => {}); } catch { /* ignore */ }
+    });
+  };
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(warm, { timeout: 1200 });
+  } else {
+    window.setTimeout(warm, 200);
+  }
+}
