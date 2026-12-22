@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { m } from 'framer-motion';
-import { CheckCircle2, ArrowRight, Sparkles, Compass } from 'lucide-react';
+import { CheckCircle2, ArrowRight, Sparkles, Compass, Download } from 'lucide-react';
 import { EXAMS, SYLLABUS_SUMMARY } from '../../core/exams.js';
 import { ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, UltraRankEmblem } from '../../ultra/motion.jsx';
 import { playTick, playChime } from '../../shared/sound.js';
@@ -11,6 +11,8 @@ export function ExamPicker({
   theme,
   isDark: isDarkProp,
   isOwner = false,
+  canInstall = false,
+  onInstallApp,
   onConfirm,
   onConfirmExam,
   onOpenAdmin,
@@ -140,6 +142,16 @@ export function ExamPicker({
             <span>{saving ? 'Calibrating Cockpit…' : 'Enter Officer Cockpit'}</span>
             <ArrowRight size={16} />
           </m.button>
+          {canInstall && onInstallApp && (
+            <button
+              type="button"
+              onClick={() => { playTick(); onInstallApp(); }}
+              className="rk-pill-gold min-h-[48px] px-5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 border"
+            >
+              <Download size={14} />
+              <span>Install App</span>
+            </button>
+          )}
           {isOwner && onOpenAdmin && (
             <button type="button" onClick={onOpenAdmin} className="rk-btn-secondary min-h-[48px] px-5 rounded-full text-xs font-bold">
               Owner Studio

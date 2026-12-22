@@ -3,7 +3,7 @@ import { m, AnimatePresence } from 'framer-motion';
 import {
   Home, BookOpen, RefreshCw, BarChart3, Menu, Search, Sun, Moon,
   Download, ChevronDown, X, ShieldCheck, Check, WifiOff, ExternalLink,
-  Volume2, VolumeX, Zap, Trophy, Layers, Flame, Sparkles, Play, Crown,
+  Volume2, VolumeX, SlidersHorizontal, Trophy, Layers, Flame, Sparkles, Play, Crown,
   Smartphone, FileText, Share
 } from 'lucide-react';
 import { EXAMS } from '../core/exams.js';
@@ -107,7 +107,7 @@ export function LeftRail({
 }) {
   const tabs = resolveNavTabs(navTabs, tUi);
   const quickTools = [
-    { id: 'blitz', label: '60s Speed Blitz', icon: Zap },
+    { id: 'custom-test', label: 'Custom Test Studio', icon: SlidersHorizontal },
     { id: 'leaderboard', label: 'Weekly Rankers', icon: Trophy },
   ];
 
@@ -414,7 +414,7 @@ export function TopBar({
               onClick={() => { playTick(); onInstallApp(); }}
               title="Install RankVolt App"
               aria-label="Install RankVolt App"
-              className="hidden sm:flex w-9 h-9 rounded-full rk-btn-secondary items-center justify-center"
+              className="flex w-9 h-9 rounded-full rk-pill-gold items-center justify-center border"
             >
               <Download size={14} />
             </m.button>
@@ -682,12 +682,12 @@ export function ResumeSheet({
       run: () => (onOpenExam ? onOpenExam(targetExam?.id || 'aai-je-atc', 'mock', 'chapter') : onOpenTargetPicker?.()),
     },
     {
-      id: 'blitz',
-      title: '60s Speed Blitz',
-      sub: 'Combo XP rapid-fire',
-      icon: Zap,
+      id: 'custom-test',
+      title: 'Custom Test',
+      sub: 'Self-made mock',
+      icon: SlidersHorizontal,
       tone: 'rk-pill-gold',
-      run: () => onOpenTool?.('blitz'),
+      run: () => onOpenTool?.('custom-test'),
     },
     {
       id: 'notes',
@@ -866,6 +866,10 @@ export function InstallSheet({ open, isIOS, isIos, hasPrompt, isDark = false, on
   const closeFn = onDismiss || onClose;
   const ios = Boolean(isIOS || isIos);
   const [showSteps, setShowSteps] = useState(false);
+
+  useEffect(() => {
+    if (!open) setShowSteps(false);
+  }, [open]);
 
   const handlePrimaryInstall = () => {
     playChime();

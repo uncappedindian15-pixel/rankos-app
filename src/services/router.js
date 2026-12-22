@@ -48,7 +48,7 @@ export function buildRankvoltRoute({
     return `/exam/${encodeURIComponent(examId)}/test/${encodeURIComponent(activeSession.test.id)}?mode=${mode}`;
   }
   if (specialView === 'leaderboard') return '/leaderboard';
-  if (specialView === 'blitz') return '/home?view=blitz';
+  if (specialView === 'custom-test' || specialView === 'blitz') return '/home?view=custom-test';
   if (specialView === 'focus') return '/home?view=focus';
   if (selectedExamId) return `/exam/${encodeURIComponent(selectedExamId)}`;
   if (activeTab === 'exams') return '/exams';

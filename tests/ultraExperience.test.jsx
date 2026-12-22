@@ -5,15 +5,15 @@ import { EXAMS } from '../src/core/exams.js';
 import { CHARACTER_AVATARS, CharacterAvatar, resolveCharacterAvatarId } from '../src/design-system/avatarBadges.jsx';
 import { UltraCommandPalette } from '../src/ultra/CommandPalette.jsx';
 import {
-  UltraSpeedBlitzScreen,
   UltraLeaderboardScreen
 } from '../src/ultra/ArcadeAndFocus.jsx';
+import { CustomTestBuilder } from '../src/features/custom-test/CustomTestBuilder.jsx';
+import { MissionCockpit } from '../src/features/home/MissionCockpit.jsx';
 import { ProfileScreen } from '../src/features/profile/ProfileScreen.jsx';
 import { ExamPicker } from '../src/features/auth/ExamPicker.jsx';
 import { TopBar, MobileDock, InstallSheet } from '../src/app/Shell.jsx';
 import { ExamWorkspace } from '../src/features/study/ExamWorkspace.jsx';
 import { localizeSubject, localizeChapter } from '../src/core/chapterHindi.js';
-import { RichMathText, getBilingualText } from '../src/shared/content.jsx';
 
 afterEach(cleanup);
 
@@ -45,7 +45,7 @@ describe('Pass 10 Ultra Pro Max Design & Arcade Suite on RankVolt', () => {
     expect(onConfirm).toHaveBeenCalledWith('afcat');
   });
 
-  it('UltraCommandPalette searches across all 5 exams and launches Speed Blitz', () => {
+  it('UltraCommandPalette searches across all 5 exams and launches Custom Test Studio', () => {
     const onJumpExam = vi.fn();
     const onJumpTool = vi.fn();
     const onClose = vi.fn();
@@ -72,30 +72,136 @@ describe('Pass 10 Ultra Pro Max Design & Arcade Suite on RankVolt', () => {
     fireEvent.change(input, { target: { value: 'AFCAT' } });
     expect(screen.getByText(/AFCAT/)).toBeTruthy();
 
-    fireEvent.change(input, { target: { value: 'Blitz' } });
-    fireEvent.click(screen.getByText(/Speed Blitz/i));
-    expect(onJumpTool).toHaveBeenCalledWith('blitz');
+    fireEvent.change(input, { target: { value: 'Custom' } });
+    fireEvent.click(screen.getByText(/Custom Test Studio/i));
+    expect(onJumpTool).toHaveBeenCalledWith('custom-test');
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('UltraSpeedBlitzScreen starts a 60s Defence & Aviation drill even on an empty DB', () => {
-    const onAwardXp = vi.fn();
+  it('CustomTestBuilder pulls questions automatically from published Chapter Blocks JSON with custom subject counts and timer', async () => {
+    const onLaunch = vi.fn();
+    const chapterBlocks = [
+      {
+        id: 'blk-phy-1',
+        exam_id: 'aai-je-atc',
+        subject: 'Physics',
+        chapter: 'Ray Optics & Optical Instruments',
+        category: 'Mock',
+        block_number: 1,
+        is_free: true,
+        total_questions: 3,
+        questions: [
+          { id: 'p1', question: { en: 'Optics Q1' }, options: { en: ['A', 'B', 'C', 'D'] }, correct_index: 0 },
+          { id: 'p2', question: { en: 'Optics Q2' }, options: { en: ['A', 'B', 'C', 'D'] }, correct_index: 1 },
+          { id: 'p3', question: { en: 'Optics Q3' }, options: { en: ['A', 'B', 'C', 'D'] }, correct_index: 2 },
+        ],
+      },
+      {
+        id: 'blk-mat-1',
+        exam_id: 'aai-je-atc',
+        subject: 'Maths',
+        chapter: 'Matrices',
+        category: 'Mock',
+        block_number: 1,
+        is_free: true,
+        total_questions: 2,
+        questions: [
+          { id: 'm1', question: { en: 'Matrix Q1' }, options: { en: ['A', 'B', 'C', 'D'] }, correct_index: 0 },
+          { id: 'm2', question: { en: 'Matrix Q2' }, options: { en: ['A', 'B', 'C', 'D'] }, correct_index: 3 },
+        ],
+      },
+    ];
     render(
       wrap(
-        <UltraSpeedBlitzScreen
-          tests={[]}
+        <CustomTestBuilder
+          tests={chapterBlocks}
+          exams={EXAMS}
           targetExam={EXAMS[0]}
           isDark
+          hasPass
           onBack={vi.fn()}
-          onAwardXp={onAwardXp}
-          RichMathTextComponent={RichMathText}
-          getBilingualText={getBilingualText}
+          onLaunchCustomTest={onLaunch}
         />
       )
     );
-    const startBtn = screen.getByRole('button', { name: /Start|Begin|Launch|Ignite/i });
-    fireEvent.click(startBtn);
-    expect(screen.getByText(/60s|59s/i)).toBeTruthy();
+
+    const phyInput = screen.getByLabelText('Physics question count');
+    const matInput = screen.getByLabelText('Maths question count');
+    fireEvent.change(phyInput, { target: { value: '2' } });
+    fireEvent.change(matInput, { target: { value: '2' } });
+    fireEvent.click(screen.getByRole('button', { name: '15m' }));
+
+    const launchBtn = screen.getByRole('button', { name: /Start Custom Test · 4 Qs · 15 min/i });
+    fireEvent.click(launchBtn);
+    await vi.waitFor(() => expect(onLaunch).toHaveBeenCalledTimes(1));
+
+    const [builtTest, builtMode] = onLaunch.mock.calls[0];
+    expect(builtMode).toBe('timed');
+    expect(builtTest.isCustomTest).toBe(true);
+    expect(builtTest.duration_minutes).toBe(15);
+    expect(builtTest.questions).toHaveLength(4);
+    expect(builtTest.questions.filter((q) => q.subject === 'Physics')).toHaveLength(2);
+    expect(builtTest.questions.filter((q) => q.subject === 'Maths')).toHaveLength(2);
+  });
+
+  it('MissionCockpit lets students manually add, tick off, and remove Today’s Targets and renders real Cardholder name', () => {
+    let state = {
+      tests: [],
+      attempts: [],
+      mistakes: [],
+      dailyGoals: [],
+      streakDays: 3,
+      xp: 320,
+      weeklyXp: 120,
+      targetExamId: EXAMS[0].id,
+      user: { displayName: 'Vikram Rathore', firstName: 'Vikram' },
+    };
+    const setState = (updater) => {
+      state = typeof updater === 'function' ? updater(state) : updater;
+      rerender(wrap(<MissionCockpit appState={state} setAppState={setState} targetExam={EXAMS[0]} hasPass onOpenExam={vi.fn()} onStartTest={vi.fn()} />));
+    };
+    const { rerender } = render(
+      wrap(<MissionCockpit appState={state} setAppState={setState} targetExam={EXAMS[0]} hasPass onOpenExam={vi.fn()} onStartTest={vi.fn()} />)
+    );
+
+    expect(screen.getByText('VIKRAM RATHORE')).toBeTruthy();
+    const input = screen.getByLabelText(/Add today's study target/i);
+    fireEvent.change(input, { target: { value: 'Finish Ray Optics Set 1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add target' }));
+
+    const targetBtn = screen.getByRole('button', { name: 'Finish Ray Optics Set 1' });
+    expect(targetBtn).toBeTruthy();
+    fireEvent.click(targetBtn);
+    expect(screen.getByText('1/1')).toBeTruthy();
+    expect(screen.getByText(/All targets completed today/i)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove target Finish Ray Optics Set 1' }));
+    expect(screen.queryByText('Finish Ray Optics Set 1')).toBeNull();
+  });
+
+  it('CustomTestBuilder allows trying built-in Starter Practice Bank when an exam has zero published Chapter Blocks', async () => {
+    const onLaunch = vi.fn();
+    render(
+      wrap(
+        <CustomTestBuilder
+          tests={[]}
+          exams={EXAMS}
+          targetExam={EXAMS[2]}
+          isDark={false}
+          hasPass={false}
+          onBack={vi.fn()}
+          onLaunchCustomTest={onLaunch}
+        />
+      )
+    );
+    expect(screen.getByText(/No Chapter Blocks published/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Try Starter Bank/i }));
+    const launchBtn = screen.getByRole('button', { name: /Start Custom Test/i });
+    fireEvent.click(launchBtn);
+    await vi.waitFor(() => expect(onLaunch).toHaveBeenCalledTimes(1));
+    const [builtTest] = onLaunch.mock.calls[0];
+    expect(builtTest.isCustomTest).toBe(true);
+    expect(builtTest.questions.length).toBeGreaterThan(0);
   });
 
   it('normalizes legacy avatar IDs to a visible 3D character portrait', () => {

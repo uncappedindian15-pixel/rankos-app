@@ -1,68 +1,33 @@
 import { useState } from 'react';
 import { m } from 'framer-motion';
 import {
-  ArrowLeft, Check, Copy, ShieldCheck, Sparkles, Crown,
-  Flame, Layers, BookOpen, FileCheck, Brain, Trophy, Lock, ArrowRight
+  ArrowLeft, Check, Copy, ShieldCheck, Crown,
+  Layers, BookOpen, FileCheck, Brain, SlidersHorizontal, Trophy, Lock, ArrowRight
 } from 'lucide-react';
 import { EXAMS } from '../../core/exams.js';
 import { ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, UltraRankEmblem } from '../../ultra/motion.jsx';
 import { TiltSpotlightCard } from '../../ultra/WarPrimitives.jsx';
 import { playTick, playChime, playSuccess } from '../../shared/sound.js';
 
-const FREE_ITEMS = [
-  'First 5 chapters · Set 1 (20-Q block) free',
-  '1 full-length CBT mock per exam',
-  '1 official PYQ shift paper per exam',
-  'First 5 chapters · formula & PYQ-trap notes',
-  'Starter flashcard decks (formulas, vocab & GK)',
+const HIGHLIGHTS = [
+  { icon: Layers, title: '83+ Chapters', sub: 'All Sets 1–5' },
+  { icon: FileCheck, title: 'Full Mocks & PYQs', sub: 'All years & shifts' },
+  { icon: SlidersHorizontal, title: 'Custom Tests', sub: 'Self-made mocks' },
+  { icon: BookOpen, title: 'Formula Notes', sub: 'EN + हिन्दी' },
+  { icon: Brain, title: 'Flashcards', sub: 'Smart recall' },
+  { icon: Trophy, title: 'Rankers Radar', sub: 'Weak-topic telemetry' },
 ];
 
-const PRO_ITEMS = [
-  'All 83+ chapters · every 20-Q mastery block (Sets 1–5)',
-  'Unlimited full-length exam-hall CBT mocks across all 5 exams',
-  'Complete PYQ Vault · every year, shift & bilingual solution',
-  'All 83+ chapter Short Notes with 10-sec tricks & PYQ traps',
-  'Every Spaced-Repetition Flashcard deck unlocked forever',
-  'Deep Topper Telemetry, Weak-Chapter Radar & Rankers Podium',
+const FREE_ROWS = [
+  'Chapters 1–5 · Set 1 free',
+  '1 Full Mock & 1 PYQ paper',
+  'Starter Notes & Flashcards',
 ];
 
-const VALUE_PILLARS = [
-  {
-    icon: Layers,
-    badge: '5 SETS × 20 Qs',
-    title: 'Complete Chapter Mastery Blocks',
-    desc: 'Unlock all 5 escalating sets per chapter — from Concept Foundation (Set 1) to Real Exam Boss Level (Set 5).',
-  },
-  {
-    icon: FileCheck,
-    badge: 'REAL EXAM CBT',
-    title: 'Full Mocks & Complete PYQ Vault',
-    desc: 'Official marking schemes (+4/-1, +3/-1, +1/0), shift-by-shift previous year papers & timed exam-hall mocks.',
-  },
-  {
-    icon: BookOpen,
-    badge: 'EN + हिन्दी',
-    title: 'Zero-Fluff Formula & Trap Notes',
-    desc: 'KaTeX formula sheets, 10-second shortcuts & PYQ examiner traps cached offline for rapid last-week revision.',
-  },
-  {
-    icon: Brain,
-    badge: 'AUTO-SYNCED',
-    title: 'Mistake Vault & 3D Flashcards',
-    desc: 'Every wrong question auto-queues into your Mistake Vault alongside spaced-repetition flashcard decks.',
-  },
-  {
-    icon: Trophy,
-    badge: 'LIVE TELEMETRY',
-    title: 'Accuracy Radar & Rankers Podium',
-    desc: 'Subject-wise readiness bars, 7-day consistency streaks, speed analytics & All-India weekly rankers.',
-  },
-  {
-    icon: ShieldCheck,
-    badge: '5 EXAMS · 1 KEY',
-    title: 'All 5 Officer Pathways + Quick-Launch',
-    desc: 'Covers AAI JE ATC, AFCAT, ICG AC, UPSC CDS & UPSC NDA — and unlocks the Center Quick-Launch Command Orb.',
-  },
+const PRO_ROWS = [
+  'Every Chapter Block (Sets 1–5)',
+  'Unlimited Mocks & PYQ Vault',
+  'All Notes, Flashcards & Custom Tests',
 ];
 
 export function PassScreen({ settings, onBack, onCheckout, hasPass = false, isOwnerBypass = false, daysLeft = 0 }) {
@@ -70,10 +35,9 @@ export function PassScreen({ settings, onBack, onCheckout, hasPass = false, isOw
   const price1y = settings?.price1y || 249;
   const perMonth3m = Math.max(1, Math.round(price3m / 3));
   const perMonth1y = Math.max(1, Math.round(price1y / 12));
-  const perDay1y = (price1y / 365).toFixed(2);
   const savePct = Math.max(10, Math.round((1 - price1y / (price3m * 4)) * 100));
 
-  const [selectedPlan, setSelectedPlan] = useState('pass_3m');
+  const [selectedPlan, setSelectedPlan] = useState('pass_1y');
   const [manualPlan, setManualPlan] = useState(null);
   const [copiedUpi, setCopiedUpi] = useState(false);
 
@@ -100,474 +64,340 @@ export function PassScreen({ settings, onBack, onCheckout, hasPass = false, isOw
       variants={BENTO_CONTAINER}
       initial="hidden"
       animate="show"
-      className="space-y-6 pb-10 max-w-4xl mx-auto"
+      className="space-y-5 pb-10 max-w-3xl mx-auto"
       aria-label="RankVolt Pass"
     >
       {/* Top Return Bar */}
-      <m.div variants={BENTO_ITEM} className="flex items-center justify-between gap-3">
+      <m.div variants={BENTO_ITEM} className="flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => { playTick(); onBack?.(); }}
-          className="rk-btn-secondary min-h-[42px] rounded-full px-4 text-xs font-extrabold inline-flex items-center gap-2"
+          className="rk-btn-secondary min-h-[40px] rounded-full px-4 text-xs font-extrabold inline-flex items-center gap-1.5"
         >
-          <ArrowLeft size={15} /> Back to training
+          <ArrowLeft size={14} /> Back
         </button>
-        <span className="rk-pill-gold px-3 py-1.5 rounded-full text-[10px] font-mono-num font-extrabold uppercase tracking-[0.18em] inline-flex items-center gap-1.5">
-          <Crown size={12} /> All 5 Officer Exams · 1 Pass
+        <span className="rk-pill-gold px-3 py-1 rounded-full text-[10px] font-mono-num font-extrabold uppercase tracking-[0.16em] inline-flex items-center gap-1.5">
+          <Crown size={11} /> 5 Exams · 1 Pass
         </span>
       </m.div>
 
       {/* ============================================================
-          CINEMATIC PASS SUBSCRIPTION POSTER (SAPPHIRE & CHAMPAGNE GOLD)
+          MINIMAL LUXURY OFFICER PASS POSTER (Clean, Calm, Low-Text)
          ============================================================ */}
       <m.section variants={BENTO_ITEM}>
         <TiltSpotlightCard
-          maxTilt={4}
-          spotlightColor="rgba(230, 190, 115, 0.20)"
-          className="rv-pass-hero rk-foil-slab p-5 sm:p-8 relative overflow-hidden"
+          maxTilt={3}
+          spotlightColor="rgba(230, 190, 115, 0.18)"
+          className="rv-pass-hero rk-foil-slab p-5 sm:p-7 relative overflow-hidden"
           style={{
-            backgroundColor: '#070B14',
+            background:
+              'radial-gradient(ellipse 75% 60% at 85% 8%, rgba(230,190,115,0.18) 0%, transparent 56%), radial-gradient(ellipse 65% 55% at 10% 95%, rgba(59,123,255,0.14) 0%, transparent 56%), linear-gradient(155deg, #090E1C 0%, #0F1A34 52%, #070A12 100%)',
             color: '#FAF8F4',
           }}
         >
-          {/* Layered Studio Poster Backdrop */}
-          <img
-            src="/art/platinum-pass-horizon.jpg"
-            alt=""
+          {/* Minimal Etched Radar Watermark */}
+          <svg
             aria-hidden="true"
-            className="absolute inset-0 w-full h-full object-cover opacity-40 pointer-events-none select-none"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background:
-                'linear-gradient(125deg, rgba(6,10,20,0.95) 0%, rgba(11,22,48,0.82) 48%, rgba(6,9,16,0.95) 100%)',
-            }}
-          />
+            viewBox="0 0 420 260"
+            fill="none"
+            className="absolute inset-0 w-full h-full pointer-events-none opacity-[0.10]"
+            preserveAspectRatio="xMaxYMin slice"
+          >
+            <circle cx="360" cy="70" r="68" stroke="#E6BE73" strokeWidth="0.8" />
+            <circle cx="360" cy="70" r="118" stroke="#E6BE73" strokeWidth="0.6" strokeDasharray="3 6" />
+            <circle cx="360" cy="70" r="172" stroke="#93C5FD" strokeWidth="0.5" />
+          </svg>
 
-          <div className="relative z-10 space-y-6">
-            {/* Poster Emblem & Headline */}
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-              <div className="space-y-3 max-w-2xl">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-[0.18em] border"
-                    style={{
-                      backgroundColor: 'rgba(230,190,115,0.16)',
-                      borderColor: 'rgba(230,190,115,0.45)',
-                      color: '#FAEAAC',
-                    }}
-                  >
-                    <Sparkles size={12} /> FOUNDING OFFICER OFFER
-                  </span>
-                  <span
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-mono-num font-extrabold uppercase tracking-[0.14em] border"
-                    style={{
-                      backgroundColor: 'rgba(37,87,245,0.20)',
-                      borderColor: 'rgba(96,165,250,0.42)',
-                      color: '#BFDBFE',
-                    }}
-                  >
-                    <Flame size={11} /> LESS THAN ₹1 / DAY
-                  </span>
-                </div>
-
-                <h1 className="font-display text-3xl sm:text-5xl font-extrabold leading-[1.06] tracking-tight text-white">
-                  One Officer Pass.{' '}
+          <div className="relative z-10 space-y-5">
+            {/* Editorial Headline */}
+            <div className="flex items-start justify-between gap-4">
+              <div className="space-y-2">
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-mono-num font-extrabold uppercase tracking-[0.2em] text-[#FAEAAC]">
+                  <UltraRankEmblem size={14} isDark /> RANKVOLT OFFICER PASS
+                </span>
+                <h1 className="font-display text-3xl sm:text-4xl font-extrabold leading-[1.06] tracking-tight text-white">
+                  One Pass.{' '}
                   <span
                     style={{
-                      background: 'linear-gradient(135deg, #FAEAAC 0%, #E6BE73 52%, #93C5FD 100%)',
+                      background: 'linear-gradient(135deg, #FFF3C4 0%, #E6BE73 100%)',
                       WebkitBackgroundClip: 'text',
                       WebkitTextFillColor: 'transparent',
                     }}
                   >
-                    Zero Ceilings.
+                    All 5 Officer Exams.
                   </span>
                 </h1>
-
-                <p className="text-sm sm:text-[15px] text-[#C8D1E6] leading-relaxed">
-                  Train for <strong className="text-white">AAI JE (ATC), AFCAT, ICG AC (CGCAT), UPSC CDS &amp; UPSC NDA</strong>{' '}
-                  with one unified subscription — every 20-Q Chapter Block, Full CBT Mock, PYQ Shift Vault, Formula Short Note &amp; Flashcard Deck unlocked.
+                <p className="text-xs sm:text-sm text-[#B8C5DC] max-w-md">
+                  Unlimited Chapter Blocks, Mocks, PYQs, Short Notes &amp; Custom Tests. One-time payment, zero AutoPay.
                 </p>
-
-                {/* Flagship Poster Metric Strip */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
-                  {[
-                    { k: '5 Exams', v: 'One Unified Key' },
-                    { k: '5×20 Qs', v: 'Chapter Mastery' },
-                    { k: 'EN / हिंदी', v: 'Bilingual CBT' },
-                    { k: '0 AutoPay', v: '1-Time Payment' },
-                  ].map((item) => (
-                    <div
-                      key={item.k}
-                      className="rounded-[14px] px-3 py-2 border bg-white/[0.06] border-white/12"
-                    >
-                      <p className="font-mono-num text-sm font-black text-[#FAEAAC]">{item.k}</p>
-                      <p className="text-[10px] font-semibold text-[#C3CBE0]">{item.v}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Collector Emblem Badge */}
-              <div
-                className="hidden sm:flex flex-col items-center justify-center w-24 h-24 rounded-[22px] border shrink-0"
-                style={{
-                  background: 'linear-gradient(145deg, rgba(22,34,64,0.92), rgba(7,10,18,0.95))',
-                  borderColor: 'rgba(230,190,115,0.46)',
-                  boxShadow: '0 20px 40px -12px rgba(0,0,0,0.85), inset 0 1px 0 rgba(250,234,172,0.3)',
-                }}
-              >
-                <UltraRankEmblem size={38} isDark />
-                <span className="mt-1 font-mono-num text-[9px] font-extrabold tracking-[0.2em] text-[#FAEAAC]">
-                  PASS 2026
-                </span>
               </div>
             </div>
 
+            {/* Active / Owner Status Capsule */}
             {hasPass ? (
               <div
                 role="status"
-                className="rounded-2xl px-4 py-3 border flex flex-wrap items-center justify-between gap-2"
+                className="rounded-2xl px-4 py-2.5 border flex flex-wrap items-center justify-between gap-2"
                 style={{
                   backgroundColor: 'rgba(16,185,129,0.14)',
-                  borderColor: 'rgba(52,211,153,0.42)',
+                  borderColor: 'rgba(52,211,153,0.38)',
                   color: '#A7F3D0',
                 }}
               >
-                <span className="text-sm font-extrabold inline-flex items-center gap-2">
-                  <ShieldCheck size={17} /> Your RankVolt Pass is active{daysLeft ? ` · ${daysLeft} days remaining` : ''}.
+                <span className="text-xs sm:text-sm font-extrabold inline-flex items-center gap-2">
+                  <ShieldCheck size={15} /> Active Pass{daysLeft ? ` · ${daysLeft} days left` : ''}
                 </span>
-                <span className="text-xs font-mono-num font-bold">ALL 5 EXAMS UNLOCKED</span>
+                <span className="text-[10px] font-mono-num font-bold tracking-wider">ALL 5 EXAMS UNLOCKED</span>
               </div>
             ) : isOwnerBypass ? (
               <div
                 role="status"
-                className="rounded-2xl px-4 py-3 border flex flex-wrap items-center justify-between gap-2"
+                className="rounded-2xl px-4 py-2.5 border flex items-center gap-2 text-xs font-bold"
                 style={{
-                  backgroundColor: 'rgba(230,190,115,0.14)',
-                  borderColor: 'rgba(230,190,115,0.42)',
+                  backgroundColor: 'rgba(230,190,115,0.12)',
+                  borderColor: 'rgba(230,190,115,0.36)',
                   color: '#FAEAAC',
                 }}
               >
-                <span className="text-xs sm:text-sm font-extrabold inline-flex items-center gap-2">
-                  <ShieldCheck size={16} /> Admin Owner Bypass Active · Non-pass students see locked Pro sets &amp; Gold PASS button ({settings?.mode || 'manual_upi'}).
-                </span>
+                <ShieldCheck size={15} className="shrink-0" />
+                <span>Admin Owner Access · Students see strict gating ({settings?.mode || 'manual_upi'})</span>
               </div>
             ) : null}
 
-            {/* 2 Interactive Luxury Pricing Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* 3 Months Pass */}
+            {/* Clean 2-Card Plan Selector */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* 3 Months */}
               <m.button
                 type="button"
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.985 }}
                 transition={ULTRA_SPRINGS.tap}
                 onClick={() => offerAction('pass_3m')}
-                className="rv-pass-offer relative rounded-[22px] p-5 text-left border transition-all flex flex-col justify-between gap-4"
+                className="rv-pass-offer rounded-[20px] p-4 sm:p-5 text-left border transition-all flex flex-col justify-between gap-4"
                 style={{
                   background:
                     selectedPlan === 'pass_3m'
-                      ? 'linear-gradient(145deg, rgba(37,87,245,0.22) 0%, rgba(12,18,34,0.92) 100%)'
+                      ? 'linear-gradient(145deg, rgba(59,123,255,0.18) 0%, rgba(12,18,34,0.92) 100%)'
                       : 'rgba(255,255,255,0.04)',
                   borderColor:
-                    selectedPlan === 'pass_3m' ? 'rgba(96,165,250,0.68)' : 'rgba(255,255,255,0.14)',
+                    selectedPlan === 'pass_3m' ? 'rgba(96,165,250,0.62)' : 'rgba(255,255,255,0.13)',
                 }}
               >
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[10px] font-mono-num font-extrabold uppercase tracking-[0.16em] text-[#93C5FD]">
-                      <s>₹499</s> · 80% OFF · SPRINT PASS
+                      3 Months · <s>₹499</s>
                     </span>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-white/10 text-white">
+                    <span className="px-2 py-0.5 rounded-full text-[9.5px] font-mono-num font-bold bg-white/10 text-white/90">
                       90 Days
                     </span>
                   </div>
                   <div className="flex items-baseline gap-2">
-                    <span className="font-mono-num text-4xl font-black text-white">₹{price3m}</span>
-                    <span className="text-xs font-bold text-[#9BA5BA]">/ 3 Months (~₹{perMonth3m}/mo)</span>
+                    <span className="font-mono-num text-3xl sm:text-4xl font-black text-white">₹{price3m}</span>
+                    <span className="text-[11px] font-semibold text-[#9BA8C2]">~₹{perMonth3m}/mo</span>
                   </div>
-                  <p className="text-xs font-semibold text-[#C3CBE0]">
-                    All 5 exams, all 20-Q blocks, Full Mocks, PYQs, Short Notes &amp; Flashcards.
-                  </p>
                 </div>
-                <span className="inline-flex items-center justify-between w-full pt-3 border-t border-white/10 text-xs font-extrabold text-[#93C5FD]">
-                  <span>Activate 3-Month Pass</span>
+                <span className="inline-flex items-center justify-between w-full pt-2.5 border-t border-white/10 text-xs font-extrabold text-[#93C5FD]">
+                  <span>Choose 3 Months</span>
                   <ArrowRight size={14} />
                 </span>
               </m.button>
 
-              {/* 1 Year Best Value Pass */}
+              {/* 1 Year Best Value */}
               <m.button
                 type="button"
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.985 }}
                 transition={ULTRA_SPRINGS.tap}
                 onClick={() => offerAction('pass_1y')}
-                className="rv-pass-offer relative rounded-[22px] p-5 text-left border-2 transition-all flex flex-col justify-between gap-4 overflow-hidden"
+                className="rv-pass-offer rounded-[20px] p-4 sm:p-5 text-left border-2 transition-all flex flex-col justify-between gap-4"
                 style={{
                   background:
-                    'linear-gradient(145deg, rgba(230,190,115,0.18) 0%, rgba(16,22,40,0.95) 60%, rgba(37,87,245,0.18) 100%)',
+                    'linear-gradient(145deg, rgba(230,190,115,0.16) 0%, rgba(13,19,36,0.95) 65%, rgba(37,87,245,0.14) 100%)',
                   borderColor: '#E6BE73',
-                  boxShadow: '0 20px 44px -14px rgba(230,190,115,0.32)',
+                  boxShadow: '0 18px 36px -16px rgba(230,190,115,0.34)',
                 }}
               >
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[10px] font-mono-num font-extrabold uppercase tracking-[0.16em] text-[#FAEAAC]">
-                      <s>₹999</s> · BEST VALUE · SAVE {savePct}%
+                      1 Year · <s>₹999</s>
                     </span>
                     <span
-                      className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold inline-flex items-center gap-1"
+                      className="px-2.5 py-0.5 rounded-full text-[9.5px] font-mono-num font-black inline-flex items-center gap-1"
                       style={{
-                        background: 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)',
+                        background: 'linear-gradient(135deg, #FFF0C2 0%, #E6BE73 100%)',
                         color: '#07090F',
                       }}
                     >
-                      <Crown size={10} /> 365 Days
+                      SAVE {savePct}%
                     </span>
                   </div>
                   <div className="flex items-baseline gap-2">
-                    <span className="font-mono-num text-4xl font-black text-[#FAEAAC]">₹{price1y}</span>
-                    <span className="text-xs font-bold text-[#D7DFEE]">/ 1 Full Year (~₹{perMonth1y}/mo)</span>
+                    <span className="font-mono-num text-3xl sm:text-4xl font-black text-[#FAEAAC]">₹{price1y}</span>
+                    <span className="text-[11px] font-semibold text-[#D7DFEE]">~₹{perMonth1y}/mo</span>
                   </div>
-                  <p className="text-xs font-semibold text-[#D7DFEE]">
-                    Just <strong className="text-[#FAEAAC]">₹{perDay1y}/day</strong> for the entire exam cycle — every upcoming paper &amp; update included.
-                  </p>
                 </div>
-                <span className="inline-flex items-center justify-between w-full pt-3 border-t border-[#E6BE73]/30 text-xs font-extrabold text-[#FAEAAC]">
-                  <span>Activate 1-Year Officer Pass</span>
+                <span className="inline-flex items-center justify-between w-full pt-2.5 border-t border-[#E6BE73]/28 text-xs font-extrabold text-[#FAEAAC]">
+                  <span>Choose 1 Year</span>
                   <ArrowRight size={14} />
                 </span>
               </m.button>
             </div>
 
-            {/* Manual UPI Flow (shown when manual_upi + upiId configured) */}
+            {/* Inline Manual UPI Instructions */}
             {manualPlan ? (
               <div
-                className="rounded-2xl p-4 sm:p-5 space-y-3 border"
+                className="rounded-2xl p-4 space-y-3 border"
                 aria-label="Manual UPI payment instructions"
                 style={{
                   backgroundColor: 'rgba(255,255,255,0.06)',
-                  borderColor: 'rgba(230,190,115,0.4)',
+                  borderColor: 'rgba(230,190,115,0.42)',
                 }}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-sm font-extrabold text-white">
-                    Pay ₹{manualPlan === 'pass_1y' ? price1y : price3m} once via UPI ({manualPlan === 'pass_1y' ? '1 Year Pass' : '3 Months Pass'})
+                  <h2 className="text-xs sm:text-sm font-extrabold text-white">
+                    Pay ₹{manualPlan === 'pass_1y' ? price1y : price3m} once via UPI
                   </h2>
                   <span className="text-[10px] font-mono-num font-bold text-[#FAEAAC]">ZERO AUTOPAY</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <code className="flex-1 min-w-0 rounded-xl px-3.5 py-2.5 text-sm font-mono-num font-extrabold bg-black/50 text-[#FAEAAC] border border-white/15">
+                  <code className="flex-1 min-w-0 rounded-xl px-3 py-2 text-xs sm:text-sm font-mono-num font-extrabold bg-black/50 text-[#FAEAAC] border border-white/15">
                     {settings.upiId}
                   </code>
                   <button
                     type="button"
                     onClick={() => { void copyUpi(); }}
-                    className="min-h-[42px] rounded-full px-4 text-xs font-extrabold inline-flex items-center gap-1.5 bg-white/10 text-white border border-white/20 hover:bg-white/15"
+                    className="min-h-[38px] rounded-full px-3.5 text-xs font-extrabold inline-flex items-center gap-1.5 bg-white/10 text-white border border-white/20 hover:bg-white/15"
                   >
-                    <Copy size={13} /> {copiedUpi ? 'Copied' : 'Copy UPI'}
+                    <Copy size={12} /> {copiedUpi ? 'Copied' : 'Copy UPI'}
                   </button>
                 </div>
                 <a
-                  className="min-h-[46px] rounded-full px-5 text-xs font-extrabold inline-flex items-center justify-center gap-2 w-full sm:w-auto"
+                  className="min-h-[42px] rounded-full px-5 text-xs font-extrabold inline-flex items-center justify-center gap-2 w-full sm:w-auto"
                   style={{
-                    background: 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)',
+                    background: 'linear-gradient(135deg, #FFF0C2 0%, #E6BE73 100%)',
                     color: '#07090F',
                   }}
                   href={`upi://pay?pa=${encodeURIComponent(settings.upiId)}&pn=RankVolt&am=${manualPlan === 'pass_1y' ? price1y : price3m}&cu=INR&tn=RankVolt%20Pass`}
                 >
-                  Continue in UPI app <ArrowRight size={14} />
+                  Continue in UPI app <ArrowRight size={13} />
                 </a>
-                <p className="text-[11px] text-[#B8C2D8]">
-                  After payment, share your UTR with the RankVolt team for fast activation. No AutoPay, no recurring deductions.
-                </p>
               </div>
             ) : null}
 
-            {/* Zero AutoPay Trust Seal */}
-            <div
-              className="rounded-2xl px-4 py-3 text-center text-xs sm:text-sm font-extrabold flex flex-wrap items-center justify-center gap-2 border"
-              style={{
-                backgroundColor: 'rgba(16,185,129,0.12)',
-                borderColor: 'rgba(52,211,153,0.34)',
-                color: '#A7F3D0',
-              }}
-            >
-              <ShieldCheck size={17} />
-              <span>One-Time Payment · Zero AutoPay · Zero Hidden Deductions · All 5 Exams Included</span>
-            </div>
+            {/* Clean Single Trust Line */}
+            <p className="text-center text-[11px] font-semibold text-[#9FDCC4] flex items-center justify-center gap-1.5">
+              <ShieldCheck size={14} className="shrink-0" />
+              <span>One-Time Payment · Zero AutoPay · Instant Activation</span>
+            </p>
           </div>
         </TiltSpotlightCard>
       </m.section>
 
       {/* ============================================================
-          6 SUBSCRIPTION BENEFITS POSTER GRID (Why Toppers Upgrade)
+          CRISP 6-ICON FEATURE STRIP (Visual, Scannable, Zero Clutter)
          ============================================================ */}
-      <m.section variants={BENTO_ITEM} className="space-y-3" aria-label="Subscription benefits">
-        <div className="flex flex-wrap items-end justify-between gap-2 px-0.5">
-          <div>
-            <p className="rk-kicker">Everything Inside RankVolt Pass</p>
-            <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[var(--rk-ink)]">
-              Built to take you from Chapter 1 to Final Merit List
-            </h2>
-          </div>
-          <span className="rk-pill-accent px-3 py-1 rounded-full text-[11px] font-mono-num font-extrabold">
-            6 Core Officer Unlocks
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {VALUE_PILLARS.map((vp) => {
-            const Icon = vp.icon;
-            return (
-              <div
-                key={vp.title}
-                className="rk-surface p-4 sm:p-5 space-y-2.5 flex flex-col justify-between transition-transform hover:-translate-y-0.5"
-              >
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="w-10 h-10 rounded-[14px] rk-pill-accent inline-flex items-center justify-center">
-                      <Icon size={17} />
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full text-[9.5px] font-mono-num font-extrabold tracking-[0.12em] uppercase rk-pill-gold">
-                      {vp.badge}
-                    </span>
-                  </div>
-                  <h3 className="font-display text-[15px] font-extrabold text-[var(--rk-ink)] leading-snug">
-                    {vp.title}
-                  </h3>
-                  <p className="text-xs text-[var(--rk-muted)] leading-relaxed">{vp.desc}</p>
-                </div>
+      <m.section variants={BENTO_ITEM} className="grid grid-cols-2 sm:grid-cols-3 gap-2.5" aria-label="Subscription benefits">
+        {HIGHLIGHTS.map((item) => {
+          const Icon = item.icon;
+          return (
+            <div key={item.title} className="rk-surface p-3.5 rounded-[18px] flex items-center gap-2.5">
+              <span className="w-9 h-9 rounded-[12px] rk-pill-gold inline-flex items-center justify-center shrink-0">
+                <Icon size={15} />
+              </span>
+              <div className="min-w-0">
+                <p className="font-display text-xs font-extrabold text-[var(--rk-ink)] truncate">{item.title}</p>
+                <p className="text-[10.5px] text-[var(--rk-muted)] truncate">{item.sub}</p>
               </div>
-            );
-          })}
-        </div>
+            </div>
+          );
+        })}
       </m.section>
 
       {/* ============================================================
-          FREE STARTER vs RANKVOLT PRO COMPARISON
+          TIGHT FREE vs PRO COMPARISON
          ============================================================ */}
       <m.section
         variants={BENTO_ITEM}
-        className="rk-surface p-5 sm:p-6 space-y-4"
+        className="grid grid-cols-1 sm:grid-cols-2 gap-3"
         aria-label="Free and Pro comparison"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <p className="rk-kicker">Transparent Access</p>
-            <h2 className="font-display text-xl font-extrabold text-[var(--rk-ink)]">
-              Start free. Upgrade when you’re ready to dominate.
-            </h2>
+        <article className="rk-surface p-4 rounded-[20px] space-y-2">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-sm font-extrabold text-[var(--rk-ink)]">Free Starter</h2>
+            <span className="text-[10px] font-mono-num font-bold text-[var(--rk-muted)]">₹0</span>
           </div>
-          <span className="rk-pill-gold px-3 py-1 rounded-full text-[11px] font-mono-num font-extrabold">
-            ~₹{perMonth1y}/month on Annual
-          </span>
-        </div>
+          {FREE_ROWS.map((row) => (
+            <p key={row} className="text-xs text-[var(--rk-muted)] flex items-center gap-2">
+              <Check size={13} className="text-[var(--rk-success)] shrink-0" />
+              <span>{row}</span>
+            </p>
+          ))}
+          <p className="text-xs text-[var(--rk-muted)] flex items-center gap-2 opacity-70">
+            <Lock size={12} className="shrink-0" />
+            <span>Chapters 6+ &amp; Sets 2–5 locked</span>
+          </p>
+        </article>
 
-        <div className="grid md:grid-cols-2 gap-4">
-          <article className="rk-surface-sunken rounded-[20px] p-4 sm:p-5 space-y-2.5 border border-[var(--rk-border)]">
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-sm font-extrabold text-[var(--rk-ink)]">Free Starter Access</h3>
-              <span className="text-[10px] font-mono-num font-bold uppercase px-2.5 py-0.5 rounded-full bg-[var(--rk-surface-1)] text-[var(--rk-muted)] border border-[var(--rk-border)]">
-                ₹0 Forever
-              </span>
-            </div>
-            <div className="space-y-2 pt-1">
-              {FREE_ITEMS.map((item) => (
-                <p key={item} className="text-xs text-[var(--rk-muted)] flex items-start gap-2">
-                  <Check size={14} className="shrink-0 mt-0.5 text-[var(--rk-success)]" />
-                  <span>{item}</span>
-                </p>
-              ))}
-              <p className="text-xs text-[var(--rk-muted)] flex items-start gap-2 opacity-75">
-                <Lock size={13} className="shrink-0 mt-0.5" />
-                <span>Chapters 6+, Blocks 2–5, Mock #2+ &amp; full PYQ Vault locked</span>
-              </p>
-            </div>
-          </article>
-
-          <article
-            className="rounded-[20px] p-4 sm:p-5 space-y-2.5 border-2 relative overflow-hidden"
-            style={{
-              background: 'linear-gradient(145deg, rgba(37,87,245,0.08) 0%, rgba(230,190,115,0.10) 100%)',
-              borderColor: 'var(--rk-gold)',
-            }}
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-sm font-extrabold text-[var(--rk-ink)] inline-flex items-center gap-1.5">
-                <Crown size={15} className="text-[var(--rk-gold)]" /> RankVolt Officer Pass
-              </h3>
-              <span className="rk-pill-gold text-[10px] font-mono-num font-extrabold px-2.5 py-0.5 rounded-full">
-                ALL 5 EXAMS
-              </span>
-            </div>
-            <div className="space-y-2 pt-1">
-              {PRO_ITEMS.map((item) => (
-                <p key={item} className="text-xs font-semibold text-[var(--rk-ink)] flex items-start gap-2">
-                  <Check size={14} className="shrink-0 mt-0.5 text-[var(--rk-accent)]" />
-                  <span>{item}</span>
-                </p>
-              ))}
-            </div>
-          </article>
-        </div>
+        <article
+          className="p-4 rounded-[20px] space-y-2 border-2"
+          style={{
+            background: 'linear-gradient(145deg, rgba(230,190,115,0.09) 0%, rgba(37,87,245,0.06) 100%)',
+            borderColor: 'rgba(230,190,115,0.65)',
+          }}
+        >
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-sm font-extrabold text-[var(--rk-ink)] inline-flex items-center gap-1.5">
+              <Crown size={14} className="text-[var(--rk-gold-ink)]" /> Officer Pass
+            </h2>
+            <span className="rk-pill-gold text-[10px] font-mono-num font-extrabold px-2 py-0.5 rounded-full">
+              ALL 5 EXAMS
+            </span>
+          </div>
+          {PRO_ROWS.map((row) => (
+            <p key={row} className="text-xs font-semibold text-[var(--rk-ink)] flex items-center gap-2">
+              <Check size={13} className="text-[var(--rk-accent)] shrink-0" />
+              <span>{row}</span>
+            </p>
+          ))}
+        </article>
       </m.section>
 
       {/* ============================================================
-          INCLUDED 5 OFFICER EXAMS STRIP
+          INCLUDED 5 EXAMS + SINGLE PRIMARY CTA
          ============================================================ */}
-      <m.section variants={BENTO_ITEM} className="rk-surface p-5 space-y-3" aria-label="Included exams">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="rk-kicker">One pass · five defence &amp; aviation pathways</h2>
-          <Trophy size={15} className="text-[var(--rk-gold)]" />
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {EXAMS.map((exam) => (
-            <span
-              key={exam.id}
-              className="rk-pill-accent px-3.5 py-1.5 rounded-full text-xs font-extrabold border"
-            >
-              {exam.name}
-            </span>
-          ))}
-        </div>
+      <m.section variants={BENTO_ITEM} className="rk-surface p-4 rounded-[20px] flex flex-wrap items-center gap-2" aria-label="Included exams">
+        <span className="text-[10px] font-mono-num font-extrabold uppercase tracking-[0.14em] text-[var(--rk-muted)] mr-1">
+          Included:
+        </span>
+        {EXAMS.map((exam) => (
+          <span
+            key={exam.id}
+            className="px-3 py-1 rounded-full text-[11px] font-extrabold bg-[var(--rk-surface-2)] border border-[var(--rk-border)] text-[var(--rk-ink)]"
+          >
+            {exam.name}
+          </span>
+        ))}
       </m.section>
 
-      {/* Bottom Primary Conversion CTA */}
-      <m.div variants={BENTO_ITEM} className="flex flex-col sm:flex-row gap-3">
+      <m.div variants={BENTO_ITEM}>
         <m.button
           type="button"
           whileHover={{ scale: 1.01 }}
-          whileTap={{ scale: 0.98 }}
+          whileTap={{ scale: 0.985 }}
           transition={ULTRA_SPRINGS.tap}
           onClick={() => offerAction('pass_3m')}
-          className="rk-btn-primary min-h-[54px] flex-1 rounded-full text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-xl"
+          className="w-full min-h-[52px] rounded-full text-sm font-extrabold inline-flex items-center justify-center gap-2 border shadow-lg"
+          style={{
+            background: 'linear-gradient(135deg, #0D1424 0%, #172546 60%, #0B1221 100%)',
+            borderColor: 'rgba(230,190,115,0.52)',
+            color: '#FAEAAC',
+          }}
         >
-          <Crown size={16} />
-          <span>{hasPass ? 'View your active Pass' : 'Unlock RankVolt Pass'}</span>
+          <Crown size={15} />
+          <span>{hasPass ? 'Pass Active · Manage' : 'Unlock RankVolt Pass'}</span>
         </m.button>
-        {!hasPass && (
-          <m.button
-            type="button"
-            whileHover={{ scale: 1.01 }}
-            whileTap={{ scale: 0.98 }}
-            transition={ULTRA_SPRINGS.tap}
-            onClick={() => offerAction('pass_1y')}
-            className="min-h-[54px] sm:w-64 rounded-full text-sm font-extrabold inline-flex items-center justify-center gap-2 border-2 transition-all"
-            style={{
-              background: 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)',
-              borderColor: '#E6BE73',
-              color: '#07090F',
-            }}
-          >
-            <Sparkles size={15} />
-            <span>Choose 1-Year Best Value</span>
-          </m.button>
-        )}
       </m.div>
     </m.main>
   );
