@@ -13,23 +13,23 @@ Only then write questions.
 Write Q1-10, run all checks of core section 6, then Q11-20 and check again, then compare the halves
 (core section 7).
 
-## Output: `content-engine/output/<slug>-set-<1|2>.json`
-A JSON array of 20 objects:
+## Output: the database (no local file)
+Write the rows directly into `content-engine/sql/insert.sql` form. Each stored question looks like:
 ```json
 {
-  "id": "icg-<short>-s<set>-q01",
+  "id": "<chapter-slug>-s<set>-q01",
   "subject": "<exact subject name from the registry>",
   "question": { "en": "...", "hi": "..." },
   "options": { "en": ["..","..","..",".."], "hi": ["..","..","..",".."] },
-  "correct": 0,
+  "correct_index": 0,
   "difficulty": "Easy | Moderate | Hard",
-  "explanation": {
+  "solution": {
     "short_trick": { "en": "...", "hi": "..." },
     "detailed": { "en": "...", "hi": "..." },
     "exam_trap": { "en": "...", "hi": "..." }
   }
 }
 ```
-`correct` is the 0-based index. `<short>` = chapter initials (e.g. `syn` → `icg-syn-s1-q01`), unique across the bank.
-Maths may use `$...$`. Upload with `content-engine/sql/insert.sql`, then run `verify.sql`.
+`correct_index` is 0-based.
+Maths may use `$...$`. After upload run `content-engine/sql/verify.sql`.
 Always `is_published = false`: the owner publishes.

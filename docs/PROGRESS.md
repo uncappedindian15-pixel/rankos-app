@@ -10,7 +10,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 1 | Reading Comprehension | reading-comprehension | - | - |
 | 2 | Cloze Test | cloze-test | - | - |
 | 3 | Vocabulary & Usage of Words | vocabulary-and-usage-of-words | - | - |
-| 4 | Synonyms & Antonyms | synonyms-and-antonyms | - | - |
+| 4 | Synonyms & Antonyms | synonyms-and-antonyms | draft | draft |
 | 5 | Idioms & Phrases | idioms-and-phrases | - | - |
 | 6 | One-Word Substitution | one-word-substitution | - | - |
 | 7 | Grammar & Parts of Speech | grammar-and-parts-of-speech | - | - |
