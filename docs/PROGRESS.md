@@ -30,7 +30,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 16 | Spelling & Unscrambling | spelling-and-unscrambling | - | - |
 | 17 | Logical Reasoning | logical-reasoning | - | - |
 | 18 | Number System, Decimals, LCM & HCF | number-system-decimals-lcm-and-hcf | - | - |
-| 19 | Ratio, Proportion & Average | ratio-proportion-and-average | - | - |
+| 19 | Ratio, Proportion & Average | ratio-proportion-and-average | draft | draft |
 | 20 | Percentage, Profit-Loss & Expenditure | percentage-profit-loss-and-expenditure | live | live |
 | 21 | Simple & Compound Interest | simple-and-compound-interest | - | - |
 | 22 | Time & Work | time-and-work | - | - |
