@@ -176,6 +176,105 @@
 }
 
 /* ================================================================
+   SIGNATURE ACCENT SKIN STUDIO (Zero Orange · 3 Precious Luxury Alloys)
+   - sapphire (default): Royal Sapphire & Champagne Gold
+   - emerald:            Rolex Emerald & Brushed Titanium
+   - amethyst:           Midnight Amethyst & Icy Platinum
+   ================================================================ */
+:root {
+  --rk-terracotta: var(--rk-accent);
+  --rk-terracotta-deep: var(--rk-accent-deep);
+  --rk-terracotta-soft: var(--rk-accent-soft);
+  --rk-terracotta-border: var(--rk-accent-border);
+}
+
+[data-accent="emerald"] {
+  --rk-accent: #047857;
+  --rk-accent-deep: #065F46;
+  --rk-accent-soft: rgba(4, 120, 87, 0.10);
+  --rk-accent-border: rgba(4, 120, 87, 0.30);
+  --rk-terracotta: #047857;
+  --rk-terracotta-deep: #065F46;
+  --rk-terracotta-soft: rgba(4, 120, 87, 0.10);
+  --rk-terracotta-border: rgba(4, 120, 87, 0.30);
+  --rk-action-soft: rgba(4, 120, 87, 0.09);
+  --rk-action-border: rgba(4, 120, 87, 0.28);
+  --rk-gold: #0F766E;
+  --rk-gold-bright: #14B8A6;
+  --rk-gold-ink: #0F524C;
+  --rk-gold-soft: #E6F7F4;
+  --rk-gold-border: rgba(15, 118, 110, 0.30);
+}
+
+[data-theme="dark"][data-accent="emerald"] {
+  --rk-action: #34D399;
+  --rk-action-hover: #6EE7B7;
+  --rk-action-text: #041510;
+  --rk-action-ink: #6EE7B7;
+  --rk-action-soft: rgba(52, 211, 153, 0.14);
+  --rk-action-border: rgba(52, 211, 153, 0.36);
+  --rk-accent: #34D399;
+  --rk-accent-deep: #10B981;
+  --rk-accent-soft: rgba(52, 211, 153, 0.13);
+  --rk-accent-border: rgba(52, 211, 153, 0.34);
+  --rk-terracotta: #34D399;
+  --rk-terracotta-deep: #10B981;
+  --rk-terracotta-soft: rgba(52, 211, 153, 0.13);
+  --rk-terracotta-border: rgba(52, 211, 153, 0.34);
+  --rk-gold: #CBD5E1;
+  --rk-gold-bright: #F1F5F9;
+  --rk-gold-ink: #E2E8F0;
+  --rk-gold-soft: rgba(203, 213, 225, 0.13);
+  --rk-gold-border: rgba(203, 213, 225, 0.32);
+  --rk-border: rgba(52, 211, 153, 0.13);
+  --rk-border-strong: rgba(52, 211, 153, 0.28);
+  --rk-glass-border: rgba(52, 211, 153, 0.24);
+}
+
+[data-accent="amethyst"] {
+  --rk-accent: #6D28D9;
+  --rk-accent-deep: #5B21B6;
+  --rk-accent-soft: rgba(109, 40, 217, 0.10);
+  --rk-accent-border: rgba(109, 40, 217, 0.28);
+  --rk-terracotta: #6D28D9;
+  --rk-terracotta-deep: #5B21B6;
+  --rk-terracotta-soft: rgba(109, 40, 217, 0.10);
+  --rk-terracotta-border: rgba(109, 40, 217, 0.28);
+  --rk-action-soft: rgba(109, 40, 217, 0.09);
+  --rk-action-border: rgba(109, 40, 217, 0.28);
+  --rk-gold: #7C3AED;
+  --rk-gold-bright: #A78BFA;
+  --rk-gold-ink: #5B21B6;
+  --rk-gold-soft: #F3EEFF;
+  --rk-gold-border: rgba(124, 58, 237, 0.28);
+}
+
+[data-theme="dark"][data-accent="amethyst"] {
+  --rk-action: #C4B5FD;
+  --rk-action-hover: #DDD6FE;
+  --rk-action-text: #0C071A;
+  --rk-action-ink: #DDD6FE;
+  --rk-action-soft: rgba(196, 181, 253, 0.14);
+  --rk-action-border: rgba(196, 181, 253, 0.38);
+  --rk-accent: #A78BFA;
+  --rk-accent-deep: #7C3AED;
+  --rk-accent-soft: rgba(167, 139, 250, 0.14);
+  --rk-accent-border: rgba(167, 139, 250, 0.34);
+  --rk-terracotta: #A78BFA;
+  --rk-terracotta-deep: #7C3AED;
+  --rk-terracotta-soft: rgba(167, 139, 250, 0.14);
+  --rk-terracotta-border: rgba(167, 139, 250, 0.34);
+  --rk-gold: #D8CCF8;
+  --rk-gold-bright: #F5F3FF;
+  --rk-gold-ink: #EDE9FE;
+  --rk-gold-soft: rgba(216, 204, 248, 0.13);
+  --rk-gold-border: rgba(216, 204, 248, 0.32);
+  --rk-border: rgba(167, 139, 250, 0.14);
+  --rk-border-strong: rgba(167, 139, 250, 0.30);
+  --rk-glass-border: rgba(167, 139, 250, 0.25);
+}
+
+/* ================================================================
    TYPOGRAPHY & SCALE
    ================================================================ */
 html, body {
@@ -375,6 +474,31 @@ html, body {
   background-size: 100% 100%, 100% 100%, 26px 26px;
 }
 
+.rankvolt-root[data-accent="emerald"] {
+  background-image:
+    radial-gradient(1080px 460px at 50% -90px, rgba(4, 120, 87, 0.11), transparent 68%),
+    radial-gradient(560px 340px at 85% 6%, rgba(15, 118, 110, 0.07), transparent 65%),
+    radial-gradient(rgba(11, 18, 33, 0.04) 1px, transparent 1px);
+}
+.rankvolt-root[data-theme="dark"][data-accent="emerald"] {
+  background-image:
+    radial-gradient(1100px 500px at 50% -110px, rgba(52, 211, 153, 0.12), transparent 66%),
+    radial-gradient(680px 420px at 88% 12%, rgba(203, 213, 225, 0.08), transparent 65%),
+    radial-gradient(rgba(52, 211, 153, 0.045) 1px, transparent 1px);
+}
+.rankvolt-root[data-accent="amethyst"] {
+  background-image:
+    radial-gradient(1080px 460px at 50% -90px, rgba(109, 40, 217, 0.11), transparent 68%),
+    radial-gradient(560px 340px at 85% 6%, rgba(124, 58, 237, 0.07), transparent 65%),
+    radial-gradient(rgba(11, 18, 33, 0.04) 1px, transparent 1px);
+}
+.rankvolt-root[data-theme="dark"][data-accent="amethyst"] {
+  background-image:
+    radial-gradient(1100px 500px at 50% -110px, rgba(167, 139, 250, 0.14), transparent 66%),
+    radial-gradient(680px 420px at 88% 12%, rgba(216, 204, 248, 0.08), transparent 65%),
+    radial-gradient(rgba(167, 139, 250, 0.05) 1px, transparent 1px);
+}
+
 /* Matte Hardware Micro Film-Grain (2.4% Photographic Anodized Texture) */
 .rankvolt-root::before {
   content: '';
@@ -535,8 +659,7 @@ html, body {
     transparent 100%
   );
   transform: translateX(-140%) skewX(-24deg);
-  /* Static sheen: avoid a permanent compositor layer on mid-range phones. */
-  display: none;
+  animation: rk-metal-sheen 7.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 [data-perf="lite"] .rk-titanium-card::after,
@@ -565,6 +688,22 @@ html, body {
   overflow: hidden;
 }
 
+[data-accent="emerald"] .rk-foil-slab {
+  border-color: rgba(52, 211, 153, 0.45);
+  box-shadow:
+    inset 0 1.5px 0 rgba(209, 250, 229, 0.34),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.85),
+    0 28px 60px -18px rgba(4, 21, 16, 0.88);
+}
+
+[data-accent="amethyst"] .rk-foil-slab {
+  border-color: rgba(167, 139, 250, 0.46);
+  box-shadow:
+    inset 0 1.5px 0 rgba(237, 233, 254, 0.36),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.85),
+    0 28px 60px -18px rgba(12, 7, 26, 0.90);
+}
+
 .rk-foil-slab::after {
   content: '';
   position: absolute;
@@ -581,7 +720,7 @@ html, body {
     transparent 100%
   );
   transform: translateX(-145%) skewX(-22deg);
-  display: none;
+  animation: rk-metal-sheen 9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 [data-lite="true"] .rk-foil-slab::after {
@@ -591,7 +730,9 @@ html, body {
 
 /* Desktop Floating Left OS Rail — VisionOS Liquid Glass */
 .rk-os-rail {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(244, 247, 253, 0.98) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(244, 247, 253, 0.86) 100%);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
   border: 1px solid rgba(255, 255, 255, 0.95);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 1),

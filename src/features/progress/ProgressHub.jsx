@@ -198,17 +198,17 @@ async function renderShareCard(stats) {
   }
   const font = '"Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, sans-serif';
   const bg = ctx.createLinearGradient(0, 0, 0, 1350);
-  bg.addColorStop(0, '#111713');
-  bg.addColorStop(1, '#1A231D');
+  bg.addColorStop(0, '#070910');
+  bg.addColorStop(1, '#0F1422');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, 1080, 1350);
   const glow = ctx.createRadialGradient(540, 420, 40, 540, 420, 520);
-  glow.addColorStop(0, 'rgba(214,255,66,0.22)');
-  glow.addColorStop(1, 'rgba(214,255,66,0)');
+  glow.addColorStop(0, 'rgba(230, 190, 115,0.22)');
+  glow.addColorStop(1, 'rgba(230, 190, 115,0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, 1080, 1350);
 
-  ctx.fillStyle = '#D6FF42';
+  ctx.fillStyle = '#E6BE73';
   ctx.font = `800 52px ${font}`;
   ctx.fillText('RankVolt', 80, 120);
   ctx.fillStyle = '#9AA6BF';

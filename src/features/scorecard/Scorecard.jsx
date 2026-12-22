@@ -72,27 +72,27 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
 
       // Deep NOVA Obsidian background
       const bgGrad = ctx.createLinearGradient(0, 0, 1080, 620);
-      bgGrad.addColorStop(0, '#111713');
-      bgGrad.addColorStop(0.55, '#1A231D');
-      bgGrad.addColorStop(1, '#141B16');
+      bgGrad.addColorStop(0, '#070910');
+      bgGrad.addColorStop(0.55, '#0F1422');
+      bgGrad.addColorStop(1, '#090D18');
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, 1080, 620);
 
       // Ambient Champagne Gold + Sapphire Studio Halos
       const goldHalo = ctx.createRadialGradient(890, 140, 20, 890, 140, 340);
-      goldHalo.addColorStop(0, 'rgba(214, 255, 66, 0.22)');
-      goldHalo.addColorStop(1, 'rgba(214, 255, 66, 0)');
+      goldHalo.addColorStop(0, 'rgba(230, 190, 115, 0.22)');
+      goldHalo.addColorStop(1, 'rgba(230, 190, 115, 0)');
       ctx.fillStyle = goldHalo;
       ctx.fillRect(0, 0, 1080, 620);
 
       const blueHalo = ctx.createRadialGradient(160, 520, 20, 160, 520, 320);
-      blueHalo.addColorStop(0, 'rgba(88, 129, 35, 0.14)');
-      blueHalo.addColorStop(1, 'rgba(88, 129, 35, 0)');
+      blueHalo.addColorStop(0, 'rgba(59, 123, 255, 0.14)');
+      blueHalo.addColorStop(1, 'rgba(59, 123, 255, 0)');
       ctx.fillStyle = blueHalo;
       ctx.fillRect(0, 0, 1080, 620);
 
       // Brushed Metallic Gold Outer Frame
-      ctx.strokeStyle = 'rgba(214, 255, 66, 0.36)';
+      ctx.strokeStyle = 'rgba(230, 190, 115, 0.36)';
       ctx.lineWidth = 2;
       ctx.strokeRect(24, 24, 1032, 572);
 
@@ -102,36 +102,36 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
       ctx.lineTo(58, 56);
       ctx.lineTo(98, 56);
       ctx.closePath();
-      ctx.strokeStyle = '#D6FF42';
+      ctx.strokeStyle = '#E6BE73';
       ctx.lineWidth = 2.6;
       ctx.stroke();
 
-      ctx.fillStyle = '#D6FF42';
+      ctx.fillStyle = '#E6BE73';
       ctx.font = 'bold 20px sans-serif';
       ctx.fillText('RankVolt  •  PERFORMANCE TROPHY', 114, 82);
 
       // Top-Right Percentile Pill
       const estBand = scorePct >= 90 ? 'TOP 1% PACE' : scorePct >= 80 ? 'TOP 5% ZONE' : scorePct >= 68 ? 'TOP 15% PACE' : `${scorePct}% SCORE`;
-      ctx.fillStyle = 'rgba(214, 255, 66, 0.12)';
+      ctx.fillStyle = 'rgba(230, 190, 115, 0.12)';
       ctx.fillRect(838, 52, 184, 38);
-      ctx.strokeStyle = 'rgba(214, 255, 66, 0.34)';
+      ctx.strokeStyle = 'rgba(230, 190, 115, 0.34)';
       ctx.lineWidth = 1.5;
       ctx.strokeRect(838, 52, 184, 38);
-      ctx.fillStyle = '#F2F6EA';
+      ctx.fillStyle = '#FAF8F4';
       ctx.font = 'bold 16px sans-serif';
       ctx.fillText(estBand, 864, 77);
 
       // Test Title
-      ctx.fillStyle = '#F2F6EA';
+      ctx.fillStyle = '#FAF8F4';
       ctx.font = 'bold 38px sans-serif';
       ctx.fillText((attempt.testTitle || 'Mock Test').slice(0, 42), 58, 152);
 
       // 4 Sculpted Crystal Telemetry Cards
       const cards = [
-        { label: 'FINAL SCORE', val: `${score} / ${maxScore}`, accent: '#F2F6EA' },
-        { label: 'PERCENTAGE', val: `${scorePct}%`, accent: '#D6FF42' },
+        { label: 'FINAL SCORE', val: `${score} / ${maxScore}`, accent: '#FAF8F4' },
+        { label: 'PERCENTAGE', val: `${scorePct}%`, accent: '#E6BE73' },
         { label: 'ACCURACY', val: `${accuracy}%`, accent: '#34D399' },
-        { label: 'AVG SPEED', val: `${avgTimeSec}s / Q`, accent: '#86BFB0' }
+        { label: 'AVG SPEED', val: `${avgTimeSec}s / Q`, accent: '#60A5FA' }
       ];
       cards.forEach((item, i) => {
         const x = 58 + i * 246;
@@ -140,7 +140,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
         ctx.lineWidth = 1.2;
         ctx.strokeRect(x, 206, 226, 168);
-        ctx.fillStyle = '#9AA89B';
+        ctx.fillStyle = '#9BA3B5';
         ctx.font = 'bold 15px sans-serif';
         ctx.fillText(item.label, x + 22, 248);
         ctx.fillStyle = item.accent;
@@ -165,7 +165,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
       ctx.font = 'bold 21px sans-serif';
       ctx.fillText(`Correct: ${correct}    •    Wrong: ${wrong}    •    Skipped: ${skipped}`, 58, 476);
 
-      ctx.fillStyle = '#D6FF42';
+      ctx.fillStyle = '#E6BE73';
       ctx.font = 'bold 18px sans-serif';
       ctx.fillText(`Practice free CBT Mocks & PYQs at ${window.location.host}`, 58, 548);
 
@@ -193,49 +193,49 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
       const scoreValue = `${score} / ${maxScore}`;
 
       const background = ctx.createLinearGradient(0, 0, 1080, 1920);
-      background.addColorStop(0, '#111713');
-      background.addColorStop(0.48, '#1A231D');
-      background.addColorStop(1, '#101712');
+      background.addColorStop(0, '#070910');
+      background.addColorStop(0.48, '#0F1422');
+      background.addColorStop(1, '#06080F');
       ctx.fillStyle = background;
       ctx.fillRect(0, 0, 1080, 1920);
       const goldHalo = ctx.createRadialGradient(840, 300, 20, 840, 300, 560);
-      goldHalo.addColorStop(0, 'rgba(214,255,66,0.22)');
-      goldHalo.addColorStop(1, 'rgba(214,255,66,0)');
+      goldHalo.addColorStop(0, 'rgba(230, 190, 115,0.22)');
+      goldHalo.addColorStop(1, 'rgba(230, 190, 115,0)');
       ctx.fillStyle = goldHalo;
       ctx.fillRect(0, 0, 1080, 1920);
       const sapphireHalo = ctx.createRadialGradient(170, 1500, 30, 170, 1500, 520);
-      sapphireHalo.addColorStop(0, 'rgba(88,129,35,0.18)');
-      sapphireHalo.addColorStop(1, 'rgba(88,129,35,0)');
+      sapphireHalo.addColorStop(0, 'rgba(59, 123, 255,0.18)');
+      sapphireHalo.addColorStop(1, 'rgba(59, 123, 255,0)');
       ctx.fillStyle = sapphireHalo;
       ctx.fillRect(0, 0, 1080, 1920);
 
-      ctx.strokeStyle = 'rgba(214,255,66,0.36)';
+      ctx.strokeStyle = 'rgba(230, 190, 115,0.36)';
       ctx.lineWidth = 3;
       ctx.strokeRect(30, 30, 1020, 1860);
-      ctx.fillStyle = '#D6FF42';
+      ctx.fillStyle = '#E6BE73';
       ctx.font = 'bold 24px sans-serif';
       ctx.fillText('RankVolt  •  PERFORMANCE TROPHY', 72, 112);
-      ctx.fillStyle = '#F2F6EA';
+      ctx.fillStyle = '#FAF8F4';
       ctx.font = 'bold 56px sans-serif';
       ctx.fillText(examName.slice(0, 24), 72, 255);
-      ctx.fillStyle = '#CBD5C7';
+      ctx.fillStyle = '#C3CBE0';
       ctx.font = '28px sans-serif';
       ctx.fillText('Your next rank starts with this attempt.', 72, 315);
 
       ctx.fillStyle = 'rgba(255,255,255,0.055)';
       ctx.fillRect(72, 410, 936, 410);
-      ctx.strokeStyle = 'rgba(214,255,66,0.28)';
+      ctx.strokeStyle = 'rgba(230, 190, 115,0.28)';
       ctx.strokeRect(72, 410, 936, 410);
-      ctx.fillStyle = '#D6FF42';
+      ctx.fillStyle = '#E6BE73';
       ctx.font = 'bold 26px sans-serif';
       ctx.fillText('RANK / PERCENTILE', 120, 485);
-      ctx.fillStyle = '#F2F6EA';
+      ctx.fillStyle = '#FAF8F4';
       ctx.font = 'bold 92px sans-serif';
       ctx.fillText(`${scorePct}%`, 120, 610);
       ctx.fillStyle = '#C5D2E8';
       ctx.font = 'bold 29px sans-serif';
       ctx.fillText(scoreValue, 120, 680);
-      ctx.fillStyle = '#9AA89B';
+      ctx.fillStyle = '#9BA3B5';
       ctx.font = '24px sans-serif';
       ctx.fillText(scorePct >= 90 ? 'Top 1% pace' : scorePct >= 80 ? 'Top 5% zone' : 'Keep climbing — every review compounds.', 120, 742);
 
@@ -252,10 +252,10 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
         ctx.fillRect(x, y, 432, 170);
         ctx.strokeStyle = 'rgba(255,255,255,0.12)';
         ctx.strokeRect(x, y, 432, 170);
-        ctx.fillStyle = '#9AA89B';
+        ctx.fillStyle = '#9BA3B5';
         ctx.font = 'bold 21px sans-serif';
         ctx.fillText(label, x + 28, y + 48);
-        ctx.fillStyle = index === 0 ? '#34D399' : '#F2F6EA';
+        ctx.fillStyle = index === 0 ? '#34D399' : '#FAF8F4';
         ctx.font = 'bold 38px sans-serif';
         ctx.fillText(value, x + 28, y + 112);
       });
@@ -273,13 +273,13 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
       ctx.fillStyle = '#D1D7E3';
       ctx.font = 'bold 26px sans-serif';
       ctx.fillText(`${correct || 0} correct  •  ${wrong || 0} wrong  •  ${skipped || 0} skipped`, barX, 1490);
-      ctx.fillStyle = '#D6FF42';
+      ctx.fillStyle = '#E6BE73';
       ctx.font = 'bold 23px sans-serif';
       ctx.fillText('Share your climb with your study circle', 72, 1665);
-      ctx.fillStyle = '#CBD5C7';
+      ctx.fillStyle = '#C3CBE0';
       ctx.font = '23px sans-serif';
       ctx.fillText('Practice free CBT mocks and PYQs at RankVolt', 72, 1720);
-      ctx.fillStyle = '#86BFB0';
+      ctx.fillStyle = '#60A5FA';
       ctx.font = 'bold 20px sans-serif';
       ctx.fillText(deepLink, 72, 1780);
 
@@ -573,7 +573,7 @@ export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMista
                   / {maxScore}
                 </span>
               </div>
-              <p className="text-xs font-semibold text-[#F2F6EA]">{percentileLabel}</p>
+              <p className="text-xs font-semibold text-[#FAF8F4]">{percentileLabel}</p>
             </div>
           </div>
 

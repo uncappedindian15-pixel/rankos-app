@@ -5,8 +5,17 @@ import { LoginScreen } from '../features/auth/LoginScreen.jsx';
 import { ExamPicker } from '../features/auth/ExamPicker.jsx';
 import { formatOAuthCallbackError, getOAuthCallbackError, hasOAuthCallbackParams, stripOAuthCallbackParams } from '../features/auth/oauthCallback.js';
 import { getBrowserEnv } from '../utils/browserEnv';
-import { ScrollToTopPill, SculptedEmptyState, AppToast } from '../design-system/primitives.jsx';
+import { ScrollToTopPill, SculptedEmptyState } from '../design-system/primitives.jsx';
 import { playTick } from '../shared/sound.js';
+import { RichMathText, getBilingualText } from '../shared/content.jsx';
+import { UltraBootSplash } from '../ultra/BootSplash.jsx';
+import { DynamicIslandToast } from '../ultra/CollectorOverlays.jsx';
+import { UltraCommandPalette } from '../ultra/CommandPalette.jsx';
+import {
+  UltraFocusTimerScreen,
+  UltraSpeedBlitzScreen,
+  UltraLeaderboardScreen,
+} from '../ultra/ArcadeAndFocus.jsx';
 import { EXAMS, EXAM_IDS } from '../core/exams.js';
 import { classifyCompletion } from '../core/rank.js';
 import { resolveAccess, subscriptionState } from '../core/pass.js';
@@ -72,6 +81,9 @@ import {
   Scale,
   Smartphone,
   ShieldCheck,
+  Zap,
+  Clock,
+  Trophy,
 } from 'lucide-react';
 
 const UI_I18N = {
@@ -99,6 +111,14 @@ function getISOWeekKey(date = new Date()) {
   const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
   const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
   return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+}
+
+function getWeeklyResetCountdown() {
+  const now = new Date();
+  const day = now.getDay(); // 0 = Sun ... 6 = Sat
+  const daysToMon = day === 0 ? 1 : 8 - day;
+  const hrsLeft = Math.max(1, 24 - now.getHours());
+  return daysToMon > 1 ? `in ${daysToMon - 1}d ${hrsLeft}h` : `in ${hrsLeft}h`;
 }
 
 
@@ -217,7 +237,7 @@ function createFreshUserProgress() {
     weekKey: getISOWeekKey(),
     focusSessionsCompleted: 0,
     bestBlitzXp: 0,
-    avatarId: 'monogram',
+    avatarId: 'sky_fox',
     baseSolvedOffset: 0
   };
 }
@@ -597,6 +617,20 @@ export default function App() {
   const [activeNoteId, setActiveNoteId] = useState(null);
   const [showAvatarPicker, setShowAvatarPicker] = useState(false);
   const [showQuickSearch, setShowQuickSearch] = useState(false);
+  const [cloudLeaderboard, setCloudLeaderboard] = useState([]);
+  const [accentSkin, setAccentSkin] = useState(() => {
+    try {
+      const saved = window.localStorage.getItem('rankvolt_accent_skin');
+      return ['sapphire', 'emerald', 'amethyst'].includes(saved) ? saved : 'sapphire';
+    } catch {
+      return 'sapphire';
+    }
+  });
+  const handleChangeAccentSkin = useCallback((nextSkin) => {
+    const valid = ['sapphire', 'emerald', 'amethyst'].includes(nextSkin) ? nextSkin : 'sapphire';
+    setAccentSkin(valid);
+    try { window.localStorage.setItem('rankvolt_accent_skin', valid); } catch {}
+  }, []);
   const [globalAnnouncement, setGlobalAnnouncement] = useState(null);
   const [dismissedAnnouncementId, setDismissedAnnouncementId] = useState(null);
 
@@ -1798,10 +1832,72 @@ export default function App() {
     });
   };
 
+  // Global ⌘K / Ctrl+K Spotlight Command Palette shortcut
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && appState.user && !activeSession) {
+        e.preventDefault();
+        setShowQuickSearch((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [appState.user, activeSession]);
+
+  // Hydrate live Supabase leaderboard whenever the Olympic Podium view opens
+  useEffect(() => {
+    if (specialView !== 'leaderboard' || !appState.user) return undefined;
+    let alive = true;
+    dbService.fetchLeaderboard().then((rows) => {
+      if (alive && Array.isArray(rows)) setCloudLeaderboard(rows);
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, [specialView, appState.user]);
+
+  const awardArcadeXp = useCallback((delta, toastMessage) => {
+    const gain = Math.max(0, Number(delta) || 0);
+    if (!gain) return;
+    const curWeek = getISOWeekKey();
+    setAppState((prev) => {
+      const nextXp = (prev.xp || 0) + gain;
+      const baseWeekly = prev.weekKey === curWeek ? (prev.weeklyXp || 0) : 0;
+      const nextState = {
+        ...prev,
+        xp: nextXp,
+        weeklyXp: baseWeekly + gain,
+        weekKey: curWeek,
+      };
+      if (prev.user?.uid && cloudStatus === 'live') {
+        dbService.saveUserProfile(prev.user.uid, nextState);
+      }
+      return nextState;
+    });
+    if (toastMessage) showToast(toastMessage, 'success');
+  }, [cloudStatus, showToast]);
+
+  const openPowerTool = useCallback((toolId, payload) => {
+    setIsDrawerOpen(false);
+    setQuickLaunchOpen(false);
+    if (toolId === 'revise') {
+      selectPrimaryTab('revise');
+      return;
+    }
+    if (toolId === 'note' && payload?.examId) {
+      openExamSurface(payload.examId, 'notes');
+      if (payload.noteId) setActiveNoteId(payload.noteId);
+      return;
+    }
+    if (['blitz', 'focus', 'leaderboard', 'pass'].includes(toolId)) {
+      resetSubviewState();
+      setIsAdminMode(false);
+      setSpecialView(toolId);
+    }
+  }, [openExamSurface, resetSubviewState, selectPrimaryTab]);
+
   // ================================================================
   // RENDER ROOT (CALM vs REWARD MOOD + MOTIONCONFIG FOR LITE/REDUCED)
   // ================================================================
-  const currentMood = activeSession || (!selectedExamId && !specialView && !isAdminMode && activeTab === 'revise')
+  const currentMood = activeSession || (!selectedExamId && !specialView && !isAdminMode && activeTab === 'revise') || specialView === 'focus'
     ? 'calm'
     : scorecardAttempt
       ? 'reward'
@@ -1812,8 +1908,7 @@ export default function App() {
     <MotionConfig reducedMotion={appState.liteMode ? 'always' : 'user'}>
     <div
       data-theme={appState.theme}
-      data-design="voltage"
-      data-accent="soft"
+      data-accent={accentSkin}
       data-lite={appState.liteMode ? "true" : "false"}
       data-lang={uiLang}
       data-mood={currentMood}
@@ -1824,17 +1919,9 @@ export default function App() {
       <NetworkStatus />
       <BrowserEnvBanner env={browserEnv} isDark={isDark} />
 
-      {/* Identity gate: OAuth exchange / profile hydration → full-screen loader. */}
+      {/* Identity gate: OAuth exchange / profile hydration → NOVA / Platinum boot stage. */}
       {identityLoading ? (
-        <div className="rk-preboot" role="status" aria-live="polite" aria-label="Loading RankVolt">
-          <div className="rk-preboot-emblem">
-            <svg width="40" height="40" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <path d="M27.5 4L10 27h11L18.5 44 38 20H26.5L27.5 4Z" fill="#F8E2A8" stroke="#E6BE73" strokeWidth="2" strokeLinejoin="round" />
-            </svg>
-          </div>
-          <div style={{ fontSize: 20, fontWeight: 800, letterSpacing: '0.14em' }}>RankVolt</div>
-          <div className="rk-preboot-bar"></div>
-        </div>
+        <UltraBootSplash isDark={isDark} />
       ) : !appState.user ? (
         <LoginScreen
           isDark={isDark}
@@ -1908,6 +1995,7 @@ export default function App() {
               tUi={tUi}
               onSelectTab={selectPrimaryTab}
               onOpenDrawer={() => setIsDrawerOpen(true)}
+              onOpenTool={openPowerTool}
             />
           )}
 
@@ -1927,6 +2015,8 @@ export default function App() {
             onOpenDrawer={() => setIsDrawerOpen(true)}
             onSelectTab={selectPrimaryTab}
             onOpenTargetPicker={() => setShowTargetPicker(true)}
+            onOpenSearch={() => setShowQuickSearch(true)}
+            onOpenLeaderboard={() => openPowerTool('leaderboard')}
             onToggleUiLang={toggleUiLang}
             onToggleTheme={toggleTheme}
             onToggleAdmin={() => {
@@ -1958,7 +2048,42 @@ export default function App() {
           >
             {previewAsFreeStudent ? <div className="rk-inset rounded-2xl px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-2" role="status"><span className="text-xs font-extrabold">FREE STUDENT PREVIEW · content gates are active</span><button type="button" className="rk-btn-primary rounded-full px-4 min-h-[38px] text-xs font-extrabold" onClick={() => { setPreviewAsFreeStudent(false); setIsAdminMode(true); }}>Return to Admin</button></div> : null}
             <SectionErrorBoundary>
-            {specialView === 'pass' ? (
+            {specialView === 'blitz' ? (
+              <UltraSpeedBlitzScreen
+                tests={appState.tests}
+                targetExam={targetExam}
+                isDark={isDark}
+                onBack={() => setSpecialView(null)}
+                onAwardXp={(earned) => awardArcadeXp(earned, `+${earned} XP · Speed Blitz!`)}
+                RichMathTextComponent={RichMathText}
+                getBilingualText={getBilingualText}
+              />
+            ) : specialView === 'focus' ? (
+              <UltraFocusTimerScreen
+                sessionsCompleted={appState.focusSessions || 0}
+                isDark={isDark}
+                onBack={() => setSpecialView(null)}
+                onSessionComplete={() => {
+                  setAppState((prev) => ({
+                    ...prev,
+                    focusSessions: (prev.focusSessions || 0) + 1,
+                  }));
+                  awardArcadeXp(25, 'Focus Sprint Complete! +25 XP');
+                }}
+              />
+            ) : specialView === 'leaderboard' ? (
+              <UltraLeaderboardScreen
+                appState={appState}
+                cloudLeaderboard={cloudLeaderboard}
+                rankTier={rankTier}
+                targetExam={targetExam}
+                isDark={isDark}
+                onBack={() => setSpecialView(null)}
+                onLaunchBlitz={() => setSpecialView('blitz')}
+                helpers={{ getISOWeekKey, getWeeklyResetCountdown }}
+                CharacterAvatarComponent={CharacterAvatar}
+              />
+            ) : specialView === 'pass' ? (
               <PassScreen
                 settings={passSettings}
                 hasPass={subscriptionState(mySubscription).status === 'active'}
@@ -2062,6 +2187,9 @@ export default function App() {
                 isDark={isDark}
                 uiLang={uiLang}
                 onOpenExam={openExamSurface}
+                onOpenTool={openPowerTool}
+                rankTier={rankTier}
+                showToast={showToast}
                 onOpenPass={() => { resetSubviewState(); setSpecialView('pass'); }}
                 passSettings={passSettings}
                 showPassPromo={previewAsFreeStudent || (!isOwner && subscriptionState(mySubscription).status !== 'active')}
@@ -2110,7 +2238,13 @@ export default function App() {
                 attempts={appState.attempts}
                 targetExamId={appState.targetExamId}
                 isDark={isDark}
-                onOpenExam={(examId, innerTab = 'pyq') => openExamSurface(examId, innerTab || 'pyq')}
+                onOpenExam={(examId, innerTab = 'pyq', folder = null) => openExamSurface(examId, innerTab || 'pyq', folder)}
+                onSetTarget={(examId) => {
+                  const found = appState.exams.find((e) => e.id === examId);
+                  setAppState((prev) => ({ ...prev, targetExamId: examId, hasSelectedExam: true }));
+                  if (found) showToast(`Active exam set to ${found.name}`, 'success');
+                }}
+                onBack={() => selectPrimaryTab('home')}
               />
             ) : activeTab === 'revise' ? (
               <ReviseSuperHub
@@ -2174,6 +2308,8 @@ export default function App() {
                 isDark={isDark}
                 uiLang={uiLang}
                 liteMode={appState.liteMode}
+                accentSkin={accentSkin}
+                onChangeAccentSkin={handleChangeAccentSkin}
                 onToggleTheme={toggleTheme}
                 onToggleUiLang={toggleUiLang}
                 onToggleLiteMode={toggleLiteMode}
@@ -2182,6 +2318,7 @@ export default function App() {
                 onViewAttempt={(attempt) => setScorecardAttempt(attempt)}
                 onOpenAvatarPicker={() => setShowAvatarPicker(true)}
                 onOpenPass={() => { resetSubviewState(); setSpecialView('pass'); }}
+                onOpenLeaderboard={() => openPowerTool('leaderboard')}
                 onOpenLegal={(which) => setLegalModal(which)}
                 onLaunchWeakDrill={(weakTopic) => {
                   const qs = appState.tests
@@ -2281,6 +2418,7 @@ export default function App() {
                 open={quickLaunchOpen}
                 onClose={() => setQuickLaunchOpen(false)}
                 isDark={isDark}
+                targetExam={targetExam}
                 unfinishedTest={unfinishedTest}
                 mistakesCount={appState.mistakes.length}
                 onResumeUnfinished={() => {
@@ -2288,6 +2426,13 @@ export default function App() {
                   const t = appState.tests.find((x) => x.id === unfinishedTest.testId);
                   if (t) startTestSession(t, unfinishedTest.mode || 'timed', 'home', unfinishedTest);
                 }}
+                onDiscard={() => {
+                  try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
+                  offlineCache.clearActiveTest();
+                  setUnfinishedTest(null);
+                }}
+                onOpenExam={openExamSurface}
+                onOpenTool={openPowerTool}
                 onGoRevise={() => selectPrimaryTab('revise')}
                 onOpenTargetPicker={() => setShowTargetPicker(true)}
               />
@@ -2423,6 +2568,9 @@ export default function App() {
                   <div className="space-y-1">
                     <p className="px-3 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--rk-muted)]">Power Tools &amp; Revision</p>
                     {[
+                      { label: '60-Sec Speed Blitz', icon: Zap, active: specialView === 'blitz', badge: 'XP', onClick: () => { playTick(); openPowerTool('blitz'); } },
+                      { label: 'Focus Chamber (Pomodoro)', icon: Clock, active: specialView === 'focus', badge: '+25', onClick: () => { playTick(); openPowerTool('focus'); } },
+                      { label: 'Weekly Rankers Podium', icon: Trophy, active: specialView === 'leaderboard', badge: null, onClick: () => { playTick(); openPowerTool('leaderboard'); } },
                       { label: 'Mistake Vault', icon: AlertTriangle, active: activeTab === 'revise' && reviseSegment === 'mistakes' && !specialView, badge: appState.mistakes.length > 0 ? String(appState.mistakes.length) : null, onClick: () => { playTick(); selectPrimaryTab('revise'); } },
                     ].map((row) => {
                       const Icon = row.icon;
@@ -2671,8 +2819,28 @@ export default function App() {
         }}
         onDismiss={dismissInstallSheet}
       />
+      {/* RAYCAST / SPOTLIGHT ⌘K COMMAND PALETTE */}
+      <UltraCommandPalette
+        open={showQuickSearch}
+        onClose={() => setShowQuickSearch(false)}
+        exams={appState.exams}
+        tests={appState.tests}
+        notes={appState.notes}
+        targetExam={targetExam}
+        isDark={isDark}
+        examChapterRegistry={EXAM_CHAPTER_REGISTRY}
+        getTestQuestionCount={getTestQuestionCount}
+        onJumpExam={(examId) => openExamSurface(examId, 'mock')}
+        onJumpChapter={(examId, subject, slug) => {
+          setWorkspaceJump({ examId, subject, slug, at: Date.now() });
+          openExamSurface(examId, 'mock', 'chapter');
+        }}
+        onStartTest={(test, mode) => startTestSession(test, mode, 'home')}
+        onJumpTool={openPowerTool}
+      />
+
       {/* APPLE DYNAMIC ISLAND ANIMATED TOAST CAPSULE */}
-      <AppToast toast={toast} />
+      <DynamicIslandToast toast={toast} isDark={isDark} />
     </div>
     </MotionConfig>
     </AppStateProvider>
