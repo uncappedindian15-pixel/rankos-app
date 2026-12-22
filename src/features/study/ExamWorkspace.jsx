@@ -19,7 +19,7 @@ import {
   CheckCircle2, Eye, EyeOff, Lightbulb, AlertTriangle, Lock, RotateCcw,
   Target, Crown, ArrowRight,
 } from 'lucide-react';
-import { PAPERS } from '../../core/exams.js';
+import { SYLLABUS_SUMMARY, PAPERS } from '../../core/exams.js';
 import {
   CHAPTER_SET_LADDER, getChapterRegistryForExam, getRegistryChaptersTotal,
   matchItemToChapter, normalizeChapterKey, extractChapterSetNumber,
@@ -617,6 +617,7 @@ function BlocksPillar({
   searchQuery, setSearchQuery, catalogEmpty, isOwner, onOpenOwnerStudio,
   onStartTest, onViewAttempt,
 }) {
+  const setsPerChapter = SYLLABUS_SUMMARY[exam?.id]?.setsPerChapter || 5;
   const subjectEntries = useMemo(
     () => (Array.isArray(registry?.subjects) ? registry.subjects : []),
     [registry]
@@ -675,7 +676,7 @@ function BlocksPillar({
       const bn = derivedBlockNumber(t);
       if (!byBlock.has(bn)) byBlock.set(bn, t);
     }
-    const maxBlock = Math.max(CHAPTER_SET_LADDER.length, ...Array.from(byBlock.keys()));
+    const maxBlock = Math.max(setsPerChapter, ...Array.from(byBlock.keys()));
     const ladder = [];
     for (let b = 1; b <= maxBlock; b += 1) {
       const meta = CHAPTER_SET_LADDER[b - 1] || { set: b, name: `Block ${b}`, level: 'Mastery', tone: 'gold' };
@@ -908,7 +909,7 @@ function BlocksPillar({
             const chapterNum = idx + 1;
             const list = byChapter.get(key) || [];
             const done = list.filter((t) => attempts.some((a) => a.testId === t.id)).length;
-            const totalSlots = Math.max(5, list.length);
+            const totalSlots = Math.max(setsPerChapter, list.length);
             const hasFreeStarter = chapterNum <= 5;
             const displayTitle = localizeChapter(ch, contentLang);
 
@@ -960,7 +961,7 @@ function BlocksPillar({
                       )}
                       {hasPass ? (
                         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold rk-pill-success">
-                          All 5 Sets Unlocked
+                          All {setsPerChapter} Sets Unlocked
                         </span>
                       ) : hasFreeStarter ? (
                         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold rk-pill-success">
@@ -1006,7 +1007,7 @@ function BlocksPillar({
                     })}
                   </span>
                   <span className="font-mono-num text-[11px] font-extrabold text-[var(--rk-muted)] shrink-0">
-                    {list.length > 0 ? `${done}/${totalSlots} sets` : '5 sets · 100 Qs'}
+                    {list.length > 0 ? `${done}/${totalSlots} sets` : `${setsPerChapter} sets · ${setsPerChapter * 20} Qs`}
                   </span>
                 </span>
               </m.button>

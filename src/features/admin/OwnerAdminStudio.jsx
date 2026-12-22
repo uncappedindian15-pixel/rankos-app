@@ -1081,9 +1081,8 @@ export function OwnerAdminStudio({
                 )}
                 {(() => {
                   const previewTest = bulkSummary.list[previewTestIdx] || bulkSummary.list[0];
-                  const previewQs = previewTest.questions.slice(0, 5);
-                  const hiddenCount = previewTest.questions.length - previewQs.length;
-                  return (
+                  const previewQs = previewTest.questions;
+                                    return (
                     <>
                       <div className="p-3 rounded-2xl pill-ice">
                         <p className="text-xs font-extrabold">{previewTest.title}</p>
@@ -1102,14 +1101,10 @@ export function OwnerAdminStudio({
                             ))}
                           </div>
                           <div className="pill-mint rounded-xl p-2 text-[11px] font-semibold"><strong>{previewLang === 'hi' ? 'ट्रिक:' : 'Trick:'}</strong> <RichMathText text={getBilingualText(q.solution.short_trick, previewLang)} /></div>
+                          <div className="rk-sol-blue rounded-xl p-2 text-[11px] font-semibold whitespace-pre-line"><strong>{previewLang === 'hi' ? 'विस्तृत हल:' : 'Explanation:'}</strong> <RichMathText text={getBilingualText(q.solution.detailed, previewLang)} /></div>
                           <div className="pill-coral rounded-xl p-2 text-[11px] font-semibold"><strong>{previewLang === 'hi' ? 'जाल (Trap):' : 'Trap:'}</strong> <RichMathText text={getBilingualText(q.solution.exam_trap, previewLang)} /></div>
                         </div>
                       ))}
-                      {hiddenCount > 0 && (
-                        <div className="text-center py-2 text-[11px] font-bold opacity-70">
-                          + {hiddenCount} more validated questions in this test
-                        </div>
-                      )}
                     </>
                   );
                 })()}
@@ -1687,7 +1682,7 @@ export function QuickEditModal({ editingItem, setEditingItem, onSave, saving = f
               </select>
             </div>
             {(['short_trick', 'detailed', 'exam_trap']).map((solKey) => {
-              const labelMap = { short_trick: '10-Second Short Trick', detailed: 'Detailed Solution', exam_trap: 'Common Exam Trap' };
+              const labelMap = { short_trick: 'Quick Trick', detailed: 'Detailed Solution', exam_trap: 'Common Exam Trap' };
               const val = q.solution[solKey];
               if (val && typeof val === 'object') {
                 return (
@@ -1749,7 +1744,7 @@ export function QuickEditModal({ editingItem, setEditingItem, onSave, saving = f
             <textarea id="quick-section-concept" value={sec.core_concept} onChange={(e) => updateSec((x) => { x.core_concept = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
           </div>
           <div>
-            <label htmlFor="quick-section-short-trick" className="text-[11px] font-bold uppercase opacity-75">10-Second Short Trick</label>
+            <label htmlFor="quick-section-short-trick" className="text-[11px] font-bold uppercase opacity-75">Quick Trick</label>
             <textarea id="quick-section-short-trick" value={sec.short_trick} onChange={(e) => updateSec((x) => { x.short_trick = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
           </div>
           <div>

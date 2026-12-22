@@ -1040,6 +1040,17 @@ html, body {
   border: 1px solid var(--rk-success-border);
 }
 
+.rk-sol-blue {
+  background-color: #eaf2ff;
+  color: #12356b;
+  border: 1px solid #b7d0f7;
+}
+[data-theme="dark"] .rk-sol-blue {
+  background-color: #10213d;
+  color: #cfe0ff;
+  border-color: #2c4a7c;
+}
+
 .pill-coral {
   background-color: var(--rk-danger-soft);
   color: var(--rk-danger-ink);
