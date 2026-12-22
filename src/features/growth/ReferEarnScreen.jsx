@@ -103,7 +103,7 @@ export function ReferEarnScreen({
     return Math.ceil((ms - Date.now()) / 86400000);
   }, [proExpiryIso]);
 
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://rankos-in.vercel.app';
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://rankvolt.vercel.app';
   const shareLinks = useMemo(() => buildReferralShareLinks(origin, code), [origin, code]);
   const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 

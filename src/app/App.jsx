@@ -1276,6 +1276,28 @@ export default function App() {
     showToast('Your personal data exported (.json)', 'success');
   };
 
+  const handleGoogleIdToken = async (credential, rawNonce) => {
+    if (googleSigningIn) return false;
+    setGoogleSigningIn(true);
+    setGoogleSignInError('');
+    try {
+      const userObj = await authService.signInWithGoogleIdToken(credential, rawNonce);
+      if (userObj && (userObj.uid || userObj.email)) {
+        setAppState((prev) => (prev.user?.uid === userObj.uid ? prev : { ...prev, user: userObj }));
+        showToast(`Signed in as ${userObj.firstName || 'Aspirant'}`, 'success');
+        return true;
+      }
+      setGoogleSignInError('Google sign-in did not return an account session. Please try again.');
+      return false;
+    } catch (err) {
+      const code = err?.code || '';
+      setGoogleSignInError(formatOAuthCallbackError({ error_code: code, message: err?.message }));
+      return false;
+    } finally {
+      setGoogleSigningIn(false);
+    }
+  };
+
   const handleGoogleSignIn = async () => {
     if (googleSigningIn) return;
     setGoogleSigningIn(true);
@@ -2043,6 +2065,7 @@ export default function App() {
           isDark={isDark}
           onToggleTheme={toggleTheme}
           onGoogleSignIn={handleGoogleSignIn}
+          onGoogleIdToken={handleGoogleIdToken}
           signingIn={googleSigningIn}
           authError={googleSignInError}
           onOpenLegal={(which) => setLegalModal(which)}

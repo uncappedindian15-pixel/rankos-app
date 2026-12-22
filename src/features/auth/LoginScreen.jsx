@@ -1,9 +1,16 @@
+import { useEffect, useRef, useState } from 'react';
 import { m } from 'framer-motion';
 import { ShieldCheck, Target, Layers, Sparkles, AlertCircle, Sun, Moon } from 'lucide-react';
 import { EXAMS } from '../../core/exams.js';
 import { ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, UltraRankEmblem, EclipseHalo } from '../../ultra/motion.jsx';
 import { TiltSpotlightCard } from '../../ultra/WarPrimitives.jsx';
 import { playTick } from '../../shared/sound.js';
+import {
+  computeGisButtonWidth,
+  generateGoogleNoncePair,
+  getConfiguredGoogleClientId,
+  loadGoogleGsiScript,
+} from './googleGis.js';
 
 function GoogleGlyph() {
   return (
@@ -22,6 +29,8 @@ export function LoginScreen({
   onToggleTheme,
   onGoogleLogin,
   onGoogleSignIn,
+  onGoogleIdToken,
+  googleClientId,
   authLoading = false,
   signingIn = false,
   authError = '',
@@ -31,11 +40,150 @@ export function LoginScreen({
   const isDark = typeof isDarkProp === 'boolean' ? isDarkProp : theme === 'dark';
   const resolvedTheme = isDark ? 'dark' : 'light';
   const busy = Boolean(authLoading || signingIn);
-  const triggerGoogle = onGoogleSignIn || onGoogleLogin;
+  const triggerGoogleRedirect = onGoogleSignIn || onGoogleLogin;
+
+  const resolvedClientId = String(googleClientId ?? getConfiguredGoogleClientId()).trim();
+  const gisEnabled = Boolean(resolvedClientId && typeof onGoogleIdToken === 'function');
+
+  const [gisStatus, setGisStatus] = useState(gisEnabled ? 'loading' : 'disabled');
+  const [localError, setLocalError] = useState('');
+  const [nonceEpoch, setNonceEpoch] = useState(0);
+
+  const gisButtonHostRef = useRef(null);
+  const nonceRef = useRef(null);
+  const promptedRef = useRef(false);
+  const onGoogleIdTokenRef = useRef(onGoogleIdToken);
+  onGoogleIdTokenRef.current = onGoogleIdToken;
+
+  useEffect(() => {
+    if (!gisEnabled) {
+      setGisStatus('disabled');
+      return undefined;
+    }
+
+    let cancelled = false;
+    let resizeTimer = null;
+    let activeGoogleIdApi = null;
+
+    const renderOfficialButton = (googleIdApi) => {
+      const host = gisButtonHostRef.current;
+      if (!host || !googleIdApi?.renderButton) return;
+      const measuredWidth = host.parentElement?.clientWidth || host.clientWidth || 280;
+      const width = computeGisButtonWidth(measuredWidth);
+      host.innerHTML = '';
+      googleIdApi.renderButton(host, {
+        type: 'standard',
+        theme: isDark ? 'filled_black' : 'outline',
+        size: 'large',
+        text: 'continue_with',
+        shape: 'pill',
+        logo_alignment: 'left',
+        width,
+      });
+    };
+
+    const initializeGis = async () => {
+      try {
+        const googleIdApi = await loadGoogleGsiScript();
+        if (cancelled) return;
+
+        const noncePair = await generateGoogleNoncePair();
+        if (cancelled) return;
+
+        activeGoogleIdApi = googleIdApi;
+        nonceRef.current = noncePair;
+
+        googleIdApi.initialize({
+          client_id: resolvedClientId,
+          nonce: noncePair.hashedNonce,
+          use_fedcm_for_prompt: true,
+          ux_mode: 'popup',
+          callback: async (response) => {
+            const activeRawNonce = nonceRef.current?.rawNonce || '';
+            // Consume nonce immediately so the same pair can never be replayed.
+            nonceRef.current = null;
+
+            const credential = String(response?.credential || '').trim();
+            if (!credential || !activeRawNonce) {
+              setLocalError('Google did not return a sign-in token. Please try again.');
+              setNonceEpoch((prev) => prev + 1);
+              return;
+            }
+
+            setLocalError('');
+            try {
+              const ok = await onGoogleIdTokenRef.current(credential, activeRawNonce);
+              if (!ok && !cancelled) {
+                setNonceEpoch((prev) => prev + 1);
+              }
+            } catch {
+              if (!cancelled) {
+                setNonceEpoch((prev) => prev + 1);
+              }
+            }
+          },
+        });
+
+        renderOfficialButton(googleIdApi);
+        if (!cancelled) setGisStatus('ready');
+
+        // Offer One Tap / FedCM once on initial mount without throwing if blocked.
+        if (!promptedRef.current && typeof googleIdApi.prompt === 'function') {
+          promptedRef.current = true;
+          try {
+            googleIdApi.prompt();
+          } catch {
+            // FedCM/One Tap unavailable or blocked — official GIS button remains active.
+          }
+        }
+      } catch {
+        if (!cancelled) {
+          nonceRef.current = null;
+          setGisStatus('unavailable');
+        }
+      }
+    };
+
+    void initializeGis();
+
+    const handleResize = () => {
+      if (!activeGoogleIdApi) return;
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        if (!cancelled && activeGoogleIdApi) {
+          try {
+            renderOfficialButton(activeGoogleIdApi);
+          } catch {
+            // Ignore transient resize errors.
+          }
+        }
+      }, 150);
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(resizeTimer);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [gisEnabled, resolvedClientId, isDark, nonceEpoch]);
+
+  useEffect(() => {
+    return () => {
+      try {
+        window.google?.accounts?.id?.cancel?.();
+      } catch {
+        // Ignore cleanup errors if GIS never initialized.
+      }
+    };
+  }, []);
+
+  const displayedError = authError || localError;
+  const showGisFlow = gisEnabled && (gisStatus === 'loading' || gisStatus === 'ready');
 
   return (
     <div
-      className="rankvolt-root login-canvas min-h-[100dvh] w-full flex flex-col justify-between p-4 sm:p-6 lg:p-8"
+      className="rankvolt-root login-canvas min-h-[100dvh] w-full flex flex-col justify-between p-4 sm:p-6 lg:p-8 overflow-x-hidden"
       data-theme={resolvedTheme}
     >
       {/* Top Minimal Brand Bar */}
@@ -214,7 +362,7 @@ export function LoginScreen({
                 </div>
               </div>
 
-              {authError && (
+              {displayedError && (
                 <div
                   role="alert"
                   className="rounded-[16px] p-3.5 border flex items-start gap-2.5 text-xs"
@@ -226,11 +374,14 @@ export function LoginScreen({
                 >
                   <AlertCircle size={16} className="shrink-0 mt-0.5" />
                   <div className="flex-1 min-w-0 space-y-1.5">
-                    <p className="font-bold leading-snug">{authError}</p>
-                    {onClearError && (
+                    <p className="font-bold leading-snug">{displayedError}</p>
+                    {(onClearError || localError) && (
                       <button
                         type="button"
-                        onClick={onClearError}
+                        onClick={() => {
+                          setLocalError('');
+                          onClearError?.();
+                        }}
                         className="underline font-extrabold text-[11px]"
                       >
                         Dismiss
@@ -240,29 +391,83 @@ export function LoginScreen({
                 </div>
               )}
 
-              <m.button
-                type="button"
-                disabled={busy}
-                whileHover={busy ? undefined : { scale: 1.015 }}
-                whileTap={busy ? undefined : { scale: 0.97 }}
-                transition={ULTRA_SPRINGS.tap}
-                onClick={() => { playTick(); triggerGoogle?.(); }}
-                className="w-full min-h-[56px] px-5 rounded-full font-extrabold text-[15px] flex items-center justify-center gap-3 shadow-xl transition-all disabled:opacity-60"
-                style={{
-                  background: isDark
-                    ? 'linear-gradient(135deg, #F8E2A8 0%, #E6BE73 100%)'
-                    : 'linear-gradient(135deg, #0D1424 0%, #16223C 68%, #0B1221 100%)',
-                  color: isDark ? '#07090F' : '#FFFFFF',
-                  boxShadow: isDark
-                    ? '0 16px 34px -10px rgba(230,190,115,0.48)'
-                    : '0 16px 34px -12px rgba(11,18,33,0.48)',
-                }}
-              >
-                <span className="w-8 h-8 rounded-full bg-white flex items-center justify-center shrink-0 shadow-sm">
-                  <GoogleGlyph />
-                </span>
-                <span>{busy ? 'Connecting to Google…' : 'Continue with Google'}</span>
-              </m.button>
+              {showGisFlow ? (
+                <div className="w-full flex flex-col items-center space-y-3">
+                  <div
+                    className="relative w-full max-w-[360px] min-h-[44px] flex items-center justify-center overflow-hidden rounded-full"
+                    aria-busy={busy || gisStatus === 'loading'}
+                  >
+                    <div
+                      ref={gisButtonHostRef}
+                      data-testid="google-gis-button-host"
+                      className="w-full flex items-center justify-center"
+                      style={{
+                        opacity: busy ? 0.55 : 1,
+                        pointerEvents: busy ? 'none' : 'auto',
+                      }}
+                    />
+                    {gisStatus === 'loading' && (
+                      <div
+                        className="absolute inset-0 flex items-center justify-center gap-2.5 rounded-full text-[13px] font-bold border"
+                        style={{
+                          background: isDark ? '#151B2B' : '#FFFFFF',
+                          borderColor: isDark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.14)',
+                          color: 'var(--rk-ink)',
+                        }}
+                      >
+                        <span className="inline-block w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" />
+                        <span>Loading Google Sign-In…</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {busy && (
+                    <p className="text-[11.5px] font-bold text-[var(--rk-muted)] text-center">
+                      Signing you in securely…
+                    </p>
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => { playTick(); triggerGoogleRedirect?.(); }}
+                    className="text-[11.5px] font-semibold underline underline-offset-4 text-[var(--rk-muted)] hover:text-[var(--rk-ink)] bg-transparent border-0 cursor-pointer transition-colors disabled:opacity-50 text-center"
+                  >
+                    Trouble signing in? Continue via browser redirect
+                  </button>
+                </div>
+              ) : (
+                <div className="w-full space-y-2">
+                  <m.button
+                    type="button"
+                    disabled={busy}
+                    whileHover={busy ? undefined : { scale: 1.015 }}
+                    whileTap={busy ? undefined : { scale: 0.97 }}
+                    transition={ULTRA_SPRINGS.tap}
+                    onClick={() => { playTick(); triggerGoogleRedirect?.(); }}
+                    className="w-full min-h-[56px] px-5 rounded-full font-extrabold text-[15px] flex items-center justify-center gap-3 shadow-xl transition-all disabled:opacity-60"
+                    style={{
+                      background: isDark
+                        ? 'linear-gradient(135deg, #F8E2A8 0%, #E6BE73 100%)'
+                        : 'linear-gradient(135deg, #0D1424 0%, #16223C 68%, #0B1221 100%)',
+                      color: isDark ? '#07090F' : '#FFFFFF',
+                      boxShadow: isDark
+                        ? '0 16px 34px -10px rgba(230,190,115,0.48)'
+                        : '0 16px 34px -12px rgba(11,18,33,0.48)',
+                    }}
+                  >
+                    <span className="w-8 h-8 rounded-full bg-white flex items-center justify-center shrink-0 shadow-sm">
+                      <GoogleGlyph />
+                    </span>
+                    <span>{busy ? 'Connecting to Google…' : 'Continue with Google'}</span>
+                  </m.button>
+                  {gisEnabled && gisStatus === 'unavailable' && (
+                    <p className="text-[11px] text-center text-[var(--rk-muted)]">
+                      Using secure browser redirect for this device.
+                    </p>
+                  )}
+                </div>
+              )}
 
               <div className="rounded-[16px] px-3.5 py-2.5 rk-surface-sunken flex items-center justify-between gap-2 text-[11px]">
                 <span className="font-bold text-[var(--rk-ink-2)]">

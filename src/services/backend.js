@@ -11,7 +11,7 @@
  *  - Attempts/mistakes/profile writes are scoped to `auth.uid()` by RLS.
  *  - Leaderboard goes through the privacy-safe `get_leaderboard` RPC (no emails).
  */
-import { getSupabase, initializeAuth as initializeSupabaseAuth, signInWithGoogle as supabaseSignInWithGoogle, getAuthSession, getAccessToken, onAuthStateChange as supabaseOnAuthStateChange, signOut as supabaseSignOut, fetchProfile, saveProfilePatch, setProfileXp, addProfileXp, isOwnerEmail, OWNER_EMAIL } from '../lib/supabase';
+import { getSupabase, initializeAuth as initializeSupabaseAuth, signInWithGoogle as supabaseSignInWithGoogle, signInWithGoogleIdToken as supabaseSignInWithGoogleIdToken, getAuthSession, getAccessToken, onAuthStateChange as supabaseOnAuthStateChange, signOut as supabaseSignOut, fetchProfile, saveProfilePatch, setProfileXp, addProfileXp, isOwnerEmail, OWNER_EMAIL } from '../lib/supabase';
 import {
   getCachedTestPayload,
   setCachedTestPayload,
@@ -280,6 +280,10 @@ const authService = {
     await supabaseSignInWithGoogle();
     const session = await getAuthSession();
     return session?.user ? this.normalizeUser(session.user) : null;
+  },
+  async signInWithGoogleIdToken(idToken, rawNonce) {
+    const result = await supabaseSignInWithGoogleIdToken(idToken, rawNonce);
+    return result?.user ? this.normalizeUser(result.user) : null;
   },
   async checkRedirectResult() {
     const session = await getAuthSession();

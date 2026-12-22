@@ -73,6 +73,12 @@ export function formatOAuthCallbackError(error) {
   if (code.includes('redirect') || code.includes('unauthorized-domain') || /redirect.{0,40}(not allowed|invalid|unauthorized)|redirect_uri/.test(description)) {
     return 'This site is not allowed for Google sign-in. Open RankVolt from its official website and retry.';
   }
+  if (code.includes('nonce') || /nonce/.test(description)) {
+    return 'Google sign-in security check expired. Please tap Continue with Google again.';
+  }
+  if (code.includes('invalid-id-token') || code.includes('bad_id_token') || /invalid.*id.*token|audience mismatch/.test(description)) {
+    return 'Google sign-in token could not be verified. Please try again or continue via browser redirect.';
+  }
   if (code.includes('email_not_confirmed') || code.includes('signup_disabled')) {
     return 'This Google account could not be signed in. Please contact support.';
   }

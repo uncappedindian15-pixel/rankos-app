@@ -112,7 +112,7 @@ export function PartnersAdminPanel({ showToast }) {
   };
 
   const copyPartnerLink = async (partner) => {
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://rankos-in.vercel.app';
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://rankvolt.vercel.app';
     const url = `${origin}/?ref=${encodeURIComponent(partner.partner_code)}`;
     try {
       await navigator.clipboard.writeText(url);

@@ -6,6 +6,7 @@
 export const FREE_REFERRAL_DAYS_CAP = 60;
 export const REFERRAL_MILESTONE_TARGET = 5;
 export const PARTNER_MIN_PAYOUT_INR = 200;
+export const DEFAULT_APP_ORIGIN = 'https://rankvolt.vercel.app';
 
 export function normalizeGrowthCode(raw) {
   const clean = String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
@@ -119,7 +120,7 @@ export function mergeEffectiveSubscription(subscription, proExpiresAt, nowMs = D
 }
 
 export function buildReferralShareLinks(origin, code) {
-  const safeOrigin = String(origin || 'https://rankos-in.vercel.app').replace(/\/+$/, '');
+  const safeOrigin = String(origin || DEFAULT_APP_ORIGIN).replace(/\/+$/, '');
   const cleanCode = normalizeGrowthCode(code);
   const url = cleanCode ? `${safeOrigin}/?ref=${encodeURIComponent(cleanCode)}` : safeOrigin;
   const message = `Hey! I'm practicing AAI JE ATC, AFCAT, CDS, NDA & ICG PYQs on RankVolt. Join using my link to unlock an instant 3-Day Free Pro Trial: ${url}`;

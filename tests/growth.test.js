@@ -88,11 +88,13 @@ test('mergeEffectiveSubscription activates Pro from profiles.pro_expires_at and 
 });
 
 test('buildReferralShareLinks constructs exact /?ref=CODE, WhatsApp, and Telegram share URLs', () => {
-  const links = buildReferralShareLinks('https://rankos-in.vercel.app/', 'rv7x9k2');
-  assert.equal(links.url, 'https://rankos-in.vercel.app/?ref=RV7X9K2');
+  const links = buildReferralShareLinks('https://rankvolt.vercel.app/', 'rv7x9k2');
+  assert.equal(links.url, 'https://rankvolt.vercel.app/?ref=RV7X9K2');
   assert.match(links.whatsappUrl, /^https:\/\/wa\.me\/\?text=/);
   assert.match(links.whatsappUrl, /RV7X9K2/);
   assert.match(links.telegramUrl, /^https:\/\/t\.me\/share\/url\?url=/);
+  const fallbackLinks = buildReferralShareLinks('', 'rv7x9k2');
+  assert.equal(fallbackLinks.url, 'https://rankvolt.vercel.app/?ref=RV7X9K2');
   assert.equal(FREE_REFERRAL_DAYS_CAP, 60);
   assert.equal(PARTNER_MIN_PAYOUT_INR, 200);
 });

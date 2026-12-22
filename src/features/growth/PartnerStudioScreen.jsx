@@ -66,7 +66,7 @@ export function PartnerStudioScreen({ onBack, showToast }) {
   const payouts = useMemo(() => (Array.isArray(data?.payouts) ? data.payouts : []), [data]);
 
   const tierInfo = useMemo(() => getPartnerTierInfo(stats.total_sales || 0), [stats.total_sales]);
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://rankos-in.vercel.app';
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://rankvolt.vercel.app';
   const trackingLink = partner?.partner_code ? `${origin}/?ref=${encodeURIComponent(partner.partner_code)}` : '';
   const pendingPayout = Number(stats.pending_payout) || 0;
   const readyForSunday = pendingPayout >= PARTNER_MIN_PAYOUT_INR;
