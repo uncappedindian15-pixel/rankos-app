@@ -5,17 +5,19 @@ This repo is public: never commit secrets, user data, or unpublished question co
 
 ## On every new chat / "next"
 
-1. Read this file, `PROGRESS.md`, and `ICG-content-plan.md`.
+1. Read this file, `PROGRESS.md`, `ICG-BLUEPRINT.md` and `ICG-content-plan.md`.
 2. Check the database (Supabase project `rankvolt`, ref `abqhlzkrbrgoyzsbmwel`):
    `select slug, chapter, total_questions, is_published from tests where exam_id='icg-cgcat' order by created_at;`
-3. Take the first unfinished set in `PROGRESS.md` (all Set 1 and Set 2 of a chapter, chapter order by exam priority).
+3. Take the next unfinished set in `PROGRESS.md`, chapters in blueprint tier order A → B → C → S (finish both sets of a chapter).
 4. After each batch: update `PROGRESS.md`, commit, push, and merge to `main` so the next chat sees it.
 
 ## Owner's rules
 
 - ICG Assistant Commandant (`icg-cgcat`) only, one exam at a time.
 - Order: chapter sets (2 × 20 Q per chapter) → full mocks → PYQs → short notes → flashcards.
-- Quality first; level must match the real paper (direct, easy to moderate, speed oriented).
+- Quantity matters a lot. "Quality" means a high chance of the question type appearing in the exam, not hardness,
+  plus good solutions. Level must match the real paper (direct, easy to moderate, speed oriented).
+- Quality must stay the same from the first chapter to the last.
 - The owner cannot check questions. Verification is the agent's job: no wrong question or answer.
 - Solutions have 3 coloured blocks and stay short: (1) `short_trick`: trick or memory trick, else a one-line direct way;
   (2) `detailed`: explanation and concept; (3) `exam_trap`: where students go wrong.
@@ -31,6 +33,17 @@ This repo is public: never commit secrets, user data, or unpublished question co
   Publish it only after approval (Admin Studio → Manage → Publish).
 - Plan targets: chapter sets about 24 Dec – 5 Jan, then mocks, PYQs, notes and flashcards by about 15 Jan (targets, not guarantees).
 - Short notes are single-language today; a Hindi toggle needs a code change.
+
+## Keeping quality constant (every batch)
+
+- At most 2 sets (40 Q) per "next". Finish and verify one set before writing the next.
+- Before writing, reread the chapter's row in `ICG-BLUEPRINT.md`. Cover every model-paper type listed there first
+  (about 12 of 20 in Set 1), then other syllabus types. Vary the pattern, not just the numbers.
+- Save the set as JSON outside the repo, run `node scripts/check-set.mjs set.json [earlier sets]`, upload only on OK.
+- After upload, check for repeats across the database:
+  `select q->'question'->>'en', count(*) from test_payloads p, jsonb_array_elements(p.questions_json) q group by 1 having count(*)>1;`
+- Note: the pilot percentage set was made before the blueprint. Its Set 2 must cover percent relations between
+  numbers, chained percentages, percentage simplification and salary comparison chains.
 
 ## How to upload a set
 
