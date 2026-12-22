@@ -655,11 +655,13 @@ export function CustomTestBuilder({
   };
 
   const examMarking = useMemo(() => {
-    const scheme = activeExam?.marking || getMarkingScheme(selectedExamId);
+    // One paper's marking per test: follow the paper with the most selected questions.
+    const main = subjectCatalog.reduce((best, x) => ((clampedCounts[x.key] || 0) > (clampedCounts[best?.key] || 0) ? x : best), null);
+    const scheme = activeExam?.marking || getMarkingScheme(selectedExamId, null, main?.name);
     const positive = Number(scheme?.correct ?? scheme?.positive ?? 1) || 1;
     const negative = useOfficialNegative ? Number(scheme?.wrong ?? scheme?.negative ?? 0) || 0 : 0;
     return { positive, negative };
-  }, [activeExam, selectedExamId, useOfficialNegative]);
+  }, [activeExam, selectedExamId, useOfficialNegative, subjectCatalog, clampedCounts]);
 
   const handleGenerateAndStart = async () => {
     if (building) return;

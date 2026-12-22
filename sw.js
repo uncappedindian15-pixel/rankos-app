@@ -1,7 +1,7 @@
 // RankVolt shell cache — bump on release; activation purges every other
 // cache so installed PWAs take the latest shell after an update.
-// v9-prod: canonical unhashed /manifest.json and single public/ icon set.
-const CACHE_NAME = 'rankvolt-v9-prod';
+// v10-prod: canonical unhashed /manifest.json and single public/ icon set.
+const CACHE_NAME = 'rankvolt-v10-prod';
 const SHELL_URLS = [
   '/',
   '/index.html',
@@ -58,8 +58,11 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', clone)).catch(() => {});
+          // An error page must not replace the offline shell.
+          if (res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', clone)).catch(() => {});
+          }
           return res;
         })
         .catch(() => caches.match('/index.html'))

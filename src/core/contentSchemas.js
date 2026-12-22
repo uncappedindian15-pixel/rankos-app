@@ -203,7 +203,7 @@ export function validateSingleTestObject(obj, validExamIds) {
         ? normalized.starter_paper === true || itemNumber === 1
         : derivedType === 'mock_full' ? itemNumber === 1 : false;
   }
-  const defaultScheme = getMarkingScheme(normalized.exam_id) || { positive: 1, negative: 0 };
+  const defaultScheme = getMarkingScheme(normalized.exam_id, normalized.paper, normalized.subject) || { positive: 1, negative: 0 };
   if (normalized.marks_positive === undefined || normalized.marks_positive === null) normalized.marks_positive = defaultScheme.positive;
   if (normalized.marks_negative === undefined || normalized.marks_negative === null) normalized.marks_negative = defaultScheme.negative;
   if (typeof normalized.marks_positive !== 'number' || normalized.marks_positive <= 0) {
@@ -270,7 +270,7 @@ export function expandChapterBundleToTests(bundleObj, validExamIds) {
   const category = ['PYQ', 'Mock'].includes(bundleObj.category) ? bundleObj.category : 'Mock';
   const mockType = ['full', 'chapter', 'sectional'].includes(bundleObj.mock_type) ? bundleObj.mock_type : 'chapter';
   const year = typeof bundleObj.year === 'number' ? bundleObj.year : new Date().getFullYear();
-  const defaultScheme = getMarkingScheme(examId) || { positive: 1, negative: 0 };
+  const defaultScheme = getMarkingScheme(examId, bundleObj.paper, subject) || { positive: 1, negative: 0 };
   const marksPositive = typeof bundleObj.marks_positive === 'number' ? bundleObj.marks_positive : defaultScheme.positive;
   const marksNegative = typeof bundleObj.marks_negative === 'number' ? bundleObj.marks_negative : defaultScheme.negative;
   const defaultDuration = typeof bundleObj.duration_minutes === 'number' && bundleObj.duration_minutes > 0

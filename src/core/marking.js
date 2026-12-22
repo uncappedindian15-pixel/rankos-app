@@ -6,11 +6,12 @@
  * → per-paper registry (core/exams.js, by test.paper or sections_meta)
  * → exam's first-paper default → +1 / 0.
  */
-import { getExamMarking, getPaperMarking } from './exams.js';
+import { getExamMarking, getPaperMarking, PAPERS } from './exams.js';
 
-/** Registry marking for an exam (optionally a specific paper). */
-export function getMarkingScheme(examId, paperId) {
-  return paperId ? getPaperMarking(examId, paperId) : getExamMarking(examId);
+/** Registry marking for an exam: explicit paper, else the paper that holds `subject`. */
+export function getMarkingScheme(examId, paperId, subject) {
+  const id = paperId || (PAPERS[examId] || []).find((p) => p.subjects?.includes(subject))?.id;
+  return id ? getPaperMarking(examId, id) : getExamMarking(examId);
 }
 
 function paperIdFromTest(test) {
@@ -21,7 +22,7 @@ function paperIdFromTest(test) {
 }
 
 export function getEffectiveMarking(test) {
-  const fallback = getMarkingScheme(test?.exam_id, paperIdFromTest(test));
+  const fallback = getMarkingScheme(test?.exam_id, paperIdFromTest(test), test?.subject);
   const positive =
     typeof test?.marks_positive === 'number' && test.marks_positive > 0
       ? test.marks_positive
