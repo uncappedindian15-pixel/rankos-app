@@ -1,16 +1,15 @@
 import { useEffect, useState } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
-import { UltraRankEmblem, EclipseHalo } from './motion.jsx';
+import { UltraRankEmblem } from './motion.jsx';
 
 const BOOT_STEPS = [
-  'Syncing Defence & Aviation mocks & streak',
-  'Calibrating officer readiness telemetry',
-  'Preparing your command cockpit'
+  'Calibrating CBT exam engine',
+  'Syncing your officer telemetry',
+  'Entering command cockpit'
 ];
 
 // ================================================================
-// ULTRA PRO MAX CINEMATIC BOOT SPLASH
-// Replaces the plain white splash with NOVA Obsidian / Platinum Sapphire craft
+// FLAGSHIP CINEMATIC BOOT SPLASH (Seamless handoff from index.html)
 // ================================================================
 export function UltraBootSplash({ isDark = true }) {
   const [stepIdx, setStepIdx] = useState(0);
@@ -18,108 +17,138 @@ export function UltraBootSplash({ isDark = true }) {
   useEffect(() => {
     const id = setInterval(() => {
       setStepIdx((i) => (i + 1) % BOOT_STEPS.length);
-    }, 1500);
+    }, 1350);
     return () => clearInterval(id);
   }, []);
 
   return (
     <div
-      className="min-h-[100dvh] w-full flex flex-col items-center justify-center p-6 relative overflow-hidden"
+      className="min-h-[100dvh] w-full flex flex-col items-center justify-between p-6 relative overflow-hidden select-none"
       style={{
-        backgroundColor: isDark ? '#040508' : '#F4F6FA',
-        color: isDark ? '#F5F7FA' : '#0B1221'
+        backgroundColor: isDark ? '#05070E' : '#F4F6FA',
+        color: isDark ? '#FAF8F4' : '#0B1221',
       }}
     >
-      {/* Subtle Architectural Dot Grid */}
+      {/* Subtle Architectural Micro-Grid */}
       <div
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none"
         style={{
           backgroundImage: isDark
-            ? 'radial-gradient(rgba(230, 190, 115, 0.08) 1px, transparent 1px)'
-            : 'radial-gradient(rgba(11, 18, 33, 0.065) 1px, transparent 1px)',
-          backgroundSize: '24px 24px'
+            ? 'radial-gradient(rgba(230, 190, 115, 0.085) 1px, transparent 1px)'
+            : 'radial-gradient(rgba(11, 18, 33, 0.06) 1px, transparent 1px)',
+          backgroundSize: '26px 26px',
         }}
       />
 
-      {/* Ambient Studio Spotlight */}
+      {/* Atmospheric Spotlight Halo */}
       <div
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none"
         style={{
           background: isDark
-            ? 'radial-gradient(520px 380px at 50% 44%, rgba(230, 190, 115, 0.14), rgba(59, 123, 255, 0.06) 50%, transparent 74%)'
-            : 'radial-gradient(520px 380px at 50% 44%, rgba(37, 87, 245, 0.12), rgba(184, 136, 48, 0.06) 52%, transparent 74%)'
+            ? 'radial-gradient(540px 400px at 50% 44%, rgba(230, 190, 115, 0.16), rgba(37, 87, 245, 0.08) 54%, transparent 78%)'
+            : 'radial-gradient(540px 400px at 50% 44%, rgba(37, 87, 245, 0.11), rgba(230, 190, 115, 0.09) 54%, transparent 78%)',
         }}
       />
 
-      {/* Center Sculptural Emblem Stage */}
+      {/* Top Subtle Status Pill */}
+      <div className="relative z-10 pt-3">
+        <span
+          className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[9.5px] font-mono-num font-extrabold uppercase tracking-[0.2em] border"
+          style={
+            isDark
+              ? {
+                  backgroundColor: 'rgba(255,255,255,0.04)',
+                  borderColor: 'rgba(230,190,115,0.24)',
+                  color: '#D5DDF0',
+                }
+              : {
+                  backgroundColor: 'rgba(11,18,33,0.04)',
+                  borderColor: 'rgba(11,18,33,0.12)',
+                  color: '#3D4B63',
+                }
+          }
+        >
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <span>Officer Exam OS</span>
+        </span>
+      </div>
+
+      {/* Center Sculptural Emblem & Concentric Radar Orbits */}
       <m.div
-        initial={{ opacity: 0, scale: 0.92, y: 12 }}
+        initial={{ opacity: 0, scale: 0.94, y: 8 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
         className="relative z-10 flex flex-col items-center text-center max-w-xs w-full"
       >
-        {/* Rotating Eclipse Halo + Precision Crystal Emblem */}
-        <EclipseHalo size={108} isDark={isDark}>
-          <m.div
-            animate={{ scale: [1, 1.04, 1] }}
-            transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
-            className="w-[82px] h-[82px] rounded-[26px] flex items-center justify-center border"
+        <div className="relative w-[164px] h-[164px] flex items-center justify-center">
+          {/* Outer Slow Dashed Radar Orbit */}
+          <m.span
+            aria-hidden="true"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 22, repeat: Infinity, ease: 'linear' }}
+            className="absolute inset-0 rounded-full border border-dashed"
             style={{
-              background: isDark
-                ? 'linear-gradient(145deg, #161A25 0%, #07090F 100%)'
-                : 'linear-gradient(145deg, #13203B 0%, #0B1221 100%)',
-              borderColor: isDark ? 'rgba(230,190,115,0.48)' : 'rgba(37,87,245,0.42)',
+              borderColor: isDark ? 'rgba(230,190,115,0.26)' : 'rgba(11,18,33,0.16)',
+            }}
+          />
+
+          {/* Middle Crisp Rotating Accent Arc */}
+          <m.span
+            aria-hidden="true"
+            animate={{ rotate: -360 }}
+            transition={{ duration: 3.8, repeat: Infinity, ease: 'linear' }}
+            className="absolute inset-[18px] rounded-full border-[1.5px] border-transparent"
+            style={{
+              borderTopColor: isDark ? '#E6BE73' : '#0B1221',
+              borderRightColor: isDark ? 'rgba(96,165,250,0.65)' : '#E6BE73',
+            }}
+          />
+
+          {/* Core Sculpted 3D Bevelled Crest */}
+          <m.div
+            animate={{ scale: [1, 1.045, 1] }}
+            transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+            className="w-[84px] h-[84px] rounded-[26px] flex items-center justify-center border relative"
+            style={{
+              background: 'linear-gradient(145deg, #162038 0%, #070B14 100%)',
+              borderColor: 'rgba(230,190,115,0.52)',
               boxShadow: isDark
-                ? '0 20px 44px -12px rgba(0,0,0,0.9), inset 0 1px 0 rgba(250,234,172,0.3)'
-                : '0 20px 44px -14px rgba(11,18,33,0.45), inset 0 1px 0 rgba(255,255,255,0.22)'
+                ? '0 22px 48px -12px rgba(0,0,0,0.9), inset 0 1px 0 rgba(250,234,172,0.35)'
+                : '0 20px 44px -14px rgba(11,18,33,0.45), inset 0 1px 0 rgba(255,255,255,0.22)',
             }}
           >
             <UltraRankEmblem size={44} isDark={true} />
           </m.div>
-        </EclipseHalo>
+        </div>
 
-        {/* Brand Wordmark + System Edition Tag */}
-        <div className="mt-7 space-y-1.5">
-          <div className="flex items-center justify-center gap-2">
-            <span
-              className="font-display text-2xl font-extrabold tracking-[0.14em]"
-              style={{ color: isDark ? '#FAF8F4' : '#0B1221' }}
-            >
-              RANKVOLT
-            </span>
-            <span
-              className="px-2 py-0.5 rounded-md font-mono-num text-[9px] font-extrabold uppercase tracking-[0.18em] border"
-              style={
-                isDark
-                  ? {
-                      backgroundColor: 'rgba(230,190,115,0.14)',
-                      borderColor: 'rgba(230,190,115,0.38)',
-                      color: '#FAEAAC'
-                    }
-                  : {
-                      backgroundColor: 'rgba(37,87,245,0.10)',
-                      borderColor: 'rgba(37,87,245,0.28)',
-                      color: '#1B42C4'
-                    }
-              }
-            >
-              {isDark ? 'NOVA' : 'PLATINUM'}
-            </span>
-          </div>
+        {/* Crisp Typographic Brand Lockup */}
+        <div className="mt-6 space-y-2">
+          <h1
+            className="font-display text-[26px] font-extrabold tracking-[0.22em] leading-none"
+            style={{ color: isDark ? '#FAF8F4' : '#0B1221' }}
+          >
+            RANKVOLT
+          </h1>
+          <p
+            className="text-[10px] font-mono-num font-bold uppercase tracking-[0.24em]"
+            style={{ color: isDark ? '#E6BE73' : '#53627C' }}
+          >
+            Defence &amp; Aviation Command
+          </p>
 
-          {/* Animated Step Caption */}
-          <div className="h-5 overflow-hidden relative">
+          {/* Animated Telemetry Status Line */}
+          <div className="h-5 overflow-hidden relative pt-1">
             <AnimatePresence mode="wait">
               <m.p
                 key={stepIdx}
-                initial={{ opacity: 0, y: 8 }}
+                initial={{ opacity: 0, y: 7 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.25 }}
+                exit={{ opacity: 0, y: -7 }}
+                transition={{ duration: 0.24 }}
                 className="text-xs font-semibold tracking-wide"
-                style={{ color: isDark ? '#9BA3B5' : '#5A657A' }}
+                style={{ color: isDark ? '#9BA5BA' : '#5A677D' }}
               >
                 {BOOT_STEPS[stepIdx]}
               </m.p>
@@ -129,24 +158,32 @@ export function UltraBootSplash({ isDark = true }) {
 
         {/* Optical Conduit Shimmer Progress Bar */}
         <div
-          className="mt-6 w-48 h-[3px] rounded-full overflow-hidden relative"
+          className="mt-5 w-48 h-[2.5px] rounded-full overflow-hidden relative"
           style={{
-            backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(11,18,33,0.10)'
+            backgroundColor: isDark ? 'rgba(255,255,255,0.09)' : 'rgba(11,18,33,0.10)',
           }}
         >
           <m.div
             aria-hidden="true"
-            animate={{ x: ['-100%', '220%'] }}
+            animate={{ x: ['-110%', '240%'] }}
             transition={{ duration: 1.35, repeat: Infinity, ease: [0.4, 0, 0.2, 1] }}
             className="absolute top-0 bottom-0 w-1/2 rounded-full"
             style={{
               background: isDark
                 ? 'linear-gradient(90deg, transparent, #E6BE73, #FFF2C6, transparent)'
-                : 'linear-gradient(90deg, transparent, #0B1221, #2557F5, transparent)'
+                : 'linear-gradient(90deg, transparent, #0B1221, #E6BE73, transparent)',
             }}
           />
         </div>
       </m.div>
+
+      {/* Bottom Exam Pathway Footer */}
+      <p
+        className="relative z-10 pb-2 text-[9.5px] font-mono-num font-bold uppercase tracking-[0.18em] text-center"
+        style={{ color: isDark ? 'rgba(184,194,216,0.52)' : 'rgba(11,18,33,0.45)' }}
+      >
+        AAI JE ATC · AFCAT · ICG AC · UPSC CDS · UPSC NDA
+      </p>
     </div>
   );
 }

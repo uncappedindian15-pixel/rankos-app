@@ -3,7 +3,7 @@ import { m, AnimatePresence } from 'framer-motion';
 import {
   Play, ChevronRight, ArrowRight, Layers, FileText, BookOpen, Brain,
   Zap, Trophy, Flame, AlertTriangle, CheckCircle2, Circle, Sparkles,
-  Award, ShieldCheck, Activity, TrendingUp, Target, Clock
+  Award, ShieldCheck, Clock
 } from 'lucide-react';
 import { getExamById } from '../../core/exams.js';
 import { getChapterRegistryForExam } from '../../core/syllabi.js';
@@ -294,11 +294,9 @@ export function MissionCockpit({
     ? `${starterTest.title || 'Chapter Block 1'} · ${starterTest.totalQuestions || starterTest.questions?.length || 20} Qs`
     : `No tests are available for ${shortExamName} yet`;
 
-  // SVG Gauge geometry (outer radius 44, inner radius 33)
+  // SVG Gauge geometry (radius 44)
   const outerCirc = 2 * Math.PI * 44;
-  const innerCirc = 2 * Math.PI * 33;
   const outerProgress = metrics.attemptsCount > 0 ? Math.max(8, metrics.readinessScore) : 0;
-  const innerProgress = Math.max(syllabusPct, metrics.attemptsCount > 0 ? 10 : 0);
 
   return (
     <m.div
@@ -404,297 +402,164 @@ export function MissionCockpit({
       </m.header>
 
       {/* ============================================================
-          2. HERO STUDENT PROGRESS DASHBOARD (Luxury Telemetry Stage)
+          2. COMPACT AESTHETIC 2-SQUARE PROGRESS BENTO (Apple / CRED Craft)
          ============================================================ */}
-      <m.section variants={BENTO_ITEM} aria-label="Your progress">
+      <m.section
+        variants={BENTO_ITEM}
+        aria-label="Your progress"
+        className="grid grid-cols-2 gap-3"
+      >
+        {/* Left Square Card: Matte Obsidian Readiness Gauge */}
         <TiltSpotlightCard
+          maxTilt={5}
           isDark={true}
-          className="rounded-[26px] border overflow-hidden relative"
+          className="rounded-[24px] border overflow-hidden relative min-h-[168px] sm:min-h-[180px] p-3.5 sm:p-4 flex flex-col justify-between"
           style={{
-            background: 'linear-gradient(142deg, #070C18 0%, #0F1E3F 52%, #070C16 100%)',
+            background: 'linear-gradient(155deg, #0A0F1D 0%, #121D37 58%, #070B14 100%)',
             borderColor: 'rgba(230, 190, 115, 0.34)',
             boxShadow: isDark
-              ? '0 24px 56px -18px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255,255,255,0.08)'
-              : '0 22px 48px -18px rgba(11, 20, 42, 0.42), inset 0 1px 0 rgba(255,255,255,0.12)',
+              ? '0 18px 36px -18px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.08)'
+              : '0 16px 32px -16px rgba(11,18,33,0.34), inset 0 1px 0 rgba(255,255,255,0.10)',
           }}
         >
-          {/* Ambient Sapphire & Champagne Gold Glow Orbs */}
           <div
             aria-hidden="true"
-            className="absolute -top-16 -right-12 w-56 h-56 rounded-full pointer-events-none"
-            style={{ background: 'radial-gradient(circle, rgba(59,123,255,0.34) 0%, transparent 70%)' }}
+            className="absolute -top-10 -right-10 w-28 h-28 rounded-full pointer-events-none"
+            style={{ background: 'radial-gradient(circle, rgba(230,190,115,0.22) 0%, transparent 72%)' }}
           />
-          <div
-            aria-hidden="true"
-            className="absolute -bottom-20 -left-14 w-60 h-60 rounded-full pointer-events-none"
-            style={{ background: 'radial-gradient(circle, rgba(230,190,115,0.22) 0%, transparent 70%)' }}
-          />
+          <div className="relative z-10 flex items-center justify-between gap-1">
+            <span className="inline-flex items-center gap-1.5 text-[9.5px] font-mono-num font-extrabold uppercase tracking-[0.14em] text-[#D8E1F2]">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              Readiness
+            </span>
+            <span className="inline-flex items-center gap-0.5 text-[10px] font-mono-num font-extrabold text-emerald-300">
+              <Flame size={10} />
+              {streakDays}d
+            </span>
+          </div>
 
-          {/* Top Animated Accent Hairline */}
-          <div
-            aria-hidden="true"
-            className="h-[2px] w-full"
-            style={{ background: 'linear-gradient(90deg, transparent, #3B7BFF, #E6BE73, transparent)' }}
-          />
-
-          <div className="relative z-10 p-4 sm:p-5 space-y-4">
-            {/* Top Status Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono-num font-extrabold uppercase tracking-[0.14em] bg-white/[0.08] border border-white/12 text-[#FAEAAC]">
-                  <Activity size={11} className="text-[#34D399]" />
-                  <span>Progress Cockpit</span>
+          {/* Sculpted Minimal Arc Dial */}
+          <div className="relative z-10 flex items-center justify-center my-1">
+            <div className="relative w-[86px] h-[86px] sm:w-[94px] sm:h-[94px]">
+              <svg viewBox="0 0 112 112" className="w-full h-full -rotate-90" aria-hidden="true">
+                <defs>
+                  <linearGradient id="rvGoldArc" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#FAEAAC" />
+                    <stop offset="55%" stopColor="#E6BE73" />
+                    <stop offset="100%" stopColor="#60A5FA" />
+                  </linearGradient>
+                </defs>
+                <circle cx="56" cy="56" r="44" fill="none" stroke="rgba(255,255,255,0.09)" strokeWidth="7.5" />
+                <m.circle
+                  cx="56"
+                  cy="56"
+                  r="44"
+                  fill="none"
+                  stroke="url(#rvGoldArc)"
+                  strokeWidth="7.5"
+                  strokeLinecap="round"
+                  strokeDasharray={outerCirc}
+                  initial={{ strokeDashoffset: outerCirc }}
+                  animate={{
+                    strokeDashoffset: pulseTick ? outerCirc * (1 - outerProgress / 100) : outerCirc,
+                  }}
+                  transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span className="font-mono-num text-[22px] sm:text-2xl font-black text-white leading-none">
+                  {metrics.attemptsCount > 0 ? metrics.readinessScore : 0}
                 </span>
-                <span className="text-[11px] font-bold text-[#B8C2D8] truncate">
-                  {rankTier?.name || 'Officer Cadet'}
+                <span className="text-[8.5px] font-mono-num font-bold uppercase tracking-[0.14em] text-[#9BA8C2] mt-0.5">
+                  / 100
                 </span>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono-num font-extrabold bg-[#E6BE73]/16 border border-[#E6BE73]/35 text-[#FAEAAC]">
-                  <Zap size={11} />
-                  <AnimatedNumber value={xp} /> XP
-                </span>
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono-num font-extrabold bg-emerald-500/15 border border-emerald-400/35 text-emerald-300">
-                  <Flame size={11} />
-                  {streakDays}d
-                </span>
-              </div>
-            </div>
-
-            {/* Center Telemetry: Animated Dual-Ring Gauge + 2x2 Metrics */}
-            <div className="grid grid-cols-1 sm:grid-cols-[126px_1fr] gap-4 items-center">
-              {/* Dual-Ring SVG Mastery Dial */}
-              <div className="flex sm:flex-col items-center justify-between sm:justify-center gap-3 px-1">
-                <div className="relative w-[112px] h-[112px] shrink-0">
-                  <svg viewBox="0 0 112 112" className="w-full h-full -rotate-90" aria-hidden="true">
-                    <defs>
-                      <linearGradient id="rvOuterArc" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stopColor="#60A5FA" />
-                        <stop offset="55%" stopColor="#3B7BFF" />
-                        <stop offset="100%" stopColor="#E6BE73" />
-                      </linearGradient>
-                      <linearGradient id="rvInnerArc" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="#34D399" />
-                        <stop offset="100%" stopColor="#60A5FA" />
-                      </linearGradient>
-                    </defs>
-                    {/* Track rings */}
-                    <circle cx="56" cy="56" r="44" fill="none" stroke="rgba(255,255,255,0.09)" strokeWidth="8" />
-                    <circle cx="56" cy="56" r="33" fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="6" />
-                    {/* Animated Outer Readiness Arc */}
-                    <m.circle
-                      cx="56"
-                      cy="56"
-                      r="44"
-                      fill="none"
-                      stroke="url(#rvOuterArc)"
-                      strokeWidth="8"
-                      strokeLinecap="round"
-                      strokeDasharray={outerCirc}
-                      initial={{ strokeDashoffset: outerCirc }}
-                      animate={{
-                        strokeDashoffset: pulseTick ? outerCirc * (1 - outerProgress / 100) : outerCirc,
-                      }}
-                      transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
-                    />
-                    {/* Animated Inner Syllabus Arc */}
-                    <m.circle
-                      cx="56"
-                      cy="56"
-                      r="33"
-                      fill="none"
-                      stroke="url(#rvInnerArc)"
-                      strokeWidth="6"
-                      strokeLinecap="round"
-                      strokeDasharray={innerCirc}
-                      initial={{ strokeDashoffset: innerCirc }}
-                      animate={{
-                        strokeDashoffset: pulseTick ? innerCirc * (1 - innerProgress / 100) : innerCirc,
-                      }}
-                      transition={{ duration: 1.1, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-                    />
-                  </svg>
-                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                    <span className="font-mono-num text-xl font-black text-white leading-none">
-                      {metrics.attemptsCount > 0 ? metrics.readinessScore : 0}
-                    </span>
-                    <span className="text-[9px] font-mono-num font-bold uppercase tracking-[0.14em] text-[#93C5FD] mt-1">
-                      Readiness
-                    </span>
-                  </div>
-                </div>
-
-                {/* Mobile side caption next to dial */}
-                <div className="sm:hidden flex-1 space-y-1.5 min-w-0">
-                  <p className="text-xs font-extrabold text-white leading-snug">
-                    {metrics.attemptsCount > 0
-                      ? `${metrics.attemptsCount} ${metrics.attemptsCount === 1 ? 'session' : 'sessions'} logged`
-                      : `Begin ${examDisplayName} prep`}
-                  </p>
-                  <p className="text-[11px] text-[#B8C2D8] leading-snug">
-                    {metrics.attemptsCount > 0
-                      ? 'Outer arc tracks exam readiness; inner emerald ring tracks syllabus coverage.'
-                      : 'Complete your first 20-Q block to light up accuracy & readiness telemetry.'}
-                  </p>
-                  <div className="flex items-center gap-3 pt-0.5 text-[10px] font-bold">
-                    <span className="inline-flex items-center gap-1 text-[#93C5FD]">
-                      <span className="w-2 h-2 rounded-full bg-[#3B7BFF]" /> Readiness
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-emerald-300">
-                      <span className="w-2 h-2 rounded-full bg-emerald-400" /> Syllabus
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* 2×2 Live Student Telemetry Cards */}
-              <div className="grid grid-cols-2 gap-2.5">
-                <div className="rounded-[16px] p-3 bg-white/[0.06] border border-white/10">
-                  <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.12em] text-[#B8C2D8]">
-                    <span>Accuracy</span>
-                    <Target size={12} className="text-[#93C5FD]" />
-                  </div>
-                  <p className="font-mono-num text-xl sm:text-2xl font-black text-white mt-1 leading-none">
-                    {metrics.accuracy !== null ? `${metrics.accuracy}%` : '—'}
-                  </p>
-                  <p className="text-[10px] font-semibold text-[#9BA5BA] mt-1">
-                    {metrics.accuracy !== null ? `${metrics.totalCorrect} correct answers` : 'Not started'}
-                  </p>
-                </div>
-
-                <div className="rounded-[16px] p-3 bg-white/[0.06] border border-white/10">
-                  <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.12em] text-[#B8C2D8]">
-                    <span>Qs Solved</span>
-                    <TrendingUp size={12} className="text-[#FAEAAC]" />
-                  </div>
-                  <p className="font-mono-num text-xl sm:text-2xl font-black text-[#FAEAAC] mt-1 leading-none">
-                    <AnimatedNumber value={metrics.totalSolved} />
-                  </p>
-                  <p className="text-[10px] font-semibold text-[#9BA5BA] mt-1">
-                    {metrics.attemptsCount} {metrics.attemptsCount === 1 ? 'test run' : 'test runs'}
-                  </p>
-                </div>
-
-                <div className="rounded-[16px] p-3 bg-white/[0.06] border border-white/10">
-                  <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.12em] text-[#B8C2D8]">
-                    <span>Syllabus</span>
-                    <Layers size={12} className="text-emerald-300" />
-                  </div>
-                  <p className="font-mono-num text-xl sm:text-2xl font-black text-emerald-300 mt-1 leading-none">
-                    {totalChaptersStarted}
-                    <span className="text-xs font-bold text-[#9BA5BA]">/{totalSyllabusChapters}</span>
-                  </p>
-                  <p className="text-[10px] font-semibold text-[#9BA5BA] mt-1">
-                    {syllabusPct}% chapters covered
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => { playTick(); onGoRevise?.(); }}
-                  className="rounded-[16px] p-3 bg-white/[0.06] hover:bg-white/[0.10] border border-white/10 text-left transition-colors"
-                >
-                  <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.12em] text-[#B8C2D8]">
-                    <span>Mistake Vault</span>
-                    <AlertTriangle size={12} className={allMistakes.length > 0 ? 'text-rose-400' : 'text-emerald-300'} />
-                  </div>
-                  <p className="font-mono-num text-xl sm:text-2xl font-black text-white mt-1 leading-none">
-                    {allMistakes.length}
-                  </p>
-                  <p className="text-[10px] font-semibold text-[#9BA5BA] mt-1">
-                    {allMistakes.length > 0 ? 'Tap to clear traps' : 'Zero pending errors'}
-                  </p>
-                </button>
-              </div>
-            </div>
-
-            {/* Bottom Telemetry Row: 7-Day Activity Pulse + Top 3 Subject Bars */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-white/10">
-              {/* 7-Day Practice Consistency Bars */}
-              <div className="rounded-[16px] p-3 bg-white/[0.04] border border-white/[0.08] space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono-num font-extrabold uppercase tracking-[0.14em] text-[#C8D1E6]">
-                    7-Day Activity Pulse
-                  </span>
-                  <span className="text-[10px] font-semibold text-[#93C5FD]">
-                    {weeklyActivity.reduce((s, d) => s + d.count, 0)} runs this week
-                  </span>
-                </div>
-                <div className="grid grid-cols-7 gap-1.5 items-end h-[52px] pt-1">
-                  {weeklyActivity.map((day, idx) => (
-                    <div key={day.key} className="flex flex-col items-center gap-1 h-full justify-end">
-                      <div className="w-full h-[34px] rounded-[6px] bg-white/[0.06] flex items-end overflow-hidden p-[2px]">
-                        <m.div
-                          initial={{ height: 0 }}
-                          animate={{ height: `${day.heightPct}%` }}
-                          transition={{ duration: 0.55, delay: idx * 0.045, ease: [0.22, 1, 0.36, 1] }}
-                          className="w-full rounded-[4px]"
-                          style={{
-                            background:
-                              day.count > 0
-                                ? day.isToday
-                                  ? 'linear-gradient(180deg, #FAEAAC 0%, #E6BE73 100%)'
-                                  : 'linear-gradient(180deg, #60A5FA 0%, #2557F5 100%)'
-                                : 'rgba(255,255,255,0.12)',
-                          }}
-                        />
-                      </div>
-                      <span
-                        className={`text-[9px] font-mono-num font-bold leading-none ${
-                          day.isToday ? 'text-[#FAEAAC]' : 'text-[#8E9AB2]'
-                        }`}
-                      >
-                        {day.label}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Top 3 Subject Progress Bars */}
-              <div className="rounded-[16px] p-3 bg-white/[0.04] border border-white/[0.08] space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono-num font-extrabold uppercase tracking-[0.14em] text-[#C8D1E6]">
-                    Subject Readiness
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => { playTick(); onOpenExam?.(examId, 'blocks'); }}
-                    className="text-[10px] font-bold text-[#FAEAAC] hover:underline"
-                  >
-                    View all →
-                  </button>
-                </div>
-                <div className="space-y-2">
-                  {subjectStats.slice(0, 3).map((subj, idx) => (
-                    <div key={subj.name} className="space-y-1">
-                      <div className="flex items-center justify-between text-[11px]">
-                        <span className="font-bold text-white truncate pr-2">{subj.name}</span>
-                        <span className="font-mono-num text-[10px] font-bold text-[#B8C2D8] shrink-0">
-                          {subj.completed}/{subj.total} ch
-                        </span>
-                      </div>
-                      <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
-                        <m.div
-                          initial={{ width: 0 }}
-                          animate={{ width: `${Math.max(subj.pct, subj.completed > 0 ? 8 : 0)}%` }}
-                          transition={{ duration: 0.7, delay: 0.1 + idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                          className="h-full rounded-full"
-                          style={{ backgroundColor: subj.palette.bar }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
               </div>
             </div>
           </div>
+
+          <div className="relative z-10 flex items-center justify-between gap-1 pt-2 border-t border-white/10">
+            <span className="text-[10px] font-semibold text-[#9BA8C2]">Accuracy</span>
+            <span className="font-mono-num text-xs font-extrabold text-[#FAEAAC]">
+              {metrics.accuracy !== null ? `${metrics.accuracy}%` : 'Not started'}
+            </span>
+          </div>
         </TiltSpotlightCard>
+
+        {/* Right Square Card: Porcelain/Obsidian Telemetry & 7-Day Spark */}
+        <div
+          className="rk-surface rounded-[24px] min-h-[168px] sm:min-h-[180px] p-3.5 sm:p-4 flex flex-col justify-between relative overflow-hidden"
+        >
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[9.5px] font-mono-num font-extrabold uppercase tracking-[0.14em] text-[var(--rk-muted)]">
+              Progress
+            </span>
+            <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold rk-pill-gold">
+              <Zap size={9.5} />
+              <AnimatedNumber value={xp} />
+            </span>
+          </div>
+
+          {/* Clean Typographic Stat Pair (Zero Cluttered Sub-Boxes) */}
+          <div className="grid grid-cols-2 gap-2 py-1">
+            <div>
+              <p className="font-mono-num text-xl sm:text-2xl font-black text-[var(--rk-ink)] leading-none">
+                <AnimatedNumber value={metrics.totalSolved} />
+              </p>
+              <p className="text-[10px] font-semibold text-[var(--rk-muted)] mt-1">Qs Solved</p>
+            </div>
+            <div>
+              <p className="font-mono-num text-xl sm:text-2xl font-black text-[var(--rk-ink)] leading-none">
+                {totalChaptersStarted}
+                <span className="text-[11px] font-bold text-[var(--rk-muted)]">/{totalSyllabusChapters}</span>
+              </p>
+              <p className="text-[10px] font-semibold text-[var(--rk-muted)] mt-1">
+                {syllabusPct}% Syllabus
+              </p>
+            </div>
+          </div>
+
+          {/* Ultra-Minimal 7-Day Rhythm Micro-Bars */}
+          <div className="pt-2 border-t border-[var(--rk-border)] space-y-1.5">
+            <div className="grid grid-cols-7 gap-1 items-end h-[28px]">
+              {weeklyActivity.map((day, idx) => (
+                <div key={day.key} className="h-full flex items-end justify-center">
+                  <m.span
+                    initial={{ height: 3 }}
+                    animate={{ height: `${Math.max(18, day.heightPct)}%` }}
+                    transition={{ duration: 0.5, delay: idx * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                    className="w-full max-w-[10px] rounded-full block"
+                    style={{
+                      background:
+                        day.count > 0
+                          ? day.isToday
+                            ? 'linear-gradient(180deg, #E6BE73 0%, #B88628 100%)'
+                            : 'linear-gradient(180deg, #3B7BFF 0%, #1E46C8 100%)'
+                          : day.isToday
+                          ? 'var(--rk-gold-soft)'
+                          : 'var(--rk-surface-3)',
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+            <div className="grid grid-cols-7 gap-1 text-center">
+              {weeklyActivity.map((day) => (
+                <span
+                  key={day.key}
+                  className={`text-[8.5px] font-mono-num font-bold leading-none ${
+                    day.isToday ? 'text-[var(--rk-ink)]' : 'text-[var(--rk-muted)]'
+                  }`}
+                >
+                  {day.label}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
       </m.section>
 
       {/* ============================================================
-          3. SLIM HORIZONTAL PRIMARY ACTION BAR (Single .hm-cta below Dashboard)
+          3. SLIM EDITORIAL OBSIDIAN & GOLD ACTION BAR (Single .hm-cta)
          ============================================================ */}
       <m.section variants={BENTO_ITEM} aria-label="Your next step">
         <m.button
@@ -703,40 +568,47 @@ export function MissionCockpit({
           whileTap={{ scale: 0.985 }}
           transition={ULTRA_SPRINGS.tap}
           onClick={handlePrimaryAction}
-          className="hm-cta w-full min-h-[58px] px-4 sm:px-5 py-3 rounded-[20px] flex items-center justify-between gap-3 text-left border transition-all"
+          className="hm-cta w-full min-h-[54px] px-4 py-2.5 rounded-[18px] flex items-center justify-between gap-3 text-left border transition-all"
           style={{
             background: isDark
-              ? 'linear-gradient(135deg, rgba(37,87,245,0.22) 0%, rgba(16,24,46,0.96) 65%, rgba(230,190,115,0.14) 100%)'
-              : 'linear-gradient(135deg, #2557F5 0%, #1D45CA 68%, #16339B 100%)',
-            borderColor: isDark ? 'rgba(96,165,250,0.48)' : 'rgba(37,87,245,0.35)',
+              ? 'linear-gradient(135deg, #151E34 0%, #0D1426 100%)'
+              : 'linear-gradient(135deg, #0D1424 0%, #16223C 62%, #0B1221 100%)',
+            borderColor: 'rgba(230, 190, 115, 0.38)',
             boxShadow: isDark
-              ? '0 14px 32px -14px rgba(37,87,245,0.55)'
-              : '0 14px 30px -12px rgba(37,87,245,0.48)',
-            color: '#FFFFFF',
+              ? '0 12px 26px -14px rgba(0,0,0,0.85), inset 0 1px 0 rgba(250,234,172,0.14)'
+              : '0 12px 26px -14px rgba(11,18,33,0.45), inset 0 1px 0 rgba(255,255,255,0.10)',
+            color: '#FAF8F4',
           }}
         >
           <div className="flex items-center gap-3 min-w-0">
             <span
-              className="w-9 h-9 rounded-[12px] flex items-center justify-center shrink-0"
+              className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 shadow-sm"
               style={{
-                background: 'linear-gradient(135deg, #F8E2A8 0%, #E6BE73 100%)',
+                background: 'linear-gradient(135deg, #FAF0C8 0%, #E6BE73 100%)',
                 color: '#07090F',
               }}
             >
-              {starterTest && hasTestsForExam ? <Play size={16} fill="currentColor" /> : <Layers size={16} />}
+              {starterTest && hasTestsForExam ? <Play size={14} fill="currentColor" /> : <Layers size={15} />}
             </span>
             <div className="min-w-0">
-              <p className="font-display text-sm sm:text-[15px] font-extrabold text-white leading-tight truncate">
+              <p className="font-display text-[13.5px] sm:text-sm font-extrabold text-white leading-tight truncate">
                 {primaryCtaTitle}
               </p>
-              <p className="text-[11px] font-medium text-white/80 truncate mt-0.5">
+              <p className="text-[10.5px] font-medium text-[#B8C4DA] truncate mt-0.5">
                 {primaryCtaMeta}
               </p>
             </div>
           </div>
 
-          <span className="w-8 h-8 rounded-full bg-white/15 border border-white/20 flex items-center justify-center shrink-0 text-white">
-            <ArrowRight size={15} />
+          <span
+            className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 border"
+            style={{
+              backgroundColor: 'rgba(230, 190, 115, 0.14)',
+              borderColor: 'rgba(230, 190, 115, 0.38)',
+              color: '#FAEAAC',
+            }}
+          >
+            <ArrowRight size={14} />
           </span>
         </m.button>
 

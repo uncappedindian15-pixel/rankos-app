@@ -65,7 +65,7 @@ const VALUE_PILLARS = [
   },
 ];
 
-export function PassScreen({ settings, onBack, onCheckout, hasPass = false, daysLeft = 0 }) {
+export function PassScreen({ settings, onBack, onCheckout, hasPass = false, isOwnerBypass = false, daysLeft = 0 }) {
   const price3m = settings?.price3m || 99;
   const price1y = settings?.price1y || 249;
   const perMonth3m = Math.max(1, Math.round(price3m / 3));
@@ -226,7 +226,7 @@ export function PassScreen({ settings, onBack, onCheckout, hasPass = false, days
               </div>
             </div>
 
-            {hasPass && (
+            {hasPass ? (
               <div
                 role="status"
                 className="rounded-2xl px-4 py-3 border flex flex-wrap items-center justify-between gap-2"
@@ -241,7 +241,21 @@ export function PassScreen({ settings, onBack, onCheckout, hasPass = false, days
                 </span>
                 <span className="text-xs font-mono-num font-bold">ALL 5 EXAMS UNLOCKED</span>
               </div>
-            )}
+            ) : isOwnerBypass ? (
+              <div
+                role="status"
+                className="rounded-2xl px-4 py-3 border flex flex-wrap items-center justify-between gap-2"
+                style={{
+                  backgroundColor: 'rgba(230,190,115,0.14)',
+                  borderColor: 'rgba(230,190,115,0.42)',
+                  color: '#FAEAAC',
+                }}
+              >
+                <span className="text-xs sm:text-sm font-extrabold inline-flex items-center gap-2">
+                  <ShieldCheck size={16} /> Admin Owner Bypass Active · Non-pass students see locked Pro sets &amp; Gold PASS button ({settings?.mode || 'manual_upi'}).
+                </span>
+              </div>
+            ) : null}
 
             {/* 2 Interactive Luxury Pricing Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

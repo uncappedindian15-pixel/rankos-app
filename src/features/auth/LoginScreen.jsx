@@ -76,18 +76,18 @@ export function LoginScreen({
       </header>
 
       {/* Main Split Editorial Stage */}
-      <main className="max-w-5xl w-full mx-auto my-auto py-5 sm:py-8 relative z-10">
+      <main className="max-w-5xl w-full mx-auto my-auto py-3 sm:py-8 relative z-10">
         <m.div
           variants={BENTO_CONTAINER}
           initial="hidden"
           animate="show"
-          className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-center"
+          className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-7 items-center"
         >
           {/* Left: Flagship Officer Command Stage */}
           <m.div variants={BENTO_ITEM} className="lg:col-span-6">
             <TiltSpotlightCard
               maxTilt={5}
-              className="rounded-[28px] overflow-hidden border relative min-h-[240px] sm:min-h-[360px] lg:min-h-[450px] flex flex-col justify-between p-5 sm:p-7"
+              className="rounded-[26px] overflow-hidden border relative min-h-[192px] sm:min-h-[350px] lg:min-h-[440px] flex flex-col justify-between p-4 sm:p-7"
               style={{
                 background: 'linear-gradient(145deg, #070C18 0%, #0E1C3D 55%, #070A14 100%)',
                 borderColor: isDark ? 'rgba(230,190,115,0.42)' : 'rgba(37,87,245,0.34)',
@@ -251,11 +251,11 @@ export function LoginScreen({
                 style={{
                   background: isDark
                     ? 'linear-gradient(135deg, #F8E2A8 0%, #E6BE73 100%)'
-                    : 'linear-gradient(135deg, #2557F5 0%, #1536A8 100%)',
+                    : 'linear-gradient(135deg, #0D1424 0%, #16223C 68%, #0B1221 100%)',
                   color: isDark ? '#07090F' : '#FFFFFF',
                   boxShadow: isDark
                     ? '0 16px 34px -10px rgba(230,190,115,0.48)'
-                    : '0 16px 34px -10px rgba(37,87,245,0.52)',
+                    : '0 16px 34px -12px rgba(11,18,33,0.48)',
                 }}
               >
                 <span className="w-8 h-8 rounded-full bg-white flex items-center justify-center shrink-0 shadow-sm">
