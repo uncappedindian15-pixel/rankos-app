@@ -33,7 +33,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 19 | Ratio, Proportion & Average | ratio-proportion-and-average | draft | draft |
 | 20 | Percentage, Profit-Loss & Expenditure | percentage-profit-loss-and-expenditure | live | live |
 | 21 | Simple & Compound Interest | simple-and-compound-interest | - | - |
-| 22 | Time & Work | time-and-work | - | - |
+| 22 | Time & Work | time-and-work | draft | draft |
 | 23 | Speed, Time & Distance | speed-time-and-distance | live | live |
 | 24 | Mensuration & Volume | mensuration-and-volume | - | - |
 
