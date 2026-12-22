@@ -87,11 +87,11 @@ function validateNoteLike(obj, validExamIds) {
   for (let i = 0; i < obj.sections.length; i++) {
     const s = obj.sections[i];
     const label = `Section ${i + 1}`;
-    if (typeof s?.heading !== 'string' || !s.heading.trim()) return { valid: false, error: `${label}: missing "heading".` };
-    if (typeof s?.core_concept !== 'string' || !s.core_concept.trim()) return { valid: false, error: `${label}: missing "core_concept".` };
+    if (!bilingualOk(s?.heading)) return { valid: false, error: `${label}: missing "heading".` };
+    if (!bilingualOk(s?.core_concept)) return { valid: false, error: `${label}: missing "core_concept".` };
     if (!Array.isArray(s.formulas)) return { valid: false, error: `${label}: "formulas" must be an array.` };
-    if (typeof s.short_trick !== 'string') return { valid: false, error: `${label}: missing "short_trick".` };
-    if (typeof s.exam_trap !== 'string') return { valid: false, error: `${label}: missing "exam_trap".` };
+    if (typeof s.short_trick !== 'string' && !bilingualOk(s.short_trick)) return { valid: false, error: `${label}: missing "short_trick".` };
+    if (typeof s.exam_trap !== 'string' && !bilingualOk(s.exam_trap)) return { valid: false, error: `${label}: missing "exam_trap".` };
   }
   return { valid: true, error: null, data: obj };
 }

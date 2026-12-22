@@ -128,6 +128,12 @@ export function getBilingualText(value, lang = 'en') {
   return '';
 }
 
+// Note text is either one string (older notes) or { en, hi } with both filled.
+export function isFilledNoteText(value) {
+  if (typeof value === 'string') return value.trim().length > 0;
+  return Boolean(value?.en && value?.hi && String(value.en).trim() && String(value.hi).trim());
+}
+
 export function isValidBilingualSolutionField(value) {
   if (typeof value === 'string') return true;
   return Boolean(value && typeof value === 'object' && !Array.isArray(value) && typeof value.en === 'string' && typeof value.hi === 'string');
