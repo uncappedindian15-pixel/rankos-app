@@ -1,7 +1,7 @@
 -- Upload one set as a draft. Replace <...> and the rows. Run with the Supabase connector (execute_query).
 -- Row: [difficulty, correct_index, q_en, q_hi, [4 options en], [4 options hi] or null if same,
 --       trick_en, trick_hi, detailed_en, detailed_hi, trap_en, trap_hi]
--- English-only papers (icg-cgcat): q_hi = null and Hindi options = null, so both copy the English.
+-- English-subject sets: q_hi = null and Hindi options = null, so both copy the English.
 -- In SQL text use JSON escapes (\n for a new line). The JSON must not contain the text $j$.
 WITH src AS (SELECT $j$[
  ["Easy",0,"q en",null,["a","b","c","d"],null,"trick en","trick hi","detail en","detail hi","trap en","trap hi"]
