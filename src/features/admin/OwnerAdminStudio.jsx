@@ -1258,10 +1258,14 @@ export function OwnerAdminStudio({
                   </div>
                   {noteList[0].sections.map((s, idx) => (
                     <div key={idx} className="space-y-2 p-3 rounded-2xl bg-white/60 dark:bg-slate-900/50 border border-white/60 dark:border-slate-700">
-                      <p className="text-xs font-extrabold">{s.heading}</p>
-                      <p className="text-[11px]"><RichMathText text={s.core_concept} /></p>
-                      <div className="pill-mint rounded-xl p-2 text-[11px] font-semibold"><RichMathText text={s.short_trick} /></div>
-                      <div className="pill-coral rounded-xl p-2 text-[11px] font-semibold"><RichMathText text={s.exam_trap} /></div>
+                      {(typeof s.heading === 'object' ? ['en', 'hi'] : ['en']).map((lang) => (
+                        <div key={lang} className="space-y-2">
+                          <p className="text-xs font-extrabold">{getBilingualText(s.heading, lang)}</p>
+                          <p className="text-[11px] whitespace-pre-line"><RichMathText text={getBilingualText(s.core_concept, lang)} /></p>
+                          <div className="pill-mint rounded-xl p-2 text-[11px] font-semibold"><RichMathText text={getBilingualText(s.short_trick, lang)} /></div>
+                          <div className="pill-coral rounded-xl p-2 text-[11px] font-semibold"><RichMathText text={getBilingualText(s.exam_trap, lang)} /></div>
+                        </div>
+                      ))}
                     </div>
                   ))}
                 </div>
@@ -1735,22 +1739,23 @@ export function QuickEditModal({ editingItem, setEditingItem, onSave, saving = f
           ))}
         </div>
         <div className="overflow-y-auto space-y-3 pr-1 flex-1">
-          <div>
-            <label htmlFor="quick-section-heading" className="text-[11px] font-bold uppercase opacity-75">Heading</label>
-            <input id="quick-section-heading" type="text" value={sec.heading} onChange={(e) => updateSec((x) => { x.heading = e.target.value; })} className="rk-input w-full rounded-xl px-3 py-2 text-xs mt-1" />
-          </div>
-          <div>
-            <label htmlFor="quick-section-concept" className="text-[11px] font-bold uppercase opacity-75">Core Concept</label>
-            <textarea id="quick-section-concept" value={sec.core_concept} onChange={(e) => updateSec((x) => { x.core_concept = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
-          </div>
-          <div>
-            <label htmlFor="quick-section-short-trick" className="text-[11px] font-bold uppercase opacity-75">Quick Trick</label>
-            <textarea id="quick-section-short-trick" value={sec.short_trick} onChange={(e) => updateSec((x) => { x.short_trick = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
-          </div>
-          <div>
-            <label htmlFor="quick-section-exam-trap" className="text-[11px] font-bold uppercase opacity-75">Common Exam Trap</label>
-            <textarea id="quick-section-exam-trap" value={sec.exam_trap} onChange={(e) => updateSec((x) => { x.exam_trap = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
-          </div>
+          {[
+            ['heading', 'heading', 'Heading', 1],
+            ['core_concept', 'concept', 'Core Concept', 2],
+            ['short_trick', 'short-trick', 'Quick Trick', 2],
+            ['exam_trap', 'exam-trap', 'Common Exam Trap', 2],
+          ].flatMap(([key, id, label, rows]) => (typeof sec[key] === 'object' && sec[key] ? ['en', 'hi'] : [null]).map((lang) => (
+            <div key={`${key}-${lang}`}>
+              <label htmlFor={`quick-section-${id}${lang === 'hi' ? '-hi' : ''}`} className="text-[11px] font-bold uppercase opacity-75">{label}{lang ? ` (${lang === 'hi' ? 'हिंदी' : 'English'})` : ''}</label>
+              <textarea
+                id={`quick-section-${id}${lang === 'hi' ? '-hi' : ''}`}
+                value={(lang ? sec[key][lang] : sec[key]) || ''}
+                onChange={(e) => updateSec((x) => { if (lang) x[key][lang] = e.target.value; else x[key] = e.target.value; })}
+                rows={rows}
+                className="rk-input w-full rounded-2xl p-3 text-xs mt-1"
+              />
+            </div>
+          )))}
         </div>
         <div className="flex justify-end gap-2 pt-4 mt-2 border-t border-slate-200/60 dark:border-slate-700/60">
           <button type="button" onClick={() => setEditingItem(null)} className="rk-btn-secondary px-4 py-2 rounded-full text-xs font-bold">Cancel</button>

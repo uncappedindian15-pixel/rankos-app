@@ -2,7 +2,7 @@ import { safeLower } from '../shared/sessionSafety.js';
 import { getMarkingScheme } from './marking.js';
 import { EXAMS, PAPERS } from './exams.js';
 import { getChapterRegistryForExam, CHAPTER_SET_LADDER, normalizeChapterKey, matchItemToChapter } from './syllabi.js';
-import { isValidBilingualSolutionField } from '../shared/content.jsx';
+import { isFilledNoteText, isValidBilingualSolutionField } from '../shared/content.jsx';
 
 /**
  * RankVolt — content JSON prompts + strict validators (Phase 1 extraction).
@@ -86,14 +86,15 @@ export function buildChapterNotePrompt(examId, subjectName, chObj) {
   "estimated_read_mins": 5,
   "sections": [
     {
-      "heading": "1. Core Concept & High-Yield Formulas",
-      "core_concept": "Crisp exam-oriented explanation (English terms + clear logic)",
-      "formulas": ["Use KaTeX like $E = cB$"],
-      "short_trick": "10-second Hinglish/English memory hack",
-      "exam_trap": "Common mistake students make in ${profile.name}"
+      "heading": { "en": "Core concept", "hi": "मूल अवधारणा" },
+      "core_concept": { "en": "Crisp exam-oriented explanation", "hi": "वही बात सरल हिन्दी में" },
+      "formulas": [{ "en": "Use KaTeX like $E = cB$", "hi": "$E = cB$" }],
+      "short_trick": { "en": "10-second memory hook", "hi": "10 सेकंड की याद रखने की युक्ति" },
+      "exam_trap": { "en": "Common mistake students make in ${profile.name}", "hi": "विद्यार्थी की आम गलती" }
     }
   ]
 }
+Every text field MUST have both "en" and "hi" (natural Devanagari Hindi, complete, not shortened; English-language words and examples stay in English).
 Cover all high-yield areas thoroughly (4-6 crisp sections): ${chObj.focus || chObj.name}.`;
 }
 
@@ -413,11 +414,11 @@ export function validateSingleNoteObject(obj, validExamIds) {
   for (let i = 0; i < obj.sections.length; i++) {
     const s = obj.sections[i];
     const label = `Section ${i + 1}`;
-    if (!s.heading || typeof s.heading !== 'string') return { valid: false, error: `${label}: missing "heading".`, data: null };
-    if (!s.core_concept || typeof s.core_concept !== 'string') return { valid: false, error: `${label}: missing "core_concept".`, data: null };
+    if (!isFilledNoteText(s.heading)) return { valid: false, error: `${label}: missing "heading".`, data: null };
+    if (!isFilledNoteText(s.core_concept)) return { valid: false, error: `${label}: missing "core_concept".`, data: null };
     if (!Array.isArray(s.formulas)) return { valid: false, error: `${label}: "formulas" must be an array.`, data: null };
-    if (typeof s.short_trick !== 'string') return { valid: false, error: `${label}: missing "short_trick".`, data: null };
-    if (typeof s.exam_trap !== 'string') return { valid: false, error: `${label}: missing "exam_trap".`, data: null };
+    if (!isValidBilingualSolutionField(s.short_trick)) return { valid: false, error: `${label}: missing "short_trick".`, data: null };
+    if (!isValidBilingualSolutionField(s.exam_trap)) return { valid: false, error: `${label}: missing "exam_trap".`, data: null };
   }
   return { valid: true, error: null, data: obj };
 }
@@ -434,7 +435,7 @@ function normalizeBulkNoteRecord(record, parent, index) {
   const chapterSlug = record.chapter_slug || record.chapterSlug || record.slug || slugifyNotePart(chapterTitle);
   const rawSections = Array.isArray(record.sections) ? record.sections : null;
   const formulas = Array.isArray(record.formulas) ? record.formulas : (record.formulas ? [record.formulas] : []);
-  const asText = (value) => Array.isArray(value) ? value.filter(Boolean).join('\n') : (typeof value === 'string' ? value : '');
+  const asText = (value) => Array.isArray(value) ? value.filter(Boolean).join('\n') : (typeof value === 'string' || value?.en ? value : '');
   const sections = rawSections || [{
     heading: record.heading || chapterTitle,
     core_concept: asText(record.summary || record.core_concept),

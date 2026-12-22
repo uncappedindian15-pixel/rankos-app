@@ -7,6 +7,8 @@ One system for all content. The owner only types a short command; the agent does
 | You type | What happens |
 |---|---|
 | `next` | next 2 chapter sets (40 Q): written, verified, uploaded as drafts, progress saved |
+| `notes` or `notes <chapter>` | short notes (English + Hindi) for the chapter(s), saved as drafts (`types/short-notes.md`) |
+| `cards <chapter>` | 25-card flashcard deck, saved as a draft (`types/flashcards.md`) |
 | `status` | how much is done and what is next |
 | `theek nahi: <what>` | the rule is changed here, so every later set follows it |
 | `publish` | drafts listed, then published after your confirmation |
@@ -22,6 +24,9 @@ New chat: `AGENTS.md padho aur next karo` (Supabase connector on).
    `sql/verify.sql` → fix until `problems` is null → `node content-engine/next.mjs --mark <slug> <set> draft`.
 4. Commit, push, PR, merge to `main`.
 5. Reply briefly in Hinglish: what was made, 1 sample, anything dropped or uncertain.
+
+For `notes` / `cards` / mock / PYQ: read `core.md`, `exams/icg-cgcat.md`, the subject file and the type file first.
+`notes` without a chapter = the next chapter in registry order with no `notes` row.
 
 ## Files
 

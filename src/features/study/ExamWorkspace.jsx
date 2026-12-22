@@ -32,7 +32,7 @@ import {
 import { isContentFree } from '../../core/pass.js';
 import { getEffectiveMarking, getTestQuestionCount } from '../../core/marking.js';
 import { AnimatedProgressRing, CatalogEmptyState, SculptedEmptyState } from '../../design-system/primitives.jsx';
-import { RichMathText } from '../../shared/content.jsx';
+import { RichMathText, getBilingualText } from '../../shared/content.jsx';
 import { formatCount } from '../../shared/testUtils.js';
 import { playTick, playChime, playSuccess } from '../../shared/sound.js';
 import { fetchDecks, loadFlashProgress, saveFlashProgress, cardKey, syncDeckProgress } from '../../data/decks.js';
@@ -1263,16 +1263,20 @@ function NotesPillar({
         </div>
 
         {(activeNote.summary_hi || activeNote.summary) ? (
-          <div className={`rk-surface p-4 sm:p-5 text-sm font-semibold leading-relaxed text-[var(--rk-ink)] border-l-4 border-l-[var(--rk-accent)] ${readerLang === 'hi' ? 'font-hi' : ''}`}>
-            <RichMathText text={readerLang === 'hi' ? (activeNote.summary_hi || activeNote.summary) : activeNote.summary} />
+          <div className={`rk-surface p-4 sm:p-5 text-sm font-semibold leading-relaxed text-[var(--rk-ink)] border-l-4 border-l-[var(--rk-accent)] whitespace-pre-line ${readerLang === 'hi' ? 'font-hi' : ''}`}>
+            <RichMathText text={getBilingualText((readerLang === 'hi' && activeNote.summary_hi) || activeNote.summary, readerLang)} />
           </div>
         ) : null}
 
         {sections.map((sec, idx) => {
-          const secTitle = readerLang === 'hi' ? (sec.heading_hi || sec.title_hi || sec.heading || sec.title) : (sec.heading || sec.title);
-          const conceptText = readerLang === 'hi' ? (sec.core_concept_hi || sec.content_hi || sec.core_concept || sec.content) : (sec.core_concept || sec.content);
-          const tricks = readerLang === 'hi' ? (sec.tricks_hi || sec.tricks || []) : (sec.tricks || []);
-          const traps = readerLang === 'hi' ? (sec.pyq_traps_hi || sec.pyq_traps || []) : (sec.pyq_traps || []);
+          // Fields may be a string, { en, hi }, or the older *_hi siblings.
+          const pick = (value, hiValue) => getBilingualText((readerLang === 'hi' && hiValue) || value, readerLang);
+          const secTitle = pick(sec.heading || sec.title, sec.heading_hi || sec.title_hi);
+          const conceptText = pick(sec.core_concept || sec.content, sec.core_concept_hi || sec.content_hi);
+          const list = (single, legacy, legacyHi) => [single, ...((readerLang === 'hi' && legacyHi) || legacy || [])]
+            .map((v) => getBilingualText(v, readerLang)).filter(Boolean);
+          const tricks = list(sec.short_trick, sec.tricks, sec.tricks_hi);
+          const traps = list(sec.exam_trap, sec.pyq_traps, sec.pyq_traps_hi);
 
           return (
             <section key={idx} className="rk-surface p-5 space-y-3.5">
@@ -1286,7 +1290,7 @@ function NotesPillar({
               </div>
 
               {conceptText ? (
-                <div className={`text-sm font-medium leading-relaxed text-[var(--rk-ink-2)] ${readerLang === 'hi' ? 'font-hi' : ''}`}>
+                <div className={`text-sm font-medium leading-relaxed text-[var(--rk-ink-2)] whitespace-pre-line ${readerLang === 'hi' ? 'font-hi' : ''}`}>
                   <RichMathText text={conceptText} />
                 </div>
               ) : null}
@@ -1298,7 +1302,7 @@ function NotesPillar({
                   </p>
                   {sec.formulas.map((f, fi) => (
                     <div key={fi} className="text-sm font-bold text-[var(--rk-ink)]">
-                      <RichMathText text={typeof f === 'string' ? f : (f.formula || f.text || '')} />
+                      <RichMathText text={getBilingualText(f, readerLang) || f?.formula || f?.text || ''} />
                     </div>
                   ))}
                 </div>

@@ -472,10 +472,10 @@ export function ReviseSuperHub({
                           {localizeChapter(currentCard.chapter, vaultLang)}
                         </p>
                         <h3 className={`rk-display-sm leading-snug ${vaultLang === 'hi' ? 'font-hi' : ''}`}>
-                          {currentCard.heading}
+                          {getBilingualText(currentCard.heading, vaultLang)}
                         </h3>
                         <p className={`rk-body text-[var(--rk-muted)] min-w-0 overflow-x-auto ${vaultLang === 'hi' ? 'font-hi' : ''}`}>
-                          <RichMathText text={currentCard.core_concept} />
+                          <RichMathText text={getBilingualText(currentCard.core_concept, vaultLang)} />
                         </p>
                       </div>
 
@@ -499,14 +499,14 @@ export function ReviseSuperHub({
                       <div className="space-y-2.5 my-auto">
                         {currentCard.formulas.slice(0, 3).map((f, idx) => (
                           <div key={idx} className="bg-white/10 border border-[#E6BE73]/30 rounded-rk-sm px-3 py-2 rk-caption font-bold text-white min-w-0 overflow-x-auto">
-                            <RichMathText text={f} />
+                            <RichMathText text={getBilingualText(f, vaultLang)} />
                           </div>
                         ))}
                         <div className="rv-trick-contrast bg-emerald-500/20 border border-emerald-400/35 rounded-rk-sm p-3 rk-caption text-emerald-100 min-w-0 overflow-x-auto">
-                          <strong className="rv-trick-label text-emerald-300">10s Trick:</strong> <RichMathText text={currentCard.short_trick} />
+                          <strong className="rv-trick-label text-emerald-300">10s Trick:</strong> <RichMathText text={getBilingualText(currentCard.short_trick, vaultLang)} />
                         </div>
                         <div className="rv-trap-contrast bg-rose-500/20 border border-rose-400/35 rounded-rk-sm p-3 rk-caption text-rose-100 min-w-0 overflow-x-auto">
-                          <strong className="rv-trap-label text-rose-300">Trap:</strong> <RichMathText text={currentCard.exam_trap} />
+                          <strong className="rv-trap-label text-rose-300">Trap:</strong> <RichMathText text={getBilingualText(currentCard.exam_trap, vaultLang)} />
                         </div>
                       </div>
                     </div>
