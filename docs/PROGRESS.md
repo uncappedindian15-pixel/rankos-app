@@ -7,7 +7,7 @@ The database is the source of truth; if this table disagrees, trust the database
 
 | # | Chapter | slug | Set 1 | Set 2 |
 |---|---|---|---|---|
-| 1 | Reading Comprehension | reading-comprehension | draft | draft |
+| 1 | Reading Comprehension | reading-comprehension | live | live |
 | 2 | Cloze Test | cloze-test | live | live |
 | 3 | Vocabulary & Usage of Words | vocabulary-and-usage-of-words | - | - |
 | 4 | Synonyms & Antonyms | synonyms-and-antonyms | live | live |
@@ -30,10 +30,10 @@ The database is the source of truth; if this table disagrees, trust the database
 | 16 | Spelling & Unscrambling | spelling-and-unscrambling | - | - |
 | 17 | Logical Reasoning | logical-reasoning | - | - |
 | 18 | Number System, Decimals, LCM & HCF | number-system-decimals-lcm-and-hcf | - | - |
-| 19 | Ratio, Proportion & Average | ratio-proportion-and-average | draft | draft |
+| 19 | Ratio, Proportion & Average | ratio-proportion-and-average | live | live |
 | 20 | Percentage, Profit-Loss & Expenditure | percentage-profit-loss-and-expenditure | live | live |
 | 21 | Simple & Compound Interest | simple-and-compound-interest | - | - |
-| 22 | Time & Work | time-and-work | draft | draft |
+| 22 | Time & Work | time-and-work | live | live |
 | 23 | Speed, Time & Distance | speed-time-and-distance | live | live |
 | 24 | Mensuration & Volume | mensuration-and-volume | - | - |
 
@@ -68,7 +68,7 @@ The database is the source of truth; if this table disagrees, trust the database
 
 | # | Chapter | slug | Set 1 | Set 2 |
 |---|---|---|---|---|
-| 47 | Ancient & Medieval History | ancient-and-medieval-history | draft | draft |
+| 47 | Ancient & Medieval History | ancient-and-medieval-history | live | live |
 | 48 | Modern History & Freedom Movement | modern-history-and-freedom-movement | - | - |
 | 49 | Indian Geography | indian-geography | - | - |
 | 50 | Neighbours, Countries, Capitals & Currencies | neighbours-countries-capitals-and-currencies | - | - |
@@ -76,9 +76,9 @@ The database is the source of truth; if this table disagrees, trust the database
 | 52 | Constitution & Polity | constitution-and-polity | - | - |
 | 53 | Economy | economy | - | - |
 | 54 | Art, Culture, Dance, Religion & Heritage | art-culture-dance-religion-and-heritage | - | - |
-| 55 | Sports | sports | draft | draft |
-| 56 | Awards, Books, Authors & Entertainment | awards-books-authors-and-entertainment | draft | draft |
+| 55 | Sports | sports | live | live |
+| 56 | Awards, Books, Authors & Entertainment | awards-books-authors-and-entertainment | live | live |
 | 57 | Defence, Wars & Coast Guard | defence-wars-and-coast-guard | - | - |
 | 58 | National Symbols, Facts & Personalities | national-symbols-facts-and-personalities | - | - |
 | 59 | Discoveries & Science-Tech | discoveries-and-science-tech | - | - |
-| 60 | Current Affairs | current-affairs | draft | draft |
+| 60 | Current Affairs | current-affairs | live | live |
