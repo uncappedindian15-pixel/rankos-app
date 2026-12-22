@@ -15,7 +15,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!api/|assets/|avatars/|manifest\\.json$|sw\\.js$|preboot\\.js$|\\.well-known/).*)",
+      "source": "/((?!api/|assets/|art/|avatars/|manifest\\.json$|manifest\\.webmanifest$|sw\\.js$|preboot\\.js$|robots\\.txt$|sitemap\\.xml$|og-image\\.png$|favicon\\.ico$|favicon[^/]*\\.png$|apple-touch-icon\\.png$|pwa-[^/]*\\.png$|icon-[^/]*\\.png$|rankvolt-icon\\.svg$|\\.well-known/).*)",
       "destination": "/index.html"
     }
   ]

@@ -8,8 +8,10 @@ import { getBrowserEnv } from '../utils/browserEnv';
 import { ScrollToTopPill, SculptedEmptyState } from '../design-system/primitives.jsx';
 import { playTick } from '../shared/sound.js';
 import { UltraBootSplash } from '../ultra/BootSplash.jsx';
+import { RankVoltLogo } from '../ultra/motion.jsx';
 import { DynamicIslandToast } from '../ultra/CollectorOverlays.jsx';
 import { UltraCommandPalette } from '../ultra/CommandPalette.jsx';
+import { applyDocumentSeo, resolveRouteSeo } from '../utils/seoMeta.js';
 import {
   UltraLeaderboardScreen,
 } from '../ultra/ArcadeAndFocus.jsx';
@@ -762,6 +764,22 @@ export default function App() {
     });
     return () => { alive = false; };
   }, [appState.user?.uid, appState.user?.referredByCode, profileReadyUid, showToast]);
+
+  // Dynamic route SEO: per-view document.title + noindex on Owner Admin Studio & Partner Studio.
+  useEffect(() => {
+    const activeExamObj = selectedExamId
+      ? appState.exams.find((e) => e.id === selectedExamId)
+      : null;
+    applyDocumentSeo(
+      resolveRouteSeo({
+        loggedIn: Boolean(appState.user),
+        isAdminMode,
+        specialView,
+        activeTab,
+        selectedExamName: activeExamObj?.name || '',
+      })
+    );
+  }, [appState.user, appState.exams, isAdminMode, specialView, activeTab, selectedExamId]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -2628,11 +2646,32 @@ export default function App() {
               >
                 {/* Top Profile + XP Tier + Target Exam Strip */}
                 <div className="rk-soft-hero rounded-none rounded-tr-rk-lg p-5 space-y-3 shrink-0">
+                  <div className="flex items-center justify-between gap-2 pb-1 border-b border-[var(--rk-border)]">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <RankVoltLogo size={26} className="rounded-[7px]" alt="RankVolt" />
+                      <div className="min-w-0">
+                        <p className="font-display text-xs font-extrabold tracking-[0.14em] text-[var(--rk-ink)] leading-none">
+                          RANKVOLT
+                        </p>
+                        <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)] mt-0.5">
+                          Officer CBT Command
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => { playTick(); setIsDrawerOpen(false); }}
+                      aria-label="Close navigation drawer"
+                      className="w-8 h-8 rounded-full bg-[var(--rk-surface-2)] text-[var(--rk-ink)] flex items-center justify-center shrink-0 hover:bg-white/20"
+                    >
+                      <X size={15} />
+                    </button>
+                  </div>
                   <div className="flex items-start justify-between gap-2">
                     <button
                       type="button"
                       onClick={() => { playTick(); setIsDrawerOpen(false); setShowAvatarPicker(true); }}
-                      className="flex items-center gap-3 min-w-0 text-left group"
+                      className="flex items-center gap-3 min-w-0 text-left group flex-1"
                       title="Switch 3D Officer Character"
                     >
                       <div className="relative shrink-0">
@@ -2651,14 +2690,6 @@ export default function App() {
                         <p className="text-[11px] text-[var(--rk-muted)] truncate leading-snug" title={appState.user.email || undefined}>{appState.user.email || 'Aspirant'}</p>
                         <p className="text-[10px] font-bold text-[var(--rk-gold-ink)] mt-0.5">Tap to change 3D character</p>
                       </div>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => { playTick(); setIsDrawerOpen(false); }}
-                      aria-label="Close navigation drawer"
-                      className="w-8 h-8 rounded-full bg-[var(--rk-surface-2)] text-[var(--rk-ink)] flex items-center justify-center shrink-0 hover:bg-white/20"
-                    >
-                      <X size={15} />
                     </button>
                   </div>
 

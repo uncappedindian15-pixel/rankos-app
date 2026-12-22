@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { m } from 'framer-motion';
 import { ShieldCheck, Target, Layers, Sparkles, AlertCircle, Sun, Moon } from 'lucide-react';
 import { EXAMS } from '../../core/exams.js';
-import { ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, UltraRankEmblem, EclipseHalo } from '../../ultra/motion.jsx';
+import { ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, RankVoltLogo, EclipseHalo } from '../../ultra/motion.jsx';
 import { TiltSpotlightCard } from '../../ultra/WarPrimitives.jsx';
 import { playTick } from '../../shared/sound.js';
 import {
@@ -190,15 +190,13 @@ export function LoginScreen({
       <header className="max-w-5xl w-full mx-auto flex items-center justify-between gap-3 relative z-10">
         <div className="flex items-center gap-2.5">
           <span
-            className="w-9 h-9 rounded-[12px] flex items-center justify-center border"
+            className="w-9 h-9 rounded-[11px] flex items-center justify-center border overflow-hidden shrink-0"
             style={{
-              background: isDark
-                ? 'linear-gradient(145deg, #171D2B 0%, #090C14 100%)'
-                : 'linear-gradient(145deg, #142240 0%, #0B1221 100%)',
-              borderColor: isDark ? 'rgba(230,190,115,0.42)' : 'rgba(37,87,245,0.34)',
+              background: 'linear-gradient(145deg, #16233F 0%, #07090F 100%)',
+              borderColor: isDark ? 'rgba(230,190,115,0.42)' : 'rgba(15,23,42,0.18)',
             }}
           >
-            <UltraRankEmblem size={20} isDark={true} />
+            <RankVoltLogo size={36} alt="RankVolt logo" />
           </span>
           <div>
             <p className="font-display text-sm font-extrabold tracking-[0.14em] text-[var(--rk-ink)] leading-none">
@@ -344,14 +342,13 @@ export function LoginScreen({
               <div className="flex items-center gap-3.5">
                 <EclipseHalo size={58} isDark={isDark}>
                   <span
-                    className="w-11 h-11 rounded-[14px] flex items-center justify-center"
+                    className="w-11 h-11 rounded-[12px] flex items-center justify-center overflow-hidden border"
                     style={{
-                      background: isDark
-                        ? 'linear-gradient(145deg, #171D2B 0%, #090C14 100%)'
-                        : 'linear-gradient(145deg, #142240 0%, #0B1221 100%)',
+                      background: 'linear-gradient(145deg, #16233F 0%, #07090F 100%)',
+                      borderColor: 'rgba(230,190,115,0.42)',
                     }}
                   >
-                    <UltraRankEmblem size={22} isDark={true} />
+                    <RankVoltLogo size={44} alt="RankVolt logo" />
                   </span>
                 </EclipseHalo>
                 <div>
@@ -519,8 +516,9 @@ export function LoginScreen({
         </m.div>
       </main>
 
-      <footer className="max-w-5xl w-full mx-auto text-center text-[11px] text-[var(--rk-muted)] relative z-10">
-        RankVolt · Defence &amp; Aviation CBT Platform · Built for Officer Aspirants
+      <footer className="max-w-5xl w-full mx-auto text-center text-[11px] text-[var(--rk-muted)] relative z-10 flex items-center justify-center gap-2 flex-wrap">
+        <RankVoltLogo size={16} className="rounded-[4px]" alt="" />
+        <span>RankVolt · Bilingual CBT Mocks, PYQs &amp; Notes for AAI JE (ATC), AFCAT, ICG AC, UPSC CDS &amp; UPSC NDA</span>
       </footer>
     </div>
   );
