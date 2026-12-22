@@ -11,7 +11,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 2 | Cloze Test | cloze-test | - | - |
 | 3 | Vocabulary & Usage of Words | vocabulary-and-usage-of-words | - | - |
 | 4 | Synonyms & Antonyms | synonyms-and-antonyms | live | live |
-| 5 | Idioms & Phrases | idioms-and-phrases | draft | - |
+| 5 | Idioms & Phrases | idioms-and-phrases | draft | draft |
 | 6 | One-Word Substitution | one-word-substitution | - | - |
 | 7 | Grammar & Parts of Speech | grammar-and-parts-of-speech | - | - |
 | 8 | Sentence Completion & Correction | sentence-completion-and-correction | - | - |
@@ -31,7 +31,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 17 | Logical Reasoning | logical-reasoning | - | - |
 | 18 | Number System, Decimals, LCM & HCF | number-system-decimals-lcm-and-hcf | - | - |
 | 19 | Ratio, Proportion & Average | ratio-proportion-and-average | - | - |
-| 20 | Percentage, Profit-Loss & Expenditure | percentage-profit-loss-and-expenditure | live | - |
+| 20 | Percentage, Profit-Loss & Expenditure | percentage-profit-loss-and-expenditure | live | draft |
 | 21 | Simple & Compound Interest | simple-and-compound-interest | - | - |
 | 22 | Time & Work | time-and-work | - | - |
 | 23 | Speed, Time & Distance | speed-time-and-distance | - | - |
