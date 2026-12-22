@@ -460,12 +460,12 @@ export function ExamWorkspace({
       ) : null}
 
       {/* ============================================================
-          5 LUXURY PILLAR TABS
+          5 LUXURY PILLAR TABS (Crisp Scrollable Rail on Mobile, 5-Col on Desktop)
          ============================================================ */}
       <div
         role="tablist"
         aria-label="Study pillars"
-        className="rk-surface p-1.5 grid grid-cols-5 gap-1.5"
+        className="rk-surface p-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:grid sm:grid-cols-5"
       >
         {[
           { id: 'blocks', label: `Blocks (${chapterTests.length})`, icon: Layers },
@@ -483,14 +483,14 @@ export function ExamWorkspace({
               role="tab"
               aria-selected={active}
               onClick={() => selectPillar(p.id)}
-              className={`min-h-[46px] rounded-[16px] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 text-[10.5px] sm:text-xs font-extrabold transition-all ${
+              className={`min-h-[44px] rounded-[15px] flex items-center justify-center gap-1.5 px-3.5 sm:px-2.5 text-xs font-extrabold transition-all shrink-0 whitespace-nowrap ${
                 active
                   ? 'rk-btn-primary shadow-md'
                   : 'text-[var(--rk-muted)] hover:text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'
               }`}
             >
               <Icon size={14} aria-hidden="true" className="shrink-0" />
-              <span className="truncate max-w-full">{p.label}</span>
+              <span>{p.label}</span>
             </button>
           );
         })}
@@ -753,7 +753,7 @@ function BlocksPillar({
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3 min-w-0">
                     <span
-                      className={`w-10 h-10 rounded-[14px] flex items-center justify-center font-mono-num text-sm font-black shrink-0 ${
+                      className={`w-12 h-12 rounded-[16px] flex items-center justify-center font-mono-num text-[15px] font-black shrink-0 ${
                         locked ? 'rk-pill-gold' : 'rk-pill-accent'
                       }`}
                     >
@@ -761,14 +761,14 @@ function BlocksPillar({
                     </span>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[10px] font-mono-num font-extrabold uppercase tracking-[0.14em] text-[var(--rk-accent)]">
+                        <span className="text-[10.5px] font-mono-num font-extrabold uppercase tracking-[0.14em] text-[var(--rk-accent)]">
                           SET {step.num} · {step.meta.level}
                         </span>
                       </div>
-                      <h3 className="font-display text-sm sm:text-base font-extrabold text-[var(--rk-ink)] break-words">
+                      <h3 className="font-display text-base sm:text-[17px] font-extrabold text-[var(--rk-ink)] break-words leading-snug mt-0.5">
                         {step.meta.name} — {qCount || 20} Questions
                       </h3>
-                      <p className="text-[11px] font-semibold text-[var(--rk-muted)] mt-0.5">
+                      <p className="text-xs font-semibold text-[var(--rk-muted)] mt-0.5">
                         {markingLabel(step.test)}
                         {step.test.duration_minutes ? ` · ${step.test.duration_minutes} min timed` : ' · 15–20 min sprint'}
                       </p>
@@ -789,19 +789,19 @@ function BlocksPillar({
                   </div>
                 )}
 
-                <div className="flex flex-wrap items-center gap-2 pt-1">
+                <div className="flex flex-wrap items-center gap-2.5 pt-1.5">
                   {locked ? (
                     <m.button
                       type="button"
                       whileTap={{ scale: 0.97 }}
                       onClick={() => { playChime(); onStartTest?.({ ...step.test, ...accessCtx }, 'practice'); }}
-                      className="flex-1 min-h-[42px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 px-4 shadow-md"
+                      className="flex-1 min-h-[46px] rounded-full text-xs sm:text-[13px] font-extrabold inline-flex items-center justify-center gap-1.5 px-4 shadow-md"
                       style={{
                         background: 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)',
                         color: '#07090F',
                       }}
                     >
-                      <Crown size={14} aria-hidden="true" />
+                      <Crown size={15} aria-hidden="true" />
                       <span>Unlock Set {step.num} with RankVolt Pass</span>
                     </m.button>
                   ) : (
@@ -810,17 +810,17 @@ function BlocksPillar({
                         type="button"
                         whileTap={{ scale: 0.97 }}
                         onClick={() => { playTick(); onStartTest?.({ ...step.test, ...accessCtx }, 'practice'); }}
-                        className="rk-btn-secondary flex-1 min-h-[42px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 px-3"
+                        className="rk-btn-secondary flex-1 min-h-[46px] rounded-full text-xs sm:text-[13px] font-extrabold inline-flex items-center justify-center gap-1.5 px-4"
                       >
-                        <BookOpen size={14} aria-hidden="true" /> Practice Mode
+                        <BookOpen size={15} aria-hidden="true" /> Practice Mode
                       </m.button>
                       <m.button
                         type="button"
                         whileTap={{ scale: 0.97 }}
                         onClick={() => { playTick(); onStartTest?.({ ...step.test, ...accessCtx }, 'timed'); }}
-                        className="rk-btn-primary flex-1 min-h-[42px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 px-3"
+                        className="rk-btn-primary flex-1 min-h-[46px] rounded-full text-xs sm:text-[13px] font-extrabold inline-flex items-center justify-center gap-1.5 px-4"
                       >
-                        <Clock3 size={14} aria-hidden="true" /> Timed Sprint
+                        <Clock3 size={15} aria-hidden="true" /> Timed Sprint
                       </m.button>
                     </>
                   )}
@@ -899,11 +899,12 @@ function BlocksPillar({
           onAction={() => setSearchQuery('')}
         />
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           {filteredChapters.map(({ chObj, name: ch, key, idx }) => {
             const chapterNum = idx + 1;
             const list = byChapter.get(key) || [];
             const done = list.filter((t) => attempts.some((a) => a.testId === t.id)).length;
+            const totalSlots = Math.max(5, list.length);
             const hasFreeStarter = chapterNum <= 5;
             const displayTitle = localizeChapter(ch, contentLang);
 
@@ -915,45 +916,100 @@ function BlocksPillar({
                 whileTap={{ scale: 0.985 }}
                 transition={ULTRA_SPRINGS.tap}
                 onClick={() => { playTick(); setSelectedChapter(ch); }}
-                className="rk-surface p-4 text-left flex items-center gap-3.5 transition-all hover:border-[var(--rk-accent-border)] group"
+                className="rk-surface p-4 sm:p-5 rounded-[22px] min-h-[126px] text-left flex flex-col justify-between gap-3.5 transition-all hover:border-[var(--rk-accent-border)] group"
               >
-                <span
-                  className={`w-11 h-11 rounded-[14px] flex items-center justify-center font-mono-num text-xs font-black shrink-0 border ${
-                    hasPass || hasFreeStarter
-                      ? 'rk-pill-accent border-[var(--rk-accent-border)]'
-                      : 'rk-pill-gold border-[var(--rk-gold-border)]'
-                  }`}
-                >
-                  {String(chapterNum).padStart(2, '0')}
-                </span>
-
-                <span className="flex-1 min-w-0">
-                  <span className={`block font-display text-sm font-extrabold leading-snug text-[var(--rk-ink)] group-hover:text-[var(--rk-accent)] transition-colors ${contentLang === 'hi' ? 'font-hi' : ''}`}>
-                    {displayTitle}
+                {/* Top Row: Sculpted 52x52 Index Emblem + Bold Chapter Title */}
+                <span className="flex items-start gap-3.5 w-full">
+                  <span
+                    className={`w-[52px] h-[52px] rounded-[16px] flex flex-col items-center justify-center font-mono-num shrink-0 border shadow-sm ${
+                      hasPass || hasFreeStarter
+                        ? 'rk-pill-accent border-[var(--rk-accent-border)]'
+                        : 'rk-pill-gold border-[var(--rk-gold-border)]'
+                    }`}
+                  >
+                    <span className="text-[8.5px] font-extrabold uppercase tracking-[0.12em] opacity-75 leading-none">
+                      CH
+                    </span>
+                    <span className="text-[16px] font-black leading-tight mt-0.5">
+                      {String(chapterNum).padStart(2, '0')}
+                    </span>
                   </span>
-                  {contentLang === 'hi' && displayTitle !== ch && (
-                    <span className="block text-[10.5px] font-medium text-[var(--rk-muted)] truncate">
-                      {ch}
+
+                  <span className="flex-1 min-w-0">
+                    <span
+                      className={`block font-display text-[15.5px] sm:text-base font-extrabold leading-snug text-[var(--rk-ink)] group-hover:text-[var(--rk-accent)] transition-colors ${
+                        contentLang === 'hi' ? 'font-hi' : ''
+                      }`}
+                    >
+                      {displayTitle}
                     </span>
-                  )}
-                  <span className="flex flex-wrap items-center gap-1.5 mt-1.5 text-[10.5px] font-bold text-[var(--rk-muted)]">
-                    <span>
-                      {list.length > 0 ? `${done}/${list.length} blocks done` : (chObj.pyqs || 'Syllabus ready')}
-                    </span>
-                    <span className="opacity-40">·</span>
-                    {hasPass ? (
-                      <span className="text-[var(--rk-success)] font-extrabold">All Sets Unlocked</span>
-                    ) : hasFreeStarter ? (
-                      <span className="text-[var(--rk-success)] font-extrabold">Set 1 Free</span>
-                    ) : (
-                      <span className="text-[var(--rk-gold-ink)] font-extrabold inline-flex items-center gap-0.5">
-                        <Lock size={9} /> RankVolt Pass
+                    {contentLang === 'hi' && displayTitle !== ch && (
+                      <span className="block text-[11px] font-medium text-[var(--rk-muted)] truncate mt-0.5">
+                        {ch}
                       </span>
                     )}
+                    <span className="flex flex-wrap items-center gap-1.5 mt-2">
+                      {chObj.priority && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[var(--rk-surface-2)] text-[var(--rk-ink-2)] border border-[var(--rk-border)]">
+                          {chObj.priority}
+                        </span>
+                      )}
+                      {chObj.pyqs && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-mono-num font-bold bg-[var(--rk-surface-2)] text-[var(--rk-muted)] border border-[var(--rk-border)]">
+                          {chObj.pyqs}
+                        </span>
+                      )}
+                      {hasPass ? (
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold rk-pill-success">
+                          All 5 Sets Unlocked
+                        </span>
+                      ) : hasFreeStarter ? (
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold rk-pill-success">
+                          Set 1 Free
+                        </span>
+                      ) : (
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold rk-pill-gold inline-flex items-center gap-1">
+                          <Lock size={9} /> RankVolt Pass
+                        </span>
+                      )}
+                    </span>
+                  </span>
+
+                  <span className="w-8 h-8 rounded-full bg-[var(--rk-surface-2)] border border-[var(--rk-border)] flex items-center justify-center shrink-0 text-[var(--rk-muted)] group-hover:text-[var(--rk-accent)] group-hover:border-[var(--rk-accent-border)] transition-all">
+                    <ChevronRight size={16} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                   </span>
                 </span>
 
-                <ChevronRight size={17} className="text-[var(--rk-muted)] group-hover:text-[var(--rk-accent)] shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                {/* Bottom Row: 5-Segment Mastery Ladder Bar */}
+                <span className="w-full pt-2.5 border-t border-[var(--rk-border)] flex items-center justify-between gap-3">
+                  <span className="grid grid-cols-5 gap-1.5 flex-1">
+                    {[1, 2, 3, 4, 5].map((slot) => {
+                      const completed = slot <= done;
+                      const unlockedSlot = hasPass || (hasFreeStarter && slot === 1);
+                      return (
+                        <span
+                          key={slot}
+                          className="h-2 rounded-full transition-colors"
+                          style={{
+                            backgroundColor: completed
+                              ? 'var(--rk-success)'
+                              : unlockedSlot
+                              ? 'var(--rk-accent-soft)'
+                              : 'var(--rk-surface-3)',
+                            border: completed
+                              ? '1px solid var(--rk-success)'
+                              : unlockedSlot
+                              ? '1px solid var(--rk-accent-border)'
+                              : '1px solid var(--rk-border)',
+                          }}
+                        />
+                      );
+                    })}
+                  </span>
+                  <span className="font-mono-num text-[11px] font-extrabold text-[var(--rk-muted)] shrink-0">
+                    {list.length > 0 ? `${done}/${totalSlots} sets` : '5 sets · 100 Qs'}
+                  </span>
+                </span>
               </m.button>
             );
           })}

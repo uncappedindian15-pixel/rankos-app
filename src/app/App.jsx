@@ -12,7 +12,6 @@ import { UltraBootSplash } from '../ultra/BootSplash.jsx';
 import { DynamicIslandToast } from '../ultra/CollectorOverlays.jsx';
 import { UltraCommandPalette } from '../ultra/CommandPalette.jsx';
 import {
-  UltraFocusTimerScreen,
   UltraSpeedBlitzScreen,
   UltraLeaderboardScreen,
 } from '../ultra/ArcadeAndFocus.jsx';
@@ -31,7 +30,7 @@ import { getEffectiveMarking, getTestQuestionCount } from '../core/marking.js';
 import { EXAM_CHAPTER_REGISTRY } from '../core/syllabi.js';
 import { isSubjectWisePyq, compareFullPyqs, compareSubjectWisePyqs, formatCleanTestTitle, getTestAttemptSummary, extractQuestionSubject } from '../core/examHelpers.js';
 import { validateTestJson, validateNoteJson, buildChapter5SetPrompt, buildChapterNotePrompt } from '../core/contentSchemas.js';
-import { DefenceAvatar, getUserInitials } from '../design-system/avatarBadges.jsx';
+import { DefenceAvatar, getUserInitials, resolveCharacterAvatarId } from '../design-system/avatarBadges.jsx';
 import {
   APP_CONFIG,
   STORAGE_KEY,
@@ -83,7 +82,6 @@ import {
   Smartphone,
   ShieldCheck,
   Zap,
-  Clock,
   Trophy,
 } from 'lucide-react';
 
@@ -590,7 +588,6 @@ export default function App() {
     }
   });
   const [showIosInstallModal, setShowIosInstallModal] = useState(false);
-  const [visitCount, setVisitCount] = useState(0);
   const isIosDevice = browserEnv.isIos;
   const [unfinishedTest, setUnfinishedTest] = useState(() => {
     try {
@@ -819,23 +816,14 @@ export default function App() {
     setInstallSheetOpen(true);
   }, [canShowInstallSheet, isInstallDismissed]);
 
+  // Surface the floating App Install card automatically on a student's first logged-in session
+  // (non-blocking above the bottom dock; respects 7-day dismiss and standalone PWA mode).
   useEffect(() => {
-    if (visitCount !== 2 || !canShowInstallSheet || isInstallDismissed() || installSheetShownRef.current) return undefined;
-    const timer = window.setTimeout(() => requestInstallSheet(), 900);
+    if (!appState.user || authChecking || !appState.hasSelectedExam) return undefined;
+    if (!canShowInstallSheet || isInstallDismissed() || installSheetShownRef.current) return undefined;
+    const timer = window.setTimeout(() => requestInstallSheet(), 750);
     return () => window.clearTimeout(timer);
-  }, [canShowInstallSheet, isInstallDismissed, requestInstallSheet, visitCount]);
-
-  // Count browser visits, not React renders. The second visit is one of the two intentional install moments.
-  useEffect(() => {
-    try {
-      const previous = Number(window.localStorage.getItem('rankvolt_visit_count_v1') || 0);
-      const next = previous + 1;
-      window.localStorage.setItem('rankvolt_visit_count_v1', String(next));
-      setVisitCount(next);
-    } catch {
-      setVisitCount(1);
-    }
-  }, []);
+  }, [appState.user, authChecking, appState.hasSelectedExam, canShowInstallSheet, isInstallDismissed, requestInstallSheet]);
 
   // ================================================================
   // Push notifications removed in v2 Phase 1 (owner decision D3) — re-add cleanly later.
@@ -2002,7 +1990,7 @@ export default function App() {
       ) : (
         /* AUTHENTICATED SHELL */
         <div className={`min-h-screen flex flex-col ${!isAdminMode ? 'lg:pl-[96px]' : ''}`}>
-          {/* Desktop Floating Left OS Icon Rail (Image 3 Signature Architecture!) */}
+          {/* Desktop Floating Left OS Icon Rail */}
           {!isAdminMode && (
             <LeftRail
               navTabs={NAV_TABS}
@@ -2011,10 +1999,12 @@ export default function App() {
               specialView={specialView}
               mistakesCount={appState.mistakes.length}
               isDark={isDark}
+              hasPass={hasActivePass}
               tUi={tUi}
               onSelectTab={selectPrimaryTab}
               onOpenDrawer={() => setIsDrawerOpen(true)}
               onOpenTool={openPowerTool}
+              onOpenPass={() => { resetSubviewState(); setSpecialView('pass'); }}
             />
           )}
 
@@ -2051,10 +2041,10 @@ export default function App() {
             onInstallApp={handleInstallApp}
           />
 
-          {/* Main Content Area — stable DOM root avoids full subtree remount jank on tab switch. */}
+          {/* Main Content Area — tighter top spacing brings the Student Dashboard card higher above the fold. */}
           <main
             data-scroll-container="active"
-            className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-32"
+            className="flex-1 w-full max-w-7xl mx-auto px-3.5 sm:px-6 pt-2.5 sm:pt-4 pb-32"
             style={{ paddingBottom: 'calc(8rem + env(safe-area-inset-bottom))' }}
           >
             {previewAsFreeStudent ? <div className="rk-inset rounded-2xl px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-2" role="status"><span className="text-xs font-extrabold">FREE STUDENT PREVIEW · content gates are active</span><button type="button" className="rk-btn-primary rounded-full px-4 min-h-[38px] text-xs font-extrabold" onClick={() => { setPreviewAsFreeStudent(false); setIsAdminMode(true); }}>Return to Admin</button></div> : null}
@@ -2069,19 +2059,6 @@ export default function App() {
                 onAwardXp={(earned) => awardArcadeXp(earned, `+${earned} XP · Speed Blitz!`)}
                 RichMathTextComponent={RichMathText}
                 getBilingualText={getBilingualText}
-              />
-            ) : specialView === 'focus' ? (
-              <UltraFocusTimerScreen
-                sessionsCompleted={appState.focusSessions || 0}
-                isDark={isDark}
-                onBack={() => setSpecialView(null)}
-                onSessionComplete={() => {
-                  setAppState((prev) => ({
-                    ...prev,
-                    focusSessions: (prev.focusSessions || 0) + 1,
-                  }));
-                  awardArcadeXp(25, 'Focus Sprint Complete! +25 XP');
-                }}
               />
             ) : specialView === 'leaderboard' ? (
               <UltraLeaderboardScreen
@@ -2417,7 +2394,7 @@ export default function App() {
             </SectionErrorBoundary>
           </main>
 
-          {/* 5-SLOT FLOATING MOBILE DOCK WITH ELEVATED CENTER RankVolt ORB + QUICK LAUNCH SHEET */}
+          {/* 5-SLOT FLOATING MOBILE DOCK: Center Gold PASS Orb (Non-Pass) → Functional Quick-Launch Orb (Pass Holders) */}
           {!isAdminMode && (
             <>
               <MobileDock
@@ -2427,9 +2404,11 @@ export default function App() {
                 specialView={specialView}
                 mistakesCount={appState.mistakes.length}
                 isDark={isDark}
+                hasPass={hasActivePass}
                 tUi={tUi}
                 quickMenuOpen={quickLaunchOpen}
                 onToggleQuickMenu={() => setQuickLaunchOpen((v) => !v)}
+                onOpenPass={() => { resetSubviewState(); setSpecialView('pass'); }}
                 onSelectTab={selectPrimaryTab}
               />
               <ResumeSheet
@@ -2489,17 +2468,23 @@ export default function App() {
                       type="button"
                       onClick={() => { playTick(); setIsDrawerOpen(false); setShowAvatarPicker(true); }}
                       className="flex items-center gap-3 min-w-0 text-left group"
-                      title="Change initials shield"
+                      title="Switch 3D Officer Character"
                     >
                       <div className="relative shrink-0">
-                        <CharacterAvatar avatarId={appState.avatarId} size={46} fallbackInitial={getUserInitials(appState.user.displayName || appState.user.photoInitial)} />
-                        <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#E6BE73] border border-[#07080D] flex items-center justify-center text-[#090A0D]">
-                          <Edit3 size={9} />
+                        <CharacterAvatar
+                          avatarId={resolveCharacterAvatarId(appState.avatarId)}
+                          size={54}
+                          shape="rounded"
+                          fallbackInitial={getUserInitials(appState.user.displayName || appState.user.photoInitial)}
+                        />
+                        <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#E6BE73] border-2 border-[#07080D] flex items-center justify-center text-[#090A0D] shadow-sm">
+                          <Edit3 size={10} />
                         </span>
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-extrabold text-[var(--rk-ink)] truncate group-hover:text-[var(--rk-bento-accent)] transition-colors">{appState.user.displayName}</p>
-                        <p className="text-[11px] text-[var(--rk-muted)] break-all leading-snug" title={appState.user.email || undefined}>{appState.user.email || 'Aspirant'}</p>
+                        <p className="text-sm font-extrabold text-[var(--rk-ink)] truncate group-hover:text-[var(--rk-accent)] transition-colors">{appState.user.displayName}</p>
+                        <p className="text-[11px] text-[var(--rk-muted)] truncate leading-snug" title={appState.user.email || undefined}>{appState.user.email || 'Aspirant'}</p>
+                        <p className="text-[10px] font-bold text-[var(--rk-gold-ink)] mt-0.5">Tap to change 3D character</p>
                       </div>
                     </button>
                     <button
@@ -2587,7 +2572,6 @@ export default function App() {
                     <p className="px-3 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--rk-muted)]">Power Tools &amp; Revision</p>
                     {[
                       { label: '60-Sec Speed Blitz', icon: Zap, active: specialView === 'blitz', badge: 'XP', onClick: () => { playTick(); openPowerTool('blitz'); } },
-                      { label: 'Focus Chamber (Pomodoro)', icon: Clock, active: specialView === 'focus', badge: '+25', onClick: () => { playTick(); openPowerTool('focus'); } },
                       { label: 'Weekly Rankers Podium', icon: Trophy, active: specialView === 'leaderboard', badge: null, onClick: () => { playTick(); openPowerTool('leaderboard'); } },
                       { label: 'Mistake Vault', icon: AlertTriangle, active: activeTab === 'revise' && reviseSegment === 'mistakes' && !specialView, badge: appState.mistakes.length > 0 ? String(appState.mistakes.length) : null, onClick: () => { playTick(); selectPrimaryTab('revise'); } },
                     ].map((row) => {
@@ -2796,11 +2780,11 @@ export default function App() {
         </div>
       )}
 
-      {/* Typographic initials shield picker */}
+      {/* 3D Collector Character Avatar Showcase */}
       <AvatarBadgePicker
         open={showAvatarPicker}
         userName={appState.user?.displayName || appState.user?.full_name || ''}
-        currentAvatarId={appState.avatarId || 'pilot'}
+        currentAvatarId={resolveCharacterAvatarId(appState.avatarId)}
         isDark={isDark}
         onSelect={handleSelectAvatar}
         onClose={() => setShowAvatarPicker(false)}

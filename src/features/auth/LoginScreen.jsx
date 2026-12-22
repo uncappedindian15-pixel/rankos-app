@@ -83,14 +83,14 @@ export function LoginScreen({
           animate="show"
           className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-center"
         >
-          {/* Left: Atmospheric 3D Warrior Eclipse Stage */}
+          {/* Left: Flagship Officer Command Stage */}
           <m.div variants={BENTO_ITEM} className="lg:col-span-6">
             <TiltSpotlightCard
               maxTilt={5}
-              className="rounded-[28px] overflow-hidden border relative min-h-[214px] sm:min-h-[340px] lg:min-h-[430px] flex flex-col justify-between p-5 sm:p-7"
+              className="rounded-[28px] overflow-hidden border relative min-h-[240px] sm:min-h-[360px] lg:min-h-[450px] flex flex-col justify-between p-5 sm:p-7"
               style={{
-                backgroundColor: '#070910',
-                borderColor: isDark ? 'rgba(230,190,115,0.36)' : 'rgba(37,87,245,0.30)',
+                background: 'linear-gradient(145deg, #070C18 0%, #0E1C3D 55%, #070A14 100%)',
+                borderColor: isDark ? 'rgba(230,190,115,0.42)' : 'rgba(37,87,245,0.34)',
                 boxShadow: 'var(--rk-elev-2)',
                 color: '#FAF8F4',
               }}
@@ -99,47 +99,83 @@ export function LoginScreen({
                 src="/art/nova-warrior-stage.jpg"
                 alt=""
                 aria-hidden="true"
-                className="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none select-none"
+                className="absolute inset-0 w-full h-full object-cover opacity-50 pointer-events-none select-none"
               />
               <div
                 aria-hidden="true"
                 className="absolute inset-0 pointer-events-none"
                 style={{
                   background:
-                    'linear-gradient(180deg, rgba(6,8,15,0.62) 0%, rgba(6,8,15,0.40) 45%, rgba(6,8,15,0.95) 100%)',
+                    'linear-gradient(180deg, rgba(6,10,20,0.68) 0%, rgba(10,18,38,0.42) 42%, rgba(6,9,18,0.96) 100%)',
                 }}
+              />
+              <div
+                aria-hidden="true"
+                className="absolute top-0 inset-x-0 h-[2px] pointer-events-none"
+                style={{ background: 'linear-gradient(90deg, transparent, #3B7BFF, #E6BE73, transparent)' }}
               />
 
               <div className="relative z-10 flex items-center justify-between gap-2">
                 <span
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-[0.2em] border"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono-num font-extrabold uppercase tracking-[0.18em] border"
                   style={{
-                    backgroundColor: 'rgba(230,190,115,0.14)',
-                    borderColor: 'rgba(230,190,115,0.42)',
+                    backgroundColor: 'rgba(230,190,115,0.16)',
+                    borderColor: 'rgba(230,190,115,0.48)',
                     color: '#FAEAAC',
                   }}
                 >
                   <Sparkles size={11} />
-                  <span>Defence &amp; Aviation</span>
+                  <span>Officer Exam OS</span>
                 </span>
-                <span className="text-[11px] font-mono-num font-bold text-white/75">
-                  5 Officer Exams
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono-num font-bold bg-white/10 border border-white/15 text-[#93C5FD]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  5 LIVE EXAMS
                 </span>
               </div>
 
-              <div className="relative z-10 space-y-3 mt-6">
-                <h1 className="font-display text-2xl sm:text-4xl font-extrabold text-white leading-[1.08] tracking-tight">
-                  Train like the actual CBT screen.
+              <div className="relative z-10 space-y-3.5 mt-5 sm:mt-8">
+                <h1 className="font-display text-2xl sm:text-4xl font-extrabold text-white leading-[1.06] tracking-tight">
+                  Train like the{' '}
+                  <span
+                    style={{
+                      background: 'linear-gradient(135deg, #FAEAAC 0%, #E6BE73 52%, #93C5FD 100%)',
+                      WebkitBackgroundClip: 'text',
+                      WebkitTextFillColor: 'transparent',
+                    }}
+                  >
+                    actual CBT screen.
+                  </span>
                 </h1>
-                <p className="text-xs sm:text-sm text-[#C3CBE0] max-w-md leading-relaxed">
-                  Exact official negative marking, 20-question Chapter Blocks, authentic PYQ vaults, bilingual notes, and live 1st-attempt rank analytics.
+                <p className="text-xs sm:text-sm text-[#C8D1E6] max-w-md leading-relaxed">
+                  Exact official negative marking, 5-set Chapter Mastery Blocks, authentic PYQ vaults, bilingual notes &amp; live rank telemetry.
                 </p>
 
-                <div className="flex flex-wrap gap-1.5 pt-1">
+                {/* Flagship Telemetry Pills */}
+                <div className="grid grid-cols-3 gap-2 pt-0.5">
+                  {[
+                    { k: '5×20 Qs', v: 'Chapter Ladder' },
+                    { k: 'EN / हिंदी', v: 'Bilingual CBT' },
+                    { k: 'Offline', v: 'Instant Notes' },
+                  ].map((mStat) => (
+                    <div
+                      key={mStat.k}
+                      className="rounded-[14px] px-2.5 py-2 bg-white/[0.07] border border-white/12 backdrop-blur-sm"
+                    >
+                      <p className="font-mono-num text-xs sm:text-sm font-black text-[#FAEAAC] leading-none">
+                        {mStat.k}
+                      </p>
+                      <p className="text-[9.5px] font-semibold text-[#C3CBE0] mt-1 leading-tight">
+                        {mStat.v}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap gap-1.5 pt-0.5">
                   {EXAMS.map((exam) => (
                     <span
                       key={exam.id}
-                      className="px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wide bg-white/10 border border-white/15 text-white/90"
+                      className="px-2.5 py-1 rounded-full text-[10px] font-extrabold tracking-wide bg-white/10 border border-white/16 text-white/95"
                     >
                       {exam.name}
                     </span>
@@ -149,9 +185,14 @@ export function LoginScreen({
             </TiltSpotlightCard>
           </m.div>
 
-          {/* Right: Crisp Google Sign-In Card */}
+          {/* Right: Elevated Sign-In Vault Card */}
           <m.div variants={BENTO_ITEM} className="lg:col-span-6">
-            <div className="rk-surface p-6 sm:p-8 rounded-[28px] space-y-5">
+            <div className="rk-surface p-5 sm:p-8 rounded-[28px] space-y-5 relative overflow-hidden">
+              <div
+                aria-hidden="true"
+                className="absolute top-0 inset-x-0 h-[2px]"
+                style={{ background: 'linear-gradient(90deg, transparent, var(--rk-accent), var(--rk-gold), transparent)' }}
+              />
               <div className="flex items-center gap-3.5">
                 <EclipseHalo size={58} isDark={isDark}>
                   <span
@@ -166,9 +207,9 @@ export function LoginScreen({
                   </span>
                 </EclipseHalo>
                 <div>
-                  <p className="rk-kicker">Sign in to RankVolt</p>
-                  <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[var(--rk-ink)] mt-0.5">
-                    Your officer cockpit awaits
+                  <p className="rk-kicker">Instant Officer Access</p>
+                  <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[var(--rk-ink)] mt-0.5 leading-tight">
+                    Sign in to RankVolt
                   </h2>
                 </div>
               </div>
@@ -202,25 +243,37 @@ export function LoginScreen({
               <m.button
                 type="button"
                 disabled={busy}
-                whileHover={busy ? undefined : { scale: 1.01 }}
+                whileHover={busy ? undefined : { scale: 1.015 }}
                 whileTap={busy ? undefined : { scale: 0.97 }}
                 transition={ULTRA_SPRINGS.tap}
                 onClick={() => { playTick(); triggerGoogle?.(); }}
-                className="w-full min-h-[54px] px-5 rounded-full font-extrabold text-sm flex items-center justify-center gap-3 shadow-lg transition-all disabled:opacity-60"
+                className="w-full min-h-[56px] px-5 rounded-full font-extrabold text-[15px] flex items-center justify-center gap-3 shadow-xl transition-all disabled:opacity-60"
                 style={{
                   background: isDark
-                    ? 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)'
-                    : 'linear-gradient(135deg, #0B1221 0%, #17274D 100%)',
+                    ? 'linear-gradient(135deg, #F8E2A8 0%, #E6BE73 100%)'
+                    : 'linear-gradient(135deg, #2557F5 0%, #1536A8 100%)',
                   color: isDark ? '#07090F' : '#FFFFFF',
+                  boxShadow: isDark
+                    ? '0 16px 34px -10px rgba(230,190,115,0.48)'
+                    : '0 16px 34px -10px rgba(37,87,245,0.52)',
                 }}
               >
-                <span className="w-7 h-7 rounded-full bg-white flex items-center justify-center shrink-0">
+                <span className="w-8 h-8 rounded-full bg-white flex items-center justify-center shrink-0 shadow-sm">
                   <GoogleGlyph />
                 </span>
                 <span>{busy ? 'Connecting to Google…' : 'Continue with Google'}</span>
               </m.button>
 
-              <div className="grid grid-cols-3 gap-2.5 pt-1">
+              <div className="rounded-[16px] px-3.5 py-2.5 rk-surface-sunken flex items-center justify-between gap-2 text-[11px]">
+                <span className="font-bold text-[var(--rk-ink-2)]">
+                  Start Free · First 5 chapters, 1 Mock &amp; 1 PYQ unlocked
+                </span>
+                <span className="rk-pill-success px-2 py-0.5 rounded-full text-[9.5px] font-mono-num font-extrabold shrink-0">
+                  ₹0 START
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 pt-0.5">
                 {[
                   { icon: Target, label: 'Official Marking', sub: 'ATC · AFCAT · CDS' },
                   { icon: Layers, label: 'Mistake Vault', sub: 'Cloud synced' },
@@ -228,7 +281,7 @@ export function LoginScreen({
                 ].map((f) => {
                   const Icon = f.icon;
                   return (
-                    <div key={f.label} className="rk-surface-sunken p-3 text-center space-y-1">
+                    <div key={f.label} className="rk-surface-sunken p-2.5 sm:p-3 text-center space-y-1">
                       <Icon size={15} className="mx-auto text-[var(--rk-accent)]" />
                       <p className="text-[11px] font-extrabold text-[var(--rk-ink)] leading-tight">{f.label}</p>
                       <p className="text-[10px] text-[var(--rk-muted)] leading-tight">{f.sub}</p>

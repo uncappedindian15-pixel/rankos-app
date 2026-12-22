@@ -2,16 +2,15 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { LazyMotion, domMax } from 'framer-motion';
 import { EXAMS } from '../src/core/exams.js';
-import { CHARACTER_AVATARS, CharacterAvatar } from '../src/design-system/avatarBadges.jsx';
+import { CHARACTER_AVATARS, CharacterAvatar, resolveCharacterAvatarId } from '../src/design-system/avatarBadges.jsx';
 import { UltraCommandPalette } from '../src/ultra/CommandPalette.jsx';
 import {
   UltraSpeedBlitzScreen,
-  UltraFocusTimerScreen,
   UltraLeaderboardScreen
 } from '../src/ultra/ArcadeAndFocus.jsx';
 import { ProfileScreen } from '../src/features/profile/ProfileScreen.jsx';
 import { ExamPicker } from '../src/features/auth/ExamPicker.jsx';
-import { TopBar } from '../src/app/Shell.jsx';
+import { TopBar, MobileDock, InstallSheet } from '../src/app/Shell.jsx';
 import { ExamWorkspace } from '../src/features/study/ExamWorkspace.jsx';
 import { localizeSubject, localizeChapter } from '../src/core/chapterHindi.js';
 import { RichMathText, getBilingualText } from '../src/shared/content.jsx';
@@ -99,11 +98,61 @@ describe('Pass 10 Ultra Pro Max Design & Arcade Suite on RankVolt', () => {
     expect(screen.getByText(/60s|59s/i)).toBeTruthy();
   });
 
-  it('UltraFocusTimerScreen renders Pomodoro presets and controls cleanly', () => {
-    render(wrap(<UltraFocusTimerScreen sessionsCompleted={2} isDark onBack={vi.fn()} onSessionComplete={vi.fn()} />));
-    expect(screen.getByText('25:00')).toBeTruthy();
-    const startBtn = screen.getByRole('button', { name: /Start Focus|Start/i });
-    expect(startBtn).toBeTruthy();
+  it('normalizes legacy avatar IDs to a visible 3D character portrait', () => {
+    expect(resolveCharacterAvatarId(null)).toBe('sky_fox');
+    expect(resolveCharacterAvatarId('monogram')).toBe('sky_fox');
+    expect(resolveCharacterAvatarId('pilot')).toBe('sky_fox');
+    expect(resolveCharacterAvatarId('alpha_wolf')).toBe('alpha_wolf');
+  });
+
+  it('MobileDock shows Gold PASS Crown orb for non-pass students and reverts to Quick Launch orb once Pass is active', () => {
+    const onOpenPass = vi.fn();
+    const onToggleQuickMenu = vi.fn();
+    const { rerender } = render(
+      wrap(
+        <MobileDock
+          activeTab="home"
+          hasPass={false}
+          onOpenPass={onOpenPass}
+          onToggleQuickMenu={onToggleQuickMenu}
+          onSelectTab={vi.fn()}
+        />
+      )
+    );
+    const passBtn = screen.getByRole('button', { name: /Unlock RankVolt Pass/i });
+    fireEvent.click(passBtn);
+    expect(onOpenPass).toHaveBeenCalledTimes(1);
+
+    rerender(
+      wrap(
+        <MobileDock
+          activeTab="home"
+          hasPass={true}
+          onOpenPass={onOpenPass}
+          onToggleQuickMenu={onToggleQuickMenu}
+          onSelectTab={vi.fn()}
+        />
+      )
+    );
+    expect(screen.queryByRole('button', { name: /Unlock RankVolt Pass/i })).toBeNull();
+    const quickBtn = screen.getByRole('button', { name: /Quick Launch actions/i });
+    fireEvent.click(quickBtn);
+    expect(onToggleQuickMenu).toHaveBeenCalledTimes(1);
+  });
+
+  it('InstallSheet renders floating first-login app install card with install & later actions', () => {
+    const onInstall = vi.fn();
+    const onDismiss = vi.fn();
+    render(
+      wrap(
+        <InstallSheet open hasPrompt isDark={false} onInstall={onInstall} onDismiss={onDismiss} />
+      )
+    );
+    expect(screen.getByText(/Install RankVolt on Home Screen/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Install App Now/i }));
+    expect(onInstall).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: /Later/i }));
+    expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 
   it('UltraLeaderboardScreen renders live Supabase rankings and caller podium safely', () => {
