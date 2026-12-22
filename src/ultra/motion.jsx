@@ -141,26 +141,60 @@ export function BentoCard({ children, className = '', onClick, interactive = fal
 }
 
 // ================================================================
-// SIGNATURE RANKVOLT TRIANGLE-PRISM EMBLEM (Matches Image 1 Center Orb)
+// OFFICIAL RANKVOLT LIGHTNING BOLT EMBLEM & LOGO (Matches rankvolt-icon.svg)
 // ================================================================
-export function UltraRankEmblem({ size = 32, isDark = true, className = '' }) {
-  const strokeMain = isDark ? '#E6BE73' : '#0B1221';
-  const accentFill = isDark ? '#F8E2A8' : '#2557F5';
+export function UltraRankEmblem({ size = 32, isDark = true, framed = false, className = '' }) {
+  const uid = useId().replace(/:/g, '');
+  const bgId = `rk-bg-${uid}`;
+  const boltId = `rk-bolt-${uid}`;
+  const topStop = isDark || framed ? '#FFF2C6' : '#E0A628';
+  const bottomStop = isDark || framed ? '#E6BE73' : '#A96B00';
+
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 512 512"
+      preserveAspectRatio="xMidYMid meet"
+      fill="none"
+      className={`shrink-0 ${className}`}
+      aria-hidden="true"
+    >
+      <defs>
+        {framed && (
+          <linearGradient id={bgId} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#16233F" />
+            <stop offset="1" stopColor="#07090F" />
+          </linearGradient>
+        )}
+        <linearGradient id={boltId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={topStop} />
+          <stop offset="1" stopColor={bottomStop} />
+        </linearGradient>
+      </defs>
+      {framed && <rect width="512" height="512" rx="112" fill={`url(#${bgId})`} />}
       <path
-        d="M24 41L7.5 12.5H40.5L24 41Z"
-        stroke={strokeMain}
-        strokeWidth="2.4"
+        d="M293.3 42.7 L106.7 288 h117.3 L197.3 469.3 L405.3 213.3 H282.7 Z"
+        fill={`url(#${boltId})`}
+        stroke={`url(#${boltId})`}
+        strokeWidth="12"
         strokeLinejoin="round"
-        fill={isDark ? 'rgba(230,190,115,0.10)' : 'rgba(37,87,245,0.08)'}
       />
-      <path
-        d="M24 31.5L15.5 16.5H32.5L24 31.5Z"
-        fill={accentFill}
-      />
-      <circle cx="24" cy="21.5" r="2.2" fill={isDark ? '#06070B' : '#FFFFFF'} />
     </svg>
+  );
+}
+
+export function RankVoltLogo({ size = 36, className = '', alt = 'RankVolt' }) {
+  return (
+    <img
+      src="/rankvolt-icon.svg?v=4"
+      alt={alt}
+      width={size}
+      height={size}
+      decoding="async"
+      className={`object-contain shrink-0 select-none ${className}`}
+      style={{ width: size, height: size }}
+    />
   );
 }
 

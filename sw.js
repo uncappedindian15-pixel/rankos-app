@@ -1,15 +1,17 @@
 // RankVolt shell cache — bump on release; activation purges every other
 // cache so installed PWAs take the latest shell after an update.
-// v7-prod: network-first navigations, stale-chunk purge & Custom Test release.
-const CACHE_NAME = 'rankvolt-v7-prod';
+// v8-prod: synced official RankVolt lightning bolt icons, maskable icon & SEO assets.
+const CACHE_NAME = 'rankvolt-v8-prod';
 const SHELL_URLS = [
   '/',
   '/index.html',
   '/preboot.js',
   '/manifest.json',
-  '/icon-192.png',
-  '/icon-512.png',
-  '/icon-maskable-512.png',
+  '/favicon.ico',
+  '/favicon-32x32.png',
+  '/pwa-192x192.png',
+  '/pwa-512x512.png',
+  '/pwa-maskable-512x512.png',
   '/apple-touch-icon.png',
   '/rankvolt-icon.svg',
 ];

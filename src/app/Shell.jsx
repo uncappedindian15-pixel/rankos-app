@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { EXAMS } from '../core/exams.js';
 import { CHARACTER_AVATARS, CharacterAvatar, resolveCharacterAvatarId } from '../design-system/avatarBadges.jsx';
-import { ULTRA_SPRINGS, UltraRankEmblem } from '../ultra/motion.jsx';
+import { ULTRA_SPRINGS, UltraRankEmblem, RankVoltLogo } from '../ultra/motion.jsx';
 import {
   UltraAvatarShowcaseModal,
   UltraTargetExamModal,
@@ -124,17 +124,15 @@ export function LeftRail({
         whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.92 }}
         onClick={() => { playTick(); onSelectTab('home'); }}
-        className="w-11 h-11 rounded-[16px] flex items-center justify-center mb-1 border"
+        className="w-11 h-11 rounded-[14px] flex items-center justify-center mb-1 border overflow-hidden"
         style={{
-          background: isDark
-            ? 'linear-gradient(145deg, #171D2B 0%, #090C14 100%)'
-            : 'linear-gradient(145deg, #142240 0%, #0B1221 100%)',
-          borderColor: isDark ? 'rgba(230,190,115,0.42)' : 'rgba(37,87,245,0.34)',
+          background: 'linear-gradient(145deg, #16233F 0%, #07090F 100%)',
+          borderColor: isDark ? 'rgba(230,190,115,0.42)' : 'rgba(15,23,42,0.18)',
           boxShadow: 'var(--rk-elev-1)',
         }}
         title="RankVolt Command Center"
       >
-        <UltraRankEmblem size={24} isDark={true} />
+        <RankVoltLogo size={42} className="rounded-[12px]" alt="RankVolt" />
       </m.button>
 
       <div className="w-7 h-px bg-[var(--rk-border-strong)] my-0.5" />
@@ -321,15 +319,13 @@ export function TopBar({
             }}
           >
             <span
-              className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
+              className="w-7 h-7 rounded-[8px] flex items-center justify-center shrink-0 overflow-hidden"
               style={{
-                background: isDark
-                  ? 'linear-gradient(135deg, #1E2538 0%, #0B0E17 100%)'
-                  : 'linear-gradient(135deg, #142240 0%, #0B1221 100%)',
-                border: `1px solid ${isDark ? 'rgba(230,190,115,0.45)' : 'rgba(37,87,245,0.35)'}`,
+                background: 'linear-gradient(135deg, #16233F 0%, #07090F 100%)',
+                border: `1px solid ${isDark ? 'rgba(230,190,115,0.45)' : 'rgba(15,23,42,0.18)'}`,
               }}
             >
-              <UltraRankEmblem size={16} isDark={true} />
+              <RankVoltLogo size={26} className="rounded-[6px]" alt="RankVolt" />
             </span>
             <span className="hidden sm:inline font-display font-extrabold text-[11px] tracking-[0.12em] text-[var(--rk-muted)]">
               RANKVOLT
@@ -918,14 +914,14 @@ export function InstallSheet({ open, isIOS, isIos, hasPrompt, isDark = false, on
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <span
-                    className="w-12 h-12 rounded-[16px] flex items-center justify-center shrink-0 border"
+                    className="w-12 h-12 rounded-[14px] flex items-center justify-center shrink-0 border overflow-hidden"
                     style={{
-                      background: 'linear-gradient(145deg, #1B2C52 0%, #090E1B 100%)',
+                      background: 'linear-gradient(145deg, #16233F 0%, #07090F 100%)',
                       borderColor: 'rgba(230,190,115,0.48)',
                       boxShadow: '0 8px 20px -6px rgba(37,87,245,0.55)',
                     }}
                   >
-                    <UltraRankEmblem size={26} isDark />
+                    <RankVoltLogo size={46} className="rounded-[12px]" alt="RankVolt" />
                   </span>
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">

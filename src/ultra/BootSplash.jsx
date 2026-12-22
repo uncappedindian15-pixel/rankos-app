@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
-import { UltraRankEmblem } from './motion.jsx';
+import { RankVoltLogo } from './motion.jsx';
 
 const BOOT_STEPS = [
   'Calibrating CBT exam engine',
@@ -110,16 +110,16 @@ export function UltraBootSplash({ isDark = true }) {
           <m.div
             animate={{ scale: [1, 1.045, 1] }}
             transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
-            className="w-[84px] h-[84px] rounded-[26px] flex items-center justify-center border relative"
+            className="w-[84px] h-[84px] rounded-[22px] flex items-center justify-center border relative overflow-hidden"
             style={{
-              background: 'linear-gradient(145deg, #162038 0%, #070B14 100%)',
+              background: 'linear-gradient(145deg, #16233F 0%, #07090F 100%)',
               borderColor: 'rgba(230,190,115,0.52)',
               boxShadow: isDark
                 ? '0 22px 48px -12px rgba(0,0,0,0.9), inset 0 1px 0 rgba(250,234,172,0.35)'
                 : '0 20px 44px -14px rgba(11,18,33,0.45), inset 0 1px 0 rgba(255,255,255,0.22)',
             }}
           >
-            <UltraRankEmblem size={44} isDark={true} />
+            <RankVoltLogo size={82} className="rounded-[20px]" alt="RankVolt logo" />
           </m.div>
         </div>
 
