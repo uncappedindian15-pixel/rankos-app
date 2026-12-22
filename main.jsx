@@ -3,7 +3,6 @@ import ReactDOM from 'react-dom/client';
 import { hasOAuthCallbackParams } from './src/features/auth/oauthCallback.js';
 import './index.css';
 import './src/design-system/soft-ui.css';
-import './src/design-system/voltage.css';
 // Self-hosted fonts (replaces render-blocking Google Fonts). Only the latin and devanagari
 // subsets are imported: the stylesheet stays small, and each woff2 is downloaded only when
 // the browser actually renders glyphs from that subset (font-display: swap).
@@ -108,18 +107,16 @@ if ('serviceWorker' in navigator && window.location.protocol === 'https:' && win
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 const isDesignLabRoute = window.location.pathname.replace(/\/$/, '') === '/design-lab';
-const renderDesignLab = isDesignLabRoute || (import.meta.env.DEV && !import.meta.env.VITE_SUPABASE_URL);
+const renderDesignLab = isDesignLabRoute;
 
-// Keep the concept lab isolated. In a dev checkout without Supabase config,
-// make it the root preview so the mobile Arena pane opens directly to the lab.
-// Production builds and configured development runs keep the app at /.
+// Keep the concept lab isolated at /design-lab; always boot the real RankVolt app at /.
 Promise.all(renderDesignLab
   ? [import('./src/design-lab/DesignLab.jsx')]
   : [import('framer-motion'), import('./src/app/App.jsx')]
 ).then((modules) => {
   const page = renderDesignLab
     ? React.createElement(modules[0].DesignLab)
-    : React.createElement(modules[0].LazyMotion, { features: modules[0].domAnimation }, React.createElement(modules[1].default));
+    : React.createElement(modules[0].LazyMotion, { features: modules[0].domMax }, React.createElement(modules[1].default));
   root.render(
     <React.StrictMode>
       <ErrorBoundary>{page}</ErrorBoundary>

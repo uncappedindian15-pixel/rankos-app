@@ -50,6 +50,21 @@ export function toggleSoundEnabled() {
   return next;
 }
 
+export function isSoundMuted() {
+  return !isSoundEnabled();
+}
+
+export function setSoundMuted(muted) {
+  setSoundEnabled(!muted);
+}
+
+export function toggleSoundMuted() {
+  const nextMuted = !isSoundMuted();
+  setSoundMuted(nextMuted);
+  if (!nextMuted) playTick();
+  return nextMuted;
+}
+
 // Crisp Android micro-haptic feedback (silently ignored on unsupported devices)
 export function triggerHaptic(pattern = 8) {
   if (!isSoundEnabled()) return;
