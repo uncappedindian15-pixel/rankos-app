@@ -60,7 +60,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 41 | Basic Computer Science | basic-computer-science | - | - |
 | 42 | Algebra | algebra | - | - |
 | 43 | Basic Trigonometry | basic-trigonometry | - | - |
-| 44 | Geometry | geometry | draft | draft |
+| 44 | Geometry | geometry | live | live |
 | 45 | Statistics | statistics | - | - |
 | 46 | Probability & Set Theory | probability-and-set-theory | - | - |
 
@@ -79,6 +79,6 @@ The database is the source of truth; if this table disagrees, trust the database
 | 55 | Sports | sports | live | live |
 | 56 | Awards, Books, Authors & Entertainment | awards-books-authors-and-entertainment | live | live |
 | 57 | Defence, Wars & Coast Guard | defence-wars-and-coast-guard | live | live |
-| 58 | National Symbols, Facts & Personalities | national-symbols-facts-and-personalities | - | - |
+| 58 | National Symbols, Facts & Personalities | national-symbols-facts-and-personalities | draft | draft |
 | 59 | Discoveries & Science-Tech | discoveries-and-science-tech | - | - |
 | 60 | Current Affairs | current-affairs | live | live |
