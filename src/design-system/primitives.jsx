@@ -121,22 +121,3 @@ export function ScrollToTopPill() {
     </button>
   );
 }
-
-// ---------------------------------------------------------------------------
-
-/** Minimal toast (replaces Dynamic Island capsule). toast = {id, msg, type} | null */
-export function AppToast({ toast }) {
-  if (!toast?.msg) return null;
-  const tone = toast.type === 'error' ? 'var(--rk-danger)' : toast.type === 'success' ? 'var(--rk-success)' : 'var(--rk-ink)';
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="rk-surface fixed left-1/2 -translate-x-1/2 z-[80] max-w-[92vw] px-4 py-3 rounded-full flex items-center gap-2 shadow-[var(--rk-elev-3)]"
-      style={{ bottom: 'calc(6.25rem + env(safe-area-inset-bottom))' }}
-    >
-      <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: tone }} aria-hidden="true" />
-      <span className="text-xs font-bold truncate" style={{ color: 'var(--rk-ink)' }}>{toast.msg}</span>
-    </div>
-  );
-}

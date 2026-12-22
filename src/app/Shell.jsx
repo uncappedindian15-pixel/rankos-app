@@ -3,10 +3,11 @@ import { m, AnimatePresence } from 'framer-motion';
 import {
   Home, BookOpen, RefreshCw, BarChart3, Menu, Search, Sun, Moon,
   Download, ChevronDown, X, ShieldCheck, Check, WifiOff, ExternalLink,
-  Volume2, VolumeX, Zap, Clock, Trophy, Layers, Flame, Sparkles, Play
+  Volume2, VolumeX, Zap, Trophy, Layers, Flame, Sparkles, Play, Crown,
+  Smartphone, FileText, Share
 } from 'lucide-react';
 import { EXAMS } from '../core/exams.js';
-import { CHARACTER_AVATARS, CharacterAvatar } from '../design-system/avatarBadges.jsx';
+import { CHARACTER_AVATARS, CharacterAvatar, resolveCharacterAvatarId } from '../design-system/avatarBadges.jsx';
 import { ULTRA_SPRINGS, UltraRankEmblem } from '../ultra/motion.jsx';
 import {
   UltraAvatarShowcaseModal,
@@ -97,15 +98,16 @@ export function LeftRail({
   specialView,
   mistakesCount = 0,
   isDark = false,
+  hasPass = false,
   tUi,
   onSelectTab,
   onOpenDrawer,
   onOpenTool,
+  onOpenPass,
 }) {
   const tabs = resolveNavTabs(navTabs, tUi);
   const quickTools = [
     { id: 'blitz', label: '60s Speed Blitz', icon: Zap },
-    { id: 'focus', label: 'Focus Chamber', icon: Clock },
     { id: 'leaderboard', label: 'Weekly Rankers', icon: Trophy },
   ];
 
@@ -202,6 +204,23 @@ export function LeftRail({
               </m.button>
             );
           })}
+          {!hasPass && onOpenPass && (
+            <m.button
+              type="button"
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.92 }}
+              onClick={() => { playChime(); onOpenPass(); }}
+              title="Unlock RankVolt Pass"
+              aria-label="Unlock RankVolt Pass"
+              className="w-10 h-10 rounded-[14px] flex items-center justify-center shadow-md"
+              style={{
+                background: 'linear-gradient(135deg, #F8E2A8 0%, #E6BE73 55%, #C6933A 100%)',
+                color: '#07090F',
+              }}
+            >
+              <Crown size={16} />
+            </m.button>
+          )}
         </>
       )}
 
@@ -247,9 +266,10 @@ export function TopBar({
   const [muted, setMuted] = useState(() => isSoundMuted());
   const xp = Number(appState?.xp) || 0;
   const user = appState?.user || {};
-  const rawAvatarId = appState?.avatarId;
-  const avatarId = rawAvatarId && rawAvatarId !== 'monogram' ? rawAvatarId : 'sky_fox';
+  const avatarId = resolveCharacterAvatarId(appState?.avatarId);
   const displayName = user.displayName || user.name || user.firstName || 'Aspirant';
+  const compactExamName = targetExam?.shortName
+    || String(targetExam?.name || 'Select exam').replace(/\s*\([^)]*\)\s*/g, '').trim();
   const isProfileOpen = activeTab === 'insights';
 
   const handleAvatarClick = () => {
@@ -312,7 +332,10 @@ export function TopBar({
               RANKVOLT
             </span>
             <span className="hidden sm:inline w-px h-3.5 bg-[var(--rk-border-strong)]" />
-            <span className="text-xs sm:text-[13px] font-extrabold text-[var(--rk-ink)] truncate max-w-[118px] sm:max-w-[200px]">
+            <span className="sm:hidden text-xs font-extrabold text-[var(--rk-ink)] whitespace-nowrap">
+              {compactExamName}
+            </span>
+            <span className="hidden sm:inline text-[13px] font-extrabold text-[var(--rk-ink)] truncate max-w-[200px]">
               {targetExam?.name || 'Select exam'}
             </span>
             <ChevronDown size={13} className="text-[var(--rk-muted)] shrink-0" />
@@ -453,14 +476,18 @@ export function MobileDock({
   specialView,
   mistakesCount = 0,
   isDark = false,
+  hasPass = false,
   tUi,
   quickMenuOpen = false,
   onToggleQuickMenu,
+  onOpenPass,
   onSelectTab,
 }) {
   const tabs = resolveNavTabs(navTabs, tUi);
   const leftTabs = tabs.slice(0, 2);
   const rightTabs = tabs.slice(2, 4);
+  const showPassOrb = !hasPass && Boolean(onOpenPass);
+  const passActive = specialView === 'pass';
 
   const renderSlot = (t) => {
     const Icon = t.icon;
@@ -511,20 +538,50 @@ export function MobileDock({
       <div className="max-w-md mx-auto rk-glass-dock rounded-[26px] px-2 py-1.5 flex items-center justify-between gap-1 pointer-events-auto relative">
         {leftTabs.map(renderSlot)}
 
-        {/* Center Elevated Emblem Quick-Launch Orb */}
-        <div className="relative px-1 -mt-5">
-          <m.button
-            type="button"
-            whileHover={{ scale: 1.06 }}
-            whileTap={{ scale: 0.9 }}
-            animate={{ rotate: quickMenuOpen ? 45 : 0 }}
-            transition={ULTRA_SPRINGS.snappy}
-            onClick={() => { playChime(); onToggleQuickMenu?.(); }}
-            aria-label="Quick Launch actions"
-            className="rk-dock-center-orb w-[52px] h-[52px] rounded-full flex items-center justify-center relative"
-          >
-            <UltraRankEmblem size={24} isDark={true} />
-          </m.button>
+        {/* Center Elevated Orb: Non-Pass → Luxury Gold PASS Crown Orb | Pass Holder → Quick-Launch Functional Orb */}
+        <div className="relative px-1 -mt-5 flex flex-col items-center">
+          {showPassOrb ? (
+            <m.button
+              type="button"
+              whileHover={{ scale: 1.07 }}
+              whileTap={{ scale: 0.91 }}
+              transition={ULTRA_SPRINGS.snappy}
+              onClick={() => { playChime(); onOpenPass(); }}
+              aria-label="Unlock RankVolt Pass"
+              aria-current={passActive ? 'page' : undefined}
+              className="w-[56px] h-[56px] rounded-full flex flex-col items-center justify-center relative border-2"
+              style={{
+                background: 'linear-gradient(145deg, #FFF3C4 0%, #E6BE73 48%, #B88628 100%)',
+                borderColor: passActive ? '#FFFFFF' : 'rgba(255, 243, 196, 0.85)',
+                color: '#07090F',
+                boxShadow: '0 10px 28px -4px rgba(230, 190, 115, 0.68), 0 0 0 4px rgba(11, 18, 33, 0.16), inset 0 1px 0 rgba(255,255,255,0.75)',
+              }}
+            >
+              <m.span
+                aria-hidden="true"
+                animate={{ scale: [1, 1.16, 1], opacity: [0.45, 0.1, 0.45] }}
+                transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
+                className="absolute inset-[-3px] rounded-full border-2 border-[#E6BE73] pointer-events-none"
+              />
+              <Crown size={20} strokeWidth={2.5} className="relative z-10 -mb-0.5" />
+              <span className="relative z-10 text-[8.5px] font-mono-num font-black tracking-[0.16em] uppercase leading-none mt-0.5">
+                PASS
+              </span>
+            </m.button>
+          ) : (
+            <m.button
+              type="button"
+              whileHover={{ scale: 1.06 }}
+              whileTap={{ scale: 0.9 }}
+              animate={{ rotate: quickMenuOpen ? 45 : 0 }}
+              transition={ULTRA_SPRINGS.snappy}
+              onClick={() => { playChime(); onToggleQuickMenu?.(); }}
+              aria-label="Quick Launch actions"
+              className="rk-dock-center-orb w-[52px] h-[52px] rounded-full flex items-center justify-center relative"
+            >
+              <UltraRankEmblem size={24} isDark={true} />
+            </m.button>
+          )}
         </div>
 
         {rightTabs.map(renderSlot)}
@@ -633,12 +690,12 @@ export function ResumeSheet({
       run: () => onOpenTool?.('blitz'),
     },
     {
-      id: 'focus',
-      title: 'Focus Chamber',
-      sub: '25m / 50m Pomodoro',
-      icon: Clock,
+      id: 'notes',
+      title: 'Short Notes',
+      sub: 'Formulas & PYQ traps',
+      icon: FileText,
       tone: 'pill-mint',
-      run: () => onOpenTool?.('focus'),
+      run: () => (onOpenExam ? onOpenExam(targetExam?.id || 'aai-je-atc', 'notes') : onOpenTargetPicker?.()),
     },
     {
       id: 'leaderboard',
@@ -803,82 +860,159 @@ export function ResumeSheet({
 }
 
 // =========================================================================
-// 8. INSTALL PWA APP SHEET (Native Swipe-Down Mobile Bottom Sheet)
+// 8. FIRST-LOGIN FLOATING APP INSTALL TAB / SHEET (Non-blocking & Luxury)
 // =========================================================================
 export function InstallSheet({ open, isIOS, isIos, hasPrompt, isDark = false, onInstall, onClose, onDismiss }) {
   const closeFn = onDismiss || onClose;
   const ios = Boolean(isIOS || isIos);
+  const [showSteps, setShowSteps] = useState(false);
+
+  const handlePrimaryInstall = () => {
+    playChime();
+    if (hasPrompt) {
+      onInstall?.();
+    } else {
+      setShowSteps(true);
+    }
+  };
 
   return (
     <AnimatePresence>
       {open && (
         <m.div
-          role="dialog"
-          aria-modal="true"
+          role="region"
           aria-label="Install RankVolt App"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-md"
-          onClick={closeFn}
+          initial={{ opacity: 0, y: 64, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 56, scale: 0.96 }}
+          transition={ULTRA_SPRINGS.fluid}
+          className="fixed left-3 right-3 bottom-[86px] lg:bottom-6 lg:left-auto lg:right-6 z-40 pointer-events-none flex justify-center lg:justify-end"
+          style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
         >
-          <m.div
-            initial={{ opacity: 0, y: 80 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 90 }}
-            transition={ULTRA_SPRINGS.fluid}
-            drag="y"
-            dragConstraints={{ top: 0, bottom: 0 }}
-            dragElastic={{ top: 0.04, bottom: 0.45 }}
-            onDragEnd={(_, info) => {
-              if (info.offset.y > 85 || info.velocity.y > 400) closeFn?.();
-            }}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-t-[28px] sm:rounded-[26px] border p-5 space-y-4"
+          <div
+            className="pointer-events-auto w-full max-w-md rounded-[26px] border overflow-hidden relative"
             style={{
-              backgroundColor: isDark ? '#0B0E15' : '#FFFFFF',
-              borderColor: isDark ? 'rgba(230,190,115,0.30)' : 'rgba(11,18,33,0.14)',
-              boxShadow: 'var(--rk-elev-2)',
-              paddingBottom: 'max(20px, env(safe-area-inset-bottom))',
+              background: isDark
+                ? 'linear-gradient(145deg, rgba(11,16,30,0.97) 0%, rgba(7,10,18,0.98) 100%)'
+                : 'linear-gradient(145deg, #0B1221 0%, #152548 56%, #0B1221 100%)',
+              borderColor: 'rgba(230, 190, 115, 0.42)',
+              boxShadow: '0 24px 56px -14px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(230,190,115,0.18)',
+              color: '#FAF8F4',
             }}
           >
-            <div className="sm:hidden flex justify-center -mt-2 pb-1">
-              <span className="w-10 h-1 rounded-full bg-[var(--rk-border-strong)]" />
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <span className="w-9 h-9 rounded-[12px] rk-pill-gold flex items-center justify-center">
-                  <Download size={16} />
-                </span>
-                <div>
-                  <h3 className="font-display text-base font-extrabold text-[var(--rk-ink)]">Install RankVolt</h3>
-                  <p className="text-[11px] text-[var(--rk-muted)]">Full-screen CBT · Offline cache</p>
+            {/* Subtle Gold Top Accent Hairline */}
+            <div
+              aria-hidden="true"
+              className="h-[2px] w-full"
+              style={{ background: 'linear-gradient(90deg, transparent, #E6BE73, #93C5FD, transparent)' }}
+            />
+
+            <div className="p-4 sm:p-5 space-y-3.5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span
+                    className="w-12 h-12 rounded-[16px] flex items-center justify-center shrink-0 border"
+                    style={{
+                      background: 'linear-gradient(145deg, #1B2C52 0%, #090E1B 100%)',
+                      borderColor: 'rgba(230,190,115,0.48)',
+                      boxShadow: '0 8px 20px -6px rgba(37,87,245,0.55)',
+                    }}
+                  >
+                    <UltraRankEmblem size={26} isDark />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono-num font-extrabold uppercase tracking-[0.16em] bg-[#E6BE73]/18 text-[#FAEAAC] border border-[#E6BE73]/40">
+                        <Smartphone size={9} /> Official App
+                      </span>
+                    </div>
+                    <h3 className="font-display text-base font-extrabold text-white mt-1 leading-tight">
+                      Install RankVolt on Home Screen
+                    </h3>
+                    <p className="text-[11px] text-[#C8D1E6] leading-snug mt-0.5">
+                      Full-screen CBT exam hall · Offline short notes · Instant 1-tap launch
+                    </p>
+                  </div>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => { playTick(); closeFn?.(); }}
+                  aria-label="Close install dialog"
+                  className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0 transition-colors"
+                >
+                  <X size={14} />
+                </button>
               </div>
-              <button type="button" onClick={closeFn} aria-label="Close install dialog" className="rk-btn-secondary w-8 h-8 rounded-full flex items-center justify-center">
-                <X size={14} />
-              </button>
+
+              {/* 3 Compact Feature Pills */}
+              <div className="grid grid-cols-3 gap-1.5 text-center">
+                {['Full-Screen CBT', 'Offline Ready', 'Zero Bloat'].map((tag) => (
+                  <span
+                    key={tag}
+                    className="py-1.5 px-2 rounded-[12px] text-[10px] font-bold bg-white/[0.07] border border-white/12 text-[#E5ECFA]"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+
+              {/* Action Row or Inline Step-by-Step Guide */}
+              {showSteps && !hasPrompt ? (
+                <div className="rounded-[16px] p-3 bg-white/[0.08] border border-[#E6BE73]/30 text-xs text-[#E5ECFA] space-y-2 leading-relaxed">
+                  {ios ? (
+                    <div className="flex items-start gap-2">
+                      <Share size={15} className="text-[#FAEAAC] shrink-0 mt-0.5" />
+                      <p>
+                        In Safari, tap <strong className="text-[#FAEAAC]">Share</strong> at the bottom → tap{' '}
+                        <strong className="text-[#FAEAAC]">Add to Home Screen</strong> → tap{' '}
+                        <strong className="text-[#FAEAAC]">Add</strong>.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="flex items-start gap-2">
+                      <Download size={15} className="text-[#FAEAAC] shrink-0 mt-0.5" />
+                      <p>
+                        In Chrome, tap the <strong className="text-[#FAEAAC]">⋮ menu</strong> (top-right) → tap{' '}
+                        <strong className="text-[#FAEAAC]">Install app</strong> or{' '}
+                        <strong className="text-[#FAEAAC]">Add to Home screen</strong>.
+                      </p>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => { playTick(); closeFn?.(); }}
+                    className="w-full min-h-[38px] rounded-full text-xs font-extrabold bg-white/15 hover:bg-white/22 text-white transition-colors"
+                  >
+                    Got it
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <m.button
+                    type="button"
+                    whileTap={{ scale: 0.96 }}
+                    onClick={handlePrimaryInstall}
+                    className="flex-1 min-h-[44px] px-4 rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shadow-lg"
+                    style={{
+                      background: 'linear-gradient(135deg, #F8E2A8 0%, #E6BE73 100%)',
+                      color: '#07090F',
+                    }}
+                  >
+                    {hasPrompt ? <Check size={15} /> : <Download size={15} />}
+                    <span>Install App Now</span>
+                  </m.button>
+                  <button
+                    type="button"
+                    onClick={() => { playTick(); closeFn?.(); }}
+                    className="min-h-[44px] px-4 rounded-full text-xs font-bold bg-white/10 hover:bg-white/16 text-[#C8D1E6] hover:text-white border border-white/15 transition-colors"
+                  >
+                    Later
+                  </button>
+                </div>
+              )}
             </div>
-            {hasPrompt ? (
-              <m.button
-                type="button"
-                whileTap={{ scale: 0.96 }}
-                onClick={() => { playChime(); onInstall?.(); }}
-                className="w-full rk-btn-primary min-h-[48px] text-sm flex items-center justify-center gap-2"
-              >
-                <Check size={16} />
-                <span>Install to Home Screen</span>
-              </m.button>
-            ) : (
-              <div className="rk-surface-sunken p-3.5 text-xs text-[var(--rk-ink-2)] leading-relaxed space-y-1.5">
-                {ios ? (
-                  <p>In Safari, tap <strong>Share</strong> → <strong>Add to Home Screen</strong> for the full-screen native experience.</p>
-                ) : (
-                  <p>In Chrome on Android, tap the <strong>⋮ Menu</strong> → <strong>Add to Home screen / Install app</strong>.</p>
-                )}
-              </div>
-            )}
-          </m.div>
+          </div>
         </m.div>
       )}
     </AnimatePresence>

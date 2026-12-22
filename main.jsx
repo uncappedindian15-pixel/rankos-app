@@ -99,30 +99,26 @@ try {
   }
 } catch { /* storage may be blocked */ }
 
-if ('serviceWorker' in navigator && window.location.protocol === 'https:' && window.location.pathname.replace(/\/$/, '') !== '/design-lab' && !(import.meta.env.DEV && !import.meta.env.VITE_SUPABASE_URL)) {
+if ('serviceWorker' in navigator && window.location.protocol === 'https:' && !(import.meta.env.DEV && !import.meta.env.VITE_SUPABASE_URL)) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
   });
 }
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
-const isDesignLabRoute = window.location.pathname.replace(/\/$/, '') === '/design-lab';
-const renderDesignLab = isDesignLabRoute;
 
-// Keep the concept lab isolated at /design-lab; always boot the real RankVolt app at /.
-Promise.all(renderDesignLab
-  ? [import('./src/design-lab/DesignLab.jsx')]
-  : [import('framer-motion'), import('./src/app/App.jsx')]
-).then((modules) => {
-  const page = renderDesignLab
-    ? React.createElement(modules[0].DesignLab)
-    : React.createElement(modules[0].LazyMotion, { features: modules[0].domMax }, React.createElement(modules[1].default));
+Promise.all([import('framer-motion'), import('./src/app/App.jsx')]).then(([fm, appMod]) => {
+  const page = React.createElement(
+    fm.LazyMotion,
+    { features: fm.domMax },
+    React.createElement(appMod.default)
+  );
   root.render(
     <React.StrictMode>
       <ErrorBoundary>{page}</ErrorBoundary>
     </React.StrictMode>
   );
 }).catch((error) => {
-  console.error('[RankVolt] Unable to start preview', error);
-  root.render(<div style={{ padding: 24, fontFamily: 'sans-serif' }}>Unable to load this preview. Please refresh.</div>);
+  console.error('[RankVolt] Unable to start app', error);
+  root.render(<div style={{ padding: 24, fontFamily: 'sans-serif' }}>Unable to load RankVolt. Please refresh.</div>);
 });

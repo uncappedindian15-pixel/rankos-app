@@ -9,7 +9,7 @@ import { getPassSettings, fetchMySubscription, openRazorpayCheckout } from '../.
 import { subscriptionState } from '../../core/pass.js';
 import { isOwnerEmail } from '../../lib/supabase.ts';
 import { fetchTestLeaderboard, fetchTestRankStats } from '../../data/rankService.js';
-import { CharacterAvatar, findCharacterAvatar } from '../../design-system/avatarBadges.jsx';
+import { CharacterAvatar, findCharacterAvatar, resolveCharacterAvatarId } from '../../design-system/avatarBadges.jsx';
 import { ProgressHub } from '../progress/ProgressHub.jsx';
 import { computeUserLevelStats } from '../../shared/testUtils.js';
 import { isSoundMuted, toggleSoundMuted, playTick, playChime, playSuccess } from '../../shared/sound.js';
@@ -17,7 +17,6 @@ import {
   BENTO_CONTAINER,
   BENTO_ITEM,
   AnimatedNumber,
-  EclipseHalo,
   MissionRoadmap,
 } from '../../ultra/motion.jsx';
 import { TiltSpotlightCard } from '../../ultra/WarPrimitives.jsx';
@@ -68,8 +67,7 @@ export function ProfileScreen({
   const attempts = useMemo(() => (Array.isArray(appState?.attempts) ? appState.attempts : []), [appState?.attempts]);
   const xp = Number(appState?.xp) || 0;
   const streakDays = Number(appState?.streakDays) || 0;
-  const focusSessions = Number(appState?.focusSessions) || 0;
-  const avatarId = appState?.avatarId || 'sky_fox';
+  const avatarId = resolveCharacterAvatarId(appState?.avatarId);
   const avatarMeta = findCharacterAvatar(avatarId);
 
   const [muted, setMuted] = useState(() => isSoundMuted());
@@ -90,11 +88,11 @@ export function ProfileScreen({
       { id: 'first-blood', name: 'First Mock', desc: 'Complete 1 CBT paper', icon: Sparkles, unlocked: attempts.length >= 1 },
       { id: 'sharpshooter', name: 'Sharpshooter', desc: 'Hit 85%+ accuracy', icon: Target, unlocked: maxAcc >= 85 },
       { id: 'streak-7', name: '7-Day Discipline', desc: 'Maintain 7d streak', icon: Flame, unlocked: streakDays >= 7 },
-      { id: 'focus-monk', name: 'Deep Focus', desc: 'Finish 3 Pomodoro sprints', icon: Zap, unlocked: focusSessions >= 3 },
+      { id: 'blitz-ace', name: 'Blitz Ace', desc: 'Reach 500 Rank XP', icon: Zap, unlocked: xp >= 500 },
       { id: 'centurion', name: '1000 XP Officer', desc: 'Reach 1,000 Rank XP', icon: Trophy, unlocked: xp >= 1000 },
       { id: 'veteran', name: 'Exam Veteran', desc: 'Complete 10 full papers', icon: Crown, unlocked: attempts.length >= 10 },
     ];
-  }, [attempts, streakDays, focusSessions, xp]);
+  }, [attempts, streakDays, xp]);
 
   // ---- 1st-Attempt Leaderboard (Supabase RPC) -----------------------------
   const leaderboardTest = useMemo(() => {
@@ -223,11 +221,27 @@ export function ProfileScreen({
               whileTap={{ scale: 0.94 }}
               onClick={() => { playTick(); onOpenAvatarPicker?.(); }}
               aria-label="Open 3D avatar showcase"
-              className="self-start sm:self-center shrink-0"
+              className="self-start sm:self-center shrink-0 relative group"
             >
-              <EclipseHalo size={102} isDark={true}>
-                <CharacterAvatar avatarId={avatarId} name={displayName} size={78} />
-              </EclipseHalo>
+              <div
+                className="p-1.5 rounded-[26px] border"
+                style={{
+                  borderColor: 'rgba(230,190,115,0.58)',
+                  background: 'radial-gradient(circle at 50% 35%, rgba(230,190,115,0.24), rgba(11,18,33,0.92) 74%)',
+                  boxShadow: '0 16px 36px -12px rgba(0,0,0,0.85), 0 0 24px -6px rgba(230,190,115,0.40)',
+                }}
+              >
+                <CharacterAvatar avatarId={avatarId} name={displayName} size={94} shape="rounded" />
+              </div>
+              <span
+                className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-[0.14em] whitespace-nowrap shadow-md"
+                style={{
+                  background: 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)',
+                  color: '#07090F',
+                }}
+              >
+                Change
+              </span>
             </m.button>
 
             <div className="flex-1 min-w-0 space-y-2.5">

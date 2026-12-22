@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import {
-  Search, X, ArrowRight, Zap, Clock, Trophy, Layers,
+  Search, X, ArrowRight, Zap, Trophy, Layers,
   BookOpen, FileText, Target, CornerDownLeft, Sparkles
 } from 'lucide-react';
 import { ULTRA_SPRINGS } from './motion.jsx';
@@ -43,7 +43,6 @@ export function UltraCommandPalette({
     const term = q.trim().toLowerCase();
     const tools = [
       { id: 'tool-blitz', kind: 'Tool', icon: Zap, title: '60-Sec Speed Blitz', sub: 'Rapid-fire combo XP arcade', action: () => onJumpTool('blitz') },
-      { id: 'tool-focus', kind: 'Tool', icon: Clock, title: 'Focus Timer (Pomodoro)', sub: '25m / 50m deep focus blocks (+25 XP)', action: () => onJumpTool('focus') },
       { id: 'tool-lb', kind: 'Tool', icon: Trophy, title: 'Weekly Rankers Leaderboard', sub: 'Compare weekly & all-time XP', action: () => onJumpTool('leaderboard') },
       { id: 'tool-vault', kind: 'Tool', icon: Layers, title: 'Mistake Vault & 3D Flashcards', sub: 'Review saved traps & stacked formula deck', action: () => onJumpTool('revise') }
     ];

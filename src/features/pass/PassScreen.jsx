@@ -27,10 +27,42 @@ const PRO_ITEMS = [
 ];
 
 const VALUE_PILLARS = [
-  { icon: Layers, title: 'All 5 Officer Exams', desc: 'AAI JE ATC · AFCAT · ICG AC · CDS · NDA under one roof' },
-  { icon: FileCheck, title: 'Real CBT Engine', desc: 'Exact official marking (+4/-1, +3/-1, +1/0) & instant bilingual EN/हिंदी' },
-  { icon: BookOpen, title: 'Zero-Fluff Notes', desc: 'KaTeX formula sheets, 10s tricks & PYQ traps cached offline' },
-  { icon: Brain, title: 'Smart Retention', desc: 'Mistake Vault auto-queue + 3D Spaced-Repetition Flashcards' },
+  {
+    icon: Layers,
+    badge: '5 SETS × 20 Qs',
+    title: 'Complete Chapter Mastery Blocks',
+    desc: 'Unlock all 5 escalating sets per chapter — from Concept Foundation (Set 1) to Real Exam Boss Level (Set 5).',
+  },
+  {
+    icon: FileCheck,
+    badge: 'REAL EXAM CBT',
+    title: 'Full Mocks & Complete PYQ Vault',
+    desc: 'Official marking schemes (+4/-1, +3/-1, +1/0), shift-by-shift previous year papers & timed exam-hall mocks.',
+  },
+  {
+    icon: BookOpen,
+    badge: 'EN + हिन्दी',
+    title: 'Zero-Fluff Formula & Trap Notes',
+    desc: 'KaTeX formula sheets, 10-second shortcuts & PYQ examiner traps cached offline for rapid last-week revision.',
+  },
+  {
+    icon: Brain,
+    badge: 'AUTO-SYNCED',
+    title: 'Mistake Vault & 3D Flashcards',
+    desc: 'Every wrong question auto-queues into your Mistake Vault alongside spaced-repetition flashcard decks.',
+  },
+  {
+    icon: Trophy,
+    badge: 'LIVE TELEMETRY',
+    title: 'Accuracy Radar & Rankers Podium',
+    desc: 'Subject-wise readiness bars, 7-day consistency streaks, speed analytics & All-India weekly rankers.',
+  },
+  {
+    icon: ShieldCheck,
+    badge: '5 EXAMS · 1 KEY',
+    title: 'All 5 Officer Pathways + Quick-Launch',
+    desc: 'Covers AAI JE ATC, AFCAT, ICG AC, UPSC CDS & UPSC NDA — and unlocks the Center Quick-Launch Command Orb.',
+  },
 ];
 
 export function PassScreen({ settings, onBack, onCheckout, hasPass = false, daysLeft = 0 }) {
@@ -158,6 +190,24 @@ export function PassScreen({ settings, onBack, onCheckout, hasPass = false, days
                   Train for <strong className="text-white">AAI JE (ATC), AFCAT, ICG AC (CGCAT), UPSC CDS &amp; UPSC NDA</strong>{' '}
                   with one unified subscription — every 20-Q Chapter Block, Full CBT Mock, PYQ Shift Vault, Formula Short Note &amp; Flashcard Deck unlocked.
                 </p>
+
+                {/* Flagship Poster Metric Strip */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+                  {[
+                    { k: '5 Exams', v: 'One Unified Key' },
+                    { k: '5×20 Qs', v: 'Chapter Mastery' },
+                    { k: 'EN / हिंदी', v: 'Bilingual CBT' },
+                    { k: '0 AutoPay', v: '1-Time Payment' },
+                  ].map((item) => (
+                    <div
+                      key={item.k}
+                      className="rounded-[14px] px-3 py-2 border bg-white/[0.06] border-white/12"
+                    >
+                      <p className="font-mono-num text-sm font-black text-[#FAEAAC]">{item.k}</p>
+                      <p className="text-[10px] font-semibold text-[#C3CBE0]">{item.v}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
 
               {/* Collector Emblem Badge */}
@@ -341,21 +391,47 @@ export function PassScreen({ settings, onBack, onCheckout, hasPass = false, days
       </m.section>
 
       {/* ============================================================
-          4 VALUE HIGHLIGHTS (Why Aspirants Upgrade)
+          6 SUBSCRIPTION BENEFITS POSTER GRID (Why Toppers Upgrade)
          ============================================================ */}
-      <m.section variants={BENTO_ITEM} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        {VALUE_PILLARS.map((vp) => {
-          const Icon = vp.icon;
-          return (
-            <div key={vp.title} className="rk-surface p-4 space-y-2">
-              <span className="w-9 h-9 rounded-[12px] rk-pill-accent inline-flex items-center justify-center">
-                <Icon size={16} />
-              </span>
-              <h3 className="font-display text-sm font-extrabold text-[var(--rk-ink)]">{vp.title}</h3>
-              <p className="text-[11px] text-[var(--rk-muted)] leading-relaxed">{vp.desc}</p>
-            </div>
-          );
-        })}
+      <m.section variants={BENTO_ITEM} className="space-y-3" aria-label="Subscription benefits">
+        <div className="flex flex-wrap items-end justify-between gap-2 px-0.5">
+          <div>
+            <p className="rk-kicker">Everything Inside RankVolt Pass</p>
+            <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[var(--rk-ink)]">
+              Built to take you from Chapter 1 to Final Merit List
+            </h2>
+          </div>
+          <span className="rk-pill-accent px-3 py-1 rounded-full text-[11px] font-mono-num font-extrabold">
+            6 Core Officer Unlocks
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {VALUE_PILLARS.map((vp) => {
+            const Icon = vp.icon;
+            return (
+              <div
+                key={vp.title}
+                className="rk-surface p-4 sm:p-5 space-y-2.5 flex flex-col justify-between transition-transform hover:-translate-y-0.5"
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="w-10 h-10 rounded-[14px] rk-pill-accent inline-flex items-center justify-center">
+                      <Icon size={17} />
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full text-[9.5px] font-mono-num font-extrabold tracking-[0.12em] uppercase rk-pill-gold">
+                      {vp.badge}
+                    </span>
+                  </div>
+                  <h3 className="font-display text-[15px] font-extrabold text-[var(--rk-ink)] leading-snug">
+                    {vp.title}
+                  </h3>
+                  <p className="text-xs text-[var(--rk-muted)] leading-relaxed">{vp.desc}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </m.section>
 
       {/* ============================================================

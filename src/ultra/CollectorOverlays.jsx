@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import { X, CheckCircle2, Sparkles, Target, ShieldAlert, Check } from 'lucide-react';
-import { ULTRA_SPRINGS, EclipseHalo } from './motion.jsx';
+import { ULTRA_SPRINGS } from './motion.jsx';
 import { playTick, playChime } from './sound.js';
 
 // ================================================================
@@ -127,10 +127,10 @@ export function UltraAvatarShowcaseModal({
 
             {/* Sculpted Dark 3D Holographic Collector Foil Stage */}
             <div
-              className="rk-foil-slab rounded-none relative p-5 sm:p-6 flex items-center gap-4 border-x-0 border-t-0 border-b shrink-0 overflow-hidden"
+              className="rk-foil-slab rounded-none relative p-5 sm:p-6 flex items-center gap-4 sm:gap-5 border-x-0 border-t-0 border-b shrink-0 overflow-hidden"
               style={{
-                backgroundColor: '#05070D',
-                borderColor: 'rgba(230,190,115,0.26)',
+                background: 'linear-gradient(135deg, #0A1328 0%, #101D3D 52%, #070B16 100%)',
+                borderColor: 'rgba(230,190,115,0.34)',
                 boxShadow: 'none'
               }}
             >
@@ -138,36 +138,40 @@ export function UltraAvatarShowcaseModal({
                 aria-hidden="true"
                 className="absolute inset-0 pointer-events-none"
                 style={{
-                  background: 'radial-gradient(320px 200px at 18% 50%, rgba(230,190,115,0.22), rgba(37,87,245,0.12) 58%, transparent 80%)'
+                  background: 'radial-gradient(280px 220px at 20% 50%, rgba(230,190,115,0.28), rgba(59,123,255,0.18) 58%, transparent 82%)'
                 }}
               />
               <div className="relative z-10 shrink-0">
-                <EclipseHalo size={92} isDark={true}>
-                  <m.div
-                    key={activeMeta?.id}
-                    initial={{ scale: 0.85, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={ULTRA_SPRINGS.bounce}
-                  >
-                    <CharacterAvatarComponent avatarId={activeMeta?.id} size={78} />
-                  </m.div>
-                </EclipseHalo>
+                <m.div
+                  key={activeMeta?.id}
+                  initial={{ scale: 0.88, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={ULTRA_SPRINGS.bounce}
+                  className="p-1 rounded-[24px] border"
+                  style={{
+                    borderColor: 'rgba(230,190,115,0.55)',
+                    background: 'radial-gradient(circle at 50% 35%, rgba(230,190,115,0.24), rgba(11,18,33,0.92) 72%)',
+                    boxShadow: '0 14px 32px -10px rgba(0,0,0,0.8), 0 0 22px -6px rgba(230,190,115,0.45)',
+                  }}
+                >
+                  <CharacterAvatarComponent avatarId={activeMeta?.id} size={96} shape="rounded" />
+                </m.div>
               </div>
 
               <div className="relative z-10 min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono-num font-extrabold uppercase tracking-[0.16em] bg-[#E6BE73]/15 text-[#FAEAAC] border border-[#E6BE73]/35">
-                    <Sparkles size={10} /> Foil Slab
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-mono-num font-extrabold uppercase tracking-[0.16em] bg-[#E6BE73]/20 text-[#FAEAAC] border border-[#E6BE73]/45">
+                    <Sparkles size={10} /> 3D Officer Character
                   </span>
-                  <span className="font-mono-num text-[9px] font-bold tracking-[0.16em] text-[#8E96A8]">
-                    #RV-2026-{String(Math.max(1, avatars.findIndex((a) => a.id === activeMeta?.id) + 1)).padStart(2, '0')}
+                  <span className="font-mono-num text-[9px] font-bold tracking-[0.16em] text-[#B8C2D8]">
+                    {activeMeta?.code || 'RV-01'}
                   </span>
                 </div>
-                <h3 className="font-display text-xl font-extrabold text-white mt-1.5 truncate">
+                <h3 className="font-display text-2xl font-extrabold text-white mt-1.5 truncate">
                   {activeMeta?.name}
                 </h3>
-                <p className="text-xs font-semibold text-[#9BA3B5] truncate">
-                  {activeMeta?.title} · Holographic Collector Identity
+                <p className="text-xs font-semibold text-[#C8D1E6] mt-0.5">
+                  {activeMeta?.title}
                 </p>
               </div>
 
@@ -175,14 +179,14 @@ export function UltraAvatarShowcaseModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close Avatar Showcase"
-                className="relative z-10 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0 self-start"
+                className="relative z-10 w-9 h-9 rounded-full bg-white/12 hover:bg-white/22 text-white flex items-center justify-center shrink-0 self-start"
               >
                 <X size={16} />
               </button>
             </div>
 
-            {/* 10 Collector Avatars Grid */}
-            <div className="overflow-y-auto p-4 sm:p-5 grid grid-cols-2 gap-2.5">
+            {/* 10 Large Collector Portrait Cards */}
+            <div className="overflow-y-auto p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-3 gap-3">
               {avatars.map((av) => {
                 const selected = previewId === av.id;
                 const equipped = currentAvatarId === av.id;
@@ -190,35 +194,41 @@ export function UltraAvatarShowcaseModal({
                   <m.button
                     key={av.id}
                     type="button"
+                    whileHover={{ y: -2 }}
                     whileTap={{ scale: 0.96 }}
                     onClick={() => {
                       playTick();
                       setPreviewId(av.id);
                     }}
-                    className="p-2.5 rounded-[18px] flex items-center gap-3 text-left border transition-all"
+                    className="relative p-3 rounded-[22px] flex flex-col items-center text-center gap-2 border transition-all"
                     style={
                       selected
                         ? {
-                            backgroundColor: isDark ? 'rgba(230,190,115,0.12)' : 'rgba(37,87,245,0.08)',
+                            background: isDark
+                              ? 'linear-gradient(155deg, rgba(230,190,115,0.18) 0%, rgba(16,24,46,0.96) 100%)'
+                              : 'linear-gradient(155deg, rgba(37,87,245,0.10) 0%, rgba(255,255,255,0.98) 100%)',
                             borderColor: isDark ? '#E6BE73' : '#2557F5',
-                            boxShadow: isDark ? '0 0 16px -6px rgba(230,190,115,0.45)' : '0 8px 20px -10px rgba(37,87,245,0.35)'
+                            boxShadow: isDark ? '0 0 22px -6px rgba(230,190,115,0.52)' : '0 10px 24px -10px rgba(37,87,245,0.40)'
                           }
                         : {
                             backgroundColor: 'var(--rk-surface-2)',
-                            borderColor: 'var(--rk-border)'
+                            borderColor: 'var(--rk-border-strong)'
                           }
                     }
                   >
-                    <CharacterAvatarComponent avatarId={av.id} size={48} />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-extrabold text-[var(--rk-ink)] truncate">{av.name}</p>
-                      <p className="text-[10px] font-semibold text-[var(--rk-muted)] truncate">{av.title}</p>
-                    </div>
                     {equipped && (
-                      <span className="w-5 h-5 rounded-full flex items-center justify-center shrink-0" style={{ backgroundColor: isDark ? '#E6BE73' : '#2557F5', color: isDark ? '#06070B' : '#FFF' }}>
+                      <span
+                        className="absolute top-2 right-2 w-5 h-5 rounded-full flex items-center justify-center z-10 shadow-sm"
+                        style={{ backgroundColor: isDark ? '#E6BE73' : '#2557F5', color: isDark ? '#06070B' : '#FFF' }}
+                      >
                         <Check size={11} strokeWidth={3} />
                       </span>
                     )}
+                    <CharacterAvatarComponent avatarId={av.id} size={78} shape="rounded" />
+                    <div className="min-w-0 w-full">
+                      <p className="text-xs font-extrabold text-[var(--rk-ink)] truncate">{av.name}</p>
+                      <p className="text-[10px] font-semibold text-[var(--rk-muted)] truncate mt-0.5">{av.title}</p>
+                    </div>
                   </m.button>
                 );
               })}
