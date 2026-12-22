@@ -16,8 +16,18 @@ import {
 import { EXAMS, EXAM_IDS } from '../core/exams.js';
 import { classifyCompletion } from '../core/rank.js';
 import { resolveAccess, subscriptionState } from '../core/pass.js';
+import { isEligibleReferralQualificationTest, mergeEffectiveSubscription } from '../core/growth.js';
 import { idbKeys, idbDel, TEST_PAYLOAD_PREFIX, NOTES_CACHE_KEY } from '../lib/idbCache.ts';
 import { getPassSettings, fetchMySubscription, openRazorpayCheckout } from '../data/passService.js';
+import {
+  bindReferralOnSignup,
+  qualifyStudentReferralOnTestSubmit,
+} from '../data/growthService.js';
+import {
+  captureReferralAttributionFromUrl,
+  readStoredReferral,
+  clearStoredReferral,
+} from '../services/attribution.js';
 import { BOOTED_FROM_OAUTH, isOwnerEmail } from '../lib/supabase.ts';
 import { repairPostLoginViewport } from '../utils/viewportGuard.js';
 import { lazyWithRetry } from '../utils/lazyWithRetry.js';
@@ -50,6 +60,8 @@ import {
   TestEngineScreen,
   ScorecardScreen,
   ProfileScreen,
+  ReferEarnScreen,
+  PartnerStudioScreen,
   prefetchCoreScreens
 } from './lazyScreens.jsx';
 
@@ -82,6 +94,8 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Trophy,
+  Gift,
+  Briefcase,
 } from 'lucide-react';
 
 const UI_I18N = {
@@ -636,6 +650,11 @@ export default function App() {
     ]).then(() => { if (alive) setPassReady(true); });
     return () => { alive = false; };
   }, [appState.user?.uid]);
+  const effectiveSubscription = useMemo(
+    () => mergeEffectiveSubscription(mySubscription, appState.user?.proExpiresAt),
+    [mySubscription, appState.user?.proExpiresAt]
+  );
+
   // Phase 5: in gated modes (manual_upi/razorpay) without an active Pass,
   // purge cached PRO payloads/notes from IndexedDB (cached during beta) so
   // offline access cannot bypass the server-side RLS gate. Refetch of free
@@ -644,7 +663,7 @@ export default function App() {
     if (!passReady || !appState.user?.uid) return undefined;
     if (passSettings.mode === 'free_beta') return undefined;
     if (isOwnerEmail(appState.user?.email)) return undefined;
-    if (subscriptionState(mySubscription).status === 'active') return undefined;
+    if (subscriptionState(effectiveSubscription).status === 'active') return undefined;
     (async () => {
       try {
         const keys = await idbKeys();
@@ -655,7 +674,7 @@ export default function App() {
       }
     })();
     return undefined;
-  }, [passReady, passSettings.mode, mySubscription, appState.user?.uid, appState.user?.email]);
+  }, [passReady, passSettings.mode, effectiveSubscription, appState.user?.uid, appState.user?.email]);
 
   const initialRoute = useMemo(() => {
     if (typeof window === 'undefined') return { name: 'home' };
@@ -687,6 +706,62 @@ export default function App() {
   const showToast = useCallback((message, type = 'info') => {
     setToast({ message, type, id: Date.now() });
   }, []);
+
+  // Phase 2 Global Attribution Engine: capture ?ref=CODE on arrival, persist
+  // 30-day TTL in localStorage, clean URL without disturbing OAuth tokens, and
+  // fire session-deduped partner click tracking.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('vote')) return;
+    captureReferralAttributionFromUrl();
+  }, []);
+
+  // Post-auth silent referral binding: links stored ?ref=CODE once per user.
+  // Grants +3 Days Free Pro Trial for student referrals or locks partner code.
+  const referralBindAttemptedUidRef = useRef(null);
+  useEffect(() => {
+    const uid = appState.user?.uid;
+    if (!uid || profileReadyUid !== uid) return;
+    if (appState.user?.referredByCode) {
+      clearStoredReferral();
+      return;
+    }
+    const stored = readStoredReferral();
+    if (!stored?.code) return;
+    if (referralBindAttemptedUidRef.current === `${uid}:${stored.code}`) return;
+    referralBindAttemptedUidRef.current = `${uid}:${stored.code}`;
+
+    let alive = true;
+    void bindReferralOnSignup(stored.code).then(async (res) => {
+      if (!alive || !res) return;
+      if (res.bound === true && res.type === 'student') {
+        clearStoredReferral();
+        setAppState((prev) => ({
+          ...prev,
+          user: prev.user
+            ? {
+                ...prev.user,
+                referredByCode: res.code || stored.code,
+                proExpiresAt: res.pro_expires_at || prev.user.proExpiresAt,
+              }
+            : prev.user,
+        }));
+        showToast('Referral unlocked! 3-Day Free Pro Trial added to your account.', 'success');
+      } else if (res.bound === true && res.type === 'partner') {
+        clearStoredReferral();
+        setAppState((prev) => ({
+          ...prev,
+          user: prev.user
+            ? { ...prev.user, referredByCode: res.code || stored.code }
+            : prev.user,
+        }));
+      } else if (['already_bound', 'self_referral', 'not_found', 'invalid_code'].includes(res.reason)) {
+        clearStoredReferral();
+      }
+    });
+    return () => { alive = false; };
+  }, [appState.user?.uid, appState.user?.referredByCode, profileReadyUid, showToast]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -854,7 +929,8 @@ export default function App() {
   };
 
   const isOwner = authService.isOwner(appState.user);
-  const passState = subscriptionState(mySubscription);
+  const isPartner = appState.user?.role === 'partner';
+  const passState = subscriptionState(effectiveSubscription);
   const hasPaidPass = !previewAsFreeStudent && passState.status === 'active';
   const isOwnerBypass = !previewAsFreeStudent && isOwner;
   const hasActivePass = hasPaidPass || isOwnerBypass || (!previewAsFreeStudent && passSettings.mode === 'free_beta');
@@ -972,7 +1048,13 @@ export default function App() {
       if (fbUser && authUidRef.current === fbUser.uid) {
         // A later callback may only contain the hydrated admin claim. Update the
         // identity without restarting profile/catalog hydration or the boot sequence.
-        setAppState((prev) => ({ ...prev, user: fbUser }));
+        setAppState((prev) => ({
+          ...prev,
+          user: {
+            ...(prev.user || {}),
+            ...fbUser,
+          },
+        }));
         return;
       }
       authUidRef.current = fbUser?.uid || null;
@@ -1020,6 +1102,17 @@ export default function App() {
           const remoteMistakes = Array.isArray(remoteProfile.savedMistakes) ? remoteProfile.savedMistakes : [];
           setAppState((prev) => ({
             ...prev,
+            user: prev.user
+              ? {
+                  ...prev.user,
+                  proExpiresAt: remoteProfile.proExpiresAt ?? prev.user.proExpiresAt ?? null,
+                  referralCode: remoteProfile.referralCode ?? prev.user.referralCode ?? null,
+                  referredByCode: remoteProfile.referredByCode ?? prev.user.referredByCode ?? null,
+                  referredByUserId: remoteProfile.referredByUserId ?? prev.user.referredByUserId ?? null,
+                  role: remoteProfile.role || prev.user.role || 'student',
+                  freeReferralDaysEarned: Number(remoteProfile.freeReferralDaysEarned ?? prev.user.freeReferralDaysEarned) || 0,
+                }
+              : prev.user,
             targetExamId: chosenExamFlag ? remoteProfile.targetExam : null,
             hasSelectedExam: chosenExamFlag,
             xp: typeof remoteProfile.xp === 'number' ? remoteProfile.xp : prev.xp,
@@ -1181,6 +1274,28 @@ export default function App() {
       bookmarkedNotes: appState.bookmarkedNotes
     });
     showToast('Your personal data exported (.json)', 'success');
+  };
+
+  const handleGoogleIdToken = async (credential, rawNonce) => {
+    if (googleSigningIn) return false;
+    setGoogleSigningIn(true);
+    setGoogleSignInError('');
+    try {
+      const userObj = await authService.signInWithGoogleIdToken(credential, rawNonce);
+      if (userObj && (userObj.uid || userObj.email)) {
+        setAppState((prev) => (prev.user?.uid === userObj.uid ? prev : { ...prev, user: userObj }));
+        showToast(`Signed in as ${userObj.firstName || 'Aspirant'}`, 'success');
+        return true;
+      }
+      setGoogleSignInError('Google sign-in did not return an account session. Please try again.');
+      return false;
+    } catch (err) {
+      const code = err?.code || '';
+      setGoogleSignInError(formatOAuthCallbackError({ error_code: code, message: err?.message }));
+      return false;
+    } finally {
+      setGoogleSigningIn(false);
+    }
   };
 
   const handleGoogleSignIn = async () => {
@@ -1372,6 +1487,11 @@ export default function App() {
         attempt: historyAttempt,
         earnedXp
       });
+      // Anti-Abuse Referral Qualification: silently qualify pending student referral
+      // once referee completes their first eligible 20q Chapter Block or PYQ test.
+      if (isEligibleReferralQualificationTest(matchedTest || activeSession?.test)) {
+        void qualifyStudentReferralOnTestSubmit();
+      }
     }
     setLastCompletedTest(matchedTest || activeSession?.test || null);
     setScorecardAttempt({ ...historyAttempt, earnedXp });
@@ -1393,7 +1513,7 @@ export default function App() {
       mode: passSettings.mode,
       isOwner: isOwnerEmail(appState.user?.email) && !previewAsFreeStudent,
       test,
-      subscription: mySubscription
+      subscription: effectiveSubscription
     });
     if (!access.unlocked) {
       setPaywallTest(test);
@@ -1429,7 +1549,7 @@ export default function App() {
       attemptDbId = await dbService.beginAttempt(test.id);
     }
     setActiveSession({ test: readyTest, mode, returnTo, resumeData, serverBacked: false, attemptDbId });
-  }, [appState.user?.uid, appState.user?.email, mySubscription, passSettings.mode, previewAsFreeStudent, showToast]);
+  }, [appState.user?.uid, appState.user?.email, effectiveSubscription, passSettings.mode, previewAsFreeStudent, showToast]);
 
 
   const applyRankvoltRoute = useCallback((route) => {
@@ -1486,6 +1606,20 @@ export default function App() {
       setIsAdminMode(false);
       setSpecialView(null);
       setActiveTab('insights');
+      return;
+    }
+    if (route.name === 'refer') {
+      setActiveSession(null);
+      setSelectedExamId(null);
+      setIsAdminMode(false);
+      setSpecialView('refer');
+      return;
+    }
+    if (route.name === 'partner') {
+      setActiveSession(null);
+      setSelectedExamId(null);
+      setIsAdminMode(false);
+      setSpecialView('partner');
       return;
     }
     if (route.name === 'admin') {
@@ -1891,7 +2025,7 @@ export default function App() {
       return;
     }
     const normalizedTool = toolId === 'blitz' ? 'custom-test' : toolId;
-    if (['custom-test', 'leaderboard', 'pass'].includes(normalizedTool)) {
+    if (['custom-test', 'leaderboard', 'pass', 'refer', 'partner'].includes(normalizedTool)) {
       resetSubviewState();
       setIsAdminMode(false);
       setSpecialView(normalizedTool);
@@ -1931,6 +2065,7 @@ export default function App() {
           isDark={isDark}
           onToggleTheme={toggleTheme}
           onGoogleSignIn={handleGoogleSignIn}
+          onGoogleIdToken={handleGoogleIdToken}
           signingIn={googleSigningIn}
           authError={googleSignInError}
           onOpenLegal={(which) => setLegalModal(which)}
@@ -2002,6 +2137,7 @@ export default function App() {
               mistakesCount={appState.mistakes.length}
               isDark={isDark}
               hasPass={hasActivePass}
+              isPartner={isPartner}
               tUi={tUi}
               onSelectTab={selectPrimaryTab}
               onOpenDrawer={() => setIsDrawerOpen(true)}
@@ -2077,15 +2213,37 @@ export default function App() {
                 helpers={{ getISOWeekKey, getWeeklyResetCountdown }}
                 CharacterAvatarComponent={CharacterAvatar}
               />
+            ) : specialView === 'refer' ? (
+              <ReferEarnScreen
+                user={appState.user}
+                referralCode={appState.user?.referralCode || ''}
+                proExpiresAt={appState.user?.proExpiresAt || null}
+                freeDaysEarned={appState.user?.freeReferralDaysEarned || 0}
+                onBack={() => setSpecialView(null)}
+                onOpenPass={() => setSpecialView('pass')}
+                showToast={showToast}
+              />
+            ) : specialView === 'partner' ? (
+              <PartnerStudioScreen
+                onBack={() => setSpecialView(null)}
+                showToast={showToast}
+              />
             ) : specialView === 'pass' ? (
               <PassScreen
                 settings={passSettings}
                 hasPass={hasPaidPass}
                 isOwnerBypass={isOwnerBypass}
                 daysLeft={passState.daysLeft || 0}
+                referredByCode={appState.user?.referredByCode || null}
                 onBack={() => setSpecialView(null)}
-                onCheckout={(plan) => {
-                  void openRazorpayCheckout({ plan, settings: passSettings, user: { name: appState.user?.displayName || '', email: appState.user?.email || '' } }).then((result) => {
+                onCheckout={(plan, opts = {}) => {
+                  void openRazorpayCheckout({
+                    plan,
+                    settings: passSettings,
+                    user: { name: appState.user?.displayName || '', email: appState.user?.email || '' },
+                    appliedCode: opts?.appliedCode || null,
+                    finalAmountRupees: opts?.finalAmountRupees || null,
+                  }).then((result) => {
                     if (result.ok) {
                       showToast('Payment received — your Pass is activating.', 'success');
                       void fetchMySubscription(appState.user?.uid).then(setMySubscription);
@@ -2155,7 +2313,7 @@ export default function App() {
                 onViewAttempt={(attempt) => setScorecardAttempt(attempt)}
                 onRequestContentAccess={(content, context) => {
                   const contentType = context?.contentType || content.content_type || content.contentType;
-                  const access = resolveAccess({ mode: passSettings.mode, isOwner: isOwnerEmail(appState.user?.email) && !previewAsFreeStudent, test: { ...content, ...context }, subscription: mySubscription });
+                  const access = resolveAccess({ mode: passSettings.mode, isOwner: isOwnerEmail(appState.user?.email) && !previewAsFreeStudent, test: { ...content, ...context }, subscription: effectiveSubscription });
                   if (!access.unlocked) {
                     setPaywallTest({ ...content, ...context, category: contentType === 'note' ? 'Notes' : content.category, content_type: contentType, title: content.chapter || content.title || 'Premium study content' });
                     return false;
@@ -2578,6 +2736,8 @@ export default function App() {
                   <div className="space-y-1">
                     <p className="px-3 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--rk-muted)]">Power Tools &amp; Revision</p>
                     {[
+                      { label: 'Refer & Earn Free Pro', icon: Gift, active: specialView === 'refer', badge: 'FREE PRO', onClick: () => { playTick(); openPowerTool('refer'); } },
+                      ...(isPartner ? [{ label: 'Partner Studio', icon: Briefcase, active: specialView === 'partner', badge: 'CREATOR', onClick: () => { playTick(); openPowerTool('partner'); } }] : []),
                       { label: 'Custom Test Studio', icon: SlidersHorizontal, active: specialView === 'custom-test' || specialView === 'blitz', badge: 'NEW', onClick: () => { playTick(); openPowerTool('custom-test'); } },
                       { label: 'Weekly Rankers Podium', icon: Trophy, active: specialView === 'leaderboard', badge: null, onClick: () => { playTick(); openPowerTool('leaderboard'); } },
                       { label: 'Mistake Vault', icon: AlertTriangle, active: activeTab === 'revise' && reviseSegment === 'mistakes' && !specialView, badge: appState.mistakes.length > 0 ? String(appState.mistakes.length) : null, onClick: () => { playTick(); selectPrimaryTab('revise'); } },

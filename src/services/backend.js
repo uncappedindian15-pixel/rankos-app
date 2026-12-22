@@ -11,7 +11,7 @@
  *  - Attempts/mistakes/profile writes are scoped to `auth.uid()` by RLS.
  *  - Leaderboard goes through the privacy-safe `get_leaderboard` RPC (no emails).
  */
-import { getSupabase, initializeAuth as initializeSupabaseAuth, signInWithGoogle as supabaseSignInWithGoogle, getAuthSession, getAccessToken, onAuthStateChange as supabaseOnAuthStateChange, signOut as supabaseSignOut, fetchProfile, saveProfilePatch, setProfileXp, addProfileXp, isOwnerEmail, OWNER_EMAIL } from '../lib/supabase';
+import { getSupabase, initializeAuth as initializeSupabaseAuth, signInWithGoogle as supabaseSignInWithGoogle, signInWithGoogleIdToken as supabaseSignInWithGoogleIdToken, getAuthSession, getAccessToken, onAuthStateChange as supabaseOnAuthStateChange, signOut as supabaseSignOut, fetchProfile, saveProfilePatch, setProfileXp, addProfileXp, isOwnerEmail, OWNER_EMAIL } from '../lib/supabase';
 import {
   getCachedTestPayload,
   setCachedTestPayload,
@@ -200,6 +200,12 @@ function mapProfileRow(profile, extras = {}) {
     whatsappNumber: profile?.whatsapp_number || '',
     totalXp: Number(profile?.total_xp) || 0,
     badges: Array.isArray(profile?.badges) ? profile.badges : [],
+    proExpiresAt: profile?.pro_expires_at || null,
+    referralCode: profile?.referral_code || null,
+    referredByCode: profile?.referred_by_code || null,
+    referredByUserId: profile?.referred_by_user_id || null,
+    role: profile?.role || 'student',
+    freeReferralDaysEarned: Number(profile?.free_referral_days_earned) || 0,
     xp: typeof extras.xp === 'number' ? extras.xp : Number(profile?.total_xp) || 0,
     completedAttempts: Array.isArray(extras.completedAttempts) ? extras.completedAttempts : [],
     savedMistakes: Array.isArray(extras.savedMistakes) ? extras.savedMistakes : [],
@@ -274,6 +280,10 @@ const authService = {
     await supabaseSignInWithGoogle();
     const session = await getAuthSession();
     return session?.user ? this.normalizeUser(session.user) : null;
+  },
+  async signInWithGoogleIdToken(idToken, rawNonce) {
+    const result = await supabaseSignInWithGoogleIdToken(idToken, rawNonce);
+    return result?.user ? this.normalizeUser(result.user) : null;
   },
   async checkRedirectResult() {
     const session = await getAuthSession();
@@ -795,7 +805,7 @@ const dbService = {
     if (!client) return { status: 'error', users: [], error: 'Supabase not connected' };
     try {
       const [profileRows, attemptRows] = await Promise.all([
-        fetchAllPages('profiles', 'id,email,full_name,avatar_id,selected_exam,total_xp,created_at,updated_at'),
+        fetchAllPages('profiles', 'id,email,full_name,avatar_id,selected_exam,total_xp,pro_expires_at,referral_code,referred_by_code,role,free_referral_days_earned,created_at,updated_at'),
         fetchAllPages('attempts', 'user_id,status,correct_count,wrong_count')
       ]);
 
@@ -824,6 +834,11 @@ const dbService = {
           avatarId: p.avatar_id || 'avatar_1',
           targetExam: p.selected_exam || null,
           xp: Number(p.total_xp) || 0,
+          proExpiresAt: p.pro_expires_at || null,
+          referralCode: p.referral_code || null,
+          referredByCode: p.referred_by_code || null,
+          role: p.role || 'student',
+          freeReferralDaysEarned: Number(p.free_referral_days_earned) || 0,
           streak: 0,
           testsCompletedCount: stats.tests,
           totalSolvedCount: stats.solved,

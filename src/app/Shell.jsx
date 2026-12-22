@@ -4,7 +4,7 @@ import {
   Home, BookOpen, RefreshCw, BarChart3, Menu, Search, Sun, Moon,
   Download, ChevronDown, X, ShieldCheck, Check, WifiOff, ExternalLink,
   Volume2, VolumeX, SlidersHorizontal, Trophy, Layers, Flame, Sparkles, Play, Crown,
-  Smartphone, FileText, Share
+  Smartphone, FileText, Share, Gift, Briefcase
 } from 'lucide-react';
 import { EXAMS } from '../core/exams.js';
 import { CHARACTER_AVATARS, CharacterAvatar, resolveCharacterAvatarId } from '../design-system/avatarBadges.jsx';
@@ -99,6 +99,7 @@ export function LeftRail({
   mistakesCount = 0,
   isDark = false,
   hasPass = false,
+  isPartner = false,
   tUi,
   onSelectTab,
   onOpenDrawer,
@@ -109,6 +110,8 @@ export function LeftRail({
   const quickTools = [
     { id: 'custom-test', label: 'Custom Test Studio', icon: SlidersHorizontal },
     { id: 'leaderboard', label: 'Weekly Rankers', icon: Trophy },
+    { id: 'refer', label: 'Refer & Earn Free Pro', icon: Gift },
+    ...(isPartner ? [{ id: 'partner', label: 'Partner Studio', icon: Briefcase }] : []),
   ];
 
   return (

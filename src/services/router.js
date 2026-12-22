@@ -23,6 +23,8 @@ export function parseRankvoltRoute(pathname = '/', search = '') {
   if (segments[0] === 'insights' && segments.length === 1) return { name: 'insights' };
   if (segments[0] === 'revise' && segments.length === 1) return { name: 'revise' };
   if (segments[0] === 'leaderboard' && segments.length === 1) return { name: 'leaderboard' };
+  if (segments[0] === 'partner' && segments.length === 1) return { name: 'partner' };
+  if (segments[0] === 'refer' && segments.length === 1) return { name: 'refer' };
   if (segments[0] === 'profile' && segments.length === 1) return { name: 'profile' };
   if (segments[0] === 'admin' && segments.length === 1) return { name: 'admin' };
   if (segments[0] === 'live-mock' && segments[1]) return { name: 'live-mock', mockId: segments[1], mode };
@@ -48,6 +50,8 @@ export function buildRankvoltRoute({
     return `/exam/${encodeURIComponent(examId)}/test/${encodeURIComponent(activeSession.test.id)}?mode=${mode}`;
   }
   if (specialView === 'leaderboard') return '/leaderboard';
+  if (specialView === 'partner') return '/partner';
+  if (specialView === 'refer') return '/refer';
   if (specialView === 'custom-test' || specialView === 'blitz') return '/home?view=custom-test';
   if (specialView === 'focus') return '/home?view=focus';
   if (selectedExamId) return `/exam/${encodeURIComponent(selectedExamId)}`;

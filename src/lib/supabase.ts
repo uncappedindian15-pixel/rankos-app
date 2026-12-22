@@ -97,6 +97,53 @@ export async function signInWithGoogle(): Promise<{ provider: string; url: strin
   }
 }
 
+/**
+ * Exchange a Google Identity Services (GIS) ID token directly with Supabase Auth.
+ * `nonce` must be the unhashed `rawNonce` whose SHA-256 lowercase hex digest was
+ * passed to `google.accounts.id.initialize({ nonce: hashedNonce })`.
+ */
+export async function signInWithGoogleIdToken(
+  idToken: string,
+  nonce: string
+): Promise<{ user: AuthUser; session: AuthSession | null }> {
+  if (!client) throw new Error('Supabase is not configured in this environment.');
+  const token = String(idToken || '').trim();
+  const rawNonce = String(nonce || '').trim();
+  if (!token) throw new Error('Google sign-in did not return an ID token. Please retry.');
+  if (!rawNonce) throw new Error('Google sign-in security nonce was missing. Please retry.');
+
+  try {
+    const { data, error } = await client.auth.signInWithIdToken({
+      provider: 'google',
+      token,
+      nonce: rawNonce,
+    });
+    if (error) throw error;
+    if (!data?.user) {
+      throw new Error('Google sign-in did not return an account session. Please retry.');
+    }
+    return { user: data.user, session: data.session ?? null };
+  } catch (err: any) {
+    const message = String(err?.message || err || '');
+    if (/provider is not enabled/i.test(message)) {
+      const e: any = new Error('Google Sign-In is not enabled yet on Supabase (Authentication → Providers → Google).');
+      e.code = 'auth/provider-not-enabled';
+      throw e;
+    }
+    if (/nonce/i.test(message)) {
+      const e: any = new Error('Google sign-in security check expired. Please try again.');
+      e.code = 'auth/nonce-mismatch';
+      throw e;
+    }
+    if (/bad_id_token|invalid.*token|audience|client_id/i.test(message)) {
+      const e: any = new Error(message);
+      e.code = 'auth/invalid-id-token';
+      throw e;
+    }
+    throw err;
+  }
+}
+
 export async function getAuthSession(): Promise<AuthSession | null> {
   if (!client) return null;
   try {
@@ -156,6 +203,12 @@ export type ProfileRow = {
   whatsapp_number: string | null;
   total_xp: number;
   badges: unknown[];
+  pro_expires_at?: string | null;
+  referral_code?: string | null;
+  referred_by_code?: string | null;
+  referred_by_user_id?: string | null;
+  role?: 'student' | 'partner' | 'admin' | string;
+  free_referral_days_earned?: number;
   created_at?: string;
   updated_at?: string;
 };

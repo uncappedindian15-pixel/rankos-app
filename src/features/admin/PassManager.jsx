@@ -5,9 +5,11 @@
  * device-local until that migration is approved — never fakes a sync).
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Search, Crown, ShieldCheck, XCircle, CheckCircle2, Loader2 } from 'lucide-react';
+import { Search, Crown, ShieldCheck, XCircle, CheckCircle2, Loader2, Tag } from 'lucide-react';
 import { dbService } from '../../services/backend';
 import { getPassSettings, savePassSettings, fetchAllSubscriptions, grantPass, revokePass } from '../../data/passService.js';
+import { adminActivatePassWithAttribution, adminRevokePass } from '../../data/growthService.js';
+import { mergeEffectiveSubscription, normalizeGrowthCode } from '../../core/growth.js';
 import { subscriptionState } from '../../core/pass.js';
 import { playTick, playSuccess } from '../../shared/sound.js';
 
@@ -27,11 +29,22 @@ export function PassManager({ showToast, onPreviewAsFreeStudent }) {
   const [settingsSource, setSettingsSource] = useState('default');
   const [saving, setSaving] = useState(false);
   const [busyUser, setBusyUser] = useState(null);
+  const [codeByUser, setCodeByUser] = useState({});
 
   const loadSubs = useCallback(async () => {
     const res = await fetchAllSubscriptions();
     setSubs(res.rows);
     setSubsSynced(res.synced);
+  }, []);
+
+  const reloadDirectory = useCallback(async () => {
+    const res = await dbService.fetchAllUsers();
+    if (res.status === 'ok') {
+      setUsers(res.users || []);
+      setUsersStatus('ok');
+    } else {
+      setUsersStatus(res.status === 'permission_denied' ? 'permission_denied' : 'error');
+    }
   }, []);
 
   useEffect(() => {
@@ -70,6 +83,9 @@ export function PassManager({ showToast, onPreviewAsFreeStudent }) {
       name: u.name || u.full_name || u.displayName || 'Aspirant',
       email: u.email || '',
       xp: Number(u.total_xp ?? u.xp) || 0,
+      proExpiresAt: u.proExpiresAt || u.pro_expires_at || null,
+      referredByCode: u.referredByCode || u.referred_by_code || null,
+      role: u.role || 'student',
     })).filter((u) => u.id);
     if (!q) return list;
     return list.filter((u) => u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q));
@@ -91,14 +107,40 @@ export function PassManager({ showToast, onPreviewAsFreeStudent }) {
   const handleGrant = async (user, plan) => {
     setBusyUser(user.id);
     try {
-      const res = await grantPass({ userId: user.id, plan });
-      if (res.synced) {
+      const planType = plan === 'pass_1y' ? '1y_249' : '3m_99';
+      const typedCode = normalizeGrowthCode(codeByUser[user.id] ?? user.referredByCode ?? '');
+      const rpcRes = await adminActivatePassWithAttribution({
+        targetUserId: user.id,
+        planType,
+        appliedCode: typedCode || null,
+      });
+
+      if (rpcRes.ok && rpcRes.data?.ok) {
         playSuccess();
-        showToast?.(`${plan === 'pass_1y' ? '1-Year' : '3-Month'} Pass granted to ${user.name}.`, 'success');
+        const attrType = rpcRes.data.attribution_type;
+        let suffix = '';
+        if (attrType === 'partner') {
+          suffix = ` · Partner ${rpcRes.data.applied_code || typedCode} credited ₹${rpcRes.data.commission_amount} (${rpcRes.data.tier_applied})`;
+        } else if (attrType === 'student') {
+          suffix = ' · Student referrer awarded +30d Free Pro';
+        } else if (attrType === 'student_already_converted') {
+          suffix = ' · Student referrer already rewarded earlier';
+        }
+        showToast?.(
+          `${plan === 'pass_1y' ? '1-Year' : '3-Month'} Pass activated for ${user.name}${suffix}.`,
+          'success'
+        );
       } else {
-        showToast?.(`Grant pending: subscriptions table activates after §8.6 approval (${res.reason || 'not synced'}).`, 'error');
+        // Fallback for non-Supabase test harnesses
+        const fallback = await grantPass({ userId: user.id, plan });
+        if (fallback.synced) {
+          playSuccess();
+          showToast?.(`${plan === 'pass_1y' ? '1-Year' : '3-Month'} Pass granted to ${user.name}.`, 'success');
+        } else {
+          showToast?.(rpcRes.error || `Grant failed (${fallback.reason || 'not synced'}).`, 'error');
+        }
       }
-      await loadSubs();
+      await Promise.all([loadSubs(), reloadDirectory()]);
     } finally {
       setBusyUser(null);
     }
@@ -107,10 +149,15 @@ export function PassManager({ showToast, onPreviewAsFreeStudent }) {
   const handleRevoke = async (user) => {
     setBusyUser(user.id);
     try {
-      const res = await revokePass(user.id);
-      if (res.synced) showToast?.(`Pass revoked for ${user.name}.`, 'success');
-      else showToast?.(`Revoke pending §8.6 approval (${res.reason || 'not synced'}).`, 'error');
-      await loadSubs();
+      const rpcRes = await adminRevokePass(user.id);
+      if (rpcRes.ok && rpcRes.data?.ok) {
+        showToast?.(`Pass revoked for ${user.name}.`, 'success');
+      } else {
+        const res = await revokePass(user.id);
+        if (res.synced) showToast?.(`Pass revoked for ${user.name}.`, 'success');
+        else showToast?.(rpcRes.error || `Revoke failed (${res.reason || 'not synced'}).`, 'error');
+      }
+      await Promise.all([loadSubs(), reloadDirectory()]);
     } finally {
       setBusyUser(null);
     }
@@ -228,13 +275,25 @@ export function PassManager({ showToast, onPreviewAsFreeStudent }) {
         ) : (
           <div className="space-y-2">
             {filtered.slice(0, 100).map((user) => {
-              const state = subscriptionState(subByUser.get(user.id) || null);
+              const effectiveSub = mergeEffectiveSubscription(subByUser.get(user.id) || null, user.proExpiresAt);
+              const state = subscriptionState(effectiveSub);
               const busy = busyUser === user.id;
+              const codeInputVal = codeByUser[user.id] ?? (user.referredByCode || '');
               return (
-                <div key={user.id} className="rk-inset rounded-2xl p-3.5 space-y-2">
+                <div key={user.id} className="rk-inset rounded-2xl p-3.5 space-y-2.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <div className="flex-1 min-w-[140px]">
-                      <p className="text-sm font-extrabold break-words">{user.name}</p>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <p className="text-sm font-extrabold break-words">{user.name}</p>
+                        {user.role === 'partner' ? (
+                          <span className="rk-pill-gold px-2 py-0.5 rounded-full text-[9.5px] font-mono-num font-black uppercase">Partner</span>
+                        ) : null}
+                        {user.referredByCode ? (
+                          <span className="px-2 py-0.5 rounded-full text-[9.5px] font-mono-num font-bold bg-[var(--rk-surface-2)] text-[var(--rk-muted)] border border-[var(--rk-border)]">
+                            Ref: {user.referredByCode}
+                          </span>
+                        ) : null}
+                      </div>
                       <p className="text-[11px] font-bold text-[var(--rk-muted)] break-all">{user.email || '—'} · {user.xp.toLocaleString('en-IN')} XP</p>
                     </div>
                     {state.status === 'active' ? (
@@ -247,7 +306,18 @@ export function PassManager({ showToast, onPreviewAsFreeStudent }) {
                       </span>
                     )}
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex items-center gap-1.5 bg-[var(--rk-surface-2)] border border-[var(--rk-border)] rounded-full px-3 min-h-[38px]">
+                      <Tag size={12} className="text-[var(--rk-muted)] shrink-0" aria-hidden="true" />
+                      <input
+                        type="text"
+                        value={codeInputVal}
+                        onChange={(e) => setCodeByUser((prev) => ({ ...prev, [user.id]: e.target.value.toUpperCase() }))}
+                        placeholder="Attribution code (opt)"
+                        aria-label={`Attribution code for ${user.name}`}
+                        className="w-36 bg-transparent outline-none text-[11px] font-mono-num font-bold uppercase"
+                      />
+                    </div>
                     <button
                       type="button" disabled={busy}
                       onClick={() => { playTick(); void handleGrant(user, 'pass_3m'); }}

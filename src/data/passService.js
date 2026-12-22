@@ -176,13 +176,17 @@ export async function revokePass(userId) {
  * otherwise returns { ok:false, reason:'not_configured' } so UI can say
  * "online checkout opens soon" with zero rewrites later.
  */
-export async function openRazorpayCheckout({ plan = 'pass_3m', settings, user = {} } = {}) {
+export async function openRazorpayCheckout({ plan = 'pass_3m', settings, user = {}, appliedCode = null, finalAmountRupees = null } = {}) {
   const keyId = settings?.razorpayKeyId || PASS_CONFIG.razorpayKeyId || '';
   if (!keyId) return { ok: false, reason: 'not_configured' };
   if (typeof window === 'undefined' || typeof window.Razorpay !== 'function') {
     return { ok: false, reason: 'sdk_missing' };
   }
-  const amount = (plan === 'pass_1y' ? settings?.price1y || 249 : settings?.price3m || 99) * 100; // paise
+  const baseRupees = plan === 'pass_1y' ? settings?.price1y || 249 : settings?.price3m || 99;
+  const chargeRupees = Number.isFinite(Number(finalAmountRupees)) && Number(finalAmountRupees) > 0
+    ? Number(finalAmountRupees)
+    : baseRupees;
+  const amount = Math.round(chargeRupees * 100); // paise
   return new Promise((resolve) => {
     try {
       const rzp = new window.Razorpay({
@@ -192,8 +196,12 @@ export async function openRazorpayCheckout({ plan = 'pass_3m', settings, user = 
         name: 'RankVolt Pass',
         description: plan === 'pass_1y' ? 'RankVolt Pass · 1 Year (one-time)' : 'RankVolt Pass · 3 Months (one-time)',
         prefill: { name: user.name || '', email: user.email || '' },
+        notes: {
+          plan_type: plan === 'pass_1y' ? '1y_249' : '3m_99',
+          ...(appliedCode ? { applied_code: String(appliedCode).trim().toUpperCase() } : {}),
+        },
         theme: { color: '#4936D1' },
-        handler: (response) => resolve({ ok: true, paymentId: response?.razorpay_payment_id || null }),
+        handler: (response) => resolve({ ok: true, paymentId: response?.razorpay_payment_id || null, appliedCode: appliedCode || null }),
         modal: { ondismiss: () => resolve({ ok: false, reason: 'dismissed' }) },
       });
       rzp.open();

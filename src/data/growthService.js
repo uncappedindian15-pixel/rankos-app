@@ -1,0 +1,256 @@
+/**
+ * RankVolt Dual Growth Service — Supabase RPC bridge.
+ * All reward grants, referral qualifications, pass attributions, and payouts
+ * execute exclusively inside PostgreSQL SECURITY DEFINER RPCs.
+ */
+import { getSupabase } from '../lib/supabase.ts';
+import { normalizeGrowthCode } from '../core/growth.js';
+
+function client() {
+  try {
+    return getSupabase();
+  } catch {
+    return null;
+  }
+}
+
+export async function trackPartnerClick(rawCode) {
+  const code = normalizeGrowthCode(rawCode);
+  const c = client();
+  if (!c || !code) return false;
+  try {
+    const { data, error } = await c.rpc('track_partner_click', { p_code: code });
+    if (error) return false;
+    return Boolean(data);
+  } catch {
+    return false;
+  }
+}
+
+export async function bindReferralOnSignup(rawCode) {
+  const code = normalizeGrowthCode(rawCode);
+  const c = client();
+  if (!c || !code) return { bound: false, reason: 'unavailable' };
+  try {
+    const { data, error } = await c.rpc('bind_referral_on_signup', { p_code: code });
+    if (error) return { bound: false, reason: error.message };
+    return data && typeof data === 'object' ? data : { bound: false, reason: 'empty' };
+  } catch (err) {
+    return { bound: false, reason: err?.message || 'error' };
+  }
+}
+
+export async function qualifyStudentReferralOnTestSubmit() {
+  const c = client();
+  if (!c) return { qualified: false, reason: 'unavailable' };
+  try {
+    const { data, error } = await c.rpc('qualify_student_referral_on_test_submit');
+    if (error) return { qualified: false, reason: error.message };
+    return data && typeof data === 'object' ? data : { qualified: false, reason: 'empty' };
+  } catch (err) {
+    return { qualified: false, reason: err?.message || 'error' };
+  }
+}
+
+export async function validatePromoCode(rawCode) {
+  const code = normalizeGrowthCode(rawCode);
+  if (!code) return { valid: false, reason: 'invalid_format' };
+  const c = client();
+  if (!c) return { valid: false, reason: 'offline' };
+  try {
+    const { data, error } = await c.rpc('validate_promo_code', { p_code: code });
+    if (error) return { valid: false, reason: error.message };
+    return data && typeof data === 'object' ? data : { valid: false, reason: 'not_found' };
+  } catch (err) {
+    return { valid: false, reason: err?.message || 'error' };
+  }
+}
+
+export async function fetchMyReferralDashboard() {
+  const c = client();
+  if (!c) return { ok: false, error: 'Supabase not connected', data: null };
+  try {
+    const { data, error } = await c.rpc('get_my_referral_dashboard');
+    if (error) return { ok: false, error: error.message, data: null };
+    if (data?.error) return { ok: false, error: data.error, data: null };
+    return { ok: true, error: null, data };
+  } catch (err) {
+    return { ok: false, error: err?.message || 'error', data: null };
+  }
+}
+
+export async function fetchPartnerDashboard() {
+  const c = client();
+  if (!c) return { ok: false, error: 'Supabase not connected', data: null };
+  try {
+    const { data, error } = await c.rpc('get_partner_dashboard');
+    if (error) return { ok: false, error: error.message, data: null };
+    if (data?.error) return { ok: false, error: data.error, data: null };
+    return { ok: true, error: null, data };
+  } catch (err) {
+    return { ok: false, error: err?.message || 'error', data: null };
+  }
+}
+
+/** Direct RLS-protected partner self-update (trigger enforces upi_id only). */
+export async function updatePartnerUpi(partnerId, upiId) {
+  const c = client();
+  if (!c || !partnerId) return { ok: false, error: 'Unavailable' };
+  try {
+    const { error } = await c
+      .from('partners')
+      .update({ upi_id: String(upiId || '').trim() })
+      .eq('id', partnerId);
+    if (error) return { ok: false, error: error.message };
+    return { ok: true, error: null };
+  } catch (err) {
+    return { ok: false, error: err?.message || 'Failed to save UPI ID' };
+  }
+}
+
+export async function adminActivatePassWithAttribution({
+  userId,
+  targetUserId,
+  planType = '3m_99',
+  appliedCode = null,
+} = {}) {
+  const c = client();
+  const resolvedUid = targetUserId || userId;
+  if (!c || !resolvedUid) return { ok: false, error: 'Unavailable', data: null };
+  try {
+    const cleanCode = normalizeGrowthCode(appliedCode);
+    const { data, error } = await c.rpc('admin_activate_pass_with_attribution', {
+      p_target_user_id: resolvedUid,
+      p_plan_type: planType === 'pass_1y' || planType === '1y_249' ? '1y_249' : '3m_99',
+      p_applied_code: cleanCode || null,
+    });
+    if (error) return { ok: false, error: error.message, data: null };
+    return { ok: true, error: null, data };
+  } catch (err) {
+    return { ok: false, error: err?.message || 'Activation failed', data: null };
+  }
+}
+
+export async function adminRevokePassAtomic(userId) {
+  const c = client();
+  if (!c || !userId) return { ok: false, error: 'Unavailable' };
+  try {
+    const { data, error } = await c.rpc('admin_revoke_pass', { p_target_user_id: userId });
+    if (error) return { ok: false, error: error.message };
+    return { ok: true, error: null, data };
+  } catch (err) {
+    return { ok: false, error: err?.message || 'Revoke failed' };
+  }
+}
+
+export const adminRevokePass = adminRevokePassAtomic;
+
+export async function adminListPartnersSummary() {
+  const c = client();
+  if (!c) return { ok: false, error: 'Unavailable', partners: [], recentPayouts: [] };
+  try {
+    const { data, error } = await c.rpc('admin_list_partners_summary');
+    if (error) return { ok: false, error: error.message, partners: [], recentPayouts: [] };
+    return {
+      ok: true,
+      error: null,
+      partners: Array.isArray(data?.partners) ? data.partners : [],
+      recentPayouts: Array.isArray(data?.recent_payouts) ? data.recent_payouts : [],
+    };
+  } catch (err) {
+    return { ok: false, error: err?.message || 'Could not load partners', partners: [], recentPayouts: [] };
+  }
+}
+
+export async function fetchAdminPartners() {
+  const res = await adminListPartnersSummary();
+  const rows = (res.partners || []).map((p) => ({
+    ...p,
+    channel_url: p.channel_link || '',
+    total_sales: Number(p.total_conversions) || 0,
+    total_paid_out: Number(p.paid_out_total) || 0,
+    pending_payout: Number(p.pending_payout) || 0,
+    total_clicks: Number(p.total_clicks) || 0,
+    total_signups: Number(p.total_signups) || 0,
+  }));
+  return { ok: res.ok, error: res.error, rows, recentPayouts: res.recentPayouts || [] };
+}
+
+export async function adminUpsertPartner({
+  userId,
+  email = '',
+  partnerName,
+  partnerCode,
+  channelLink = '',
+  channelUrl = '',
+  discount99 = 10,
+  discount249 = 20,
+  upiId = '',
+  isActive = true,
+} = {}) {
+  const c = client();
+  if (!c) return { ok: false, error: 'Unavailable' };
+  let resolvedUid = userId;
+  if (!resolvedUid && email) {
+    try {
+      const { data: prof } = await c
+        .from('profiles')
+        .select('id')
+        .ilike('email', String(email).trim())
+        .limit(1)
+        .maybeSingle();
+      resolvedUid = prof?.id || null;
+    } catch {
+      resolvedUid = null;
+    }
+  }
+  if (!resolvedUid) return { ok: false, error: 'No signed-up user found for that email address.' };
+  try {
+    const { data, error } = await c.rpc('admin_upsert_partner', {
+      p_user_id: resolvedUid,
+      p_partner_name: String(partnerName || '').trim(),
+      p_partner_code: normalizeGrowthCode(partnerCode),
+      p_channel_link: String(channelLink || channelUrl || '').trim(),
+      p_discount_99: Number(discount99) || 0,
+      p_discount_249: Number(discount249) || 0,
+      p_is_active: isActive !== false,
+    });
+    if (error) return { ok: false, error: error.message };
+    const cleanUpi = String(upiId || '').trim();
+    if (cleanUpi && data?.partner_id) {
+      await c.from('partners').update({ upi_id: cleanUpi }).eq('id', data.partner_id);
+    }
+    return { ok: true, error: null, data };
+  } catch (err) {
+    return { ok: false, error: err?.message || 'Failed to save partner' };
+  }
+}
+
+export async function adminTogglePartnerActive(partner, nextActive) {
+  if (!partner?.user_id) return { ok: false, error: 'Missing partner user id' };
+  return adminUpsertPartner({
+    userId: partner.user_id,
+    partnerName: partner.partner_name,
+    partnerCode: partner.partner_code,
+    channelLink: partner.channel_link || partner.channel_url || '',
+    discount99: partner.discount_99,
+    discount249: partner.discount_249,
+    isActive: Boolean(nextActive),
+  });
+}
+
+export async function adminSettlePartnerPayout({ partnerId, utrNumber, adminNote = '' } = {}) {
+  const c = client();
+  if (!c || !partnerId) return { ok: false, error: 'Unavailable' };
+  try {
+    const { data, error } = await c.rpc('admin_settle_partner_payout', {
+      p_partner_id: partnerId,
+      p_utr_number: String(utrNumber || '').trim(),
+      p_admin_note: String(adminNote || '').trim() || null,
+    });
+    if (error) return { ok: false, error: error.message };
+    return { ok: true, error: null, data };
+  } catch (err) {
+    return { ok: false, error: err?.message || 'Settlement failed' };
+  }
+}

@@ -4,7 +4,7 @@ import { repairPostLoginViewport, resetPostLoginViewportGuard } from '../src/uti
 const ACCESS_TOKEN = 'access-token-for-viewport-test-123456789012';
 const session = { user: { id: 'user-1' }, access_token: ACCESS_TOKEN, expires_at: 1234567890 };
 
-function makeHarness({ href = 'https://rankos-in.vercel.app/', touch = true, clientWidth = 980 } = {}) {
+function makeHarness({ href = 'https://rankvolt.vercel.app/', touch = true, clientWidth = 980 } = {}) {
   const localData = new Map([['sb-project-auth-token', JSON.stringify({ access_token: ACCESS_TOKEN })]]);
   const sessionData = new Map();
   const localStorage = {
@@ -21,7 +21,7 @@ function makeHarness({ href = 'https://rankos-in.vercel.app/', touch = true, cli
   };
   const viewport = { setAttribute: vi.fn() };
   const win = {
-    location: { href, origin: 'https://rankos-in.vercel.app', replace: vi.fn() },
+    location: { href, origin: 'https://rankvolt.vercel.app', replace: vi.fn() },
     localStorage,
     sessionStorage,
     screen: { width: 412, height: 915 },
@@ -43,11 +43,11 @@ describe('post-login viewport guard', () => {
   beforeEach(() => { h = makeHarness(); });
 
   it('never reloads while the OAuth callback is unprocessed or the session is null', () => {
-    h.win.location.href = 'https://rankos-in.vercel.app/?code=auth-code';
+    h.win.location.href = 'https://rankvolt.vercel.app/?code=auth-code';
     expect(repairPostLoginViewport(session, true, h.win, h.doc, h.nav)).toBe(false);
-    h.win.location.href = 'https://rankos-in.vercel.app/#access_token=opaque-token';
+    h.win.location.href = 'https://rankvolt.vercel.app/#access_token=opaque-token';
     expect(repairPostLoginViewport(session, true, h.win, h.doc, h.nav)).toBe(false);
-    h.win.location.href = 'https://rankos-in.vercel.app/';
+    h.win.location.href = 'https://rankvolt.vercel.app/';
     expect(repairPostLoginViewport(null, true, h.win, h.doc, h.nav)).toBe(false);
     expect(h.win.location.replace).not.toHaveBeenCalled();
   });
@@ -60,7 +60,7 @@ describe('post-login viewport guard', () => {
     );
     expect(h.win.sessionStorage.getItem('rv_oauth_vp_reloaded')).toBe(ACCESS_TOKEN.slice(-12));
     expect(h.win.location.replace).toHaveBeenCalledTimes(1);
-    expect(h.win.location.replace).toHaveBeenCalledWith('https://rankos-in.vercel.app/');
+    expect(h.win.location.replace).toHaveBeenCalledWith('https://rankvolt.vercel.app/');
 
     expect(repairPostLoginViewport(session, true, h.win, h.doc, h.nav)).toBe(false);
     expect(h.win.location.replace).toHaveBeenCalledTimes(1);
