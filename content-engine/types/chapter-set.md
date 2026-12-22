@@ -19,8 +19,8 @@ Write the rows directly into `content-engine/sql/insert.sql` form. Each stored q
 {
   "id": "<chapter-slug>-s<set>-q01",
   "subject": "<exact subject name from the registry>",
-  "question": { "en": "...", "hi": "..." },
-  "options": { "en": ["..","..","..",".."], "hi": ["..","..","..",".."] },
+  "question": { "en": "...", "hi": "<same English>" },
+  "options": { "en": ["..","..","..",".."], "hi": ["<same English>"] },
   "correct_index": 0,
   "difficulty": "Easy | Moderate | Hard",
   "solution": {

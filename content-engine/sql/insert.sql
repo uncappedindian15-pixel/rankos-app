@@ -1,13 +1,14 @@
 -- Upload one set as a draft. Replace <...> and the rows. Run with the Supabase connector (execute_query).
 -- Row: [difficulty, correct_index, q_en, q_hi, [4 options en], [4 options hi] or null if same,
 --       trick_en, trick_hi, detailed_en, detailed_hi, trap_en, trap_hi]
+-- English-only papers (icg-cgcat): q_hi = null and Hindi options = null, so both copy the English.
 -- In SQL text use JSON escapes (\n for a new line). The JSON must not contain the text $j$.
 WITH src AS (SELECT $j$[
- ["Easy",0,"q en","q hi",["a","b","c","d"],null,"trick en","trick hi","detail en","detail hi","trap en","trap hi"]
+ ["Easy",0,"q en",null,["a","b","c","d"],null,"trick en","trick hi","detail en","detail hi","trap en","trap hi"]
 ]$j$::jsonb AS d),
 q AS (SELECT jsonb_agg(jsonb_build_object('id','<chapter-slug>-s<set>-q'||lpad(n::text,2,'0'),'pyq_tag','Practice',
   'difficulty',e->>0,'correct_index',(e->>1)::int,
-  'question',jsonb_build_object('en',e->>2,'hi',e->>3),
+  'question',jsonb_build_object('en',e->>2,'hi',coalesce(e->>3,e->>2)),
   'options',jsonb_build_object('en',e->4,'hi',CASE WHEN jsonb_typeof(e->5)='array' THEN e->5 ELSE e->4 END),
   'solution',jsonb_build_object('short_trick',jsonb_build_object('en',e->>6,'hi',e->>7),
     'detailed',jsonb_build_object('en',e->>8,'hi',e->>9),'exam_trap',jsonb_build_object('en',e->>10,'hi',e->>11))) ORDER BY n) AS qs
