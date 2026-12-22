@@ -45,7 +45,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 26 | Force, Gravitation & Newton's Laws | force-gravitation-and-newtons-laws | draft | draft |
 | 27 | Work, Energy & Power | work-energy-and-power | - | - |
 | 28 | Heat & Temperature | heat-and-temperature | - | - |
-| 29 | Light | light | - | - |
+| 29 | Light | light | draft | draft |
 | 30 | Sound & Waves | sound-and-waves | - | - |
 | 31 | Electricity & Current | electricity-and-current | - | - |
 | 32 | Magnetism | magnetism | - | - |
