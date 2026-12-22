@@ -55,7 +55,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 36 | Metals & Non-Metals | metals-and-non-metals | - | - |
 | 37 | Carbon Compounds | carbon-compounds | - | - |
 | 38 | Food, Nutrition & Health | food-nutrition-and-health | - | - |
-| 39 | Human Physiology | human-physiology | - | - |
+| 39 | Human Physiology | human-physiology | draft | draft |
 | 40 | Diseases | diseases | - | - |
 | 41 | Basic Computer Science | basic-computer-science | - | - |
 | 42 | Algebra | algebra | - | - |
