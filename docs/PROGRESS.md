@@ -79,6 +79,6 @@ The database is the source of truth; if this table disagrees, trust the database
 | 55 | Sports | sports | live | live |
 | 56 | Awards, Books, Authors & Entertainment | awards-books-authors-and-entertainment | live | live |
 | 57 | Defence, Wars & Coast Guard | defence-wars-and-coast-guard | live | live |
-| 58 | National Symbols, Facts & Personalities | national-symbols-facts-and-personalities | draft | draft |
-| 59 | Discoveries & Science-Tech | discoveries-and-science-tech | - | - |
+| 58 | National Symbols, Facts & Personalities | national-symbols-facts-and-personalities | live | live |
+| 59 | Discoveries & Science-Tech | discoveries-and-science-tech | draft | draft |
 | 60 | Current Affairs | current-affairs | live | live |
