@@ -42,12 +42,12 @@ The database is the source of truth; if this table disagrees, trust the database
 | # | Chapter | slug | Set 1 | Set 2 |
 |---|---|---|---|---|
 | 25 | Matter & Measurements | matter-and-measurements | - | - |
-| 26 | Force, Gravitation & Newton's Laws | force-gravitation-and-newtons-laws | draft | draft |
+| 26 | Force, Gravitation & Newton's Laws | force-gravitation-and-newtons-laws | live | live |
 | 27 | Work, Energy & Power | work-energy-and-power | - | - |
 | 28 | Heat & Temperature | heat-and-temperature | - | - |
-| 29 | Light | light | draft | draft |
+| 29 | Light | light | live | live |
 | 30 | Sound & Waves | sound-and-waves | - | - |
-| 31 | Electricity & Current | electricity-and-current | draft | draft |
+| 31 | Electricity & Current | electricity-and-current | live | live |
 | 32 | Magnetism | magnetism | - | - |
 | 33 | Universe | universe | - | - |
 | 34 | Atomic Structure & Periodic Table | atomic-structure-and-periodic-table | - | - |
@@ -55,12 +55,12 @@ The database is the source of truth; if this table disagrees, trust the database
 | 36 | Metals & Non-Metals | metals-and-non-metals | - | - |
 | 37 | Carbon Compounds | carbon-compounds | - | - |
 | 38 | Food, Nutrition & Health | food-nutrition-and-health | - | - |
-| 39 | Human Physiology | human-physiology | draft | draft |
+| 39 | Human Physiology | human-physiology | live | live |
 | 40 | Diseases | diseases | - | - |
 | 41 | Basic Computer Science | basic-computer-science | - | - |
 | 42 | Algebra | algebra | - | - |
 | 43 | Basic Trigonometry | basic-trigonometry | - | - |
-| 44 | Geometry | geometry | - | - |
+| 44 | Geometry | geometry | draft | draft |
 | 45 | Statistics | statistics | - | - |
 | 46 | Probability & Set Theory | probability-and-set-theory | - | - |
 
