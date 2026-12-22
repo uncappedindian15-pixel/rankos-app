@@ -34,7 +34,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 20 | Percentage, Profit-Loss & Expenditure | percentage-profit-loss-and-expenditure | live | live |
 | 21 | Simple & Compound Interest | simple-and-compound-interest | - | - |
 | 22 | Time & Work | time-and-work | - | - |
-| 23 | Speed, Time & Distance | speed-time-and-distance | draft | draft |
+| 23 | Speed, Time & Distance | speed-time-and-distance | live | live |
 | 24 | Mensuration & Volume | mensuration-and-volume | - | - |
 
 ## General Science & Mathematical Aptitude
@@ -68,7 +68,7 @@ The database is the source of truth; if this table disagrees, trust the database
 
 | # | Chapter | slug | Set 1 | Set 2 |
 |---|---|---|---|---|
-| 47 | Ancient & Medieval History | ancient-and-medieval-history | - | - |
+| 47 | Ancient & Medieval History | ancient-and-medieval-history | draft | draft |
 | 48 | Modern History & Freedom Movement | modern-history-and-freedom-movement | - | - |
 | 49 | Indian Geography | indian-geography | - | - |
 | 50 | Neighbours, Countries, Capitals & Currencies | neighbours-countries-capitals-and-currencies | - | - |
