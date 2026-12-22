@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 import { resolveRouteSeo, applyDocumentSeo, DEFAULT_SEO_TITLE } from '../src/utils/seoMeta.js';
 
 const root = new URL('../', import.meta.url);
@@ -16,6 +16,7 @@ test('index.html ships complete SEO metadata, Open Graph, Twitter Card, valid JS
   assert.match(html, /<meta property="og:image:height" content="630"\s*\/>/);
   assert.match(html, /<meta name="twitter:card" content="summary_large_image"\s*\/>/);
   assert.match(html, /<meta name="twitter:image" content="https:\/\/rankvolt\.vercel\.app\/og-image\.png"\s*\/>/);
+  assert.match(html, /<link rel="manifest" href="\/manifest\.json"\s*\/>/);
   assert.match(html, /href="\/favicon\.ico\?v=4"/);
   assert.match(html, /href="\/apple-touch-icon\.png\?v=4"/);
   assert.match(html, /href="\/rankvolt-icon\.svg\?v=4"/);
@@ -36,7 +37,7 @@ test('index.html ships complete SEO metadata, Open Graph, Twitter Card, valid JS
   assert.ok(offerPrices.includes('249'));
 });
 
-test('public/robots.txt, public/sitemap.xml, manifest.json, and vercel.json rewrites align cleanly', async () => {
+test('public/robots.txt, public/sitemap.xml, public/manifest.json, and vercel.json rewrites align cleanly', async () => {
   const robots = await readFile(new URL('public/robots.txt', root), 'utf8');
   assert.match(robots, /Allow:\s*\//);
   assert.match(robots, /Disallow:\s*\/admin/);
@@ -46,7 +47,7 @@ test('public/robots.txt, public/sitemap.xml, manifest.json, and vercel.json rewr
   const sitemap = await readFile(new URL('public/sitemap.xml', root), 'utf8');
   assert.match(sitemap, /<loc>https:\/\/rankvolt\.vercel\.app\/<\/loc>/);
 
-  const manifest = JSON.parse(await readFile(new URL('manifest.json', root), 'utf8'));
+  const manifest = JSON.parse(await readFile(new URL('public/manifest.json', root), 'utf8'));
   assert.equal(manifest.name, 'RankVolt — Exam Prep & CBT Mocks');
   assert.equal(manifest.short_name, 'RankVolt');
   assert.equal(manifest.start_url, '/');
@@ -55,7 +56,23 @@ test('public/robots.txt, public/sitemap.xml, manifest.json, and vercel.json rewr
   assert.ok(manifest.icons.some((i) => i.src.startsWith('/pwa-512x512.png')));
   assert.ok(manifest.icons.some((i) => i.src.startsWith('/pwa-maskable-512x512.png') && i.purpose === 'maskable'));
 
-  // Confirm vercel.json SPA rewrite does NOT intercept static SEO/icon files
+  // Every canonical PWA/icon asset must exist under public/
+  for (const publicFile of [
+    'public/manifest.json',
+    'public/favicon.ico',
+    'public/favicon-16x16.png',
+    'public/favicon-32x32.png',
+    'public/apple-touch-icon.png',
+    'public/pwa-192x192.png',
+    'public/pwa-512x512.png',
+    'public/pwa-maskable-512x512.png',
+    'public/rankvolt-icon.svg',
+    'public/og-image.png',
+  ]) {
+    await access(new URL(publicFile, root));
+  }
+
+  // Confirm vercel.json SPA rewrite does NOT intercept static SEO/icon/TWA files
   const vercelConfig = JSON.parse(await readFile(new URL('vercel.json', root), 'utf8'));
   const rewrite = vercelConfig.rewrites.find((r) => r.destination === '/index.html');
   const regex = new RegExp(`^${rewrite.source}$`);
@@ -73,6 +90,7 @@ test('public/robots.txt, public/sitemap.xml, manifest.json, and vercel.json rewr
     '/pwa-512x512.png',
     '/pwa-maskable-512x512.png',
     '/rankvolt-icon.svg',
+    '/.well-known/assetlinks.json',
   ]) {
     assert.equal(regex.test(staticPath), false, `SPA rewrite must not intercept ${staticPath}`);
   }

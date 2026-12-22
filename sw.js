@@ -1,13 +1,14 @@
 // RankVolt shell cache — bump on release; activation purges every other
 // cache so installed PWAs take the latest shell after an update.
-// v8-prod: synced official RankVolt lightning bolt icons, maskable icon & SEO assets.
-const CACHE_NAME = 'rankvolt-v8-prod';
+// v9-prod: canonical unhashed /manifest.json and single public/ icon set.
+const CACHE_NAME = 'rankvolt-v9-prod';
 const SHELL_URLS = [
   '/',
   '/index.html',
   '/preboot.js',
   '/manifest.json',
   '/favicon.ico',
+  '/favicon-16x16.png',
   '/favicon-32x32.png',
   '/pwa-192x192.png',
   '/pwa-512x512.png',
@@ -74,6 +75,6 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(req))
+      .catch(() => caches.match(req).then((hit) => hit || caches.match(url.pathname)))
   );
 });
