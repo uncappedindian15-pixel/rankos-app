@@ -224,6 +224,7 @@ function mapProfileRow(profile, extras = {}) {
     mistakesClearedToday: null,
     mistakesClearedDate: null,
     bookmarkedNotes: null,
+    revisedNotes: Array.isArray(extras.revisedNotes) ? extras.revisedNotes : [],
     uiLang: null,
     liteMode: null,
     bestBlitzXp: null,
@@ -336,6 +337,8 @@ const dbService = {
         mistakesClearedToday: state.mistakesClearedToday || 0,
         mistakesClearedDate: state.mistakesClearedDate || null,
         bookmarkedNotes: state.bookmarkedNotes || [],
+        revisedNotes: state.revisedNotes || [],
+        rewardedNoteIds: state.rewardedNoteIds || [],
         dailyGoals: state.dailyGoals || [],
         streakDays: state.streakDays || 0,
         lastActiveDate: state.lastActiveDate || null,
@@ -484,7 +487,7 @@ const dbService = {
         }
       }
 
-      const [attemptsRes, mistakesRes] = await Promise.all([
+      const [attemptsRes, mistakesRes, notesRes] = await Promise.all([
         client
           .from('attempts')
           .select('id,test_id,status,score,max_score,accuracy,correct_count,wrong_count,unattempted_count,time_taken_sec,answers_json,completed_at,created_at')
@@ -497,13 +500,16 @@ const dbService = {
           .select('question_key,test_id,exam_id,subject,chapter,question_snapshot,is_mastered,created_at')
           .eq('user_id', uid)
           .order('created_at', { ascending: false })
-          .limit(500)
+          .limit(500),
+        client.from('note_progress').select('note_id').eq('user_id', uid).limit(1000)
       ]);
 
       const completedAttempts = (attemptsRes.data || []).map(mapAttemptRow);
       const savedMistakes = (mistakesRes.data || []).map(mapMistakeRow);
 
-      const data = mapProfileRow(profile, { xp, completedAttempts, savedMistakes });
+      const revisedNotes = (notesRes.data || []).map((row) => row.note_id);
+
+      const data = mapProfileRow(profile, { xp, completedAttempts, savedMistakes, revisedNotes });
       return { status: 'found', data };
     } catch (err) {
       console.warn('[RankVolt] fetchUserProfile network error:', err);

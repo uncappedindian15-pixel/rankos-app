@@ -1348,7 +1348,7 @@ function NotesPillar({
           type="button"
           whileTap={{ scale: 0.98 }}
           onClick={() => {
-            if (!revised) { playSuccess(); onNoteReadComplete?.(); } else playTick();
+            if (!revised) { playSuccess(); onNoteReadComplete?.(activeNote.id); } else playTick();
             onToggleRevised?.(activeNote.id);
           }}
           className={`w-full min-h-[50px] rounded-full text-sm font-extrabold inline-flex items-center justify-center gap-2 ${

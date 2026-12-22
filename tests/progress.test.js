@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { questionKey, mergeAttempts, isStreakAlive } from '../src/core/progress.js';
+import { getMarkingScheme } from '../src/core/marking.js';
 
 test('a synced attempt is not duplicated after reload', () => {
   const date = '2026-12-22T10:00:00.000Z';
@@ -24,4 +25,10 @@ test('drill questions keep the key of their source question', () => {
 test('a streak survives only until the day after the last activity', () => {
   assert.equal(isStreakAlive('2026-12-21', '2026-12-22', '2026-12-21'), true);
   assert.equal(isStreakAlive('2026-12-20', '2026-12-22', '2026-12-21'), false);
+});
+
+test('CDS and NDA marking follows the paper of the subject', () => {
+  assert.equal(getMarkingScheme('upsc-nda', null, 'General Ability Test').positive, 4);
+  assert.equal(getMarkingScheme('upsc-cds', null, 'Elementary Mathematics').positive, 1);
+  assert.equal(getMarkingScheme('afcat', null, 'General Awareness').positive, 3);
 });

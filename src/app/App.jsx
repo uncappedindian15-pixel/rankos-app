@@ -242,6 +242,7 @@ function createFreshUserProgress() {
     mistakesClearedDate: null,
     bookmarkedNotes: [],
     revisedNotes: [],
+    rewardedNoteIds: [],
     examDates: {},
     dailyGoals: getFreshDailyGoals(),
     dailyGoalsDate: getLocalDateKey(),
@@ -1154,6 +1155,8 @@ export default function App() {
             mistakesClearedDate: remoteProfile.mistakesClearedDate || null,
             bookmarkedNotes: Array.isArray(remoteProfile.bookmarkedNotes) ? remoteProfile.bookmarkedNotes : prev.bookmarkedNotes,
             examDates: remoteExamDates,
+            revisedNotes: [...new Set([...(prev.revisedNotes || []), ...(remoteProfile.revisedNotes || [])])],
+            rewardedNoteIds: [...new Set([...(prev.rewardedNoteIds || []), ...(remoteProfile.revisedNotes || [])])],
             uiLang: remoteProfile.uiLang === 'hi' ? 'hi' : prev.uiLang,
             liteMode: typeof remoteProfile.liteMode === 'boolean' ? remoteProfile.liteMode : prev.liteMode,
             avatarId: (remoteProfile.avatarId && remoteProfile.avatarId !== 'monogram')
@@ -1511,16 +1514,16 @@ export default function App() {
         attempt: historyAttempt,
         earnedXp
       }).then((saved) => {
-        if (saved === false) showToast('Cloud sync failed — result is saved on this device only.', 'error');
+        if (saved === false) {
+          showToast('Cloud sync failed — result is saved on this device only.', 'error');
+        } else if (isEligibleReferralQualificationTest(matchedTest || activeSession?.test)) {
+          // The server only qualifies a referral once it can see this graded attempt.
+          void qualifyStudentReferralOnTestSubmit();
+        }
       });
       addedMistakes.forEach((m) => {
         void dbService.syncMistake({ add: true, key: m.key, testId: m.testId, examId: m.examId, subject: m.subject, topic: m.topic, question: m.question });
       });
-      // Anti-Abuse Referral Qualification: silently qualify pending student referral
-      // once referee completes their first eligible 20q Chapter Block or PYQ test.
-      if (isEligibleReferralQualificationTest(matchedTest || activeSession?.test)) {
-        void qualifyStudentReferralOnTestSubmit();
-      }
     }
     setLastCompletedTest(matchedTest || activeSession?.test || null);
     setScorecardAttempt({ ...historyAttempt, earnedXp });
@@ -2371,9 +2374,11 @@ export default function App() {
                 showToast={showToast}
                 revisedNotes={appState.revisedNotes || []}
                 onToggleRevised={handleToggleRevised}
-                onNoteReadComplete={() => {
+                onNoteReadComplete={(noteId) => {
+                  if ((appState.rewardedNoteIds || []).includes(noteId)) return;
                   setAppState((prev) => ({
                     ...prev,
+                    rewardedNoteIds: [...(prev.rewardedNoteIds || []), noteId],
                     xp: (prev.xp || 0) + 20,
                     dailyGoals: prev.dailyGoals.map((g) => (g.id === 'g2' ? { ...g, done: true } : g))
                   }));

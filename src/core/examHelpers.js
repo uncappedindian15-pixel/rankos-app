@@ -5,11 +5,15 @@ import { getTestQuestionCount } from './marking.js';
  * PYQ sorting, chapter matching, titles, attempt summaries.
  */
 
-export const CANONICAL_PYQ_SUBJECT_ORDER = ['Physics', 'Maths', 'English', 'Reasoning', 'Quant', 'GK', 'Chemistry', 'Biology'];
+export const CANONICAL_PYQ_SUBJECT_ORDER = [
+  'Physics', 'Maths', 'English', 'Reasoning', 'Quant', 'GK', 'Chemistry', 'Biology',
+  'General Awareness', 'Verbal Ability in English', 'Numerical Ability & Reasoning', 'Military Aptitude Test',
+  'Mathematics', 'General Science', 'Numerical Ability', 'General Knowledge', 'Elementary Mathematics', 'General Ability Test'
+];
 
 export function isSubjectWisePyq(test) {
   if (!test || test.category !== 'PYQ') return false;
-  if (test.pyq_type === 'subject_wise') return true;
+  if (test.pyq_type === 'subject_wise' || test.content_type === 'pyq_subject') return true;
   if (test.pyq_type === 'full') return false;
   const qCount = getTestQuestionCount(test);
   if (qCount >= 100) return false;

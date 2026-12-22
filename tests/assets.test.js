@@ -30,7 +30,7 @@ test('service worker precaches no legacy artwork or avatars (v9)', async () => {
   assert.doesNotMatch(worker, /\/avatars\//);
   assert.doesNotMatch(worker, /doctor-in-making/);
   assert.doesNotMatch(worker, /\/icon-(192|512|maskable)/);
-  assert.match(worker, /rankvolt-v9-prod/);
+  assert.match(worker, /rankvolt-v10-prod/);
   assert.match(worker, /'\/manifest\.json'/);
   assert.match(worker, /req\.mode === 'navigate'/);
   assert.match(worker, /oauthQueryKeys\.some/);
