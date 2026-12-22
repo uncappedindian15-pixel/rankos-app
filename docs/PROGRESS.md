@@ -81,4 +81,4 @@ The database is the source of truth; if this table disagrees, trust the database
 | 57 | Defence, Wars & Coast Guard | defence-wars-and-coast-guard | - | - |
 | 58 | National Symbols, Facts & Personalities | national-symbols-facts-and-personalities | - | - |
 | 59 | Discoveries & Science-Tech | discoveries-and-science-tech | - | - |
-| 60 | Current Affairs | current-affairs | - | - |
+| 60 | Current Affairs | current-affairs | draft | draft |
