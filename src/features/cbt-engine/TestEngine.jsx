@@ -848,17 +848,17 @@ export function TestEngineScreen({
               <div className="pill-mint rounded-rk-md p-4 space-y-1">
                 <div className="flex items-center gap-1.5 rk-caption font-bold">
                   <Lightbulb size={14} />
-                  <span>{lang === 'hi' ? '10-सेकंड शॉर्ट ट्रिक' : '10-Second Short Trick'}</span>
+                  <span>{lang === 'hi' ? 'ट्रिक और सीधा उत्तर' : 'Quick Trick & Answer'}</span>
                 </div>
                 <p className="rk-body font-semibold min-w-0 overflow-x-auto">
                   <RichMathText text={getBilingualText(currentQ.solution.short_trick, lang)} />
                 </p>
               </div>
-              <div className="rk-surface p-4 space-y-1">
-                <p className="rk-caption font-bold text-[var(--rk-action-ink)]">
+              <div className="rk-sol-blue rounded-rk-md p-4 space-y-1">
+                <p className="rk-caption font-bold">
                   {lang === 'hi' ? 'विस्तृत हल' : 'Step-by-Step Solution'}
                 </p>
-                <p className="rk-body text-[var(--rk-ink-2)] min-w-0 overflow-x-auto">
+                <p className="rk-body min-w-0 overflow-x-auto whitespace-pre-line">
                   <RichMathText text={getBilingualText(currentQ.solution.detailed, lang)} />
                 </p>
               </div>

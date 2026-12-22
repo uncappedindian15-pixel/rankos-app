@@ -8,7 +8,8 @@ import { getTestQuestionCount } from './marking.js';
 export const CANONICAL_PYQ_SUBJECT_ORDER = [
   'Physics', 'Maths', 'English', 'Reasoning', 'Quant', 'GK', 'Chemistry', 'Biology',
   'General Awareness', 'Verbal Ability in English', 'Numerical Ability & Reasoning', 'Military Aptitude Test',
-  'Mathematics', 'General Science', 'Numerical Ability', 'General Knowledge', 'Elementary Mathematics', 'General Ability Test'
+  'Mathematics', 'General Science', 'Numerical Ability', 'General Knowledge', 'Elementary Mathematics', 'General Ability Test',
+  'Reasoning & Numerical Ability', 'General Science & Mathematical Aptitude'
 ];
 
 export function isSubjectWisePyq(test) {

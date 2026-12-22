@@ -38,7 +38,7 @@ test('per-test stored marks win over registry fallback', () => {
 test('syllabus summaries carry chapter counts for all 5 exams', () => {
   assert.equal(SYLLABUS_SUMMARY['aai-je-atc'].totalChapters, 94);
   assert.equal(SYLLABUS_SUMMARY.afcat.totalChapters, 58);
-  assert.equal(SYLLABUS_SUMMARY['icg-cgcat'].totalChapters, 77);
+  assert.equal(SYLLABUS_SUMMARY['icg-cgcat'].totalChapters, 60);
   assert.equal(SYLLABUS_SUMMARY['upsc-cds'].totalChapters, 51);
   assert.equal(SYLLABUS_SUMMARY['upsc-nda'].totalChapters, 42);
   for (const id of EXAM_IDS) assert.ok(SYLLABUS_SUMMARY[id].subjects.length > 0);

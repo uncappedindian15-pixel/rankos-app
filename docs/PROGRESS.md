@@ -1,0 +1,84 @@
+# ICG AC content tracker (60 chapters × 2 sets × 20 Q)
+
+Status: `-` not started · `draft` uploaded, unpublished · `live` published.
+The database is the source of truth; if this table disagrees, trust the database and fix the table.
+
+## English
+
+| # | Chapter | slug | Set 1 | Set 2 |
+|---|---|---|---|---|
+| 1 | Reading Comprehension | reading-comprehension | - | - |
+| 2 | Cloze Test | cloze-test | - | - |
+| 3 | Vocabulary & Usage of Words | vocabulary-and-usage-of-words | - | - |
+| 4 | Synonyms & Antonyms | synonyms-and-antonyms | - | - |
+| 5 | Idioms & Phrases | idioms-and-phrases | - | - |
+| 6 | One-Word Substitution | one-word-substitution | - | - |
+| 7 | Grammar & Parts of Speech | grammar-and-parts-of-speech | - | - |
+| 8 | Sentence Completion & Correction | sentence-completion-and-correction | - | - |
+| 9 | Punctuation | punctuation | - | - |
+| 10 | Direct & Indirect Speech | direct-and-indirect-speech | - | - |
+| 11 | Active & Passive Voice | active-and-passive-voice | - | - |
+
+## Reasoning & Numerical Ability
+
+| # | Chapter | slug | Set 1 | Set 2 |
+|---|---|---|---|---|
+| 12 | Number & Letter Series | number-and-letter-series | - | - |
+| 13 | Coding-Decoding | coding-decoding | - | - |
+| 14 | Analogy, Classification & Associative Ability | analogy-classification-and-associative-ability | - | - |
+| 15 | Spatial & Non-Verbal Ability | spatial-and-non-verbal-ability | - | - |
+| 16 | Spelling & Unscrambling | spelling-and-unscrambling | - | - |
+| 17 | Logical Reasoning | logical-reasoning | - | - |
+| 18 | Number System, Decimals, LCM & HCF | number-system-decimals-lcm-and-hcf | - | - |
+| 19 | Ratio, Proportion & Average | ratio-proportion-and-average | - | - |
+| 20 | Percentage, Profit-Loss & Expenditure | percentage-profit-loss-and-expenditure | draft | - |
+| 21 | Simple & Compound Interest | simple-and-compound-interest | - | - |
+| 22 | Time & Work | time-and-work | - | - |
+| 23 | Speed, Time & Distance | speed-time-and-distance | - | - |
+| 24 | Mensuration & Volume | mensuration-and-volume | - | - |
+
+## General Science & Mathematical Aptitude
+
+| # | Chapter | slug | Set 1 | Set 2 |
+|---|---|---|---|---|
+| 25 | Matter & Measurements | matter-and-measurements | - | - |
+| 26 | Force, Gravitation & Newton's Laws | force-gravitation-and-newtons-laws | - | - |
+| 27 | Work, Energy & Power | work-energy-and-power | - | - |
+| 28 | Heat & Temperature | heat-and-temperature | - | - |
+| 29 | Light | light | - | - |
+| 30 | Sound & Waves | sound-and-waves | - | - |
+| 31 | Electricity & Current | electricity-and-current | - | - |
+| 32 | Magnetism | magnetism | - | - |
+| 33 | Universe | universe | - | - |
+| 34 | Atomic Structure & Periodic Table | atomic-structure-and-periodic-table | - | - |
+| 35 | Acids, Bases & Salts | acids-bases-and-salts | - | - |
+| 36 | Metals & Non-Metals | metals-and-non-metals | - | - |
+| 37 | Carbon Compounds | carbon-compounds | - | - |
+| 38 | Food, Nutrition & Health | food-nutrition-and-health | - | - |
+| 39 | Human Physiology | human-physiology | - | - |
+| 40 | Diseases | diseases | - | - |
+| 41 | Basic Computer Science | basic-computer-science | - | - |
+| 42 | Algebra | algebra | - | - |
+| 43 | Basic Trigonometry | basic-trigonometry | - | - |
+| 44 | Geometry | geometry | - | - |
+| 45 | Statistics | statistics | - | - |
+| 46 | Probability & Set Theory | probability-and-set-theory | - | - |
+
+## General Knowledge
+
+| # | Chapter | slug | Set 1 | Set 2 |
+|---|---|---|---|---|
+| 47 | Ancient & Medieval History | ancient-and-medieval-history | - | - |
+| 48 | Modern History & Freedom Movement | modern-history-and-freedom-movement | - | - |
+| 49 | Indian Geography | indian-geography | - | - |
+| 50 | Neighbours, Countries, Capitals & Currencies | neighbours-countries-capitals-and-currencies | - | - |
+| 51 | Climate & Environment | climate-and-environment | - | - |
+| 52 | Constitution & Polity | constitution-and-polity | - | - |
+| 53 | Economy | economy | - | - |
+| 54 | Art, Culture, Dance, Religion & Heritage | art-culture-dance-religion-and-heritage | - | - |
+| 55 | Sports | sports | - | - |
+| 56 | Awards, Books, Authors & Entertainment | awards-books-authors-and-entertainment | - | - |
+| 57 | Defence, Wars & Coast Guard | defence-wars-and-coast-guard | - | - |
+| 58 | National Symbols, Facts & Personalities | national-symbols-facts-and-personalities | - | - |
+| 59 | Discoveries & Science-Tech | discoveries-and-science-tech | - | - |
+| 60 | Current Affairs | current-affairs | - | - |

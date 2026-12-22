@@ -1012,15 +1012,15 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                         )}
 
                         <div className="pill-mint rounded-rk-sm p-3.5 space-y-1">
-                          <p className="rk-caption font-bold">{lang === 'hi' ? '10-सेकंड शॉर्ट ट्रिक' : '10-Second Short Trick'}</p>
+                          <p className="rk-caption font-bold">{lang === 'hi' ? 'ट्रिक और सीधा उत्तर' : 'Quick Trick & Answer'}</p>
                           <p className="rk-body font-medium min-w-0 overflow-x-auto">
                             <RichMathText text={getBilingualText(q.solution.short_trick, lang)} />
                           </p>
                         </div>
 
-                        <div className="rk-surface-sunken p-3.5 space-y-1">
-                          <p className="rk-caption font-bold text-[var(--rk-action-ink)]">{lang === 'hi' ? 'विस्तृत हल' : 'Detailed Solution'}</p>
-                          <p className="rk-body text-[var(--rk-ink-2)] min-w-0 overflow-x-auto">
+                        <div className="rk-sol-blue rounded-rk-sm p-3.5 space-y-1">
+                          <p className="rk-caption font-bold">{lang === 'hi' ? 'विस्तृत हल' : 'Detailed Solution'}</p>
+                          <p className="rk-body min-w-0 overflow-x-auto whitespace-pre-line">
                             <RichMathText text={getBilingualText(q.solution.detailed, lang)} />
                           </p>
                         </div>
