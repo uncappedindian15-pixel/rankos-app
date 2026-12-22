@@ -60,7 +60,9 @@ export async function getPassSettings() {
         .eq('key', 'pass')
         .maybeSingle();
       if (!error && data?.value) {
-        return { settings: mergePassSettings(baseSettings(), { ...local, ...data.value }), source: 'db' };
+        const merged = mergePassSettings(baseSettings(), { ...local, ...data.value });
+        saveLocalSettings(merged);
+        return { settings: merged, source: 'db' };
       }
     } catch {
       // table not migrated yet — fall through

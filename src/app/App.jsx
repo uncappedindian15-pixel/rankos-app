@@ -855,9 +855,9 @@ export default function App() {
 
   const isOwner = authService.isOwner(appState.user);
   const passState = subscriptionState(mySubscription);
-  const hasActivePass = (!previewAsFreeStudent && (
-    passSettings.mode === 'free_beta' || isOwner || passState.status === 'active'
-  ));
+  const hasPaidPass = !previewAsFreeStudent && passState.status === 'active';
+  const isOwnerBypass = !previewAsFreeStudent && isOwner;
+  const hasActivePass = hasPaidPass || isOwnerBypass || (!previewAsFreeStudent && passSettings.mode === 'free_beta');
   // Live Supabase project with zero deployed content → clean empty states only.
   const catalogEmpty = Boolean(APP_CONFIG.SUPABASE_ENABLED) && (appState.tests?.length === 0);
   // Full-screen gate: while OAuth exchanges or a first-time user's profile
@@ -2075,7 +2075,8 @@ export default function App() {
             ) : specialView === 'pass' ? (
               <PassScreen
                 settings={passSettings}
-                hasPass={hasActivePass}
+                hasPass={hasPaidPass}
+                isOwnerBypass={isOwnerBypass}
                 daysLeft={passState.daysLeft || 0}
                 onBack={() => setSpecialView(null)}
                 onCheckout={(plan) => {
