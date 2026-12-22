@@ -6,7 +6,7 @@ import {
   Award, ShieldCheck, Clock, SlidersHorizontal, Plus, X
 } from 'lucide-react';
 import { getExamById } from '../../core/exams.js';
-import { getChapterRegistryForExam } from '../../core/syllabi.js';
+import { getChapterRegistryForExam, getRegistryChaptersTotal } from '../../core/syllabi.js';
 import { TiltSpotlightCard, RankosPrimeMetalCard } from '../../ultra/WarPrimitives.jsx';
 import {
   ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, AnimatedNumber
@@ -236,7 +236,7 @@ export function MissionCockpit({
   }, [examAttempts]);
 
   const registry = useMemo(() => getChapterRegistryForExam(examId), [examId]);
-  const totalSyllabusChapters = registry?.totalChapters || 83;
+  const totalSyllabusChapters = getRegistryChaptersTotal(registry) || 0;
 
   const totalChaptersStarted = useMemo(() => {
     const subjects = Array.isArray(registry?.subjects) ? registry.subjects : [];

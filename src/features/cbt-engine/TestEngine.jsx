@@ -25,6 +25,7 @@ import { QuestionPalette } from './QuestionPalette.jsx';
 import { submitQuestionReport } from '../../data/rankService.js';
 import { StopwatchPill } from './StopwatchPill.jsx';
 import { localizeSubject } from '../../core/chapterHindi.js';
+import { questionKey } from '../../core/progress.js';
 
 const RK_SPRINGS = {
   tap: { type: 'spring', stiffness: 520, damping: 32, mass: 0.6 },
@@ -132,11 +133,8 @@ export function TestEngineScreen({
     setLang(contentLang === 'hi' ? 'hi' : 'en');
   }, [contentLang]);
 
-  const endTimeRef = useRef(
-    resumeData?.endTimeMs && resumeData.endTimeMs > Date.now()
-      ? resumeData.endTimeMs
-      : Date.now() + test.duration_minutes * 60 * 1000
-  );
+  // A resumed paper keeps its original deadline; if that has passed it submits at once.
+  const endTimeRef = useRef(resumeData?.endTimeMs || Date.now() + test.duration_minutes * 60 * 1000);
   const [showPaletteMobile, setShowPaletteMobile] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [showExitModal, setShowExitModal] = useState(false);
@@ -383,7 +381,8 @@ export function TestEngineScreen({
     }
     offlineCache.clearActiveTest();
     try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
-    const elapsedSec = Math.max(1, Math.round((now - startTimeRef.current) / 1000));
+    const wallSec = Math.max(1, Math.round((now - startTimeRef.current) / 1000));
+    const elapsedSec = mode === 'timed' ? Math.min(wallSec, test.duration_minutes * 60) : wallSec;
     let correct = 0;
     let wrong = 0;
     let skipped = 0;
@@ -519,7 +518,7 @@ export function TestEngineScreen({
 
   const selectedOpt = currentQ ? answers[currentQ.id] : undefined;
   const isPracticeAnswered = mode === 'practice' && selectedOpt !== undefined && Number.isInteger(currentQ?.correct_index);
-  const mistakeKey = currentQ ? `${test.id}__${currentQ.id}` : '';
+  const mistakeKey = currentQ ? questionKey(test.id, currentQ) : '';
   const isSavedMistake = mistakes.some((m) => m.key === mistakeKey);
   const attemptedCount = Object.keys(answers).length;
   const markedCount = Object.values(marked).filter(Boolean).length;

@@ -1,6 +1,7 @@
 import { safeLower } from '../shared/sessionSafety.js';
 import { getMarkingScheme } from './marking.js';
-import { EXAM_CHAPTER_REGISTRY, CHAPTER_SET_LADDER, normalizeChapterKey, matchItemToChapter } from './syllabi.js';
+import { EXAMS, PAPERS } from './exams.js';
+import { getChapterRegistryForExam, CHAPTER_SET_LADDER, normalizeChapterKey, matchItemToChapter } from './syllabi.js';
 import { isValidBilingualSolutionField } from '../shared/content.jsx';
 
 /**
@@ -8,10 +9,27 @@ import { isValidBilingualSolutionField } from '../shared/content.jsx';
  * Used by the Owner Admin Studio deployer (Phase 4 modularises the UI).
  */
 
+// AAI keeps its own NCERT wording; other exams get their own name and per-paper marking.
+function getPromptProfile(examId, subjectName) {
+  const isAai = examId === 'aai-je-atc';
+  const exam = EXAMS.find((e) => e.id === examId);
+  const papers = PAPERS[examId] || PAPERS['aai-je-atc'];
+  const paper = papers.find((p) => p.subjects?.includes(subjectName)) || papers[0];
+  const name = isAai ? 'AAI ATC' : (exam?.short || examId);
+  return {
+    name,
+    pattern: isAai ? 'AAI JE ATC 10+2 NCERT Pattern' : `${exam?.name || examId} Pattern`,
+    marking: paper.negative ? `+${paper.positive} / -${paper.negative}` : 'No Negative Marking',
+    positive: paper.positive,
+    negative: paper.negative,
+  };
+}
+
 export function buildChapter5SetPrompt(examId, subjectName, chObj) {
   const isTech = ['Physics', 'Maths'].includes(subjectName);
   const duration = isTech ? 18 : 15;
-  return `Generate a SINGLE valid JSON object for RankVolt (AAI JE ATC 10+2 NCERT Pattern, No Negative Marking) containing ALL 5 SETS (20 Qs each = 100 Qs total) for this exact chapter. Return ONLY raw valid JSON (no markdown fences):
+  const profile = getPromptProfile(examId, subjectName);
+  return `Generate a SINGLE valid JSON object for RankVolt (${profile.pattern}, ${profile.marking}) containing ALL 5 SETS (20 Qs each = 100 Qs total) for this exact chapter. Return ONLY raw valid JSON (no markdown fences):
 {
   "bundle_type": "chapter_5sets",
   "exam_id": "${examId}",
@@ -22,8 +40,8 @@ export function buildChapter5SetPrompt(examId, subjectName, chObj) {
   "mock_type": "chapter",
   "year": 2026,
   "duration_minutes": ${duration},
-  "marks_positive": 1,
-  "marks_negative": 0,
+  "marks_positive": ${profile.positive},
+  "marks_negative": ${profile.negative},
   "sets": [
     {
       "set_number": 1,
@@ -33,7 +51,7 @@ export function buildChapter5SetPrompt(examId, subjectName, chObj) {
     {
       "set_number": 2,
       "level": "Exam Level",
-      "questions": [ /* 20 bilingual EN+HI MCQs (2021-2025 AAI ATC PYQ pattern variants) */ ]
+      "questions": [ /* 20 bilingual EN+HI MCQs (2021-2025 ${profile.name} PYQ pattern variants) */ ]
     },
     {
       "set_number": 3,
@@ -48,16 +66,17 @@ export function buildChapter5SetPrompt(examId, subjectName, chObj) {
     {
       "set_number": 5,
       "level": "Rank-Decider",
-      "questions": [ /* 20 bilingual EN+HI MCQs (mixed chapter sprint for 110+ score) */ ]
+      "questions": [ /* 20 bilingual EN+HI MCQs (mixed chapter sprint for a top score) */ ]
     }
   ]
 }
 Each question object MUST have: id, pyq_tag, difficulty ("Easy"|"Medium"|"Hard"), question: {en, hi}, options: {en: [4], hi: [4]}, correct_index (0-3), solution: {short_trick: {en, hi}, detailed: {en, hi}, exam_trap: {en, hi}}. Use KaTeX $...$ for math formulas.
-High-Yield Focus Areas to cover thoroughly: ${chObj.focus}.`;
+High-Yield Focus Areas to cover thoroughly: ${chObj.focus || chObj.name}.`;
 }
 
 export function buildChapterNotePrompt(examId, subjectName, chObj) {
-  return `Generate a valid RankVolt Short Notes JSON for "${chObj.name}" (${subjectName}, AAI JE ATC 10+2 NCERT Pattern). Return ONLY raw valid JSON:
+  const profile = getPromptProfile(examId, subjectName);
+  return `Generate a valid RankVolt Short Notes JSON for "${chObj.name}" (${subjectName}, ${profile.pattern}). Return ONLY raw valid JSON:
 {
   "id": "note-${examId}-${safeLower(subjectName)}-${chObj.slug}",
   "exam_id": "${examId}",
@@ -71,11 +90,11 @@ export function buildChapterNotePrompt(examId, subjectName, chObj) {
       "core_concept": "Crisp exam-oriented explanation (English terms + clear logic)",
       "formulas": ["Use KaTeX like $E = cB$"],
       "short_trick": "10-second Hinglish/English memory hack",
-      "exam_trap": "Common mistake students make in AAI ATC"
+      "exam_trap": "Common mistake students make in ${profile.name}"
     }
   ]
 }
-Cover all high-yield areas thoroughly (4-6 crisp sections): ${chObj.focus}.`;
+Cover all high-yield areas thoroughly (4-6 crisp sections): ${chObj.focus || chObj.name}.`;
 }
 
 
@@ -83,7 +102,7 @@ Cover all high-yield areas thoroughly (4-6 crisp sections): ${chObj.focus}.`;
 export const AI_TEST_PROMPT = `Generate a valid JSON object for RankVolt (Defence & Aviation — AAI JE ATC, AFCAT, ICG CGCAT, UPSC CDS, UPSC NDA) following this EXACT schema. Return ONLY raw valid JSON (no markdown fences):
 {
   "id": "unique-slug-id",
-  "exam_id": "ssc-cgl | neet-ug | jee-main | sbi-po | rrb-ntpc | aai-je-atc",
+  "exam_id": "aai-je-atc | afcat | icg-cgcat | upsc-cds | upsc-nda",
   "category": "PYQ",
   "title": "Topic — High-Yield PYQs",
   "subject": "Maths",
@@ -170,7 +189,7 @@ export function validateSingleTestObject(obj, validExamIds) {
     normalized.block_number = Number(normalized.set_number) || (match ? Number(match[1]) : undefined);
   }
   if (!Number(normalized.chapter_number || normalized.chapter_index) && normalized.content_type === 'block') {
-    const registry = EXAM_CHAPTER_REGISTRY[normalized.exam_id];
+    const registry = getChapterRegistryForExam(normalized.exam_id);
     const subject = registry?.subjects?.find((entry) => normalizeChapterKey(entry.name) === normalizeChapterKey(normalized.subject));
     const chapter = subject?.chapters?.find((entry) => matchItemToChapter(normalized, entry, subject.name));
     if (chapter) normalized.chapter_number = subject.chapters.findIndex((entry) => entry.slug === chapter.slug) + 1;
@@ -229,7 +248,7 @@ export function expandChapterBundleToTests(bundleObj, validExamIds) {
   if (!chapterName) return { valid: false, error: 'Missing "chapter" (or "topic") in chapter bundle.', data: null };
 
   // Resolve canonical chapter_slug against registry if available
-  const reg = EXAM_CHAPTER_REGISTRY[examId];
+  const reg = getChapterRegistryForExam(examId);
   let resolvedSlug = String(bundleObj.chapter_slug || '').trim().toLowerCase();
   let resolvedChapterName = chapterName;
   let chapterNumber = Number(bundleObj.chapter_number || bundleObj.chapterNumber) || null;

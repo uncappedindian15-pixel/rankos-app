@@ -26,77 +26,78 @@ export const PAPERS = {
   ],
   // Real UPSC CDS: Eng & GK are 120 Qs for 100 marks (+0.833/-0.278); Maths is 100 Qs for 100 (+1/-0.333).
   'upsc-cds': [
-    { id: 'cds-eng', name: 'English', questions: 120, minutes: 120, positive: 0.833, negative: 0.278 },
-    { id: 'cds-gk', name: 'General Knowledge', questions: 120, minutes: 120, positive: 0.833, negative: 0.278 },
-    { id: 'cds-maths', name: 'Elementary Mathematics', questions: 100, minutes: 120, positive: 1, negative: 0.333 },
+    { id: 'cds-eng', subjects: ['English'], name: 'English', questions: 120, minutes: 120, positive: 0.833, negative: 0.278 },
+    { id: 'cds-gk', subjects: ['General Knowledge'], name: 'General Knowledge', questions: 120, minutes: 120, positive: 0.833, negative: 0.278 },
+    { id: 'cds-maths', subjects: ['Elementary Mathematics'], name: 'Elementary Mathematics', questions: 100, minutes: 120, positive: 1, negative: 0.333 },
   ],
   'upsc-nda': [
-    { id: 'nda-maths', name: 'Mathematics', questions: 120, minutes: 150, positive: 2.5, negative: 0.83 },
-    { id: 'nda-gat', name: 'General Ability Test', questions: 150, minutes: 150, positive: 4, negative: 1.33 },
+    { id: 'nda-maths', subjects: ['Mathematics'], name: 'Mathematics', questions: 120, minutes: 150, positive: 2.5, negative: 0.83 },
+    { id: 'nda-gat', subjects: ['General Ability Test'], name: 'General Ability Test', questions: 150, minutes: 150, positive: 4, negative: 1.33 },
   ],
 };
 
 /**
- * Syllabus summary per exam (subjects + chapter counts).
- * AAI counts come from the carried-over 83-chapter registry (core/syllabi.js).
- * AFCAT / ICG / CDS / NDA follow the standard official syllabus structure and
- * are DRAFT chapter lists — full chapter registries land in Phase 2 after
- * owner confirmation against the latest notifications.
+ * Syllabus summary per exam (subjects + chapter counts). Must mirror the
+ * registries in core/syllabi.js (enforced by tests/syllabusRegistry.test.js).
+ * AFCAT / ICG / CDS / NDA lists were audited against published syllabi and PYQ
+ * topics (Dec 2026); they stay 'draft' until the owner confirms them.
  */
 export const SYLLABUS_SUMMARY = {
   'aai-je-atc': {
     status: 'live',
     subjects: [
-      { name: 'Physics', chapters: 26 },
-      { name: 'Maths', chapters: 24 },
-      { name: 'English', chapters: 6 },
-      { name: 'Reasoning', chapters: 10 },
-      { name: 'Quant', chapters: 10 },
-      { name: 'GK', chapters: 7 },
+      { name: 'Physics', chapters: 28 },
+      { name: 'Maths', chapters: 25 },
+      { name: 'English', chapters: 8 },
+      { name: 'Reasoning', chapters: 12 },
+      { name: 'Quant', chapters: 12 },
+      { name: 'GK', chapters: 9 },
     ],
-    totalChapters: 83,
+    totalChapters: 94,
     note: '10+2 NCERT pattern · 5 sets × 20 Qs per chapter',
   },
   afcat: {
     status: 'draft',
     subjects: [
-      { name: 'General Awareness', chapters: 12 },
-      { name: 'Verbal Ability in English', chapters: 10 },
-      { name: 'Numerical Ability & Reasoning', chapters: 12 },
-      { name: 'Military Aptitude Test', chapters: 6 },
+      { name: 'General Awareness', chapters: 14 },
+      { name: 'Verbal Ability in English', chapters: 13 },
+      { name: 'Numerical Ability & Reasoning', chapters: 19 },
+      { name: 'Military Aptitude Test', chapters: 12 },
     ],
-    totalChapters: 40,
-    note: 'Single 100-Q paper · EKT separate for technical entries',
+    totalChapters: 58,
+    note: 'Single 100-Q paper · English medium',
   },
   'icg-cgcat': {
     status: 'draft',
     subjects: [
-      { name: 'Mathematics', chapters: 14 },
+      { name: 'Mathematics', chapters: 15 },
       { name: 'Physics', chapters: 12 },
-      { name: 'English', chapters: 8 },
-      { name: 'Reasoning', chapters: 8 },
-      { name: 'General Knowledge', chapters: 10 },
+      { name: 'General Science', chapters: 10 },
+      { name: 'English', chapters: 11 },
+      { name: 'Reasoning', chapters: 10 },
+      { name: 'Numerical Ability', chapters: 7 },
+      { name: 'General Knowledge', chapters: 12 },
     ],
-    totalChapters: 52,
-    note: 'Assistant Commandant (GD) · maths + physics weighted',
+    totalChapters: 77,
+    note: 'English · Reasoning & Numerical · Science & Maths · GK',
   },
   'upsc-cds': {
     status: 'draft',
     subjects: [
-      { name: 'English', chapters: 10 },
-      { name: 'General Knowledge', chapters: 14 },
-      { name: 'Elementary Mathematics', chapters: 12 },
+      { name: 'English', chapters: 17 },
+      { name: 'General Knowledge', chapters: 18 },
+      { name: 'Elementary Mathematics', chapters: 16 },
     ],
-    totalChapters: 36,
+    totalChapters: 51,
     note: 'IMA/INA/AFA = 3 papers · OTA = English + GK only',
   },
   'upsc-nda': {
     status: 'draft',
     subjects: [
-      { name: 'Mathematics', chapters: 13 },
-      { name: 'General Ability Test', chapters: 18 },
+      { name: 'Mathematics', chapters: 18 },
+      { name: 'General Ability Test', chapters: 24 },
     ],
-    totalChapters: 31,
+    totalChapters: 42,
     note: 'Maths 120 Qs + GAT 150 Qs · 2.5 hrs each',
   },
 };

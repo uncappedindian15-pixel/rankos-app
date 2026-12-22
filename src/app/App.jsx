@@ -17,6 +17,7 @@ import {
 } from '../ultra/ArcadeAndFocus.jsx';
 import { EXAMS, EXAM_IDS } from '../core/exams.js';
 import { classifyCompletion } from '../core/rank.js';
+import { questionKey, mergeAttempts, isStreakAlive } from '../core/progress.js';
 import { resolveAccess, subscriptionState } from '../core/pass.js';
 import { isEligibleReferralQualificationTest, mergeEffectiveSubscription } from '../core/growth.js';
 import { idbKeys, idbDel, TEST_PAYLOAD_PREFIX, NOTES_CACHE_KEY } from '../lib/idbCache.ts';
@@ -818,6 +819,15 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [appState]);
 
+  // Show 0 once a day has been missed (the stored count only changes on submit).
+  useEffect(() => {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    if (appState.streakDays > 0 && !isStreakAlive(appState.lastActiveDate, getLocalDateKey(), getLocalDateKey(yesterday))) {
+      setAppState((prev) => ({ ...prev, streakDays: 0 }));
+    }
+  }, [appState.streakDays, appState.lastActiveDate]);
+
   useEffect(() => {
     offlineCache.saveMistakeVault(appState.mistakes || []);
   }, [appState.mistakes]);
@@ -1152,7 +1162,7 @@ export default function App() {
               ? remoteProfile.avatar
               : (prev.avatarId && prev.avatarId !== 'monogram' ? prev.avatarId : 'sky_fox'),
             bestBlitzXp: typeof remoteProfile.bestBlitzXp === 'number' ? remoteProfile.bestBlitzXp : prev.bestBlitzXp,
-            attempts: mergeRemoteLists(remoteAttempts, prev.attempts, (a) => a?.id),
+            attempts: mergeAttempts(remoteAttempts, prev.attempts),
             mistakes: mergeRemoteLists(remoteMistakes, prev.mistakes, (m) => m?.key),
             dailyGoalsDate: todayKey,
             dailyGoals: remoteProfile.dailyGoalsDate === todayKey && Array.isArray(remoteProfile.dailyGoals) && remoteProfile.dailyGoals.length > 0
@@ -1381,7 +1391,7 @@ export default function App() {
 
 
   const handleToggleMistake = (testId, examId, subject, question) => {
-    const key = `${testId}__${question.id}`;
+    const key = questionKey(testId, question);
     const adding = !appState.mistakes.some((m) => m.key === key);
     setAppState((prev) => {
       const exists = prev.mistakes.some((m) => m.key === key);
@@ -1449,7 +1459,27 @@ export default function App() {
     delete historyAttempt.subjectBreakdown;
     delete historyAttempt.slowestQuestions;
     delete historyAttempt.records;
-    let autoSavedWrong = 0;
+    const addedMistakes = [];
+    const existingKeys = new Set((appState.mistakes || []).map((m) => m.key));
+    (matchedTest?.questions || []).forEach((q) => {
+      const sel = attemptObj.answers?.[q.id];
+      if (sel === undefined || sel === null || sel === q.correct_index) return;
+      const key = questionKey(matchedTest.id, q);
+      if (existingKeys.has(key)) return;
+      existingKeys.add(key);
+      addedMistakes.push({
+        key,
+        testId: matchedTest.id,
+        examId: matchedTest.exam_id,
+        subject: matchedTest.subject || 'General',
+        topic: matchedTest.topic || matchedTest.subject || 'General',
+        question: q,
+        savedAt: Date.now(),
+        intervalDays: 1,
+        nextReviewAt: Date.now() + 86400000
+      });
+    });
+    const autoSavedWrong = addedMistakes.length;
 
     try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
     offlineCache.clearActiveTest();
@@ -1458,31 +1488,7 @@ export default function App() {
     setAppState((prev) => {
       const nextStreak = computeNextStreak(prev.streakDays, prev.lastActiveDate);
       const baseWeekly = prev.weekKey === curWeek ? (prev.weeklyXp || 0) : 0;
-      const existingKeys = new Set(prev.mistakes.map((m) => m.key));
-      const addedMistakes = [];
-      if (matchedTest && Array.isArray(matchedTest.questions)) {
-        matchedTest.questions.forEach((q) => {
-          const sel = attemptObj.answers?.[q.id];
-          if (sel !== undefined && sel !== null && sel !== q.correct_index) {
-            const key = `${matchedTest.id}__${q.id}`;
-            if (!existingKeys.has(key)) {
-              existingKeys.add(key);
-              addedMistakes.push({
-                key,
-                testId: matchedTest.id,
-                examId: matchedTest.exam_id,
-                subject: matchedTest.subject || 'General',
-                topic: matchedTest.topic || matchedTest.subject || 'General',
-                question: q,
-                savedAt: Date.now(),
-                intervalDays: 1,
-                nextReviewAt: Date.now() + 86400000
-              });
-            }
-          }
-        });
-      }
-      autoSavedWrong = addedMistakes.length;
+      const known = new Set(prev.mistakes.map((m) => m.key));
       return {
         ...prev,
         ...nextStreak,
@@ -1490,7 +1496,7 @@ export default function App() {
         weeklyXp: baseWeekly + earnedXp,
         weekKey: curWeek,
         attempts: [historyAttempt, ...prev.attempts],
-        mistakes: [...addedMistakes, ...prev.mistakes],
+        mistakes: [...addedMistakes.filter((m) => !known.has(m.key)), ...prev.mistakes],
         dailyGoals: prev.dailyGoals.map((g) => (g.id === 'g1' ? { ...g, done: true } : g))
       };
     });
@@ -1504,6 +1510,11 @@ export default function App() {
         testId: attemptObj.testId,
         attempt: historyAttempt,
         earnedXp
+      }).then((saved) => {
+        if (saved === false) showToast('Cloud sync failed — result is saved on this device only.', 'error');
+      });
+      addedMistakes.forEach((m) => {
+        void dbService.syncMistake({ add: true, key: m.key, testId: m.testId, examId: m.examId, subject: m.subject, topic: m.topic, question: m.question });
       });
       // Anti-Abuse Referral Qualification: silently qualify pending student referral
       // once referee completes their first eligible 20q Chapter Block or PYQ test.
@@ -1569,6 +1580,24 @@ export default function App() {
     setActiveSession({ test: readyTest, mode, returnTo, resumeData, serverBacked: false, attemptDbId });
   }, [appState.user?.uid, appState.user?.email, effectiveSubscription, passSettings.mode, previewAsFreeStudent, showToast]);
 
+
+  const resumeUnfinishedTest = () => {
+    if (!unfinishedTest) return;
+    const t = appState.tests.find((x) => x.id === unfinishedTest.testId);
+    if (t) {
+      startTestSession(t, unfinishedTest.mode || 'timed', 'home', unfinishedTest);
+      return;
+    }
+    // Custom tests and drills exist only in memory, so they cannot be rebuilt.
+    if (/^(custom-|weak-drill-|mistakes-practice)/.test(String(unfinishedTest.testId))) {
+      try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
+      offlineCache.clearActiveTest();
+      setUnfinishedTest(null);
+      showToast('That custom test cannot be resumed. Please start a new one.', 'info');
+      return;
+    }
+    showToast('This test is not available right now.', 'info');
+  };
 
   const applyRankvoltRoute = useCallback((route) => {
     if (!route) return;
@@ -2348,6 +2377,7 @@ export default function App() {
                     xp: (prev.xp || 0) + 20,
                     dailyGoals: prev.dailyGoals.map((g) => (g.id === 'g2' ? { ...g, done: true } : g))
                   }));
+                  if (appState.user) void dbService.awardXp(20);
                   showToast('Chapter revised! +20 XP', 'success');
                 }}
               />
@@ -2380,16 +2410,7 @@ export default function App() {
                 globalAnnouncement={globalAnnouncement && globalAnnouncement.active && globalAnnouncement.id !== dismissedAnnouncementId ? globalAnnouncement : null}
                 onDismissAnnouncement={() => globalAnnouncement?.id && setDismissedAnnouncementId(globalAnnouncement.id)}
                 unfinishedTest={unfinishedTest}
-                onResumeUnfinished={() => {
-                  if (!unfinishedTest) return;
-                  const t = appState.tests.find((x) => x.id === unfinishedTest.testId);
-                  if (t) startTestSession(t, unfinishedTest.mode || 'timed', 'home', unfinishedTest);
-                  else {
-                    try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
-    offlineCache.clearActiveTest();
-                    setUnfinishedTest(null);
-                  }
-                }}
+                onResumeUnfinished={resumeUnfinishedTest}
                 onDiscardUnfinished={() => {
                   try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
     offlineCache.clearActiveTest();
@@ -2439,6 +2460,10 @@ export default function App() {
                   const todayKey = getLocalDateKey();
                   const alreadyRewarded = (appState.masteredMistakeKeys || []).includes(itemKey);
                   const curWeek = getISOWeekKey();
+                  if (appState.user) {
+                    void dbService.syncMistake({ add: false, key: itemKey });
+                    if (!alreadyRewarded) void dbService.awardXp(15);
+                  }
                   setAppState((prev) => {
                     const prevToday = prev.mistakesClearedDate === todayKey ? (prev.mistakesClearedToday || 0) : 0;
                     const nextCleared = prevToday + 1;
@@ -2472,10 +2497,11 @@ export default function App() {
                     subject: 'Revision',
                     topic: 'Mistake Vault',
                     year: 2025,
+                    is_free: true,
                     duration_minutes: Math.max(5, filteredMistakes.length * 2),
                     marks_positive: 2,
                     marks_negative: 0,
-                    questions: filteredMistakes.map((m) => m.question)
+                    questions: filteredMistakes.map((m) => ({ ...m.question, id: m.key, sourceKey: m.key }))
                   };
                   startTestSession(virtualTest, 'practice', 'revise');
                 }}
@@ -2498,11 +2524,18 @@ export default function App() {
                 onOpenPass={() => { resetSubviewState(); setSpecialView('pass'); }}
                 onOpenLeaderboard={() => openPowerTool('leaderboard')}
                 onOpenLegal={(which) => setLegalModal(which)}
-                onLaunchWeakDrill={(weakTopic) => {
-                  const qs = appState.tests
-                    .filter((t) => (t.topic || t.subject || 'General') === weakTopic || t.subject === weakTopic)
-                    .flatMap((t) => t.questions || [])
-                    .slice(0, 10);
+                onLaunchWeakDrill={async (weakTopic) => {
+                  const matches = appState.tests.filter((t) => (
+                    ((t.topic || t.subject || 'General') === weakTopic || t.subject === weakTopic)
+                    && resolveAccess({ mode: passSettings.mode, isOwner: isOwnerEmail(appState.user?.email) && !previewAsFreeStudent, test: t, subscription: effectiveSubscription }).unlocked
+                  ));
+                  const qs = [];
+                  for (const t of matches) {
+                    const loaded = t.questions?.length ? t.questions : await dbService.fetchTestQuestions(t.id, t.version ?? 'latest');
+                    (loaded || []).forEach((q) => qs.push({ ...q, id: `${t.id}__${q.id}`, sourceKey: `${t.id}__${q.id}` }));
+                    if (qs.length >= 10) break;
+                  }
+                  qs.splice(10);
                   if (qs.length === 0) {
                     showToast('No questions found for this topic yet', 'info');
                     return;
@@ -2515,6 +2548,7 @@ export default function App() {
                     subject: weakTopic,
                     topic: weakTopic,
                     year: new Date().getFullYear(),
+                    is_free: true,
                     duration_minutes: Math.max(5, qs.length * 2),
                     marks_positive: 2,
                     marks_negative: 0,
@@ -2601,11 +2635,7 @@ export default function App() {
                 targetExam={targetExam}
                 unfinishedTest={unfinishedTest}
                 mistakesCount={appState.mistakes.length}
-                onResumeUnfinished={() => {
-                  if (!unfinishedTest) return;
-                  const t = appState.tests.find((x) => x.id === unfinishedTest.testId);
-                  if (t) startTestSession(t, unfinishedTest.mode || 'timed', 'home', unfinishedTest);
-                }}
+                onResumeUnfinished={resumeUnfinishedTest}
                 onDiscard={() => {
                   try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
                   offlineCache.clearActiveTest();

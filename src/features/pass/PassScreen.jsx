@@ -13,7 +13,7 @@ import { TiltSpotlightCard } from '../../ultra/WarPrimitives.jsx';
 import { playTick, playChime, playSuccess } from '../../shared/sound.js';
 
 const HIGHLIGHTS = [
-  { icon: Layers, title: '83+ Chapters', sub: 'All Sets 1–5' },
+  { icon: Layers, title: '94+ Chapters', sub: 'All Sets 1–5' },
   { icon: FileCheck, title: 'Full Mocks & PYQs', sub: 'All years & shifts' },
   { icon: SlidersHorizontal, title: 'Custom Tests', sub: 'Self-made mocks' },
   { icon: BookOpen, title: 'Formula Notes', sub: 'EN + हिन्दी' },

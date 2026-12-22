@@ -41,6 +41,9 @@ export const IS_PREVIEW_HOST = IS_LOCAL_DEV || (typeof window !== 'undefined' &&
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LIST_LIMIT = 1000;
+// Every column mapTestRow reads — a missing one silently becomes false/null
+// (e.g. free tests showing as locked).
+const TEST_LIST_COLUMNS = 'id,slug,title,exam_id,category,subject,chapter,shift_label,year,duration_mins,total_questions,positive_marks,negative_marks,sections_meta,content_type,block_number,paper,track,is_free,cutoff_benchmark,version,is_published,created_at,updated_at';
 
 function isUuid(value) {
   return UUID_RE.test(String(value || ''));
@@ -396,7 +399,7 @@ const dbService = {
       const [testsRes, notesMetaRes] = await Promise.all([
         client
           .from('tests')
-          .select('id,slug,title,exam_id,category,subject,chapter,shift_label,year,duration_mins,total_questions,positive_marks,negative_marks,sections_meta,version,is_published,created_at,updated_at')
+          .select(TEST_LIST_COLUMNS)
           .eq('is_published', true)
           .limit(LIST_LIMIT),
         client
@@ -543,9 +546,11 @@ const dbService = {
     const client = sb();
     if (!client || !uid) return false;
     try {
-      await client.from('mistake_vault').delete().eq('user_id', uid);
-      await client.from('attempts').delete().eq('user_id', uid);
-      await saveProfilePatch(uid, {
+      const mistakes = await client.from('mistake_vault').delete().eq('user_id', uid);
+      if (mistakes.error) throw mistakes.error;
+      const attempts = await client.from('attempts').delete().eq('user_id', uid);
+      if (attempts.error) throw attempts.error;
+      const blanked = await saveProfilePatch(uid, {
         full_name: '',
         selected_exam: null,
         whatsapp_number: null,
@@ -553,6 +558,7 @@ const dbService = {
         badges: [],
         avatar_id: 'avatar_1'
       });
+      if (!blanked) return false;
       this.clearCatalogCache();
       return true;
     } catch (err) {
@@ -562,6 +568,20 @@ const dbService = {
   },
 
   // -------------------------------------------------- attempts & XP
+  /** Add XP earned outside a test (note revision, mistake mastered) to the own profile. */
+  async awardXp(delta) {
+    const client = sb();
+    if (!client) return false;
+    try {
+      const { data: sessionData } = await client.auth.getSession();
+      const uid = sessionData?.session?.user?.id;
+      if (!uid) return false;
+      return (await addProfileXp(uid, delta)) !== null;
+    } catch {
+      return false;
+    }
+  },
+
   /** Create (or reuse) an `in_progress` attempt row at test start — resume-safe. */
   async beginAttempt(testId) {
     const client = sb();
@@ -616,6 +636,7 @@ const dbService = {
       }
 
       const answersJson = {
+        clientId: attempt.id || null,
         answers: attempt.answers || {},
         questionTimes: attempt.questionTimes || {},
         testTitle: attempt.testTitle || null,
@@ -650,6 +671,8 @@ const dbService = {
           ? attempt.attemptKind : 'official'
       };
 
+      // A failed attempt write must not also drop the XP, so remember it and carry on.
+      let saveError = null;
       let targetId = attemptDbId;
       if (!targetId && targetTestId) {
         const open = await client
@@ -665,15 +688,16 @@ const dbService = {
 
       if (targetId) {
         const updated = await client.from('attempts').update(row).eq('id', targetId).eq('user_id', uid);
-        if (updated.error) console.warn('[RankVolt] completeAttempt update error:', updated.error.message);
+        saveError = updated.error;
       } else if (targetTestId) {
         const inserted = await client.from('attempts').insert({ user_id: uid, test_id: targetTestId, ...row });
-        if (inserted.error) console.warn('[RankVolt] completeAttempt insert error:', inserted.error.message);
+        saveError = inserted.error;
       }
 
       const xpDelta = Number(earnedXp) || 0;
       if (xpDelta > 0) await addProfileXp(uid, xpDelta);
-      return true;
+      if (saveError) console.warn('[RankVolt] completeAttempt save error:', saveError.message);
+      return !saveError;
     } catch (err) {
       console.warn('[RankVolt] completeAttempt fallback:', err);
       return false;
@@ -893,7 +917,8 @@ const dbService = {
       shift_label: testObj.shift_label ?? null,
       year: testObj.year != null ? Number(testObj.year) : null,
       duration_mins: Number(testObj.duration_mins || testObj.duration_minutes || 120),
-      total_questions: questions.length,
+      // Metadata-only updates must not reset the stored question count.
+      ...(questions.length > 0 || !existingRes ? { total_questions: questions.length } : {}),
       positive_marks: Number(testObj.positive_marks ?? testObj.marks_positive ?? 1),
       negative_marks: Number(testObj.negative_marks ?? testObj.marks_negative ?? 0),
       sections_meta: Array.isArray(testObj.sections_meta) ? testObj.sections_meta : [],
@@ -904,7 +929,7 @@ const dbService = {
         ? (testObj.pyq_type === 'subject_wise' ? 'pyq_subject' : 'pyq_full')
         : (testObj.mock_type === 'full' ? 'mock_full' : 'block')),
       block_number: typeof testObj.block_number === 'number' ? testObj.block_number
-        : (() => { const m = String(testObj.id || slug).match(/[-_ ]set[-_ ]?(\d)/i) || String(testObj.id || slug).match(/[-_ ]b(\d)(?:[-_]|$)/i); return m ? Number(m[1]) : null; })(),
+        : (() => { const m = String(testObj.id || slug).match(/[-_ ]set[-_ ]?(\d+)/i) || String(testObj.id || slug).match(/[-_ ]b(\d+)(?:[-_]|$)/i); return m ? Number(m[1]) : null; })(),
       paper: testObj.paper ?? null,
       track: testObj.track ?? null,
       is_free: testObj.is_free === true,
@@ -936,6 +961,19 @@ const dbService = {
     this.clearCatalogCache();
     const { data: finalRow } = await client.from('tests').select('*').eq('id', rowId).maybeSingle();
     return mapTestRow(finalRow || { id: rowId, ...meta });
+  },
+
+  /** Unpublished content for Admin Studio (RLS only returns these rows to the owner). */
+  async fetchDrafts() {
+    const client = sb();
+    if (!client) return { tests: [], notes: [] };
+    const [tests, notes] = await Promise.all([
+      client.from('tests').select(TEST_LIST_COLUMNS).eq('is_published', false).limit(LIST_LIMIT),
+      client.from('notes').select('*').eq('is_published', false).limit(LIST_LIMIT)
+    ]);
+    if (tests.error) throw tests.error;
+    if (notes.error) throw notes.error;
+    return { tests: (tests.data || []).map(mapTestRow), notes: (notes.data || []).map(mapNoteRow) };
   },
 
   async deleteTest(testId) {
@@ -1012,21 +1050,25 @@ const dbService = {
 
   /** Bulk starter-pack deploy (tests + notes). Exam statuses stay code-local. */
   async uploadStarterSeedPacks(_exams, tests = [], notes = []) {
+    const failed = [];
     for (const t of tests || []) {
       try {
         await this.saveTest(t);
       } catch (err) {
-        console.warn('[RankVolt] seed test failed:', t?.id, err?.message);
+        failed.push(`${t?.title || t?.id}: ${err?.message}`);
       }
     }
     for (const n of notes || []) {
       try {
         await this.saveNote(n);
       } catch (err) {
-        console.warn('[RankVolt] seed note failed:', n?.id, err?.message);
+        failed.push(`${n?.title || n?.id}: ${err?.message}`);
       }
     }
     this.clearCatalogCache();
+    if (failed.length > 0) {
+      throw new Error(`${failed.length} item(s) were not uploaded. First: ${failed[0]}`);
+    }
     return true;
   },
 

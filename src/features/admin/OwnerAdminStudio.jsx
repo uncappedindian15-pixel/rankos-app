@@ -472,6 +472,17 @@ export function OwnerAdminStudio({
     reader.readAsText(file);
   };
 
+  // The student catalog only holds published rows; load drafts so they can be republished.
+  const [drafts, setDrafts] = useState({ tests: [], notes: [] });
+  useEffect(() => {
+    if (adminTab !== 'manage' || cloudStatus !== 'live' || cloudBusy) return undefined;
+    let alive = true;
+    Promise.resolve(dbService.fetchDrafts?.())
+      .then((res) => { if (alive && res) setDrafts(res); })
+      .catch((err) => console.warn('[RankVolt] drafts fetch:', err?.message));
+    return () => { alive = false; };
+  }, [adminTab, cloudStatus, cloudBusy]);
+
   const manageFilterMatch = (item) => {
     const q = String(manageQuery ?? '').trim().toLowerCase();
     if (q) {
@@ -855,7 +866,7 @@ export function OwnerAdminStudio({
       {adminTab === 'upload-tests' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div className="lg:col-span-7 rk-surface p-5 space-y-4">
-            {/* 1-JSON 5-Set Chapter Bundle Helper (AAI JE ATC 83-Chapter Registry) */}
+            {/* 1-JSON 5-Set Chapter Bundle Helper (all exams chapter registry) */}
             {(() => {
               const atcReg = getAdminExamOptions(helperExamId, EXAM_CHAPTER_REGISTRY);
               const subjObj = atcReg.subjects.find((s) => s.name === helperSubj) || atcReg.subjects[0];
@@ -1271,10 +1282,13 @@ export function OwnerAdminStudio({
       })()}
 
       {adminTab === 'manage' && (() => {
-        const filteredTests = appState.tests.filter(manageFilterMatch);
-        const filteredNotes = appState.notes.filter(manageFilterMatch);
-        const examOptions = Array.from(new Set([...appState.tests, ...appState.notes].map((i) => i.exam_id).filter(Boolean))).sort();
-        const categoryOptions = Array.from(new Set(appState.tests.map((t) => t.category).filter(Boolean))).sort();
+        const withDrafts = (list, extra) => [...list, ...extra.filter((d) => !list.some((i) => i.id === d.id))];
+        const manageTests = withDrafts(appState.tests, drafts.tests);
+        const manageNotes = withDrafts(appState.notes, drafts.notes);
+        const filteredTests = manageTests.filter(manageFilterMatch);
+        const filteredNotes = manageNotes.filter(manageFilterMatch);
+        const examOptions = Array.from(new Set([...manageTests, ...manageNotes].map((i) => i.exam_id).filter(Boolean))).sort();
+        const categoryOptions = Array.from(new Set(manageTests.map((t) => t.category).filter(Boolean))).sort();
         const isSelected = (type, id) => manageSelected.some((s) => s.type === type && s.id === id);
         const filterInput = (value, onChange, placeholder) => (
           <input type="text" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="rk-input rounded-xl px-3 py-2 text-xs min-h-[40px]" />
