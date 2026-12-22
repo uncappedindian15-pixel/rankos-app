@@ -19,7 +19,7 @@ import {
   CheckCircle2, Eye, EyeOff, Lightbulb, AlertTriangle, Lock, RotateCcw,
   Target, Crown, ArrowRight,
 } from 'lucide-react';
-import { SYLLABUS_SUMMARY, PAPERS } from '../../core/exams.js';
+import { SYLLABUS_SUMMARY, PAPERS, ENGLISH_ONLY_PAPER_NOTE } from '../../core/exams.js';
 import {
   CHAPTER_SET_LADDER, getChapterRegistryForExam, getRegistryChaptersTotal,
   matchItemToChapter, normalizeChapterKey, extractChapterSetNumber,
@@ -437,6 +437,12 @@ export function ExamWorkspace({
           </div>
         )}
       </header>
+
+      {ENGLISH_ONLY_PAPER_NOTE[exam.id] ? (
+        <p role="note" className="rk-surface px-3.5 py-2.5 text-xs font-semibold text-[var(--rk-ink-2)]">
+          ⚠️ {ENGLISH_ONLY_PAPER_NOTE[exam.id]}
+        </p>
+      ) : null}
 
       {/* Multi-paper switch (NDA Math/GAT, CDS English/GK/Maths) */}
       {papers.length > 1 ? (

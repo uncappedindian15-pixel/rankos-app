@@ -11,7 +11,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 2 | Cloze Test | cloze-test | - | - |
 | 3 | Vocabulary & Usage of Words | vocabulary-and-usage-of-words | - | - |
 | 4 | Synonyms & Antonyms | synonyms-and-antonyms | live | live |
-| 5 | Idioms & Phrases | idioms-and-phrases | - | - |
+| 5 | Idioms & Phrases | idioms-and-phrases | draft | - |
 | 6 | One-Word Substitution | one-word-substitution | - | - |
 | 7 | Grammar & Parts of Speech | grammar-and-parts-of-speech | - | - |
 | 8 | Sentence Completion & Correction | sentence-completion-and-correction | - | - |

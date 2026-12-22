@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { playChime, playSoftTap, playSuccess, playTick } from '../../shared/sound.js';
 import { RichMathText, getBilingualText } from '../../shared/content.jsx';
+import { ENGLISH_ONLY_PAPER_NOTE } from '../../core/exams.js';
 import { extractQuestionSubject, getEffectiveMarking, formatCount } from '../../shared/testUtils';
 import { offlineCache, ACTIVE_TEST_KEY } from '../../services/offlineCache';
 import { QuestionPalette } from './QuestionPalette.jsx';
@@ -335,6 +336,12 @@ export function TestEngineScreen({
       setReportBusy(false);
     }
   }, [currentQ, reportBusy, reportNote, showToast, test.id]);
+
+  // Every question starts from the top, even if the previous one was scrolled down
+  useEffect(() => {
+    const main = document.querySelector('.rv-cbt-main');
+    if (main) main.scrollTop = 0;
+  }, [currentIndex]);
 
   // Auto-scroll active question button into view inside the desktop & mobile palettes
   useEffect(() => {
@@ -691,12 +698,10 @@ export function TestEngineScreen({
           onTouchStart={handleCardTouchStart}
           onTouchEnd={handleCardTouchEnd}
         >
-          <AnimatePresence initial={false}>
           <m.div
             key={currentIndex}
             initial={{ opacity: 0, x: slideDir * 22 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: slideDir * -22 }}
             transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
             className={`rv-question-card rk-surface p-4 sm:p-6 space-y-4 min-w-0 ${lang === 'hi' ? 'rk-lang-hi' : ''}`}
           >
@@ -835,7 +840,6 @@ export function TestEngineScreen({
               <span className="font-mono-num font-bold">{attemptedCount}/{questions.length} Answered</span>
             </div>
           </m.div>
-          </AnimatePresence>
 
           {/* Instant Solution Cards (Practice Mode) */}
           {isPracticeAnswered && (
@@ -1125,6 +1129,12 @@ export function TestEngineScreen({
                   </div>
                 </div>
               )}
+
+              {ENGLISH_ONLY_PAPER_NOTE[test.exam_id] ? (
+                <p role="note" className="rounded-rk-sm px-3.5 py-2.5 bg-[var(--rk-surface-2)] border border-[var(--rk-border)] text-[11px] font-semibold text-[var(--rk-ink)] leading-relaxed">
+                  ⚠️ {ENGLISH_ONLY_PAPER_NOTE[test.exam_id]}
+                </p>
+              ) : null}
 
               <div className="rounded-rk-sm px-3.5 py-2.5 bg-[var(--rk-surface-2)] border border-[var(--rk-border)] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--rk-muted)]">
                 <span>

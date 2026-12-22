@@ -14,7 +14,8 @@ bad AS (
     WHERE coalesce(length(q->'solution'->k->>l),0) NOT BETWEEN 1 AND mx
   UNION ALL SELECT ord,k||'.hi not Hindi' FROM s, unnest(array['short_trick','detailed','exam_trap']) k
     WHERE coalesce(q->'solution'->k->>'hi','') !~ '[ऀ-ॿ]'
-  UNION ALL SELECT ord,'paper is English: question/options must not be translated' FROM s WHERE '<slug>' LIKE 'icg-cgcat-%'
+  UNION ALL SELECT ord,'English subject: question/options must not be translated' FROM s
+    WHERE (SELECT subject FROM public.tests WHERE slug='<slug>')='English'
     AND (q->'question'->>'hi' IS DISTINCT FROM q->'question'->>'en' OR q->'options'->'hi' IS DISTINCT FROM q->'options'->'en')
   UNION ALL SELECT ord,'repeated question' FROM s WHERE lower(q->'question'->>'en') IN (SELECT stem FROM others)
     OR lower(q->'question'->>'en') IN (SELECT lower(q->'question'->>'en') FROM s GROUP BY 1 HAVING count(*)>1)

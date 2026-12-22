@@ -6,12 +6,12 @@
   General Knowledge. The same paper for General Duty and Technical entry.
 - Candidate: graduate, 21-25 years, with maths and physics at 10+2. Stage-I marks count in final merit.
 
-## Language of the paper (official: "medium of test paper will be English")
-- **All four sections** are English only. Never translate a question or option: `question.hi` = `question.en`,
-  `options.hi` = `options.en`.
-- Solutions (`short_trick`, `detailed`, `exam_trap`), notes and flashcard explanations are in English and Hindi,
-  because they are for learning, not part of the paper.
-- Source: CGCAT portal and the Assistant Commandant advertisement (2027 batch). Recheck with each new notification.
+## Language
+The official paper is English only ("medium of test paper will be English"). The app still offers Hindi for
+practice (owner's decision) and shows a warning saying so. Therefore:
+- **English section**: never translate a question or option: `question.hi` = `question.en`, `options.hi` = `options.en`.
+- **Other three sections**: give a normal Hindi translation of question and options (core section 5).
+- Solutions, notes and flashcard explanations: English and Hindi for all sections.
 
 ## Examiner's style (from the official model paper)
 - Short, direct stems. One or two steps. Classic textbook types. No long caselets, no multi-layer puzzles.

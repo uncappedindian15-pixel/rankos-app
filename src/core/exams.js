@@ -199,3 +199,8 @@ export function getPaperMarking(examId, paperId) {
   if (!paper) return { positive: 1, negative: 0 };
   return { positive: paper.positive, negative: paper.negative };
 }
+
+/** Exams whose real paper is English only; the app still offers Hindi for practice. */
+export const ENGLISH_ONLY_PAPER_NOTE = {
+  'icg-cgcat': 'आपका असली पेपर केवल English में आएगा (official). यहाँ Hindi सिर्फ़ समझने के लिए है. The official CGCAT paper is in English only.',
+};
