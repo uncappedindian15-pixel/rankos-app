@@ -8,15 +8,9 @@ function copyPwaAssets() {
   return {
     name: 'copy-pwa-assets',
     closeBundle() {
-      const assets = [
-        'manifest.json',
-        'sw.js',
-        'rankvolt-icon.svg',
-        'icon-192.png',
-        'icon-512.png',
-        'icon-maskable-512.png',
-        'apple-touch-icon.png'
-      ];
+      // Static manifest.json and canonical icons live in public/ and are
+      // copied directly into dist/ by Vite without asset hashing.
+      const assets = ['sw.js'];
       for (const file of assets) {
         const src = path.resolve(process.cwd(), file);
         const dest = path.resolve(process.cwd(), 'dist', file);
