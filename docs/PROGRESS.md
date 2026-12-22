@@ -32,7 +32,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 18 | Number System, Decimals, LCM & HCF | number-system-decimals-lcm-and-hcf | - | - |
 | 19 | Ratio, Proportion & Average | ratio-proportion-and-average | live | live |
 | 20 | Percentage, Profit-Loss & Expenditure | percentage-profit-loss-and-expenditure | live | live |
-| 21 | Simple & Compound Interest | simple-and-compound-interest | draft | draft |
+| 21 | Simple & Compound Interest | simple-and-compound-interest | live | live |
 | 22 | Time & Work | time-and-work | live | live |
 | 23 | Speed, Time & Distance | speed-time-and-distance | live | live |
 | 24 | Mensuration & Volume | mensuration-and-volume | - | - |
@@ -42,7 +42,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | # | Chapter | slug | Set 1 | Set 2 |
 |---|---|---|---|---|
 | 25 | Matter & Measurements | matter-and-measurements | - | - |
-| 26 | Force, Gravitation & Newton's Laws | force-gravitation-and-newtons-laws | - | - |
+| 26 | Force, Gravitation & Newton's Laws | force-gravitation-and-newtons-laws | draft | draft |
 | 27 | Work, Energy & Power | work-energy-and-power | - | - |
 | 28 | Heat & Temperature | heat-and-temperature | - | - |
 | 29 | Light | light | - | - |

@@ -20,17 +20,16 @@ Follow `content-engine/README.md`. It holds the loop, prompts and SQL. Do not as
 - English mode: English with a little Hinglish is fine. Hindi mode: Hindi only, hardly any English terms.
 - PYQs: verify answers independently, reword, own solutions, label "memory-based"; never label invented questions as PYQ; no paywall bypass.
 - Master prompts live in `content-engine/` (created 2026-12-22 at the owner's request).
+- Publish drafts only after the owner confirms (Admin Studio → Manage → Publish).
 
 ## Current state (2026-12-22)
 
 - Exam: CGCAT Stage-I tentatively 16 Jan 2027. 100 MCQ, 120 min, +4/−1, 25 each in 4 sections.
 - App registry is updated to the official 4 sections / 60 chapters.
-- Pilot: "Percentage, Profit-Loss & Expenditure" Set 1 is in the database as a **draft**, waiting for the owner's approval of style and level.
-  Publish it only after approval (Admin Studio → Manage → Publish).
+- "Percentage, Profit-Loss & Expenditure" Set 1 and Set 2 are both **live**, verified in Supabase.
 - Plan targets: chapter sets about 24 Dec – 5 Jan, then mocks, PYQs, notes and flashcards by about 15 Jan (targets, not guarantees).
 - Short notes are single-language today; a Hindi toggle needs a code change.
 
 ## Open items
 
 - Asked the owner: 4 sets instead of 2 for the 9 tier-A chapters? Not answered yet; keep 2 until they say yes.
-- Pilot percentage Set 1 is a draft awaiting approval.
