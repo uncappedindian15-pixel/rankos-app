@@ -78,3 +78,12 @@ describe('exam-driven admin selectors and session routing', () => {
     expect(needsExamSelection({ selected_exam: 'aai-je-atc' })).toBe(false);
   });
 });
+
+describe('admin chapter list for non-AAI exams', () => {
+  it('shows real chapter names, not "Topic N" placeholders', () => {
+    for (const exam of EXAMS) {
+      const names = getAdminExamOptions(exam.id).subjects.flatMap((subject) => subject.chapters.map((chapter) => chapter.name));
+      expect(names.some((name) => / Topic \d+$/.test(name))).toBe(false);
+    }
+  });
+});

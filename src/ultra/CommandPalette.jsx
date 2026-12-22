@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { ULTRA_SPRINGS } from './motion.jsx';
 import { playTick } from './sound.js';
+import { getChapterRegistryForExam } from '../core/syllabi.js';
 
 // ================================================================
 // RAYCAST / SPOTLIGHT ⌘K COMMAND PALETTE
@@ -83,7 +84,8 @@ export function UltraCommandPalette({
       }
     });
 
-    const reg = examChapterRegistry[targetExam?.id] || examChapterRegistry['aai-je-atc'];
+    const reg = examChapterRegistry[targetExam?.id]
+      || getChapterRegistryForExam(targetExam?.id || 'aai-je-atc');
     if (reg && Array.isArray(reg.subjects)) {
       reg.subjects.forEach((s) => {
         s.chapters.forEach((ch) => {
@@ -97,7 +99,7 @@ export function UltraCommandPalette({
               kind: `${s.name}`,
               icon: BookOpen,
               title: ch.name,
-              sub: `${ch.priority} Priority · ${ch.pyqs}`,
+              sub: ch.priority ? `${ch.priority} Priority` : 'Chapter',
               action: () => onJumpChapter(targetExam?.id || 'aai-je-atc', s.name, ch.slug)
             });
           }

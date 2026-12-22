@@ -8,6 +8,7 @@ import { RichMathText, getBilingualText } from '../../shared/content.jsx';
 import { extractQuestionSubject, getEffectiveMarking, formatCount } from '../../shared/testUtils';
 import { timeBuckets as computeTimeBuckets, chapterRadar as computeRadar, cutoffVerdict, overtimeThresholdSec, TIME_BUCKET_META } from '../../core/rank.js';
 import { fetchTestRankStats } from '../../data/rankService.js';
+import { questionKey } from '../../core/progress.js';
 
 function ordinalSuffix(n) {
   const v = Math.abs(Math.round(Number(n) || 0)) % 100;
@@ -894,7 +895,7 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                     const sel = answers[q.id];
                     const isCorrect = sel === q.correct_index;
                     const isSkipped = sel === undefined || sel === null;
-                    const key = `${test.id}__${q.id}`;
+                    const key = questionKey(test.id, q);
                     const isSaved = mistakes.some((m) => m.key === key);
                     const qTime = questionTimes?.[q.id];
 

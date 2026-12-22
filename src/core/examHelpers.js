@@ -73,7 +73,7 @@ export function compareFullPyqs(a, b) {
 
 // ================================================================
 // MASTER WEIGHTAGE-WISE CHAPTER REGISTRY (AAI JE ATC — 10+2 NCERT)
-// 6 Subjects • 83 Chapters • 5 Sets x 20 Qs = 100 Qs / Chapter
+// 6 Subjects • 94 Chapters • 5 Sets x 20 Qs = 100 Qs / Chapter
 
 export function getMockType(test) {
   if (!test || test.category !== 'Mock') return null;

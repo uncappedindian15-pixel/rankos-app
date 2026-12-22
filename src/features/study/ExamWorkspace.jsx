@@ -287,10 +287,14 @@ export function ExamWorkspace({
   );
 
   const paperTests = useMemo(() => {
-    if (!activePaper) return tests;
-    const paperSubjects = new Set(activePaper.subjects || []);
-    return tests.filter((t) => !t.subject || paperSubjects.has(t.subject));
-  }, [tests, activePaper]);
+    if (papers.length < 2 || !activePaper) return tests;
+    const hasSubject = (p, subject) => (p.subjects || []).some((s) => s.toLowerCase() === String(subject || '').toLowerCase());
+    return tests.filter((t) => {
+      // Tests that cannot be tied to any paper stay visible on every tab.
+      const owner = papers.find((p) => p.id === t.paper) || papers.find((p) => hasSubject(p, t.subject));
+      return !owner || owner.id === activePaper.id;
+    });
+  }, [tests, papers, activePaper]);
 
   const chapterTests = useMemo(() => paperTests.filter((t) => getMockType(t) === 'chapter'), [paperTests]);
   const fullMocks = useMemo(() => paperTests.filter((t) => getMockType(t) === 'full'), [paperTests]);
@@ -952,11 +956,6 @@ function BlocksPillar({
                       {chObj.priority && (
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[var(--rk-surface-2)] text-[var(--rk-ink-2)] border border-[var(--rk-border)]">
                           {chObj.priority}
-                        </span>
-                      )}
-                      {chObj.pyqs && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-mono-num font-bold bg-[var(--rk-surface-2)] text-[var(--rk-muted)] border border-[var(--rk-border)]">
-                          {chObj.pyqs}
                         </span>
                       )}
                       {hasPass ? (

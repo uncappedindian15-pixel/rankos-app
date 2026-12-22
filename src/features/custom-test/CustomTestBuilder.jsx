@@ -736,6 +736,7 @@ export function CustomTestBuilder({
               subjectPool.push({
                 ...q,
                 id: `${t.id}__${q.id || `q${idx + 1}`}`,
+                sourceKey: `${t.id}__${q.id || `q${idx + 1}`}`,
                 subject: subj.name,
                 chapter: t.chapter || t.topic || q.chapter || '',
               });

@@ -22,7 +22,7 @@ export function PaywallModal({ testTitle, test, settings, onClose, onPayOnline, 
       : test?.category === 'PYQ' ? 'PYQ PAPER PREVIEW'
         : test?.mock_type === 'full' ? 'FULL MOCK PREVIEW' : '20-QUESTION BLOCK PREVIEW';
   const tasteText = contentType === 'note'
-    ? (test?.sections?.[0]?.core_concept || 'Preview the first concise concept, then unlock all 83+ chapter formula notes with RankVolt Pass.')
+    ? (test?.sections?.[0]?.core_concept || 'Preview the first concise concept, then unlock all 94+ chapter formula notes with RankVolt Pass.')
     : contentType === 'deck'
       ? (test?.cards?.[0]?.front?.en || test?.cards?.[0]?.front || 'Preview a starter flashcard, then unlock every spaced-repetition deck with RankVolt Pass.')
       : (test?.questions?.[0]?.question?.en || test?.questions?.[0]?.question || 'Free starter includes Block 1 of Chapters 1–5, 1 Full Mock, 1 PYQ Paper, first 5 chapter notes, and starter flashcards.');
