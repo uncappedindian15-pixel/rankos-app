@@ -1,0 +1,36 @@
+# Content engine
+
+One system for all content. The owner only types a short command; the agent does the rest.
+
+## Owner commands (nothing else to explain)
+
+| You type | What happens |
+|---|---|
+| `next` | next 2 chapter sets (40 Q): written, verified, uploaded as drafts, progress saved |
+| `status` | how much is done and what is next |
+| `theek nahi: <what>` | the rule is changed here, so every later set follows it |
+| `publish` | drafts listed, then published after your confirmation |
+
+New chat: `AGENTS.md padho aur next karo` (Supabase connector on).
+
+## Agent loop for `next`
+
+1. `node content-engine/next.mjs` prints the full prompt for the next sets. Follow it; do not rely on memory.
+2. Compare PROGRESS with the database (`select slug,is_published from tests where exam_id='icg-cgcat'`).
+   If a set exists there, `--mark` it instead of writing it again.
+3. Per set, one at a time: write → solve blind and compute with code / search facts → `sql/insert.sql` →
+   `sql/verify.sql` → fix until `problems` is null → `node content-engine/next.mjs --mark <slug> <set> draft`.
+4. Commit, push, PR, merge to `main`.
+5. Reply briefly in Hinglish: what was made, 1 sample, anything dropped or uncertain.
+
+## Files
+
+- `core.md`: shared quality, solution and language rules
+- `exams/`: exam level and pattern
+- `subjects/`: four subject master prompts with a card for every chapter and set
+- `types/`: chapter set, full mock, PYQ, short notes, flashcards
+- `sql/`: upload and check templates
+- `../docs/ICG-BLUEPRINT.md`, `../docs/PROGRESS.md`: what to make and what is done
+
+A new exam later = one `exams/` file, subject files, its blueprint and progress table.
+`next.mjs` currently handles `icg-cgcat` only.
