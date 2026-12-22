@@ -86,27 +86,47 @@ export function RankosPrimeMetalCard({
   weeklyXp = 0,
   mistakesCount = 0,
   daysLeft,
+  hasPass = false,
+  passDaysLeft = 0,
+  price3m = 99,
+  price1y = 249,
+  onOpenPass,
   onStartSprint,
   onLaunchBlitz,
   onOpenFocus,
-  onGoRevise
+  onGoRevise,
+  onAction,
 }) {
   const uidHash = String(user?.uid || user?.email || '2026').split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9000 + 1000, 4582);
   const serial = `4582  2026  ${String(uidHash).padStart(4, '0')}  ${String(Math.min(9999, Math.max(1001, (xp % 8998) + 1001)))}`;
-  const holder = (user?.displayName || user?.firstName || 'ASPIRANT').toUpperCase();
+  const holder = (user?.displayName || user?.firstName || user?.name || 'ASPIRANT').toUpperCase();
 
   return (
     <div className="space-y-4">
       <TiltSpotlightCard
         maxTilt={7}
-        spotlightColor="rgba(248, 225, 166, 0.22)"
-        className="rk-titanium-card p-5 sm:p-6 min-h-[214px] flex flex-col justify-between"
+        spotlightColor="rgba(248, 225, 166, 0.24)"
+        className="rk-titanium-card p-5 sm:p-6 min-h-[224px] flex flex-col justify-between relative overflow-hidden"
       >
-        {/* Top Row: Gold EMV Chip + Contactless + Prime Tier */}
-        <div className="relative z-10 flex items-center justify-between">
-          {/* Realistic Brushed-Gold Metallic Chip SVG */}
-          <div className="flex items-center gap-3">
-            <svg width="42" height="32" viewBox="0 0 42 32" fill="none" aria-hidden="true">
+        {/* Subtle Horizon Glow Backdrop */}
+        <img
+          src="/art/platinum-pass-horizon.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover opacity-22 pointer-events-none select-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background: 'linear-gradient(135deg, rgba(6,10,20,0.92) 0%, rgba(14,24,48,0.82) 55%, rgba(6,9,16,0.94) 100%)',
+          }}
+        />
+
+        {/* Top Row: Gold EMV Chip + Pass Status Pill */}
+        <div className="relative z-10 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <svg width="38" height="28" viewBox="0 0 42 32" fill="none" aria-hidden="true">
               <defs>
                 <linearGradient id="rkGoldChip" x1="0" y1="0" x2="42" y2="32" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stopColor="#FFF0C2" />
@@ -117,56 +137,103 @@ export function RankosPrimeMetalCard({
               <rect x="0.5" y="0.5" width="41" height="31" rx="6" fill="url(#rkGoldChip)" stroke="#F8E1A6" strokeOpacity="0.6" />
               <path d="M14 1V31M28 1V31M1 11H14M28 11H41M1 21H14M28 21H41" stroke="#4D360C" strokeOpacity="0.55" strokeWidth="1.2" />
             </svg>
-            <span className="text-[10px] font-mono-num font-bold uppercase tracking-[0.22em] text-[#E5BA69]">
-              RANKVOLT PRIME
-            </span>
+            <div>
+              <span className="block text-[10px] font-mono-num font-extrabold uppercase tracking-[0.2em] text-[#FAEAAC]">
+                RANKVOLT OFFICER PASS
+              </span>
+              <span className="block text-[10px] font-bold text-[#93C5FD]">
+                {hasPass ? `ACTIVE${passDaysLeft ? ` · ${passDaysLeft}D LEFT` : ''} · ALL 5 EXAMS` : 'ALL 5 DEFENCE & AVIATION EXAMS'}
+              </span>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2 text-[#C9C2B4]">
-            <Wifi size={16} className="rotate-90 text-[#E5BA69]/80" />
-          </div>
+          <span
+            className="px-2.5 py-1 rounded-full text-[10px] font-mono-num font-extrabold border shrink-0"
+            style={
+              hasPass
+                ? { backgroundColor: 'rgba(16,185,129,0.18)', borderColor: 'rgba(52,211,153,0.45)', color: '#A7F3D0' }
+                : { backgroundColor: 'rgba(230,190,115,0.18)', borderColor: 'rgba(230,190,115,0.48)', color: '#FAEAAC' }
+            }
+          >
+            {hasPass ? 'UNLOCKED' : `₹${price3m} / ₹${price1y}`}
+          </span>
         </div>
 
-        {/* Center Embossed Serial Number */}
-        <div className="relative z-10 my-5">
-          <p className="font-mono-num text-[15px] sm:text-[17px] font-bold tracking-[0.16em] text-[#FAF6EE]/92">
-            {serial}
-          </p>
-          <p className="text-[10px] uppercase tracking-[0.22em] text-[#9A9386] mt-1">
-            {targetExam?.name || 'TARGET EXAM'} · {rankTier?.name || 'STARTER'}
-          </p>
-        </div>
+        {/* Center Subscription Headline / Embossed Serial */}
+        {hasPass ? (
+          <div className="relative z-10 my-4">
+            <p className="font-mono-num text-[15px] sm:text-[17px] font-bold tracking-[0.16em] text-[#FAF6EE]/92">
+              {serial}
+            </p>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#B8C2D8] mt-1">
+              {targetExam?.name || 'TARGET EXAM'} · {rankTier?.name || 'OFFICER'} · ZERO LIMITS
+            </p>
+          </div>
+        ) : (
+          <div className="relative z-10 my-4 space-y-2">
+            <p className="font-display text-lg sm:text-xl font-extrabold text-white leading-snug">
+              One Pass. <span className="text-[#FAEAAC]">Every Exam &amp; Feature.</span>
+            </p>
+            <p className="text-[11px] text-[#C8D1E6] leading-relaxed">
+              Unlimited 20-Q Blocks, Full CBT Mocks, PYQ Vault, Short Notes &amp; Flashcards — <strong className="text-[#FAEAAC]">₹{price3m} / 3M</strong> or <strong className="text-[#FAEAAC]">₹{price1y} / Year</strong> (~68p/day · Zero AutoPay).
+            </p>
+          </div>
+        )}
 
-        {/* Bottom Holder + Overlapping Gold Monogram */}
-        <div className="relative z-10 flex items-end justify-between gap-2">
-          <div className="min-w-0">
-            <p className="text-[9px] uppercase tracking-[0.2em] text-[#8E877A]">Aspirant</p>
-            <p className="font-display text-xs font-bold tracking-[0.14em] text-[#F8E1A6] truncate">
-              {holder}
-            </p>
-          </div>
-          <div className="text-right shrink-0">
-            <p className="text-[9px] uppercase tracking-[0.2em] text-[#8E877A]">Exam Window</p>
-            <p className="font-mono-num text-xs font-bold text-[#FAF6EE]">
-              {daysLeft !== null && daysLeft !== undefined ? `${daysLeft}D LEFT` : '2026/27'}
-            </p>
-          </div>
-          <div className="flex items-center shrink-0" aria-hidden="true">
-            <span className="w-6 h-6 rounded-full bg-[#3B7BFF]/85 border border-[#93C5FD]/50" />
-            <span className="w-6 h-6 rounded-full bg-[#E6BE73]/92 -ml-2.5 border border-[#FFF2CC]/60" />
-          </div>
+        {/* Bottom Holder / Conversion CTA */}
+        <div className="relative z-10 flex items-center justify-between gap-2 pt-2 border-t border-white/10">
+          {hasPass ? (
+            <>
+              <div className="min-w-0">
+                <p className="text-[9px] uppercase tracking-[0.2em] text-[#8E9BB5]">Pass Holder</p>
+                <p className="font-display text-xs font-bold tracking-[0.12em] text-[#F8E1A6] truncate">
+                  {holder}
+                </p>
+              </div>
+              <div className="text-right shrink-0">
+                <p className="text-[9px] uppercase tracking-[0.2em] text-[#8E9BB5]">Exam Window</p>
+                <p className="font-mono-num text-xs font-bold text-[#FAF6EE]">
+                  {daysLeft !== null && daysLeft !== undefined ? `${daysLeft}D LEFT` : '2026/27'}
+                </p>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="min-w-0">
+                <p className="text-[9px] uppercase tracking-[0.18em] text-[#8E9BB5]">Free Starter Active</p>
+                <p className="text-[11px] font-bold text-[#C8D1E6] truncate">
+                  5 Ch Set-1 · 1 Mock · 1 PYQ
+                </p>
+              </div>
+              <m.button
+                type="button"
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.96 }}
+                transition={ULTRA_SPRINGS.tap}
+                onClick={() => { playTick(); onOpenPass ? onOpenPass() : onAction?.('pass'); }}
+                className="min-h-[38px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 shadow-lg"
+                style={{
+                  background: 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)',
+                  color: '#07090F',
+                }}
+              >
+                <span>Unlock Pass</span>
+                <Wifi size={12} className="rotate-90" />
+              </m.button>
+            </>
+          )}
         </div>
       </TiltSpotlightCard>
 
-      {/* XP Balance + 4 Tactile Circular Quick Actions (Image 1 Payment/Command Panel!) */}
-      <div className="rk-surface p-5 space-y-4">
+      {/* XP Balance + 4 Tactile Circular Quick Actions */}
+      <div className="rk-surface p-4 sm:p-5 space-y-3.5">
         <div className="flex items-end justify-between gap-3">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-muted)]">
               Rank Capital
             </p>
             <div className="flex items-baseline gap-1.5 mt-0.5">
-              <AnimatedNumber value={xp} className="text-3xl font-extrabold text-[var(--rk-ink)]" />
+              <AnimatedNumber value={xp} className="text-2xl sm:text-3xl font-extrabold text-[var(--rk-ink)]" />
               <span className="text-xs font-mono-num font-bold text-[var(--rk-gold-ink)]">XP</span>
             </div>
           </div>
@@ -180,15 +247,15 @@ export function RankosPrimeMetalCard({
 
         <div className="grid grid-cols-4 gap-2 pt-3 border-t border-[var(--rk-border)]">
           {[
-            { label: 'Sprint', icon: Play, onClick: onStartSprint },
-            { label: 'Blitz', icon: Zap, onClick: onLaunchBlitz },
-            { label: 'Focus', icon: Timer, onClick: onOpenFocus },
-            { label: `Vault (${mistakesCount})`, icon: RotateCcw, onClick: onGoRevise }
+            { id: 'sprint', label: 'Sprint', icon: Play, onClick: onStartSprint || (() => onAction?.('sprint')) },
+            { id: 'blitz', label: 'Blitz', icon: Zap, onClick: onLaunchBlitz || (() => onAction?.('blitz')) },
+            { id: 'focus', label: 'Focus', icon: Timer, onClick: onOpenFocus || (() => onAction?.('focus')) },
+            { id: 'vault', label: `Vault (${mistakesCount})`, icon: RotateCcw, onClick: onGoRevise || (() => onAction?.('vault')) }
           ].map((act) => {
             const Icon = act.icon;
             return (
               <m.button
-                key={act.label}
+                key={act.id}
                 type="button"
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.92 }}

@@ -6,7 +6,7 @@ import {
   Volume2, VolumeX, Zap, Clock, Trophy, Layers, Flame, Sparkles, Play
 } from 'lucide-react';
 import { EXAMS } from '../core/exams.js';
-import { CHARACTER_AVATARS, CharacterAvatar, DefenceAvatar } from '../design-system/avatarBadges.jsx';
+import { CHARACTER_AVATARS, CharacterAvatar } from '../design-system/avatarBadges.jsx';
 import { ULTRA_SPRINGS, UltraRankEmblem } from '../ultra/motion.jsx';
 import {
   UltraAvatarShowcaseModal,
@@ -227,6 +227,7 @@ export function LeftRail({
 export function TopBar({
   appState,
   targetExam,
+  activeTab,
   isAdminMode = false,
   isOwner = false,
   isDark = false,
@@ -238,6 +239,7 @@ export function TopBar({
   onToggleUiLang,
   onToggleTheme,
   onToggleAdmin,
+  onOpenProfile,
   onOpenAvatarPicker,
   canInstall = false,
   onInstallApp,
@@ -245,7 +247,16 @@ export function TopBar({
   const [muted, setMuted] = useState(() => isSoundMuted());
   const xp = Number(appState?.xp) || 0;
   const user = appState?.user || {};
-  const avatarId = appState?.avatarId || 'sky_fox';
+  const rawAvatarId = appState?.avatarId;
+  const avatarId = rawAvatarId && rawAvatarId !== 'monogram' ? rawAvatarId : 'sky_fox';
+  const displayName = user.displayName || user.name || user.firstName || 'Aspirant';
+  const isProfileOpen = activeTab === 'insights';
+
+  const handleAvatarClick = () => {
+    playTick();
+    if (onOpenProfile) onOpenProfile();
+    else onOpenAvatarPicker?.();
+  };
 
   const handleToggleSound = () => {
     const next = toggleSoundMuted();
@@ -352,10 +363,15 @@ export function TopBar({
             type="button"
             whileTap={{ scale: 0.92 }}
             onClick={() => { playTick(); onToggleUiLang?.(); }}
-            aria-label="Switch language"
-            className="h-9 px-2.5 rounded-full rk-btn-secondary text-[11px] font-extrabold tracking-wide"
+            aria-label={uiLang === 'hi' ? 'Study content in Hindi — switch to English' : 'Study content in English — switch to Hindi'}
+            title="Study content language (Chapters, Questions, Solutions, Notes & Flashcards)"
+            className={`h-9 px-2.5 rounded-full text-[11px] font-extrabold tracking-wide inline-flex items-center gap-1 border transition-all ${
+              uiLang === 'hi' ? 'rk-pill-gold' : 'rk-btn-secondary'
+            }`}
           >
-            {uiLang === 'hi' ? 'EN' : 'हिंदी'}
+            <span className={uiLang === 'en' ? 'opacity-100' : 'opacity-50'}>EN</span>
+            <span className="opacity-35">/</span>
+            <span className={`font-hi ${uiLang === 'hi' ? 'opacity-100' : 'opacity-60'}`}>हिं</span>
           </m.button>
 
           <m.button
@@ -398,20 +414,27 @@ export function TopBar({
 
           <m.button
             type="button"
-            whileHover={{ scale: 1.05 }}
+            whileHover={{ scale: 1.06 }}
             whileTap={{ scale: 0.93 }}
-            onClick={() => { playTick(); onOpenAvatarPicker?.(); }}
-            aria-label="Change character avatar"
-            className="rounded-full p-0.5 transition-all"
+            onClick={handleAvatarClick}
+            aria-label="Open full profile"
+            title={`${displayName} · Open Profile & Stats`}
+            className="rounded-full p-0.5 transition-all shrink-0"
             style={{
-              border: `1.5px solid ${isDark ? 'rgba(230,190,115,0.42)' : 'rgba(37,87,245,0.34)'}`,
+              border: `2px solid ${
+                isProfileOpen
+                  ? '#E6BE73'
+                  : isDark
+                  ? 'rgba(230,190,115,0.52)'
+                  : 'rgba(37,87,245,0.42)'
+              }`,
+              boxShadow: isProfileOpen ? '0 0 0 3px rgba(230,190,115,0.28)' : 'none',
             }}
           >
-            <DefenceAvatar
+            <CharacterAvatar
               avatarId={avatarId}
-              name={user.displayName || user.name || user.firstName}
-              initial={user.photoInitial || 'R'}
-              size={34}
+              name={displayName}
+              size={36}
             />
           </m.button>
         </div>

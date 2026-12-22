@@ -19,6 +19,7 @@ import { SculptedEmptyState } from '../../design-system/primitives.jsx';
 import { RichMathText, getBilingualText } from '../../shared/content.jsx';
 import { formatCount, formatDayCount } from '../../shared/testUtils';
 import { CatalogEmptyState } from '../../design-system/primitives.jsx';
+import { localizeSubject, localizeChapter } from '../../core/chapterHindi.js';
 
 const RK_SPRINGS = {
   tap: { type: 'spring', stiffness: 520, damping: 32, mass: 0.6 },
@@ -71,6 +72,10 @@ export function ReviseSuperHub({
   const [deckIds, setDeckIds] = useState(() => allCards.map((c) => c.id));
   const [gotItIds, setGotItIds] = useState([]);
   const [isFlipped, setIsFlipped] = useState(false);
+
+  useEffect(() => {
+    setVaultLang(appState.uiLang === 'hi' ? 'hi' : 'en');
+  }, [appState.uiLang]);
 
   // One-gesture swipe motion values for Flashcards (transform & opacity only)
   const dragX = useMotionValue(0);
@@ -277,8 +282,8 @@ export function ReviseSuperHub({
                           <span className="rk-pill-neutral rk-caption font-bold px-2.5 py-0.5 rounded-rk-sm">
                             {ex ? ex.name : item.examId}
                           </span>
-                          <span className="rk-pill-neutral rk-caption font-bold px-2.5 py-0.5 rounded-rk-sm">
-                            {item.subject}
+                          <span className={`rk-pill-accent rk-caption font-bold px-2.5 py-0.5 rounded-rk-sm ${vaultLang === 'hi' ? 'font-hi' : ''}`}>
+                            {localizeSubject(item.subject, vaultLang)}
                           </span>
                         </div>
                         <span className="font-mono-num rk-caption text-[var(--rk-muted)]">
@@ -453,40 +458,47 @@ export function ReviseSuperHub({
                   className="relative z-10 flip-scene cursor-grab active:cursor-grabbing touch-pan-y"
                 >
                   <div className={`flip-card ${isFlipped ? 'is-flipped' : ''}`}>
-                    {/* FRONT FACE */}
-                    <div className="rv-flashcard-front flip-face rk-surface p-5 sm:p-6 flex flex-col justify-between">
+                    {/* FRONT FACE (Platinum Crystal) */}
+                    <div className="rv-flashcard-front flip-face rk-surface p-5 sm:p-6 flex flex-col justify-between border-2 border-[var(--rk-accent-border)]">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="rk-pill-neutral rk-caption font-bold px-2.5 py-0.5 rounded-rk-sm">
-                          {currentCard.examName} · {currentCard.subject}
+                        <span className={`rk-pill-accent rk-caption font-bold px-2.5 py-0.5 rounded-full ${vaultLang === 'hi' ? 'font-hi' : ''}`}>
+                          {currentCard.examName} · {localizeSubject(currentCard.subject, vaultLang)}
                         </span>
                         <span className="rk-caption font-mono-num text-[var(--rk-muted)]">Front</span>
                       </div>
 
                       <div className="my-auto py-4 text-center space-y-2.5">
-                        <p className="rk-caption font-bold text-[var(--rk-action-ink)]">{currentCard.chapter}</p>
-                        <h3 className="rk-display-sm leading-snug">{currentCard.heading}</h3>
-                        <p className="rk-body text-[var(--rk-muted)] min-w-0 overflow-x-auto">
+                        <p className={`rk-caption font-bold text-[var(--rk-accent)] ${vaultLang === 'hi' ? 'font-hi' : ''}`}>
+                          {localizeChapter(currentCard.chapter, vaultLang)}
+                        </p>
+                        <h3 className={`rk-display-sm leading-snug ${vaultLang === 'hi' ? 'font-hi' : ''}`}>
+                          {currentCard.heading}
+                        </h3>
+                        <p className={`rk-body text-[var(--rk-muted)] min-w-0 overflow-x-auto ${vaultLang === 'hi' ? 'font-hi' : ''}`}>
                           <RichMathText text={currentCard.core_concept} />
                         </p>
                       </div>
 
                       <div className="text-center">
-                        <span className="rk-pill-neutral inline-flex items-center gap-1.5 px-3 py-1.5 rounded-rk-sm rk-caption font-bold">
+                        <span className="rk-pill-gold inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full rk-caption font-bold">
                           <RotateCcw size={12} />
                           <span>Tap to flip for formula &amp; trick</span>
                         </span>
                       </div>
                     </div>
 
-                    {/* BACK FACE */}
-                    <div className="rv-flashcard-back flip-face flip-back navy-card p-5 sm:p-6 flex flex-col justify-between overflow-y-auto">
+                    {/* BACK FACE (NOVA Obsidian + Champagne Gold) */}
+                    <div
+                      className="rv-flashcard-back flip-face flip-back rk-foil-slab p-5 sm:p-6 flex flex-col justify-between overflow-y-auto"
+                      style={{ backgroundColor: '#070B14', color: '#FAF8F4' }}
+                    >
                       <div className="flex items-center justify-between mb-2">
-                        <span className="rk-caption font-bold text-[var(--rk-gold-soft-fixed)]">Formulas &amp; 10s Trick</span>
+                        <span className="rk-caption font-bold text-[#FAEAAC]">Formulas &amp; 10s Trick</span>
                         <span className="rk-caption text-white/60">Tap to flip back</span>
                       </div>
                       <div className="space-y-2.5 my-auto">
                         {currentCard.formulas.slice(0, 3).map((f, idx) => (
-                          <div key={idx} className="bg-white/10 border border-white/15 rounded-rk-sm px-3 py-2 rk-caption font-bold text-white min-w-0 overflow-x-auto">
+                          <div key={idx} className="bg-white/10 border border-[#E6BE73]/30 rounded-rk-sm px-3 py-2 rk-caption font-bold text-white min-w-0 overflow-x-auto">
                             <RichMathText text={f} />
                           </div>
                         ))}
@@ -569,12 +581,14 @@ export function ReviseSuperHub({
               <div key={note.id} className="rk-surface p-5 flex flex-col justify-between gap-4">
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rk-pill-neutral rk-caption font-bold px-2.5 py-0.5 rounded-rk-sm">
-                      {ex ? ex.name : note.exam_id} · {note.subject}
+                    <span className={`rk-pill-accent rk-caption font-bold px-2.5 py-0.5 rounded-full ${vaultLang === 'hi' ? 'font-hi' : ''}`}>
+                      {ex ? ex.name : note.exam_id} · {localizeSubject(note.subject, vaultLang)}
                     </span>
                     <span className="font-mono-num rk-caption text-[var(--rk-muted)]">{formatCount(note.estimated_read_mins, 'min')} read</span>
                   </div>
-                  <h3 className="rk-body-lg font-bold">{note.chapter}</h3>
+                  <h3 className={`rk-body-lg font-bold ${vaultLang === 'hi' ? 'font-hi' : ''}`}>
+                    {localizeChapter(note.chapter, vaultLang)}
+                  </h3>
                   <p className="rk-caption text-[var(--rk-muted)]">
                     {formatCount(note.sections.length, 'revision card')}
                   </p>

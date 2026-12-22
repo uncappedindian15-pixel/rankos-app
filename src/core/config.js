@@ -11,9 +11,9 @@ export const PASS_CONFIG = {
     pass_3m: 99, // ₹99 / 3 months (founding offer)
     pass_1y: 249, // ₹249 / 1 year (founding offer)
   },
-  // 'beta' (everyone pass-active) → 'manual_upi' (pay ₹, owner grants 1-click)
-  // → 'razorpay' (checkout hook; NO AutoPay/subscriptions billing).
-  mode: 'beta',
+  // 'manual_upi' (Free starter unlocked + Pass gates PRO; pay ₹ → 1-click activate)
+  // 'free_beta' (everything open) · 'razorpay' (one-time checkout hook; NO AutoPay).
+  mode: 'manual_upi',
   upiId: '', // set when manual_upi mode goes live
   razorpayKeyId: '', // VITE_RAZORPAY_KEY_ID mirrors this for checkout.js
 };

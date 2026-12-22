@@ -11,6 +11,9 @@ import {
 } from '../src/ultra/ArcadeAndFocus.jsx';
 import { ProfileScreen } from '../src/features/profile/ProfileScreen.jsx';
 import { ExamPicker } from '../src/features/auth/ExamPicker.jsx';
+import { TopBar } from '../src/app/Shell.jsx';
+import { ExamWorkspace } from '../src/features/study/ExamWorkspace.jsx';
+import { localizeSubject, localizeChapter } from '../src/core/chapterHindi.js';
 import { RichMathText, getBilingualText } from '../src/shared/content.jsx';
 
 afterEach(cleanup);
@@ -138,8 +141,8 @@ describe('Pass 10 Ultra Pro Max Design & Arcade Suite on RankVolt', () => {
     expect(screen.getAllByText(/Rohan \(You\)/).length).toBeGreaterThan(0);
   });
 
-  it('ProfileScreen renders Collector Foil Slab, 3-skin studio, roadmap, heatmap, and switches accent skin', () => {
-    const onChangeAccentSkin = vi.fn();
+  it('ProfileScreen locks Sapphire & Gold (no Emerald/Amethyst) and shows Collector Foil Slab, Pass & Roadmap', () => {
+    const onOpenPass = vi.fn();
     render(
       wrap(
         <ProfileScreen
@@ -160,14 +163,12 @@ describe('Pass 10 Ultra Pro Max Design & Arcade Suite on RankVolt', () => {
           targetExam={EXAMS[0]}
           isDark
           uiLang="en"
-          accentSkin="sapphire"
-          onChangeAccentSkin={onChangeAccentSkin}
           onToggleTheme={vi.fn()}
           onToggleUiLang={vi.fn()}
           onToggleLiteMode={vi.fn()}
           onOpenTargetPicker={vi.fn()}
           onOpenAvatarPicker={vi.fn()}
-          onOpenPass={vi.fn()}
+          onOpenPass={onOpenPass}
           onOpenLeaderboard={vi.fn()}
           onOpenLegal={vi.fn()}
           onExportMyData={vi.fn()}
@@ -178,12 +179,72 @@ describe('Pass 10 Ultra Pro Max Design & Arcade Suite on RankVolt', () => {
       )
     );
     expect(screen.getByText('Vikram Rathore')).toBeTruthy();
-    expect(screen.getByText('Sapphire & Gold')).toBeTruthy();
+    expect(screen.queryByText(/Rolex Emerald/i)).toBeNull();
+    expect(screen.queryByText(/Amethyst Platinum/i)).toBeNull();
     expect(screen.getAllByText(/Officer Rank Ascension/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Consistency|Activity/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Trophy|Achievement/i).length).toBeGreaterThan(0);
+    expect(screen.getByText('Study Content Language')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: /Emerald/i }));
-    expect(onChangeAccentSkin).toHaveBeenCalledWith('emerald');
+    fireEvent.click(screen.getByRole('button', { name: /View Pass poster/i }));
+    expect(onOpenPass).toHaveBeenCalledTimes(1);
+  });
+
+  it('TopBar shows the 3D CharacterAvatar in the upper-right header and opens full profile on click', () => {
+    const onOpenProfile = vi.fn();
+    const { container } = render(
+      wrap(
+        <TopBar
+          appState={{
+            user: { displayName: 'Aarav Singh', firstName: 'Aarav' },
+            xp: 450,
+            avatarId: 'alpha_wolf',
+          }}
+          targetExam={EXAMS[0]}
+          activeTab="home"
+          uiLang="en"
+          onOpenProfile={onOpenProfile}
+          onToggleUiLang={vi.fn()}
+          onToggleTheme={vi.fn()}
+        />
+      )
+    );
+    const profileBtn = screen.getByRole('button', { name: /Open full profile/i });
+    const img = profileBtn.querySelector('img');
+    expect(img).toBeTruthy();
+    expect(img.getAttribute('src')).toBe('/avatars/alpha_wolf.jpg');
+    expect(container.textContent).toContain('EN');
+    fireEvent.click(profileBtn);
+    expect(onOpenProfile).toHaveBeenCalledTimes(1);
+  });
+
+  it('Scoped Hindi content localizes subjects and chapters only when contentLang is hi', () => {
+    expect(localizeSubject('Physics', 'en')).toBe('Physics');
+    expect(localizeSubject('Physics', 'hi')).toBe('भौतिक विज्ञान');
+    expect(localizeChapter('Electric Potential & Capacitance', 'en')).toBe('Electric Potential & Capacitance');
+    expect(localizeChapter('Electric Potential & Capacitance', 'hi')).toBe('स्थिरवैद्युत विभव तथा धारिता');
+    expect(localizeChapter('Electromagnetic Waves', 'hi')).toBe('विद्युत चुम्बकीय तरंगें');
+  });
+
+  it('ExamWorkspace renders Hindi chapter names in hi contentLang and marks Chapters 1-5 Set 1 free vs Chapters 6+ Pass', () => {
+    render(
+      wrap(
+        <ExamWorkspace
+          exam={EXAMS[0]}
+          tests={[]}
+          notes={[]}
+          attempts={[]}
+          hasPass={false}
+          passSettings={{ mode: 'manual_upi', price3m: 99, price1y: 249 }}
+          contentLang="hi"
+          onOpenPass={vi.fn()}
+          onStartTest={vi.fn()}
+        />
+      )
+    );
+    expect(screen.getByText('हिंदी Content Mode')).toBeTruthy();
+    expect(screen.getByText('विद्युत चुम्बकीय तरंगें')).toBeTruthy();
+    expect(screen.getAllByText('Set 1 Free').length).toBeGreaterThanOrEqual(5);
+    expect(screen.getAllByText('RankVolt Pass').length).toBeGreaterThan(0);
   });
 });

@@ -28,14 +28,18 @@ const RK_SPRINGS = {
 
 const EMPTY_RECORD = Object.freeze({});
 
-export function ScorecardScreen({ attempt, test, isDark, mistakes, onToggleMistake, onBack, onRetake, RankConduitComponent, userId = null, onJumpToChapterBlocks }) {
+export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mistakes, onToggleMistake, onBack, onRetake, RankConduitComponent, userId = null, onJumpToChapterBlocks }) {
   const RankConduit = RankConduitComponent;
   const [filter, setFilter] = useState('All');
-  const [lang, setLang] = useState('en');
+  const [lang, setLang] = useState(contentLang === 'hi' ? 'hi' : 'en');
   const [viewMode, setViewMode] = useState('list'); // 'list' | 'grid'
   const [rankStats, setRankStats] = useState(null);
   const [reattemptOpen, setReattemptOpen] = useState({});
   const [reattemptPicks, setReattemptPicks] = useState({});
+
+  useEffect(() => {
+    setLang(contentLang === 'hi' ? 'hi' : 'en');
+  }, [contentLang]);
 
   // Official 1st-attempt field stats (§8.5 RPC) — null until migrated; UI stays honest.
   useEffect(() => {

@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { m } from 'framer-motion';
 import {
   Sun, Moon, Languages, Zap, RotateCcw, LogOut,
-  Target, Award, FileJson, ShieldAlert, Trophy, ShieldCheck,
-  Sparkles, Palette, Volume2, VolumeX, CheckCircle2, Flame, Lock, Crown
+  Target, Award, FileJson, ShieldAlert, Trophy,
+  Sparkles, Volume2, VolumeX, Flame, Lock, Crown
 } from 'lucide-react';
 import { getPassSettings, fetchMySubscription, openRazorpayCheckout } from '../../data/passService.js';
 import { subscriptionState } from '../../core/pass.js';
@@ -14,7 +14,6 @@ import { ProgressHub } from '../progress/ProgressHub.jsx';
 import { computeUserLevelStats } from '../../shared/testUtils.js';
 import { isSoundMuted, toggleSoundMuted, playTick, playChime, playSuccess } from '../../shared/sound.js';
 import {
-  ULTRA_SPRINGS,
   BENTO_CONTAINER,
   BENTO_ITEM,
   AnimatedNumber,
@@ -23,30 +22,6 @@ import {
 } from '../../ultra/motion.jsx';
 import { TiltSpotlightCard } from '../../ultra/WarPrimitives.jsx';
 import { StudyConsistencyHeatmap } from '../../ultra/StudyHeatmap.jsx';
-
-const ACCENT_SKINS = [
-  {
-    id: 'sapphire',
-    name: 'Sapphire & Gold',
-    desc: 'Platinum light · NOVA gold dark',
-    lightSwatch: '#2557F5',
-    darkSwatch: '#E6BE73',
-  },
-  {
-    id: 'emerald',
-    name: 'Rolex Emerald',
-    desc: 'Deep forest · Brushed titanium',
-    lightSwatch: '#047857',
-    darkSwatch: '#34D399',
-  },
-  {
-    id: 'amethyst',
-    name: 'Amethyst Platinum',
-    desc: 'Royal violet · Icy platinum',
-    lightSwatch: '#6D28D9',
-    darkSwatch: '#A78BFA',
-  },
-];
 
 function SettingRow({ icon: Icon, title, sub, children }) {
   return (
@@ -73,8 +48,6 @@ export function ProfileScreen({
   isDark,
   uiLang,
   liteMode = false,
-  accentSkin = 'sapphire',
-  onChangeAccentSkin,
   onToggleTheme,
   onToggleUiLang,
   onToggleLiteMode,
@@ -168,7 +141,7 @@ export function ProfileScreen({
   }, [leaderboardTest?.id]);
 
   // ---- RankVolt Pass (Supabase Subscription) ------------------------------
-  const [passSettings, setPassSettings] = useState({ mode: 'free_beta', price3m: 99, price1y: 249, upiId: '', razorpayKeyId: '' });
+  const [passSettings, setPassSettings] = useState({ mode: 'manual_upi', price3m: 99, price1y: 249, upiId: '', razorpayKeyId: '' });
   const [mySubscription, setMySubscription] = useState(null);
   const [passNote, setPassNote] = useState('');
   const userId = user.uid || user.id || null;
@@ -184,7 +157,7 @@ export function ProfileScreen({
 
   const passState = subscriptionState(mySubscription);
   const passActive = passState.status === 'active' || isOwnerEmail(user.email);
-  const passMode = passSettings.mode || 'free_beta';
+  const passMode = passSettings.mode || 'manual_upi';
 
   const handleCheckout = async (plan) => {
     playTick();
@@ -345,84 +318,31 @@ export function ProfileScreen({
       </m.section>
 
       {/* ============================================================
-          4. SIGNATURE ACCENT SKIN STUDIO (Zero Orange · 3 Alloys)
+          4. TARGET EXAM PASS (RankVolt Pass Subscription Card)
          ============================================================ */}
-      {onChangeAccentSkin && (
-        <m.section variants={BENTO_ITEM} className="rk-surface p-5 space-y-3.5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <span className="w-9 h-9 rounded-[12px] rk-pill-accent flex items-center justify-center">
-                <Palette size={16} />
-              </span>
-              <div>
-                <p className="rk-kicker">Signature Accent Studio</p>
-                <h2 className="font-display text-base font-extrabold text-[var(--rk-ink)]">
-                  Precious Hardware Alloys
-                </h2>
-              </div>
-            </div>
-            <span className="text-[11px] font-mono-num font-bold text-[var(--rk-muted)] uppercase">
-              {accentSkin}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            {ACCENT_SKINS.map((skin) => {
-              const active = accentSkin === skin.id;
-              return (
-                <m.button
-                  key={skin.id}
-                  type="button"
-                  whileTap={{ scale: 0.96 }}
-                  transition={ULTRA_SPRINGS.tap}
-                  onClick={() => {
-                    playChime();
-                    onChangeAccentSkin(skin.id);
-                  }}
-                  className="p-3.5 rounded-[18px] border text-left flex items-center gap-3 transition-all"
-                  style={
-                    active
-                      ? {
-                          backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(11,18,33,0.04)',
-                          borderColor: isDark ? skin.darkSwatch : skin.lightSwatch,
-                          boxShadow: `0 0 0 1px ${isDark ? skin.darkSwatch : skin.lightSwatch}40`,
-                        }
-                      : {
-                          backgroundColor: 'var(--rk-surface-2)',
-                          borderColor: 'var(--rk-border)',
-                        }
-                  }
-                >
-                  <span
-                    className="w-8 h-8 rounded-full shrink-0 border border-white/25 shadow-inner"
-                    style={{
-                      background: `linear-gradient(135deg, ${skin.lightSwatch} 0%, ${skin.darkSwatch} 100%)`,
-                    }}
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-extrabold text-[var(--rk-ink)] truncate">{skin.name}</p>
-                    <p className="text-[10px] text-[var(--rk-muted)] truncate">{skin.desc}</p>
-                  </div>
-                  {active && <CheckCircle2 size={15} style={{ color: isDark ? skin.darkSwatch : skin.lightSwatch }} className="shrink-0" />}
-                </m.button>
-              );
-            })}
-          </div>
-        </m.section>
-      )}
-
-      {/* ============================================================
-          5. TARGET EXAM PASS (RankVolt Pass Subscription Card)
-         ============================================================ */}
-      <m.section variants={BENTO_ITEM} aria-label="Target Exam Pass" className="rk-surface p-5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-[12px] rk-pill-gold flex items-center justify-center">
-              <ShieldCheck size={17} />
+      <m.section
+        variants={BENTO_ITEM}
+        aria-label="Target Exam Pass"
+        className="rk-foil-slab p-5 sm:p-6 space-y-4 relative overflow-hidden"
+        style={{ backgroundColor: '#070B14', color: '#FAF8F4' }}
+      >
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span
+              className="w-10 h-10 rounded-[14px] flex items-center justify-center border"
+              style={{
+                background: 'linear-gradient(145deg, rgba(230,190,115,0.22), rgba(37,87,245,0.18))',
+                borderColor: 'rgba(230,190,115,0.48)',
+                color: '#FAEAAC',
+              }}
+            >
+              <Crown size={18} />
             </span>
             <div>
-              <p className="rk-kicker">RankVolt Pass</p>
-              <h2 className="font-display text-base font-extrabold text-[var(--rk-ink)]">
+              <p className="text-[10px] font-mono-num font-extrabold uppercase tracking-[0.18em] text-[#FAEAAC]">
+                RankVolt Officer Pass
+              </p>
+              <h2 className="font-display text-lg font-extrabold text-white">
                 Target Exam Pass
               </h2>
             </div>
@@ -441,32 +361,47 @@ export function ProfileScreen({
               type="button"
               whileTap={{ scale: 0.96 }}
               onClick={() => handleCheckout('pass_3m')}
-              className="rk-btn-primary h-9 px-4 text-xs"
+              className="min-h-[40px] px-4 rounded-full text-xs font-extrabold shadow-lg"
+              style={{
+                background: 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)',
+                color: '#07090F',
+              }}
             >
               Unlock from ₹{passSettings.price3m}
             </m.button>
           )}
         </div>
 
-        <p className="text-xs text-[var(--rk-muted)] leading-relaxed">
+        <p className="relative z-10 text-xs text-[#C8D1E6] leading-relaxed">
           {passActive
-            ? 'All 5 Defence & Aviation exams, Chapter Blocks, PYQ Vaults, and Full Mocks are unlocked on your account.'
+            ? 'All 5 Defence & Aviation exams, Chapter Blocks, PYQ Vaults, Full Mocks, Short Notes & Flashcards are unlocked on your account.'
             : passMode === 'free_beta'
             ? 'Every mock, chapter block, PYQ vault, and revision deck is unlocked free during launch beta.'
-            : `Unlock unlimited Full Mocks, PYQs & Chapter Blocks across all 5 officer exams (3 Months ₹${passSettings.price3m} · 1 Year ₹${passSettings.price1y}).`}
+            : `One Officer Pass unlocks all 5 exams (AAI JE ATC · AFCAT · ICG AC · CDS · NDA) — ₹${passSettings.price3m} for 3 Months or ₹${passSettings.price1y} for 1 Full Year. Zero AutoPay.`}
         </p>
 
-        {passNote && <p className="text-xs font-bold text-[var(--rk-accent)]">{passNote}</p>}
+        {passNote && <p className="relative z-10 text-xs font-bold text-[#FAEAAC]">{passNote}</p>}
 
-        {onOpenPass && (
-          <button
-            type="button"
-            onClick={() => { playTick(); onOpenPass(); }}
-            className="rk-btn-secondary h-9 px-4 rounded-full text-xs font-bold"
-          >
-            View Pass details &amp; plans
-          </button>
-        )}
+        <div className="relative z-10 flex flex-wrap items-center gap-2.5">
+          {onOpenPass && (
+            <button
+              type="button"
+              onClick={() => { playTick(); onOpenPass(); }}
+              className="min-h-[38px] px-4 rounded-full text-xs font-extrabold bg-white/10 text-white border border-white/20 hover:bg-white/15 transition-colors"
+            >
+              View Pass poster &amp; plans
+            </button>
+          )}
+          {onOpenAvatarPicker && (
+            <button
+              type="button"
+              onClick={() => { playTick(); onOpenAvatarPicker(); }}
+              className="min-h-[38px] px-4 rounded-full text-xs font-bold bg-white/5 text-[#FAEAAC] border border-[#E6BE73]/30 hover:bg-white/10 transition-colors"
+            >
+              Switch 3D Character Avatar
+            </button>
+          )}
+        </div>
       </m.section>
 
       {/* ============================================================
@@ -619,7 +554,11 @@ export function ProfileScreen({
           </button>
         </SettingRow>
 
-        <SettingRow icon={Languages} title="Interface Language" sub={uiLang === 'hi' ? 'हिंदी (Hindi)' : 'English'}>
+        <SettingRow
+          icon={Languages}
+          title="Study Content Language"
+          sub={uiLang === 'hi' ? 'हिंदी · Chapters, Questions, Notes & Flashcards' : 'English · Chapters, Questions, Notes & Flashcards'}
+        >
           <button type="button" onClick={() => { playTick(); onToggleUiLang?.(); }} className="rk-btn-secondary h-9 px-3.5 rounded-full text-xs font-bold">
             {uiLang === 'hi' ? 'Switch EN' : 'हिंदी'}
           </button>

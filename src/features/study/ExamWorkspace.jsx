@@ -1,52 +1,50 @@
 /**
- * RankVolt — Exam Workspace (Phase 2): the 5 study pillars in Tactile Soft-UI.
+ * RankVolt — Exam Workspace (Pass 10 Luxury Edition): the 5 study pillars in
+ * Platinum Sapphire (Light) & NOVA Obsidian (Dark) + Champagne Gold.
  *
- *   1. Chapter-Wise 20-Q Blocks — mastery ladder, Practice / Timed Sprint modes
- *   2. PYQ Vault — full papers (year/shift) + subject-wise PYQs
- *   3. Full-Length Mocks — exact pattern & marking badges
- *   4. Short Notes — KaTeX reader, PYQ traps, Mark Revised (IDB-cached upstream)
- *   5. Flashcards — 3D flip decks (IDB-cached, Revise Again / Got It loop)
+ *   1. Chapter-Wise 20-Q Blocks — First 5 chapters · Set 1 free; rest RankVolt Pass
+ *   2. PYQ Vault — 1st official PYQ paper free; full shift vault via RankVolt Pass
+ *   3. Full-Length Mocks — 1st Full Mock free; unlimited CBT mocks via RankVolt Pass
+ *   4. Short Notes — First 5 chapters' notes free; bilingual KaTeX + PYQ traps
+ *   5. Flashcards — Starter decks free; 3D bilingual spaced-repetition flip cards
  *
- * Replaces the extracted ExamDetailScreen. Data arrives via props from App
- * (tests/notes already IDB-cached by dbService; decks via data/decks.js).
- * Future columns (block_number/content_type/is_free) are read when present
- * and derived from legacy title/id patterns otherwise.
+ * Scoped Hindi content (`contentLang === 'hi'`): translates chapter names,
+ * subjects, short notes, and flashcards while keeping app navigation UI crisp in English.
  */
 import { useEffect, useMemo, useState } from 'react';
 import { m } from 'framer-motion';
 import {
   Layers, BookOpen, FileText, ScrollText, Sparkles, Play, Clock3,
   ChevronLeft, ChevronRight, Search, Bookmark, BookmarkCheck, Check,
-  CheckCircle2, Eye, EyeOff, Lightbulb, AlertTriangle, Lock, RotateCcw, Target,
+  CheckCircle2, Eye, EyeOff, Lightbulb, AlertTriangle, Lock, RotateCcw,
+  Target, Crown, ArrowRight,
 } from 'lucide-react';
 import { PAPERS } from '../../core/exams.js';
 import {
   CHAPTER_SET_LADDER, getChapterRegistryForExam, getRegistryChaptersTotal,
   matchItemToChapter, normalizeChapterKey, extractChapterSetNumber,
 } from '../../core/syllabi.js';
+import { localizeSubject, localizeChapter } from '../../core/chapterHindi.js';
 import {
   isSubjectWisePyq, compareSubjectWisePyqs, compareFullPyqs, formatCleanTestTitle,
   getMockType, parseShiftMeta,
 } from '../../core/examHelpers.js';
+import { isContentFree } from '../../core/pass.js';
 import { getEffectiveMarking, getTestQuestionCount } from '../../core/marking.js';
 import { AnimatedProgressRing, CatalogEmptyState, SculptedEmptyState } from '../../design-system/primitives.jsx';
 import { RichMathText } from '../../shared/content.jsx';
 import { formatCount } from '../../shared/testUtils.js';
 import { playTick, playChime, playSuccess } from '../../shared/sound.js';
 import { fetchDecks, loadFlashProgress, saveFlashProgress, cardKey, syncDeckProgress } from '../../data/decks.js';
+import { ULTRA_SPRINGS } from '../../ultra/motion.jsx';
 
 // ---------------------------------------------------------------------------
-// Small shared bits
+// Shared Helpers
 // ---------------------------------------------------------------------------
 
 function derivedBlockNumber(test) {
   if (typeof test?.block_number === 'number' && test.block_number > 0) return test.block_number;
   return extractChapterSetNumber(test);
-}
-
-function isFreeTest(test, blockNum) {
-  if (test?.is_free === true) return true;
-  return blockNum === 1; // Block 1 is the free starter everywhere (Phase 4 gates the rest)
 }
 
 function markingLabel(test) {
@@ -70,189 +68,412 @@ function attemptPct(attempt) {
   return Number.isFinite(v) ? Math.round(v) : null;
 }
 
-function FreeProBadge({ free }) {
+function AccessPill({ free, hasPass }) {
+  if (hasPass) {
+    return (
+      <span className="pill-mint inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold shrink-0">
+        <Check size={10} aria-hidden="true" /> PASS
+      </span>
+    );
+  }
   return free ? (
-    <span className="rv-access-badge rv-access-free shrink-0" style={{ minHeight: 26, padding: '2px 10px', fontSize: 10 }}>FREE</span>
+    <span className="pill-mint inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold shrink-0">
+      FREE
+    </span>
   ) : (
-    <span className="rv-access-badge rv-access-pro shrink-0" style={{ minHeight: 26, padding: '2px 10px', fontSize: 10 }}>
-      <Lock size={11} aria-hidden="true" /> PRO
+    <span className="rk-pill-gold inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold shrink-0">
+      <Lock size={10} aria-hidden="true" /> PASS
     </span>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Test card (shared by Blocks / PYQ / Mocks)
+// Luxury Test Card (shared by PYQs & Full Mocks)
 // ---------------------------------------------------------------------------
 
-function TestCard({ test, examName, attempts, tags = [], isFree, onStart, onViewAttempt, modeOptions }) {
+function TestCard({
+  test, examName, attempts, tags = [], isFree, hasPass,
+  contentLang = 'en', onStart, onViewAttempt, modeOptions,
+}) {
   const best = bestAttemptFor(test.id, attempts);
   const pct = attemptPct(best);
   const qCount = getTestQuestionCount(test);
   const modes = modeOptions || ['practice', 'timed'];
+  const locked = !hasPass && isFree === false;
+  const subjectLabel = test.subject ? localizeSubject(test.subject, contentLang) : null;
+  const chapterLabel = test.chapter ? localizeChapter(test.chapter, contentLang) : null;
+
   return (
-    <article className="rk-raised p-4 space-y-2.5">
-      <div className="flex items-start gap-2">
+    <article
+      className={`rk-surface p-4 sm:p-5 space-y-3 transition-all ${
+        locked ? 'border-[var(--rk-gold-border)]' : 'hover:border-[var(--rk-accent-border)]'
+      }`}
+    >
+      <div className="flex items-start justify-between gap-2.5">
         <div className="flex-1 min-w-0">
-          <h3 className="text-sm font-extrabold leading-snug break-words" style={{ color: 'var(--rk-ink)' }}>
+          <h3 className={`font-display text-sm sm:text-[15px] font-extrabold leading-snug break-words text-[var(--rk-ink)] ${contentLang === 'hi' ? 'font-hi' : ''}`}>
             {formatCleanTestTitle(test.title, examName)}
           </h3>
-          <p className="text-[11px] font-bold mt-0.5" style={{ color: 'var(--rk-muted)' }}>
-            {[qCount ? `${qCount} Qs` : null, test.duration_minutes ? `${test.duration_minutes} min` : null,
-              test.subject, test.chapter].filter(Boolean).join(' · ')}
+          <p className={`text-[11px] font-semibold mt-1 text-[var(--rk-muted)] ${contentLang === 'hi' ? 'font-hi' : ''}`}>
+            {[
+              qCount ? `${qCount} Qs` : null,
+              test.duration_minutes ? `${test.duration_minutes} min` : null,
+              subjectLabel,
+              chapterLabel,
+            ].filter(Boolean).join(' · ')}
           </p>
         </div>
-        {typeof isFree === 'boolean' ? <FreeProBadge free={isFree} /> : null}
+        {typeof isFree === 'boolean' ? <AccessPill free={isFree} hasPass={hasPass} /> : null}
       </div>
+
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="rk-chip-soft" style={{ minHeight: 26, padding: '2px 10px', fontSize: 10.5 }}>{markingLabel(test)}</span>
+        <span className="px-2.5 py-1 rounded-full text-[10.5px] font-mono-num font-bold bg-[var(--rk-surface-2)] text-[var(--rk-ink-2)] border border-[var(--rk-border)]">
+          {markingLabel(test)}
+        </span>
         {tags.filter(Boolean).map((tag) => (
-          <span key={tag} className="rk-chip-soft" style={{ minHeight: 26, padding: '2px 10px', fontSize: 10.5 }}>{tag}</span>
+          <span
+            key={tag}
+            className="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-[var(--rk-surface-2)] text-[var(--rk-muted)] border border-[var(--rk-border)]"
+          >
+            {tag}
+          </span>
         ))}
         {best && pct !== null ? (
           <button
             type="button"
             onClick={() => { playTick(); onViewAttempt?.(best); }}
-            className="rk-chip-soft rk-focus-ring"
-            style={{ minHeight: 26, padding: '2px 10px', fontSize: 10.5 }}
+            className="rk-pill-accent px-2.5 py-1 rounded-full text-[10.5px] font-mono-num font-extrabold"
             aria-label={`View scorecard, best ${pct} percent`}
           >
             Best {pct}%
           </button>
         ) : null}
       </div>
-      <div className="flex gap-2 pt-0.5">
-        {modes.includes('practice') ? (
-          <button
+
+      <div className="flex flex-wrap items-center gap-2 pt-1">
+        {locked ? (
+          <m.button
             type="button"
-            onClick={() => { playTick(); onStart?.(test, 'practice'); }}
-            className="rk-btn-secondary rk-press rk-focus-ring flex-1 min-h-[44px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5"
+            whileTap={{ scale: 0.97 }}
+            onClick={() => { playChime(); onStart?.(test, 'timed'); }}
+            className="flex-1 min-h-[42px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 px-4 shadow-md"
+            style={{
+              background: 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)',
+              color: '#07090F',
+            }}
           >
-            <BookOpen size={14} aria-hidden="true" /> Practice
-          </button>
-        ) : null}
-        {modes.includes('timed') ? (
-          <button
-            type="button"
-            onClick={() => { playTick(); onStart?.(test, 'timed'); }}
-            className="rk-btn-primary rk-press rk-focus-ring flex-1 min-h-[44px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5"
-          >
-            <Play size={14} aria-hidden="true" /> {modes.length === 1 ? 'Start' : 'Timed Sprint'}
-          </button>
-        ) : null}
+            <Crown size={14} aria-hidden="true" />
+            <span>Unlock with RankVolt Pass</span>
+          </m.button>
+        ) : (
+          <>
+            {modes.includes('practice') && (
+              <m.button
+                type="button"
+                whileTap={{ scale: 0.97 }}
+                onClick={() => { playTick(); onStart?.(test, 'practice'); }}
+                className="rk-btn-secondary flex-1 min-h-[42px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 px-3"
+              >
+                <BookOpen size={14} aria-hidden="true" /> Practice
+              </m.button>
+            )}
+            {modes.includes('timed') && (
+              <m.button
+                type="button"
+                whileTap={{ scale: 0.97 }}
+                onClick={() => { playTick(); onStart?.(test, 'timed'); }}
+                className="rk-btn-primary flex-1 min-h-[42px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 px-3"
+              >
+                <Play size={14} aria-hidden="true" /> Timed CBT
+              </m.button>
+            )}
+          </>
+        )}
       </div>
     </article>
   );
 }
 
-function EmptyCard({ isOwner, onOpenOwnerStudio }) {
-  return (
-    <div className="rk-raised">
-      <CatalogEmptyState isOwner={isOwner} onOpenOwnerStudio={onOpenOwnerStudio} />
-    </div>
-  );
+// ---------------------------------------------------------------------------
+// Exam Workspace Root
+// ---------------------------------------------------------------------------
+
+function mapInitialPillar(innerTab, initialFolder) {
+  if (innerTab === 'notes') return 'notes';
+  if (innerTab === 'cards' || innerTab === 'flashcards') return 'cards';
+  if (innerTab === 'pyq' || innerTab === 'pyqs') return 'pyqs';
+  if (innerTab === 'full' || innerTab === 'mocks') return 'mocks';
+  if (innerTab === 'blocks') return 'blocks';
+  if (initialFolder === 'pyq') return 'pyqs';
+  if (initialFolder === 'full') return 'mocks';
+  return 'blocks';
 }
 
-// ---------------------------------------------------------------------------
-// Workspace shell
-// ---------------------------------------------------------------------------
-
-const PILLARS = [
-  { id: 'blocks', label: 'Blocks', icon: Layers },
-  { id: 'pyq', label: 'PYQ Vault', icon: BookOpen },
-  { id: 'mocks', label: 'Full Mocks', icon: FileText },
-  { id: 'notes', label: 'Notes', icon: ScrollText },
-  { id: 'cards', label: 'Flashcards', icon: Sparkles },
-];
-
 export function ExamWorkspace({
-  exam, registerBackHandler, onBackDepthChange,
-  tests = [], notes = [], attempts = [], bookmarkedNotes = [], revisedNotes = [],
-  catalogEmpty = false, isOwner = false, onOpenOwnerStudio,
-  onToggleBookmark, onToggleRevised, showToast,
-  innerTab = 'mock', setInnerTab, initialFolder, externalJump = null,
-  activeNoteId, setActiveNoteId,
-  onBack, onStartTest, onViewAttempt, onNoteReadComplete, onRequestContentAccess,
+  exam,
+  tests = [],
+  notes = [],
+  attempts = [],
+  bookmarkedNotes = [],
+  revisedNotes = [],
+  catalogEmpty = false,
+  isOwner = false,
+  hasPass = false,
+  passSettings,
+  contentLang = 'en',
+  onOpenPass,
+  onOpenOwnerStudio,
+  innerTab = 'mock',
+  setInnerTab,
+  initialFolder = null,
+  activeNoteId,
+  setActiveNoteId,
+  onBack,
+  onStartTest,
+  onViewAttempt,
+  onRequestContentAccess,
+  onToggleBookmark,
+  onToggleRevised,
+  onNoteReadComplete,
+  onNotify,
+  externalJump = null,
+  registerBackHandler,
+  onBackDepthChange,
+  showToast,
 }) {
-  const [folder, setFolder] = useState(initialFolder === 'full' ? 'full' : 'chapter');
-  const [blockJump, setBlockJump] = useState(null); // {subject, slug} from Notes "Practice this chapter"
-  // Scorecard radar deep-link (Phase 3): land on Blocks at a subject/chapter.
+  const [pillar, setPillar] = useState(() => mapInitialPillar(innerTab, initialFolder));
+  const [selectedSubject, setSelectedSubject] = useState(null);
+  const [selectedChapter, setSelectedChapter] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [decks, setDecks] = useState([]);
+  const [decksLoading, setDecksLoading] = useState(false);
+
+  const papers = useMemo(() => (exam?.id ? (PAPERS[exam.id] || []) : []), [exam?.id]);
+  const [paperId, setPaperId] = useState(papers[0]?.id || null);
+
   useEffect(() => {
-    if (externalJump?.subject && (!externalJump.examId || externalJump.examId === exam?.id)) {
-      setFolder('chapter');
-      setBlockJump({ subject: externalJump.subject, slug: externalJump.slug || null });
-    }
-  }, [externalJump, exam?.id]);
-  const pillar = innerTab === 'notes' ? 'notes'
-    : innerTab === 'cards' ? 'cards'
-    : innerTab === 'pyq' ? 'pyq'
-    : folder === 'full' ? 'mocks' : 'blocks';
+    setPaperId(papers[0]?.id || null);
+    setSelectedSubject(null);
+    setSelectedChapter(null);
+    setSearchQuery('');
+  }, [exam?.id, papers]);
 
-  const registry = useMemo(() => getChapterRegistryForExam(exam?.id), [exam?.id]);
-  const totalChapters = useMemo(() => getRegistryChaptersTotal(registry), [registry]);
+  useEffect(() => {
+    setPillar(mapInitialPillar(innerTab, initialFolder));
+  }, [innerTab, initialFolder]);
 
-  const chapterTests = useMemo(
-    () => tests.filter((t) => t.category === 'Mock' && getMockType(t) !== 'full' && t.content_type !== 'mock_full'),
-    [tests]
+  useEffect(() => {
+    if (!externalJump?.nonce) return;
+    const p = externalJump.pillar || 'blocks';
+    setPillar(p);
+    if (externalJump.subject) setSelectedSubject(externalJump.subject);
+    if (externalJump.chapter) setSelectedChapter(externalJump.chapter);
+    else if (p === 'blocks') setSelectedChapter(null);
+  }, [externalJump]);
+
+  useEffect(() => {
+    if (!exam?.id) return;
+    let alive = true;
+    setDecksLoading(true);
+    fetchDecks(exam.id).then((list) => {
+      if (alive) { setDecks(list); setDecksLoading(false); }
+    });
+    return () => { alive = false; };
+  }, [exam?.id]);
+
+  const activePaper = useMemo(
+    () => papers.find((p) => p.id === paperId) || papers[0] || null,
+    [papers, paperId]
   );
-  const pyqTests = useMemo(() => tests.filter((t) => t.category === 'PYQ'), [tests]);
-  const fullMocks = useMemo(
-    () => tests.filter((t) => t.content_type === 'mock_full' || (t.category === 'Mock' && getMockType(t) === 'full')),
-    [tests]
+
+  const paperTests = useMemo(() => {
+    if (!activePaper) return tests;
+    const paperSubjects = new Set(activePaper.subjects || []);
+    return tests.filter((t) => !t.subject || paperSubjects.has(t.subject));
+  }, [tests, activePaper]);
+
+  const chapterTests = useMemo(() => paperTests.filter((t) => getMockType(t) === 'chapter'), [paperTests]);
+  const fullMocks = useMemo(() => paperTests.filter((t) => getMockType(t) === 'full'), [paperTests]);
+  const pyqTests = useMemo(() => paperTests.filter((t) => getMockType(t) === 'pyq'), [paperTests]);
+
+  const registry = useMemo(() => {
+    const raw = exam?.id ? getChapterRegistryForExam(exam.id) : null;
+    if (!raw || !Array.isArray(raw.subjects)) return { subjects: [], totalChapters: 0 };
+    if (!activePaper?.subjects?.length) return raw;
+    const allowed = new Set(activePaper.subjects.map((s) => String(s).toLowerCase()));
+    const filteredSubs = raw.subjects.filter((s) => allowed.has(String(s.name).toLowerCase()));
+    return {
+      ...raw,
+      subjects: filteredSubs.length > 0 ? filteredSubs : raw.subjects,
+    };
+  }, [exam?.id, activePaper]);
+
+  const totalChapters = getRegistryChaptersTotal(registry);
+
+  const completedTestIds = useMemo(
+    () => new Set((attempts || []).map((a) => a.testId).filter(Boolean)),
+    [attempts]
   );
+  const completedCount = useMemo(
+    () => tests.filter((t) => completedTestIds.has(t.id)).length,
+    [tests, completedTestIds]
+  );
+  const masteryPct = tests.length > 0 ? Math.round((completedCount / tests.length) * 100) : 0;
 
-  const completedCount = useMemo(() => {
-    const done = new Set((attempts || []).map((a) => a.testId));
-    return tests.filter((t) => done.has(t.id)).length;
-  }, [tests, attempts]);
-  const completionPct = tests.length > 0 ? Math.round((completedCount / tests.length) * 100) : 0;
+  // Back-button integration (Android / browser)
+  const depth = (pillar === 'blocks' && selectedChapter ? 1 : 0) + (pillar === 'notes' && activeNoteId ? 1 : 0);
+  useEffect(() => { onBackDepthChange?.(depth); }, [depth, onBackDepthChange]);
+  useEffect(() => {
+    if (!registerBackHandler) return undefined;
+    return registerBackHandler(() => {
+      if (pillar === 'notes' && activeNoteId) { setActiveNoteId?.(null); return true; }
+      if (pillar === 'blocks' && selectedChapter) { setSelectedChapter(null); return true; }
+      return false;
+    });
+  }, [registerBackHandler, pillar, activeNoteId, selectedChapter, setActiveNoteId]);
 
-  const goPillar = (id) => {
+  if (!exam) return null;
+
+  const isComingSoon = exam.status === 'coming_soon';
+  const selectPillar = (id) => {
     playTick();
-    if (id === 'blocks') { setFolder('chapter'); setInnerTab?.('mock'); }
-    else if (id === 'mocks') { setFolder('full'); setInnerTab?.('mock'); }
-    else if (id === 'pyq') setInnerTab?.('pyq');
-    else if (id === 'notes') setInnerTab?.('notes');
-    else if (id === 'cards') setInnerTab?.('cards');
+    setPillar(id);
+    setSelectedChapter(null);
+    setInnerTab?.(id);
   };
-
-  const pillarCounts = {
-    blocks: chapterTests.length,
-    pyq: pyqTests.length,
-    mocks: fullMocks.length,
-    notes: notes.length,
-    cards: null,
-  };
-  const pillarLabel = (p) => (pillarCounts[p.id] !== null ? `${p.label} (${pillarCounts[p.id]})` : p.label);
 
   return (
-    <div className="rv-exam-workspace space-y-4">
-      {/* Header */}
-      <header className="rv-workspace-header rk-raised p-4 flex items-start gap-3">
-        <button
-          type="button"
-          onClick={() => { playTick(); onBack?.(); }}
-          aria-label="Back to Home"
-          className="rk-btn-secondary rk-press rk-focus-ring w-11 h-11 rounded-full flex items-center justify-center shrink-0"
-        >
-          <ChevronLeft size={19} />
-        </button>
-        <div className="flex-1 min-w-0">
-          <h1 className="font-display text-xl font-extrabold leading-tight break-words" style={{ color: 'var(--rk-ink)' }}>
-            {exam?.name}
-          </h1>
-          <p className="text-[11px] font-bold leading-snug mt-0.5 break-words" style={{ color: 'var(--rk-muted)' }}>
-            {registry?.patternTag || exam?.tagline || exam?.fullName}
-          </p>
-          <p className="text-[11px] mt-1" style={{ color: 'var(--rk-muted)' }}>
-            {completedCount}/{tests.length} papers completed{totalChapters ? ` · ${totalChapters} chapters` : ''}
-          </p>
+    <div className="max-w-5xl mx-auto px-3 sm:px-6 pt-3 pb-10 space-y-5">
+      {/* ============================================================
+          LUXURY EXAM HERO HEADER (Platinum Sapphire / NOVA Obsidian)
+         ============================================================ */}
+      <header
+        className="rk-foil-slab p-5 sm:p-6 relative overflow-hidden"
+        style={{ backgroundColor: '#070B14', color: '#FAF8F4' }}
+      >
+        <img
+          src="/art/platinum-summit-diorama.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none select-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background: 'linear-gradient(125deg, rgba(6,10,20,0.95) 0%, rgba(14,24,48,0.84) 55%, rgba(6,9,16,0.94) 100%)',
+          }}
+        />
+
+        <div className="relative z-10 flex flex-wrap items-center gap-4">
+          <button
+            type="button"
+            onClick={() => { playTick(); onBack?.(); }}
+            aria-label="Back to Home"
+            className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-white/10 text-white border border-white/15 hover:bg-white/15 transition-colors"
+          >
+            <ChevronLeft size={19} aria-hidden="true" />
+          </button>
+
+          <div className="flex-1 min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-mono-num font-extrabold uppercase tracking-[0.18em] text-[#FAEAAC]">
+                {exam.category || 'OFFICER EXAM'} · {exam.pattern || 'CBT'}
+              </span>
+              {contentLang === 'hi' && (
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-hi font-extrabold bg-[#E6BE73]/20 text-[#FAEAAC] border border-[#E6BE73]/40">
+                  हिंदी Content Mode
+                </span>
+              )}
+              {hasPass ? (
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35">
+                  PASS UNLOCKED
+                </span>
+              ) : (
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold bg-white/10 text-[#C3CBE0] border border-white/15">
+                  FREE STARTER
+                </span>
+              )}
+            </div>
+            <h1 className="font-display text-xl sm:text-2xl font-extrabold truncate text-white">
+              {exam.name}
+            </h1>
+            <p className="text-xs font-medium text-[#B8C2D8] truncate">
+              {totalChapters > 0 ? `${totalChapters} chapters · ` : ''}
+              {formatCount(tests.length, 'paper')} · {formatCount(notes.length, 'short note')} · {formatCount(decks.length, 'flashcard deck')}
+            </p>
+          </div>
+
+          <AnimatedProgressRing
+            value={masteryPct}
+            size={62}
+            stroke={5}
+            color="#E6BE73"
+            label={`${masteryPct}%`}
+          />
         </div>
-        <AnimatedProgressRing percentage={completionPct} size={52} strokeWidth={5} label="" />
+
+        {/* Non-Pass Motivation Strip right inside Study Workspace */}
+        {!hasPass && onOpenPass && (
+          <div className="relative z-10 mt-4 pt-3.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-[11px] sm:text-xs text-[#C8D1E6]">
+              <strong className="text-[#FAEAAC]">Free Starter:</strong> First 5 chapters Set 1, 1 Full Mock, 1 PYQ, 5 Chapter Notes &amp; Starter Flashcards unlocked.
+            </p>
+            <button
+              type="button"
+              onClick={() => { playChime(); onOpenPass(); }}
+              className="min-h-[34px] px-3.5 rounded-full text-[11px] font-extrabold inline-flex items-center gap-1.5 shrink-0 shadow-md"
+              style={{
+                background: 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)',
+                color: '#07090F',
+              }}
+            >
+              <Crown size={12} /> Unlock All · ₹{passSettings?.price3m || 99}
+            </button>
+          </div>
+        )}
       </header>
 
-      {/* Pillar tabs */}
-      <nav className="rk-exam-switcher" aria-label="Study pillars">
-        {PILLARS.map((p) => {
+      {/* Multi-paper switch (NDA Math/GAT, CDS English/GK/Maths) */}
+      {papers.length > 1 ? (
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Exam papers">
+          {papers.map((p) => {
+            const active = activePaper?.id === p.id;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => { playTick(); setPaperId(p.id); setSelectedSubject(null); setSelectedChapter(null); }}
+                className={`min-h-[40px] px-4 rounded-full text-xs font-extrabold transition-all border ${
+                  active
+                    ? 'rk-btn-primary border-transparent'
+                    : 'bg-[var(--rk-surface-1)] text-[var(--rk-ink-2)] border-[var(--rk-border-strong)] hover:border-[var(--rk-accent)]'
+                }`}
+              >
+                {p.name}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+
+      {/* ============================================================
+          5 LUXURY PILLAR TABS
+         ============================================================ */}
+      <div
+        role="tablist"
+        aria-label="Study pillars"
+        className="rk-surface p-1.5 grid grid-cols-5 gap-1.5"
+      >
+        {[
+          { id: 'blocks', label: `Blocks (${chapterTests.length})`, icon: Layers },
+          { id: 'pyqs',   label: `PYQ Vault (${pyqTests.length})`,  icon: ScrollText },
+          { id: 'mocks',  label: `Full Mocks (${fullMocks.length})`, icon: FileText },
+          { id: 'notes',  label: `Notes (${notes.length})`,         icon: BookOpen },
+          { id: 'cards',  label: `Flashcards (${decks.length})`,    icon: Sparkles },
+        ].map((p) => {
           const Icon = p.icon;
           const active = pillar === p.id;
           return (
@@ -261,410 +482,481 @@ export function ExamWorkspace({
               type="button"
               role="tab"
               aria-selected={active}
-              data-active={active ? 'true' : undefined}
-              onClick={() => goPillar(p.id)}
-              className="rk-exam-chip rk-focus-ring inline-flex items-center gap-1.5"
+              onClick={() => selectPillar(p.id)}
+              className={`min-h-[46px] rounded-[16px] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 text-[10.5px] sm:text-xs font-extrabold transition-all ${
+                active
+                  ? 'rk-btn-primary shadow-md'
+                  : 'text-[var(--rk-muted)] hover:text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'
+              }`}
             >
-              <Icon size={15} aria-hidden="true" /> {pillarLabel(p)}
+              <Icon size={14} aria-hidden="true" className="shrink-0" />
+              <span className="truncate max-w-full">{p.label}</span>
             </button>
           );
         })}
-      </nav>
+      </div>
 
-      {pillar === 'blocks' && (
+      {/* Coming-soon exam banner */}
+      {isComingSoon ? (
+        <section className="rk-surface p-6 text-center space-y-3">
+          <span className="rk-pill-gold px-3 py-1 rounded-full text-[11px] font-extrabold inline-block">COMING SOON</span>
+          <h2 className="font-display text-lg font-extrabold text-[var(--rk-ink)]">
+            {exam.name} papers are in quality review
+          </h2>
+          <p className="text-xs font-medium max-w-md mx-auto text-[var(--rk-muted)]">
+            We only publish after verifying official marking, PYQ accuracy, and bilingual formatting.
+          </p>
+          <button type="button" onClick={() => { playTick(); onNotify?.(); }} className="rk-btn-primary min-h-[44px] px-6 text-xs">
+            Notify me when live
+          </button>
+        </section>
+      ) : null}
+
+      {/* ============================================================
+          ACTIVE PILLAR BODY
+         ============================================================ */}
+      {!isComingSoon && pillar === 'blocks' ? (
         <BlocksPillar
-          key={blockJump ? `${blockJump.subject}|${blockJump.slug}` : 'blocks'}
-          initialSubject={blockJump?.subject || null} initialSlug={blockJump?.slug || null}
-          exam={exam} registry={registry} tests={chapterTests} attempts={attempts}
-          registerBackHandler={registerBackHandler} onBackDepthChange={onBackDepthChange}
-          isOwner={isOwner} onOpenOwnerStudio={onOpenOwnerStudio}
-          onStartTest={onStartTest} onViewAttempt={onViewAttempt} showToast={showToast}
+          exam={exam}
+          registry={registry}
+          tests={chapterTests}
+          attempts={attempts}
+          hasPass={hasPass}
+          contentLang={contentLang}
+          selectedSubject={selectedSubject}
+          setSelectedSubject={setSelectedSubject}
+          selectedChapter={selectedChapter}
+          setSelectedChapter={setSelectedChapter}
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          catalogEmpty={catalogEmpty}
+          isOwner={isOwner}
+          onOpenOwnerStudio={onOpenOwnerStudio}
+          onStartTest={onStartTest}
+          onViewAttempt={onViewAttempt}
         />
-      )}
-      {pillar === 'pyq' && (
+      ) : null}
+
+      {!isComingSoon && pillar === 'pyqs' ? (
         <PyqVault
-          exam={exam} tests={pyqTests} attempts={attempts}
-          isOwner={isOwner} onOpenOwnerStudio={onOpenOwnerStudio}
-          onStartTest={onStartTest} onViewAttempt={onViewAttempt}
+          exam={exam}
+          tests={pyqTests}
+          attempts={attempts}
+          hasPass={hasPass}
+          contentLang={contentLang}
+          catalogEmpty={catalogEmpty}
+          isOwner={isOwner}
+          onOpenOwnerStudio={onOpenOwnerStudio}
+          onStartTest={onStartTest}
+          onViewAttempt={onViewAttempt}
         />
-      )}
-      {pillar === 'mocks' && (
+      ) : null}
+
+      {!isComingSoon && pillar === 'mocks' ? (
         <MockList
-          exam={exam} tests={fullMocks} attempts={attempts}
-          isOwner={isOwner} onOpenOwnerStudio={onOpenOwnerStudio}
-          onStartTest={onStartTest} onViewAttempt={onViewAttempt}
+          exam={exam}
+          tests={fullMocks}
+          attempts={attempts}
+          hasPass={hasPass}
+          contentLang={contentLang}
+          catalogEmpty={catalogEmpty}
+          isOwner={isOwner}
+          onOpenOwnerStudio={onOpenOwnerStudio}
+          onStartTest={onStartTest}
+          onViewAttempt={onViewAttempt}
         />
-      )}
-      {pillar === 'notes' && (
+      ) : null}
+
+      {!isComingSoon && pillar === 'notes' ? (
         <NotesPillar
-          exam={exam} registry={registry} notes={notes}
-          bookmarkedNotes={bookmarkedNotes} revisedNotes={revisedNotes}
-          activeNoteId={activeNoteId} setActiveNoteId={setActiveNoteId}
-          registerBackHandler={registerBackHandler} onBackDepthChange={onBackDepthChange}
-          isOwner={isOwner} onOpenOwnerStudio={onOpenOwnerStudio}
-          onToggleBookmark={onToggleBookmark} onToggleRevised={onToggleRevised}
-          onNoteReadComplete={onNoteReadComplete}
+          exam={exam}
+          notes={notes}
+          registry={registry}
+          bookmarkedNotes={bookmarkedNotes}
+          revisedNotes={revisedNotes}
+          activeNoteId={activeNoteId}
+          setActiveNoteId={setActiveNoteId}
+          hasPass={hasPass}
+          contentLang={contentLang}
           onRequestContentAccess={onRequestContentAccess}
-          onPracticeChapter={(subjectName, slug) => {
-            setBlockJump({ subject: subjectName, slug });
-            setFolder('chapter');
-            setInnerTab?.('mock');
-          }}
+          onToggleBookmark={onToggleBookmark}
+          onToggleRevised={onToggleRevised}
+          onNoteReadComplete={onNoteReadComplete}
+          catalogEmpty={catalogEmpty}
+          isOwner={isOwner}
+          onOpenOwnerStudio={onOpenOwnerStudio}
         />
-      )}
-      {pillar === 'cards' && (
-        <FlashcardsPillar exam={exam} showToast={showToast} onRequestContentAccess={onRequestContentAccess} />
-      )}
+      ) : null}
+
+      {!isComingSoon && pillar === 'cards' ? (
+        <FlashcardsPillar
+          exam={exam}
+          decks={decks}
+          loading={decksLoading}
+          hasPass={hasPass}
+          contentLang={contentLang}
+          onRequestContentAccess={onRequestContentAccess}
+          showToast={showToast}
+        />
+      ) : null}
     </div>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Pillar 1 — Chapter-wise 20-Q Blocks
+// Pillar 1: Chapter-Wise 20-Q Blocks (Mastery Ladder + Bilingual Chapters)
 // ---------------------------------------------------------------------------
 
 function BlocksPillar({
-  exam, registry, tests, attempts, registerBackHandler, onBackDepthChange,
-  isOwner, onOpenOwnerStudio, onStartTest, onViewAttempt,
-  initialSubject = null, initialSlug = null,
+  exam, registry, tests, attempts, hasPass, contentLang,
+  selectedSubject, setSelectedSubject, selectedChapter, setSelectedChapter,
+  searchQuery, setSearchQuery, catalogEmpty, isOwner, onOpenOwnerStudio,
+  onStartTest, onViewAttempt,
 }) {
-  const [mode, setMode] = useState('practice'); // 'practice' | 'sprint'
-  const [subject, setSubject] = useState(initialSubject);
-  const [chapterSlug, setChapterSlug] = useState(initialSlug);
-  const [search, setSearch] = useState('');
-
-  useEffect(() => {
-    onBackDepthChange?.(chapterSlug ? 2 : subject ? 1 : 0);
-    if (!registerBackHandler) return undefined;
-    return registerBackHandler(() => {
-      if (chapterSlug) { setChapterSlug(null); return true; }
-      if (subject) { setSubject(null); return true; }
-      return false;
-    });
-  }, [chapterSlug, subject, registerBackHandler, onBackDepthChange]);
-
-  const matchesChapter = (test, chapterObj, subjectName) => matchItemToChapter(test, chapterObj, subjectName);
-
-  const chapterBlocks = useMemo(() => {
-    if (!registry) return [];
-    return registry.subjects.map((s) => {
-      const chapters = s.chapters.map((ch) => {
-        const items = tests.filter((t) => matchesChapter(t, ch, s.name));
-        const doneIds = new Set(attempts.filter((a) => items.some((t) => t.id === a.testId)).map((a) => a.testId));
-        return { ...ch, items, doneCount: doneIds.size };
-      });
-      return { ...s, chapters, doneCount: chapters.reduce((a, c) => a + c.doneCount, 0) };
-    });
-  }, [registry, tests, attempts]);
-
-  const activeSubject = chapterBlocks.find((s) => s.name === subject) || null;
-  const activeChapter = activeSubject?.chapters.find((c) => c.slug === chapterSlug) || null;
-
-  // Tests that match no registry chapter (safety net for ad-hoc deploys)
-  const unmatched = useMemo(() => {
-    if (!registry) return tests;
-    return tests.filter((t) => !registry.subjects.some((s) => s.chapters.some((c) => matchesChapter(t, c, s.name))));
-  }, [registry, tests]);
-
-  const modeToggle = (
-    <div className="rk-inset rounded-full p-1 grid grid-cols-2 gap-1" role="tablist" aria-label="Block mode">
-      {[['practice', 'Practice', 'Instant solutions'], ['sprint', 'Timed Sprint', 'Race the clock']].map(([id, label]) => (
-        <button
-          key={id} type="button" role="tab" aria-selected={mode === id}
-          onClick={() => { playTick(); setMode(id); }}
-          className="rk-press rk-focus-ring min-h-[44px] rounded-full text-xs font-extrabold"
-          style={mode === id ? { background: 'var(--rk-action)', color: 'var(--rk-action-text)' } : { color: 'var(--rk-muted)' }}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
+  const subjectEntries = useMemo(
+    () => (Array.isArray(registry?.subjects) ? registry.subjects : []),
+    [registry]
+  );
+  const subjects = useMemo(() => subjectEntries.map((s) => s.name), [subjectEntries]);
+  const activeSubjectObj = useMemo(
+    () => subjectEntries.find((s) => s.name === selectedSubject) || subjectEntries[0] || null,
+    [subjectEntries, selectedSubject]
+  );
+  const activeSubject = activeSubjectObj?.name || null;
+  const chapters = useMemo(
+    () => (Array.isArray(activeSubjectObj?.chapters) ? activeSubjectObj.chapters : []),
+    [activeSubjectObj]
   );
 
-  if (activeChapter && activeSubject) {
-    const ladderRows = CHAPTER_SET_LADDER.map((step) => {
-      const test = activeChapter.items.find((t) => derivedBlockNumber(t) === step.num);
-      return { step, test };
+  const byChapter = useMemo(() => {
+    const map = new Map();
+    for (const chObj of chapters) map.set(chObj.slug || normalizeChapterKey(chObj.name), []);
+    for (const t of tests) {
+      if (activeSubject && t.subject && normalizeChapterKey(t.subject) !== normalizeChapterKey(activeSubject)) continue;
+      const matched = chapters.find((chObj) => matchItemToChapter(t, chObj, activeSubject));
+      if (matched) {
+        const key = matched.slug || normalizeChapterKey(matched.name);
+        if (!map.has(key)) map.set(key, []);
+        map.get(key).push(t);
+      }
+    }
+    for (const [, list] of map) list.sort((a, b) => derivedBlockNumber(a) - derivedBlockNumber(b));
+    return map;
+  }, [chapters, tests, activeSubject]);
+
+  const filteredChapters = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const withIdx = chapters.map((chObj, idx) => ({ chObj, name: chObj.name, key: chObj.slug || normalizeChapterKey(chObj.name), idx }));
+    if (!q) return withIdx;
+    return withIdx.filter(({ name }) => {
+      const hiName = localizeChapter(name, 'hi').toLowerCase();
+      return name.toLowerCase().includes(q) || hiName.includes(q);
     });
-    const extraBlocks = activeChapter.items.filter((t) => {
-      const n = derivedBlockNumber(t);
-      return !(n >= 1 && n <= 5);
-    });
-    return (
-      <section className="space-y-3" aria-label={`${activeChapter.name} blocks`}>
-        <button type="button" onClick={() => { playTick(); setChapterSlug(null); }} className="rk-btn-secondary rk-press rk-focus-ring min-h-[44px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5">
-          <ChevronLeft size={15} aria-hidden="true" /> {activeSubject.name}
-        </button>
-        <div>
-          <h2 className="font-display text-lg font-extrabold break-words" style={{ color: 'var(--rk-ink)' }}>{activeChapter.name}</h2>
-          <p className="text-[11px] font-bold mt-0.5" style={{ color: 'var(--rk-muted)' }}>
-            20-question blocks · {activeChapter.doneCount} completed · {mode === 'practice' ? 'Practice mode — solutions after every answer' : 'Timed Sprint — full clock, race mode'}
-          </p>
-        </div>
-        {modeToggle}
-        {ladderRows.map(({ step, test }) => {
-          if (!test) {
-            return (
-              <div key={step.num} className="rk-inset p-4 flex items-center gap-3 opacity-80">
-                <span className="font-mono-num text-sm font-extrabold w-8 shrink-0" style={{ color: 'var(--rk-muted)' }}>B{step.num}</span>
-                <span className="flex-1 min-w-0">
-                  <span className="block text-sm font-extrabold" style={{ color: 'var(--rk-ink)' }}>Block {step.num} · {step.level}</span>
-                  <span className="block text-[11px]" style={{ color: 'var(--rk-muted)' }}>Coming soon</span>
-                </span>
-                <FreeProBadge free={step.num === 1} />
-              </div>
-            );
-          }
-          const best = bestAttemptFor(test.id, attempts);
-          const pct = attemptPct(best);
-          return (
-            <div key={step.num} className="space-y-1.5">
-              <p className="text-[11px] font-extrabold px-1" style={{ color: 'var(--rk-muted)' }}>
-                Block {step.num} · {step.level}
-                {pct !== null ? ` · best ${pct}%${pct >= 70 ? ' · mastered' : ''}` : ''}
-              </p>
-              <TestCard
-                test={test} examName={exam?.name} attempts={attempts}
-                isFree={isFreeTest(test, step.num)}
-                modeOptions={mode === 'practice' ? ['practice'] : ['timed']}
-                onStart={onStartTest} onViewAttempt={onViewAttempt}
-                tags={[]}
-              />
-            </div>
-          );
-        })}
-        {extraBlocks.map((test) => (
-          <TestCard key={test.id} test={test} examName={exam?.name} attempts={attempts} isFree={test.is_free === true}
-            modeOptions={mode === 'practice' ? ['practice'] : ['timed']} onStart={onStartTest} onViewAttempt={onViewAttempt} />
-        ))}
-        {activeChapter.items.length === 0 ? <EmptyCard isOwner={isOwner} onOpenOwnerStudio={onOpenOwnerStudio} /> : null}
-      </section>
-    );
+  }, [chapters, searchQuery]);
+
+  if (catalogEmpty && tests.length === 0 && chapters.length === 0) {
+    return <CatalogEmptyState isOwner={isOwner} onOpenOwnerStudio={onOpenOwnerStudio} />;
   }
 
-  if (activeSubject) {
-    const q = search.trim().toLowerCase();
-    const visible = activeSubject.chapters.filter((c) => !q || c.name.toLowerCase().includes(q) || normalizeChapterKey(c.name).includes(normalizeChapterKey(q)));
+  // ---- Inside a specific chapter: show the 20-Q Mastery Ladder (Sets 1–5) ----
+  if (selectedChapter) {
+    const selKey = normalizeChapterKey(typeof selectedChapter === 'string' ? selectedChapter : selectedChapter.name);
+    const chapterIndex = Math.max(0, chapters.findIndex((c) => normalizeChapterKey(c.name) === selKey || c.slug === selectedChapter));
+    const activeChObj = chapters[chapterIndex] || { name: String(selectedChapter), slug: selKey };
+    const chapterName = activeChObj.name;
+    const chapterNum = chapterIndex + 1;
+    const chTests = byChapter.get(activeChObj.slug || normalizeChapterKey(chapterName)) || [];
+    const byBlock = new Map();
+    for (const t of chTests) {
+      const bn = derivedBlockNumber(t);
+      if (!byBlock.has(bn)) byBlock.set(bn, t);
+    }
+    const maxBlock = Math.max(CHAPTER_SET_LADDER.length, ...Array.from(byBlock.keys()));
+    const ladder = [];
+    for (let b = 1; b <= maxBlock; b += 1) {
+      const meta = CHAPTER_SET_LADDER[b - 1] || { set: b, name: `Block ${b}`, level: 'Mastery', tone: 'gold' };
+      ladder.push({ num: b, meta, test: byBlock.get(b) || null });
+    }
+    const localizedTitle = localizeChapter(chapterName, contentLang);
+
     return (
-      <section className="space-y-3" aria-label={`${activeSubject.name} chapters`}>
-        <button type="button" onClick={() => { playTick(); setSubject(null); }} className="rk-btn-secondary rk-press rk-focus-ring min-h-[44px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5">
-          <ChevronLeft size={15} aria-hidden="true" /> All subjects
-        </button>
-        <div>
-          <h2 className="font-display text-lg font-extrabold" style={{ color: 'var(--rk-ink)' }}>{activeSubject.name}</h2>
-          <p className="text-[11px] font-bold mt-0.5" style={{ color: 'var(--rk-muted)' }}>{activeSubject.chapters.length} chapters · pick a chapter to open its 20-Q blocks</p>
-        </div>
-        <div className="rk-inset rounded-full flex items-center gap-2 px-4 min-h-[48px]">
-          <Search size={16} style={{ color: 'var(--rk-muted)' }} aria-hidden="true" />
-          <input
-            value={search} onChange={(e) => setSearch(e.target.value)}
-            placeholder={`Search ${activeSubject.name} chapters…`} aria-label="Search chapters"
-            className="flex-1 min-w-0 bg-transparent outline-none text-sm font-bold"
-            style={{ color: 'var(--rk-ink)' }}
-          />
-        </div>
-        <div className="space-y-2">
-          {visible.map((ch) => (
-            <button
-              key={ch.slug} type="button"
-              onClick={() => { playTick(); setChapterSlug(ch.slug); }}
-              className="rk-press rk-focus-ring rk-raised w-full p-4 flex items-center gap-3 text-left min-h-[64px]"
-              aria-label={`${ch.name}, ${ch.doneCount} blocks completed`}
-            >
-              <span className="flex-1 min-w-0">
-                <span className="block text-sm font-extrabold break-words" style={{ color: 'var(--rk-ink)' }}>{ch.name}</span>
-                <span className="block text-[11px] mt-0.5" style={{ color: 'var(--rk-muted)' }}>
-                  {[ch.priority ? `${ch.priority} priority` : null, ch.pyqs || null, `${ch.doneCount} blocks done`].filter(Boolean).join(' · ')}
-                </span>
-              </span>
-              <ChevronRight size={17} style={{ color: 'var(--rk-muted)' }} aria-hidden="true" />
-            </button>
-          ))}
-          {visible.length === 0 ? <EmptyCard isOwner={isOwner} onOpenOwnerStudio={onOpenOwnerStudio} /> : null}
-        </div>
-      </section>
-    );
-  }
-
-  return (
-    <section className="space-y-3" aria-label="Chapter blocks">
-      <div className="flex items-end justify-between gap-3 px-1">
-        <div>
-          <h2 className="font-display text-lg font-extrabold" style={{ color: 'var(--rk-ink)' }}>Chapter-Wise 20-Q Blocks</h2>
-          <p className="text-[11px] font-bold mt-0.5" style={{ color: 'var(--rk-muted)' }}>
-            Bite-size mastery ladder · Block 1 free in every chapter
-          </p>
-        </div>
-      </div>
-      {modeToggle}
-      <div className="grid sm:grid-cols-2 gap-3">
-        {chapterBlocks.map((s) => {
-          const live = s.chapters.filter((c) => c.items.length > 0).length;
-          return (
-            <button
-              key={s.name} type="button"
-              onClick={() => { playTick(); setSubject(s.name); }}
-              className="rk-press rk-focus-ring rk-raised w-full p-4 text-left min-h-[96px] flex flex-col gap-1"
-              aria-label={`${s.name}, ${s.chapters.length} chapters`}
-            >
-              <span className="font-display text-[15px] font-extrabold break-words" style={{ color: 'var(--rk-ink)' }}>{s.name}</span>
-              <span className="text-[11px] font-bold" style={{ color: 'var(--rk-muted)' }}>
-                {live > 0 ? `${live}/${s.chapters.length} chapters live · ${s.doneCount} blocks done` : `${s.chapters.length} chapters · blocks coming soon`}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-      {chapterBlocks.length === 0 ? <EmptyCard isOwner={isOwner} onOpenOwnerStudio={onOpenOwnerStudio} /> : null}
-      {unmatched.length > 0 ? (
-        <div className="space-y-2 pt-1">
-          <h3 className="text-xs font-extrabold uppercase tracking-[0.14em] px-1" style={{ color: 'var(--rk-muted)' }}>More sets</h3>
-          {unmatched.map((test) => (
-            <TestCard key={test.id} test={test} examName={exam?.name} attempts={attempts} isFree={test.is_free === true}
-              modeOptions={mode === 'practice' ? ['practice'] : ['timed']} onStart={onStartTest} onViewAttempt={onViewAttempt} />
-          ))}
-        </div>
-      ) : null}
-    </section>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Pillar 2 — PYQ Vault
-// ---------------------------------------------------------------------------
-
-function PyqVault({ exam, tests, attempts, isOwner, onOpenOwnerStudio, onStartTest, onViewAttempt }) {
-  const [folder, setFolder] = useState('full');
-  const [year, setYear] = useState('All');
-  const [subject, setSubject] = useState(null);
-
-  const fullList = useMemo(() => tests.filter((t) => !isSubjectWisePyq(t)).sort(compareFullPyqs), [tests]);
-  const subjectList = useMemo(() => tests.filter((t) => isSubjectWisePyq(t)).sort(compareSubjectWisePyqs), [tests]);
-  const years = useMemo(() => {
-    const set = new Set();
-    fullList.forEach((t) => { const y = t.year || Math.floor((parseShiftMeta(t).dateStamp || 0) / 10000); if (y) set.add(y); });
-    return ['All', ...[...set].sort((a, b) => b - a)];
-  }, [fullList]);
-  const subjects = useMemo(() => [...new Set(subjectList.map((t) => t.subject || 'General'))], [subjectList]);
-
-  const tagsFor = (test) => {
-    const meta = parseShiftMeta(test);
-    const y = test.year || (meta.dateStamp ? Math.floor(meta.dateStamp / 10000) : null);
-    const tags = [];
-    if (y) tags.push(`${y}`);
-    if (test.shift_label) tags.push(String(test.shift_label));
-    else if (meta.shiftNum !== 99) tags.push(`Shift ${meta.shiftNum}`);
-    return tags;
-  };
-
-  const visibleFull = fullList.filter((t) => year === 'All' || String(t.year || Math.floor((parseShiftMeta(t).dateStamp || 0) / 10000)) === String(year));
-  const visibleSubject = subjectList.filter((t) => !subject || (t.subject || 'General') === subject);
-
-  return (
-    <section className="space-y-3" aria-label="PYQ Vault">
-      <div className="px-1">
-        <h2 className="font-display text-lg font-extrabold" style={{ color: 'var(--rk-ink)' }}>PYQ Vault</h2>
-        <p className="text-[11px] font-bold mt-0.5" style={{ color: 'var(--rk-muted)' }}>Official previous-year papers — year &amp; shift tagged</p>
-      </div>
-      <div className="rk-inset rounded-full p-1 grid grid-cols-2 gap-1" role="tablist" aria-label="PYQ folders">
-        {[['full', `Full PYQ Papers (${fullList.length})`], ['subject', `Subject-wise PYQs (${subjectList.length})`]].map(([id, label]) => (
+      <section className="space-y-4">
+        <div className="rk-surface p-4 sm:p-5 flex items-center gap-3">
           <button
-            key={id} type="button" role="tab" aria-selected={folder === id}
-            onClick={() => { playTick(); setFolder(id); }}
-            className="rk-press rk-focus-ring min-h-[44px] rounded-full text-xs font-extrabold px-2"
-            style={folder === id ? { background: 'var(--rk-action)', color: 'var(--rk-action-text)' } : { color: 'var(--rk-muted)' }}
+            type="button"
+            onClick={() => { playTick(); setSelectedChapter(null); }}
+            aria-label="Back to chapters"
+            className="w-10 h-10 rounded-full rk-btn-secondary flex items-center justify-center shrink-0"
           >
-            {label}
+            <ChevronLeft size={18} aria-hidden="true" />
           </button>
-        ))}
-      </div>
-
-      {folder === 'full' ? (
-        <>
-          {years.length > 1 ? (
-            <div className="rk-exam-switcher" aria-label="Filter by year">
-              {years.map((y) => (
-                <button key={String(y)} type="button" onClick={() => { playTick(); setYear(y); }} data-active={year === y ? 'true' : undefined} className="rk-exam-chip rk-focus-ring" aria-pressed={year === y}>
-                  {y}
-                </button>
-              ))}
-            </div>
-          ) : null}
-          {visibleFull.length === 0 ? (
-            <EmptyCard isOwner={isOwner} onOpenOwnerStudio={onOpenOwnerStudio} />
-          ) : (
-            <div className="space-y-2.5">
-              {visibleFull.map((test) => (
-                <TestCard key={test.id} test={test} examName={exam?.name} attempts={attempts} tags={tagsFor(test)}
-                  modeOptions={['timed']} onStart={onStartTest} onViewAttempt={onViewAttempt} />
-              ))}
-            </div>
-          )}
-        </>
-      ) : (
-        <>
-          {subjects.length > 0 ? (
-            <div className="rk-exam-switcher" aria-label="Filter by subject">
-              <button type="button" onClick={() => { playTick(); setSubject(null); }} data-active={!subject ? 'true' : undefined} className="rk-exam-chip rk-focus-ring" aria-pressed={!subject}>All subjects</button>
-              {subjects.map((s) => (
-                <button key={s} type="button" onClick={() => { playTick(); setSubject(s); }} data-active={subject === s ? 'true' : undefined} className="rk-exam-chip rk-focus-ring" aria-pressed={subject === s}>
-                  {s}
-                </button>
-              ))}
-            </div>
-          ) : null}
-          {visibleSubject.length === 0 ? (
-            <EmptyCard isOwner={isOwner} onOpenOwnerStudio={onOpenOwnerStudio} />
-          ) : (
-            <div className="space-y-2.5">
-              {visibleSubject.map((test) => (
-                <TestCard key={test.id} test={test} examName={exam?.name} attempts={attempts} tags={tagsFor(test)}
-                  modeOptions={['timed']} onStart={onStartTest} onViewAttempt={onViewAttempt} />
-              ))}
-            </div>
-          )}
-        </>
-      )}
-    </section>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Pillar 3 — Full-Length Mocks
-// ---------------------------------------------------------------------------
-
-function MockList({ exam, tests, attempts, isOwner, onOpenOwnerStudio, onStartTest, onViewAttempt }) {
-  const papers = PAPERS[exam?.id] || [];
-  return (
-    <section className="space-y-3" aria-label="Full-length mocks">
-      <div className="px-1">
-        <h2 className="font-display text-lg font-extrabold" style={{ color: 'var(--rk-ink)' }}>Full-Length Mocks</h2>
-        <p className="text-[11px] font-bold mt-0.5" style={{ color: 'var(--rk-muted)' }}>Exam-hall CBT · exact pattern, exact marking</p>
-      </div>
-      {papers.length > 0 ? (
-        <div className="rk-raised p-4 space-y-2">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.14em]" style={{ color: 'var(--rk-muted)' }}>Official pattern</p>
-          <div className="flex flex-wrap gap-1.5">
-            {papers.map((paper) => (
-              <span key={paper.id} className="rk-chip-soft" style={{ minHeight: 30, fontSize: 11.5 }}>
-                {paper.name} · {paper.questions} Qs · {paper.minutes} min · +{paper.positive}/{paper.negative > 0 ? `−${paper.negative}` : '0'}
-              </span>
-            ))}
+          <div className="min-w-0 flex-1">
+            <p className="rk-kicker">
+              {localizeSubject(activeSubject, contentLang)} · Chapter {String(chapterNum).padStart(2, '0')}
+            </p>
+            <h2 className={`font-display text-lg sm:text-xl font-extrabold truncate text-[var(--rk-ink)] ${contentLang === 'hi' ? 'font-hi' : ''}`}>
+              {localizedTitle}
+            </h2>
+            {contentLang === 'hi' && localizedTitle !== chapterName && (
+              <p className="text-[11px] font-medium text-[var(--rk-muted)] truncate">{chapterName}</p>
+            )}
           </div>
-          {exam?.tracks ? (
-            <p className="text-[11px] font-bold" style={{ color: 'var(--rk-muted)' }}>Tracks: {exam.tracks.join(' · ')}</p>
-          ) : null}
+          <span className="rk-pill-accent px-3 py-1 rounded-full text-[11px] font-mono-num font-extrabold shrink-0">
+            {chTests.length} Sets
+          </span>
+        </div>
+
+        <div className="space-y-3">
+          {ladder.map((step) => {
+            if (!step.test) {
+              return (
+                <div
+                  key={step.num}
+                  className="rk-surface-sunken p-4 flex items-center justify-between gap-3 opacity-60 border border-[var(--rk-border)]"
+                >
+                  <div>
+                    <p className="text-xs font-extrabold text-[var(--rk-ink)]">
+                      Set {step.num} · {step.meta.name}
+                    </p>
+                    <p className="text-[11px] font-medium text-[var(--rk-muted)]">
+                      20-Q block · {step.meta.level} · uploading soon
+                    </p>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[var(--rk-surface-1)] text-[var(--rk-muted)] border border-[var(--rk-border)]">
+                    Pending
+                  </span>
+                </div>
+              );
+            }
+
+            const accessCtx = {
+              contentType: 'block',
+              content_type: 'block',
+              chapterNumber: chapterNum,
+              chapter_number: chapterNum,
+              blockNumber: step.num,
+              block_number: step.num,
+            };
+            const free = isContentFree(step.test, accessCtx);
+            const locked = !hasPass && !free;
+            const best = bestAttemptFor(step.test.id, attempts);
+            const pct = attemptPct(best);
+            const qCount = getTestQuestionCount(step.test);
+
+            return (
+              <article
+                key={step.num}
+                className={`rk-surface p-4 sm:p-5 space-y-3 transition-all ${
+                  locked ? 'border-[var(--rk-gold-border)]' : 'hover:border-[var(--rk-accent-border)]'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-3 min-w-0">
+                    <span
+                      className={`w-10 h-10 rounded-[14px] flex items-center justify-center font-mono-num text-sm font-black shrink-0 ${
+                        locked ? 'rk-pill-gold' : 'rk-pill-accent'
+                      }`}
+                    >
+                      {String(step.num).padStart(2, '0')}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-[10px] font-mono-num font-extrabold uppercase tracking-[0.14em] text-[var(--rk-accent)]">
+                          SET {step.num} · {step.meta.level}
+                        </span>
+                      </div>
+                      <h3 className="font-display text-sm sm:text-base font-extrabold text-[var(--rk-ink)] break-words">
+                        {step.meta.name} — {qCount || 20} Questions
+                      </h3>
+                      <p className="text-[11px] font-semibold text-[var(--rk-muted)] mt-0.5">
+                        {markingLabel(step.test)}
+                        {step.test.duration_minutes ? ` · ${step.test.duration_minutes} min timed` : ' · 15–20 min sprint'}
+                      </p>
+                    </div>
+                  </div>
+                  <AccessPill free={free} hasPass={hasPass} />
+                </div>
+
+                {best && pct !== null && (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => { playTick(); onViewAttempt?.(best); }}
+                      className="pill-mint px-3 py-1 rounded-full text-[11px] font-mono-num font-extrabold inline-flex items-center gap-1"
+                    >
+                      <CheckCircle2 size={12} /> Best {pct}% · View Scorecard
+                    </button>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  {locked ? (
+                    <m.button
+                      type="button"
+                      whileTap={{ scale: 0.97 }}
+                      onClick={() => { playChime(); onStartTest?.({ ...step.test, ...accessCtx }, 'practice'); }}
+                      className="flex-1 min-h-[42px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 px-4 shadow-md"
+                      style={{
+                        background: 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)',
+                        color: '#07090F',
+                      }}
+                    >
+                      <Crown size={14} aria-hidden="true" />
+                      <span>Unlock Set {step.num} with RankVolt Pass</span>
+                    </m.button>
+                  ) : (
+                    <>
+                      <m.button
+                        type="button"
+                        whileTap={{ scale: 0.97 }}
+                        onClick={() => { playTick(); onStartTest?.({ ...step.test, ...accessCtx }, 'practice'); }}
+                        className="rk-btn-secondary flex-1 min-h-[42px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 px-3"
+                      >
+                        <BookOpen size={14} aria-hidden="true" /> Practice Mode
+                      </m.button>
+                      <m.button
+                        type="button"
+                        whileTap={{ scale: 0.97 }}
+                        onClick={() => { playTick(); onStartTest?.({ ...step.test, ...accessCtx }, 'timed'); }}
+                        className="rk-btn-primary flex-1 min-h-[42px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 px-3"
+                      >
+                        <Clock3 size={14} aria-hidden="true" /> Timed Sprint
+                      </m.button>
+                    </>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    );
+  }
+
+  // ---- Subject Tabs + Luxury Chapter Grid ----
+  return (
+    <section className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p className="rk-kicker">Mastery Ladder</p>
+          <h2 className="font-display text-base sm:text-lg font-extrabold text-[var(--rk-ink)]">
+            Chapter-Wise 20-Q Blocks
+          </h2>
+        </div>
+        {!hasPass && (
+          <span className="rk-pill-gold px-3 py-1 rounded-full text-[10.5px] font-mono-num font-extrabold">
+            Ch 1–5 · Set 1 FREE
+          </span>
+        )}
+      </div>
+
+      {subjects.length > 0 ? (
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Subjects">
+          {subjects.map((sub) => {
+            const active = sub === activeSubject;
+            return (
+              <button
+                key={sub}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => { playTick(); setSelectedSubject(sub); setSearchQuery(''); }}
+                className={`min-h-[38px] px-4 rounded-full text-xs font-extrabold border transition-all ${
+                  contentLang === 'hi' ? 'font-hi' : ''
+                } ${
+                  active
+                    ? 'rk-btn-primary border-transparent shadow-sm'
+                    : 'bg-[var(--rk-surface-1)] text-[var(--rk-ink-2)] border-[var(--rk-border-strong)] hover:border-[var(--rk-accent)]'
+                }`}
+              >
+                {localizeSubject(sub, contentLang)}
+              </button>
+            );
+          })}
         </div>
       ) : null}
-      {tests.length === 0 ? (
-        <EmptyCard isOwner={isOwner} onOpenOwnerStudio={onOpenOwnerStudio} />
+
+      {/* Luxury Search Bar */}
+      <label className="rk-surface-sunken flex items-center gap-2.5 px-4 min-h-[46px] border border-[var(--rk-border-strong)] focus-within:border-[var(--rk-accent)] transition-colors">
+        <Search size={15} className="text-[var(--rk-muted)] shrink-0" aria-hidden="true" />
+        <input
+          type="search"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder={`Search ${chapters.length} chapters in ${localizeSubject(activeSubject, contentLang) || exam.name}…`}
+          aria-label="Search chapters"
+          className="w-full bg-transparent text-xs sm:text-sm font-semibold outline-none text-[var(--rk-ink)] placeholder:text-[var(--rk-muted)]"
+        />
+      </label>
+
+      {/* Chapter Cards */}
+      {filteredChapters.length === 0 ? (
+        <SculptedEmptyState
+          icon={Target}
+          title="No chapters match that search"
+          body="Clear the filter to see the complete official syllabus."
+          actionLabel="Show all chapters"
+          onAction={() => setSearchQuery('')}
+        />
       ) : (
-        <div className="space-y-2.5">
-          {[...tests].sort((a, b) => String(a.title).localeCompare(String(b.title))).map((test) => (
-            <TestCard key={test.id} test={test} examName={exam?.name} attempts={attempts}
-              isFree={test.is_free === true} modeOptions={['timed']}
-              onStart={onStartTest} onViewAttempt={onViewAttempt} />
-          ))}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {filteredChapters.map(({ chObj, name: ch, key, idx }) => {
+            const chapterNum = idx + 1;
+            const list = byChapter.get(key) || [];
+            const done = list.filter((t) => attempts.some((a) => a.testId === t.id)).length;
+            const hasFreeStarter = chapterNum <= 5;
+            const displayTitle = localizeChapter(ch, contentLang);
+
+            return (
+              <m.button
+                key={key}
+                type="button"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.985 }}
+                transition={ULTRA_SPRINGS.tap}
+                onClick={() => { playTick(); setSelectedChapter(ch); }}
+                className="rk-surface p-4 text-left flex items-center gap-3.5 transition-all hover:border-[var(--rk-accent-border)] group"
+              >
+                <span
+                  className={`w-11 h-11 rounded-[14px] flex items-center justify-center font-mono-num text-xs font-black shrink-0 border ${
+                    hasPass || hasFreeStarter
+                      ? 'rk-pill-accent border-[var(--rk-accent-border)]'
+                      : 'rk-pill-gold border-[var(--rk-gold-border)]'
+                  }`}
+                >
+                  {String(chapterNum).padStart(2, '0')}
+                </span>
+
+                <span className="flex-1 min-w-0">
+                  <span className={`block font-display text-sm font-extrabold leading-snug text-[var(--rk-ink)] group-hover:text-[var(--rk-accent)] transition-colors ${contentLang === 'hi' ? 'font-hi' : ''}`}>
+                    {displayTitle}
+                  </span>
+                  {contentLang === 'hi' && displayTitle !== ch && (
+                    <span className="block text-[10.5px] font-medium text-[var(--rk-muted)] truncate">
+                      {ch}
+                    </span>
+                  )}
+                  <span className="flex flex-wrap items-center gap-1.5 mt-1.5 text-[10.5px] font-bold text-[var(--rk-muted)]">
+                    <span>
+                      {list.length > 0 ? `${done}/${list.length} blocks done` : (chObj.pyqs || 'Syllabus ready')}
+                    </span>
+                    <span className="opacity-40">·</span>
+                    {hasPass ? (
+                      <span className="text-[var(--rk-success)] font-extrabold">All Sets Unlocked</span>
+                    ) : hasFreeStarter ? (
+                      <span className="text-[var(--rk-success)] font-extrabold">Set 1 Free</span>
+                    ) : (
+                      <span className="text-[var(--rk-gold-ink)] font-extrabold inline-flex items-center gap-0.5">
+                        <Lock size={9} /> RankVolt Pass
+                      </span>
+                    )}
+                  </span>
+                </span>
+
+                <ChevronRight size={17} className="text-[var(--rk-muted)] group-hover:text-[var(--rk-accent)] shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </m.button>
+            );
+          })}
         </div>
       )}
     </section>
@@ -672,422 +964,690 @@ function MockList({ exam, tests, attempts, isOwner, onOpenOwnerStudio, onStartTe
 }
 
 // ---------------------------------------------------------------------------
-// Pillar 4 — Short Notes (+ reader)
+// Pillar 2: PYQ Vault (1st Official PYQ Free · Full Shift Vault via Pass)
+// ---------------------------------------------------------------------------
+
+function PyqVault({
+  exam, tests, attempts, hasPass, contentLang,
+  onStartTest, onViewAttempt,
+}) {
+  const [subTab, setSubTab] = useState('full');
+  const fullPapers = useMemo(() => tests.filter((t) => !isSubjectWisePyq(t)).sort(compareFullPyqs), [tests]);
+  const subjectPapers = useMemo(() => tests.filter((t) => isSubjectWisePyq(t)).sort(compareSubjectWisePyqs), [tests]);
+  const list = subTab === 'full' ? fullPapers : subjectPapers;
+
+  return (
+    <section className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex gap-2" role="tablist" aria-label="PYQ view">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subTab === 'full'}
+            onClick={() => { playTick(); setSubTab('full'); }}
+            className={`min-h-[38px] px-4 rounded-full text-xs font-extrabold border transition-all ${
+              subTab === 'full'
+                ? 'rk-btn-primary border-transparent'
+                : 'bg-[var(--rk-surface-1)] text-[var(--rk-ink-2)] border-[var(--rk-border-strong)]'
+            }`}
+          >
+            Full PYQ Papers ({fullPapers.length})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subTab === 'subject'}
+            onClick={() => { playTick(); setSubTab('subject'); }}
+            className={`min-h-[38px] px-4 rounded-full text-xs font-extrabold border transition-all ${
+              subTab === 'subject'
+                ? 'rk-btn-primary border-transparent'
+                : 'bg-[var(--rk-surface-1)] text-[var(--rk-ink-2)] border-[var(--rk-border-strong)]'
+            }`}
+          >
+            Subject-wise PYQs ({subjectPapers.length})
+          </button>
+        </div>
+        {!hasPass && (
+          <span className="text-[11px] font-bold text-[var(--rk-muted)]">
+            Paper #1 FREE · Full archive via RankVolt Pass
+          </span>
+        )}
+      </div>
+
+      {list.length === 0 ? (
+        <SculptedEmptyState
+          icon={ScrollText}
+          title="Tests coming soon"
+          body="Official shift papers appear here as soon as they pass accuracy verification."
+        />
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          {list.map((t, idx) => {
+            const meta = parseShiftMeta(t.title);
+            const accessCtx = {
+              contentType: 'pyq_full',
+              content_type: 'pyq_full',
+              itemNumber: idx + 1,
+              pyq_number: idx + 1,
+            };
+            const free = isContentFree(t, accessCtx);
+            return (
+              <TestCard
+                key={t.id}
+                test={t}
+                examName={exam.name}
+                attempts={attempts}
+                isFree={free}
+                hasPass={hasPass}
+                contentLang={contentLang}
+                tags={[meta.year, meta.shift ? `Shift ${meta.shift}` : null, 'PYQ']}
+                onStart={(item, mode) => onStartTest?.({ ...item, ...accessCtx }, mode)}
+                onViewAttempt={onViewAttempt}
+              />
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Pillar 3: Full-Length Mocks (1st Full Mock Free · Rest RankVolt Pass)
+// ---------------------------------------------------------------------------
+
+function MockList({
+  exam, tests, attempts, hasPass, contentLang,
+  onStartTest, onViewAttempt,
+}) {
+  if (tests.length === 0) {
+    return (
+      <SculptedEmptyState
+        icon={FileText}
+        title="Tests coming soon"
+        body={`Every ${exam.name} full mock matches exact official duration and marking.`}
+      />
+    );
+  }
+  return (
+    <section className="space-y-3.5">
+      {!hasPass && (
+        <div className="rk-surface-sunken px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
+          <span className="font-bold text-[var(--rk-ink)]">Full Mock #1 is FREE to experience the live CBT exam hall.</span>
+          <span className="rk-pill-gold px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold shrink-0">
+            Mock #2+ PASS
+          </span>
+        </div>
+      )}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        {tests.map((t, idx) => {
+          const accessCtx = {
+            contentType: 'mock_full',
+            content_type: 'mock_full',
+            itemNumber: idx + 1,
+            mock_number: idx + 1,
+          };
+          const free = isContentFree(t, accessCtx);
+          return (
+            <TestCard
+              key={t.id}
+              test={t}
+              examName={exam.name}
+              attempts={attempts}
+              isFree={free}
+              hasPass={hasPass}
+              contentLang={contentLang}
+              tags={[`Mock #${idx + 1}`, 'Full CBT']}
+              onStart={(item, mode) => onStartTest?.({ ...item, ...accessCtx }, mode)}
+              onViewAttempt={onViewAttempt}
+            />
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Pillar 4: Short Notes (First 5 Chapters Free · Luxury Bilingual KaTeX Reader)
 // ---------------------------------------------------------------------------
 
 function NotesPillar({
-  exam, registry, notes, bookmarkedNotes, revisedNotes,
-  activeNoteId, setActiveNoteId, registerBackHandler, onBackDepthChange,
-  isOwner, onOpenOwnerStudio, onToggleBookmark, onToggleRevised, onNoteReadComplete, onRequestContentAccess, onPracticeChapter,
+  exam, notes, registry, bookmarkedNotes, revisedNotes, activeNoteId, setActiveNoteId,
+  hasPass, contentLang = 'en', onRequestContentAccess, onToggleBookmark, onToggleRevised,
+  onNoteReadComplete, catalogEmpty, isOwner, onOpenOwnerStudio,
 }) {
-  const [subject, setSubject] = useState(null);
+  const [subject, setSubject] = useState('All');
   const [hideTricks, setHideTricks] = useState(false);
-  const [fontScale, setFontScale] = useState(1);
+  const [readerLang, setReaderLang] = useState(contentLang);
 
-  const activeNote = activeNoteId ? notes.find((n) => n.id === activeNoteId) : null;
+  useEffect(() => { setReaderLang(contentLang); }, [contentLang]);
 
-  useEffect(() => {
-    onBackDepthChange?.(activeNote ? 2 : subject ? 1 : 0);
-    if (!registerBackHandler) return undefined;
-    return registerBackHandler(() => {
-      if (activeNote) { setActiveNoteId?.(null); return true; }
-      if (subject) { setSubject(null); return true; }
-      return false;
-    });
-  }, [activeNote, subject, registerBackHandler, onBackDepthChange, setActiveNoteId]);
+  const subjects = useMemo(() => {
+    const s = new Set(notes.map((n) => n.subject).filter(Boolean));
+    return ['All', ...Array.from(s)];
+  }, [notes]);
 
-  const noteForChapter = (subjectName, ch) => notes.find((n) => matchItemToChapter(n, ch, subjectName)) || null;
+  const filtered = useMemo(
+    () => (subject === 'All' ? notes : notes.filter((n) => n.subject === subject)),
+    [notes, subject]
+  );
 
+  // Determine chapter number (1-based) against syllabus registry or note ordering
+  const chapterNumberOfNote = (note, fallbackIdx) => {
+    const subEntry = (registry?.subjects || []).find((s) => normalizeChapterKey(s.name) === normalizeChapterKey(note.subject));
+    const regList = Array.isArray(subEntry?.chapters) ? subEntry.chapters : [];
+    if (regList.length > 0 && note.chapter) {
+      const pos = regList.findIndex((c) => matchItemToChapter(note, c, subEntry.name));
+      if (pos >= 0) return pos + 1;
+    }
+    if (Number.isInteger(note.chapter_number) && note.chapter_number > 0) return note.chapter_number;
+    return fallbackIdx + 1;
+  };
+
+  const activeNote = useMemo(() => notes.find((n) => n.id === activeNoteId) || null, [notes, activeNoteId]);
+
+  // ---- Luxury Short Note Reader ----
   if (activeNote) {
-    const isBookmarked = (bookmarkedNotes || []).includes(activeNote.id);
-    const isRevised = (revisedNotes || []).includes(activeNote.id);
+    const bookmarked = (bookmarkedNotes || []).includes(activeNote.id);
+    const revised = (revisedNotes || []).includes(activeNote.id);
     const sections = Array.isArray(activeNote.sections) ? activeNote.sections : [];
+    const localizedChapter = localizeChapter(activeNote.chapter || activeNote.title, readerLang);
+    const localizedSub = localizeSubject(activeNote.subject, readerLang);
+
     return (
-      <section className="space-y-4" aria-label={`Notes: ${activeNote.chapter}`}>
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => { playTick(); setActiveNoteId?.(null); }} className="rk-btn-secondary rk-press rk-focus-ring min-h-[44px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5">
-            <ChevronLeft size={15} aria-hidden="true" /> {subject ? `${subject} Notes` : 'Short Notes'}
-          </button>
-          <div className="flex-1" />
+      <article className="space-y-4">
+        <div className="rk-foil-slab p-5 sm:p-6 flex flex-wrap items-center gap-3" style={{ backgroundColor: '#070B14', color: '#FAF8F4' }}>
           <button
             type="button"
-            onClick={() => { playTick(); setHideTricks((v) => !v); }}
-            aria-pressed={hideTricks}
-            className="rk-btn-secondary rk-press rk-focus-ring min-h-[44px] px-3.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5"
+            onClick={() => { playTick(); setActiveNoteId?.(null); }}
+            aria-label="Back to notes list"
+            className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-white/10 text-white border border-white/15 hover:bg-white/15"
           >
-            {hideTricks ? <Eye size={14} aria-hidden="true" /> : <EyeOff size={14} aria-hidden="true" />}
-            {hideTricks ? 'Show Tricks' : 'Self-Test'}
+            <ChevronLeft size={18} aria-hidden="true" />
           </button>
-          <button
-            type="button"
-            onClick={() => { playTick(); setFontScale((s) => (s === 0.94 ? 1 : s === 1 ? 1.12 : 0.94)); }}
-            aria-label="Cycle reading font size"
-            className="rk-btn-secondary rk-press rk-focus-ring min-h-[44px] w-11 rounded-full text-xs font-extrabold"
-          >
-            {fontScale > 1 ? 'A+' : fontScale < 1 ? 'A−' : 'A'}
-          </button>
-          <button
-            type="button"
-            onClick={() => { playChime(); onToggleBookmark?.(activeNote.id); }}
-            aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark note'}
-            aria-pressed={isBookmarked}
-            className={`rk-press rk-focus-ring w-11 h-11 rounded-full flex items-center justify-center ${isBookmarked ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
-          >
-            {isBookmarked ? <BookmarkCheck size={17} /> : <Bookmark size={17} />}
-          </button>
-        </div>
 
-        <div className="rk-raised p-5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rk-chip-soft" data-active="true" style={{ minHeight: 28, fontSize: 10.5 }}>{activeNote.subject}</span>
-            {activeNote.estimated_read_mins ? (
-              <span className="text-[11px] font-bold inline-flex items-center gap-1" style={{ color: 'var(--rk-muted)' }}>
-                <Clock3 size={12} aria-hidden="true" /> {activeNote.estimated_read_mins} min read{sections.length ? ` · ${sections.length} concepts` : ''}
-              </span>
-            ) : null}
-            {isRevised ? <span className="rk-chip-soft" style={{ minHeight: 28, fontSize: 10.5, color: 'var(--rk-success)' }}><Check size={12} aria-hidden="true" /> Revised</span> : null}
+          <div className="flex-1 min-w-0">
+            <p className={`text-[10px] font-mono-num font-extrabold uppercase tracking-[0.16em] text-[#FAEAAC] ${readerLang === 'hi' ? 'font-hi' : ''}`}>
+              {localizedSub || exam.name} · SHORT NOTES
+            </p>
+            <h2 className={`font-display text-lg sm:text-xl font-extrabold text-white break-words ${readerLang === 'hi' ? 'font-hi' : ''}`}>
+              {localizedChapter}
+            </h2>
           </div>
-          <h2 className="font-display text-xl font-extrabold mt-2 break-words" style={{ color: 'var(--rk-ink)' }}>{activeNote.chapter}</h2>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => { playTick(); setReaderLang((l) => (l === 'hi' ? 'en' : 'hi')); }}
+              aria-label="Toggle note language"
+              className="h-9 px-3 rounded-full text-[11px] font-extrabold bg-white/10 text-[#FAEAAC] border border-[#E6BE73]/35 hover:bg-white/15"
+            >
+              {readerLang === 'hi' ? 'EN' : 'हिंदी'}
+            </button>
+            <button
+              type="button"
+              onClick={() => { playTick(); setHideTricks((v) => !v); }}
+              aria-label={hideTricks ? 'Show memory tricks' : 'Hide memory tricks for active recall'}
+              className="w-9 h-9 rounded-full flex items-center justify-center bg-white/10 text-white border border-white/15 hover:bg-white/15"
+            >
+              {hideTricks ? <Eye size={16} /> : <EyeOff size={16} />}
+            </button>
+            <button
+              type="button"
+              onClick={() => { playTick(); onToggleBookmark?.(activeNote.id); }}
+              aria-label={bookmarked ? 'Remove bookmark' : 'Bookmark note'}
+              className={`w-9 h-9 rounded-full flex items-center justify-center border ${
+                bookmarked ? 'bg-[#E6BE73] text-[#07090F] border-[#E6BE73]' : 'bg-white/10 text-white border-white/15'
+              }`}
+            >
+              {bookmarked ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
+            </button>
+          </div>
         </div>
 
-        <div className="space-y-3" style={{ fontSize: `${15 * fontScale}px` }}>
-          {sections.map((sec, idx) => (
-            <m.article
-              key={idx}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: Math.min(idx * 0.04, 0.2), duration: 0.25 }}
-              className="rk-raised p-4 sm:p-5 space-y-3"
-            >
+        {(activeNote.summary_hi || activeNote.summary) ? (
+          <div className={`rk-surface p-4 sm:p-5 text-sm font-semibold leading-relaxed text-[var(--rk-ink)] border-l-4 border-l-[var(--rk-accent)] ${readerLang === 'hi' ? 'font-hi' : ''}`}>
+            <RichMathText text={readerLang === 'hi' ? (activeNote.summary_hi || activeNote.summary) : activeNote.summary} />
+          </div>
+        ) : null}
+
+        {sections.map((sec, idx) => {
+          const secTitle = readerLang === 'hi' ? (sec.heading_hi || sec.title_hi || sec.heading || sec.title) : (sec.heading || sec.title);
+          const conceptText = readerLang === 'hi' ? (sec.core_concept_hi || sec.content_hi || sec.core_concept || sec.content) : (sec.core_concept || sec.content);
+          const tricks = readerLang === 'hi' ? (sec.tricks_hi || sec.tricks || []) : (sec.tricks || []);
+          const traps = readerLang === 'hi' ? (sec.pyq_traps_hi || sec.pyq_traps || []) : (sec.pyq_traps || []);
+
+          return (
+            <section key={idx} className="rk-surface p-5 space-y-3.5">
               <div className="flex items-center gap-2.5">
-                <span className="rk-inset font-mono-num text-xs font-extrabold w-8 h-8 rounded-full flex items-center justify-center shrink-0" style={{ color: 'var(--rk-accent)' }}>
+                <span className="w-7 h-7 rounded-[10px] rk-pill-accent flex items-center justify-center font-mono-num text-[11px] font-black shrink-0">
                   {String(idx + 1).padStart(2, '0')}
                 </span>
-                <h3 className="font-display text-base font-extrabold break-words" style={{ color: 'var(--rk-ink)' }}>{sec.heading}</h3>
+                <h3 className={`font-display text-sm sm:text-base font-extrabold text-[var(--rk-ink)] ${readerLang === 'hi' ? 'font-hi' : ''}`}>
+                  {secTitle || `Concept ${idx + 1}`}
+                </h3>
               </div>
-              <div className="rk-inset rounded-[var(--rk-r-md)] p-4 space-y-2.5">
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.16em]" style={{ color: 'var(--rk-muted)' }}>Core concept &amp; formulas</p>
-                {sec.core_concept ? (
-                  <p className="leading-relaxed font-medium break-words" style={{ color: 'var(--rk-ink)' }}><RichMathText text={sec.core_concept} /></p>
-                ) : null}
-                {Array.isArray(sec.formulas) && sec.formulas.length > 0 ? (
-                  <ul className="space-y-2">
-                    {sec.formulas.map((f, fi) => (
-                      <li key={fi} className="rk-raised font-bold px-3.5 py-2.5 overflow-x-auto break-words" style={{ borderRadius: 'var(--rk-r-sm, 12px)' }}>
-                        <RichMathText text={f} />
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-              </div>
-              {sec.short_trick ? (
-                <div className="pill-mint rounded-[var(--rk-r-md)] p-4">
-                  <p className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] mb-1.5"><Lightbulb size={14} aria-hidden="true" /> 10-second trick</p>
-                  {hideTricks ? (
-                    <p className="text-xs font-semibold italic opacity-80">Self-test recall — tap “Show Tricks” to verify.</p>
-                  ) : (
-                    <p className="font-semibold leading-relaxed break-words"><RichMathText text={sec.short_trick} /></p>
-                  )}
-                </div>
-              ) : null}
-              {sec.exam_trap ? (
-                <div className="pill-coral rounded-[var(--rk-r-md)] p-4">
-                  <p className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] mb-1.5"><AlertTriangle size={14} aria-hidden="true" /> PYQ trap — don&apos;t fall for it</p>
-                  <p className="font-semibold leading-relaxed break-words"><RichMathText text={sec.exam_trap} /></p>
-                </div>
-              ) : null}
-            </m.article>
-          ))}
-          {sections.length === 0 ? (
-            <p className="rk-raised p-4 text-sm font-bold" style={{ color: 'var(--rk-muted)' }}>This note&apos;s content is arriving soon.</p>
-          ) : null}
-        </div>
 
-        <div className="flex flex-col sm:flex-row gap-2.5">
-          <button
-            type="button"
-            onClick={() => {
-              const was = isRevised;
-              onToggleRevised?.(activeNote.id);
-              if (!was) { playSuccess(); onNoteReadComplete?.(); }
-              else playTick();
-            }}
-            aria-pressed={isRevised}
-            className="rk-btn-primary rk-press rk-focus-ring flex-1 min-h-[50px] rounded-full text-sm font-extrabold inline-flex items-center justify-center gap-2"
-          >
-            <CheckCircle2 size={16} aria-hidden="true" />
-            {isRevised ? 'Revised — tap to undo' : 'Mark Revised'}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              playTick();
-              const subjObj = registry?.subjects?.find((s) => s.name === activeNote.subject);
-              const chObj = subjObj?.chapters?.find((c) => normalizeChapterKey(c.name) === normalizeChapterKey(activeNote.chapter));
-              onPracticeChapter?.(activeNote.subject, chObj?.slug || null);
-            }}
-            className="rk-btn-secondary rk-press rk-focus-ring flex-1 min-h-[50px] rounded-full text-sm font-extrabold inline-flex items-center justify-center gap-2"
-          >
-            <Target size={15} aria-hidden="true" /> Practice this chapter
-          </button>
-        </div>
-      </section>
+              {conceptText ? (
+                <div className={`text-sm font-medium leading-relaxed text-[var(--rk-ink-2)] ${readerLang === 'hi' ? 'font-hi' : ''}`}>
+                  <RichMathText text={conceptText} />
+                </div>
+              ) : null}
+
+              {Array.isArray(sec.formulas) && sec.formulas.length > 0 ? (
+                <div className="rk-surface-sunken p-4 space-y-2 border border-[var(--rk-accent-border)]">
+                  <p className="text-[10px] font-mono-num font-extrabold uppercase tracking-[0.16em] text-[var(--rk-accent)]">
+                    Key Formulas &amp; Identities
+                  </p>
+                  {sec.formulas.map((f, fi) => (
+                    <div key={fi} className="text-sm font-bold text-[var(--rk-ink)]">
+                      <RichMathText text={typeof f === 'string' ? f : (f.formula || f.text || '')} />
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+
+              {!hideTricks && Array.isArray(tricks) && tricks.length > 0 ? (
+                <div
+                  className="rounded-[18px] p-4 space-y-1.5 border"
+                  style={{
+                    backgroundColor: 'var(--rk-gold-soft)',
+                    borderColor: 'var(--rk-gold-border)',
+                  }}
+                >
+                  <p className="text-[10px] font-mono-num font-extrabold uppercase tracking-[0.16em] text-[var(--rk-gold-ink)] flex items-center gap-1.5">
+                    <Lightbulb size={13} aria-hidden="true" /> 10-Second Officer Tricks
+                  </p>
+                  {tricks.map((tr, ti) => (
+                    <div key={ti} className={`text-xs sm:text-sm font-semibold text-[var(--rk-ink)] ${readerLang === 'hi' ? 'font-hi' : ''}`}>
+                      <RichMathText text={tr} />
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+
+              {Array.isArray(traps) && traps.length > 0 ? (
+                <div
+                  className="rounded-[18px] p-4 space-y-1.5 border"
+                  style={{
+                    backgroundColor: 'var(--rk-danger-soft)',
+                    borderColor: 'var(--rk-danger-border)',
+                  }}
+                >
+                  <p className="text-[10px] font-mono-num font-extrabold uppercase tracking-[0.16em] text-[var(--rk-danger-ink)] flex items-center gap-1.5">
+                    <AlertTriangle size={13} aria-hidden="true" /> PYQ Traps to Avoid
+                  </p>
+                  {traps.map((tp, tpi) => (
+                    <div key={tpi} className={`text-xs sm:text-sm font-semibold text-[var(--rk-ink)] ${readerLang === 'hi' ? 'font-hi' : ''}`}>
+                      <RichMathText text={tp} />
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+            </section>
+          );
+        })}
+
+        <m.button
+          type="button"
+          whileTap={{ scale: 0.98 }}
+          onClick={() => {
+            if (!revised) { playSuccess(); onNoteReadComplete?.(); } else playTick();
+            onToggleRevised?.(activeNote.id);
+          }}
+          className={`w-full min-h-[50px] rounded-full text-sm font-extrabold inline-flex items-center justify-center gap-2 ${
+            revised ? 'rk-btn-secondary' : 'rk-btn-primary shadow-xl'
+          }`}
+        >
+          <CheckCircle2 size={17} aria-hidden="true" />
+          {revised ? 'Marked Revised ✓ (tap to undo)' : 'Mark Chapter Revised (+15 XP)'}
+        </m.button>
+      </article>
     );
   }
 
-  const activeSubject = registry?.subjects?.find((s) => s.name === subject) || null;
-
-  if (activeSubject) {
-    const liveCount = activeSubject.chapters.filter((c) => noteForChapter(activeSubject.name, c)).length;
-    return (
-      <section className="space-y-3" aria-label={`${activeSubject.name} notes`}>
-        <button type="button" onClick={() => { playTick(); setSubject(null); }} className="rk-btn-secondary rk-press rk-focus-ring min-h-[44px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5">
-          <ChevronLeft size={15} aria-hidden="true" /> All subjects
-        </button>
-        <div className="px-1">
-          <h2 className="font-display text-lg font-extrabold" style={{ color: 'var(--rk-ink)' }}>{activeSubject.name} Short Notes</h2>
-          <p className="text-[11px] font-bold mt-0.5" style={{ color: 'var(--rk-muted)' }}>{liveCount}/{activeSubject.chapters.length} chapters live</p>
-        </div>
-        <div className="space-y-2">
-          {activeSubject.chapters.map((ch) => {
-            const note = noteForChapter(activeSubject.name, ch);
-            const revised = note ? (revisedNotes || []).includes(note.id) : false;
-            const bookmarked = note ? (bookmarkedNotes || []).includes(note.id) : false;
-            return note ? (
-              <button
-                key={ch.slug} type="button"
-                onClick={() => { playTick(); const chapterNumber = Number(note.chapter_number) || activeSubject.chapters.findIndex((entry) => entry.slug === ch.slug) + 1; if (onRequestContentAccess?.(note, { contentType: 'note', chapterNumber }) !== false) setActiveNoteId?.(note.id); }}
-                className="rk-press rk-focus-ring rk-raised w-full p-4 flex items-center gap-3 text-left min-h-[64px]"
-                aria-label={`Open notes: ${ch.name}`}
-              >
-                <span className="flex-1 min-w-0">
-                  <span className="block text-sm font-extrabold break-words" style={{ color: 'var(--rk-ink)' }}>{ch.name}</span>
-                  <span className="block text-[11px] mt-0.5" style={{ color: 'var(--rk-muted)' }}>
-                    {formatCount(Array.isArray(note.sections) ? note.sections.length : 0, 'concept')} · {note.estimated_read_mins ? `${note.estimated_read_mins} min` : 'quick read'}{revised ? ' · Revised' : ''}
-                  </span>
-                </span>
-                <FreeProBadge free={note.is_free === true} />
-                {bookmarked ? <BookmarkCheck size={17} style={{ color: 'var(--rk-accent)' }} aria-hidden="true" /> : null}
-                <ChevronRight size={17} style={{ color: 'var(--rk-muted)' }} aria-hidden="true" />
-              </button>
-            ) : (
-              <div key={ch.slug} className="rk-inset p-4 flex items-center gap-3 opacity-80">
-                <span className="flex-1 min-w-0 text-sm font-extrabold break-words" style={{ color: 'var(--rk-ink)' }}>{ch.name}</span>
-                <span className="text-[11px] font-bold shrink-0" style={{ color: 'var(--rk-muted)' }}>Coming soon</span>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-    );
-  }
-
+  // ---- Notes List ----
   return (
-    <section className="space-y-3" aria-label="Short notes">
-      <div className="px-1">
-        <h2 className="font-display text-lg font-extrabold break-words" style={{ color: 'var(--rk-ink)' }}>
-          Chapter-wise Short Notes{registry ? ` (${totalChaptersLabel(registry)} chapters)` : ''}
-        </h2>
-        <p className="text-[11px] font-bold mt-0.5" style={{ color: 'var(--rk-muted)' }}>
-          Formula sheets, 10-second tricks &amp; PYQ traps — cached on your phone for offline revision
-        </p>
+    <section className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p className="rk-kicker">Formula &amp; PYQ-Trap Library</p>
+          <h2 className="font-display text-base sm:text-lg font-extrabold text-[var(--rk-ink)]">
+            Chapter-wise Short Notes
+          </h2>
+        </div>
+        {!hasPass && (
+          <span className="text-[11px] font-bold text-[var(--rk-muted)]">
+            First 5 chapters FREE · Complete notes via RankVolt Pass
+          </span>
+        )}
       </div>
-      {registry ? (
-        <div className="grid sm:grid-cols-2 gap-3">
-          {registry.subjects.map((s) => {
-            const live = s.chapters.filter((c) => noteForChapter(s.name, c)).length;
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-2">
+          {subjects.map((s) => {
+            const active = s === subject;
             return (
               <button
-                key={s.name} type="button"
-                onClick={() => { playTick(); setSubject(s.name); }}
-                className="rk-press rk-focus-ring rk-raised w-full p-4 text-left min-h-[96px] flex flex-col gap-1"
-                aria-label={`${s.name} notes, ${live} of ${s.chapters.length} chapters live`}
+                key={s}
+                type="button"
+                onClick={() => { playTick(); setSubject(s); }}
+                className={`min-h-[38px] px-4 rounded-full text-xs font-extrabold border transition-all ${
+                  contentLang === 'hi' ? 'font-hi' : ''
+                } ${
+                  active
+                    ? 'rk-btn-primary border-transparent'
+                    : 'bg-[var(--rk-surface-1)] text-[var(--rk-ink-2)] border-[var(--rk-border-strong)]'
+                }`}
               >
-                <span className="font-display text-[15px] font-extrabold break-words" style={{ color: 'var(--rk-ink)' }}>{s.name}</span>
-                <span className="text-[11px] font-bold" style={{ color: 'var(--rk-muted)' }}>
-                  {live > 0 ? `${live}/${s.chapters.length} chapters live` : `${s.chapters.length} chapters · sheets coming soon`}
-                </span>
+                {s === 'All' ? 'All Subjects' : localizeSubject(s, contentLang)}
               </button>
             );
           })}
         </div>
-      ) : null}
-      {notes.length === 0 && !registry ? <EmptyCard isOwner={isOwner} onOpenOwnerStudio={onOpenOwnerStudio} /> : null}
-      {!registry && notes.length > 0 ? (
-        <div className="space-y-2">
-          {notes.map((note, index) => (
-            <button key={note.id} type="button" onClick={() => { playTick(); const chapterNumber = Number(note.chapter_number) || index + 1; if (onRequestContentAccess?.(note, { contentType: 'note', chapterNumber }) !== false) setActiveNoteId?.(note.id); }} className="rk-press rk-focus-ring rk-raised w-full p-4 text-left min-h-[64px]">
-              <span className="block text-sm font-extrabold" style={{ color: 'var(--rk-ink)' }}>{note.chapter || note.title}</span>
-              <span className="block text-[11px]" style={{ color: 'var(--rk-muted)' }}>{note.subject}</span>
-            </button>
-          ))}
+        {!hasPass && (
+          <span className="text-[11px] font-bold text-[var(--rk-muted)]">
+            First 5 chapters FREE · Complete notes via RankVolt Pass
+          </span>
+        )}
+      </div>
+
+      {filtered.length === 0 ? (
+        catalogEmpty && notes.length === 0 ? (
+          <CatalogEmptyState isOwner={isOwner} onOpenOwnerStudio={onOpenOwnerStudio} />
+        ) : (
+          <SculptedEmptyState
+            icon={BookOpen}
+            title="No short notes in this subject yet"
+            body="Formula sheets, 10-second tricks, and PYQ traps appear here chapter by chapter."
+          />
+        )
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {filtered.map((note, idx) => {
+            const chapterNum = chapterNumberOfNote(note, idx);
+            const accessCtx = { contentType: 'note', content_type: 'note', chapterNumber: chapterNum, chapter_number: chapterNum };
+            const free = isContentFree(note, accessCtx);
+            const locked = !hasPass && !free;
+            const revised = (revisedNotes || []).includes(note.id);
+            const displayChapter = localizeChapter(note.chapter || note.title, contentLang);
+
+            return (
+              <m.button
+                key={note.id}
+                type="button"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.985 }}
+                transition={ULTRA_SPRINGS.tap}
+                onClick={() => {
+                  playTick();
+                  if (onRequestContentAccess && !onRequestContentAccess(note, accessCtx)) return;
+                  setActiveNoteId?.(note.id);
+                }}
+                className={`rk-surface p-4 text-left flex items-center gap-3.5 transition-all group ${
+                  locked ? 'border-[var(--rk-gold-border)]' : 'hover:border-[var(--rk-accent-border)]'
+                }`}
+              >
+                <span
+                  className={`w-10 h-10 rounded-[14px] flex items-center justify-center font-mono-num text-xs font-black shrink-0 ${
+                    revised ? 'pill-mint' : locked ? 'rk-pill-gold' : 'rk-pill-accent'
+                  }`}
+                >
+                  {revised ? <Check size={16} /> : String(chapterNum).padStart(2, '0')}
+                </span>
+
+                <span className="flex-1 min-w-0">
+                  <span className={`block font-display text-sm font-extrabold truncate text-[var(--rk-ink)] group-hover:text-[var(--rk-accent)] transition-colors ${contentLang === 'hi' ? 'font-hi' : ''}`}>
+                    {displayChapter}
+                  </span>
+                  <span className={`block text-[11px] font-semibold mt-0.5 text-[var(--rk-muted)] ${contentLang === 'hi' ? 'font-hi' : ''}`}>
+                    {[localizeSubject(note.subject, contentLang), `${(note.sections || []).length} concepts`, revised ? 'Revised' : null].filter(Boolean).join(' · ')}
+                  </span>
+                </span>
+
+                <AccessPill free={free} hasPass={hasPass} />
+              </m.button>
+            );
+          })}
         </div>
-      ) : null}
+      )}
     </section>
   );
 }
 
-function totalChaptersLabel(registry) {
-  if (typeof registry.totalChapters === 'number') return registry.totalChapters;
-  return (registry.subjects || []).reduce((a, s) => a + (s.chapters?.length || 0), 0);
-}
-
 // ---------------------------------------------------------------------------
-// Pillar 5 — Flashcards (3D flip SR loop)
+// Pillar 5: Flashcards (Starter Decks Free · Luxury 3D Bilingual Flip Deck)
 // ---------------------------------------------------------------------------
 
-const DECK_CATEGORY_LABELS = { formula: 'Formulas', vocab: 'Vocab & Idioms', gk: 'Defence GK' };
-
-function cardText(value) {
-  if (typeof value === 'string') return value;
-  if (value && typeof value === 'object') return value.en || value.hi || '';
-  return '';
+function cardText(side, lang = 'en') {
+  if (!side) return '';
+  if (typeof side === 'string') return side;
+  return side[lang] || side.en || side.hi || '';
 }
 
-function FlashcardsPillar({ exam, showToast, onRequestContentAccess }) {
-  const [decks, setDecks] = useState(null); // null = loading
-  const [activeDeck, setActiveDeck] = useState(null);
+function FlashcardsPillar({
+  exam, decks, loading, hasPass, contentLang = 'en', onRequestContentAccess, showToast,
+}) {
+  const [activeDeckId, setActiveDeckId] = useState(null);
+  const [cardLang, setCardLang] = useState(contentLang);
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [progress, setProgress] = useState(() => loadFlashProgress());
 
-  useEffect(() => {
-    let alive = true;
-    fetchDecks(exam?.id).then((list) => { if (alive) setDecks(list); });
-    return () => { alive = false; };
-  }, [exam?.id]);
+  useEffect(() => { setCardLang(contentLang); }, [contentLang]);
 
-  const deckStats = (deck) => {
-    const total = deck.cards.length;
-    const known = deck.cards.filter((_, i) => progress[cardKey(deck, i)] === 'known').length;
-    return { total, known };
-  };
+  const activeDeck = useMemo(() => decks.find((d) => d.id === activeDeckId) || null, [decks, activeDeckId]);
 
-  const mark = (status) => {
-    if (!activeDeck) return;
-    const key = cardKey(activeDeck, index);
-    const next = { ...progress, [key]: status };
-    setProgress(next);
-    saveFlashProgress(next);
-    void syncDeckProgress(activeDeck, index, status); // best-effort server mirror (§8.3 live)
-    if (status === 'known') playSuccess(); else playTick();
-    setFlipped(false);
-    if (index + 1 < activeDeck.cards.length) {
-      setIndex(index + 1);
-    } else {
-      showToast?.('Deck complete — strong work. Revise the “again” cards soon.', 'success');
-      setActiveDeck(null);
-      setIndex(0);
-    }
-  };
-
-  if (decks === null) {
+  if (loading) {
     return (
-      <section className="rk-raised p-8 text-center" aria-busy="true" aria-label="Loading flashcards">
-        <p className="text-sm font-bold" style={{ color: 'var(--rk-muted)' }}>Loading decks…</p>
-      </section>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 animate-pulse" aria-label="Loading flashcards">
+        <div className="rk-surface h-24" />
+        <div className="rk-surface h-24" />
+      </div>
     );
   }
 
   if (activeDeck) {
-    const card = activeDeck.cards[index];
-    const { total, known } = deckStats(activeDeck);
+    const cards = Array.isArray(activeDeck.cards) ? activeDeck.cards : [];
+    const card = cards[index];
+    const masteredCount = cards.filter((c) => progress[cardKey(activeDeck.id, c.id)] === 'got_it').length;
+
+    const mark = (status) => {
+      if (!card) return;
+      if (status === 'got_it') playSuccess(); else playTick();
+      const next = { ...progress, [cardKey(activeDeck.id, card.id)]: status };
+      setProgress(next);
+      saveFlashProgress(next);
+      syncDeckProgress({ deckId: activeDeck.id, cardId: card.id, status });
+      setFlipped(false);
+      if (index + 1 < cards.length) setIndex(index + 1);
+      else showToast?.(`Deck finished! ${masteredCount + (status === 'got_it' ? 1 : 0)}/${cards.length} mastered.`, 'success');
+    };
+
     return (
-      <section className="space-y-4" aria-label={`Flashcards: ${activeDeck.title}`}>
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={() => { playTick(); setActiveDeck(null); setFlipped(false); setIndex(0); }} className="rk-btn-secondary rk-press rk-focus-ring min-h-[44px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5">
-            <ChevronLeft size={15} aria-hidden="true" /> Decks
+      <section className="space-y-4 max-w-2xl mx-auto">
+        <div className="rk-surface p-4 flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => { playTick(); setActiveDeckId(null); setIndex(0); setFlipped(false); }}
+            aria-label="Back to flashcard decks"
+            className="w-10 h-10 rounded-full rk-btn-secondary flex items-center justify-center shrink-0"
+          >
+            <ChevronLeft size={18} aria-hidden="true" />
           </button>
-          <div className="flex-1" />
-          <span className="rk-chip-soft" style={{ minHeight: 32 }}>{index + 1} / {total} · {known} got it</span>
-        </div>
-        <div className="rk-progress-track" role="progressbar" aria-valuenow={index + 1} aria-valuemax={total} aria-label="Deck progress">
-          <div className="rk-progress-fill" style={{ width: `${((index + 1) / Math.max(1, total)) * 100}%` }} />
+          <div className="flex-1 min-w-0">
+            <h2 className={`font-display text-sm sm:text-base font-extrabold truncate text-[var(--rk-ink)] ${cardLang === 'hi' ? 'font-hi' : ''}`}>
+              {localizeChapter(activeDeck.title, cardLang)}
+            </h2>
+            <p className="text-[11px] font-mono-num font-bold text-[var(--rk-muted)]">
+              Card {Math.min(index + 1, cards.length)} / {cards.length} · {masteredCount} mastered
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => { playTick(); setCardLang((l) => (l === 'hi' ? 'en' : 'hi')); }}
+            className="h-9 px-3 rounded-full rk-pill-gold text-[11px] font-extrabold"
+          >
+            {cardLang === 'hi' ? 'EN' : 'हिंदी'}
+          </button>
+          <button
+            type="button"
+            onClick={() => { playTick(); setIndex(0); setFlipped(false); }}
+            aria-label="Restart deck"
+            className="w-9 h-9 rounded-full rk-btn-secondary flex items-center justify-center"
+          >
+            <RotateCcw size={15} />
+          </button>
         </div>
 
-        <button
-          type="button"
-          onClick={() => { playTick(); setFlipped((v) => !v); }}
-          aria-label={flipped ? 'Flashcard front. Activate to flip back.' : 'Flashcard back hidden. Activate to reveal answer.'}
-          aria-pressed={flipped}
-          className="rk-focus-ring block w-full text-left"
-        >
-          <span className={`flip-scene block ${flipped ? '' : ''}`}>
-            <span className={`flip-card block ${flipped ? 'is-flipped' : ''}`} style={{ minHeight: 280 }}>
-              <span className="flip-face rk-raised p-6 flex flex-col">
-                <span className="text-[10px] font-extrabold uppercase tracking-[0.16em]" style={{ color: 'var(--rk-accent)' }}>
-                  {DECK_CATEGORY_LABELS[activeDeck.category] || 'Flashcard'} · tap to reveal
+        {/* Luxury 3D Specular Flip Card */}
+        {card ? (
+          <div style={{ perspective: '1200px' }}>
+            <m.button
+              type="button"
+              onClick={() => { playChime(); setFlipped((f) => !f); }}
+              aria-label={flipped ? 'Show question side' : 'Reveal answer'}
+              animate={{ rotateY: flipped ? 180 : 0 }}
+              transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+              className="w-full min-h-[260px] rounded-[28px] relative cursor-pointer text-center"
+              style={{ transformStyle: 'preserve-3d' }}
+            >
+              {/* Front Face (Platinum Crystal) */}
+              <div
+                className="rk-surface absolute inset-0 rounded-[28px] p-6 sm:p-8 flex flex-col items-center justify-center gap-3 border-2 border-[var(--rk-accent-border)]"
+                style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
+              >
+                <span className="rk-pill-accent px-3 py-1 rounded-full text-[10px] font-mono-num font-extrabold uppercase tracking-[0.18em]">
+                  PROMPT · TAP TO FLIP
                 </span>
-                <span className="flex-1 flex items-center justify-center text-center font-display text-xl font-extrabold leading-snug break-words py-6" style={{ color: 'var(--rk-ink)' }}>
-                  <RichMathText text={cardText(card.front)} />
-                </span>
-                <span className="text-[11px] font-bold text-center" style={{ color: 'var(--rk-muted)' }}>Think of the answer, then tap</span>
-              </span>
-              <span className="flip-face flip-back rk-raised p-6 flex flex-col overflow-y-auto">
-                <span className="text-[10px] font-extrabold uppercase tracking-[0.16em]" style={{ color: 'var(--rk-success)' }}>Answer</span>
-                <span className="flex-1 flex items-center justify-center text-center text-base font-bold leading-relaxed break-words py-6" style={{ color: 'var(--rk-ink)' }}>
-                  <RichMathText text={cardText(card.back)} />
-                </span>
-                <span className="text-[11px] font-bold text-center" style={{ color: 'var(--rk-muted)' }}>Tap to flip back</span>
-              </span>
-            </span>
-          </span>
-        </button>
+                <div className={`font-display text-lg sm:text-xl font-extrabold leading-relaxed text-[var(--rk-ink)] ${cardLang === 'hi' ? 'font-hi' : ''}`}>
+                  <RichMathText text={cardText(card.front, cardLang)} />
+                </div>
+                {card.tag && (
+                  <span className="text-[10px] font-mono-num font-bold text-[var(--rk-muted)] uppercase">
+                    {card.tag}
+                  </span>
+                )}
+              </div>
 
-        <div className="grid grid-cols-2 gap-2.5">
-          <button type="button" onClick={() => mark('again')} className="rk-press rk-focus-ring min-h-[52px] rounded-full text-sm font-extrabold inline-flex items-center justify-center gap-2" style={{ background: 'var(--rk-surface-2)', border: '1px solid var(--rk-danger)', color: 'var(--rk-danger)' }}>
-            <RotateCcw size={16} aria-hidden="true" /> Revise Again
-          </button>
-          <button type="button" onClick={() => mark('known')} className="rk-btn-primary rk-press rk-focus-ring min-h-[52px] rounded-full text-sm font-extrabold inline-flex items-center justify-center gap-2">
-            <Check size={16} aria-hidden="true" /> Got It
-          </button>
+              {/* Back Face (NOVA Obsidian + Champagne Gold) */}
+              <div
+                className="rk-foil-slab absolute inset-0 rounded-[28px] p-6 sm:p-8 flex flex-col items-center justify-center gap-3"
+                style={{
+                  transform: 'rotateY(180deg)',
+                  backfaceVisibility: 'hidden',
+                  WebkitBackfaceVisibility: 'hidden',
+                  backgroundColor: '#070B14',
+                  color: '#FAF8F4',
+                }}
+              >
+                <span className="px-3 py-1 rounded-full text-[10px] font-mono-num font-extrabold uppercase tracking-[0.18em] bg-[#E6BE73]/20 text-[#FAEAAC] border border-[#E6BE73]/40">
+                  ANSWER &amp; MEMORY HOOK
+                </span>
+                <div className={`font-display text-lg sm:text-xl font-extrabold leading-relaxed text-white ${cardLang === 'hi' ? 'font-hi' : ''}`}>
+                  <RichMathText text={cardText(card.back, cardLang)} />
+                </div>
+                {card.hint && (
+                  <p className={`text-xs font-semibold text-[#FAEAAC]/90 max-w-md ${cardLang === 'hi' ? 'font-hi' : ''}`}>
+                    {cardText(card.hint, cardLang)}
+                  </p>
+                )}
+              </div>
+            </m.button>
+          </div>
+        ) : null}
+
+        <div className="grid grid-cols-2 gap-3">
+          <m.button
+            type="button"
+            whileTap={{ scale: 0.97 }}
+            onClick={() => mark('again')}
+            className="rk-btn-secondary min-h-[48px] rounded-full text-xs sm:text-sm font-extrabold"
+          >
+            Revise Again
+          </m.button>
+          <m.button
+            type="button"
+            whileTap={{ scale: 0.97 }}
+            onClick={() => mark('got_it')}
+            className="rk-btn-primary min-h-[48px] rounded-full text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5"
+          >
+            <Check size={16} aria-hidden="true" /> Mastered It
+          </m.button>
         </div>
       </section>
     );
   }
 
+  // ---- Deck Picker ----
+  if (decks.length === 0) {
+    return (
+      <SculptedEmptyState
+        icon={Sparkles}
+        title="Decks coming soon"
+        body={`High-yield formula, vocab, and static-GK decks for ${exam.name} will appear here.`}
+      />
+    );
+  }
+
   return (
-    <section className="space-y-3" aria-label="Flashcard decks">
-      <div className="px-1">
-        <h2 className="font-display text-lg font-extrabold" style={{ color: 'var(--rk-ink)' }}>Spaced-Repetition Flashcards</h2>
-        <p className="text-[11px] font-bold mt-0.5" style={{ color: 'var(--rk-muted)' }}>
-          Formulas · Vocab &amp; idioms · Defence &amp; aviation GK — tap a card to flip, mark what sticks
-        </p>
-      </div>
-      {decks.length === 0 ? (
-        <SculptedEmptyState
-          icon={Sparkles}
-          kicker="FLASHCARDS"
-          title="Decks coming soon"
-          description="Formula, vocab and defence GK decks are being prepared. Short Notes already work offline — revise from there meanwhile."
-          compact
-        />
-      ) : (
-        <div className="grid sm:grid-cols-2 gap-3">
-          {decks.map((deck, deckIndex) => {
-            const { total, known } = deckStats(deck);
-            return (
-              <button
-                key={deck.id} type="button"
-                onClick={() => { playTick(); if (onRequestContentAccess?.(deck, { contentType: 'deck', itemNumber: deckIndex + 1 }) === false) return; setActiveDeck(deck); setIndex(0); setFlipped(false); }}
-                className="rk-press rk-focus-ring rk-raised w-full p-4 text-left min-h-[110px] flex flex-col gap-1.5"
-                aria-label={`Start deck ${deck.title}, ${total} cards`}
-              >
-                <span className="flex items-center justify-between gap-2">
-                  <span className="font-display text-[15px] font-extrabold break-words" style={{ color: 'var(--rk-ink)' }}>{deck.title}</span>
-                  <FreeProBadge free={deck.is_free === true} />
-                </span>
-                <span className="text-[11px] font-bold" style={{ color: 'var(--rk-muted)' }}>
-                  {DECK_CATEGORY_LABELS[deck.category] || deck.category}{deck.subject ? ` · ${deck.subject}` : ''}
-                </span>
-                <span className="text-[11px] font-bold mt-auto" style={{ color: 'var(--rk-muted)' }}>
-                  {total} cards{known > 0 ? ` · ${known} mastered` : ''}
-                </span>
-              </button>
-            );
-          })}
+    <section className="space-y-3.5">
+      {!hasPass && (
+        <div className="rk-surface-sunken px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
+          <span className="font-bold text-[var(--rk-ink)]">Starter Flashcard Decks are FREE forever.</span>
+          <span className="rk-pill-gold px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold shrink-0">
+            Deck #3+ PASS
+          </span>
         </div>
       )}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {decks.map((d, idx) => {
+          const cards = Array.isArray(d.cards) ? d.cards : [];
+          const done = cards.filter((c) => progress[cardKey(d.id, c.id)] === 'got_it').length;
+          const accessCtx = {
+            contentType: 'deck',
+            content_type: 'deck',
+            itemNumber: idx + 1,
+            deck_number: idx + 1,
+          };
+          const free = isContentFree(d, accessCtx);
+          const locked = !hasPass && !free;
+
+          return (
+            <m.button
+              key={d.id}
+              type="button"
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.985 }}
+              transition={ULTRA_SPRINGS.tap}
+              onClick={() => {
+                playTick();
+                if (onRequestContentAccess && !onRequestContentAccess(d, accessCtx)) return;
+                setActiveDeckId(d.id);
+                setIndex(0);
+                setFlipped(false);
+              }}
+              className={`rk-surface p-4 text-left flex items-center gap-3.5 transition-all group ${
+                locked ? 'border-[var(--rk-gold-border)]' : 'hover:border-[var(--rk-accent-border)]'
+              }`}
+            >
+              <span className={`w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0 ${locked ? 'rk-pill-gold' : 'rk-pill-accent'}`}>
+                <Sparkles size={18} aria-hidden="true" />
+              </span>
+              <span className="flex-1 min-w-0">
+                <span className={`block font-display text-sm font-extrabold truncate text-[var(--rk-ink)] group-hover:text-[var(--rk-accent)] transition-colors ${contentLang === 'hi' ? 'font-hi' : ''}`}>
+                  {localizeChapter(d.title, contentLang)}
+                </span>
+                <span className="block text-[11px] font-semibold mt-0.5 text-[var(--rk-muted)]">
+                  {localizeSubject(d.subject, contentLang)} · {done}/{cards.length} mastered
+                </span>
+              </span>
+              <AccessPill free={free} hasPass={hasPass} />
+              <ArrowRight size={15} className="text-[var(--rk-muted)] shrink-0" aria-hidden="true" />
+            </m.button>
+          );
+        })}
+      </div>
     </section>
   );
 }

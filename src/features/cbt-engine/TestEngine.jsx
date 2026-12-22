@@ -24,6 +24,7 @@ import { offlineCache, ACTIVE_TEST_KEY } from '../../services/offlineCache';
 import { QuestionPalette } from './QuestionPalette.jsx';
 import { submitQuestionReport } from '../../data/rankService.js';
 import { StopwatchPill } from './StopwatchPill.jsx';
+import { localizeSubject } from '../../core/chapterHindi.js';
 
 const RK_SPRINGS = {
   tap: { type: 'spring', stiffness: 520, damping: 32, mass: 0.6 },
@@ -81,6 +82,7 @@ const QuestionTimePill = memo(function QuestionTimePill({ baseSec, enteredAtRef,
 export function TestEngineScreen({
   session,
   isDark,
+  contentLang = 'en',
   onToggleTheme,
   mistakes,
   onToggleMistake,
@@ -123,8 +125,12 @@ export function TestEngineScreen({
   const [visited, setVisited] = useState(resumeData?.visited || { [questions[0]?.id]: true });
   const [marked, setMarked] = useState(resumeData?.marked || {});
   const [questionTimes, setQuestionTimes] = useState(resumeData?.questionTimes || {});
-  const [lang, setLang] = useState('en');
+  const [lang, setLang] = useState(contentLang === 'hi' ? 'hi' : 'en');
   const [fontScale, setFontScale] = useState(1);
+
+  useEffect(() => {
+    setLang(contentLang === 'hi' ? 'hi' : 'en');
+  }, [contentLang]);
 
   const endTimeRef = useRef(
     resumeData?.endTimeMs && resumeData.endTimeMs > Date.now()
@@ -644,7 +650,7 @@ export function TestEngineScreen({
                           : 'rk-btn-secondary'
                     }`}
                   >
-                    <span>{sec.name}</span>
+                    <span className={lang === 'hi' ? 'font-hi' : ''}>{localizeSubject(sec.name, lang)}</span>
                     <span className="font-mono-num text-[11px] opacity-85">{secDone}/{sec.indices.length}</span>
                   </button>
                 );
@@ -701,7 +707,9 @@ export function TestEngineScreen({
                 <span className="font-mono-num rk-caption font-bold px-2.5 py-1 rounded-rk-sm bg-[var(--rk-surface-2)] text-[var(--rk-ink)] border border-[var(--rk-border-strong)]">
                   Q {currentIndex + 1} / {questions.length}
                 </span>
-                <span className="rk-pill-neutral rk-caption font-bold px-2.5 py-1 rounded-rk-sm">{currentSubject}</span>
+                <span className={`rk-pill-accent rk-caption font-bold px-2.5 py-1 rounded-rk-sm ${lang === 'hi' ? 'font-hi' : ''}`}>
+                  {localizeSubject(currentSubject, lang)}
+                </span>
                 <span className="pill-mint font-mono-num rk-caption font-bold px-2 py-1 rounded-rk-sm">+{marksPositive}</span>
                 <span className={`${marksNegative > 0 ? 'pill-coral' : 'rk-pill-neutral'} font-mono-num rk-caption font-bold px-2 py-1 rounded-rk-sm`}>
                   {marksNegative > 0 ? `-${marksNegative}` : '0'}
@@ -1118,6 +1126,19 @@ export function TestEngineScreen({
                   </div>
                 </div>
               )}
+
+              <div className="rounded-rk-sm px-3.5 py-2.5 bg-[var(--rk-surface-2)] border border-[var(--rk-border)] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--rk-muted)]">
+                <span>
+                  Question language: <strong className="text-[var(--rk-ink)]">{lang === 'hi' ? 'हिंदी (Hindi)' : 'English'}</strong>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => { playTick(); setLang((l) => (l === 'hi' ? 'en' : 'hi')); }}
+                  className="rk-pill-gold px-2.5 py-1 rounded-full text-[10.5px] font-extrabold"
+                >
+                  Switch to {lang === 'hi' ? 'English' : 'हिंदी'}
+                </button>
+              </div>
 
               <div className="rounded-rk-sm px-3.5 py-2.5 bg-[var(--rk-surface-2)] border border-[var(--rk-border)] text-[11px] text-[var(--rk-muted)] leading-relaxed">
                 Tap a selected option again to clear it. Desktop pro keys: <span className="font-mono-num font-bold text-[var(--rk-ink)]">1–4</span> options · <span className="font-mono-num font-bold text-[var(--rk-ink)]">N/P</span> navigate · <span className="font-mono-num font-bold text-[var(--rk-ink)]">M</span> mark.

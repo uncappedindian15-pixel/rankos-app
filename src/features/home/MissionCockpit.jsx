@@ -3,7 +3,7 @@ import { m } from 'framer-motion';
 import {
   Play, ArrowRight, Layers, History, FileCheck, BookOpen, Brain,
   Calendar, Flame, Zap, Clock, Trophy, CheckSquare, Square,
-  ChevronRight, Sparkles, X, TrendingUp
+  ChevronRight, Sparkles, X, TrendingUp, Crown
 } from 'lucide-react';
 import { SYLLABUS_SUMMARY } from '../../core/exams.js';
 import { isContentFree } from '../../core/pass.js';
@@ -102,6 +102,7 @@ export function MissionCockpit({
   user,
   targetExam,
   uiLang = 'en',
+  contentLang = 'en',
   theme,
   isDark: isDarkProp,
   inProgress,
@@ -113,8 +114,12 @@ export function MissionCockpit({
   onOpenExam,
   onOpenTargetPicker,
   onOpenTool,
+  onOpenPass,
   onPersistGoals,
   rankTier,
+  hasPass = false,
+  passDaysLeft = 0,
+  passSettings,
   showToast,
 }) {
   const isDark = typeof isDarkProp === 'boolean' ? isDarkProp : theme === 'dark';
@@ -324,10 +329,15 @@ export function MissionCockpit({
          ============================================================ */}
       <m.header variants={BENTO_ITEM} className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 mb-1">
+          <div className="flex flex-wrap items-center gap-2 mb-1">
             <span className="rk-kicker">{isDark ? 'NOVA COMMAND' : 'PLATINUM COCKPIT'}</span>
             <span className="w-1 h-1 rounded-full bg-[var(--rk-border-strong)]" />
             <span className="text-[11px] font-bold text-[var(--rk-muted)] truncate">{examName}</span>
+            {contentLang === 'hi' && (
+              <span className="rk-pill-gold px-2 py-0.5 rounded-full text-[10px] font-hi font-extrabold">
+                हिंदी Content
+              </span>
+            )}
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--rk-ink)] truncate">
             {t.hello}, {firstName}
@@ -335,6 +345,23 @@ export function MissionCockpit({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {!hasPass && onOpenPass && (
+            <m.button
+              type="button"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.96 }}
+              transition={ULTRA_SPRINGS.tap}
+              onClick={() => { playTick(); onOpenPass(); }}
+              className="h-9 px-3.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 shadow-md"
+              style={{
+                background: 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)',
+                color: '#07090F',
+              }}
+            >
+              <Crown size={13} />
+              <span>Pass · ₹{passSettings?.price3m || 99}</span>
+            </m.button>
+          )}
           {/* Interactive Target Exam Date & Live Countdown Chip */}
           <label
             className="h-9 px-3 rounded-full rk-surface flex items-center gap-2 text-xs font-bold text-[var(--rk-ink)] cursor-pointer hover:border-[var(--rk-border-strong)] transition-colors"
@@ -739,19 +766,27 @@ export function MissionCockpit({
           )}
         </div>
 
-        {/* Physical Brushed Black-Titanium RANKVOLT PRIME Metal Card */}
+        {/* Physical Brushed Black-Titanium RANKVOLT OFFICER PASS Metal Card */}
         <div className="lg:col-span-5">
           <RankosPrimeMetalCard
             user={appState.user || { name: firstName, firstName }}
             targetExam={targetExam || { name: examName }}
             xp={Number(appState.xp) || 0}
-            streakDays={streakDays}
+            weeklyXp={Number(appState.weeklyXp) || Math.min(Number(appState.xp) || 0, completedSetCount * 120)}
+            mistakesCount={Array.isArray(appState.mistakes) ? appState.mistakes.length : 0}
+            daysLeft={daysLeft}
             rankTier={rankTier}
+            hasPass={hasPass}
+            passDaysLeft={passDaysLeft}
+            price3m={passSettings?.price3m || 99}
+            price1y={passSettings?.price1y || 249}
+            onOpenPass={onOpenPass}
             onAction={(act) => {
               if (act === 'sprint') onOpenExam?.(examId, 'mock', 'chapter');
               else if (act === 'blitz') onOpenTool?.('blitz');
               else if (act === 'focus') onOpenTool?.('focus');
               else if (act === 'vault') onOpenTool?.('revise');
+              else if (act === 'pass') onOpenPass?.();
               else showToast?.('Launching module…', 'info');
             }}
           />
