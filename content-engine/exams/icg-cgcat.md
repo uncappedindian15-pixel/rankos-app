@@ -6,6 +6,13 @@
   General Knowledge. The same paper for General Duty and Technical entry.
 - Candidate: graduate, 21-25 years, with maths and physics at 10+2. Stage-I marks count in final merit.
 
+## Language of the paper (official: "medium of test paper will be English")
+- **All four sections** are English only. Never translate a question or option: `question.hi` = `question.en`,
+  `options.hi` = `options.en`.
+- Solutions (`short_trick`, `detailed`, `exam_trap`), notes and flashcard explanations are in English and Hindi,
+  because they are for learning, not part of the paper.
+- Source: CGCAT portal and the Assistant Commandant advertisement (2027 batch). Recheck with each new notification.
+
 ## Examiner's style (from the official model paper)
 - Short, direct stems. One or two steps. Classic textbook types. No long caselets, no multi-layer puzzles.
 - English leans on vocabulary: idioms, rare synonyms/antonyms, cloze, one short passage.

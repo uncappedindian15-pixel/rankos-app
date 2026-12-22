@@ -48,6 +48,9 @@ really makes. Then write the stem, the right option, and one wrong option per mi
 - English-subject questions: the tested word or sentence stays in English inside `question.hi`/`options.hi`;
   the instruction and the whole solution are in Hindi.
 - `en` and `hi` state the same facts, numbers and answer.
+- **The exam prompt decides the language of the question and options.** If the real paper is English only,
+  `question.hi` and `options.hi` are exact copies of the English; only solutions and study material are Hindi.
+  This overrides the two translation rules above for stems and options.
 
 ## 6. Verification (mandatory, before upload)
 1. **Blind solve**: solve every item again from the stem and options only, then compare with the key.
