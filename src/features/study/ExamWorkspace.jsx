@@ -986,10 +986,10 @@ function BlocksPillar({
                   </span>
                 </span>
 
-                {/* Bottom Row: 5-Segment Mastery Ladder Bar */}
+                {/* Bottom Row: Mastery bar, one segment per set */}
                 <span className="w-full pt-2.5 border-t border-[var(--rk-border)] flex items-center justify-between gap-3">
-                  <span className="grid grid-cols-5 gap-1.5 flex-1">
-                    {[1, 2, 3, 4, 5].map((slot) => {
+                  <span className="grid grid-flow-col auto-cols-fr gap-1.5 flex-1">
+                    {Array.from({ length: totalSlots }, (_, i) => i + 1).map((slot) => {
                       const completed = slot <= done;
                       const unlockedSlot = hasPass || (hasFreeStarter && slot === 1);
                       return (
