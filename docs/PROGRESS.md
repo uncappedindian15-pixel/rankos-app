@@ -47,7 +47,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 28 | Heat & Temperature | heat-and-temperature | - | - |
 | 29 | Light | light | draft | draft |
 | 30 | Sound & Waves | sound-and-waves | - | - |
-| 31 | Electricity & Current | electricity-and-current | - | - |
+| 31 | Electricity & Current | electricity-and-current | draft | draft |
 | 32 | Magnetism | magnetism | - | - |
 | 33 | Universe | universe | - | - |
 | 34 | Atomic Structure & Periodic Table | atomic-structure-and-periodic-table | - | - |
