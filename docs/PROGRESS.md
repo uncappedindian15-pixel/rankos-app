@@ -77,7 +77,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 53 | Economy | economy | - | - |
 | 54 | Art, Culture, Dance, Religion & Heritage | art-culture-dance-religion-and-heritage | - | - |
 | 55 | Sports | sports | draft | draft |
-| 56 | Awards, Books, Authors & Entertainment | awards-books-authors-and-entertainment | - | - |
+| 56 | Awards, Books, Authors & Entertainment | awards-books-authors-and-entertainment | draft | draft |
 | 57 | Defence, Wars & Coast Guard | defence-wars-and-coast-guard | - | - |
 | 58 | National Symbols, Facts & Personalities | national-symbols-facts-and-personalities | - | - |
 | 59 | Discoveries & Science-Tech | discoveries-and-science-tech | - | - |
