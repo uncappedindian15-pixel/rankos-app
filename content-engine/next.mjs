@@ -48,15 +48,17 @@ if (args[0] === '--status') {
   process.exit(0);
 }
 
-// 5 of each letter in a fixed, mixed order per set.
+// 5 of each letter in a fixed, mixed order per set; never 3 of the same letter in a row.
 function letters(seedText) {
   let seed = [...seedText].reduce((h, ch) => (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0, 7);
   const a = [...'AAAAABBBBBCCCCCDDDDD'];
-  for (let i = a.length - 1; i > 0; i -= 1) {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    const j = Math.floor((seed / 2 ** 32) * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
+  do {
+    for (let i = a.length - 1; i > 0; i -= 1) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const j = Math.floor((seed / 2 ** 32) * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+  } while (/(.)\1\1/.test(a.join('')));
   return a.join('');
 }
 
