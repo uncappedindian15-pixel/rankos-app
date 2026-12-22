@@ -8,7 +8,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | # | Chapter | slug | Set 1 | Set 2 |
 |---|---|---|---|---|
 | 1 | Reading Comprehension | reading-comprehension | - | - |
-| 2 | Cloze Test | cloze-test | - | - |
+| 2 | Cloze Test | cloze-test | draft | draft |
 | 3 | Vocabulary & Usage of Words | vocabulary-and-usage-of-words | - | - |
 | 4 | Synonyms & Antonyms | synonyms-and-antonyms | live | live |
 | 5 | Idioms & Phrases | idioms-and-phrases | draft | draft |
