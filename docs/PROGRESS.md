@@ -69,7 +69,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | # | Chapter | slug | Set 1 | Set 2 |
 |---|---|---|---|---|
 | 47 | Ancient & Medieval History | ancient-and-medieval-history | live | live |
-| 48 | Modern History & Freedom Movement | modern-history-and-freedom-movement | - | - |
+| 48 | Modern History & Freedom Movement | modern-history-and-freedom-movement | draft | draft |
 | 49 | Indian Geography | indian-geography | - | - |
 | 50 | Neighbours, Countries, Capitals & Currencies | neighbours-countries-capitals-and-currencies | - | - |
 | 51 | Climate & Environment | climate-and-environment | - | - |
