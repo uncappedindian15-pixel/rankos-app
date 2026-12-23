@@ -74,7 +74,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 50 | Neighbours, Countries, Capitals & Currencies | neighbours-countries-capitals-and-currencies | live | live |
 | 51 | Climate & Environment | climate-and-environment | draft | draft |
 | 52 | Constitution & Polity | constitution-and-polity | draft | draft |
-| 53 | Economy | economy | - | - |
+| 53 | Economy | economy | draft | draft |
 | 54 | Art, Culture, Dance, Religion & Heritage | art-culture-dance-religion-and-heritage | - | - |
 | 55 | Sports | sports | live | live |
 | 56 | Awards, Books, Authors & Entertainment | awards-books-authors-and-entertainment | live | live |
