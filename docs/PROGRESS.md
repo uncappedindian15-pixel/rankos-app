@@ -17,7 +17,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 8 | Sentence Completion & Correction | sentence-completion-and-correction | draft | draft |
 | 9 | Punctuation | punctuation | draft | draft |
 | 10 | Direct & Indirect Speech | direct-and-indirect-speech | draft | draft |
-| 11 | Active & Passive Voice | active-and-passive-voice | - | - |
+| 11 | Active & Passive Voice | active-and-passive-voice | draft | draft |
 
 ## Reasoning & Numerical Ability
 
