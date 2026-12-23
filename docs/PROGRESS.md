@@ -70,7 +70,7 @@ The database is the source of truth; if this table disagrees, trust the database
 |---|---|---|---|---|
 | 47 | Ancient & Medieval History | ancient-and-medieval-history | live | live |
 | 48 | Modern History & Freedom Movement | modern-history-and-freedom-movement | draft | draft |
-| 49 | Indian Geography | indian-geography | - | - |
+| 49 | Indian Geography | indian-geography | draft | draft |
 | 50 | Neighbours, Countries, Capitals & Currencies | neighbours-countries-capitals-and-currencies | - | - |
 | 51 | Climate & Environment | climate-and-environment | - | - |
 | 52 | Constitution & Polity | constitution-and-polity | - | - |
