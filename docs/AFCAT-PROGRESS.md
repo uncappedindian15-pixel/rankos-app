@@ -1,0 +1,98 @@
+# AFCAT content tracker (58 chapters × 2 sets × 20 Q)
+
+Status: `-` not started · `draft` uploaded, unpublished · `live` published.
+Supabase is the truth. If this table disagrees with `content-engine/afcat/sql/status.sql`, fix this table.
+Changed only by `node content-engine/afcat/next.mjs --mark`. Writing order and targets: `docs/AFCAT-BLUEPRINT.md`.
+ICG has its own tracker; nothing from AFCAT goes there.
+
+## General Awareness
+
+| # | Chapter | slug | Set 1 | Set 2 | Notes | Cards |
+|---|---|---|---|---|---|---|
+| 1 | Indian Polity & Constitution | indian-polity-constitution | - | - | - | - |
+| 2 | Indian Geography | indian-geography | - | - | - | - |
+| 3 | Indian History | indian-history | - | - | - | - |
+| 4 | Indian Economy | indian-economy | - | - | - | - |
+| 5 | Physics in Everyday Life | physics-in-everyday-life | - | - | - | - |
+| 6 | Chemistry in Daily Life | chemistry-in-daily-life | - | - | - | - |
+| 7 | Biology & Environment | biology-environment | - | - | - | - |
+| 8 | Current Affairs | current-affairs | - | - | - | - |
+| 9 | Defence Knowledge | defence-knowledge | - | - | - | - |
+| 10 | Sports, Awards & Books | sports-awards-books | - | - | - | - |
+| 11 | Static GK | static-gk | - | - | - | - |
+| 12 | Science & Technology | science-technology | - | - | - | - |
+| 13 | Art & Culture | art-and-culture | - | - | - | - |
+| 14 | National & International Organisations | national-and-international-organisations | - | - | - | - |
+
+## Verbal Ability in English
+
+| # | Chapter | slug | Set 1 | Set 2 | Notes | Cards |
+|---|---|---|---|---|---|---|
+| 15 | Grammar & Sentence Correction | grammar-sentence-correction | - | - | - | - |
+| 16 | Vocabulary: Synonyms & Antonyms | vocabulary-synonyms-antonyms | - | - | - | - |
+| 17 | Idioms & Phrases | idioms-phrases | - | - | - | - |
+| 18 | Para Jumbles | para-jumbles | - | - | - | - |
+| 19 | Reading Comprehension | reading-comprehension | - | - | - | - |
+| 20 | Cloze Test | cloze-test | - | - | - | - |
+| 21 | One-Word Substitution | one-word-substitution | - | - | - | - |
+| 22 | Spelling & Common Errors | spelling-common-errors | - | - | - | - |
+| 23 | Narration & Voice | narration-voice | - | - | - | - |
+| 24 | Sentence Completion | sentence-completion | - | - | - | - |
+| 25 | Verbal Analogy | verbal-analogy | - | - | - | - |
+| 26 | Sentence Improvement & Transformation | sentence-improvement-and-transformation | - | - | - | - |
+| 27 | Homonyms & Confused Words | homonyms-and-confused-words | - | - | - | - |
+
+## Numerical Ability & Reasoning
+
+| # | Chapter | slug | Set 1 | Set 2 | Notes | Cards |
+|---|---|---|---|---|---|---|
+| 28 | Number System & Simplification | number-system-simplification | - | - | - | - |
+| 29 | Percentage, Profit & Loss | percentage-profit-loss | - | - | - | - |
+| 30 | Ratio, Age & Averages | ratio-age-averages | - | - | - | - |
+| 31 | Time, Speed, Distance & Work | time-speed-distance-work | - | - | - | - |
+| 32 | Algebra & Equations | algebra-equations | - | - | - | - |
+| 33 | Simple & Compound Interest | simple-compound-interest | - | - | - | - |
+| 34 | Mensuration | mensuration | - | - | - | - |
+| 35 | Data Interpretation | data-interpretation | - | - | - | - |
+| 36 | Analogy & Classification | analogy-classification | - | - | - | - |
+| 37 | Coding-Decoding & Blood Relations | coding-decoding-blood-relations | - | - | - | - |
+| 38 | Number & Letter Series | number-letter-series | - | - | - | - |
+| 39 | Puzzles & Seating Arrangement | puzzles-seating-arrangement | - | - | - | - |
+| 40 | HCF, LCM, Decimals & Roots | hcf-lcm-decimals-and-roots | - | - | - | - |
+| 41 | Mixture & Alligation | mixture-and-alligation | - | - | - | - |
+| 42 | Probability & Statistics | probability-and-statistics | - | - | - | - |
+| 43 | Heights & Distances | heights-and-distances | - | - | - | - |
+| 44 | Direction Sense & Order-Ranking | direction-sense-and-order-ranking | - | - | - | - |
+| 45 | Syllogism & Venn Diagrams | syllogism-and-venn-diagrams | - | - | - | - |
+| 46 | Clocks & Calendars | clocks-and-calendars | - | - | - | - |
+
+## Military Aptitude Test
+
+| # | Chapter | slug | Set 1 | Set 2 | Notes | Cards |
+|---|---|---|---|---|---|---|
+| 47 | Odd One Out | odd-one-out | - | - | - | - |
+| 48 | Analogy & Discrimination | analogy-discrimination | - | - | - | - |
+| 49 | Spatial Ability | spatial-ability | - | - | - | - |
+| 50 | Visual Reasoning | visual-reasoning | - | - | - | - |
+| 51 | Statement & Assumption | statement-assumption | - | - | - | - |
+| 52 | Embedded & Hidden Figures | embedded-and-hidden-figures | - | - | - | - |
+| 53 | Figure Series & Pattern Completion | figure-series-and-pattern-completion | - | - | - | - |
+| 54 | Mirror & Water Images | mirror-and-water-images | - | - | - | - |
+| 55 | Paper Folding & Cutting | paper-folding-and-cutting | - | - | - | - |
+| 56 | Rotated Figures, Cubes & Dice | rotated-figures-cubes-and-dice | - | - | - | - |
+| 57 | Dot Situation | dot-situation | - | - | - | - |
+| 58 | Figure Counting | figure-counting | - | - | - | - |
+
+## Mocks and pattern papers
+
+| Item | Status |
+|---|---|
+| Full Mock 1 | - |
+| Full Mock 2 | - |
+| Full Mock 3 | - |
+| Full Mock 4 | - |
+| Full Mock 5 | - |
+
+## Log
+
+- 2026-12-23: setup finished. No question written or uploaded. Supabase was not connected, so existing AFCAT rows are unchecked.
