@@ -35,7 +35,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 21 | Simple & Compound Interest | simple-and-compound-interest | live | live |
 | 22 | Time & Work | time-and-work | live | live |
 | 23 | Speed, Time & Distance | speed-time-and-distance | live | live |
-| 24 | Mensuration & Volume | mensuration-and-volume | - | - |
+| 24 | Mensuration & Volume | mensuration-and-volume | draft | draft |
 
 ## General Science & Mathematical Aptitude
 
