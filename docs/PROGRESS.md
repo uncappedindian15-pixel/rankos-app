@@ -15,7 +15,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 6 | One-Word Substitution | one-word-substitution | live | live |
 | 7 | Grammar & Parts of Speech | grammar-and-parts-of-speech | draft | draft |
 | 8 | Sentence Completion & Correction | sentence-completion-and-correction | draft | draft |
-| 9 | Punctuation | punctuation | - | - |
+| 9 | Punctuation | punctuation | draft | draft |
 | 10 | Direct & Indirect Speech | direct-and-indirect-speech | - | - |
 | 11 | Active & Passive Voice | active-and-passive-voice | - | - |
 
