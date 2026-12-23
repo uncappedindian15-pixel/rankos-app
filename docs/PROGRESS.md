@@ -23,9 +23,9 @@ The database is the source of truth; if this table disagrees, trust the database
 
 | # | Chapter | slug | Set 1 | Set 2 |
 |---|---|---|---|---|
-| 12 | Number & Letter Series | number-and-letter-series | draft | draft |
-| 13 | Coding-Decoding | coding-decoding | draft | draft |
-| 14 | Analogy, Classification & Associative Ability | analogy-classification-and-associative-ability | - | - |
+| 12 | Number & Letter Series | number-and-letter-series | live | live |
+| 13 | Coding-Decoding | coding-decoding | live | live |
+| 14 | Analogy, Classification & Associative Ability | analogy-classification-and-associative-ability | draft | draft |
 | 15 | Spatial & Non-Verbal Ability | spatial-and-non-verbal-ability | - | - |
 | 16 | Spelling & Unscrambling | spelling-and-unscrambling | - | - |
 | 17 | Logical Reasoning | logical-reasoning | - | - |
