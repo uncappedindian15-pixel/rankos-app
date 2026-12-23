@@ -28,13 +28,13 @@ ICG has its own tracker; nothing from AFCAT goes there.
 
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
-| 15 | Grammar & Sentence Correction | grammar-sentence-correction | - | - | - | - | - | - |
+| 15 | Grammar & Sentence Correction | grammar-sentence-correction | draft | draft | - | - | - | - |
 | 16 | Vocabulary: Synonyms & Antonyms | vocabulary-synonyms-antonyms | live | live | - | - | - | - |
 | 17 | Idioms & Phrases | idioms-phrases | - | - | - | - | - | - |
 | 18 | Para Jumbles | para-jumbles | - | - | - | - | - | - |
 | 19 | Reading Comprehension | reading-comprehension | - | - | - | - | - | - |
 | 20 | Cloze Test | cloze-test | - | - | - | - | - | - |
-| 21 | One-Word Substitution | one-word-substitution | draft | draft | - | - | - | - |
+| 21 | One-Word Substitution | one-word-substitution | live | live | - | - | - | - |
 | 22 | Spelling & Common Errors | spelling-common-errors | - | - | - | - | - | - |
 | 23 | Narration & Voice | narration-voice | - | - | - | - | - | - |
 | 24 | Sentence Completion | sentence-completion | live | live | - | - | - | - |
@@ -47,14 +47,14 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
 | 28 | Number System & Simplification | number-system-simplification | - | - | - | - | - | - |
-| 29 | Percentage, Profit & Loss | percentage-profit-loss | draft | draft | - | - | - | - |
+| 29 | Percentage, Profit & Loss | percentage-profit-loss | live | live | - | - | - | - |
 | 30 | Ratio, Age & Averages | ratio-age-averages | - | - | - | - | - | - |
 | 31 | Time, Speed, Distance & Work | time-speed-distance-work | live | live | - | - | - | - |
 | 32 | Algebra & Equations | algebra-equations | - | - | - | - | - | - |
 | 33 | Simple & Compound Interest | simple-compound-interest | - | - | - | - | - | - |
 | 34 | Mensuration | mensuration | - | - | - | - | - | - |
 | 35 | Data Interpretation | data-interpretation | - | - | - | - | - | - |
-| 36 | Analogy & Classification | analogy-classification | draft | draft | - | - | - | - |
+| 36 | Analogy & Classification | analogy-classification | live | live | - | - | - | - |
 | 37 | Coding-Decoding & Blood Relations | coding-decoding-blood-relations | live | live | - | - | - | - |
 | 38 | Number & Letter Series | number-letter-series | - | - | - | - | - | - |
 | 39 | Puzzles & Seating Arrangement | puzzles-seating-arrangement | - | - | - | - | - | - |
@@ -127,3 +127,8 @@ ICG has its own tracker; nothing from AFCAT goes there.
 - 2026-12-23: Analogy & Classification Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because it is
   not the first chapter of its subject). Number and letter rules were tested by code on every option, and jumbled words
   against a word list. Verifier `problems = null` for both; stored text matches the checked copy.
+- 2026-12-23: One-Word Substitution, Percentage, Profit & Loss and Analogy & Classification Set 1 and Set 2 found
+  published in Supabase (not by this workflow). Text still matches the checked copy; tracker set to `live` because the
+  database is the truth.
+- 2026-12-23: Grammar & Sentence Correction Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because it
+  is not the first chapter of its subject). Verifier `problems = null` for both; stored text matches the checked copy.
