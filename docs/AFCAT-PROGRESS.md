@@ -28,12 +28,12 @@ ICG has its own tracker; nothing from AFCAT goes there.
 
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
-| 15 | Grammar & Sentence Correction | grammar-sentence-correction | draft | draft | - | - | - | - |
+| 15 | Grammar & Sentence Correction | grammar-sentence-correction | live | live | - | - | - | - |
 | 16 | Vocabulary: Synonyms & Antonyms | vocabulary-synonyms-antonyms | live | live | - | - | - | - |
-| 17 | Idioms & Phrases | idioms-phrases | - | - | - | - | - | - |
-| 18 | Para Jumbles | para-jumbles | - | - | - | - | - | - |
-| 19 | Reading Comprehension | reading-comprehension | draft | draft | - | - | - | - |
-| 20 | Cloze Test | cloze-test | draft | draft | - | - | - | - |
+| 17 | Idioms & Phrases | idioms-phrases | draft | draft | - | - | - | - |
+| 18 | Para Jumbles | para-jumbles | draft | draft | - | - | - | - |
+| 19 | Reading Comprehension | reading-comprehension | live | live | - | - | - | - |
+| 20 | Cloze Test | cloze-test | live | live | - | - | - | - |
 | 21 | One-Word Substitution | one-word-substitution | live | live | - | - | - | - |
 | 22 | Spelling & Common Errors | spelling-common-errors | - | - | - | - | - | - |
 | 23 | Narration & Voice | narration-voice | - | - | - | - | - | - |
@@ -58,11 +58,11 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 37 | Coding-Decoding & Blood Relations | coding-decoding-blood-relations | live | live | - | - | - | - |
 | 38 | Number & Letter Series | number-letter-series | - | - | - | - | - | - |
 | 39 | Puzzles & Seating Arrangement | puzzles-seating-arrangement | - | - | - | - | - | - |
-| 40 | HCF, LCM, Decimals & Roots | hcf-lcm-decimals-and-roots | - | - | - | - | - | - |
+| 40 | HCF, LCM, Decimals & Roots | hcf-lcm-decimals-and-roots | draft | draft | - | - | - | - |
 | 41 | Mixture & Alligation | mixture-and-alligation | - | - | - | - | - | - |
 | 42 | Probability & Statistics | probability-and-statistics | - | - | - | - | - | - |
 | 43 | Heights & Distances | heights-and-distances | - | - | - | - | - | - |
-| 44 | Direction Sense & Order-Ranking | direction-sense-and-order-ranking | draft | draft | - | - | - | - |
+| 44 | Direction Sense & Order-Ranking | direction-sense-and-order-ranking | live | live | - | - | - | - |
 | 45 | Syllogism & Venn Diagrams | syllogism-and-venn-diagrams | draft | draft | - | - | - | - |
 | 46 | Clocks & Calendars | clocks-and-calendars | - | - | - | - | - | - |
 
@@ -147,3 +147,9 @@ ICG has its own tracker; nothing from AFCAT goes there.
   `is_free = false` because it is not the first chapter of its subject). Every answer was checked by code: figure
   regions, counts and all possible syllogism cases. Verifier `problems = null` for both; stored text matches the checked
   copy. The scorecard solution page does not show `image_url`, so these figures appear only during the test.
+- 2026-12-23: Grammar & Sentence Correction, Reading Comprehension, Cloze Test and Direction Sense & Order-Ranking Set 1
+  and Set 2 found published in Supabase (not by this workflow); tracker set to `live` because the database is the truth.
+- 2026-12-23: Idioms & Phrases, Para Jumbles and HCF, LCM, Decimals & Roots Set 1 and Set 2 uploaded as drafts (120
+  questions, `is_free = false` because none is the first chapter of its subject). HCF-LCM answers were computed by code
+  and its formulas rendered with KaTeX; Para Jumbles answers were read as joined text. Verifier checks `problems = null`
+  for all six; stored text matches the checked copy.
