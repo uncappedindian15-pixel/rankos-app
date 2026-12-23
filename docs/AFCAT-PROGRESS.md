@@ -54,7 +54,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 33 | Simple & Compound Interest | simple-compound-interest | - | - | - | - | - | - |
 | 34 | Mensuration | mensuration | - | - | - | - | - | - |
 | 35 | Data Interpretation | data-interpretation | - | - | - | - | - | - |
-| 36 | Analogy & Classification | analogy-classification | - | - | - | - | - | - |
+| 36 | Analogy & Classification | analogy-classification | draft | draft | - | - | - | - |
 | 37 | Coding-Decoding & Blood Relations | coding-decoding-blood-relations | live | live | - | - | - | - |
 | 38 | Number & Letter Series | number-letter-series | - | - | - | - | - | - |
 | 39 | Puzzles & Seating Arrangement | puzzles-seating-arrangement | - | - | - | - | - | - |
@@ -124,3 +124,6 @@ ICG has its own tracker; nothing from AFCAT goes there.
 - 2026-12-23: Percentage, Profit & Loss Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because it is
   not the first chapter of its subject). All 40 answers were solved again by separate code and match the key. Verifier
   `problems = null` for both; stored text matches the checked copy.
+- 2026-12-23: Analogy & Classification Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because it is
+  not the first chapter of its subject). Number and letter rules were tested by code on every option, and jumbled words
+  against a word list. Verifier `problems = null` for both; stored text matches the checked copy.
