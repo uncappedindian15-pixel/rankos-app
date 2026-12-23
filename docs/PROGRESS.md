@@ -41,9 +41,9 @@ The database is the source of truth; if this table disagrees, trust the database
 
 | # | Chapter | slug | Set 1 | Set 2 |
 |---|---|---|---|---|
-| 25 | Matter & Measurements | matter-and-measurements | - | - |
+| 25 | Matter & Measurements | matter-and-measurements | draft | draft |
 | 26 | Force, Gravitation & Newton's Laws | force-gravitation-and-newtons-laws | live | live |
-| 27 | Work, Energy & Power | work-energy-and-power | - | - |
+| 27 | Work, Energy & Power | work-energy-and-power | draft | draft |
 | 28 | Heat & Temperature | heat-and-temperature | - | - |
 | 29 | Light | light | live | live |
 | 30 | Sound & Waves | sound-and-waves | - | - |
