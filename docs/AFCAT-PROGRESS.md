@@ -18,7 +18,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 7 | Biology & Environment | biology-environment | - | - | - | - | - | - |
 | 8 | Current Affairs | current-affairs | - | - | - | - | - | - |
 | 9 | Defence Knowledge | defence-knowledge | live | live | - | - | - | - |
-| 10 | Sports, Awards & Books | sports-awards-books | draft | draft | - | - | - | - |
+| 10 | Sports, Awards & Books | sports-awards-books | live | live | - | - | - | - |
 | 11 | Static GK | static-gk | - | - | - | - | - | - |
 | 12 | Science & Technology | science-technology | - | - | - | - | - | - |
 | 13 | Art & Culture | art-and-culture | - | - | - | - | - | - |
@@ -34,7 +34,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 18 | Para Jumbles | para-jumbles | - | - | - | - | - | - |
 | 19 | Reading Comprehension | reading-comprehension | - | - | - | - | - | - |
 | 20 | Cloze Test | cloze-test | - | - | - | - | - | - |
-| 21 | One-Word Substitution | one-word-substitution | - | - | - | - | - | - |
+| 21 | One-Word Substitution | one-word-substitution | draft | draft | - | - | - | - |
 | 22 | Spelling & Common Errors | spelling-common-errors | - | - | - | - | - | - |
 | 23 | Narration & Voice | narration-voice | - | - | - | - | - | - |
 | 24 | Sentence Completion | sentence-completion | live | live | - | - | - | - |
@@ -117,3 +117,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 - 2026-12-23: Sports, Awards & Books Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because it is not
   the first chapter of its subject). Verifier `problems = null` for both; stored text matches the checked copy. Champions,
   hosts and award winners are as of December 2026, so read both sets again before publishing much later.
+- 2026-12-23: Sports, Awards & Books Set 1 and Set 2 found published in Supabase (not by this workflow); tracker set to
+  `live` because the database is the truth.
+- 2026-12-23: One-Word Substitution Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because it is not
+  the first chapter of its subject). Verifier `problems = null` for both; stored text matches the checked copy.
