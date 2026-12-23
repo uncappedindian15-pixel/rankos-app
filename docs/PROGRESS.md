@@ -29,7 +29,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 15 | Spatial & Non-Verbal Ability | spatial-and-non-verbal-ability | - | - |
 | 16 | Spelling & Unscrambling | spelling-and-unscrambling | - | - |
 | 17 | Logical Reasoning | logical-reasoning | - | - |
-| 18 | Number System, Decimals, LCM & HCF | number-system-decimals-lcm-and-hcf | - | - |
+| 18 | Number System, Decimals, LCM & HCF | number-system-decimals-lcm-and-hcf | draft | draft |
 | 19 | Ratio, Proportion & Average | ratio-proportion-and-average | live | live |
 | 20 | Percentage, Profit-Loss & Expenditure | percentage-profit-loss-and-expenditure | live | live |
 | 21 | Simple & Compound Interest | simple-and-compound-interest | live | live |
@@ -80,5 +80,5 @@ The database is the source of truth; if this table disagrees, trust the database
 | 56 | Awards, Books, Authors & Entertainment | awards-books-authors-and-entertainment | live | live |
 | 57 | Defence, Wars & Coast Guard | defence-wars-and-coast-guard | live | live |
 | 58 | National Symbols, Facts & Personalities | national-symbols-facts-and-personalities | live | live |
-| 59 | Discoveries & Science-Tech | discoveries-and-science-tech | draft | draft |
+| 59 | Discoveries & Science-Tech | discoveries-and-science-tech | live | live |
 | 60 | Current Affairs | current-affairs | live | live |
