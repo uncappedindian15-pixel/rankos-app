@@ -59,7 +59,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 40 | Diseases | diseases | - | - |
 | 41 | Basic Computer Science | basic-computer-science | - | - |
 | 42 | Algebra | algebra | - | - |
-| 43 | Basic Trigonometry | basic-trigonometry | - | - |
+| 43 | Basic Trigonometry | basic-trigonometry | draft | draft |
 | 44 | Geometry | geometry | live | live |
 | 45 | Statistics | statistics | - | - |
 | 46 | Probability & Set Theory | probability-and-set-theory | - | - |
