@@ -25,8 +25,8 @@ The database is the source of truth; if this table disagrees, trust the database
 |---|---|---|---|---|
 | 12 | Number & Letter Series | number-and-letter-series | live | live |
 | 13 | Coding-Decoding | coding-decoding | live | live |
-| 14 | Analogy, Classification & Associative Ability | analogy-classification-and-associative-ability | draft | draft |
-| 15 | Spatial & Non-Verbal Ability | spatial-and-non-verbal-ability | draft | draft |
+| 14 | Analogy, Classification & Associative Ability | analogy-classification-and-associative-ability | live | live |
+| 15 | Spatial & Non-Verbal Ability | spatial-and-non-verbal-ability | live | live |
 | 16 | Spelling & Unscrambling | spelling-and-unscrambling | - | - |
 | 17 | Logical Reasoning | logical-reasoning | - | - |
 | 18 | Number System, Decimals, LCM & HCF | number-system-decimals-lcm-and-hcf | live | live |
