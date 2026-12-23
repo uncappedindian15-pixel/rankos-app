@@ -12,7 +12,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 3 | Vocabulary & Usage of Words | vocabulary-and-usage-of-words | - | - |
 | 4 | Synonyms & Antonyms | synonyms-and-antonyms | live | live |
 | 5 | Idioms & Phrases | idioms-and-phrases | live | live |
-| 6 | One-Word Substitution | one-word-substitution | draft | draft |
+| 6 | One-Word Substitution | one-word-substitution | live | live |
 | 7 | Grammar & Parts of Speech | grammar-and-parts-of-speech | - | - |
 | 8 | Sentence Completion & Correction | sentence-completion-and-correction | - | - |
 | 9 | Punctuation | punctuation | - | - |
@@ -29,13 +29,13 @@ The database is the source of truth; if this table disagrees, trust the database
 | 15 | Spatial & Non-Verbal Ability | spatial-and-non-verbal-ability | - | - |
 | 16 | Spelling & Unscrambling | spelling-and-unscrambling | - | - |
 | 17 | Logical Reasoning | logical-reasoning | - | - |
-| 18 | Number System, Decimals, LCM & HCF | number-system-decimals-lcm-and-hcf | draft | draft |
+| 18 | Number System, Decimals, LCM & HCF | number-system-decimals-lcm-and-hcf | live | live |
 | 19 | Ratio, Proportion & Average | ratio-proportion-and-average | live | live |
 | 20 | Percentage, Profit-Loss & Expenditure | percentage-profit-loss-and-expenditure | live | live |
 | 21 | Simple & Compound Interest | simple-and-compound-interest | live | live |
 | 22 | Time & Work | time-and-work | live | live |
 | 23 | Speed, Time & Distance | speed-time-and-distance | live | live |
-| 24 | Mensuration & Volume | mensuration-and-volume | draft | draft |
+| 24 | Mensuration & Volume | mensuration-and-volume | live | live |
 
 ## General Science & Mathematical Aptitude
 
@@ -48,10 +48,10 @@ The database is the source of truth; if this table disagrees, trust the database
 | 29 | Light | light | live | live |
 | 30 | Sound & Waves | sound-and-waves | - | - |
 | 31 | Electricity & Current | electricity-and-current | live | live |
-| 32 | Magnetism | magnetism | draft | draft |
+| 32 | Magnetism | magnetism | live | live |
 | 33 | Universe | universe | - | - |
 | 34 | Atomic Structure & Periodic Table | atomic-structure-and-periodic-table | - | - |
-| 35 | Acids, Bases & Salts | acids-bases-and-salts | draft | draft |
+| 35 | Acids, Bases & Salts | acids-bases-and-salts | live | live |
 | 36 | Metals & Non-Metals | metals-and-non-metals | - | - |
 | 37 | Carbon Compounds | carbon-compounds | - | - |
 | 38 | Food, Nutrition & Health | food-nutrition-and-health | - | - |
@@ -59,7 +59,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 40 | Diseases | diseases | - | - |
 | 41 | Basic Computer Science | basic-computer-science | - | - |
 | 42 | Algebra | algebra | - | - |
-| 43 | Basic Trigonometry | basic-trigonometry | draft | draft |
+| 43 | Basic Trigonometry | basic-trigonometry | live | live |
 | 44 | Geometry | geometry | live | live |
 | 45 | Statistics | statistics | - | - |
 | 46 | Probability & Set Theory | probability-and-set-theory | - | - |
@@ -69,11 +69,11 @@ The database is the source of truth; if this table disagrees, trust the database
 | # | Chapter | slug | Set 1 | Set 2 |
 |---|---|---|---|---|
 | 47 | Ancient & Medieval History | ancient-and-medieval-history | live | live |
-| 48 | Modern History & Freedom Movement | modern-history-and-freedom-movement | draft | draft |
-| 49 | Indian Geography | indian-geography | draft | draft |
-| 50 | Neighbours, Countries, Capitals & Currencies | neighbours-countries-capitals-and-currencies | draft | draft |
+| 48 | Modern History & Freedom Movement | modern-history-and-freedom-movement | live | live |
+| 49 | Indian Geography | indian-geography | live | live |
+| 50 | Neighbours, Countries, Capitals & Currencies | neighbours-countries-capitals-and-currencies | live | live |
 | 51 | Climate & Environment | climate-and-environment | draft | draft |
-| 52 | Constitution & Polity | constitution-and-polity | - | - |
+| 52 | Constitution & Polity | constitution-and-polity | draft | draft |
 | 53 | Economy | economy | - | - |
 | 54 | Art, Culture, Dance, Religion & Heritage | art-culture-dance-religion-and-heritage | - | - |
 | 55 | Sports | sports | live | live |
