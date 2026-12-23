@@ -9,7 +9,7 @@ The database is the source of truth; if this table disagrees, trust the database
 |---|---|---|---|---|
 | 1 | Reading Comprehension | reading-comprehension | live | live |
 | 2 | Cloze Test | cloze-test | live | live |
-| 3 | Vocabulary & Usage of Words | vocabulary-and-usage-of-words | - | - |
+| 3 | Vocabulary & Usage of Words | vocabulary-and-usage-of-words | draft | draft |
 | 4 | Synonyms & Antonyms | synonyms-and-antonyms | live | live |
 | 5 | Idioms & Phrases | idioms-and-phrases | live | live |
 | 6 | One-Word Substitution | one-word-substitution | live | live |
