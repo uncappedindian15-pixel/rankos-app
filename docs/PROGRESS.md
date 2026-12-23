@@ -9,22 +9,22 @@ The database is the source of truth; if this table disagrees, trust the database
 |---|---|---|---|---|
 | 1 | Reading Comprehension | reading-comprehension | live | live |
 | 2 | Cloze Test | cloze-test | live | live |
-| 3 | Vocabulary & Usage of Words | vocabulary-and-usage-of-words | draft | draft |
+| 3 | Vocabulary & Usage of Words | vocabulary-and-usage-of-words | live | live |
 | 4 | Synonyms & Antonyms | synonyms-and-antonyms | live | live |
 | 5 | Idioms & Phrases | idioms-and-phrases | live | live |
 | 6 | One-Word Substitution | one-word-substitution | live | live |
-| 7 | Grammar & Parts of Speech | grammar-and-parts-of-speech | draft | draft |
-| 8 | Sentence Completion & Correction | sentence-completion-and-correction | draft | draft |
-| 9 | Punctuation | punctuation | draft | draft |
-| 10 | Direct & Indirect Speech | direct-and-indirect-speech | draft | draft |
-| 11 | Active & Passive Voice | active-and-passive-voice | draft | draft |
+| 7 | Grammar & Parts of Speech | grammar-and-parts-of-speech | live | live |
+| 8 | Sentence Completion & Correction | sentence-completion-and-correction | live | live |
+| 9 | Punctuation | punctuation | live | live |
+| 10 | Direct & Indirect Speech | direct-and-indirect-speech | live | live |
+| 11 | Active & Passive Voice | active-and-passive-voice | live | live |
 
 ## Reasoning & Numerical Ability
 
 | # | Chapter | slug | Set 1 | Set 2 |
 |---|---|---|---|---|
 | 12 | Number & Letter Series | number-and-letter-series | draft | draft |
-| 13 | Coding-Decoding | coding-decoding | - | - |
+| 13 | Coding-Decoding | coding-decoding | draft | draft |
 | 14 | Analogy, Classification & Associative Ability | analogy-classification-and-associative-ability | - | - |
 | 15 | Spatial & Non-Verbal Ability | spatial-and-non-verbal-ability | - | - |
 | 16 | Spelling & Unscrambling | spelling-and-unscrambling | - | - |
@@ -72,9 +72,9 @@ The database is the source of truth; if this table disagrees, trust the database
 | 48 | Modern History & Freedom Movement | modern-history-and-freedom-movement | live | live |
 | 49 | Indian Geography | indian-geography | live | live |
 | 50 | Neighbours, Countries, Capitals & Currencies | neighbours-countries-capitals-and-currencies | live | live |
-| 51 | Climate & Environment | climate-and-environment | draft | draft |
-| 52 | Constitution & Polity | constitution-and-polity | draft | draft |
-| 53 | Economy | economy | draft | draft |
+| 51 | Climate & Environment | climate-and-environment | live | live |
+| 52 | Constitution & Polity | constitution-and-polity | live | live |
+| 53 | Economy | economy | live | live |
 | 54 | Art, Culture, Dance, Religion & Heritage | art-culture-dance-religion-and-heritage | - | - |
 | 55 | Sports | sports | live | live |
 | 56 | Awards, Books, Authors & Entertainment | awards-books-authors-and-entertainment | live | live |
