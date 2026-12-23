@@ -63,7 +63,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 42 | Probability & Statistics | probability-and-statistics | - | - | - | - | - | - |
 | 43 | Heights & Distances | heights-and-distances | - | - | - | - | - | - |
 | 44 | Direction Sense & Order-Ranking | direction-sense-and-order-ranking | draft | draft | - | - | - | - |
-| 45 | Syllogism & Venn Diagrams | syllogism-and-venn-diagrams | - | - | - | - | - | - |
+| 45 | Syllogism & Venn Diagrams | syllogism-and-venn-diagrams | draft | draft | - | - | - | - |
 | 46 | Clocks & Calendars | clocks-and-calendars | - | - | - | - | - | - |
 
 ## Military Aptitude Test
@@ -143,3 +143,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 - 2026-12-23: Direction Sense & Order-Ranking Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false`
   because it is not the first chapter of its subject). Every answer was computed by code, and ordering puzzles were
   brute-forced to one answer. Verifier `problems = null` for both; stored text matches the checked copy.
+- 2026-12-23: Syllogism & Venn Diagrams Set 1 and Set 2 uploaded as drafts (40 questions, 29 with a self-drawn figure,
+  `is_free = false` because it is not the first chapter of its subject). Every answer was checked by code: figure
+  regions, counts and all possible syllogism cases. Verifier `problems = null` for both; stored text matches the checked
+  copy. The scorecard solution page does not show `image_url`, so these figures appear only during the test.
