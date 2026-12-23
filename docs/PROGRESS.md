@@ -12,7 +12,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 3 | Vocabulary & Usage of Words | vocabulary-and-usage-of-words | - | - |
 | 4 | Synonyms & Antonyms | synonyms-and-antonyms | live | live |
 | 5 | Idioms & Phrases | idioms-and-phrases | live | live |
-| 6 | One-Word Substitution | one-word-substitution | - | - |
+| 6 | One-Word Substitution | one-word-substitution | draft | draft |
 | 7 | Grammar & Parts of Speech | grammar-and-parts-of-speech | - | - |
 | 8 | Sentence Completion & Correction | sentence-completion-and-correction | - | - |
 | 9 | Punctuation | punctuation | - | - |
