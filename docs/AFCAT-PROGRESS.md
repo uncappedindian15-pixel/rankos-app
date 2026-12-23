@@ -29,7 +29,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
 | 15 | Grammar & Sentence Correction | grammar-sentence-correction | - | - | - | - | - | - |
-| 16 | Vocabulary: Synonyms & Antonyms | vocabulary-synonyms-antonyms | - | - | - | - | - | - |
+| 16 | Vocabulary: Synonyms & Antonyms | vocabulary-synonyms-antonyms | draft | draft | - | - | - | - |
 | 17 | Idioms & Phrases | idioms-phrases | - | - | - | - | - | - |
 | 18 | Para Jumbles | para-jumbles | - | - | - | - | - | - |
 | 19 | Reading Comprehension | reading-comprehension | - | - | - | - | - | - |
@@ -106,3 +106,5 @@ ICG has its own tracker; nothing from AFCAT goes there.
   this workflow). Text still matches the checked copy; tracker set to `live` because the database is the truth.
 - 2026-12-23: Sentence Completion Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because it is not
   the first chapter of its subject). Verifier `problems = null` for both; stored text matches the checked copy.
+- 2026-12-23: Vocabulary: Synonyms & Antonyms Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because
+  it is not the first chapter of its subject). Verifier `problems = null` for both; stored text matches the checked copy.
