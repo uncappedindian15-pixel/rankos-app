@@ -49,7 +49,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 28 | Number System & Simplification | number-system-simplification | - | - | - | - | - | - |
 | 29 | Percentage, Profit & Loss | percentage-profit-loss | - | - | - | - | - | - |
 | 30 | Ratio, Age & Averages | ratio-age-averages | - | - | - | - | - | - |
-| 31 | Time, Speed, Distance & Work | time-speed-distance-work | - | - | - | - | - | - |
+| 31 | Time, Speed, Distance & Work | time-speed-distance-work | draft | draft | - | - | - | - |
 | 32 | Algebra & Equations | algebra-equations | - | - | - | - | - | - |
 | 33 | Simple & Compound Interest | simple-compound-interest | - | - | - | - | - | - |
 | 34 | Mensuration | mensuration | - | - | - | - | - | - |
@@ -108,3 +108,6 @@ ICG has its own tracker; nothing from AFCAT goes there.
   the first chapter of its subject). Verifier `problems = null` for both; stored text matches the checked copy.
 - 2026-12-23: Vocabulary: Synonyms & Antonyms Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because
   it is not the first chapter of its subject). Verifier `problems = null` for both; stored text matches the checked copy.
+- 2026-12-23: Time, Speed, Distance & Work Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because it
+  is not the first chapter of its subject). Answers and distractors were computed by code from the stem numbers. Verifier
+  `problems = null` for both; stored text matches the checked copy.
