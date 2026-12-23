@@ -17,8 +17,8 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 6 | Chemistry in Daily Life | chemistry-in-daily-life | - | - | - | - | - | - |
 | 7 | Biology & Environment | biology-environment | - | - | - | - | - | - |
 | 8 | Current Affairs | current-affairs | - | - | - | - | - | - |
-| 9 | Defence Knowledge | defence-knowledge | draft | draft | - | - | - | - |
-| 10 | Sports, Awards & Books | sports-awards-books | - | - | - | - | - | - |
+| 9 | Defence Knowledge | defence-knowledge | live | live | - | - | - | - |
+| 10 | Sports, Awards & Books | sports-awards-books | draft | draft | - | - | - | - |
 | 11 | Static GK | static-gk | - | - | - | - | - | - |
 | 12 | Science & Technology | science-technology | - | - | - | - | - | - |
 | 13 | Art & Culture | art-and-culture | - | - | - | - | - | - |
@@ -29,7 +29,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
 | 15 | Grammar & Sentence Correction | grammar-sentence-correction | - | - | - | - | - | - |
-| 16 | Vocabulary: Synonyms & Antonyms | vocabulary-synonyms-antonyms | draft | draft | - | - | - | - |
+| 16 | Vocabulary: Synonyms & Antonyms | vocabulary-synonyms-antonyms | live | live | - | - | - | - |
 | 17 | Idioms & Phrases | idioms-phrases | - | - | - | - | - | - |
 | 18 | Para Jumbles | para-jumbles | - | - | - | - | - | - |
 | 19 | Reading Comprehension | reading-comprehension | - | - | - | - | - | - |
@@ -37,7 +37,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 21 | One-Word Substitution | one-word-substitution | - | - | - | - | - | - |
 | 22 | Spelling & Common Errors | spelling-common-errors | - | - | - | - | - | - |
 | 23 | Narration & Voice | narration-voice | - | - | - | - | - | - |
-| 24 | Sentence Completion | sentence-completion | draft | draft | - | - | - | - |
+| 24 | Sentence Completion | sentence-completion | live | live | - | - | - | - |
 | 25 | Verbal Analogy | verbal-analogy | - | - | - | - | - | - |
 | 26 | Sentence Improvement & Transformation | sentence-improvement-and-transformation | - | - | - | - | - | - |
 | 27 | Homonyms & Confused Words | homonyms-and-confused-words | - | - | - | - | - | - |
@@ -49,7 +49,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 28 | Number System & Simplification | number-system-simplification | - | - | - | - | - | - |
 | 29 | Percentage, Profit & Loss | percentage-profit-loss | - | - | - | - | - | - |
 | 30 | Ratio, Age & Averages | ratio-age-averages | - | - | - | - | - | - |
-| 31 | Time, Speed, Distance & Work | time-speed-distance-work | draft | draft | - | - | - | - |
+| 31 | Time, Speed, Distance & Work | time-speed-distance-work | live | live | - | - | - | - |
 | 32 | Algebra & Equations | algebra-equations | - | - | - | - | - | - |
 | 33 | Simple & Compound Interest | simple-compound-interest | - | - | - | - | - | - |
 | 34 | Mensuration | mensuration | - | - | - | - | - | - |
@@ -111,3 +111,9 @@ ICG has its own tracker; nothing from AFCAT goes there.
 - 2026-12-23: Time, Speed, Distance & Work Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because it
   is not the first chapter of its subject). Answers and distractors were computed by code from the stem numbers. Verifier
   `problems = null` for both; stored text matches the checked copy.
+- 2026-12-23: Defence Knowledge, Sentence Completion, Vocabulary: Synonyms & Antonyms and Time, Speed, Distance & Work
+  Set 1 and Set 2 found published in Supabase (changed 15:32 UTC, not by this workflow). Text still matches the checked
+  copy; tracker set to `live` because the database is the truth.
+- 2026-12-23: Sports, Awards & Books Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because it is not
+  the first chapter of its subject). Verifier `problems = null` for both; stored text matches the checked copy. Champions,
+  hosts and award winners are as of December 2026, so read both sets again before publishing much later.
