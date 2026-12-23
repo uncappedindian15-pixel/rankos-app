@@ -32,7 +32,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 16 | Vocabulary: Synonyms & Antonyms | vocabulary-synonyms-antonyms | live | live | - | - | - | - |
 | 17 | Idioms & Phrases | idioms-phrases | - | - | - | - | - | - |
 | 18 | Para Jumbles | para-jumbles | - | - | - | - | - | - |
-| 19 | Reading Comprehension | reading-comprehension | - | - | - | - | - | - |
+| 19 | Reading Comprehension | reading-comprehension | draft | draft | - | - | - | - |
 | 20 | Cloze Test | cloze-test | - | - | - | - | - | - |
 | 21 | One-Word Substitution | one-word-substitution | live | live | - | - | - | - |
 | 22 | Spelling & Common Errors | spelling-common-errors | - | - | - | - | - | - |
@@ -132,3 +132,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
   database is the truth.
 - 2026-12-23: Grammar & Sentence Correction Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because it
   is not the first chapter of its subject). Verifier `problems = null` for both; stored text matches the checked copy.
+- 2026-12-23: Reading Comprehension Set 1 and Set 2 uploaded as drafts (40 questions on 10 original passages,
+  `is_free = false` because it is not the first chapter of its subject). Facts in the passages on Anna Mani, postal reform,
+  mangroves and self-help groups were checked on the web. Verifier `problems = null` for both; stored text matches the
+  checked copy.
