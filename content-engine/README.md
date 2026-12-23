@@ -20,7 +20,8 @@ New chat: `AGENTS.md padho aur next karo` (Supabase connector on).
 1. `node content-engine/next.mjs` prints the full prompt for the next sets. Follow it; do not rely on memory.
 2. Compare PROGRESS with the database (`select slug,is_published from tests where exam_id='icg-cgcat'`).
    If a set exists there, `--mark` it instead of writing it again.
-3. Per set, one at a time: write → solve blind and compute with code / search facts → `sql/insert.sql` →
+3. Per set, one at a time: write → solve blind and compute with code / search facts → `sql/insert.sql`
+   (fill a copy outside the repo; never commit questions or answers) →
    `sql/verify.sql` → fix until `problems` is null → `node content-engine/next.mjs --mark <slug> <set> draft`.
 4. Commit, push, PR, merge to `main`.
 5. Reply briefly in Hinglish: what was made, 1 sample, anything dropped or uncertain.
