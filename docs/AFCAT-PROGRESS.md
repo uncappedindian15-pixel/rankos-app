@@ -37,7 +37,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 21 | One-Word Substitution | one-word-substitution | - | - | - | - | - | - |
 | 22 | Spelling & Common Errors | spelling-common-errors | - | - | - | - | - | - |
 | 23 | Narration & Voice | narration-voice | - | - | - | - | - | - |
-| 24 | Sentence Completion | sentence-completion | - | - | - | - | - | - |
+| 24 | Sentence Completion | sentence-completion | draft | draft | - | - | - | - |
 | 25 | Verbal Analogy | verbal-analogy | - | - | - | - | - | - |
 | 26 | Sentence Improvement & Transformation | sentence-improvement-and-transformation | - | - | - | - | - | - |
 | 27 | Homonyms & Confused Words | homonyms-and-confused-words | - | - | - | - | - | - |
@@ -104,3 +104,5 @@ ICG has its own tracker; nothing from AFCAT goes there.
   of December 2026, so read both sets again before publishing much later.
 - 2026-12-23: Coding-Decoding & Blood Relations Set 1 and Set 2 found published in Supabase (changed 14:10 UTC, not by
   this workflow). Text still matches the checked copy; tracker set to `live` because the database is the truth.
+- 2026-12-23: Sentence Completion Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because it is not
+  the first chapter of its subject). Verifier `problems = null` for both; stored text matches the checked copy.
