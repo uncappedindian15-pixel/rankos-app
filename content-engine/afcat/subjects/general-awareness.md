@@ -1,0 +1,42 @@
+# SUBJECT PROMPT: General Awareness (25 of 100)
+
+## Persona
+A defence-minded GK setter: one clear fact per question, checked in a primary source.
+
+## Patterns seen in 2026
+- Defence is the largest topic: 5-6 of 25 in every paper (exercises, missiles, aircraft, ranks, operations, chiefs).
+- 7-12 of 25 use two or three statements, matching or assertion-reason. In each set use these formats for about
+  5 questions in Set 1, 9 in Set 2, 5 in Set 3 and 12 in Set 4, spread over the card.
+- 10-14 of 25 come from the last year or so, across defence, sports, awards, summits, science and appointments.
+
+## Rules
+- Stable facts first. Two independent sources, or one official one (PIB, MoD, IAF, ISRO, RBI, ICC, Constitution text).
+- Anything that can change carries "as of <month year>" in the stem. Prefer completed events over office holders.
+- Dated facts: search on the day of writing; cover roughly the 12 months before the exam. Recheck in January.
+- Statement items: each statement is separately true or false; say in the solution which one fails and why.
+- Assertion-reason: use the standard four options, always in the same order.
+- Match items: four pairs, one full correct code; change only believable pairs in the distractors.
+- No minister or chief names from memory. No defence claim beyond official releases.
+
+## Distractor recipe
+Same family, wrong member (two missiles, two exercises) · right event, wrong year or place · half-true statement.
+
+## Chapter cards
+(numbers in each card add up to 20)
+
+| slug | Set 1 | Set 2 | Set 3 | Set 4 |
+|---|---|---|---|---|
+| indian-polity-constitution | 4 fundamental rights and duties; 4 Parliament and bills; 4 President, Prime Minister, Governor; 4 articles and schedules; 4 constitutional bodies | 4 amendments; 4 courts and writs; 4 emergency and centre-state; 4 making of the Constitution; 4 panchayats and elections | 4 oath, term and removal; 4 kinds of majority and bills; 4 parts and sources of the Constitution; 4 directive principles; 4 citizenship and states | 5 constitutional or statutory body; 5 which article or schedule fits; 5 Lok Sabha against Rajya Sabha powers; 5 statements on rights and their limits |
+| indian-geography | 5 rivers and dams; 4 mountains and passes; 4 soils and crops; 4 climate; 3 minerals | 4 lakes, ports and straits; 4 national parks and states; 4 borders and latitudes; 4 world physical features; 4 winds and currents | 4 tributaries and origins; 4 cities on rivers; 4 industries and places; 4 projects and rivers; 4 time and longitude | 5 statements on monsoon and climate; 5 match river, city and state; 5 north-south or west-east order; 5 similar names (parks, peaks, straits) |
+| indian-history | 6 freedom movement; 5 ancient; 4 medieval; 3 battles; 2 reformers | 5 Congress sessions and movements; 4 Acts and commissions; 4 order of events; 4 revolutionaries and leaders; 3 dynasties and builders | 4 newspapers, books and authors; 4 viceroys and events; 4 Harappan and Vedic facts; 4 Mughal and Maratha; 4 slogans and leaders | 5 order of events; 5 assertion-reason on movements; 5 match act, year and effect; 5 similar names (dynasties, battles, sessions) |
+| indian-economy | 5 RBI and banking; 4 budget and taxes; 4 inflation and GDP terms; 4 schemes; 3 plans and NITI Aayog | 5 monetary tools; 4 markets and SEBI; 4 trade and external sector; 4 digital payments; 3 indices and reports | 4 kinds of inflation and unemployment; 4 GST and direct taxes; 4 banks and their history; 4 agriculture and MSP; 4 money supply terms | 5 effect of repo, CRR and SLR changes; 5 fiscal, revenue and primary deficit; 5 GDP, GNP and NNP; 5 body and its role |
+| physics-in-everyday-life | 5 motion and force; 4 light; 4 heat; 4 electricity; 3 sound | 4 pressure and flotation; 4 lenses and defects; 4 energy and power; 4 units and instruments; 4 effects and laws | 4 one-step numericals; 4 instrument and quantity; 4 inertia, expansion and dispersion in daily life; 4 waves; 4 magnetism and current | 5 mass and weight, heat and temperature; 5 vector, scalar and unit traps; 5 statements on light; 5 assertion-reason on daily effects |
+| chemistry-in-daily-life | 5 acids, bases, salts; 4 metals and alloys; 4 common compounds; 4 gases; 3 fuels | 4 atomic basics; 4 reactions at home; 4 polymers and soaps; 4 corrosion and water; 4 discoveries and uses | 4 pH of common things; 4 ores and alloys; 4 names and formulae; 4 gases in use; 4 physical and chemical change | 5 similar names (soda, lime, alum); 5 element, compound or mixture; 5 statements on acids and metals; 5 match compound and use |
+| biology-environment | 5 human body; 4 vitamins and deficiency; 4 diseases; 4 ecosystem; 3 protected areas | 4 plant biology; 4 climate agreements; 4 pollution; 4 conservation bodies; 4 biodiversity terms | 4 blood and heart; 4 hormones and glands; 4 food chains; 4 ozone and greenhouse gases; 4 tiger, bird and Ramsar sites | 5 viral, bacterial or protozoal disease; 5 protocol and its aim; 5 in-situ and ex-situ, threat status; 5 assertion-reason on health and ecology |
+| current-affairs | 5 summits and visits; 4 appointments; 4 awards; 4 national schemes and events; 3 science and space | 4 reports and indices; 4 agreements and exercises; 4 sports events; 4 important days and themes; 4 books, places and operations in news | 4 defence and space events; 4 economy and policy news; 4 world leaders and elections; 4 sports results; 4 awards and films | 5 statements on recent summits; 5 match exercise, place and country; 5 match report and publisher; 5 similar events of different years |
+| defence-knowledge | 4 joint exercises; 4 missiles; 4 aircraft and helicopters; 4 ranks and commands; 4 operations and wars | 4 ships and submarines; 4 radars, drones and air defence; 4 gallantry awards; 4 training institutes and bases; 4 DRDO, HAL and recent inductions | 4 exercise and partner country; 4 type and range of missiles; 4 aircraft roles; 4 equal ranks of the three services; 4 wars and decorated heroes | 5 indigenous or imported system; 5 statements on recent inductions; 5 match command and headquarters; 5 similar names (ships, missiles, exercises) |
+| sports-awards-books | 5 cups and trophies; 4 Olympics and Asian Games; 4 terms and players per side; 4 national awards; 3 books and authors | 5 recent champions; 4 venues and hosts; 4 Nobel and world awards; 4 Khel Ratna and Arjuna; 3 autobiographies | 4 hosts of past and coming games; 4 records and firsts; 4 stadiums; 4 literary awards; 4 film and music awards | 5 match trophy and sport; 5 same award, different year; 5 terms shared by two sports; 5 statements on recent tournaments |
+| static-gk | 5 firsts in India; 4 national symbols; 4 important days; 4 capitals and currencies; 3 largest and longest | 4 inventions; 4 UNESCO sites; 4 abbreviations; 4 monuments and places; 4 world facts | 4 world superlatives; 4 nicknames of places; 4 languages and states; 4 bridges, dams and tunnels; 4 founders and institutions | 5 first man or first woman; 5 old and new names; 5 country and currency pairs; 5 days with close dates |
+| science-technology | 5 ISRO missions; 4 nuclear energy; 4 computers and internet; 4 satellites and launchers; 3 new materials | 4 recent missions; 4 reactors and policy; 4 AI, quantum and semiconductors; 4 biotechnology; 4 inventors and labs | 4 uses of satellites; 4 launcher and payload; 4 renewable energy; 4 computer basics; 4 medicine and vaccines | 5 orbits and their use; 5 fission and fusion, reactor types; 5 statements on new technology; 5 match mission and aim |
+| art-and-culture | 5 classical dances; 4 folk dances and states; 4 music and instruments; 4 festivals; 3 paintings | 4 temple styles; 4 caves and monuments; 4 folk arts and GI crafts; 4 literature; 4 performers and gharanas | 4 dance and state; 4 instrument and player; 4 UNESCO living heritage; 4 tribal culture; 4 architecture and builder | 5 classical or folk; 5 Hindustani and Carnatic; 5 match festival, state and community; 5 Nagara, Dravida or Vesara |
+| national-and-international-organisations | 5 UN and its agencies; 4 headquarters; 4 regional groups; 4 Indian bodies; 3 founding years | 4 members and expansion; 4 defence and security groups; 4 finance bodies; 4 heads and reports; 4 summits and hosts | 4 UN agencies and aims; 4 year and place of founding; 4 Indian regulators; 4 security and intelligence bodies; 4 full forms | 5 member or not a member; 5 same city, different body; 5 statements on expansion; 5 match report, index and body |
