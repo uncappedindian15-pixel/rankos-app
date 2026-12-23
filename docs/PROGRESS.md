@@ -48,7 +48,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 29 | Light | light | live | live |
 | 30 | Sound & Waves | sound-and-waves | - | - |
 | 31 | Electricity & Current | electricity-and-current | live | live |
-| 32 | Magnetism | magnetism | - | - |
+| 32 | Magnetism | magnetism | draft | draft |
 | 33 | Universe | universe | - | - |
 | 34 | Atomic Structure & Periodic Table | atomic-structure-and-periodic-table | - | - |
 | 35 | Acids, Bases & Salts | acids-bases-and-salts | - | - |
