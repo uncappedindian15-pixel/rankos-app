@@ -72,7 +72,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 48 | Modern History & Freedom Movement | modern-history-and-freedom-movement | draft | draft |
 | 49 | Indian Geography | indian-geography | draft | draft |
 | 50 | Neighbours, Countries, Capitals & Currencies | neighbours-countries-capitals-and-currencies | draft | draft |
-| 51 | Climate & Environment | climate-and-environment | - | - |
+| 51 | Climate & Environment | climate-and-environment | draft | draft |
 | 52 | Constitution & Polity | constitution-and-polity | - | - |
 | 53 | Economy | economy | - | - |
 | 54 | Art, Culture, Dance, Religion & Heritage | art-culture-dance-religion-and-heritage | - | - |
