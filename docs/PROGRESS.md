@@ -23,7 +23,7 @@ The database is the source of truth; if this table disagrees, trust the database
 
 | # | Chapter | slug | Set 1 | Set 2 |
 |---|---|---|---|---|
-| 12 | Number & Letter Series | number-and-letter-series | - | - |
+| 12 | Number & Letter Series | number-and-letter-series | draft | draft |
 | 13 | Coding-Decoding | coding-decoding | - | - |
 | 14 | Analogy, Classification & Associative Ability | analogy-classification-and-associative-ability | - | - |
 | 15 | Spatial & Non-Verbal Ability | spatial-and-non-verbal-ability | - | - |
