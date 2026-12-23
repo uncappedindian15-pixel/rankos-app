@@ -17,7 +17,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 6 | Chemistry in Daily Life | chemistry-in-daily-life | - | - | - | - | - | - |
 | 7 | Biology & Environment | biology-environment | - | - | - | - | - | - |
 | 8 | Current Affairs | current-affairs | - | - | - | - | - | - |
-| 9 | Defence Knowledge | defence-knowledge | - | - | - | - | - | - |
+| 9 | Defence Knowledge | defence-knowledge | draft | draft | - | - | - | - |
 | 10 | Sports, Awards & Books | sports-awards-books | - | - | - | - | - | - |
 | 11 | Static GK | static-gk | - | - | - | - | - | - |
 | 12 | Science & Technology | science-technology | - | - | - | - | - | - |
@@ -55,7 +55,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 34 | Mensuration | mensuration | - | - | - | - | - | - |
 | 35 | Data Interpretation | data-interpretation | - | - | - | - | - | - |
 | 36 | Analogy & Classification | analogy-classification | - | - | - | - | - | - |
-| 37 | Coding-Decoding & Blood Relations | coding-decoding-blood-relations | draft | draft | - | - | - | - |
+| 37 | Coding-Decoding & Blood Relations | coding-decoding-blood-relations | live | live | - | - | - | - |
 | 38 | Number & Letter Series | number-letter-series | - | - | - | - | - | - |
 | 39 | Puzzles & Seating Arrangement | puzzles-seating-arrangement | - | - | - | - | - | - |
 | 40 | HCF, LCM, Decimals & Roots | hcf-lcm-decimals-and-roots | - | - | - | - | - | - |
@@ -99,3 +99,8 @@ ICG has its own tracker; nothing from AFCAT goes there.
   No question written or uploaded.
 - 2026-12-23: Coding-Decoding & Blood Relations Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false`
   because it is chapter 10 of its subject). Verifier `problems = null` for both; stored text matches the checked copy.
+- 2026-12-23: Defence Knowledge Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because it is
+  chapter 9 of its subject). Verifier `problems = null` for both; stored text matches the checked copy. Facts are as
+  of December 2026, so read both sets again before publishing much later.
+- 2026-12-23: Coding-Decoding & Blood Relations Set 1 and Set 2 found published in Supabase (changed 14:10 UTC, not by
+  this workflow). Text still matches the checked copy; tracker set to `live` because the database is the truth.
