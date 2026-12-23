@@ -33,7 +33,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 17 | Idioms & Phrases | idioms-phrases | - | - | - | - | - | - |
 | 18 | Para Jumbles | para-jumbles | - | - | - | - | - | - |
 | 19 | Reading Comprehension | reading-comprehension | draft | draft | - | - | - | - |
-| 20 | Cloze Test | cloze-test | - | - | - | - | - | - |
+| 20 | Cloze Test | cloze-test | draft | draft | - | - | - | - |
 | 21 | One-Word Substitution | one-word-substitution | live | live | - | - | - | - |
 | 22 | Spelling & Common Errors | spelling-common-errors | - | - | - | - | - | - |
 | 23 | Narration & Voice | narration-voice | - | - | - | - | - | - |
@@ -135,4 +135,8 @@ ICG has its own tracker; nothing from AFCAT goes there.
 - 2026-12-23: Reading Comprehension Set 1 and Set 2 uploaded as drafts (40 questions on 10 original passages,
   `is_free = false` because it is not the first chapter of its subject). Facts in the passages on Anna Mani, postal reform,
   mangroves and self-help groups were checked on the web. Verifier `problems = null` for both; stored text matches the
+  checked copy.
+- 2026-12-23: Cloze Test Set 1 and Set 2 uploaded as drafts (40 questions on 10 original passages, `is_free = false`
+  because it is not the first chapter of its subject). Facts in the passages on honeybees, dabbawalas and the black box
+  were checked on the web; the other seven were not. Verifier `problems = null` for both; stored text matches the
   checked copy.
