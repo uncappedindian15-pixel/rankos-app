@@ -51,7 +51,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 32 | Magnetism | magnetism | draft | draft |
 | 33 | Universe | universe | - | - |
 | 34 | Atomic Structure & Periodic Table | atomic-structure-and-periodic-table | - | - |
-| 35 | Acids, Bases & Salts | acids-bases-and-salts | - | - |
+| 35 | Acids, Bases & Salts | acids-bases-and-salts | draft | draft |
 | 36 | Metals & Non-Metals | metals-and-non-metals | - | - |
 | 37 | Carbon Compounds | carbon-compounds | - | - |
 | 38 | Food, Nutrition & Health | food-nutrition-and-health | - | - |
