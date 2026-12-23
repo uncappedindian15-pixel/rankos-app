@@ -5,8 +5,12 @@ Read this first for any message that starts with `afcat`. ICG has its own `docs/
 
 ## State (2026-12-23)
 
-Setup is finished. No AFCAT question has been written or uploaded. AFCAT 01/2027 is on **31 Jan 2027**.
-Next: Supabase connector on → `afcat status` → `afcat next` (first chapter: Coding-Decoding & Blood Relations).
+Setup is finished. Supabase (project `rankvolt`) was checked: 0 AFCAT tests, notes and decks. No question has been
+written or uploaded. AFCAT 01/2027 is on **31 Jan 2027**.
+Next: only on the owner's `afcat next` (first chapter: Coding-Decoding & Blood Relations, Set 1 and 2).
+
+New chat: `docs/AFCAT-HANDOFF.md padho aur afcat next karo`. The line is needed because `AGENTS.md` points to ICG and
+must stay as it is.
 
 ## Read next
 
@@ -16,9 +20,11 @@ Next: Supabase connector on → `afcat status` → `afcat next` (first chapter: 
 
 ## Fixed rules from the owner
 
-- ICG content, trackers, rows and workflow files are never touched. AFCAT is never tracked in the ICG tracker.
+- Never edit `AGENTS.md`, `docs/HANDOFF.md`, `docs/PROGRESS.md`, `content-engine/next.mjs` or any other ICG file. ICG runs
+  in another Arena tab. No ICG row is ever updated, deleted, overwritten or published. AFCAT is never in the ICG tracker.
+- 4 verified sets per chapter (Set 1-4), 20 questions each.
 - `exam_id` `afcat`; slugs `afcat-<chapter>-set-<n>`; question ids `afcat-<chapter>-s<n>-q01`.
-- Every query is limited to `exam_id = 'afcat'`. No unfiltered UPDATE or DELETE. Check the slug before insert.
+- Every query on content tables is limited to `exam_id = 'afcat'`. No unfiltered UPDATE or DELETE. Check the slug before insert.
 - All inserts are drafts. Publish only after `afcat publish` and the owner's yes to the exact list.
 - Public repo: no questions, answer keys, payloads, secrets, user data, copyrighted PDFs or PYQ text in Git.
 - No change to auth, keys, domains, project settings or Vercel. A schema or registry change is explained first.
@@ -27,10 +33,6 @@ Next: Supabase connector on → `afcat status` → `afcat next` (first chapter: 
 - Question and options in English; three short solution blocks in English and natural Hindi.
 - Work only on the current Arena branch; PR from that branch. Reply in simple Hinglish.
 
-## Waiting for the owner
+## App settings for AFCAT (`src/core/exams.js`, approved by the owner on 2026-12-23)
 
-1. **Supabase connector**: off during setup, so rows already in the database under `afcat` are unchecked.
-2. **Sets shown in the app**: AFCAT has no `setsPerChapter` in `src/core/exams.js`, so the app shows 5 set places in every
-   chapter. The plan has 2. Proposed: `setsPerChapter: 2` for `afcat` only.
-3. **English-only notice**: `ENGLISH_ONLY_PAPER_NOTE` in the same file has ICG only. Proposed: add AFCAT.
-4. **`AGENTS.md`** sends every agent to the ICG handoff. Proposed: one added line that sends `afcat ...` messages here.
+`setsPerChapter: 4`, the matching note, and the English-only notice. Other exams keep their own values.

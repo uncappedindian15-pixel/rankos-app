@@ -1,13 +1,17 @@
 # AFCAT content workflow
 
-Separate from ICG. Everything AFCAT needs is in this folder and in `docs/AFCAT-*.md`.
-The only shared file is `content-engine/core.md` (read only). ICG files are never edited from here.
+Separate from ICG. Everything AFCAT needs is in this folder, `content-engine/afcat-next.mjs` and `docs/AFCAT-*.md`.
+The only shared file is `content-engine/core.md` (read only). `AGENTS.md`, ICG files and the ICG tracker are never edited from here;
+ICG work runs in another Arena tab at the same time.
+
+Every chapter gets 4 verified sets of 20 questions: 58 × 4 = 232 sets.
 
 ## Owner commands
 
 | You type | What happens |
 |---|---|
-| `afcat status` | `sql/status.sql` on Supabase (the truth), then `node content-engine/afcat/next.mjs --status`; the tracker is fixed if it differs |
+| `afcat setup` | done on 2026-12-23; checks that files, tests and official facts are still right |
+| `afcat status` | `sql/status.sql` on Supabase (the truth), then `node content-engine/afcat-next.mjs --status`; the tracker is fixed if it differs |
 | `afcat next` | the next 2 chapter sets (40 Q): written, verified, uploaded as drafts |
 | `afcat pyq <topic or year>` | evidence for that topic or paper from `evidence.json` and the blueprint, plus fresh pattern-based ideas. No PYQ text is copied |
 | `afcat notes <chapter>` | bilingual short notes, saved as a draft |
@@ -19,7 +23,7 @@ A plain `next` still means ICG. New chat: `docs/AFCAT-HANDOFF.md padho aur afcat
 ## Agent loop for `afcat next`
 
 1. Run `sql/status.sql`. If a set exists there, mark it in the tracker instead of writing it again.
-2. `node content-engine/afcat/next.mjs` prints the full prompt for the next sets. Follow it; do not rely on memory.
+2. `node content-engine/afcat-next.mjs` prints the full prompt for the next sets. Follow it; do not rely on memory.
 3. Read the AFCAT questions already stored for the chapter (all sets, draft and live). Repeat nothing.
 4. One set at a time: private 20-row plan → write → blind solve → compute every numerical and distractor with code →
    check facts → read the Hindi alone.
@@ -27,7 +31,7 @@ A plain `next` still means ICG. New chat: `docs/AFCAT-HANDOFF.md padho aur afcat
    payload is ever committed, not even for a moment, because Git keeps history.
 6. Fill `sql/insert.sql` outside the repo and run it. It does nothing if the slug already exists.
 7. `sql/verify.sql` → fix until `problems` is null.
-8. `node content-engine/afcat/next.mjs --mark <slug> <1|2> draft`. This writes `docs/AFCAT-PROGRESS.md` only.
+8. `node content-engine/afcat-next.mjs --mark <slug> <1|2|3|4> draft`. This writes `docs/AFCAT-PROGRESS.md` only.
 9. Commit tracker metadata, push, PR from the current Arena branch.
 10. Report in simple Hinglish: created, count, verifier result, one sample with its answer, dropped or uncertain, next.
 
@@ -38,5 +42,5 @@ A plain `next` still means ICG. New chat: `docs/AFCAT-HANDOFF.md padho aur afcat
 - `types.md`: AFCAT values for chapter set, mock, PYQ, notes and cards
 - `evidence.json`: which question numbers of each paper belong to which chapter (metadata only)
 - `sql/`: status, insert, verify, publish templates, all limited to `exam_id = 'afcat'`
-- `next.mjs`: next batch, status and tracker marks
+- `../afcat-next.mjs`: next batch, status and tracker marks; writes only `docs/AFCAT-PROGRESS.md`
 - `../../docs/AFCAT-BLUEPRINT.md`, `../../docs/AFCAT-PROGRESS.md`: what to make, what is done

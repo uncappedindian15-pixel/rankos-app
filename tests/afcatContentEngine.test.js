@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { DRAFT_CHAPTER_REGISTRY } from '../src/core/syllabi.js';
+import { ENGLISH_ONLY_PAPER_NOTE, SYLLABUS_SUMMARY } from '../src/core/exams.js';
 
 const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const rows = (text) => text.split('\n').filter((l) => l.startsWith('|')).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
@@ -13,18 +14,19 @@ const FOLDER = 'content-engine/afcat';
 test('AFCAT tracker and blueprint list every registry chapter once', () => {
   const tracker = numbered(read('docs/AFCAT-PROGRESS.md'));
   assert.deepEqual(tracker.map((r) => [r[1], r[2]]), registry.map((c) => [c.name, c.slug]));
-  assert.ok(tracker.every((r) => r.length === 7 && r.slice(3).every((s) => ['-', 'draft', 'live'].includes(s))));
+  assert.ok(tracker.every((r) => r.length === 9 && r.slice(3).every((s) => ['-', 'draft', 'live'].includes(s))));
   const plan = numbered(read('docs/AFCAT-BLUEPRINT.md'));
   assert.deepEqual(plan.map((r) => r[2]).sort(), [...slugs].sort());
   assert.deepEqual(plan.map((r) => r[3]).join(''), plan.map((r) => r[3]).sort((a, b) => 'ABCS'.indexOf(a) - 'ABCS'.indexOf(b)).join(''));
 });
 
-test('every AFCAT chapter has cards for both sets that add up to 20', () => {
+test('every AFCAT chapter has cards for all four sets that add up to 20', () => {
   const cards = fs.readdirSync(new URL(`../${FOLDER}/subjects`, import.meta.url))
     .flatMap((f) => rows(read(`${FOLDER}/subjects/${f}`))).filter((r) => slugs.includes(r[0]));
   assert.deepEqual(cards.map((r) => r[0]).sort(), [...slugs].sort());
   for (const [slug, ...sets] of cards) {
-    assert.equal(sets.length, 2, slug);
+    assert.equal(sets.length, 4, slug);
+    assert.equal(new Set(sets).size, 4, slug);
     for (const card of sets) assert.equal(card.split('; ').reduce((sum, part) => sum + Number.parseInt(part, 10), 0), 20, `${slug}: ${card}`);
   }
 });
@@ -42,7 +44,7 @@ test('AFCAT evidence covers each paper once and matches the blueprint counts', (
 });
 
 test('AFCAT workflow stays inside AFCAT and holds no question content', () => {
-  const script = read(`${FOLDER}/next.mjs`);
+  const script = read('content-engine/afcat-next.mjs');
   assert.deepEqual(script.match(/writeFileSync\([^,]+/g), ['writeFileSync(root + TRACKER']);
   assert.match(script, /const TRACKER = 'docs\/AFCAT-PROGRESS\.md';/);
   for (const f of ['status', 'insert', 'verify', 'publish']) {
@@ -55,4 +57,11 @@ test('AFCAT workflow stays inside AFCAT and holds no question content', () => {
   assert.match(read(`${FOLDER}/sql/publish.sql`), /UPDATE public\.tests SET is_published=true\nWHERE exam_id='afcat'/);
   const files = fs.readdirSync(new URL(`../${FOLDER}`, import.meta.url), { recursive: true }).map(String);
   assert.ok(files.every((f) => !/correct_index"\s*:\s*[1-3]/.test(f.includes('.') ? read(`${FOLDER}/${f}`) : '')));
+});
+
+test('AFCAT shows 4 sets and the English-only notice; other exams keep their own set count', () => {
+  assert.equal(SYLLABUS_SUMMARY.afcat.setsPerChapter, 4);
+  assert.equal(SYLLABUS_SUMMARY['icg-cgcat'].setsPerChapter, 2);
+  for (const id of ['aai-je-atc', 'upsc-cds', 'upsc-nda']) assert.equal(SYLLABUS_SUMMARY[id].setsPerChapter, undefined);
+  assert.match(ENGLISH_ONLY_PAPER_NOTE.afcat, /AFCAT paper is in English only/);
 });

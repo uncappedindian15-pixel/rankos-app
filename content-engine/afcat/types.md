@@ -10,8 +10,11 @@ Private plan first, 20 rows: sub-type from the card, difficulty, answer letter, 
 - 7 Easy, 10 Moderate, 3 Hard, roughly easy to hard. Stored values: `Easy`, `Moderate`, `Hard`.
 - The card decides how many questions each sub-type gets (this replaces core's "at most 2 of one sub-type").
   Inside a sub-type change what is asked, not only the numbers or names.
-- Answer letters: use the string printed by `next.mjs` (5 each, never 3 the same in a row).
-- Set 2 asks harder sub-types, not obscure facts, and repeats nothing from Set 1.
+- Answer letters: use the string printed by `afcat-next.mjs` (5 each, never 3 the same in a row).
+- Four sets per chapter. The app shows these names, so each set must match its own:
+  Set 1 Foundation · Set 2 Exam Level · Set 3 Speed & Application · Set 4 Trap & Concept Check.
+- All four sets keep the same 7/10/3 mix. A later set asks other sub-types, never more obscure facts, and repeats
+  no fact, word, passage, figure or number pattern of the earlier sets.
 - Every stem is unique. For odd-one-out, analogy and similar types, put the words or terms in the stem.
 - Write Q1-10 and check them fully, then Q11-20, then compare the halves.
 
@@ -33,7 +36,7 @@ Private plan first, 20 rows: sub-type from the card, difficulty, answer letter, 
 ```
 
 Test row: slug `afcat-<chapter-slug>-set-<n>`, title `<Chapter> — Set <n>`, `block_number` = the set number
-(the app places a set by this field, so Set 2 must have 2), `content_type` = `block`, `is_published = false`.
+(the app places a set by this field, so Set 2 must have 2, Set 3 must have 3), `content_type` = `block`, `is_published = false`.
 
 ### Figure questions
 The app shows one picture per question (`image_url`) under the stem; options are text only. So draw the question

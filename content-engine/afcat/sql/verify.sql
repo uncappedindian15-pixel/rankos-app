@@ -18,6 +18,7 @@ bad AS (
   UNION ALL SELECT 0,'is_free is not set' FROM t WHERE is_free IS NULL
   UNION ALL SELECT 0,'block_number is not the set number' FROM t
     WHERE content_type='block' AND block_number::text IS DISTINCT FROM substring(slug from '-set-(\d+)$')
+  UNION ALL SELECT 0,'set number must be 1-4' FROM t WHERE content_type='block' AND (block_number IS NULL OR block_number NOT BETWEEN 1 AND 4)
   UNION ALL SELECT 0,'chapter set needs 20 questions at 7/10/3' FROM t,agg WHERE content_type='block' AND (n<>20 OR levels<>'7/10/3')
   UNION ALL SELECT 0,'letter '||l||' is not used 4-6 times' FROM t,agg,unnest(array['A','B','C','D']) l
     WHERE content_type='block' AND length(letters)-length(replace(letters,l,'')) NOT BETWEEN 4 AND 6

@@ -65,7 +65,8 @@ export const SYLLABUS_SUMMARY = {
       { name: 'Military Aptitude Test', chapters: 12 },
     ],
     totalChapters: 58,
-    note: 'Single 100-Q paper · English medium',
+    setsPerChapter: 4,
+    note: 'Single 100-Q paper · English medium · 4 sets × 20 Qs per chapter',
   },
   'icg-cgcat': {
     status: 'live',
@@ -202,5 +203,7 @@ export function getPaperMarking(examId, paperId) {
 
 /** Exams whose real paper is English only; the app still offers Hindi for practice. */
 export const ENGLISH_ONLY_PAPER_NOTE = {
+  // Official: AFCAT 01/2027 notification, para 8.1.3 ("will be in English only").
+  afcat: 'आपका असली AFCAT पेपर केवल English में आता है (official). यहाँ Hindi सिर्फ़ समझने के लिए है. The official AFCAT paper is in English only.',
   'icg-cgcat': 'आपका असली पेपर केवल English में आएगा (official). यहाँ Hindi सिर्फ़ समझने के लिए है. The official CGCAT paper is in English only.',
 };

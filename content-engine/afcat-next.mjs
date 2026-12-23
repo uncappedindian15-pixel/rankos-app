@@ -1,12 +1,12 @@
 // AFCAT only. Writes one file: docs/AFCAT-PROGRESS.md. Never touches ICG files.
-// node content-engine/afcat/next.mjs            -> the next 2 sets with their full prompt
-// node content-engine/afcat/next.mjs 1          -> only the next set
-// node content-engine/afcat/next.mjs --status   -> counts from the tracker
-// node content-engine/afcat/next.mjs --mark <slug> <1|2|notes|cards> <-|draft|live>
+// node content-engine/afcat-next.mjs            -> the next 2 sets with their full prompt
+// node content-engine/afcat-next.mjs 1          -> only the next set
+// node content-engine/afcat-next.mjs --status   -> counts from the tracker
+// node content-engine/afcat-next.mjs --mark <slug> <1|2|3|4|notes|cards> <-|draft|live>
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const root = fileURLToPath(new URL('../..', import.meta.url));
+const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => fs.readFileSync(root + p, 'utf8');
 const TRACKER = 'docs/AFCAT-PROGRESS.md';
 const SUBJECT_FILES = {
@@ -15,7 +15,10 @@ const SUBJECT_FILES = {
   'Numerical Ability & Reasoning': 'numerical-reasoning',
   'Military Aptitude Test': 'military-aptitude',
 };
-const FIELDS = ['1', '2', 'notes', 'cards'];
+const FIELDS = ['1', '2', '3', '4', 'notes', 'cards'];
+// Writing order: every important chapter gets Set 1-2 before any chapter gets Set 3-4.
+const PASSES = [['A', 1, 2], ['B', 1, 2], ['A', 3, 4], ['B', 3, 4], ['C', 1, 2], ['S', 1, 2], ['C', 3, 4], ['S', 3, 4]];
+const LEVELS = ['', 'Foundation', 'Exam Level', 'Speed & Application', 'Trap & Concept Check'];
 const rows = (text) => text.split('\n').filter((l) => l.startsWith('|')).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
 
 const progress = read(TRACKER);
@@ -35,7 +38,7 @@ const args = process.argv.slice(2);
 if (args[0] === '--mark') {
   const [, slug, field, status] = args;
   const c = chapters.get(slug);
-  if (!c || !FIELDS.includes(field) || !['-', 'draft', 'live'].includes(status)) throw new Error('usage: --mark <slug> <1|2|notes|cards> <-|draft|live>');
+  if (!c || !FIELDS.includes(field) || !['-', 'draft', 'live'].includes(status)) throw new Error('usage: --mark <slug> <1|2|3|4|notes|cards> <-|draft|live>');
   c.status[FIELDS.indexOf(field)] = status;
   fs.writeFileSync(root + TRACKER, progress.split('\n').map((line) =>
     line.startsWith(`| ${c.n} | `) ? `| ${[c.n, c.name, c.slug, ...c.status].join(' | ')} |` : line).join('\n'));
@@ -43,14 +46,16 @@ if (args[0] === '--mark') {
   process.exit(0);
 }
 
-const sets = plan.flatMap((c) => [1, 2].map((set) => ({ ...c, set, state: c.status[set - 1] })));
+const sets = PASSES.flatMap(([tier, ...nums]) => plan.filter((c) => c.tier === tier)
+  .flatMap((c) => nums.map((set) => ({ ...c, set, state: c.status[set - 1] }))));
 const pending = sets.filter((s) => s.state === '-');
 if (args[0] === '--status') {
-  for (const tier of ['A', 'B', 'C', 'S']) {
-    const all = sets.filter((s) => s.tier === tier);
+  const line = (label, all) => {
     const of = (state) => all.filter((s) => s.state === state).length;
-    console.log(`tier ${tier}: live ${of('live')}, draft ${of('draft')}, remaining ${of('-')} of ${all.length} sets`);
-  }
+    console.log(`${label}: live ${of('live')}, draft ${of('draft')}, remaining ${of('-')} of ${all.length} sets`);
+  };
+  for (const [tier, ...nums] of PASSES) line(`tier ${tier}, Set ${nums.join('-')}`, sets.filter((s) => s.tier === tier && nums.includes(s.set)));
+  line('total', sets);
   console.log(pending.length ? `next: afcat-${pending[0].slug}-set-${pending[0].set}` : 'all sets written');
   process.exit(0);
 }
@@ -90,6 +95,7 @@ title: ${t.name} — Set ${t.set}
 subject: ${t.subject}
 chapter: ${t.name}
 block_number: ${t.set}
+level in the app: ${LEVELS[t.set]}
 question ids: afcat-${t.slug}-s${t.set}-q01..q20
 card: ${card[t.set]}
 evidence: tier ${t.tier}, about ${t.score} questions a paper. ${t.pattern}

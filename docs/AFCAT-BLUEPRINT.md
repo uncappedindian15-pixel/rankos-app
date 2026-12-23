@@ -17,7 +17,8 @@ Source: Notification AFCAT 01/2027, paras 8.1-8.3.
 
 Official URLs: `https://afcat.edcil.co.in/assets/images/news/Notification%20for%20AFCAT%2001%20of%202027%20Final.pdf`
 and `https://afcat.edcil.co.in/modelQuestionPaper.html`. The official site did not open from our tools, so the files were
-read from public copies (section 3). Compare the notification once with the official site in a browser.
+read from public copies (section 3). The search index of the official notification URL shows the same text for the
+pattern, marks and para 8.1.3: "objective type questions and will be in English only".
 
 ## 2. Official syllabus and the app's chapters
 
@@ -98,25 +99,34 @@ prediction.
 
 ## 6. Targets
 
-| Content | Target | When |
+Every chapter gets 4 sets of 20: Set 1 Foundation, Set 2 Exam Level, Set 3 Speed & Application, Set 4 Trap & Concept
+Check (owner's decision, 2026-12-23). Total 232 sets, 4,640 questions.
+
+| Pass | Content | Sets | Questions |
+|---|---|---|---|
+| 1st | Tier A, Set 1-2 (19 chapters) | 38 | 760 |
+| 2nd | Tier B, Set 1-2 (22 chapters) | 44 | 880 |
+| 3rd | Tier A, Set 3-4 | 38 | 760 |
+| 4th | Tier B, Set 3-4 | 44 | 880 |
+| 5th | Tier C and S, Set 1-2 (17 chapters) | 34 | 680 |
+| 6th | Tier C and S, Set 3-4 | 34 | 680 |
+
+This order covers every important chapter before 31 Jan first, then adds depth.
+
+| Other content | Target | When |
 |---|---|---|
-| Tier A sets | 19 chapters × 2 = 38 sets (760 Q) | first |
-| Full mock 1 and 2 | 2 × 100 Q | after tier A |
-| Tier B sets | 22 × 2 = 44 sets (880 Q) | next |
-| Full mock 3 to 5 | 3 × 100 Q | after tier B |
-| Tier C and S sets | 17 × 2 = 34 sets (680 Q) | last; not needed for 31 Jan |
+| Full mocks | 5 × 100 Q | offered to the owner after the 1st pass (2) and the 2nd pass (3) |
 | Notes | tier A and B chapters (41) | on `afcat notes`, tier A first |
-| Flashcards | vocabulary, one-word, idioms, all General Awareness of tier A and B, formula chapters | on `afcat cards` |
+| Flashcards | vocabulary, one-word, idioms, General Awareness of tier A and B, formula chapters | on `afcat cards` |
 | PYQ | 0 copied papers. Mocks follow the 2026 pattern; a sourced paper only if the owner supplies one we may reuse | - |
 
-- Set 1 and Set 2 of a chapter are written together, so repeats are caught.
+- Two sets of a chapter are written together; before Set 3-4 the stored Set 1-2 are read again, so nothing repeats.
 - General Awareness: check dated facts on the day of writing and once more in the week before 31 Jan.
-- Coding-Decoding and Defence carry 5-7 questions a paper. Two more sets for each can be useful after tier B (owner decides).
 - Chapters marked "figures" need self-drawn pictures (`types.md`, section 1).
 
 ## 7. Chapter order
 
-`afcat next` follows the row order. 2026 = 01/2026, 02/2026 Shift 1, Shift 2. Model = Paper I, II.
+`afcat next` follows the row order inside each pass of section 6. 2026 = 01/2026, 02/2026 Shift 1, Shift 2. Model = Paper I, II.
 Memory = 02/2024, 01/2024, 02/2023, 01/2023, 2022.
 
 | Order | Chapter | slug | Tier | Score | 2026 | Model | Memory | Pattern |
