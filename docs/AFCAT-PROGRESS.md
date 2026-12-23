@@ -47,7 +47,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
 | 28 | Number System & Simplification | number-system-simplification | - | - | - | - | - | - |
-| 29 | Percentage, Profit & Loss | percentage-profit-loss | - | - | - | - | - | - |
+| 29 | Percentage, Profit & Loss | percentage-profit-loss | draft | draft | - | - | - | - |
 | 30 | Ratio, Age & Averages | ratio-age-averages | - | - | - | - | - | - |
 | 31 | Time, Speed, Distance & Work | time-speed-distance-work | live | live | - | - | - | - |
 | 32 | Algebra & Equations | algebra-equations | - | - | - | - | - | - |
@@ -121,3 +121,6 @@ ICG has its own tracker; nothing from AFCAT goes there.
   `live` because the database is the truth.
 - 2026-12-23: One-Word Substitution Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because it is not
   the first chapter of its subject). Verifier `problems = null` for both; stored text matches the checked copy.
+- 2026-12-23: Percentage, Profit & Loss Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because it is
+  not the first chapter of its subject). All 40 answers were solved again by separate code and match the key. Verifier
+  `problems = null` for both; stored text matches the checked copy.
