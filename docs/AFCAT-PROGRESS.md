@@ -55,7 +55,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 34 | Mensuration | mensuration | - | - | - | - | - | - |
 | 35 | Data Interpretation | data-interpretation | - | - | - | - | - | - |
 | 36 | Analogy & Classification | analogy-classification | - | - | - | - | - | - |
-| 37 | Coding-Decoding & Blood Relations | coding-decoding-blood-relations | - | - | - | - | - | - |
+| 37 | Coding-Decoding & Blood Relations | coding-decoding-blood-relations | draft | draft | - | - | - | - |
 | 38 | Number & Letter Series | number-letter-series | - | - | - | - | - | - |
 | 39 | Puzzles & Seating Arrangement | puzzles-seating-arrangement | - | - | - | - | - | - |
 | 40 | HCF, LCM, Decimals & Roots | hcf-lcm-decimals-and-roots | - | - | - | - | - | - |
@@ -97,3 +97,5 @@ ICG has its own tracker; nothing from AFCAT goes there.
 
 - 2026-12-23: setup finished; owner fixed 4 sets per chapter. Supabase checked: 0 AFCAT tests, notes and decks.
   No question written or uploaded.
+- 2026-12-23: Coding-Decoding & Blood Relations Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false`
+  because it is chapter 10 of its subject). Verifier `problems = null` for both; stored text matches the checked copy.
