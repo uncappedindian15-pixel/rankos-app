@@ -10,7 +10,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
 | 1 | Indian Polity & Constitution | indian-polity-constitution | - | - | - | - | - | - |
-| 2 | Indian Geography | indian-geography | draft | draft | - | - | - | - |
+| 2 | Indian Geography | indian-geography | live | live | - | - | - | - |
 | 3 | Indian History | indian-history | live | live | - | - | - | - |
 | 4 | Indian Economy | indian-economy | - | - | - | - | - | - |
 | 5 | Physics in Everyday Life | physics-in-everyday-life | - | - | - | - | - | - |
@@ -22,7 +22,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 11 | Static GK | static-gk | - | - | - | - | - | - |
 | 12 | Science & Technology | science-technology | - | - | - | - | - | - |
 | 13 | Art & Culture | art-and-culture | - | - | - | - | - | - |
-| 14 | National & International Organisations | national-and-international-organisations | draft | draft | - | - | - | - |
+| 14 | National & International Organisations | national-and-international-organisations | live | live | - | - | - | - |
 
 ## Verbal Ability in English
 
@@ -76,7 +76,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 50 | Visual Reasoning | visual-reasoning | - | - | - | - | - | - |
 | 51 | Statement & Assumption | statement-assumption | - | - | - | - | - | - |
 | 52 | Embedded & Hidden Figures | embedded-and-hidden-figures | - | - | - | - | - | - |
-| 53 | Figure Series & Pattern Completion | figure-series-and-pattern-completion | live | draft | - | - | - | - |
+| 53 | Figure Series & Pattern Completion | figure-series-and-pattern-completion | live | live | - | - | - | - |
 | 54 | Mirror & Water Images | mirror-and-water-images | - | - | - | - | - | - |
 | 55 | Paper Folding & Cutting | paper-folding-and-cutting | - | - | - | - | - | - |
 | 56 | Rotated Figures, Cubes & Dice | rotated-figures-cubes-and-dice | - | - | - | - | - | - |
@@ -178,3 +178,6 @@ ICG has its own tracker; nothing from AFCAT goes there.
   question before it was inserted; after upload one transcription slip and one wording flaw were found by the
   byte-level fidelity check and corrected from the checked copy. Verifier `problems = null` for both; fidelity check
   matched all 20 stored questions byte for byte in each set.
+- 2026-12-24: The owner published Indian Geography Set 1 and Set 2 (and the earlier Figure Series Set 2 and National
+  & International Organisations drafts) during the workflow; the database is the truth, so the tracker was set to
+  `live` for all of them. Nothing was unpublished.
