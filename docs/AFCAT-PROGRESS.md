@@ -22,7 +22,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 11 | Static GK | static-gk | - | - | - | - | - | - |
 | 12 | Science & Technology | science-technology | - | - | - | - | - | - |
 | 13 | Art & Culture | art-and-culture | - | - | - | - | - | - |
-| 14 | National & International Organisations | national-and-international-organisations | - | - | - | - | - | - |
+| 14 | National & International Organisations | national-and-international-organisations | draft | draft | - | - | - | - |
 
 ## Verbal Ability in English
 
@@ -162,3 +162,11 @@ ICG has its own tracker; nothing from AFCAT goes there.
   self-drawn figures; every answer was blind-solved on the rendered sheet and matched the key. One figure in Q02 did
   not match the checked copy after upload and was replaced from the checked copy; all 20 then matched byte for byte.
   Verifier `problems = null`.
+- 2026-12-24: National & International Organisations Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false`
+  because General Awareness has an earlier chapter). Card sub-types: 5 UN/agencies · 4 headquarters · 4 regional groups ·
+  4 Indian bodies · 3 founding years (Set 1); 4 members/expansion · 4 defence & security · 4 finance · 4 heads & reports ·
+  4 summits & hosts (Set 2). Dated items were web-checked on the day of writing: G20 2026 Miami (14–15 Dec 2026), G20 2025
+  Johannesburg, BRICS 18th summit New Delhi (chair handed to China for 2027), EU = 27 members as of December 2026, COP30
+  Belém and COP31 Antalya. Two cross-set fact repeats (ICAO-aviation, the veto) were caught in self-review and rewritten
+  before upload. Verifier `problems = null` for both; fidelity check matched all 20 stored questions byte for byte in
+  each set.
