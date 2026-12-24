@@ -18,7 +18,7 @@ Follow `content-engine/README.md`. It holds the loop, prompts and SQL. Do not as
 - Solutions have 3 coloured blocks and stay short: (1) `short_trick`: trick or memory trick, else a one-line direct way;
   (2) `detailed`: explanation and concept; (3) `exam_trap`: where students go wrong.
 - English mode: English with a little Hinglish is fine. Hindi mode: Hindi only, hardly any English terms.
-- PYQs: verify answers independently, reword, own solutions, label "memory-based"; never label invented questions as PYQ; no paywall bypass.
+- PYQs: verify answers independently, reword, own solutions, label honestly ("Official Model Paper", "memory-based"); never label invented questions as PYQ; no paywall bypass.
 - Master prompts live in `content-engine/` (created 2026-12-22 at the owner's request).
 - Publish drafts only after the owner confirms (Admin Studio → Manage → Publish).
 
@@ -29,7 +29,8 @@ Follow `content-engine/README.md`. It holds the loop, prompts and SQL. Do not as
 - All 120 chapter sets are live (2,400 questions).
 - Full mocks (8 × 100 Q): Mock 1 is live (free). Mocks 2 to 7 are live (paid). Mock 8 is complete and hidden (`is_free=false`);
   the owner publishes mocks himself in Admin Studio, so the agent only uploads and reports.
-  All 8 mocks are made; next in the plan are PYQs, short notes and flashcards. Prompt `content-engine/types/full-mock.md`,
+  All 8 mocks are made. PYQ tab: `icg-cgcat-official-model-paper` (100 Q, free) is made and hidden; see `docs/ICG-PYQ-PLAN.md`.
+  Next in the plan: short notes, then flashcards. Prompt `content-engine/types/full-mock.md`,
   tracker `docs/ICG-MOCKS.md`. `docs/PROGRESS.md` has the chapter sets; the database is the truth.
 - The first 100 sets were re-checked on 2026-12-23 and corrected in the database (Hindi solutions only compared with the
   English by numbers and option letters, not read line by line).

@@ -101,7 +101,7 @@ function mockSlots(n) {
 
 if (args[0] === 'mock' || !pending.length) {
   const m = args[1] ? mocks.find((x) => x.n === Number(args[1])) : mocks.find((x) => ['building', '-'].includes(x.status));
-  if (!m) { console.log('All full mocks are made. Next: PYQs, short notes, flashcards.'); process.exit(0); }
+  if (!m) { console.log('All full mocks are made. Official Model Paper is made (docs/ICG-PYQ-PLAN.md). Next: short notes, flashcards.'); process.exit(0); }
   const sections = mockSlots(m.n);
   if (args[2] !== 'slots') {
     ['content-engine/core.md', `content-engine/exams/${EXAM}.md`, 'content-engine/types/full-mock.md'].forEach((p) => console.log(read(p)));
