@@ -36,7 +36,7 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 19 | Ratio, Proportion & Average | ratio-proportion-and-average | draft | formula | 25 | 9/9 | 24/29 | 2026-12-24 |
 | 20 | Percentage, Profit-Loss & Expenditure | percentage-profit-loss-and-expenditure | draft | formula | 25 | 8/8 | 36/39 | 2026-12-24 |
 | 21 | Simple & Compound Interest | simple-and-compound-interest | - | formula | - | - | - | - |
-| 22 | Time & Work | time-and-work | - | formula | - | - | - | - |
+| 22 | Time & Work | time-and-work | draft | formula | 25 | 8/8 | 17/19 | 2026-12-24 |
 | 23 | Speed, Time & Distance | speed-time-and-distance | draft | formula | 25 | 8/8 | 25/29 | 2026-12-24 |
 | 24 | Mensuration & Volume | mensuration-and-volume | - | formula | - | - | - | - |
 | 25 | Matter & Measurements | matter-and-measurements | - | formula | - | - | - | - |
