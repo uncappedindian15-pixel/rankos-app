@@ -10,19 +10,19 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
 | 1 | Indian Polity & Constitution | indian-polity-constitution | - | - | - | - | - | - |
-| 2 | Indian Geography | indian-geography | - | - | - | - | - | - |
-| 3 | Indian History | indian-history | - | - | - | - | - | - |
+| 2 | Indian Geography | indian-geography | live | live | - | - | - | - |
+| 3 | Indian History | indian-history | live | live | - | - | - | - |
 | 4 | Indian Economy | indian-economy | - | - | - | - | - | - |
 | 5 | Physics in Everyday Life | physics-in-everyday-life | - | - | - | - | - | - |
 | 6 | Chemistry in Daily Life | chemistry-in-daily-life | - | - | - | - | - | - |
 | 7 | Biology & Environment | biology-environment | - | - | - | - | - | - |
-| 8 | Current Affairs | current-affairs | - | - | - | - | - | - |
+| 8 | Current Affairs | current-affairs | live | live | - | - | - | - |
 | 9 | Defence Knowledge | defence-knowledge | live | live | - | - | - | - |
 | 10 | Sports, Awards & Books | sports-awards-books | live | live | - | - | - | - |
 | 11 | Static GK | static-gk | - | - | - | - | - | - |
 | 12 | Science & Technology | science-technology | - | - | - | - | - | - |
 | 13 | Art & Culture | art-and-culture | - | - | - | - | - | - |
-| 14 | National & International Organisations | national-and-international-organisations | - | - | - | - | - | - |
+| 14 | National & International Organisations | national-and-international-organisations | live | live | - | - | - | - |
 
 ## Verbal Ability in English
 
@@ -30,8 +30,8 @@ ICG has its own tracker; nothing from AFCAT goes there.
 |---|---|---|---|---|---|---|---|---|
 | 15 | Grammar & Sentence Correction | grammar-sentence-correction | live | live | - | - | - | - |
 | 16 | Vocabulary: Synonyms & Antonyms | vocabulary-synonyms-antonyms | live | live | - | - | - | - |
-| 17 | Idioms & Phrases | idioms-phrases | draft | draft | - | - | - | - |
-| 18 | Para Jumbles | para-jumbles | draft | draft | - | - | - | - |
+| 17 | Idioms & Phrases | idioms-phrases | live | live | - | - | - | - |
+| 18 | Para Jumbles | para-jumbles | live | live | - | - | - | - |
 | 19 | Reading Comprehension | reading-comprehension | live | live | - | - | - | - |
 | 20 | Cloze Test | cloze-test | live | live | - | - | - | - |
 | 21 | One-Word Substitution | one-word-substitution | live | live | - | - | - | - |
@@ -48,22 +48,22 @@ ICG has its own tracker; nothing from AFCAT goes there.
 |---|---|---|---|---|---|---|---|---|
 | 28 | Number System & Simplification | number-system-simplification | - | - | - | - | - | - |
 | 29 | Percentage, Profit & Loss | percentage-profit-loss | live | live | - | - | - | - |
-| 30 | Ratio, Age & Averages | ratio-age-averages | - | - | - | - | - | - |
+| 30 | Ratio, Age & Averages | ratio-age-averages | live | live | - | - | - | - |
 | 31 | Time, Speed, Distance & Work | time-speed-distance-work | live | live | - | - | - | - |
 | 32 | Algebra & Equations | algebra-equations | - | - | - | - | - | - |
 | 33 | Simple & Compound Interest | simple-compound-interest | - | - | - | - | - | - |
-| 34 | Mensuration | mensuration | - | - | - | - | - | - |
+| 34 | Mensuration | mensuration | draft | draft | - | - | - | - |
 | 35 | Data Interpretation | data-interpretation | - | - | - | - | - | - |
 | 36 | Analogy & Classification | analogy-classification | live | live | - | - | - | - |
 | 37 | Coding-Decoding & Blood Relations | coding-decoding-blood-relations | live | live | - | - | - | - |
 | 38 | Number & Letter Series | number-letter-series | - | - | - | - | - | - |
 | 39 | Puzzles & Seating Arrangement | puzzles-seating-arrangement | - | - | - | - | - | - |
-| 40 | HCF, LCM, Decimals & Roots | hcf-lcm-decimals-and-roots | draft | draft | - | - | - | - |
+| 40 | HCF, LCM, Decimals & Roots | hcf-lcm-decimals-and-roots | live | live | - | - | - | - |
 | 41 | Mixture & Alligation | mixture-and-alligation | - | - | - | - | - | - |
 | 42 | Probability & Statistics | probability-and-statistics | - | - | - | - | - | - |
 | 43 | Heights & Distances | heights-and-distances | - | - | - | - | - | - |
 | 44 | Direction Sense & Order-Ranking | direction-sense-and-order-ranking | live | live | - | - | - | - |
-| 45 | Syllogism & Venn Diagrams | syllogism-and-venn-diagrams | draft | draft | - | - | - | - |
+| 45 | Syllogism & Venn Diagrams | syllogism-and-venn-diagrams | live | live | - | - | - | - |
 | 46 | Clocks & Calendars | clocks-and-calendars | - | - | - | - | - | - |
 
 ## Military Aptitude Test
@@ -76,7 +76,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 50 | Visual Reasoning | visual-reasoning | - | - | - | - | - | - |
 | 51 | Statement & Assumption | statement-assumption | - | - | - | - | - | - |
 | 52 | Embedded & Hidden Figures | embedded-and-hidden-figures | - | - | - | - | - | - |
-| 53 | Figure Series & Pattern Completion | figure-series-and-pattern-completion | - | - | - | - | - | - |
+| 53 | Figure Series & Pattern Completion | figure-series-and-pattern-completion | live | live | - | - | - | - |
 | 54 | Mirror & Water Images | mirror-and-water-images | - | - | - | - | - | - |
 | 55 | Paper Folding & Cutting | paper-folding-and-cutting | - | - | - | - | - | - |
 | 56 | Rotated Figures, Cubes & Dice | rotated-figures-cubes-and-dice | - | - | - | - | - | - |
