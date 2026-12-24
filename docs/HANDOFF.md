@@ -27,7 +27,7 @@ Follow `content-engine/README.md`. It holds the loop, prompts and SQL. Do not as
 - Exam: CGCAT Stage-I tentatively 16 Jan 2027. 100 MCQ, 120 min, +4/−1, 25 each in 4 sections.
 - App registry is updated to the official 4 sections / 60 chapters.
 - All 120 chapter sets are live (2,400 questions).
-- Full mocks (8 × 100 Q): Mock 1 is live (free). Mocks 2 and 3 are complete and hidden (`is_free=false`);
+- Full mocks (8 × 100 Q): Mock 1 is live (free). Mocks 2 and 3 are live (paid). Mock 4 is complete and hidden (`is_free=false`);
   the owner publishes mocks himself in Admin Studio, so the agent only uploads and reports.
   `next` = the next mock, one at a time: `node content-engine/next.mjs mock`, prompt `content-engine/types/full-mock.md`,
   tracker `docs/ICG-MOCKS.md`. `docs/PROGRESS.md` has the chapter sets; the database is the truth.
