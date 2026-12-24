@@ -10,7 +10,7 @@ The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). P
 
 | # | Chapter | slug | Status | Open book | AFCAT topic |
 |---|---|---|---|---|---|
-| 1 | Reading Comprehension | reading-comprehension | - | - | reading-comprehension |
+| 1 | Reading Comprehension | reading-comprehension | draft | 60/67 | reading-comprehension |
 | 2 | Cloze Test | cloze-test | draft | 52/86 | cloze-test |
 | 3 | Vocabulary & Usage of Words | vocabulary-and-usage-of-words | - | - | homonyms-and-confused-words |
 | 4 | Synonyms & Antonyms | synonyms-and-antonyms | draft | 75/96 | vocabulary-synonyms-antonyms |
@@ -31,7 +31,7 @@ The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). P
 | 19 | Ratio, Proportion & Average | ratio-proportion-and-average | draft | 68/69 | ratio-age-averages + mixture-and-alligation |
 | 20 | Percentage, Profit-Loss & Expenditure | percentage-profit-loss-and-expenditure | live | 75/79 | percentage-profit-loss |
 | 21 | Simple & Compound Interest | simple-and-compound-interest | - | - | simple-compound-interest |
-| 22 | Time & Work | time-and-work | - | - | time-speed-distance-work |
+| 22 | Time & Work | time-and-work | draft | 59/59 | time-speed-distance-work |
 | 23 | Speed, Time & Distance | speed-time-and-distance | draft | 67/69 | time-speed-distance-work |
 | 24 | Mensuration & Volume | mensuration-and-volume | - | - | mensuration |
 | 25 | Matter & Measurements | matter-and-measurements | - | - | physics-in-everyday-life |
@@ -48,7 +48,7 @@ The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). P
 | 36 | Metals & Non-Metals | metals-and-non-metals | - | - | chemistry-in-daily-life |
 | 37 | Carbon Compounds | carbon-compounds | - | - | chemistry-in-daily-life |
 | 38 | Food, Nutrition & Health | food-nutrition-and-health | - | - | biology-environment |
-| 39 | Human Physiology | human-physiology | - | - | biology-environment |
+| 39 | Human Physiology | human-physiology | draft | 50/51 | biology-environment |
 | 40 | Diseases | diseases | - | - | biology-environment |
 | 41 | Basic Computer Science | basic-computer-science | - | - | - |
 | 42 | Algebra | algebra | - | - | algebra-equations |
@@ -68,5 +68,5 @@ The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). P
 | 56 | Awards, Books, Authors & Entertainment | awards-books-authors-and-entertainment | draft | 60/60 | sports-awards-books |
 | 57 | Defence, Wars & Coast Guard | defence-wars-and-coast-guard | live | 62/67 | defence-knowledge |
 | 58 | National Symbols, Facts & Personalities | national-symbols-facts-and-personalities | - | - | static-gk |
-| 59 | Discoveries & Science-Tech | discoveries-and-science-tech | - | - | science-technology |
+| 59 | Discoveries & Science-Tech | discoveries-and-science-tech | draft | 47/48 | science-technology |
 | 60 | Current Affairs | current-affairs | draft | 64/65 | current-affairs |
