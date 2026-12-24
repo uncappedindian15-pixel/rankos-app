@@ -11,6 +11,14 @@ Read `content-engine/AGENT-TIPS.md` before the first database call: it saves hou
 ## Exactly where work stopped (2026-12-24)
 
 - Nothing is half done. Everything made so far is in the database and merged to `main`.
+- **Incident 24 Dec 2026 — live decks looked dead.** 18 decks were published and anon RLS showed the 4 free ones, but
+  the app showed "Decks coming soon": `src/data/decks.js` cached the deck list in IndexedDB with a fixed version and
+  served a cached **empty** list forever. Fixed (cache v2, empty list never stored or served, 15-minute TTL) and merged
+  to main in PR #168, together with a repair of `syncDeckProgress` (caller passes one object). Until that bundle is
+  deployed, a browser keeps the old poisoned cache: Settings → Clear Offline Cache, or open in a private window, shows
+  the decks immediately because the rows are live.
+- **Deploy blocker (owner action, not code):** the Vercel check on main fails with *build rate limit — upgrade to Pro*,
+  so the merged fix is not on the site yet. Builds resume when the daily limit resets, or on a Pro plan.
 - **All 60 short notes are made** (20 live, 40 hidden). Next item: **60 flashcard decks (18 made, 42 to go; batch 2 running)** — **all 18 made ones are live** (4 free, 14 paid);
   run `node content-engine/next.mjs cards` (12 per batch, still one deck at a time) to get the exact tasks.
 - Batch 1 of 12 is open: `synonyms-and-antonyms`, `idioms-and-phrases`, `percentage-profit-loss-and-expenditure`,
