@@ -15,12 +15,12 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 4 | Indian Economy | indian-economy | - | - | - | - | - | - |
 | 5 | Physics in Everyday Life | physics-in-everyday-life | - | - | - | - | - | - |
 | 6 | Chemistry in Daily Life | chemistry-in-daily-life | - | - | - | - | - | - |
-| 7 | Biology & Environment | biology-environment | draft | draft | - | - | - | - |
+| 7 | Biology & Environment | biology-environment | live | live | - | - | - | - |
 | 8 | Current Affairs | current-affairs | live | live | - | - | - | - |
 | 9 | Defence Knowledge | defence-knowledge | live | live | - | - | - | - |
 | 10 | Sports, Awards & Books | sports-awards-books | live | live | - | - | - | - |
 | 11 | Static GK | static-gk | - | - | - | - | - | - |
-| 12 | Science & Technology | science-technology | draft | draft | - | - | - | - |
+| 12 | Science & Technology | science-technology | live | live | - | - | - | - |
 | 13 | Art & Culture | art-and-culture | - | - | - | - | - | - |
 | 14 | National & International Organisations | national-and-international-organisations | live | live | - | - | - | - |
 
@@ -64,7 +64,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 43 | Heights & Distances | heights-and-distances | - | - | - | - | - | - |
 | 44 | Direction Sense & Order-Ranking | direction-sense-and-order-ranking | live | live | - | - | - | - |
 | 45 | Syllogism & Venn Diagrams | syllogism-and-venn-diagrams | live | live | - | - | - | - |
-| 46 | Clocks & Calendars | clocks-and-calendars | draft | draft | - | - | - | - |
+| 46 | Clocks & Calendars | clocks-and-calendars | live | live | - | - | - | - |
 
 ## Military Aptitude Test
 
@@ -178,3 +178,4 @@ ICG has its own tracker; nothing from AFCAT goes there.
   Set 1-2, uploaded earlier that day), not 0 draft as stated in the owner's message.
 - 2026-12-24: Clocks & Calendars Set 1 and Set 2 marked draft after the owner's `afcat next`. Both were already in Supabase as hidden drafts (20 questions each, is_published = false), and the verifier checks passed (`problems` null). Owner publishes. Total now: 56 live, 6 draft, 170 of 232 sets remaining. Next: Probability & Statistics Set 1 and Set 2 (only on the owner's `afcat next`).
 - 2026-12-24: Probability & Statistics Set 1 and Set 2 uploaded (20 questions each, chapter 32, tier B, Numerical Ability). Set 1 was inserted as a hidden draft before the owner's answer, and the owner then chose to keep it. Its database state now reads published, so the tracker shows it as live; no publish step was run by the agent. Set 2 is a hidden draft. Verifier `problems = null` for both; stored payloads match the checked copies (canonical md5). The owner also chose to keep the four earlier drafts (Biology Set 1-2, Clocks Set 1-2). Total now: 57 live, 7 draft, 168 of 232 sets remaining. Next: Art & Culture Set 1 (only on the owner's `afcat next`).
+- 2026-12-24: Tracker checked against Supabase (63 published, 1 hidden). Biology & Environment Set 1-2, Science & Technology Set 1-2 and Clocks & Calendars Set 1-2 are published in the database, so they were marked live (they had shown draft). Probability & Statistics Set 2 stays draft. Total now: 63 live, 1 draft, 168 of 232 sets remaining. Next: Art & Culture Set 1 (only on the owner's `afcat next`).
