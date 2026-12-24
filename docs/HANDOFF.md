@@ -6,6 +6,18 @@ This repo is public: never commit secrets, user data, or unpublished question co
 ## On every new chat / "next"
 
 Follow `content-engine/README.md`. It holds the loop, prompts and SQL. Do not ask the owner to re-explain.
+Read `content-engine/AGENT-TIPS.md` before the first database call: it saves hours of repeated mistakes.
+
+## Exactly where work stopped (2026-12-24)
+
+- Nothing is half done. Everything made so far is in the database and merged to `main`.
+- **Next item: short notes 17-20 of 60**: `simple-and-compound-interest`, `force-gravitation-and-newtons-laws`,
+  `electricity-and-current`, `national-symbols-facts-and-personalities`. Then the other 40 notes, then 60 flashcard decks (0 made).
+- `node content-engine/next.mjs notes 4` prints these four tasks. Do not make the 16 finished notes again.
+- 12 notes are hidden and wait for the owner to publish: Synonyms, Cloze, Speed, Ratio, Sports, Current Affairs,
+  Ancient & Medieval History, Awards, Reading Comprehension, Time & Work, Human Physiology, Discoveries.
+- The owner may say **"current affairs refresh"** 2-3 days before the exam: re-check the dated facts in the Current Affairs,
+  Sports, Awards and Discoveries notes (web search), correct them in the database and raise `version`.
 
 ## Owner's rules
 
@@ -14,6 +26,7 @@ Follow `content-engine/README.md`. It holds the loop, prompts and SQL. Do not as
 - Quantity matters a lot. "Quality" means a high chance of the question type appearing in the exam, not hardness,
   plus good solutions. Level must match the real paper (direct, easy to moderate, speed oriented).
 - Quality must stay the same from the first chapter to the last.
+- Notes: not long, excellent, pattern and trend based, research based, with short tricks; English and Hindi versions.
 - The owner cannot check questions. Verification is the agent's job: no wrong question or answer.
 - Solutions have 3 coloured blocks and stay short: (1) `short_trick`: trick or memory trick, else a one-line direct way;
   (2) `detailed`: explanation and concept; (3) `exam_trap`: where students go wrong.
@@ -46,6 +59,13 @@ Follow `content-engine/README.md`. It holds the loop, prompts and SQL. Do not as
 
 ## Open items
 
+- Asked the owner: one free note per subject? Now only notes of Chapters 1-5 (all English) are free. Advised yes; not answered: keep the rule.
+- Asked the owner: CDS/NDA PYQ practice sets (labelled as such), and only Mock 1 free? Not answered; change nothing.
+- Not run in the app by the agent: Official Model Paper and Mocks 2-8 (their text was checked in the database).
+- Known small gaps: Hindi solutions of Mocks 1-3 and Mock 1 solutions 51-100 were not read line by line; the live defence note
+  has a few lines without a recorded source (Coast Guard officer rank order, exercise partners, ICBM limit, war list);
+  in the Discoveries note the Aryabhata 1975 and Jacquard lines have none. `src/core/contentSchemas.js` (the admin's
+  note prompt and validator) does not know the new note fields yet.
 - The owner approved full mocks on 2026-12-24 and lets the agent improve the pipeline itself.
 - The scorecard shows a rank only from real first attempts of other students (score-only "Top X%" text removed at the owner's request).
 - AFCAT (other tab): `afcat-figure-series-and-pattern-completion-set-1` says 5 questions in `total_questions` but has 10,
