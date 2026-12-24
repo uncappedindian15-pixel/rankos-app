@@ -4,8 +4,11 @@ Built 2026-12-22 by mapping the official GD model paper question by question to 
 
 ## Evidence (be honest about this)
 
-- **One paper only.** The official model paper (read via copies on Scribd; the official PDF link returned HTTP 500).
+- **One paper only (GD).** The official model paper (read via copies on Scribd; the official PDF link returned HTTP 500).
   100 numbers, 91 distinct: Q51-59 repeat Q30-34 and Q45-48.
+- Update 2026-12-24: the two official Technical model papers also have a common part (Q1-40). It adds 34 distinct questions,
+  including word analogies, letter series, unscrambling, blood relations, cube, figure formation, spelling, algebra and mean/median.
+  So several chapters marked S below do appear in official papers. The table still counts the GD paper only. See `ICG-PYQ-PLAN.md`.
 - The "2022 memory-based paper" linked on pyqp.in is a copy of this same model paper, not a second paper.
 - The 18 Sep 2025 memory-based paper is listed on testbook behind a paywall. It was not read.
 - The paper is old (2014-2019 facts). Treat it as evidence of **style and level**, weak evidence of **chapter frequency**.
