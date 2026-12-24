@@ -11,10 +11,10 @@ The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). P
 | # | Chapter | slug | Status | Open book | AFCAT topic |
 |---|---|---|---|---|---|
 | 1 | Reading Comprehension | reading-comprehension | - | - | reading-comprehension |
-| 2 | Cloze Test | cloze-test | - | - | cloze-test |
+| 2 | Cloze Test | cloze-test | draft | 52/86 | cloze-test |
 | 3 | Vocabulary & Usage of Words | vocabulary-and-usage-of-words | - | - | homonyms-and-confused-words |
-| 4 | Synonyms & Antonyms | synonyms-and-antonyms | - | - | vocabulary-synonyms-antonyms |
-| 5 | Idioms & Phrases | idioms-and-phrases | draft | 59/79 | idioms-phrases |
+| 4 | Synonyms & Antonyms | synonyms-and-antonyms | draft | 75/96 | vocabulary-synonyms-antonyms |
+| 5 | Idioms & Phrases | idioms-and-phrases | live | 59/79 | idioms-phrases |
 | 6 | One-Word Substitution | one-word-substitution | - | - | one-word-substitution |
 | 7 | Grammar & Parts of Speech | grammar-and-parts-of-speech | - | - | grammar-sentence-correction |
 | 8 | Sentence Completion & Correction | sentence-completion-and-correction | - | - | sentence-completion + sentence-improvement-and-transformation |
@@ -28,17 +28,17 @@ The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). P
 | 16 | Spelling & Unscrambling | spelling-and-unscrambling | - | - | spelling-common-errors |
 | 17 | Logical Reasoning | logical-reasoning | - | - | syllogism-and-venn-diagrams + clocks-and-calendars + direction-sense-and-order-ranking |
 | 18 | Number System, Decimals, LCM & HCF | number-system-decimals-lcm-and-hcf | - | - | hcf-lcm-decimals-and-roots + number-system-simplification |
-| 19 | Ratio, Proportion & Average | ratio-proportion-and-average | - | - | ratio-age-averages + mixture-and-alligation |
-| 20 | Percentage, Profit-Loss & Expenditure | percentage-profit-loss-and-expenditure | draft | 75/79 | percentage-profit-loss |
+| 19 | Ratio, Proportion & Average | ratio-proportion-and-average | draft | 68/69 | ratio-age-averages + mixture-and-alligation |
+| 20 | Percentage, Profit-Loss & Expenditure | percentage-profit-loss-and-expenditure | live | 75/79 | percentage-profit-loss |
 | 21 | Simple & Compound Interest | simple-and-compound-interest | - | - | simple-compound-interest |
 | 22 | Time & Work | time-and-work | - | - | time-speed-distance-work |
-| 23 | Speed, Time & Distance | speed-time-and-distance | - | - | time-speed-distance-work |
+| 23 | Speed, Time & Distance | speed-time-and-distance | draft | 67/69 | time-speed-distance-work |
 | 24 | Mensuration & Volume | mensuration-and-volume | - | - | mensuration |
 | 25 | Matter & Measurements | matter-and-measurements | - | - | physics-in-everyday-life |
 | 26 | Force, Gravitation & Newton's Laws | force-gravitation-and-newtons-laws | - | - | physics-in-everyday-life |
 | 27 | Work, Energy & Power | work-energy-and-power | - | - | physics-in-everyday-life |
 | 28 | Heat & Temperature | heat-and-temperature | - | - | physics-in-everyday-life |
-| 29 | Light | light | draft | 48/51 | physics-in-everyday-life |
+| 29 | Light | light | live | 48/51 | physics-in-everyday-life |
 | 30 | Sound & Waves | sound-and-waves | - | - | physics-in-everyday-life |
 | 31 | Electricity & Current | electricity-and-current | - | - | physics-in-everyday-life |
 | 32 | Magnetism | magnetism | - | - | physics-in-everyday-life |
@@ -66,7 +66,7 @@ The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). P
 | 54 | Art, Culture, Dance, Religion & Heritage | art-culture-dance-religion-and-heritage | - | - | art-and-culture |
 | 55 | Sports | sports | - | - | sports-awards-books |
 | 56 | Awards, Books, Authors & Entertainment | awards-books-authors-and-entertainment | - | - | sports-awards-books |
-| 57 | Defence, Wars & Coast Guard | defence-wars-and-coast-guard | draft | 62/67 | defence-knowledge |
+| 57 | Defence, Wars & Coast Guard | defence-wars-and-coast-guard | live | 62/67 | defence-knowledge |
 | 58 | National Symbols, Facts & Personalities | national-symbols-facts-and-personalities | - | - | static-gk |
 | 59 | Discoveries & Science-Tech | discoveries-and-science-tech | - | - | science-technology |
 | 60 | Current Affairs | current-affairs | - | - | current-affairs |
