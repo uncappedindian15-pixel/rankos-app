@@ -52,8 +52,8 @@ The database is the source of truth; if this table disagrees, trust the database
 | 33 | Universe | universe | live | live |
 | 34 | Atomic Structure & Periodic Table | atomic-structure-and-periodic-table | live | live |
 | 35 | Acids, Bases & Salts | acids-bases-and-salts | live | live |
-| 36 | Metals & Non-Metals | metals-and-non-metals | draft | draft |
-| 37 | Carbon Compounds | carbon-compounds | - | - |
+| 36 | Metals & Non-Metals | metals-and-non-metals | live | live |
+| 37 | Carbon Compounds | carbon-compounds | live | draft |
 | 38 | Food, Nutrition & Health | food-nutrition-and-health | - | - |
 | 39 | Human Physiology | human-physiology | live | live |
 | 40 | Diseases | diseases | - | - |
