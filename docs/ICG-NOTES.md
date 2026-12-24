@@ -39,19 +39,19 @@ The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). P
 | 27 | Work, Energy & Power | work-energy-and-power | draft | 8/8 | physics-in-everyday-life |
 | 28 | Heat & Temperature | heat-and-temperature | draft | 8/8 | physics-in-everyday-life |
 | 29 | Light | light | live | 48/51 | physics-in-everyday-life |
-| 30 | Sound & Waves | sound-and-waves | - | - | physics-in-everyday-life |
+| 30 | Sound & Waves | sound-and-waves | draft | 46/48 | physics-in-everyday-life |
 | 31 | Electricity & Current | electricity-and-current | live | 47/50 | physics-in-everyday-life |
 | 32 | Magnetism | magnetism | draft | - | physics-in-everyday-life |
 | 33 | Universe | universe | - | - | - |
 | 34 | Atomic Structure & Periodic Table | atomic-structure-and-periodic-table | - | - | - |
 | 35 | Acids, Bases & Salts | acids-bases-and-salts | draft | - | chemistry-in-daily-life |
-| 36 | Metals & Non-Metals | metals-and-non-metals | - | - | chemistry-in-daily-life |
-| 37 | Carbon Compounds | carbon-compounds | - | - | chemistry-in-daily-life |
+| 36 | Metals & Non-Metals | metals-and-non-metals | draft | 48/48 | chemistry-in-daily-life |
+| 37 | Carbon Compounds | carbon-compounds | draft | 47/48 | chemistry-in-daily-life |
 | 38 | Food, Nutrition & Health | food-nutrition-and-health | draft | - | biology-environment |
 | 39 | Human Physiology | human-physiology | live | 50/51 | biology-environment |
 | 40 | Diseases | diseases | draft | - | biology-environment |
 | 41 | Basic Computer Science | basic-computer-science | - | - | - |
-| 42 | Algebra | algebra | - | - | algebra-equations |
+| 42 | Algebra | algebra | draft | 57/59 | algebra-equations |
 | 43 | Basic Trigonometry | basic-trigonometry | draft | - | heights-and-distances |
 | 44 | Geometry | geometry | draft | 58/58 | - |
 | 45 | Statistics | statistics | draft | - | probability-and-statistics |
