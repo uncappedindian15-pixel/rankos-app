@@ -70,7 +70,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
-| 47 | Odd One Out | odd-one-out | - | - | - | - | - | - |
+| 47 | Odd One Out | odd-one-out | live | draft | - | - | - | - |
 | 48 | Analogy & Discrimination | analogy-discrimination | - | - | - | - | - | - |
 | 49 | Spatial Ability | spatial-ability | - | - | - | - | - | - |
 | 50 | Visual Reasoning | visual-reasoning | live | live | - | - | - | - |
