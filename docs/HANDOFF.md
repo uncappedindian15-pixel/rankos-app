@@ -27,9 +27,9 @@ Follow `content-engine/README.md`. It holds the loop, prompts and SQL. Do not as
 - Exam: CGCAT Stage-I tentatively 16 Jan 2027. 100 MCQ, 120 min, +4/−1, 25 each in 4 sections.
 - App registry is updated to the official 4 sections / 60 chapters.
 - All 120 chapter sets are live (2,400 questions).
-- Full mocks (8 × 100 Q): Mock 1 is live (free). Mocks 2 to 7 are live (paid). Mock 8 is complete and hidden (`is_free=false`);
+- Full mocks (8 × 100 Q): Mock 1 is live (free). Mocks 2 to 8 are live (paid);
   the owner publishes mocks himself in Admin Studio, so the agent only uploads and reports.
-  All 8 mocks are made. PYQ tab: `icg-cgcat-official-model-paper` (100 Q, free) is made and hidden; see `docs/ICG-PYQ-PLAN.md`.
+  All 8 mocks are made. PYQ tab: `icg-cgcat-official-model-paper` (100 Q, free) is live; see `docs/ICG-PYQ-PLAN.md`.
   Next in the plan: short notes, then flashcards. Mock prompt `content-engine/types/full-mock.md`,
   tracker `docs/ICG-MOCKS.md`. `docs/PROGRESS.md` has the chapter sets; the database is the truth.
 - The first 100 sets were re-checked on 2026-12-23 and corrected in the database (Hindi solutions only compared with the
@@ -37,6 +37,7 @@ Follow `content-engine/README.md`. It holds the loop, prompts and SQL. Do not as
 - Plan targets: chapter sets by about 5 Jan, then mocks, PYQs, notes and flashcards by about 15 Jan (targets, not guarantees).
 - Short notes (now): one bilingual note per chapter, `docs/ICG-NOTES.md` is the tracker, `content-engine/types/short-notes.md` the prompt.
   Start with `node content-engine/next.mjs notes 4`. The reader (`src/features/study/NoteBody.jsx`) has an EN / Hindi switch.
+  The owner accepted the format and length of the pilot. 4 notes are live, 4 more are uploaded and hidden, 52 are left.
   Notes are uploaded hidden; the owner publishes them. Raise `version` on every edit, because phones cache notes by version.
 
 - System audit on 2026-12-24: app code, database rules and the Vercel deployment were checked, the bugs found were fixed,

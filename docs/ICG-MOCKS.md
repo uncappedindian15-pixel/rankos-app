@@ -14,7 +14,7 @@
 | 5 | live | science, space and environment news of 2026 |
 | 6 | live | schemes, economy and laws of 2026 |
 | 7 | live | mixed, July to December 2026 |
-| 8 | draft | mixed, the last 60 days before the exam |
+| 8 | live | mixed, the last 60 days before the exam |
 
 ## Paper map (the same in every mock, so every mock covers all 60 chapters)
 
