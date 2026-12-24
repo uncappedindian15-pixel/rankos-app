@@ -25,7 +25,7 @@ The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). P
 | 13 | Coding-Decoding | coding-decoding | draft | - | coding-decoding-blood-relations |
 | 14 | Analogy, Classification & Associative Ability | analogy-classification-and-associative-ability | draft | - | analogy-classification + odd-one-out + verbal-analogy |
 | 15 | Spatial & Non-Verbal Ability | spatial-and-non-verbal-ability | draft | - | rotated-figures-cubes-and-dice + visual-reasoning + figure-series-and-pattern-completion |
-| 16 | Spelling & Unscrambling | spelling-and-unscrambling | - | - | spelling-common-errors |
+| 16 | Spelling & Unscrambling | spelling-and-unscrambling | draft | 40/40 | spelling-common-errors |
 | 17 | Logical Reasoning | logical-reasoning | draft | - | syllogism-and-venn-diagrams + clocks-and-calendars + direction-sense-and-order-ranking |
 | 18 | Number System, Decimals, LCM & HCF | number-system-decimals-lcm-and-hcf | draft | 57/57 | hcf-lcm-decimals-and-roots + number-system-simplification |
 | 19 | Ratio, Proportion & Average | ratio-proportion-and-average | live | 68/69 | ratio-age-averages + mixture-and-alligation |
@@ -42,15 +42,15 @@ The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). P
 | 30 | Sound & Waves | sound-and-waves | draft | 46/48 | physics-in-everyday-life |
 | 31 | Electricity & Current | electricity-and-current | live | 47/50 | physics-in-everyday-life |
 | 32 | Magnetism | magnetism | draft | - | physics-in-everyday-life |
-| 33 | Universe | universe | - | - | - |
-| 34 | Atomic Structure & Periodic Table | atomic-structure-and-periodic-table | - | - | - |
+| 33 | Universe | universe | draft | 40/40 | - |
+| 34 | Atomic Structure & Periodic Table | atomic-structure-and-periodic-table | draft | 40/40 | - |
 | 35 | Acids, Bases & Salts | acids-bases-and-salts | draft | - | chemistry-in-daily-life |
 | 36 | Metals & Non-Metals | metals-and-non-metals | draft | 48/48 | chemistry-in-daily-life |
 | 37 | Carbon Compounds | carbon-compounds | draft | 47/48 | chemistry-in-daily-life |
 | 38 | Food, Nutrition & Health | food-nutrition-and-health | draft | - | biology-environment |
 | 39 | Human Physiology | human-physiology | live | 50/51 | biology-environment |
 | 40 | Diseases | diseases | draft | - | biology-environment |
-| 41 | Basic Computer Science | basic-computer-science | - | - | - |
+| 41 | Basic Computer Science | basic-computer-science | draft | 40/40 | - |
 | 42 | Algebra | algebra | draft | 57/59 | algebra-equations |
 | 43 | Basic Trigonometry | basic-trigonometry | draft | - | heights-and-distances |
 | 44 | Geometry | geometry | draft | 58/58 | - |
