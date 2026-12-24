@@ -43,7 +43,7 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 26 | Force, Gravitation & Newton's Laws | force-gravitation-and-newtons-laws | live | formula | 25 | 8/8 | 28/40 | 2026-12-24 |
 | 27 | Work, Energy & Power | work-energy-and-power | - | formula | - | - | - | - |
 | 28 | Heat & Temperature | heat-and-temperature | - | formula | - | - | - | - |
-| 29 | Light | light | - | formula | - | - | - | - |
+| 29 | Light | light | live | formula | 25 | 8/8 | 28/40 | 2026-12-24 |
 | 30 | Sound & Waves | sound-and-waves | - | formula | - | - | - | - |
 | 31 | Electricity & Current | electricity-and-current | - | formula | - | - | - | - |
 | 32 | Magnetism | magnetism | - | formula | - | - | - | - |
