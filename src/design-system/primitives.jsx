@@ -39,8 +39,8 @@ export function AnimatedProgressRing({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-        <span className="font-mono-num text-base font-bold leading-none" style={{ color: 'var(--rk-ink)' }}>{Math.round(safe)}%</span>
-        {label ? <span className="rk-caption font-semibold truncate mt-1" style={{ color: 'var(--rk-muted)' }}>{label}</span> : null}
+        <span className="font-mono-num text-base font-bold leading-none" style={{ color: isDark ? '#fff' : 'var(--rk-ink)' }}>{Math.round(safe)}%</span>
+        {label ? <span className="rk-caption font-semibold truncate mt-1" style={{ color: isDark ? 'rgba(255,255,255,0.65)' : 'var(--rk-muted)' }}>{label}</span> : null}
       </div>
     </div>
   );

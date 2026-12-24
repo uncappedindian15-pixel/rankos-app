@@ -22,6 +22,7 @@ import {
 import { EXAMS } from '../../core/exams.js';
 import { getChapterRegistryForExam, matchItemToChapter } from '../../core/syllabi.js';
 import { isContentFree } from '../../core/pass.js';
+import { getMockType, isSubjectWisePyq } from '../../core/examHelpers.js';
 import { getTestQuestionCount, getMarkingScheme } from '../../core/marking.js';
 import { localizeSubject, localizeChapter } from '../../core/chapterHindi.js';
 import { dbService } from '../../services/backend.js';
@@ -465,20 +466,26 @@ export function CustomTestBuilder({
 
   const registry = useMemo(() => getChapterRegistryForExam(selectedExamId), [selectedExamId]);
 
+  // Full papers stay out of the pool, so a custom test never reveals mock or PYQ paper questions.
+  const poolTests = useMemo(
+    () => (tests || []).filter((t) => getMockType(t) !== 'full' && !(t.category === 'PYQ' && !isSubjectWisePyq(t))),
+    [tests]
+  );
+
   // Count published tests per exam so students can see live availability across all 5 exams
   const examLiveCounts = useMemo(() => {
     const map = {};
     liveExams.forEach((ex) => {
-      const exTests = (tests || []).filter((t) => String(t.exam_id || '').toLowerCase() === ex.id);
+      const exTests = poolTests.filter((t) => String(t.exam_id || '').toLowerCase() === ex.id);
       map[ex.id] = exTests.reduce((sum, t) => sum + (getTestQuestionCount(t) || 20), 0);
     });
     return map;
-  }, [liveExams, tests]);
+  }, [liveExams, poolTests]);
 
   // All published tests for the selected exam — prioritizing Chapter Blocks while supporting all subject blocks
   const examTests = useMemo(
-    () => (tests || []).filter((t) => String(t.exam_id || '').toLowerCase() === selectedExamId),
-    [tests, selectedExamId]
+    () => poolTests.filter((t) => String(t.exam_id || '').toLowerCase() === selectedExamId),
+    [poolTests, selectedExamId]
   );
 
   const hasLiveBlocks = examTests.length > 0;

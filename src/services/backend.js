@@ -153,7 +153,7 @@ function mapAttemptRow(row) {
     date: row.completed_at || row.created_at,
     score: Number(row.score) || 0,
     maxScore: Number(row.max_score) || 0,
-    scorePct: Number(extra.scorePct) || (Number(row.max_score) > 0 ? Math.round((Number(row.score) / Number(row.max_score)) * 100) : 0),
+    scorePct: Number(extra.scorePct) || (Number(row.max_score) > 0 ? Math.max(0, Math.round((Number(row.score) / Number(row.max_score)) * 100)) : 0),
     correct: Number(row.correct_count) || 0,
     wrong: Number(row.wrong_count) || 0,
     skipped: Number(row.unattempted_count) || 0,
@@ -490,7 +490,7 @@ const dbService = {
       const [attemptsRes, mistakesRes, notesRes] = await Promise.all([
         client
           .from('attempts')
-          .select('id,test_id,status,score,max_score,accuracy,correct_count,wrong_count,unattempted_count,time_taken_sec,answers_json,completed_at,created_at')
+          .select('id,test_id,status,score,max_score,accuracy,correct_count,wrong_count,unattempted_count,time_taken_sec,answers_json,completed_at,created_at,is_first_attempt,attempt_kind')
           .eq('user_id', uid)
           .eq('status', 'completed')
           .order('completed_at', { ascending: false })

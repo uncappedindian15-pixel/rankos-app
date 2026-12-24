@@ -1,5 +1,6 @@
 import { safeLower } from '../shared/sessionSafety.js';
 import { getTestQuestionCount } from './marking.js';
+import { SYLLABUS_SUMMARY } from './exams.js';
 /**
  * RankVolt — pure exam/test helpers (Phase 1 extraction from App.jsx).
  * PYQ sorting, chapter matching, titles, attempt summaries.
@@ -15,7 +16,7 @@ export const CANONICAL_PYQ_SUBJECT_ORDER = [
 export function isSubjectWisePyq(test) {
   if (!test || test.category !== 'PYQ') return false;
   if (test.pyq_type === 'subject_wise' || test.content_type === 'pyq_subject') return true;
-  if (test.pyq_type === 'full') return false;
+  if (test.pyq_type === 'full' || test.content_type === 'pyq_full') return false;
   const qCount = getTestQuestionCount(test);
   if (qCount >= 100) return false;
   const subj = String(test.subject || '').trim().toLowerCase();
@@ -83,6 +84,7 @@ export function compareFullPyqs(a, b) {
 export function getMockType(test) {
   if (!test || test.category !== 'Mock') return null;
   if (['full', 'chapter', 'sectional'].includes(test.mock_type)) return test.mock_type;
+  if (test.content_type === 'mock_full') return 'full';
   const qCount = getTestQuestionCount(test);
   const subj = String(test.subject || '').toLowerCase();
   const titleLow = String(test.title || '').toLowerCase();
@@ -123,6 +125,10 @@ export function getTestAttemptSummary(testId, attempts = []) {
 }
 
 
+const OFFICIAL_SUBJECTS = new Map(
+  Object.values(SYLLABUS_SUMMARY).flatMap((s) => s.subjects).map((s) => [s.name.toLowerCase(), s.name])
+);
+
 export function extractQuestionSubject(q, fallbackSubject = 'General') {
   const rawExplicit = q?.section || q?.subject;
   let raw = typeof rawExplicit === 'string' && rawExplicit.trim() ? rawExplicit.trim() : '';
@@ -139,6 +145,8 @@ export function extractQuestionSubject(q, fallbackSubject = 'General') {
   }
   if (!raw) return fallbackSubject || 'General';
   const low = raw.toLowerCase();
+  // Official section names stay as they are ("General Science & Mathematical Aptitude" is not "Quant").
+  if (OFFICIAL_SUBJECTS.has(low)) return OFFICIAL_SUBJECTS.get(low);
   if (low.startsWith('english')) return 'English';
   if (low === 'gk' || low.includes('general knowledge') || low.includes('general awareness')) return 'GK';
   if (low.includes('reason') || low.includes('intelligence')) return 'Reasoning';

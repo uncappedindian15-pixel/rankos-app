@@ -940,7 +940,7 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                           {/* Prominent One-Tap Add to Mistake Vault */}
                           <button
                             type="button"
-                            onClick={() => { isSaved ? playSoftTap() : playChime(); onToggleMistake(test.id, test.exam_id, test.subject, q); }}
+                            onClick={() => { isSaved ? playSoftTap() : playChime(); onToggleMistake(test.id, test.exam_id, extractQuestionSubject(q, test.subject || 'General'), q); }}
                             className={`min-h-[44px] px-3.5 rounded-full rk-caption font-bold flex items-center gap-1.5 ${
                               isSaved ? 'pill-coral' : 'rk-btn-secondary'
                             }`}

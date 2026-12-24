@@ -75,7 +75,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 51 | Climate & Environment | climate-and-environment | live | live |
 | 52 | Constitution & Polity | constitution-and-polity | live | live |
 | 53 | Economy | economy | live | live |
-| 54 | Art, Culture, Dance, Religion & Heritage | art-culture-dance-religion-and-heritage | live | draft |
+| 54 | Art, Culture, Dance, Religion & Heritage | art-culture-dance-religion-and-heritage | live | live |
 | 55 | Sports | sports | live | live |
 | 56 | Awards, Books, Authors & Entertainment | awards-books-authors-and-entertainment | live | live |
 | 57 | Defence, Wars & Coast Guard | defence-wars-and-coast-guard | live | live |

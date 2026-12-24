@@ -62,8 +62,8 @@ const QuestionTimePill = memo(function QuestionTimePill({ baseSec, enteredAtRef,
   const [sec, setSec] = useState(baseSec);
   useEffect(() => {
     if (paused) return undefined;
+    // No immediate call: on a question change the parent resets enteredAtRef only after this effect.
     const update = () => setSec(baseSec + Math.max(0, Math.floor((Date.now() - enteredAtRef.current) / 1000)));
-    update();
     const id = setInterval(update, 1000);
     return () => clearInterval(id);
   }, [baseSec, enteredAtRef, paused]);
@@ -426,6 +426,7 @@ export function TestEngineScreen({
       skipped,
       accuracy,
       avgTimeSec,
+      timeTakenSec: elapsedSec,
       questionTimes: finalQTimes,
       answers,
       mode,
@@ -944,7 +945,7 @@ export function TestEngineScreen({
                 onClick={handleGoNext}
                 className="rk-btn-primary min-h-[48px] px-4 sm:px-6 rk-body font-bold flex-1 sm:flex-none flex items-center justify-center gap-1 whitespace-nowrap"
               >
-                <span>{posInVisible >= visibleIndices.length - 1 && nextSectionObj ? `Next: ${nextSectionObj.name}` : 'Save & Next'}</span>
+                <span>{posInVisible >= visibleIndices.length - 1 && nextSectionObj ? 'Next Section' : 'Save & Next'}</span>
                 <ChevronRight size={16} />
               </button>
             ) : mode === 'timed' || mode === 'practice' || serverBacked ? (
