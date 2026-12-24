@@ -35,7 +35,7 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 18 | Number System, Decimals, LCM & HCF | number-system-decimals-lcm-and-hcf | - | formula | - | - | - | - |
 | 19 | Ratio, Proportion & Average | ratio-proportion-and-average | draft | formula | 25 | 9/9 | 24/29 | 2026-12-24 |
 | 20 | Percentage, Profit-Loss & Expenditure | percentage-profit-loss-and-expenditure | draft | formula | 25 | 8/8 | 36/39 | 2026-12-24 |
-| 21 | Simple & Compound Interest | simple-and-compound-interest | - | formula | - | - | - | - |
+| 21 | Simple & Compound Interest | simple-and-compound-interest | draft | formula | 25 | 8/8 | 16/40 | 2026-12-24 |
 | 22 | Time & Work | time-and-work | draft | formula | 25 | 8/8 | 17/19 | 2026-12-24 |
 | 23 | Speed, Time & Distance | speed-time-and-distance | draft | formula | 25 | 8/8 | 25/29 | 2026-12-24 |
 | 24 | Mensuration & Volume | mensuration-and-volume | - | formula | - | - | - | - |
