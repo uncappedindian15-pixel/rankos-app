@@ -70,7 +70,7 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 53 | Economy | economy | - | gk | - | - | - | - |
 | 54 | Art, Culture, Dance, Religion & Heritage | art-culture-dance-religion-and-heritage | - | gk | - | - | - | - |
 | 55 | Sports | sports | draft | gk | 25 | 7/7 | 17/20 | 2026-12-24 |
-| 56 | Awards, Books, Authors & Entertainment | awards-books-authors-and-entertainment | - | gk | - | - | - | - |
+| 56 | Awards, Books, Authors & Entertainment | awards-books-authors-and-entertainment | draft | gk | 25 | 6/6 | 20/20 | 2026-12-24 |
 | 57 | Defence, Wars & Coast Guard | defence-wars-and-coast-guard | draft | gk | 25 | 7/7 | 22/27 | 2026-12-24 |
 | 58 | National Symbols, Facts & Personalities | national-symbols-facts-and-personalities | - | gk | - | - | - | - |
 | 59 | Discoveries & Science-Tech | discoveries-and-science-tech | - | gk | - | - | - | - |
