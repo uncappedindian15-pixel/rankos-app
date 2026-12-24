@@ -11,10 +11,12 @@ Read `content-engine/AGENT-TIPS.md` before the first database call: it saves hou
 ## Exactly where work stopped (2026-12-24)
 
 - Nothing is half done. Everything made so far is in the database and merged to `main`.
-- **Next item: short notes 21-24 of 60**: `geometry`, `number-system-decimals-lcm-and-hcf`, `one-word-substitution`,
-  `mensuration-and-volume`. Then the other 36 notes, then 60 flashcard decks (0 made).
-- `node content-engine/next.mjs notes 4` prints these four tasks. Do not make the 20 finished notes again.
-- Nothing is hidden now: the owner published all 20 finished notes (checked 24 Dec 2026); the tracker shows `live`.
+- **Next item: short notes 25-28 of 60**: `modern-history-and-freedom-movement`, `indian-geography`,
+  `neighbours-countries-capitals-and-currencies`, `climate-and-environment`. Then the other 32 notes, then 60 flashcard decks (0 made).
+- `node content-engine/next.mjs notes 4` prints these four tasks. Do not make the 24 finished notes again.
+- **Four notes are hidden now** (`draft`, waiting for the owner to publish): `geometry` 58/58,
+  `number-system-decimals-lcm-and-hcf` 57/57, `one-word-substitution` 48/49, `mensuration-and-volume` 57/57
+  (open-book count from the tracker). The 20 older notes are `live`.
 - The owner may say **"current affairs refresh"** 2-3 days before the exam: re-check the dated facts in the Current Affairs,
   Sports, Awards and Discoveries notes (web search), correct them in the database and raise `version`.
 

@@ -15,7 +15,7 @@ The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). P
 | 3 | Vocabulary & Usage of Words | vocabulary-and-usage-of-words | - | - | homonyms-and-confused-words |
 | 4 | Synonyms & Antonyms | synonyms-and-antonyms | live | 75/96 | vocabulary-synonyms-antonyms |
 | 5 | Idioms & Phrases | idioms-and-phrases | live | 59/79 | idioms-phrases |
-| 6 | One-Word Substitution | one-word-substitution | - | - | one-word-substitution |
+| 6 | One-Word Substitution | one-word-substitution | draft | 48/49 | one-word-substitution |
 | 7 | Grammar & Parts of Speech | grammar-and-parts-of-speech | - | - | grammar-sentence-correction |
 | 8 | Sentence Completion & Correction | sentence-completion-and-correction | - | - | sentence-completion + sentence-improvement-and-transformation |
 | 9 | Punctuation | punctuation | - | - | - |
@@ -27,13 +27,13 @@ The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). P
 | 15 | Spatial & Non-Verbal Ability | spatial-and-non-verbal-ability | - | - | rotated-figures-cubes-and-dice + visual-reasoning + figure-series-and-pattern-completion |
 | 16 | Spelling & Unscrambling | spelling-and-unscrambling | - | - | spelling-common-errors |
 | 17 | Logical Reasoning | logical-reasoning | - | - | syllogism-and-venn-diagrams + clocks-and-calendars + direction-sense-and-order-ranking |
-| 18 | Number System, Decimals, LCM & HCF | number-system-decimals-lcm-and-hcf | - | - | hcf-lcm-decimals-and-roots + number-system-simplification |
+| 18 | Number System, Decimals, LCM & HCF | number-system-decimals-lcm-and-hcf | draft | 57/57 | hcf-lcm-decimals-and-roots + number-system-simplification |
 | 19 | Ratio, Proportion & Average | ratio-proportion-and-average | live | 68/69 | ratio-age-averages + mixture-and-alligation |
 | 20 | Percentage, Profit-Loss & Expenditure | percentage-profit-loss-and-expenditure | live | 75/79 | percentage-profit-loss |
 | 21 | Simple & Compound Interest | simple-and-compound-interest | live | 48/50 | simple-compound-interest |
 | 22 | Time & Work | time-and-work | live | 59/59 | time-speed-distance-work |
 | 23 | Speed, Time & Distance | speed-time-and-distance | live | 67/69 | time-speed-distance-work |
-| 24 | Mensuration & Volume | mensuration-and-volume | - | - | mensuration |
+| 24 | Mensuration & Volume | mensuration-and-volume | draft | 57/57 | mensuration |
 | 25 | Matter & Measurements | matter-and-measurements | - | - | physics-in-everyday-life |
 | 26 | Force, Gravitation & Newton's Laws | force-gravitation-and-newtons-laws | live | 48/50 | physics-in-everyday-life |
 | 27 | Work, Energy & Power | work-energy-and-power | - | - | physics-in-everyday-life |
@@ -53,7 +53,7 @@ The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). P
 | 41 | Basic Computer Science | basic-computer-science | - | - | - |
 | 42 | Algebra | algebra | - | - | algebra-equations |
 | 43 | Basic Trigonometry | basic-trigonometry | - | - | heights-and-distances |
-| 44 | Geometry | geometry | - | - | - |
+| 44 | Geometry | geometry | draft | 58/58 | - |
 | 45 | Statistics | statistics | - | - | probability-and-statistics |
 | 46 | Probability & Set Theory | probability-and-set-theory | - | - | probability-and-statistics |
 | 47 | Ancient & Medieval History | ancient-and-medieval-history | live | 67/67 | indian-history |
