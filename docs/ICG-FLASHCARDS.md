@@ -61,7 +61,7 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 44 | Geometry | geometry | - | formula | - | - | - | - |
 | 45 | Statistics | statistics | - | formula | - | - | - | - |
 | 46 | Probability & Set Theory | probability-and-set-theory | - | formula | - | - | - | - |
-| 47 | Ancient & Medieval History | ancient-and-medieval-history | - | gk | - | - | - | - |
+| 47 | Ancient & Medieval History | ancient-and-medieval-history | draft | gk | 25 | 10/10 | 25/27 | 2026-12-24 |
 | 48 | Modern History & Freedom Movement | modern-history-and-freedom-movement | - | gk | - | - | - | - |
 | 49 | Indian Geography | indian-geography | - | gk | - | - | - | - |
 | 50 | Neighbours, Countries, Capitals & Currencies | neighbours-countries-capitals-and-currencies | - | gk | - | - | - | - |
