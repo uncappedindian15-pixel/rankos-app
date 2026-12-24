@@ -61,7 +61,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 42 | Algebra | algebra | draft | draft |
 | 43 | Basic Trigonometry | basic-trigonometry | live | live |
 | 44 | Geometry | geometry | live | live |
-| 45 | Statistics | statistics | - | - |
+| 45 | Statistics | statistics | draft | draft |
 | 46 | Probability & Set Theory | probability-and-set-theory | - | - |
 
 ## General Knowledge
