@@ -61,6 +61,10 @@ Working recipes and dead ends. Add a line when you lose time on something new. N
 - `flashcard_decks` is unique on **(exam_id, slug)**, not on slug: `ON CONFLICT (slug)` fails with `42P10`.
 - In `verify-cards.sql` the `k` CTE must carry `d.codes AS codes`; a branch that reads the task codes from `k` dies with
   `42703 column "codes" does not exist`.
+- A live deck can still look invisible in the app: `fetchDecks` cached the deck list in IndexedDB and served a cached
+  **empty** list forever (v1). Since 24 Dec 2026 it refuses to cache an empty list, ignores a cache older than 15
+  minutes, and the cache version is v2. If a published deck does not show, clear the offline cache once before blaming
+  the row.
 - `is_published` defaults to **true** here too: always write `false`, gate the hidden row, then publish it
   (`UPDATE flashcard_decks SET is_published = true WHERE slug = ...`) and mark the tracker row `live`. The admin
   studio has no publish button (owner, 24 Dec 2026).
