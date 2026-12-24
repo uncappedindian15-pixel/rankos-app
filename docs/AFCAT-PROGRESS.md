@@ -10,7 +10,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
 | 1 | Indian Polity & Constitution | indian-polity-constitution | - | - | - | - | - | - |
-| 2 | Indian Geography | indian-geography | - | - | - | - | - | - |
+| 2 | Indian Geography | indian-geography | draft | draft | - | - | - | - |
 | 3 | Indian History | indian-history | live | live | - | - | - | - |
 | 4 | Indian Economy | indian-economy | - | - | - | - | - | - |
 | 5 | Physics in Everyday Life | physics-in-everyday-life | - | - | - | - | - | - |
@@ -170,3 +170,11 @@ ICG has its own tracker; nothing from AFCAT goes there.
   Belém and COP31 Antalya. Two cross-set fact repeats (ICAO-aviation, the veto) were caught in self-review and rewritten
   before upload. Verifier `problems = null` for both; fidelity check matched all 20 stored questions byte for byte in
   each set.
+- 2026-12-24: Indian Geography Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because General
+  Awareness has an earlier chapter). Card sub-types: 5 rivers/dams · 4 mountains/passes · 4 soils/crops · 4 climate ·
+  3 minerals (Set 1); 4 lakes/ports/straits · 4 national parks/states · 4 borders/latitudes · 4 world physical
+  features · 4 winds/currents (Set 2). The sets are built on stable physical geography, so no dated items needed a
+  day-of search. Self-review caught a wrong option order that would have keyed the wrong answer on the Indira Point
+  question before it was inserted; after upload one transcription slip and one wording flaw were found by the
+  byte-level fidelity check and corrected from the checked copy. Verifier `problems = null` for both; fidelity check
+  matched all 20 stored questions byte for byte in each set.
