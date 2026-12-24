@@ -73,7 +73,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 47 | Odd One Out | odd-one-out | - | - | - | - | - | - |
 | 48 | Analogy & Discrimination | analogy-discrimination | - | - | - | - | - | - |
 | 49 | Spatial Ability | spatial-ability | - | - | - | - | - | - |
-| 50 | Visual Reasoning | visual-reasoning | - | - | - | - | - | - |
+| 50 | Visual Reasoning | visual-reasoning | draft | draft | - | - | - | - |
 | 51 | Statement & Assumption | statement-assumption | - | - | - | - | - | - |
 | 52 | Embedded & Hidden Figures | embedded-and-hidden-figures | - | - | - | - | - | - |
 | 53 | Figure Series & Pattern Completion | figure-series-and-pattern-completion | live | live | - | - | - | - |
@@ -153,3 +153,8 @@ ICG has its own tracker; nothing from AFCAT goes there.
   questions, `is_free = false` because none is the first chapter of its subject). HCF-LCM answers were computed by code
   and its formulas rendered with KaTeX; Para Jumbles answers were read as joined text. Verifier checks `problems = null`
   for all six; stored text matches the checked copy.
+- 2026-12-24: Visual Reasoning Set 1 and Set 2 uploaded as drafts (40 questions, each with a self-drawn SVG figure in
+  `image_url`, `is_free = false`). Every figure was generated from a rule by code, rendered and looked at; every answer
+  was found again by a separate blind solver that reads only the English description, and each figure was accepted only
+  when exactly one rule fits it. Verifier `problems = null` for both; stored order and text match the checked copy.
+  The scorecard solution page does not show `image_url`, so these figures appear only during the test.
