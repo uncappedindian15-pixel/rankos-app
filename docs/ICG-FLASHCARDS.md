@@ -53,7 +53,7 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 36 | Metals & Non-Metals | metals-and-non-metals | - | gk | - | - | - | - |
 | 37 | Carbon Compounds | carbon-compounds | - | gk | - | - | - | - |
 | 38 | Food, Nutrition & Health | food-nutrition-and-health | - | gk | - | - | - | - |
-| 39 | Human Physiology | human-physiology | - | gk | - | - | - | - |
+| 39 | Human Physiology | human-physiology | draft | gk | 25 | 7/7 | 10/11 | 2026-12-24 |
 | 40 | Diseases | diseases | - | gk | - | - | - | - |
 | 41 | Basic Computer Science | basic-computer-science | - | gk | - | - | - | - |
 | 42 | Algebra | algebra | - | formula | - | - | - | - |
