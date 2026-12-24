@@ -10,8 +10,8 @@
 | 1 | live | any month of 2026, most important events first |
 | 2 | live | defence and maritime events of 2026 |
 | 3 | live | sports and awards of 2026 |
-| 4 | draft | appointments, summits and world events of 2026 |
-| 5 | - | science, space and environment news of 2026 |
+| 4 | live | appointments, summits and world events of 2026 |
+| 5 | draft | science, space and environment news of 2026 |
 | 6 | - | schemes, economy and laws of 2026 |
 | 7 | - | mixed, July to December 2026 |
 | 8 | - | mixed, the last 60 days before the exam |
