@@ -41,7 +41,7 @@ The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). P
 | 29 | Light | light | live | 48/51 | physics-in-everyday-life |
 | 30 | Sound & Waves | sound-and-waves | - | - | physics-in-everyday-life |
 | 31 | Electricity & Current | electricity-and-current | live | 47/50 | physics-in-everyday-life |
-| 32 | Magnetism | magnetism | - | - | physics-in-everyday-life |
+| 32 | Magnetism | magnetism | draft | - | physics-in-everyday-life |
 | 33 | Universe | universe | - | - | - |
 | 34 | Atomic Structure & Periodic Table | atomic-structure-and-periodic-table | - | - | - |
 | 35 | Acids, Bases & Salts | acids-bases-and-salts | - | - | chemistry-in-daily-life |
@@ -52,7 +52,7 @@ The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). P
 | 40 | Diseases | diseases | - | - | biology-environment |
 | 41 | Basic Computer Science | basic-computer-science | - | - | - |
 | 42 | Algebra | algebra | - | - | algebra-equations |
-| 43 | Basic Trigonometry | basic-trigonometry | - | - | heights-and-distances |
+| 43 | Basic Trigonometry | basic-trigonometry | draft | - | heights-and-distances |
 | 44 | Geometry | geometry | draft | 58/58 | - |
 | 45 | Statistics | statistics | - | - | probability-and-statistics |
 | 46 | Probability & Set Theory | probability-and-set-theory | - | - | probability-and-statistics |
@@ -61,8 +61,8 @@ The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). P
 | 49 | Indian Geography | indian-geography | draft | 54/57 | indian-geography |
 | 50 | Neighbours, Countries, Capitals & Currencies | neighbours-countries-capitals-and-currencies | draft | 43/49 | national-and-international-organisations |
 | 51 | Climate & Environment | climate-and-environment | draft | 49/50 | biology-environment |
-| 52 | Constitution & Polity | constitution-and-polity | - | - | indian-polity-constitution |
-| 53 | Economy | economy | - | - | indian-economy |
+| 52 | Constitution & Polity | constitution-and-polity | draft | - | indian-polity-constitution |
+| 53 | Economy | economy | draft | - | indian-economy |
 | 54 | Art, Culture, Dance, Religion & Heritage | art-culture-dance-religion-and-heritage | - | - | art-and-culture |
 | 55 | Sports | sports | live | 60/60 | sports-awards-books |
 | 56 | Awards, Books, Authors & Entertainment | awards-books-authors-and-entertainment | live | 60/60 | sports-awards-books |
