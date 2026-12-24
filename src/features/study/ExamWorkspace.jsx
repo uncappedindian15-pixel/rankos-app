@@ -16,7 +16,7 @@ import { m } from 'framer-motion';
 import {
   Layers, BookOpen, FileText, ScrollText, Sparkles, Play, Clock3,
   ChevronLeft, ChevronRight, Search, Bookmark, BookmarkCheck, Check,
-  CheckCircle2, Eye, EyeOff, Lightbulb, AlertTriangle, Lock, RotateCcw,
+  CheckCircle2, Eye, EyeOff, Lock, RotateCcw,
   Target, Crown, ArrowRight,
 } from 'lucide-react';
 import { SYLLABUS_SUMMARY, PAPERS, ENGLISH_ONLY_PAPER_NOTE } from '../../core/exams.js';
@@ -32,7 +32,8 @@ import {
 import { isContentFree } from '../../core/pass.js';
 import { getEffectiveMarking, getTestQuestionCount } from '../../core/marking.js';
 import { AnimatedProgressRing, CatalogEmptyState, SculptedEmptyState } from '../../design-system/primitives.jsx';
-import { RichMathText, getBilingualText } from '../../shared/content.jsx';
+import { RichMathText } from '../../shared/content.jsx';
+import { NoteBody } from './NoteBody.jsx';
 import { formatCount } from '../../shared/testUtils.js';
 import { playTick, playChime, playSuccess } from '../../shared/sound.js';
 import { fetchDecks, loadFlashProgress, saveFlashProgress, cardKey, syncDeckProgress } from '../../data/decks.js';
@@ -1195,27 +1196,24 @@ function NotesPillar({
 
   useEffect(() => { setReaderLang(contentLang); }, [contentLang]);
 
-  const subjects = useMemo(() => {
-    const s = new Set(notes.map((n) => n.subject).filter(Boolean));
-    return ['All', ...Array.from(s)];
-  }, [notes]);
+  // Notes in syllabus order, each with its chapter number (1-based) inside the subject.
+  const ordered = useMemo(() => {
+    const regSubjects = registry?.subjects || [];
+    return notes.map((note, idx) => {
+      const si = regSubjects.findIndex((s) => normalizeChapterKey(s.name) === normalizeChapterKey(note.subject));
+      const chapters = Array.isArray(regSubjects[si]?.chapters) ? regSubjects[si].chapters : [];
+      const pos = note.chapter ? chapters.findIndex((c) => matchItemToChapter(note, c, regSubjects[si].name)) : -1;
+      const own = Number.isInteger(note.chapter_number) && note.chapter_number > 0 ? note.chapter_number : null;
+      return { note, chapterNum: pos >= 0 ? pos + 1 : own || idx + 1, rank: si < 0 ? regSubjects.length : si };
+    }).sort((a, b) => a.rank - b.rank || a.chapterNum - b.chapterNum);
+  }, [notes, registry]);
+
+  const subjects = useMemo(() => ['All', ...new Set(ordered.map(({ note }) => note.subject).filter(Boolean))], [ordered]);
 
   const filtered = useMemo(
-    () => (subject === 'All' ? notes : notes.filter((n) => n.subject === subject)),
-    [notes, subject]
+    () => (subject === 'All' ? ordered : ordered.filter(({ note }) => note.subject === subject)),
+    [ordered, subject]
   );
-
-  // Determine chapter number (1-based) against syllabus registry or note ordering
-  const chapterNumberOfNote = (note, fallbackIdx) => {
-    const subEntry = (registry?.subjects || []).find((s) => normalizeChapterKey(s.name) === normalizeChapterKey(note.subject));
-    const regList = Array.isArray(subEntry?.chapters) ? subEntry.chapters : [];
-    if (regList.length > 0 && note.chapter) {
-      const pos = regList.findIndex((c) => matchItemToChapter(note, c, subEntry.name));
-      if (pos >= 0) return pos + 1;
-    }
-    if (Number.isInteger(note.chapter_number) && note.chapter_number > 0) return note.chapter_number;
-    return fallbackIdx + 1;
-  };
 
   const activeNote = useMemo(() => notes.find((n) => n.id === activeNoteId) || null, [notes, activeNoteId]);
 
@@ -1223,7 +1221,6 @@ function NotesPillar({
   if (activeNote) {
     const bookmarked = (bookmarkedNotes || []).includes(activeNote.id);
     const revised = (revisedNotes || []).includes(activeNote.id);
-    const sections = Array.isArray(activeNote.sections) ? activeNote.sections : [];
     const localizedChapter = localizeChapter(activeNote.chapter || activeNote.title, readerLang);
     const localizedSub = localizeSubject(activeNote.subject, readerLang);
 
@@ -1278,92 +1275,7 @@ function NotesPillar({
           </div>
         </div>
 
-        {(activeNote.summary_hi || activeNote.summary) ? (
-          <div className={`rk-surface p-4 sm:p-5 text-sm font-semibold leading-relaxed text-[var(--rk-ink)] border-l-4 border-l-[var(--rk-accent)] whitespace-pre-line ${readerLang === 'hi' ? 'font-hi' : ''}`}>
-            <RichMathText text={getBilingualText((readerLang === 'hi' && activeNote.summary_hi) || activeNote.summary, readerLang)} />
-          </div>
-        ) : null}
-
-        {sections.map((sec, idx) => {
-          // Fields may be a string, { en, hi }, or the older *_hi siblings.
-          const pick = (value, hiValue) => getBilingualText((readerLang === 'hi' && hiValue) || value, readerLang);
-          const secTitle = pick(sec.heading || sec.title, sec.heading_hi || sec.title_hi);
-          const conceptText = pick(sec.core_concept || sec.content, sec.core_concept_hi || sec.content_hi);
-          const list = (single, legacy, legacyHi) => [single, ...((readerLang === 'hi' && legacyHi) || legacy || [])]
-            .map((v) => getBilingualText(v, readerLang)).filter(Boolean);
-          const tricks = list(sec.short_trick, sec.tricks, sec.tricks_hi);
-          const traps = list(sec.exam_trap, sec.pyq_traps, sec.pyq_traps_hi);
-
-          return (
-            <section key={idx} className="rk-surface p-5 space-y-3.5">
-              <div className="flex items-center gap-2.5">
-                <span className="w-7 h-7 rounded-[10px] rk-pill-accent flex items-center justify-center font-mono-num text-[11px] font-black shrink-0">
-                  {String(idx + 1).padStart(2, '0')}
-                </span>
-                <h3 className={`font-display text-sm sm:text-base font-extrabold text-[var(--rk-ink)] ${readerLang === 'hi' ? 'font-hi' : ''}`}>
-                  {secTitle || `Concept ${idx + 1}`}
-                </h3>
-              </div>
-
-              {conceptText ? (
-                <div className={`text-sm font-medium leading-relaxed text-[var(--rk-ink-2)] whitespace-pre-line ${readerLang === 'hi' ? 'font-hi' : ''}`}>
-                  <RichMathText text={conceptText} />
-                </div>
-              ) : null}
-
-              {Array.isArray(sec.formulas) && sec.formulas.length > 0 ? (
-                <div className="rk-surface-sunken p-4 space-y-2 border border-[var(--rk-accent-border)]">
-                  <p className="text-[10px] font-mono-num font-extrabold uppercase tracking-[0.16em] text-[var(--rk-accent)]">
-                    Key Formulas &amp; Identities
-                  </p>
-                  {sec.formulas.map((f, fi) => (
-                    <div key={fi} className="text-sm font-bold text-[var(--rk-ink)]">
-                      <RichMathText text={getBilingualText(f, readerLang) || f?.formula || f?.text || ''} />
-                    </div>
-                  ))}
-                </div>
-              ) : null}
-
-              {!hideTricks && Array.isArray(tricks) && tricks.length > 0 ? (
-                <div
-                  className="rounded-[18px] p-4 space-y-1.5 border"
-                  style={{
-                    backgroundColor: 'var(--rk-gold-soft)',
-                    borderColor: 'var(--rk-gold-border)',
-                  }}
-                >
-                  <p className="text-[10px] font-mono-num font-extrabold uppercase tracking-[0.16em] text-[var(--rk-gold-ink)] flex items-center gap-1.5">
-                    <Lightbulb size={13} aria-hidden="true" /> 10-Second Officer Tricks
-                  </p>
-                  {tricks.map((tr, ti) => (
-                    <div key={ti} className={`text-xs sm:text-sm font-semibold text-[var(--rk-ink)] ${readerLang === 'hi' ? 'font-hi' : ''}`}>
-                      <RichMathText text={tr} />
-                    </div>
-                  ))}
-                </div>
-              ) : null}
-
-              {Array.isArray(traps) && traps.length > 0 ? (
-                <div
-                  className="rounded-[18px] p-4 space-y-1.5 border"
-                  style={{
-                    backgroundColor: 'var(--rk-danger-soft)',
-                    borderColor: 'var(--rk-danger-border)',
-                  }}
-                >
-                  <p className="text-[10px] font-mono-num font-extrabold uppercase tracking-[0.16em] text-[var(--rk-danger-ink)] flex items-center gap-1.5">
-                    <AlertTriangle size={13} aria-hidden="true" /> PYQ Traps to Avoid
-                  </p>
-                  {traps.map((tp, tpi) => (
-                    <div key={tpi} className={`text-xs sm:text-sm font-semibold text-[var(--rk-ink)] ${readerLang === 'hi' ? 'font-hi' : ''}`}>
-                      <RichMathText text={tp} />
-                    </div>
-                  ))}
-                </div>
-              ) : null}
-            </section>
-          );
-        })}
+        <NoteBody note={activeNote} lang={readerLang} hideTricks={hideTricks} />
 
         <m.button
           type="button"
@@ -1388,7 +1300,7 @@ function NotesPillar({
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="rk-kicker">Formula &amp; PYQ-Trap Library</p>
+          <p className="rk-kicker">Pattern, Tricks &amp; Traps</p>
           <h2 className="font-display text-base sm:text-lg font-extrabold text-[var(--rk-ink)]">
             Chapter-wise Short Notes
           </h2>
@@ -1421,11 +1333,6 @@ function NotesPillar({
             );
           })}
         </div>
-        {!hasPass && (
-          <span className="text-[11px] font-bold text-[var(--rk-muted)]">
-            First 5 chapters FREE · Complete notes via RankVolt Pass
-          </span>
-        )}
       </div>
 
       {filtered.length === 0 ? (
@@ -1435,13 +1342,12 @@ function NotesPillar({
           <SculptedEmptyState
             icon={BookOpen}
             title="No short notes in this subject yet"
-            body="Formula sheets, 10-second tricks, and PYQ traps appear here chapter by chapter."
+            body="Key points, short tricks and exam traps appear here chapter by chapter."
           />
         )
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {filtered.map((note, idx) => {
-            const chapterNum = chapterNumberOfNote(note, idx);
+          {filtered.map(({ note, chapterNum }) => {
             const accessCtx = { contentType: 'note', content_type: 'note', chapterNumber: chapterNum, chapter_number: chapterNum };
             const free = isContentFree(note, accessCtx);
             const locked = !hasPass && !free;

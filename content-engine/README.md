@@ -6,8 +6,8 @@ One system for all content. The owner only types a short command; the agent does
 
 | You type | What happens |
 |---|---|
-| `next` | next batch: 2 chapter sets while any are pending, then one full mock (100 Q): written, verified, uploaded as drafts, progress saved |
-| `notes` or `notes <chapter>` | short notes (English + Hindi) for the chapter(s), saved as drafts (`types/short-notes.md`) |
+| `next` | next batch in the order chapter sets → full mocks → short notes (4 per batch) → flashcards: written, verified, uploaded as drafts, progress saved |
+| `notes` or `notes <chapter>` | the next 4 short notes, or the note of one chapter (English + Hindi), saved as drafts (`types/short-notes.md`) |
 | `cards <chapter>` | 25-card flashcard deck, saved as a draft (`types/flashcards.md`) |
 | `status` | how much is done and what is next |
 | `theek nahi: <what>` | the rule is changed here, so every later set follows it |
@@ -30,8 +30,13 @@ Full mock (chapter sets are finished, so `next` means this): `node content-engin
 (`mock <n> slots` = slots only). Follow the work order in `types/full-mock.md`, save each section with `sql/insert-mock.sql`, check with
 `sql/verify-mock.sql`, then `node content-engine/next.mjs --mark-mock <n> draft`. Tracker: `../docs/ICG-MOCKS.md`.
 
-For `notes` / `cards` / mock / PYQ: read `core.md`, `exams/icg-cgcat.md`, the subject file and the type file first.
-`notes` without a chapter = the next chapter in registry order with no `notes` row.
+Short notes (sets and mocks are finished, so `next` means this): `node content-engine/next.mjs notes 4` prints the prompt and the tasks
+(`notes <slug>` = one chapter). Most asked chapters come first. Per note, one at a time: `sql/notes-questions.sql` → research →
+write → attack and open-book test → `sql/insert-notes.sql` → `sql/verify-notes.sql` until `problems` is null →
+`node content-engine/next.mjs --mark-notes <slug> draft <answered/total>`. Tracker: `../docs/ICG-NOTES.md`.
+Fewer than 4 good notes is better than 4 rushed ones.
+
+For `cards` / PYQ: read `core.md`, `exams/icg-cgcat.md`, the subject file and the type file first.
 
 ## Files
 

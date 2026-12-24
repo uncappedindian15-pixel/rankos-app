@@ -1,0 +1,72 @@
+# ICG AC short notes: tracker
+
+60 chapters, one note each (English + Hindi). Status: `-` not started · `draft` complete, hidden · `live` published.
+The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). Prompt: `content-engine/types/short-notes.md`.
+
+- **Open book** = how many of our own questions of the chapter can be answered from the note alone (sets + mocks + official model paper).
+- **AFCAT topic** = the matching topic(s) in `content-engine/afcat/evidence.json`; its question numbers in the three AFCAT 2026
+  response sheets are the trend signal. AFCAT is another exam with an overlapping syllabus, so this is a hint, not proof for CGCAT.
+  Several chapters can share one topic. No CGCAT paper is public (`ICG-PYQ-PLAN.md`).
+
+| # | Chapter | slug | Status | Open book | AFCAT topic |
+|---|---|---|---|---|---|
+| 1 | Reading Comprehension | reading-comprehension | - | - | reading-comprehension |
+| 2 | Cloze Test | cloze-test | - | - | cloze-test |
+| 3 | Vocabulary & Usage of Words | vocabulary-and-usage-of-words | - | - | homonyms-and-confused-words |
+| 4 | Synonyms & Antonyms | synonyms-and-antonyms | - | - | vocabulary-synonyms-antonyms |
+| 5 | Idioms & Phrases | idioms-and-phrases | draft | 59/79 | idioms-phrases |
+| 6 | One-Word Substitution | one-word-substitution | - | - | one-word-substitution |
+| 7 | Grammar & Parts of Speech | grammar-and-parts-of-speech | - | - | grammar-sentence-correction |
+| 8 | Sentence Completion & Correction | sentence-completion-and-correction | - | - | sentence-completion + sentence-improvement-and-transformation |
+| 9 | Punctuation | punctuation | - | - | - |
+| 10 | Direct & Indirect Speech | direct-and-indirect-speech | - | - | narration-voice |
+| 11 | Active & Passive Voice | active-and-passive-voice | - | - | narration-voice |
+| 12 | Number & Letter Series | number-and-letter-series | - | - | number-letter-series |
+| 13 | Coding-Decoding | coding-decoding | - | - | coding-decoding-blood-relations |
+| 14 | Analogy, Classification & Associative Ability | analogy-classification-and-associative-ability | - | - | analogy-classification + odd-one-out + verbal-analogy |
+| 15 | Spatial & Non-Verbal Ability | spatial-and-non-verbal-ability | - | - | rotated-figures-cubes-and-dice + visual-reasoning + figure-series-and-pattern-completion |
+| 16 | Spelling & Unscrambling | spelling-and-unscrambling | - | - | spelling-common-errors |
+| 17 | Logical Reasoning | logical-reasoning | - | - | syllogism-and-venn-diagrams + clocks-and-calendars + direction-sense-and-order-ranking |
+| 18 | Number System, Decimals, LCM & HCF | number-system-decimals-lcm-and-hcf | - | - | hcf-lcm-decimals-and-roots + number-system-simplification |
+| 19 | Ratio, Proportion & Average | ratio-proportion-and-average | - | - | ratio-age-averages + mixture-and-alligation |
+| 20 | Percentage, Profit-Loss & Expenditure | percentage-profit-loss-and-expenditure | draft | 75/79 | percentage-profit-loss |
+| 21 | Simple & Compound Interest | simple-and-compound-interest | - | - | simple-compound-interest |
+| 22 | Time & Work | time-and-work | - | - | time-speed-distance-work |
+| 23 | Speed, Time & Distance | speed-time-and-distance | - | - | time-speed-distance-work |
+| 24 | Mensuration & Volume | mensuration-and-volume | - | - | mensuration |
+| 25 | Matter & Measurements | matter-and-measurements | - | - | physics-in-everyday-life |
+| 26 | Force, Gravitation & Newton's Laws | force-gravitation-and-newtons-laws | - | - | physics-in-everyday-life |
+| 27 | Work, Energy & Power | work-energy-and-power | - | - | physics-in-everyday-life |
+| 28 | Heat & Temperature | heat-and-temperature | - | - | physics-in-everyday-life |
+| 29 | Light | light | draft | 48/51 | physics-in-everyday-life |
+| 30 | Sound & Waves | sound-and-waves | - | - | physics-in-everyday-life |
+| 31 | Electricity & Current | electricity-and-current | - | - | physics-in-everyday-life |
+| 32 | Magnetism | magnetism | - | - | physics-in-everyday-life |
+| 33 | Universe | universe | - | - | - |
+| 34 | Atomic Structure & Periodic Table | atomic-structure-and-periodic-table | - | - | - |
+| 35 | Acids, Bases & Salts | acids-bases-and-salts | - | - | chemistry-in-daily-life |
+| 36 | Metals & Non-Metals | metals-and-non-metals | - | - | chemistry-in-daily-life |
+| 37 | Carbon Compounds | carbon-compounds | - | - | chemistry-in-daily-life |
+| 38 | Food, Nutrition & Health | food-nutrition-and-health | - | - | biology-environment |
+| 39 | Human Physiology | human-physiology | - | - | biology-environment |
+| 40 | Diseases | diseases | - | - | biology-environment |
+| 41 | Basic Computer Science | basic-computer-science | - | - | - |
+| 42 | Algebra | algebra | - | - | algebra-equations |
+| 43 | Basic Trigonometry | basic-trigonometry | - | - | heights-and-distances |
+| 44 | Geometry | geometry | - | - | - |
+| 45 | Statistics | statistics | - | - | probability-and-statistics |
+| 46 | Probability & Set Theory | probability-and-set-theory | - | - | probability-and-statistics |
+| 47 | Ancient & Medieval History | ancient-and-medieval-history | - | - | indian-history |
+| 48 | Modern History & Freedom Movement | modern-history-and-freedom-movement | - | - | indian-history |
+| 49 | Indian Geography | indian-geography | - | - | indian-geography |
+| 50 | Neighbours, Countries, Capitals & Currencies | neighbours-countries-capitals-and-currencies | - | - | national-and-international-organisations |
+| 51 | Climate & Environment | climate-and-environment | - | - | biology-environment |
+| 52 | Constitution & Polity | constitution-and-polity | - | - | indian-polity-constitution |
+| 53 | Economy | economy | - | - | indian-economy |
+| 54 | Art, Culture, Dance, Religion & Heritage | art-culture-dance-religion-and-heritage | - | - | art-and-culture |
+| 55 | Sports | sports | - | - | sports-awards-books |
+| 56 | Awards, Books, Authors & Entertainment | awards-books-authors-and-entertainment | - | - | sports-awards-books |
+| 57 | Defence, Wars & Coast Guard | defence-wars-and-coast-guard | draft | 62/67 | defence-knowledge |
+| 58 | National Symbols, Facts & Personalities | national-symbols-facts-and-personalities | - | - | static-gk |
+| 59 | Discoveries & Science-Tech | discoveries-and-science-tech | - | - | science-technology |
+| 60 | Current Affairs | current-affairs | - | - | current-affairs |

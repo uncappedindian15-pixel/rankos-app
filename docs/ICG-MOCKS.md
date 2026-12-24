@@ -11,9 +11,9 @@
 | 2 | live | defence and maritime events of 2026 |
 | 3 | live | sports and awards of 2026 |
 | 4 | live | appointments, summits and world events of 2026 |
-| 5 | draft | science, space and environment news of 2026 |
-| 6 | draft | schemes, economy and laws of 2026 |
-| 7 | draft | mixed, July to December 2026 |
+| 5 | live | science, space and environment news of 2026 |
+| 6 | live | schemes, economy and laws of 2026 |
+| 7 | live | mixed, July to December 2026 |
 | 8 | draft | mixed, the last 60 days before the exam |
 
 ## Paper map (the same in every mock, so every mock covers all 60 chapters)
