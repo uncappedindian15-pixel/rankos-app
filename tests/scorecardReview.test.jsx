@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { ScorecardScreen } from '../src/features/scorecard/Scorecard.jsx';
 import { dbService } from '../src/services/backend';
+import * as rankService from '../src/data/rankService.js';
 
 const FIGURE = 'data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22/%3E';
 const both = (value) => ({ en: value, hi: value });
@@ -86,5 +87,19 @@ describe('Scorecard question review', () => {
     await waitFor(() => expect(screen.getByText('Stem of q1')).toBeTruthy());
     expect(screen.queryByText('Solutions could not be loaded')).toBeNull();
     expect(fetchQuestions).toHaveBeenCalledTimes(2);
+  });
+
+  it('never shows a guessed standing from the score alone', async () => {
+    vi.spyOn(rankService, 'fetchTestRankStats').mockResolvedValue(null);
+    show();
+    await screen.findByText('Stem of q1');
+    expect(screen.queryByText(/Estimated Standing|Official Standing|Top \d+%|Base phase/)).toBeNull();
+  });
+
+  it('shows the real rank when other students have attempted the test', async () => {
+    vi.spyOn(rankService, 'fetchTestRankStats').mockResolvedValue({ myRank: 3, totalFirstAttempts: 40, percentile: 95 });
+    show();
+    expect(await screen.findByText('Official Standing')).toBeTruthy();
+    expect(screen.getByText('Rank 3 of 40')).toBeTruthy();
   });
 });
