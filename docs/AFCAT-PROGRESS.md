@@ -20,7 +20,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 9 | Defence Knowledge | defence-knowledge | live | live | - | - | - | - |
 | 10 | Sports, Awards & Books | sports-awards-books | live | live | - | - | - | - |
 | 11 | Static GK | static-gk | - | - | - | - | - | - |
-| 12 | Science & Technology | science-technology | - | - | - | - | - | - |
+| 12 | Science & Technology | science-technology | draft | draft | - | - | - | - |
 | 13 | Art & Culture | art-and-culture | - | - | - | - | - | - |
 | 14 | National & International Organisations | national-and-international-organisations | live | live | - | - | - | - |
 
@@ -38,7 +38,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 22 | Spelling & Common Errors | spelling-common-errors | - | - | - | - | - | - |
 | 23 | Narration & Voice | narration-voice | - | - | - | - | - | - |
 | 24 | Sentence Completion | sentence-completion | live | live | - | - | - | - |
-| 25 | Verbal Analogy | verbal-analogy | draft | draft | - | - | - | - |
+| 25 | Verbal Analogy | verbal-analogy | live | live | - | - | - | - |
 | 26 | Sentence Improvement & Transformation | sentence-improvement-and-transformation | - | - | - | - | - | - |
 | 27 | Homonyms & Confused Words | homonyms-and-confused-words | - | - | - | - | - | - |
 
@@ -51,7 +51,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 30 | Ratio, Age & Averages | ratio-age-averages | live | live | - | - | - | - |
 | 31 | Time, Speed, Distance & Work | time-speed-distance-work | live | live | - | - | - | - |
 | 32 | Algebra & Equations | algebra-equations | - | - | - | - | - | - |
-| 33 | Simple & Compound Interest | simple-compound-interest | draft | draft | - | - | - | - |
+| 33 | Simple & Compound Interest | simple-compound-interest | live | live | - | - | - | - |
 | 34 | Mensuration | mensuration | live | live | - | - | - | - |
 | 35 | Data Interpretation | data-interpretation | - | - | - | - | - | - |
 | 36 | Analogy & Classification | analogy-classification | live | live | - | - | - | - |
@@ -73,7 +73,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 47 | Odd One Out | odd-one-out | - | - | - | - | - | - |
 | 48 | Analogy & Discrimination | analogy-discrimination | - | - | - | - | - | - |
 | 49 | Spatial Ability | spatial-ability | - | - | - | - | - | - |
-| 50 | Visual Reasoning | visual-reasoning | draft | draft | - | - | - | - |
+| 50 | Visual Reasoning | visual-reasoning | live | live | - | - | - | - |
 | 51 | Statement & Assumption | statement-assumption | - | - | - | - | - | - |
 | 52 | Embedded & Hidden Figures | embedded-and-hidden-figures | - | - | - | - | - | - |
 | 53 | Figure Series & Pattern Completion | figure-series-and-pattern-completion | live | live | - | - | - | - |
@@ -158,3 +158,13 @@ ICG has its own tracker; nothing from AFCAT goes there.
   was found again by a separate blind solver that reads only the English description, and each figure was accepted only
   when exactly one rule fits it. Verifier `problems = null` for both; stored order and text match the checked copy.
   The scorecard solution page does not show `image_url`, so these figures appear only during the test.
+- 2026-12-24: tracker reconciliation. PR #143 merged (newest tracker); PR #118 and #135 closed as superseded by it
+  (their chapter rows are in #143, in #118's case since updated to `live`). `sql/status.sql` on Supabase: 56 AFCAT
+  sets, all published, 0 drafts, 0 notes, 0 decks. Verbal Analogy, Simple & Compound Interest and Visual Reasoning
+  Set 1 and Set 2 found published in Supabase (not by this workflow); tracker set to `live` because the database is
+  the truth. Total now: 56 live, 0 draft, 176 of 232 sets remaining. Next: Science & Technology Set 1 and Set 2.
+- 2026-12-24: Science & Technology Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because it is
+  not the first chapter of its subject). Recent-mission and reactor facts were checked on the web against official
+  sources (ISRO/NASA/PIB-DAE) on the day of writing. Verifier `problems = null` for both; stored text matches the
+  checked copy question by question. Total now: 56 live, 2 draft, 174 of 232 sets remaining. Next: Biology &
+  Environment Set 1 and Set 2 (only on the owner's `afcat next`).
