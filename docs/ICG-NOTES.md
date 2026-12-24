@@ -17,16 +17,16 @@ The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). P
 | 5 | Idioms & Phrases | idioms-and-phrases | live | 59/79 | idioms-phrases |
 | 6 | One-Word Substitution | one-word-substitution | draft | 48/49 | one-word-substitution |
 | 7 | Grammar & Parts of Speech | grammar-and-parts-of-speech | - | - | grammar-sentence-correction |
-| 8 | Sentence Completion & Correction | sentence-completion-and-correction | - | - | sentence-completion + sentence-improvement-and-transformation |
+| 8 | Sentence Completion & Correction | sentence-completion-and-correction | draft | - | sentence-completion + sentence-improvement-and-transformation |
 | 9 | Punctuation | punctuation | - | - | - |
 | 10 | Direct & Indirect Speech | direct-and-indirect-speech | - | - | narration-voice |
 | 11 | Active & Passive Voice | active-and-passive-voice | - | - | narration-voice |
 | 12 | Number & Letter Series | number-and-letter-series | - | - | number-letter-series |
-| 13 | Coding-Decoding | coding-decoding | - | - | coding-decoding-blood-relations |
+| 13 | Coding-Decoding | coding-decoding | draft | - | coding-decoding-blood-relations |
 | 14 | Analogy, Classification & Associative Ability | analogy-classification-and-associative-ability | - | - | analogy-classification + odd-one-out + verbal-analogy |
 | 15 | Spatial & Non-Verbal Ability | spatial-and-non-verbal-ability | - | - | rotated-figures-cubes-and-dice + visual-reasoning + figure-series-and-pattern-completion |
 | 16 | Spelling & Unscrambling | spelling-and-unscrambling | - | - | spelling-common-errors |
-| 17 | Logical Reasoning | logical-reasoning | - | - | syllogism-and-venn-diagrams + clocks-and-calendars + direction-sense-and-order-ranking |
+| 17 | Logical Reasoning | logical-reasoning | draft | - | syllogism-and-venn-diagrams + clocks-and-calendars + direction-sense-and-order-ranking |
 | 18 | Number System, Decimals, LCM & HCF | number-system-decimals-lcm-and-hcf | draft | 57/57 | hcf-lcm-decimals-and-roots + number-system-simplification |
 | 19 | Ratio, Proportion & Average | ratio-proportion-and-average | live | 68/69 | ratio-age-averages + mixture-and-alligation |
 | 20 | Percentage, Profit-Loss & Expenditure | percentage-profit-loss-and-expenditure | live | 75/79 | percentage-profit-loss |
@@ -44,7 +44,7 @@ The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). P
 | 32 | Magnetism | magnetism | draft | - | physics-in-everyday-life |
 | 33 | Universe | universe | - | - | - |
 | 34 | Atomic Structure & Periodic Table | atomic-structure-and-periodic-table | - | - | - |
-| 35 | Acids, Bases & Salts | acids-bases-and-salts | - | - | chemistry-in-daily-life |
+| 35 | Acids, Bases & Salts | acids-bases-and-salts | draft | - | chemistry-in-daily-life |
 | 36 | Metals & Non-Metals | metals-and-non-metals | - | - | chemistry-in-daily-life |
 | 37 | Carbon Compounds | carbon-compounds | - | - | chemistry-in-daily-life |
 | 38 | Food, Nutrition & Health | food-nutrition-and-health | - | - | biology-environment |
