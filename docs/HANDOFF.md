@@ -13,13 +13,15 @@ Read `content-engine/AGENT-TIPS.md` before the first database call: it saves hou
 - Nothing is half done. Everything made so far is in the database and merged to `main`.
 - **Next item: the next four short notes of 60**. Run `node content-engine/next.mjs notes 4` to get the exact tasks.
   Then the remaining notes, then 60 flashcard decks (0 made).
-- **Sixteen notes are hidden now** (`draft`, waiting for the owner to publish): `geometry` 58/58,
+- **Twenty notes are hidden now** (`draft`, waiting for the owner to publish): `geometry` 58/58,
   `number-system-decimals-lcm-and-hcf` 57/57, `one-word-substitution` 48/49, `mensuration-and-volume` 57/57,
   `modern-history-and-freedom-movement` 56/58, `indian-geography` 54/57,
   `neighbours-countries-capitals-and-currencies` 43/49, `climate-and-environment` 49/50,
-  plus eight uploaded on 2026-12-24 whose covered/total count is still `-` in the tracker: `economy`,
+  plus twelve uploaded on 2026-12-24 whose covered/total count is still `-` in the tracker: `economy`,
   `basic-trigonometry`, `constitution-and-polity`, `magnetism`, `acids-bases-and-salts`, `coding-decoding`,
-  `logical-reasoning`, `sentence-completion-and-correction`. The 20 older notes are `live`.
+  `logical-reasoning`, `sentence-completion-and-correction`, `spatial-and-non-verbal-ability`,
+  `analogy-classification-and-associative-ability`, `grammar-and-parts-of-speech`, `statistics`.
+  The 20 older notes are `live`.
 - Dated facts to re-check before the exam: the `indian-geography` coastline figure (11,098.81 km, 2025 revision),
   the `climate-and-environment` line on COP31 at Antalya (November 2026, no Antalya Pact), the `economy` lines on
   GST 2.0 (5% and 18%, plus 40% for luxury, since 22 Sep 2025) and on MGNREGA being replaced by the VB-G RAM G Act
@@ -58,7 +60,7 @@ Read `content-engine/AGENT-TIPS.md` before the first database call: it saves hou
 - Plan targets: chapter sets by about 5 Jan, then mocks, PYQs, notes and flashcards by about 15 Jan (targets, not guarantees).
 - Short notes (now): one bilingual note per chapter, `docs/ICG-NOTES.md` is the tracker, `content-engine/types/short-notes.md` the prompt.
   Start with `node content-engine/next.mjs notes 4`. The reader (`src/features/study/NoteBody.jsx`) has an EN / Hindi switch.
-  The owner accepted the format and length of the pilot. 20 notes are live, 16 are hidden and 24 are left.
+  The owner accepted the format and length of the pilot. 20 notes are live, 20 are hidden and 20 are left.
   Notes are uploaded hidden; the owner publishes them. Raise `version` on every edit, because phones cache notes by version.
   Dated facts (posts, winners, hosts, space missions) in the Current Affairs, Sports, Awards and Discoveries notes were checked on 24 Dec 2026: check them again just before the exam.
 

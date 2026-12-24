@@ -16,15 +16,15 @@ The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). P
 | 4 | Synonyms & Antonyms | synonyms-and-antonyms | live | 75/96 | vocabulary-synonyms-antonyms |
 | 5 | Idioms & Phrases | idioms-and-phrases | live | 59/79 | idioms-phrases |
 | 6 | One-Word Substitution | one-word-substitution | draft | 48/49 | one-word-substitution |
-| 7 | Grammar & Parts of Speech | grammar-and-parts-of-speech | - | - | grammar-sentence-correction |
+| 7 | Grammar & Parts of Speech | grammar-and-parts-of-speech | draft | - | grammar-sentence-correction |
 | 8 | Sentence Completion & Correction | sentence-completion-and-correction | draft | - | sentence-completion + sentence-improvement-and-transformation |
 | 9 | Punctuation | punctuation | - | - | - |
 | 10 | Direct & Indirect Speech | direct-and-indirect-speech | - | - | narration-voice |
 | 11 | Active & Passive Voice | active-and-passive-voice | - | - | narration-voice |
 | 12 | Number & Letter Series | number-and-letter-series | - | - | number-letter-series |
 | 13 | Coding-Decoding | coding-decoding | draft | - | coding-decoding-blood-relations |
-| 14 | Analogy, Classification & Associative Ability | analogy-classification-and-associative-ability | - | - | analogy-classification + odd-one-out + verbal-analogy |
-| 15 | Spatial & Non-Verbal Ability | spatial-and-non-verbal-ability | - | - | rotated-figures-cubes-and-dice + visual-reasoning + figure-series-and-pattern-completion |
+| 14 | Analogy, Classification & Associative Ability | analogy-classification-and-associative-ability | draft | - | analogy-classification + odd-one-out + verbal-analogy |
+| 15 | Spatial & Non-Verbal Ability | spatial-and-non-verbal-ability | draft | - | rotated-figures-cubes-and-dice + visual-reasoning + figure-series-and-pattern-completion |
 | 16 | Spelling & Unscrambling | spelling-and-unscrambling | - | - | spelling-common-errors |
 | 17 | Logical Reasoning | logical-reasoning | draft | - | syllogism-and-venn-diagrams + clocks-and-calendars + direction-sense-and-order-ranking |
 | 18 | Number System, Decimals, LCM & HCF | number-system-decimals-lcm-and-hcf | draft | 57/57 | hcf-lcm-decimals-and-roots + number-system-simplification |
@@ -54,7 +54,7 @@ The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). P
 | 42 | Algebra | algebra | - | - | algebra-equations |
 | 43 | Basic Trigonometry | basic-trigonometry | draft | - | heights-and-distances |
 | 44 | Geometry | geometry | draft | 58/58 | - |
-| 45 | Statistics | statistics | - | - | probability-and-statistics |
+| 45 | Statistics | statistics | draft | - | probability-and-statistics |
 | 46 | Probability & Set Theory | probability-and-set-theory | - | - | probability-and-statistics |
 | 47 | Ancient & Medieval History | ancient-and-medieval-history | live | 67/67 | indian-history |
 | 48 | Modern History & Freedom Movement | modern-history-and-freedom-movement | draft | 56/58 | indian-history |
