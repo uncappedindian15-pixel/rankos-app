@@ -1,0 +1,74 @@
+# ICG flashcards: tracker
+
+60 decks × 25 cards, one deck per chapter. Status: `-` not started · `draft` uploaded hidden · `live` published.
+Pipeline and gates: `ICG-FLASHCARDS-PLAN.md`. Prompt: `content-engine/types/flashcards.md`. Gate: `content-engine/check-cards.mjs`.
+The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug>-cards`).
+
+- **Category** is decided once, here: `formula` maths/numerical/physics, `vocab` English, `gk` the rest. Do not change it at task time.
+- **Codes** = sub-types of the chapter covered / total (from the machine gate). `Cards` = 25.
+- **Open book** = how many of the chapter's own 40 bank questions the deck alone answers.
+- **Checked** = date the deck's facts were verified. Re-check these before the exam.
+- Order of work: most-asked chapter first (`node content-engine/next.mjs cards 4`). 4 decks per batch, one at a time.
+
+| # | Chapter | slug | Status | Category | Cards | Codes | Open book | Checked |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Reading Comprehension | reading-comprehension | - | vocab | - | - | - | - |
+| 2 | Cloze Test | cloze-test | - | vocab | - | - | - | - |
+| 3 | Vocabulary & Usage of Words | vocabulary-and-usage-of-words | - | vocab | - | - | - | - |
+| 4 | Synonyms & Antonyms | synonyms-and-antonyms | draft | vocab | 25 | 2/2 | 24/40 | 2026-12-24 |
+| 5 | Idioms & Phrases | idioms-and-phrases | - | vocab | - | - | - | - |
+| 6 | One-Word Substitution | one-word-substitution | - | vocab | - | - | - | - |
+| 7 | Grammar & Parts of Speech | grammar-and-parts-of-speech | - | vocab | - | - | - | - |
+| 8 | Sentence Completion & Correction | sentence-completion-and-correction | - | vocab | - | - | - | - |
+| 9 | Punctuation | punctuation | - | vocab | - | - | - | - |
+| 10 | Direct & Indirect Speech | direct-and-indirect-speech | - | vocab | - | - | - | - |
+| 11 | Active & Passive Voice | active-and-passive-voice | - | vocab | - | - | - | - |
+| 12 | Number & Letter Series | number-and-letter-series | - | formula | - | - | - | - |
+| 13 | Coding-Decoding | coding-decoding | - | gk | - | - | - | - |
+| 14 | Analogy, Classification & Associative Ability | analogy-classification-and-associative-ability | - | gk | - | - | - | - |
+| 15 | Spatial & Non-Verbal Ability | spatial-and-non-verbal-ability | - | gk | - | - | - | - |
+| 16 | Spelling & Unscrambling | spelling-and-unscrambling | - | vocab | - | - | - | - |
+| 17 | Logical Reasoning | logical-reasoning | - | gk | - | - | - | - |
+| 18 | Number System, Decimals, LCM & HCF | number-system-decimals-lcm-and-hcf | - | formula | - | - | - | - |
+| 19 | Ratio, Proportion & Average | ratio-proportion-and-average | - | formula | - | - | - | - |
+| 20 | Percentage, Profit-Loss & Expenditure | percentage-profit-loss-and-expenditure | - | formula | - | - | - | - |
+| 21 | Simple & Compound Interest | simple-and-compound-interest | - | formula | - | - | - | - |
+| 22 | Time & Work | time-and-work | - | formula | - | - | - | - |
+| 23 | Speed, Time & Distance | speed-time-and-distance | - | formula | - | - | - | - |
+| 24 | Mensuration & Volume | mensuration-and-volume | - | formula | - | - | - | - |
+| 25 | Matter & Measurements | matter-and-measurements | - | formula | - | - | - | - |
+| 26 | Force, Gravitation & Newton's Laws | force-gravitation-and-newtons-laws | - | formula | - | - | - | - |
+| 27 | Work, Energy & Power | work-energy-and-power | - | formula | - | - | - | - |
+| 28 | Heat & Temperature | heat-and-temperature | - | formula | - | - | - | - |
+| 29 | Light | light | - | formula | - | - | - | - |
+| 30 | Sound & Waves | sound-and-waves | - | formula | - | - | - | - |
+| 31 | Electricity & Current | electricity-and-current | - | formula | - | - | - | - |
+| 32 | Magnetism | magnetism | - | formula | - | - | - | - |
+| 33 | Universe | universe | - | gk | - | - | - | - |
+| 34 | Atomic Structure & Periodic Table | atomic-structure-and-periodic-table | - | formula | - | - | - | - |
+| 35 | Acids, Bases & Salts | acids-bases-and-salts | - | gk | - | - | - | - |
+| 36 | Metals & Non-Metals | metals-and-non-metals | - | gk | - | - | - | - |
+| 37 | Carbon Compounds | carbon-compounds | - | gk | - | - | - | - |
+| 38 | Food, Nutrition & Health | food-nutrition-and-health | - | gk | - | - | - | - |
+| 39 | Human Physiology | human-physiology | - | gk | - | - | - | - |
+| 40 | Diseases | diseases | - | gk | - | - | - | - |
+| 41 | Basic Computer Science | basic-computer-science | - | gk | - | - | - | - |
+| 42 | Algebra | algebra | - | formula | - | - | - | - |
+| 43 | Basic Trigonometry | basic-trigonometry | - | formula | - | - | - | - |
+| 44 | Geometry | geometry | - | formula | - | - | - | - |
+| 45 | Statistics | statistics | - | formula | - | - | - | - |
+| 46 | Probability & Set Theory | probability-and-set-theory | - | formula | - | - | - | - |
+| 47 | Ancient & Medieval History | ancient-and-medieval-history | - | gk | - | - | - | - |
+| 48 | Modern History & Freedom Movement | modern-history-and-freedom-movement | - | gk | - | - | - | - |
+| 49 | Indian Geography | indian-geography | - | gk | - | - | - | - |
+| 50 | Neighbours, Countries, Capitals & Currencies | neighbours-countries-capitals-and-currencies | - | gk | - | - | - | - |
+| 51 | Climate & Environment | climate-and-environment | - | gk | - | - | - | - |
+| 52 | Constitution & Polity | constitution-and-polity | - | gk | - | - | - | - |
+| 53 | Economy | economy | - | gk | - | - | - | - |
+| 54 | Art, Culture, Dance, Religion & Heritage | art-culture-dance-religion-and-heritage | - | gk | - | - | - | - |
+| 55 | Sports | sports | - | gk | - | - | - | - |
+| 56 | Awards, Books, Authors & Entertainment | awards-books-authors-and-entertainment | - | gk | - | - | - | - |
+| 57 | Defence, Wars & Coast Guard | defence-wars-and-coast-guard | - | gk | - | - | - | - |
+| 58 | National Symbols, Facts & Personalities | national-symbols-facts-and-personalities | - | gk | - | - | - | - |
+| 59 | Discoveries & Science-Tech | discoveries-and-science-tech | - | gk | - | - | - | - |
+| 60 | Current Affairs | current-affairs | - | gk | - | - | - | - |

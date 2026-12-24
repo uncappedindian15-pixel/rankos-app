@@ -11,8 +11,12 @@ Read `content-engine/AGENT-TIPS.md` before the first database call: it saves hou
 ## Exactly where work stopped (2026-12-24)
 
 - Nothing is half done. Everything made so far is in the database and merged to `main`.
-- **All 60 short notes are made** (20 live, 40 hidden). Next item: **60 flashcard decks** (0 made);
-  run `node content-engine/next.mjs` to get the exact task.
+- **All 60 short notes are made** (20 live, 40 hidden). Next item: **60 flashcard decks (1 made, 59 to go)**;
+  run `node content-engine/next.mjs cards 4` to get the exact tasks.
+- **The flashcard pipeline is built and proved on one deck** (`docs/ICG-FLASHCARDS-PLAN.md`): 8 stages, a machine gate
+  (`content-engine/check-cards.mjs`, checked against 12 known failure types), the SQL pair `insert-cards.sql` /
+  `verify-cards.sql`, the tracker `docs/ICG-FLASHCARDS.md` and the command `next.mjs cards`. Pilot deck:
+  `icg-synonyms-and-antonyms-cards`, 25 cards, hidden, version 2, md5 `7fed7aee…`, verify `problems` null, open book 24/40.
 - **Forty notes are hidden now** (`draft`, waiting for the owner to publish): `geometry` 58/58,
   `number-system-decimals-lcm-and-hcf` 57/57, `one-word-substitution` 48/49, `mensuration-and-volume` 57/57,
   `modern-history-and-freedom-movement` 56/58, `indian-geography` 54/57,

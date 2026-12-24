@@ -32,6 +32,27 @@ Working recipes and dead ends. Add a line when you lose time on something new. N
 - The AFCAT 2026 trend numbers are always called AFCAT, never CGCAT. No topic-wise analysis of real CGCAT papers exists.
 - To see the bar: read one stored note first, e.g. `icg-cgcat-time-and-work-notes` or `icg-cgcat-light-notes`.
 
+## Flashcards: the loop that worked
+1. `next.mjs cards 4` → `sql/cards-questions.sql` (our 40 questions with keys) → the chapter's stored short note (Part B of the
+   same file) → one outside source. Cards are the recall layer of that note: no contradiction, ever.
+2. Card the words/facts that appear in **our own two sets** first — they carry the open-book number. Model-paper and mock items
+   after that. A pilot deck went from 13/40 to 24/40 by swapping six mock-only words for set words; the fact count did not change.
+3. Write the short form to `/tmp/c/<slug>.json`, then `check-cards.mjs /tmp/c/<slug>.json "<codes>"`. It prints the md5 the row
+   must have; PROBLEMS must be empty. `*.deck.json` stays in `/tmp`.
+4. Insert with `sql/insert-cards.sql`, compare the md5, then `sql/verify-cards.sql`, then `--mark-cards <slug> draft 25 <codes> <open>`.
+
+## Flashcard gotchas (paid for already)
+- `flashcard_decks` is unique on **(exam_id, slug)**, not on slug: `ON CONFLICT (slug)` fails with `42P10`.
+- In `verify-cards.sql` the `k` CTE must carry `d.codes AS codes`; a branch that reads the task codes from `k` dies with
+  `42703 column "codes" does not exist`.
+- `is_published` defaults to **true** here too: always write `false`.
+- The app reads `front`, `back`, `hint`, `tag` and ignores `id`/`code`. Progress is keyed by deck slug + card index, so keep
+  the card order stable after upload, or a student's mastered count shifts.
+- Hindi rule differs from notes: a front may be language-neutral (the tested English word, a formula) — `hi` = `en` there.
+  A back or a hint must always explain in Hindi.
+- Time-sensitive words: the gate looks for `as of`, `currently`, `at present`, `nowadays`, `today`. Do not write `present`
+  casually in a back — "present everywhere" reads as a dated claim to the checker.
+
 ## Screenshots of a note at phone width
 - `@sparticuz/chromium` alone fails (`libnspr4.so` missing). In a folder outside the repo:
   `npm i @sparticuz/chromium playwright-core`; unpack `bin/al2023.tar.br` (Node `zlib.brotliDecompressSync`, then `tar`) into `/tmp/al`
