@@ -22,14 +22,19 @@ Follow `content-engine/README.md`. It holds the loop, prompts and SQL. Do not as
 - Master prompts live in `content-engine/` (created 2026-12-22 at the owner's request).
 - Publish drafts only after the owner confirms (Admin Studio → Manage → Publish).
 
-## Current state (2026-12-22)
+## Current state (2026-12-23)
 
 - Exam: CGCAT Stage-I tentatively 16 Jan 2027. 100 MCQ, 120 min, +4/−1, 25 each in 4 sections.
 - App registry is updated to the official 4 sections / 60 chapters.
-- "Percentage, Profit-Loss & Expenditure" Set 1 and Set 2 are both **live**, verified in Supabase.
-- Plan targets: chapter sets about 24 Dec – 5 Jan, then mocks, PYQs, notes and flashcards by about 15 Jan (targets, not guarantees).
+- 102 of 120 chapter sets are uploaded, 96 live. Drafts waiting for the owner's yes: Sound & Waves, Universe,
+  Atomic Structure & Periodic Table (Set 1 and 2 each). `docs/PROGRESS.md` has the detail; the database is the truth.
+- The first 100 sets were re-checked on 2026-12-23 and corrected in the database (Hindi solutions only compared with the
+  English by numbers and option letters, not read line by line).
+- Plan targets: chapter sets by about 5 Jan, then mocks, PYQs, notes and flashcards by about 15 Jan (targets, not guarantees).
 - Short notes are single-language today; a Hindi toggle needs a code change.
 
 ## Open items
 
 - Asked the owner: 4 sets instead of 2 for the 9 tier-A chapters? Not answered yet; keep 2 until they say yes.
+- Asked the owner: make Set 1 of the other four of Chapters 1-5 free? The app promises it; only Percentage is free now.
+- The payment UPI ID is empty. Only the owner can enter it: Admin → Pass Manager.

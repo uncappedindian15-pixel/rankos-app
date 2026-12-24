@@ -50,7 +50,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 31 | Electricity & Current | electricity-and-current | live | live |
 | 32 | Magnetism | magnetism | live | live |
 | 33 | Universe | universe | draft | draft |
-| 34 | Atomic Structure & Periodic Table | atomic-structure-and-periodic-table | - | - |
+| 34 | Atomic Structure & Periodic Table | atomic-structure-and-periodic-table | draft | draft |
 | 35 | Acids, Bases & Salts | acids-bases-and-salts | live | live |
 | 36 | Metals & Non-Metals | metals-and-non-metals | - | - |
 | 37 | Carbon Compounds | carbon-compounds | - | - |
