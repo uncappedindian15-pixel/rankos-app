@@ -15,7 +15,7 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 
 | # | Chapter | slug | Status | Category | Cards | Codes | Open book | Checked |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Reading Comprehension | reading-comprehension | - | vocab | - | - | - | - |
+| 1 | Reading Comprehension | reading-comprehension | draft | vocab | 25 | 4/4 | 0/27 | 2026-12-24 |
 | 2 | Cloze Test | cloze-test | draft | vocab | 25 | 7/7 | 12/46 | 2026-12-24 |
 | 3 | Vocabulary & Usage of Words | vocabulary-and-usage-of-words | - | vocab | - | - | - | - |
 | 4 | Synonyms & Antonyms | synonyms-and-antonyms | draft | vocab | 25 | 2/2 | 4/56 | 2026-12-24 |

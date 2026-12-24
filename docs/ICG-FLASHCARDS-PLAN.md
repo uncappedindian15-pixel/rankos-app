@@ -195,6 +195,24 @@ What the twelve taught:
 4. **The stable chapters finish in a fraction of the time.** A history or awards deck needed no web check beyond the bank;
    a current-affairs deck needed four sources for eight cards.
 
+### 9.3 A passage chapter is a strategy deck (reading-comprehension, deck 13)
+
+Reading comprehension asks about a passage that changes with every paper: 27 bank questions over 9 passages, every one of
+them unanswerable without that day's text. So the deck cannot answer a single bank question, and its open-book column
+reads **0/27** by definition — not because it is weak, but because a static card can never hold a passage.
+
+What the deck does instead: it gives each question **type** the bank asks a method, and the coverage rule does the measuring.
+
+| code | what the bank asks | cards |
+|---|---|---|
+| 101 | detail (why / when / how many) | 6 |
+| 102 | main idea and title | 5 |
+| 103 | assumption I and II | 5 |
+| 201 | inference, vocabulary in context, tone | 9 |
+
+Rule for the remaining passage-type chapters: count **question types covered**, not bank questions answered, and say so in
+the row. Every other chapter keeps the open-book count.
+
 ## 10. What this pipeline refuses to do
 
 - No machine translation of a finished English deck: Hindi is written with the card, not after it.
