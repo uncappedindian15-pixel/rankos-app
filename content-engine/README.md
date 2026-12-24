@@ -6,7 +6,7 @@ One system for all content. The owner only types a short command; the agent does
 
 | You type | What happens |
 |---|---|
-| `next` | next 2 chapter sets (40 Q): written, verified, uploaded as drafts, progress saved |
+| `next` | next batch: 2 chapter sets while any are pending, then one full mock (100 Q): written, verified, uploaded as drafts, progress saved |
 | `notes` or `notes <chapter>` | short notes (English + Hindi) for the chapter(s), saved as drafts (`types/short-notes.md`) |
 | `cards <chapter>` | 25-card flashcard deck, saved as a draft (`types/flashcards.md`) |
 | `status` | how much is done and what is next |
@@ -25,6 +25,10 @@ New chat: `AGENTS.md padho aur next karo` (Supabase connector on).
    `sql/verify.sql` → fix until `problems` is null → `node content-engine/next.mjs --mark <slug> <set> draft`.
 4. Commit, push, PR, merge to `main`.
 5. Reply briefly in Hinglish: what was made, 1 sample, anything dropped or uncertain.
+
+Full mock (chapter sets are finished, so `next` means this): `node content-engine/next.mjs mock` prints the prompt and the 100 slots
+(`mock <n> slots` = slots only). Follow the work order in `types/full-mock.md`, save each section with `sql/insert-mock.sql`, check with
+`sql/verify-mock.sql`, then `node content-engine/next.mjs --mark-mock <n> draft`. Tracker: `../docs/ICG-MOCKS.md`.
 
 For `notes` / `cards` / mock / PYQ: read `core.md`, `exams/icg-cgcat.md`, the subject file and the type file first.
 `notes` without a chapter = the next chapter in registry order with no `notes` row.
