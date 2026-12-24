@@ -26,8 +26,8 @@ Follow `content-engine/README.md`. It holds the loop, prompts and SQL. Do not as
 
 - Exam: CGCAT Stage-I tentatively 16 Jan 2027. 100 MCQ, 120 min, +4/−1, 25 each in 4 sections.
 - App registry is updated to the official 4 sections / 60 chapters.
-- 118 of 120 chapter sets are uploaded, 116 live. Drafts waiting for the owner:
-  Probability & Set Theory Set 1 and 2. Left to make: Art & Culture Set 1 and 2.
+- All 120 chapter sets are uploaded, 119 live. Draft waiting for the owner: Art & Culture Set 2.
+  Next: full mocks (8 × 100 Q, `content-engine/types/full-mock.md`), none made yet.
   `docs/PROGRESS.md` has the detail; the database is the truth.
 - The first 100 sets were re-checked on 2026-12-23 and corrected in the database (Hindi solutions only compared with the
   English by numbers and option letters, not read line by line).

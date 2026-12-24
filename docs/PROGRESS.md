@@ -62,7 +62,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 43 | Basic Trigonometry | basic-trigonometry | live | live |
 | 44 | Geometry | geometry | live | live |
 | 45 | Statistics | statistics | live | live |
-| 46 | Probability & Set Theory | probability-and-set-theory | draft | draft |
+| 46 | Probability & Set Theory | probability-and-set-theory | live | live |
 
 ## General Knowledge
 
@@ -75,7 +75,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 51 | Climate & Environment | climate-and-environment | live | live |
 | 52 | Constitution & Polity | constitution-and-polity | live | live |
 | 53 | Economy | economy | live | live |
-| 54 | Art, Culture, Dance, Religion & Heritage | art-culture-dance-religion-and-heritage | - | - |
+| 54 | Art, Culture, Dance, Religion & Heritage | art-culture-dance-religion-and-heritage | live | draft |
 | 55 | Sports | sports | live | live |
 | 56 | Awards, Books, Authors & Entertainment | awards-books-authors-and-entertainment | live | live |
 | 57 | Defence, Wars & Coast Guard | defence-wars-and-coast-guard | live | live |
