@@ -42,6 +42,14 @@ Working recipes and dead ends. Add a line when you lose time on something new. N
 4. Insert with `sql/insert-cards.sql`, compare the md5, then `sql/verify-cards.sql`, then `--mark-cards <slug> draft 25 <codes> <open>`.
 
 ## Flashcard gotchas (paid for already)
+- **Never type a deck with `\n` inside a write_file string.** The file ends up with a literal backslash-n, jsonb turns it into a
+  real newline, and the md5 never matches while every card looks right. Write decks with `python3 - <<'PY'` and `json.dump`
+  (a Python `"\n"` becomes a correct JSON escape). Compare the md5 with the row before moving on.
+- An insert payload is retyped by hand, so one word can drift (a missing "The" cost a full diff). When the md5 differs, ask the
+  DB for `left(md5(front_en|back_en|hint_en|back_hi),8)` per card and compare with the same hash computed locally: it names the
+  one card that differs in a single call.
+- The open-book count is judged against the chapter's **40 set questions** pulled with `left(question,90)`; a rule card that the
+  student could apply counts, a card that only hints at the method does not. Be conservative — a padded number is a lie.
 - `flashcard_decks` is unique on **(exam_id, slug)**, not on slug: `ON CONFLICT (slug)` fails with `42P10`.
 - In `verify-cards.sql` the `k` CTE must carry `d.codes AS codes`; a branch that reads the task codes from `k` dies with
   `42703 column "codes" does not exist`.
