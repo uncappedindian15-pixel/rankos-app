@@ -57,7 +57,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 38 | Food, Nutrition & Health | food-nutrition-and-health | live | live |
 | 39 | Human Physiology | human-physiology | live | live |
 | 40 | Diseases | diseases | draft | draft |
-| 41 | Basic Computer Science | basic-computer-science | - | - |
+| 41 | Basic Computer Science | basic-computer-science | draft | draft |
 | 42 | Algebra | algebra | - | - |
 | 43 | Basic Trigonometry | basic-trigonometry | live | live |
 | 44 | Geometry | geometry | live | live |

@@ -26,7 +26,8 @@ Follow `content-engine/README.md`. It holds the loop, prompts and SQL. Do not as
 
 - Exam: CGCAT Stage-I tentatively 16 Jan 2027. 100 MCQ, 120 min, +4/−1, 25 each in 4 sections.
 - App registry is updated to the official 4 sections / 60 chapters.
-- 110 of 120 chapter sets are uploaded, 108 live. Drafts waiting for the owner: Diseases Set 1 and 2.
+- 112 of 120 chapter sets are uploaded, 108 live. Drafts waiting for the owner: Diseases Set 1 and 2,
+  Basic Computer Science Set 1 and 2.
   `docs/PROGRESS.md` has the detail; the database is the truth.
 - The first 100 sets were re-checked on 2026-12-23 and corrected in the database (Hindi solutions only compared with the
   English by numbers and option letters, not read line by line).
