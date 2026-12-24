@@ -86,9 +86,12 @@ for (const t of texts) {
     if ((s.split('**').length - 1) % 2 || s.replaceAll('**', '').includes('*')) bad.push(`${t.name} ${t.field} ${lang}: bold marks`);
   }
   if (HINDI.test(t.en)) bad.push(`${t.name} ${t.field}: Hindi script in English`);
-  // A cue may be language-neutral (the tested English word, a formula). A back or a hint may not: it must explain in Hindi.
+  // A front stays in English only in a vocab deck (the tested word, types/flashcards.md) or when it is language-neutral
+  // (a symbol, a formula). In a formula or gk deck an English sentence on the front must be asked in Hindi too.
+  // A back or a hint always explains in Hindi.
   const same = norm(t.en) === norm(t.hi);
-  if (t.field === 'front' ? !same && !HINDI.test(t.hi) && LATIN_WORD.test(t.en) : !HINDI.test(t.hi)) {
+  const mirroredOk = t.field === 'front' && deck.category === 'vocab' && LATIN_WORD.test(t.en);
+  if (t.field === 'front' ? !mirroredOk && !HINDI.test(t.hi) : !HINDI.test(t.hi)) {
     bad.push(`${t.name} ${t.field}: no Hindi in Hindi`);
   }
   if (t.en.split('\n').length !== t.hi.split('\n').length) bad.push(`${t.name} ${t.field}: line count differs`);

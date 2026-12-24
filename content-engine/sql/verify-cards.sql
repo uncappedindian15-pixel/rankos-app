@@ -28,7 +28,9 @@ bad AS (
   UNION ALL SELECT s,f||' en '||length(en)||'>'||mx FROM t WHERE length(en)>mx
   UNION ALL SELECT s,f||' hi '||length(hi)||'>'||round(mx*1.2) FROM t WHERE length(hi)>mx*1.2
   UNION ALL SELECT s,f||' Hindi script in English' FROM t WHERE en ~ '[ऀ-ॿ]'
+  -- Fronts may stay in English only in a vocab (English-subject) deck, types/flashcards.md; a back or hint always explains in Hindi.
   UNION ALL SELECT s,f||' no Hindi: '||left(hi,24) FROM t WHERE hi !~ '[ऀ-ॿ]' AND en ~ '[A-Za-z]{3}'
+    AND NOT (f ~ ' front$' AND EXISTS (SELECT 1 FROM d WHERE d.s=t.s AND d.category='vocab'))
   UNION ALL SELECT s,f||' line count' FROM t WHERE array_length(string_to_array(en,E'\n'),1)<>array_length(string_to_array(hi,E'\n'),1)
   UNION ALL SELECT s,f||' quote mark inside a string' FROM t WHERE en LIKE '%"%' OR hi LIKE '%"%'
   UNION ALL SELECT s,f||' bold marks' FROM t, unnest(array[en,hi]) z WHERE (length(z)-length(replace(z,'**','')))%4<>0 OR replace(z,'**','') ~ '\*'

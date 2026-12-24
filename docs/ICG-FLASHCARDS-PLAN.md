@@ -112,8 +112,10 @@ needs the owner's decision, not more writing.
   batch cannot be finished inside a session, the finished decks are already in the database and the tracker is marked
   — the batch resumes from the next `-` row. Quality never pays for speed.
 - A deck that fails S4 twice is dropped from the batch and reported, whatever the batch size.
-- Every deck starts `draft` (hidden, version 1). The owner publishes. Any later edit bumps `version` (phones cache
-  by `id@version`), so an edit is always: re-run S1–S6 on that chapter, then `--mark-cards`.
+- Every deck is inserted hidden (version 1), gated in S6, **then published in the same loop**: the admin studio has
+  no publish control (owner, 24 Dec 2026), so the gate is the only publish switch. Order per deck: insert hidden →
+  `verify-cards.sql` problems null → `UPDATE ... SET is_published = true` → `--mark-cards <slug> live`. Any later edit
+  bumps `version` (phones cache by `id@version`), so an edit is always: re-run S1–S6 on that chapter, then re-publish.
 - 5 batches of 12. After every batch a random audit: 5 cards from 2 audited decks are re-proved from the source, and
   the audit line goes into `docs/HANDOFF.md`.
 
@@ -139,11 +141,84 @@ Deck 1: `icg-synonyms-and-antonyms-cards` (English, `vocab`).
 
 Two lessons went straight into `AGENT-TIPS.md`: `ON CONFLICT (exam_id, slug)` (slug alone fails with `42P10`), and the
 `verify-cards.sql` CTE must carry the task codes (else `42703`). The pilot also proved the S2 rule: carding our own set
-words before mock-only words lifted open book from 13/40 to 24/40 with no change in deck size.
+words before mock-only words lifted the open-book count with no change in deck size.
+
+### 9.1 Six decks later: what the gates caught (2026-12-24)
+
+| Deck | md5 (row) | Gate |
+|---|---|---|
+| synonyms (vocab, ch 4, free) | `7fed7aee969a25411cdff9cab7720c85` | null |
+| idioms (vocab, ch 5, free) | `25db246f3e41b0ecc74687f9bf964f51` | null |
+| cloze (vocab, ch 2, free) | `c7b124a15859af0fea71eb9d8c36fb2d` | null |
+| percentage (formula) | `af77ff5741491b5955a4a3857bcef3cc` | null |
+| speed (formula) | `f63ce1ca9d64a2d7a7b855d97f254c80` | null |
+| ratio (formula) | `b0a78b451a166ab0252cca59d99f6a46` | null |
+
+1. **A gate that only one tool knows is not a gate.** `check-cards.mjs` let an English front through in a `formula` deck, and
+   three decks went in with `front.hi == front.en` before the S6 gate failed all 75 cards. Both tools now carry the same rule,
+   and the rule is about what the reader sees: the Hindi toggle renders `front.hi`.
+2. **The open-book column had a made-up denominator.** "/40" was an assumption; the chapters hold 29-56 questions. The column is
+   now `answered / the chapter's real count`, judged by one stated standard per category, and the two vocab decks show the
+   lesson plainly: idioms 1/39, synonyms 4/56 — a word deck must card the bank's words.
+3. A 26-card deck and a four-card md5 drift both came from typing the row by hand. The insert payload is proof-read against the
+   deck file with the per-card hash, and the card count is taken before a line is written.
+
+### 9.2 Batch 1 closed: twelve decks (2026-12-24)
+
+All twelve rows are hidden, 25 cards each, `verify-cards.sql` problems null, and every md5 below is the row's md5 in
+`public.flashcard_decks`. Open book = the chapter's own bank questions the deck alone answers / the chapter's real count.
+
+| # | Deck | category | md5 | open book |
+|---|---|---|---|---|
+| 1 | synonyms-and-antonyms v2 | vocab | `7fed7aee…` | 4/56 |
+| 2 | idioms-and-phrases | vocab | `25db246f…` | 1/39 |
+| 3 | cloze-test | vocab | `c7b124a1…` | 12/46 |
+| 4 | percentage-profit-loss-and-expenditure | formula | `af77ff57…` | 36/39 |
+| 5 | speed-time-and-distance | formula | `f63ce1ca…` | 25/29 |
+| 6 | ratio-proportion-and-average | formula | `b0a78b45…` | 24/29 |
+| 7 | time-and-work | formula | `d97a7665…` | 17/19 |
+| 8 | sports | gk | `d3a9cf0c…` | 17/20 |
+| 9 | current-affairs | gk | `db5c1076…` | 8/25 |
+| 10 | ancient-and-medieval-history | gk | `81bbcab9…` | 25/27 |
+| 11 | defence-wars-and-coast-guard | gk | `a2764d01…` | 22/27 |
+| 12 | awards-books-authors-and-entertainment | gk | `7f9a75da…` | 20/20 |
+
+What the twelve taught:
+
+1. **Card the bank and the number takes care of itself.** The two decks built straight off the chapter's own questions
+   (awards 20/20, ancient 25/27) beat every deck built from the note alone (idioms 1/39). In a `vocab` chapter this is not
+   a nuance: a word deck that does not card the asked words answers almost nothing.
+2. **A dated news chapter is the hardest deck in the set.** Current affairs asked 25 separate 2026 events; only 8 were
+   verifiable to two sources, so only 8 were carded. That is the honest ceiling of a static deck, and the reason the
+   note exists — a learner uses the deck for the institutions and reads the note for this month's news.
+3. **Three of the twelve were fixed after upload, all by the gate, none by eye.** 75 English-only fronts in the formula
+   decks, four one-word md5 drifts (a missing "The"), and a Roman-versus-digit drift (Agni-VI written as 5/6 in Hindi)
+   were caught by the machine and by the per-card hash diff. The gate is cheaper than a re-read.
+4. **The stable chapters finish in a fraction of the time.** A history or awards deck needed no web check beyond the bank;
+   a current-affairs deck needed four sources for eight cards.
+
+### 9.3 A passage chapter is a strategy deck (reading-comprehension, deck 13)
+
+Reading comprehension asks about a passage that changes with every paper: 27 bank questions over 9 passages, every one of
+them unanswerable without that day's text. So the deck cannot answer a single bank question, and its open-book column
+reads **0/27** by definition — not because it is weak, but because a static card can never hold a passage.
+
+What the deck does instead: it gives each question **type** the bank asks a method, and the coverage rule does the measuring.
+
+| code | what the bank asks | cards |
+|---|---|---|
+| 101 | detail (why / when / how many) | 6 |
+| 102 | main idea and title | 5 |
+| 103 | assumption I and II | 5 |
+| 201 | inference, vocabulary in context, tone | 9 |
+
+Rule for the remaining passage-type chapters: count **question types covered**, not bank questions answered, and say so in
+the row. Every other chapter keeps the open-book count.
 
 ## 10. What this pipeline refuses to do
 
 - No machine translation of a finished English deck: Hindi is written with the card, not after it.
 - No card invented to fill the 25th slot — a short deck of 25 is fixed by splitting a fat fact, not by padding.
 - No copy of a question stem, and no “this came in the exam” claim.
-- No publishing, no `is_free` change (only chapters 1-5), no edits to a published deck without the owner's word.
+- No `is_free` change (only chapters 1-5), no edit to a published deck without the owner's word. Publishing itself is
+  part of the loop (see §7): hidden insert, gate, publish, mark live.

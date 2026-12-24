@@ -14,7 +14,20 @@ import { getSupabase } from '../lib/supabase.ts';
 import { idbGet, idbSet } from '../lib/idbCache.ts';
 
 const PROGRESS_KEY = 'rankvolt_flash_progress_v1';
-const DECK_CACHE_VERSION = 'v1';
+// v2: the v1 cache stored an empty list when the table had no rows yet and then
+// served that [] forever, so a published deck never appeared. Empty lists are no
+// longer cached, and a stale list older than the TTL is refetched.
+const DECK_CACHE_VERSION = 'v2';
+const DECK_CACHE_TTL_MS = 15 * 60 * 1000;
+
+/** Cached deck list is usable only when it is v2, non-empty and fresh. */
+function usableDeckCache(cached) {
+  if (!cached || cached.version !== DECK_CACHE_VERSION) return null;
+  if (!Array.isArray(cached.data) || cached.data.length === 0) return null;
+  const at = Number(cached.cachedAt) || 0;
+  if (!at || Date.now() - at > DECK_CACHE_TTL_MS) return null;
+  return cached.data;
+}
 
 function deckCacheKey(examId) {
   return `flashcard_decks_${examId || 'all'}`;
@@ -39,10 +52,8 @@ function mapDeckRow(row) {
 export async function fetchDecks(examId) {
   const key = deckCacheKey(examId);
   try {
-    const cached = await idbGet(key);
-    if (cached?.version === DECK_CACHE_VERSION && Array.isArray(cached.data)) {
-      return cached.data;
-    }
+    const fresh = usableDeckCache(await idbGet(key));
+    if (fresh) return fresh;
   } catch {
     // cache unavailable — fall through to network
   }
@@ -58,10 +69,13 @@ export async function fetchDecks(examId) {
     const { data, error } = await query;
     if (error) return []; // table not migrated yet (by design, Phase 2)
     const decks = (data || []).map(mapDeckRow);
-    try {
-      await idbSet(key, DECK_CACHE_VERSION, decks);
-    } catch {
-      // best-effort cache
+    // Never cache an empty list: that is exactly how a live deck stayed invisible.
+    if (decks.length > 0) {
+      try {
+        await idbSet(key, DECK_CACHE_VERSION, decks);
+      } catch {
+        // best-effort cache
+      }
     }
     return decks;
   } catch {
@@ -172,16 +186,33 @@ export async function deleteDeck(deck) {
   }
 }
 
-/** Best-effort mirror of local mastery into flashcard_progress (own rows). */
-export async function syncDeckProgress(deck, index, status) {
+/**
+ * Best-effort mirror of local mastery into flashcard_progress (own rows).
+ * Accepts either `{ deckId, cardId, status }` (what the study screen sends) or
+ * `(deck, cardKeyOrIndex, status)`; the old signature silently did nothing
+ * because the caller passes one object.
+ */
+export async function syncDeckProgress(input, index, status) {
+  let deckId = null;
+  let key = null;
+  let state = status;
+  if (input && typeof input === 'object' && ('deckId' in input || 'cardId' in input)) {
+    deckId = input.deckId;
+    key = input.cardId;
+    state = input.status;
+  } else {
+    deckId = input?.id;
+    key = cardKey(input, index);
+  }
+  if (!deckId || !key || !state) return false;
   const client = getSupabase();
-  if (!client || !deck?.id) return false;
+  if (!client) return false;
   try {
     const { data: sessionData } = await client.auth.getSession();
     const uid = sessionData?.session?.user?.id;
     if (!uid) return false;
     const { error } = await client.from('flashcard_progress').upsert(
-      { user_id: uid, deck_id: deck.id, card_key: cardKey(deck, index), status },
+      { user_id: uid, deck_id: deckId, card_key: String(key), status: state },
       { onConflict: 'user_id,deck_id,card_key' }
     );
     return !error;
