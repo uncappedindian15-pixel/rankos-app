@@ -46,13 +46,13 @@ The database is the source of truth; if this table disagrees, trust the database
 | 27 | Work, Energy & Power | work-energy-and-power | live | live |
 | 28 | Heat & Temperature | heat-and-temperature | live | live |
 | 29 | Light | light | live | live |
-| 30 | Sound & Waves | sound-and-waves | draft | draft |
+| 30 | Sound & Waves | sound-and-waves | live | live |
 | 31 | Electricity & Current | electricity-and-current | live | live |
 | 32 | Magnetism | magnetism | live | live |
-| 33 | Universe | universe | draft | draft |
-| 34 | Atomic Structure & Periodic Table | atomic-structure-and-periodic-table | draft | draft |
+| 33 | Universe | universe | live | live |
+| 34 | Atomic Structure & Periodic Table | atomic-structure-and-periodic-table | live | live |
 | 35 | Acids, Bases & Salts | acids-bases-and-salts | live | live |
-| 36 | Metals & Non-Metals | metals-and-non-metals | - | - |
+| 36 | Metals & Non-Metals | metals-and-non-metals | draft | draft |
 | 37 | Carbon Compounds | carbon-compounds | - | - |
 | 38 | Food, Nutrition & Health | food-nutrition-and-health | - | - |
 | 39 | Human Physiology | human-physiology | live | live |
