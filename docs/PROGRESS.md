@@ -54,7 +54,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 35 | Acids, Bases & Salts | acids-bases-and-salts | live | live |
 | 36 | Metals & Non-Metals | metals-and-non-metals | live | live |
 | 37 | Carbon Compounds | carbon-compounds | live | draft |
-| 38 | Food, Nutrition & Health | food-nutrition-and-health | - | - |
+| 38 | Food, Nutrition & Health | food-nutrition-and-health | draft | draft |
 | 39 | Human Physiology | human-physiology | live | live |
 | 40 | Diseases | diseases | - | - |
 | 41 | Basic Computer Science | basic-computer-science | - | - |
