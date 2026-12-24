@@ -40,7 +40,7 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 23 | Speed, Time & Distance | speed-time-and-distance | live | formula | 25 | 8/8 | 25/29 | 2026-12-24 |
 | 24 | Mensuration & Volume | mensuration-and-volume | - | formula | - | - | - | - |
 | 25 | Matter & Measurements | matter-and-measurements | - | formula | - | - | - | - |
-| 26 | Force, Gravitation & Newton's Laws | force-gravitation-and-newtons-laws | - | formula | - | - | - | - |
+| 26 | Force, Gravitation & Newton's Laws | force-gravitation-and-newtons-laws | live | formula | 25 | 8/8 | 28/40 | 2026-12-24 |
 | 27 | Work, Energy & Power | work-energy-and-power | - | formula | - | - | - | - |
 | 28 | Heat & Temperature | heat-and-temperature | - | formula | - | - | - | - |
 | 29 | Light | light | - | formula | - | - | - | - |
