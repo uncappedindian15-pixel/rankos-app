@@ -57,10 +57,10 @@ The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). P
 | 45 | Statistics | statistics | - | - | probability-and-statistics |
 | 46 | Probability & Set Theory | probability-and-set-theory | - | - | probability-and-statistics |
 | 47 | Ancient & Medieval History | ancient-and-medieval-history | live | 67/67 | indian-history |
-| 48 | Modern History & Freedom Movement | modern-history-and-freedom-movement | - | - | indian-history |
-| 49 | Indian Geography | indian-geography | - | - | indian-geography |
-| 50 | Neighbours, Countries, Capitals & Currencies | neighbours-countries-capitals-and-currencies | - | - | national-and-international-organisations |
-| 51 | Climate & Environment | climate-and-environment | - | - | biology-environment |
+| 48 | Modern History & Freedom Movement | modern-history-and-freedom-movement | draft | 56/58 | indian-history |
+| 49 | Indian Geography | indian-geography | draft | 54/57 | indian-geography |
+| 50 | Neighbours, Countries, Capitals & Currencies | neighbours-countries-capitals-and-currencies | draft | 43/49 | national-and-international-organisations |
+| 51 | Climate & Environment | climate-and-environment | draft | 49/50 | biology-environment |
 | 52 | Constitution & Polity | constitution-and-polity | - | - | indian-polity-constitution |
 | 53 | Economy | economy | - | - | indian-economy |
 | 54 | Art, Culture, Dance, Religion & Heritage | art-culture-dance-religion-and-heritage | - | - | art-and-culture |
