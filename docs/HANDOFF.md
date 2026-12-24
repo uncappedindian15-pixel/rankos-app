@@ -26,8 +26,8 @@ Follow `content-engine/README.md`. It holds the loop, prompts and SQL. Do not as
 
 - Exam: CGCAT Stage-I tentatively 16 Jan 2027. 100 MCQ, 120 min, +4/−1, 25 each in 4 sections.
 - App registry is updated to the official 4 sections / 60 chapters.
-- 116 of 120 chapter sets are uploaded, 108 live. Drafts waiting for the owner: Diseases Set 1 and 2,
-  Basic Computer Science Set 1 and 2, Algebra Set 1 and 2, Statistics Set 1 and 2.
+- 118 of 120 chapter sets are uploaded, 116 live. Drafts waiting for the owner:
+  Probability & Set Theory Set 1 and 2. Left to make: Art & Culture Set 1 and 2.
   `docs/PROGRESS.md` has the detail; the database is the truth.
 - The first 100 sets were re-checked on 2026-12-23 and corrected in the database (Hindi solutions only compared with the
   English by numbers and option letters, not read line by line).
@@ -38,4 +38,7 @@ Follow `content-engine/README.md`. It holds the loop, prompts and SQL. Do not as
 
 - Asked the owner: 4 sets instead of 2 for the 9 tier-A chapters? Not answered yet; keep 2 until they say yes.
 - Asked the owner: make Set 1 of the other four of Chapters 1-5 free? The app promises it; only Percentage is free now.
-- The payment UPI ID is empty. Only the owner can enter it: Admin → Pass Manager.
+- The payment UPI ID is empty. The owner said (2026-12-24) he will enter it himself (Admin → Pass Manager) and is
+  thinking about Razorpay. Do not start Razorpay work until he asks. State of the code: `openRazorpayCheckout` in
+  `src/data/passService.js` only opens the checkout; the repo does not load the Razorpay script and has no server-side
+  order or payment check, so a paid Pass would not switch on by itself.

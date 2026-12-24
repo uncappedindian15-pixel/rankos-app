@@ -56,13 +56,13 @@ The database is the source of truth; if this table disagrees, trust the database
 | 37 | Carbon Compounds | carbon-compounds | live | live |
 | 38 | Food, Nutrition & Health | food-nutrition-and-health | live | live |
 | 39 | Human Physiology | human-physiology | live | live |
-| 40 | Diseases | diseases | draft | draft |
-| 41 | Basic Computer Science | basic-computer-science | draft | draft |
-| 42 | Algebra | algebra | draft | draft |
+| 40 | Diseases | diseases | live | live |
+| 41 | Basic Computer Science | basic-computer-science | live | live |
+| 42 | Algebra | algebra | live | live |
 | 43 | Basic Trigonometry | basic-trigonometry | live | live |
 | 44 | Geometry | geometry | live | live |
-| 45 | Statistics | statistics | draft | draft |
-| 46 | Probability & Set Theory | probability-and-set-theory | - | - |
+| 45 | Statistics | statistics | live | live |
+| 46 | Probability & Set Theory | probability-and-set-theory | draft | draft |
 
 ## General Knowledge
 
