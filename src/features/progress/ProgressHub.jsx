@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, useCallback } from 'react';
 import { m } from 'framer-motion';
 import { Share2, Flame, Target, Clock, BarChart3, Lightbulb, Trophy } from 'lucide-react';
 import { Card, Chip, Button, ProgressRing, StatTile, SegmentedControl } from '../../design-system';
-import { computeUserLevelStats, formatCount } from '../../shared/testUtils';
+import { computeUserLevelStats, formatCount, getLocalDateKey } from '../../shared/testUtils';
 import { SYLLABUS_SUMMARY } from '../../core/exams.js';
 
 /*
@@ -346,8 +346,8 @@ export function ProgressHub({ attempts = [], streakDays = 0, xp = 0, isDark = tr
 
   const weekActivity = Array.from({ length: 7 }, (_, index) => {
     const date = new Date(); date.setHours(0, 0, 0, 0); date.setDate(date.getDate() - (6 - index));
-    const key = date.toISOString().slice(0, 10);
-    const dayAttempts = sorted.filter((attempt) => { const time = attemptTime(attempt); return time > 0 && new Date(time).toISOString().slice(0, 10) === key; });
+    const key = getLocalDateKey(date);
+    const dayAttempts = sorted.filter((attempt) => { const time = attemptTime(attempt); return time > 0 && getLocalDateKey(new Date(time)) === key; });
     return { key, label: date.toLocaleDateString('en', { weekday: 'short' }), questions: dayAttempts.reduce((sum, item) => sum + Number(item.correct || 0) + Number(item.wrong || 0) + Number(item.skipped || 0), 0) };
   });
   const syllabusSubjects = SYLLABUS_SUMMARY[targetExam?.id]?.subjects || [];

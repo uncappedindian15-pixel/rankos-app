@@ -299,7 +299,7 @@ export function LoginScreen({
                 {/* Flagship Telemetry Pills */}
                 <div className="grid grid-cols-3 gap-2 pt-0.5">
                   {[
-                    { k: '5×20 Qs', v: 'Chapter Ladder' },
+                    { k: '20 Q Sets', v: 'Chapter Ladder' },
                     { k: 'EN / हिंदी', v: 'Bilingual CBT' },
                     { k: 'Offline', v: 'Instant Notes' },
                   ].map((mStat) => (

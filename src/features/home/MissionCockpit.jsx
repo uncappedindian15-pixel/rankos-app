@@ -6,11 +6,14 @@ import {
   Award, ShieldCheck, Clock, SlidersHorizontal, Plus, X
 } from 'lucide-react';
 import { getExamById } from '../../core/exams.js';
-import { getChapterRegistryForExam, getRegistryChaptersTotal } from '../../core/syllabi.js';
+import { isContentFree } from '../../core/pass.js';
+import { getTestQuestionCount } from '../../core/marking.js';
+import { getChapterRegistryForExam, getRegistryChaptersTotal, matchItemToChapter } from '../../core/syllabi.js';
 import { TiltSpotlightCard, RankosPrimeMetalCard } from '../../ultra/WarPrimitives.jsx';
 import {
   ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, AnimatedNumber
 } from '../../ultra/motion.jsx';
+import { getLocalDateKey } from '../../shared/testUtils.js';
 import { playTick, playChime, playSuccess, playSoftTap } from '../../shared/sound.js';
 
 const WEEK_LABELS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -60,16 +63,11 @@ function getExamDateInfo(targetExam) {
 }
 
 function findPrimaryStarterTest(examTests) {
-  if (!Array.isArray(examTests) || examTests.length === 0) return null;
-  const freeChapterBlock = examTests.find((t) => {
-    const cat = String(t.category || '').toLowerCase();
-    const isChapter = cat.includes('chapter') || cat.includes('block') || cat.includes('topic') || t.blockNumber === 1 || t.block_number === 1;
-    const isFree = t.isFree === true || t.is_free === true || t.blockNumber === 1 || t.block_number === 1;
-    return isChapter && isFree;
-  });
-  if (freeChapterBlock) return freeChapterBlock;
-  const anyFree = examTests.find((t) => t.isFree === true || t.is_free === true);
-  return anyFree || examTests[0] || null;
+  if (!Array.isArray(examTests)) return null;
+  // Free sets first: a Set 1 is not free just because it is Set 1.
+  const free = examTests.filter((t) => isContentFree(t));
+  return free.find((t) => t.block_number === 1) || free[0]
+    || examTests.find((t) => t.block_number === 1) || examTests[0] || null;
 }
 
 function computeLast7DaysActivity(attempts) {
@@ -81,7 +79,7 @@ function computeLast7DaysActivity(attempts) {
     d.setDate(today.getDate() - offset);
     const dayIdx = (d.getDay() + 6) % 7;
     buckets.push({
-      key: d.toISOString().slice(0, 10),
+      key: getLocalDateKey(d),
       label: WEEK_LABELS[dayIdx],
       count: 0,
       isToday: offset === 0,
@@ -93,7 +91,7 @@ function computeLast7DaysActivity(attempts) {
     if (!raw) return;
     const d = new Date(raw);
     if (Number.isNaN(d.getTime())) return;
-    const key = d.toISOString().slice(0, 10);
+    const key = getLocalDateKey(d);
     const entry = map.get(key);
     if (entry) entry.count += 1;
   });
@@ -218,7 +216,7 @@ export function MissionCockpit({
       const tot = Number(a.attempted ?? a.totalAttempted ?? (c + w)) || 0;
       totalCorrect += c;
       totalAttempted += tot;
-      const pct = Number(a.accuracy ?? (tot > 0 ? Math.round((c / tot) * 100) : 0));
+      const pct = Number(a.scorePct ?? a.accuracy ?? (tot > 0 ? Math.round((c / tot) * 100) : 0));
       if (pct > bestPct) bestPct = pct;
     });
     const accuracy = totalAttempted > 0
@@ -241,15 +239,17 @@ export function MissionCockpit({
   const totalChaptersStarted = useMemo(() => {
     const subjects = Array.isArray(registry?.subjects) ? registry.subjects : [];
     const revisedSet = new Set(Array.isArray(appState?.revisedNotes) ? appState.revisedNotes : []);
+    const attemptedIds = new Set(examAttempts.map((a) => a.testId));
+    const attemptedBlocks = examTests.filter((t) => t.chapter && attemptedIds.has(t.id));
     return subjects.reduce((sum, subj) => {
       const chapters = Array.isArray(subj.chapters) ? subj.chapters : [];
       const doneCount = chapters.filter((ch) => {
         const slug = typeof ch === 'string' ? ch : ch.slug || ch.id || ch.name;
-        return revisedSet.has(slug) || examAttempts.some((a) => String(a.chapter || a.title || '').toLowerCase().includes(String(slug || '').toLowerCase()));
+        return revisedSet.has(slug) || attemptedBlocks.some((t) => matchItemToChapter(t, ch));
       }).length;
       return sum + doneCount;
     }, 0);
-  }, [registry, appState?.revisedNotes, examAttempts]);
+  }, [registry, appState?.revisedNotes, examAttempts, examTests]);
 
   const syllabusPct = useMemo(
     () => (totalSyllabusChapters > 0 ? Math.min(100, Math.round((totalChaptersStarted / totalSyllabusChapters) * 100)) : 0),
@@ -277,7 +277,7 @@ export function MissionCockpit({
         ? prev.dailyGoals.map(normalizeGoalItem).filter((g) => g.text.length > 0)
         : [];
       const next = updater(current);
-      const todayKey = new Date().toISOString().slice(0, 10);
+      const todayKey = getLocalDateKey();
       return { ...prev, dailyGoals: next, dailyGoalsDate: todayKey };
     });
   };
@@ -323,9 +323,9 @@ export function MissionCockpit({
 
   const shortExamName = targetExam?.shortName
     || String(examDisplayName).replace(/\s*\([^)]*\)\s*/g, '').trim();
-  const primaryCtaTitle = starterTest && hasTestsForExam ? 'Start Block 1' : 'Browse Chapter Blocks';
+  const primaryCtaTitle = starterTest && hasTestsForExam ? (starterTest.block_number ? `Start Block ${starterTest.block_number}` : 'Start Test') : 'Browse Chapter Blocks';
   const primaryCtaMeta = starterTest && hasTestsForExam
-    ? `${starterTest.title || 'Chapter Block 1'} · ${starterTest.totalQuestions || starterTest.questions?.length || 20} Qs`
+    ? `${starterTest.title || 'Chapter Block 1'} · ${getTestQuestionCount(starterTest) || 20} Qs`
     : `No tests are available for ${shortExamName} yet`;
 
   // SVG Gauge geometry (radius 44)
@@ -733,7 +733,7 @@ export function MissionCockpit({
             {
               id: 'blocks',
               label: 'Chapter Blocks',
-              sub: hasTestsForExam ? '5×20 Q mastery' : 'Coming soon',
+              sub: hasTestsForExam ? '20 Q sets' : 'Coming soon',
               icon: Layers,
               pill: 'rk-pill-accent',
               route: () => onOpenExam?.(examId, 'mock', 'chapter'),

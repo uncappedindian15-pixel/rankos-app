@@ -26,3 +26,43 @@ it('single-paper exams do not hide subject-tagged tests', () => {
   );
   expect(screen.getByText('Full Mocks (1)')).toBeTruthy();
 });
+
+const renderIcg = (props) => render(
+  <LazyMotion features={domMax}>
+    <ExamWorkspace exam={EXAMS.find((e) => e.id === 'icg-cgcat')} notes={[]} {...props} />
+  </LazyMotion>,
+);
+
+it('PYQ papers show up in the PYQ tab with year and shift', () => {
+  renderIcg({
+    innerTab: 'pyq',
+    tests: [{ id: 'p1', exam_id: 'icg-cgcat', category: 'PYQ', content_type: 'pyq_full', title: 'ICG CGCAT 18 Sep 2025 Shift 2', year: 2025, is_free: true, total_questions: 100, questions: [] }],
+  });
+  expect(screen.getByText('Shift 2')).toBeTruthy();
+  expect(screen.getByText('2025')).toBeTruthy();
+});
+
+it('full mocks are listed in number order and best is the score, not the accuracy', () => {
+  const mock = (n) => ({ id: `m${n}`, exam_id: 'icg-cgcat', category: 'Mock', content_type: 'mock_full', title: `ICG CGCAT Full Mock ${n}`, is_free: n === 1, total_questions: 100, questions: [] });
+  renderIcg({
+    innerTab: 'mock',
+    initialFolder: 'full',
+    tests: [mock(10), mock(2), mock(1)],
+    attempts: [{ testId: 'm1', accuracy: 100, scorePct: 1 }],
+  });
+  const text = document.body.textContent;
+  expect(text.indexOf('Full Mock 1')).toBeLessThan(text.indexOf('Full Mock 2'));
+  expect(text.indexOf('Full Mock 2')).toBeLessThan(text.indexOf('Full Mock 10'));
+  expect(text).toMatch(/1%/);
+  expect(text).not.toMatch(/100%/);
+});
+
+it('a jump from the scorecard opens the blocks of that subject', () => {
+  const block = (id, subject, chapter) => ({ id, exam_id: 'icg-cgcat', category: 'Mock', content_type: 'block', block_number: 1, subject, chapter, title: `${chapter} — Set 1`, is_free: false, total_questions: 20, questions: [] });
+  renderIcg({
+    tests: [block('a', 'English', 'Cloze Test'), block('b', 'General Knowledge', 'Economy')],
+    externalJump: { examId: 'icg-cgcat', subject: 'General Knowledge', nonce: 1 },
+  });
+  expect(screen.getByText('Economy')).toBeTruthy();
+  expect(screen.queryByText('Cloze Test')).toBeNull();
+});

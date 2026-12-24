@@ -26,7 +26,7 @@ Follow `content-engine/README.md`. It holds the loop, prompts and SQL. Do not as
 
 - Exam: CGCAT Stage-I tentatively 16 Jan 2027. 100 MCQ, 120 min, +4/−1, 25 each in 4 sections.
 - App registry is updated to the official 4 sections / 60 chapters.
-- All 120 chapter sets are uploaded, 119 live. Draft waiting for the owner: Art & Culture Set 2.
+- All 120 chapter sets are live (2,400 questions).
   Next: full mocks (8 × 100 Q, `content-engine/types/full-mock.md`), none made yet.
   `docs/PROGRESS.md` has the detail; the database is the truth.
 - The first 100 sets were re-checked on 2026-12-23 and corrected in the database (Hindi solutions only compared with the
@@ -34,8 +34,14 @@ Follow `content-engine/README.md`. It holds the loop, prompts and SQL. Do not as
 - Plan targets: chapter sets by about 5 Jan, then mocks, PYQs, notes and flashcards by about 15 Jan (targets, not guarantees).
 - Short notes are single-language today; a Hindi toggle needs a code change.
 
+- System audit on 2026-12-24: app code, database rules and the Vercel deployment were checked, the bugs found were fixed,
+  and a dummy 100-question mock was run from start to scorecard in a browser. Only the ICG path was run this way.
+
 ## Open items
 
+- The full-mock pipeline is being agreed with the owner. Do not write mock questions before he approves it.
+- AFCAT (other tab): `afcat-figure-series-and-pattern-completion-set-1` says 5 questions in `total_questions` but has 10,
+  and no AFCAT set is free.
 - Asked the owner: 4 sets instead of 2 for the 9 tier-A chapters? Not answered yet; keep 2 until they say yes.
 - Asked the owner: make Set 1 of the other four of Chapters 1-5 free? The app promises it; only Percentage is free now.
 - The payment UPI ID is empty. The owner said (2026-12-24) he will enter it himself (Admin → Pass Manager) and is

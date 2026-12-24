@@ -19,6 +19,14 @@ describe('real Home screen', () => {
     expect(onStartTest).toHaveBeenCalledWith(free, 'timed');
   });
 
+  it('starts a set that is really free, not the first locked Set 1', () => {
+    const onStartTest = vi.fn();
+    const set = (id, is_free) => ({ id, exam_id: exam.id, content_type: 'block', block_number: 1, is_free });
+    render(<MissionCockpit appState={{ ...base, tests: [set('locked', false), set('free', true)] }} targetExam={exam} onStartTest={onStartTest} onOpenExam={() => {}} />);
+    fireEvent.click(document.querySelector('.hm-cta'));
+    expect(onStartTest.mock.calls[0][0].id).toBe('free');
+  });
+
   it('with zero content it is honest: no fake numbers, no Strong, CTA browses instead', () => {
     const onOpenExam = vi.fn();
     render(<MissionCockpit appState={base} targetExam={EXAMS[2]} onOpenExam={onOpenExam} onStartTest={() => {}} />);

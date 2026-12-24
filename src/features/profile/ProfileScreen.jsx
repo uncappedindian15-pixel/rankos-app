@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { getPassSettings, fetchMySubscription, openRazorpayCheckout } from '../../data/passService.js';
 import { subscriptionState } from '../../core/pass.js';
+import { mergeEffectiveSubscription } from '../../core/growth.js';
 import { isOwnerEmail } from '../../lib/supabase.ts';
 import { fetchTestLeaderboard, fetchTestRankStats } from '../../data/rankService.js';
 import { CharacterAvatar, findCharacterAvatar, resolveCharacterAvatarId } from '../../design-system/avatarBadges.jsx';
@@ -122,7 +123,7 @@ export function ProfileScreen({
     }
     setLbLoading(true);
     Promise.all([
-      fetchTestLeaderboard(leaderboardTest.id, 10),
+      fetchTestLeaderboard({ testId: leaderboardTest.id, limit: 10 }),
       fetchTestRankStats(leaderboardTest.id),
     ]).then(([rows, stats]) => {
       if (!alive) return;
@@ -153,7 +154,7 @@ export function ProfileScreen({
     return () => { alive = false; };
   }, [userId]);
 
-  const passState = subscriptionState(mySubscription);
+  const passState = subscriptionState(mergeEffectiveSubscription(mySubscription, user.proExpiresAt));
   const passActive = passState.status === 'active' || isOwnerEmail(user.email);
   const passMode = passSettings.mode || 'manual_upi';
 
@@ -476,10 +477,10 @@ export function ProfileScreen({
           </p>
         ) : (
           <div className="space-y-2">
-            {lbMyStats?.rank && (
+            {lbMyStats?.myRank && (
               <div className="rk-pill-gold px-3.5 py-2 rounded-[14px] text-xs font-mono-num font-extrabold flex items-center justify-between">
                 <span>Your Official Rank on {leaderboardTest.title}</span>
-                <span>#{lbMyStats.rank} · {lbMyStats.percentile ?? 0}%ile</span>
+                <span>#{lbMyStats.myRank}{lbMyStats.percentile !== null ? ` · ${lbMyStats.percentile}%ile` : ''}</span>
               </div>
             )}
             {lbRows.map((row, i) => (

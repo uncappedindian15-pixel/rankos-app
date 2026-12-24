@@ -52,7 +52,8 @@ export async function fetchTestRankStats(testId) {
   return {
     myRank: n(row.my_rank),
     totalFirstAttempts: n(row.total_1st_attempts) ?? 0,
-    percentile: n(row.percentile),
+    // With a handful of students the percentile only misleads (the sole topper gets "0th").
+    percentile: n(row.total_1st_attempts) >= 10 ? n(row.percentile) : null,
     avgScore: n(row.avg_score),
     topScore: n(row.top_score),
     avgTimeSec: n(row.avg_time_sec),

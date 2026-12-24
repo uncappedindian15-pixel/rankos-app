@@ -56,15 +56,15 @@ function bestAttemptFor(testId, attempts) {
   const list = (attempts || []).filter((a) => a.testId === testId);
   if (list.length === 0) return null;
   return list.reduce((best, a) => {
-    const acc = Number(a.accuracy ?? a.scorePct) || 0;
-    const bestAcc = Number(best?.accuracy ?? best?.scorePct) || 0;
-    return acc > bestAcc ? a : best;
+    const pct = Number(a.scorePct ?? a.accuracy) || 0;
+    const bestPct = Number(best?.scorePct ?? best?.accuracy) || 0;
+    return pct > bestPct ? a : best;
   }, list[0]);
 }
 
 function attemptPct(attempt) {
   if (!attempt) return null;
-  const v = Number(attempt.accuracy ?? attempt.scorePct);
+  const v = Number(attempt.scorePct ?? attempt.accuracy);
   return Number.isFinite(v) ? Math.round(v) : null;
 }
 
@@ -264,12 +264,17 @@ export function ExamWorkspace({
 
   useEffect(() => {
     if (!externalJump?.nonce) return;
+    if (externalJump.examId && externalJump.examId !== exam?.id) return;
     const p = externalJump.pillar || 'blocks';
     setPillar(p);
-    if (externalJump.subject) setSelectedSubject(externalJump.subject);
+    if (externalJump.subject) {
+      setSelectedSubject(externalJump.subject);
+      const paper = papers.find((x) => x.subjects?.includes(externalJump.subject));
+      if (paper) setPaperId(paper.id);
+    }
     if (externalJump.chapter) setSelectedChapter(externalJump.chapter);
     else if (p === 'blocks') setSelectedChapter(null);
-  }, [externalJump]);
+  }, [externalJump, exam?.id, papers]);
 
   useEffect(() => {
     if (!exam?.id) return;
@@ -297,8 +302,12 @@ export function ExamWorkspace({
   }, [tests, papers, activePaper]);
 
   const chapterTests = useMemo(() => paperTests.filter((t) => getMockType(t) === 'chapter'), [paperTests]);
-  const fullMocks = useMemo(() => paperTests.filter((t) => getMockType(t) === 'full'), [paperTests]);
-  const pyqTests = useMemo(() => paperTests.filter((t) => getMockType(t) === 'pyq'), [paperTests]);
+  const fullMocks = useMemo(
+    () => paperTests.filter((t) => getMockType(t) === 'full')
+      .sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'en', { numeric: true })),
+    [paperTests]
+  );
+  const pyqTests = useMemo(() => paperTests.filter((t) => t.category === 'PYQ'), [paperTests]);
 
   const registry = useMemo(() => {
     const raw = exam?.id ? getChapterRegistryForExam(exam.id) : null;
@@ -409,11 +418,10 @@ export function ExamWorkspace({
           </div>
 
           <AnimatedProgressRing
-            value={masteryPct}
+            percentage={masteryPct}
             size={62}
-            stroke={5}
-            color="#E6BE73"
-            label={`${masteryPct}%`}
+            strokeWidth={5}
+            label=""
           />
         </div>
 
@@ -916,7 +924,8 @@ function BlocksPillar({
             const list = byChapter.get(key) || [];
             const done = list.filter((t) => attempts.some((a) => a.testId === t.id)).length;
             const totalSlots = Math.max(setsPerChapter, list.length);
-            const hasFreeStarter = chapterNum <= 5;
+            // The planned rule (Chapters 1-5) only shows while a chapter has no sets; after that the sets decide.
+            const hasFreeStarter = list.length ? list.some((t) => isContentFree(t)) : chapterNum <= 5;
             const displayTitle = localizeChapter(ch, contentLang);
 
             return (
@@ -1085,10 +1094,11 @@ function PyqVault({
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           {list.map((t, idx) => {
-            const meta = parseShiftMeta(t.title);
+            const { shiftNum } = parseShiftMeta(t);
+            const type = subTab === 'full' ? 'pyq_full' : 'pyq_subject';
             const accessCtx = {
-              contentType: 'pyq_full',
-              content_type: 'pyq_full',
+              contentType: type,
+              content_type: type,
               itemNumber: idx + 1,
               pyq_number: idx + 1,
             };
@@ -1102,7 +1112,7 @@ function PyqVault({
                 isFree={free}
                 hasPass={hasPass}
                 contentLang={contentLang}
-                tags={[meta.year, meta.shift ? `Shift ${meta.shift}` : null, 'PYQ']}
+                tags={[t.year, shiftNum < 99 ? `Shift ${shiftNum}` : null, 'PYQ']}
                 onStart={(item, mode) => onStartTest?.({ ...item, ...accessCtx }, mode)}
                 onViewAttempt={onViewAttempt}
               />

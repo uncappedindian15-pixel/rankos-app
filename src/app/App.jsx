@@ -627,7 +627,7 @@ export default function App() {
   const [selectedExamId, setSelectedExamId] = useState(null);
   const [examInnerTab, setExamInnerTab] = useState('mock');
   const [examInitialFolder, setExamInitialFolder] = useState(null);
-  const [workspaceJump, setWorkspaceJump] = useState(null); // {examId, subject, slug, at} — Scorecard radar deep-link
+  const [workspaceJump, setWorkspaceJump] = useState(null); // {examId, subject, nonce} — Scorecard radar deep-link
 
   const [activeNoteId, setActiveNoteId] = useState(null);
   const [showAvatarPicker, setShowAvatarPicker] = useState(false);
@@ -1249,6 +1249,7 @@ export default function App() {
   // inherit an old exam child, note reader, modal, or scorecard state.
   const resetSubviewState = useCallback(() => {
     setSelectedExamId(null);
+    setWorkspaceJump(null);
     setExamInitialFolder(null);
     setExamInnerTab('mock');
     setActiveNoteId(null);
@@ -1429,7 +1430,7 @@ export default function App() {
     if (appState.user) void dbService.syncNoteProgress({ noteId, revised: !wasRevised });
   };
 
-  const handleJumpToChapterBlocks = useCallback((examId, subjectName, chapterSlug = null) => {
+  const handleJumpToChapterBlocks = useCallback((examId, subjectName) => {
     if (!examId) return;
     setScorecardAttempt(null);
     setSpecialView(null);
@@ -1437,7 +1438,7 @@ export default function App() {
     setActiveTab('practice');
     setExamInnerTab('mock');
     setExamInitialFolder('chapter');
-    setWorkspaceJump({ examId, subject: subjectName || null, slug: chapterSlug, at: Date.now() });
+    setWorkspaceJump({ examId, subject: subjectName || null, nonce: Date.now() });
   }, []);
 
   const handleCompleteTest = async (attemptObj) => {
@@ -1446,7 +1447,8 @@ export default function App() {
     const sessionAttemptDbId = activeSession?.attemptDbId ?? null;
     const curWeek = getISOWeekKey();
     const catalogTest = appState.tests.find((t) => t.id === attemptObj.testId) || activeSession?.test;
-    const verifiedQuestions = Array.isArray(attemptObj.questions) ? attemptObj.questions : [];
+    const verifiedQuestions = Array.isArray(attemptObj.questions) ? attemptObj.questions : (activeSession?.test?.questions || []);
+    // A catalog refresh during a long paper drops loaded questions, so fall back to the running session.
     const matchedTest = catalogTest && catalogTest.questions?.some((q) => Number.isInteger(q?.correct_index))
       ? catalogTest
       : verifiedQuestions.length > 0
@@ -1474,8 +1476,8 @@ export default function App() {
         key,
         testId: matchedTest.id,
         examId: matchedTest.exam_id,
-        subject: matchedTest.subject || 'General',
-        topic: matchedTest.topic || matchedTest.subject || 'General',
+        subject: extractQuestionSubject(q, matchedTest.subject || 'General'),
+        topic: matchedTest.topic || extractQuestionSubject(q, 'General'),
         question: q,
         savedAt: Date.now(),
         intervalDays: 1,
@@ -1851,7 +1853,7 @@ export default function App() {
     showTargetPicker ||
     legalModal ||
     showIosInstallModal ||
-    installSheetOpen
+    (installSheetOpen && !activeSession)
   );
 
   // One history level represents one visible surface, not every piece of
@@ -1898,7 +1900,7 @@ export default function App() {
       setShowIosInstallModal(false);
       return true;
     }
-    if (installSheetOpen) {
+    if (installSheetOpen && !activeSession) {
       dismissInstallSheet();
       return true;
     }
@@ -3044,7 +3046,7 @@ export default function App() {
       />
 
       <InstallSheet
-        open={installSheetOpen}
+        open={installSheetOpen && !activeSession}
         isDark={isDark}
         isIos={isIosDevice}
         hasPrompt={installPromptReady}
@@ -3067,8 +3069,8 @@ export default function App() {
         getTestQuestionCount={getTestQuestionCount}
         onJumpExam={(examId) => openExamSurface(examId, 'mock')}
         onJumpChapter={(examId, subject, slug) => {
-          setWorkspaceJump({ examId, subject, slug, at: Date.now() });
           openExamSurface(examId, 'mock', 'chapter');
+          setWorkspaceJump({ examId, subject, chapter: slug, nonce: Date.now() });
         }}
         onStartTest={(test, mode) => startTestSession(test, mode, 'home')}
         onJumpTool={openPowerTool}
