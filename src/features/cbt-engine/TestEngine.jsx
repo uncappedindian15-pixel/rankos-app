@@ -18,7 +18,7 @@ import {
   XCircle
 } from 'lucide-react';
 import { playChime, playSoftTap, playSuccess, playTick } from '../../shared/sound.js';
-import { RichMathText, getBilingualText } from '../../shared/content.jsx';
+import { QuestionFigure, RichMathText, getBilingualText } from '../../shared/content.jsx';
 import { ENGLISH_ONLY_PAPER_NOTE } from '../../core/exams.js';
 import { extractQuestionSubject, getEffectiveMarking, formatCount } from '../../shared/testUtils';
 import { offlineCache, ACTIVE_TEST_KEY } from '../../services/offlineCache';
@@ -778,13 +778,7 @@ export function TestEngineScreen({
               style={{ fontSize: `${15 * fontScale}px`, lineHeight: lang === 'hi' ? 1.72 : 1.56 }}
             >
               <RichMathText text={currentQ.question[lang] || currentQ.question.en} />
-              {currentQ.image_url && (
-                <img
-                  src={currentQ.image_url}
-                  alt="Question diagram"
-                  className="max-h-60 rounded-rk-sm border border-[var(--rk-border-strong)] object-contain bg-white p-2"
-                />
-              )}
+              <QuestionFigure src={currentQ.image_url} />
             </div>
 
             {/* Options — Large Min 52px Tap Targets, KaTeX Overflow Safe */}

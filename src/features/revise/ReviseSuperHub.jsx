@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { playChime, playSoftTap, playSuccess, playTick } from '../../shared/sound.js';
 import { SculptedEmptyState } from '../../design-system/primitives.jsx';
-import { RichMathText, getBilingualText } from '../../shared/content.jsx';
+import { QuestionFigure, RichMathText, getBilingualText } from '../../shared/content.jsx';
 import { formatCount, formatDayCount } from '../../shared/testUtils';
 import { CatalogEmptyState } from '../../design-system/primitives.jsx';
 import { localizeSubject, localizeChapter } from '../../core/chapterHindi.js';
@@ -291,9 +291,12 @@ export function ReviseSuperHub({
                         </span>
                       </div>
 
-                      <p className="rk-body-lg font-bold min-w-0 overflow-x-auto">
-                        <RichMathText text={item.question.question[vaultLang] || item.question.question.en} />
-                      </p>
+                      <div className="rk-body-lg font-bold min-w-0 overflow-x-auto space-y-3">
+                        <p className="whitespace-pre-line">
+                          <RichMathText text={item.question.question[vaultLang] || item.question.question.en} />
+                        </p>
+                        <QuestionFigure src={item.question.image_url} />
+                      </div>
 
                       <div className="pill-coral rounded-rk-sm p-3 rk-caption font-semibold flex items-start gap-2">
                         <AlertTriangle size={15} className="shrink-0 mt-0.5" />

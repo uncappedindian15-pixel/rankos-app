@@ -30,7 +30,7 @@ import { templateToString } from './adminTemplates.js';
 import { EXAMS } from '../../core/exams.js';
 import { applyNoteAccessOverrides } from '../../core/noteBulk.js';
 import { getAdminExamOptions } from './adminExamOptions.js';
-import { RichMathText, getBilingualText } from '../../shared/content.jsx';
+import { QuestionFigure, RichMathText, getBilingualText } from '../../shared/content.jsx';
 import { playTick } from '../../shared/sound.js';
 import { computeUserLevelStats, getLocalDateKey, getTestQuestionCount } from '../../shared/testUtils';
 
@@ -1092,7 +1092,8 @@ export function OwnerAdminStudio({
                       </div>
                       {previewQs.map((q, idx) => (
                         <div key={q.id} className={`p-3.5 rounded-2xl border space-y-2 ${isDark ? 'bg-slate-900/50 border-slate-700' : 'bg-white/75 border-white'}`}>
-                          <p className="text-xs font-bold">Q{idx + 1}. <RichMathText text={q.question[previewLang]} /></p>
+                          <p className="text-xs font-bold whitespace-pre-line">Q{idx + 1}. <RichMathText text={q.question[previewLang]} /></p>
+                          <QuestionFigure src={q.image_url} />
                           <div className="grid grid-cols-2 gap-1.5">
                             {q.options[previewLang].map((o, oi) => (
                               <div key={oi} className={`text-[11px] px-2.5 py-1.5 rounded-xl font-semibold ${oi === q.correct_index ? 'pill-mint' : isDark ? 'bg-slate-800' : 'bg-slate-100'}`}>

@@ -4,7 +4,7 @@ import { Bookmark, BookmarkCheck, CheckCircle2, ChevronLeft, LayoutGrid, List, R
 import { AnimatedProgressRing } from '../../design-system/primitives.jsx';
 import { playChime, playSoftTap, playTick } from '../../shared/sound.js';
 import { dbService } from '../../services/backend';
-import { RichMathText, getBilingualText } from '../../shared/content.jsx';
+import { QuestionFigure, RichMathText, getBilingualText } from '../../shared/content.jsx';
 import { extractQuestionSubject, getEffectiveMarking, formatCount } from '../../shared/testUtils';
 import { timeBuckets as computeTimeBuckets, chapterRadar as computeRadar, cutoffVerdict, overtimeThresholdSec, TIME_BUCKET_META } from '../../core/rank.js';
 import { fetchTestRankStats } from '../../data/rankService.js';
@@ -305,8 +305,13 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
     testHasAnswerKeys ? testQuestions : attemptQuestions.length > 0 ? attemptQuestions : testQuestions
   ));
   const [loadingSolutions, setLoadingSolutions] = useState(false);
+  const [solutionsFailed, setSolutionsFailed] = useState(false);
+  const [solutionsRetry, setSolutionsRetry] = useState(0);
 
   useEffect(() => {
+    // A cancelled fetch never clears its own flags, so reset them on every run.
+    setLoadingSolutions(false);
+    setSolutionsFailed(false);
     if (testHasAnswerKeys && testQuestions.length > 0) {
       setLoadedQuestions(testQuestions);
       return;
@@ -322,12 +327,15 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
     dbService.fetchTestQuestions(attempt.testId, payloadVersion).then((qs) => {
       if (!active) return;
       if (Array.isArray(qs) && qs.length > 0) setLoadedQuestions(qs);
+      else setSolutionsFailed(true);
       setLoadingSolutions(false);
     });
     return () => { active = false; };
-  }, [attempt?.testId, attemptQuestions, test, testHasAnswerKeys, testQuestions]);
+  }, [attempt?.testId, attemptQuestions, test, testHasAnswerKeys, testQuestions, solutionsRetry]);
 
   const questions = loadedQuestions;
+  // Filters must not renumber questions: Q7 stays Q7 in the Wrong tab.
+  const questionNumbers = useMemo(() => new Map(questions.map((q, i) => [q.id, i + 1])), [questions]);
   const subjectBreakdown = useMemo(() => {
     if (!questions || questions.length === 0) return [];
     const mk = {
@@ -446,8 +454,11 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
       const qid = mm.question?.id ?? String(mm.key || '').split('__').pop();
       if (qid) ids.add(qid);
     });
+    // Drill questions keep the key of their source test, so also match by key.
+    const savedKeys = new Set((mistakes || []).map((mm) => mm.key));
+    questions.forEach((q) => { if (savedKeys.has(questionKey(test?.id, q))) ids.add(q.id); });
     return ids;
-  }, [attempt, mistakes, test?.id]);
+  }, [attempt, mistakes, questions, test?.id]);
 
   const filteredQs = questions.filter((q) => {
     const sel = answers[q.id];
@@ -891,13 +902,16 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                 </div>
 
                 <div className={viewMode === 'grid' ? 'grid sm:grid-cols-2 gap-3.5' : 'rk-scroll-list space-y-3.5'}>
-                  {filteredQs.map((q, idx) => {
+                  {filteredQs.map((q) => {
                     const sel = answers[q.id];
                     const isCorrect = sel === q.correct_index;
                     const isSkipped = sel === undefined || sel === null;
                     const key = questionKey(test.id, q);
                     const isSaved = mistakes.some((m) => m.key === key);
                     const qTime = questionTimes?.[q.id];
+                    const reattemptPick = reattemptPicks[q.id];
+                    // Answer and solution stay hidden until the student picks again.
+                    const reattempting = Boolean(reattemptOpen[q.id]) && reattemptPick === undefined;
 
                     return (
                       <div key={q.id} className="rk-surface p-4 sm:p-5 space-y-3.5">
@@ -936,36 +950,41 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                           </button>
                         </div>
 
-                        <p className="rk-body-lg font-bold min-w-0 overflow-x-auto">
-                          <span className="font-mono-num text-[var(--rk-muted)] mr-1.5">{idx + 1}.</span>
-                          <RichMathText text={q.question[lang] || q.question.en} />
-                        </p>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          {(q.options[lang] || q.options.en).map((opt, oIdx) => {
-                            const right = oIdx === q.correct_index;
-                            const picked = oIdx === sel;
-                            return (
-                              <div
-                                key={oIdx}
-                                className={`px-3.5 py-2.5 rounded-rk-sm rk-body font-semibold flex items-center justify-between gap-2 border ${
-                                  right
-                                    ? 'pill-mint'
-                                    : picked
-                                      ? 'pill-coral'
-                                      : 'bg-[var(--rk-surface-2)] border-[var(--rk-border)] text-[var(--rk-ink-2)]'
-                                }`}
-                              >
-                                <span className="min-w-0 flex-1 overflow-x-auto">
-                                  <span className="font-mono-num font-bold mr-1.5">{String.fromCharCode(65 + oIdx)}.</span>
-                                  <RichMathText text={opt} />
-                                </span>
-                                {right && <CheckCircle2 size={16} className="shrink-0" />}
-                                {picked && !right && <XCircle size={16} className="shrink-0" />}
-                              </div>
-                            );
-                          })}
+                        <div className="rk-body-lg font-bold min-w-0 overflow-x-auto space-y-3">
+                          <p className="whitespace-pre-line">
+                            <span className="font-mono-num text-[var(--rk-muted)] mr-1.5">{questionNumbers.get(q.id)}.</span>
+                            <RichMathText text={q.question[lang] || q.question.en} />
+                          </p>
+                          <QuestionFigure src={q.image_url} />
                         </div>
+
+                        {!reattempting && (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            {(q.options[lang] || q.options.en).map((opt, oIdx) => {
+                              const right = oIdx === q.correct_index;
+                              const picked = oIdx === sel;
+                              return (
+                                <div
+                                  key={oIdx}
+                                  className={`px-3.5 py-2.5 rounded-rk-sm rk-body font-semibold flex items-center justify-between gap-2 border ${
+                                    right
+                                      ? 'pill-mint'
+                                      : picked
+                                        ? 'pill-coral'
+                                        : 'bg-[var(--rk-surface-2)] border-[var(--rk-border)] text-[var(--rk-ink-2)]'
+                                  }`}
+                                >
+                                  <span className="min-w-0 flex-1 overflow-x-auto">
+                                    <span className="font-mono-num font-bold mr-1.5">{String.fromCharCode(65 + oIdx)}.</span>
+                                    <RichMathText text={opt} />
+                                  </span>
+                                  {right && <CheckCircle2 size={16} className="shrink-0" />}
+                                  {picked && !right && <XCircle size={16} className="shrink-0" />}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
 
                         {!isCorrect && (
                           <div className="space-y-2">
@@ -974,13 +993,13 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                                 <p className="rk-caption font-bold text-[var(--rk-muted)]">Reattempt — pick again. This never changes your official 1st-attempt score.</p>
                                 <div className="grid grid-cols-2 gap-2" role="group" aria-label="Reattempt options">
                                   {(q.options[lang] || q.options.en).map((opt, oIdx) => {
-                                    const picked = reattemptPicks[q.id] === oIdx;
+                                    const picked = reattemptPick === oIdx;
                                     const right = oIdx === q.correct_index;
                                     return (
                                       <button
                                         key={oIdx}
                                         type="button"
-                                        disabled={picked}
+                                        disabled={!reattempting}
                                         aria-pressed={picked}
                                         onClick={() => { playTick(); setReattemptPicks((prev) => ({ ...prev, [q.id]: oIdx })); if (right) playChime(); }}
                                         className={`rk-focus-ring min-h-[48px] px-3 py-2 rounded-rk-sm rk-body font-semibold text-left border ${picked ? (right ? 'pill-mint' : 'pill-coral') : 'rk-btn-secondary'}`}
@@ -991,9 +1010,18 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                                     );
                                   })}
                                 </div>
-                                {reattemptPicks[q.id] !== undefined && (
-                                  <p className={`rk-caption font-bold ${reattemptPicks[q.id] === q.correct_index ? 'text-[var(--rk-success-ink)]' : 'text-[var(--rk-danger-ink)]'}`}>
-                                    {reattemptPicks[q.id] === q.correct_index
+                                {reattempting && (
+                                  <button
+                                    type="button"
+                                    onClick={() => { playTick(); setReattemptOpen((prev) => ({ ...prev, [q.id]: false })); }}
+                                    className="rk-focus-ring min-h-[44px] px-2 rk-caption font-bold underline text-[var(--rk-muted)]"
+                                  >
+                                    Show solution
+                                  </button>
+                                )}
+                                {reattemptPick !== undefined && (
+                                  <p className={`rk-caption font-bold ${reattemptPick === q.correct_index ? 'text-[var(--rk-success-ink)]' : 'text-[var(--rk-danger-ink)]'}`}>
+                                    {reattemptPick === q.correct_index
                                       ? 'Correct on reattempt — recovery locked in. Official rank still uses your 1st attempt.'
                                       : 'Not quite — read the solution below, then drill it from the Mistake Vault.'}
                                   </p>
@@ -1011,26 +1039,30 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                           </div>
                         )}
 
-                        <div className="pill-mint rounded-rk-sm p-3.5 space-y-1">
-                          <p className="rk-caption font-bold">{lang === 'hi' ? 'ट्रिक और सीधा उत्तर' : 'Quick Trick & Answer'}</p>
-                          <p className="rk-body font-medium min-w-0 overflow-x-auto">
-                            <RichMathText text={getBilingualText(q.solution.short_trick, lang)} />
-                          </p>
-                        </div>
+                        {!reattempting && (
+                          <>
+                            <div className="pill-mint rounded-rk-sm p-3.5 space-y-1">
+                              <p className="rk-caption font-bold">{lang === 'hi' ? 'ट्रिक और सीधा उत्तर' : 'Quick Trick & Answer'}</p>
+                              <p className="rk-body font-medium min-w-0 overflow-x-auto">
+                                <RichMathText text={getBilingualText(q.solution.short_trick, lang)} />
+                              </p>
+                            </div>
 
-                        <div className="rk-sol-blue rounded-rk-sm p-3.5 space-y-1">
-                          <p className="rk-caption font-bold">{lang === 'hi' ? 'विस्तृत हल' : 'Detailed Solution'}</p>
-                          <p className="rk-body min-w-0 overflow-x-auto whitespace-pre-line">
-                            <RichMathText text={getBilingualText(q.solution.detailed, lang)} />
-                          </p>
-                        </div>
+                            <div className="rk-sol-blue rounded-rk-sm p-3.5 space-y-1">
+                              <p className="rk-caption font-bold">{lang === 'hi' ? 'विस्तृत हल' : 'Detailed Solution'}</p>
+                              <p className="rk-body min-w-0 overflow-x-auto whitespace-pre-line">
+                                <RichMathText text={getBilingualText(q.solution.detailed, lang)} />
+                              </p>
+                            </div>
 
-                        <div className="pill-coral rounded-rk-sm p-3.5 space-y-1">
-                          <p className="rk-caption font-bold">{lang === 'hi' ? 'सामान्य परीक्षा जाल' : 'Common Exam Trap'}</p>
-                          <p className="rk-body font-medium min-w-0 overflow-x-auto">
-                            <RichMathText text={getBilingualText(q.solution.exam_trap, lang)} />
-                          </p>
-                        </div>
+                            <div className="pill-coral rounded-rk-sm p-3.5 space-y-1">
+                              <p className="rk-caption font-bold">{lang === 'hi' ? 'सामान्य परीक्षा जाल' : 'Common Exam Trap'}</p>
+                              <p className="rk-body font-medium min-w-0 overflow-x-auto">
+                                <RichMathText text={getBilingualText(q.solution.exam_trap, lang)} />
+                              </p>
+                            </div>
+                          </>
+                        )}
                       </div>
                     );
                   })}
@@ -1053,7 +1085,21 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                     </div>
                   )}
 
-                  {!loadingSolutions && filteredQs.length === 0 && (
+                  {solutionsFailed && (
+                    <div className="rk-surface p-8 text-center space-y-3" role="alert">
+                      <p className="rk-body font-bold">Solutions could not be loaded</p>
+                      <p className="rk-caption text-[var(--rk-muted)]">Check your internet connection, then try again.</p>
+                      <button
+                        type="button"
+                        onClick={() => { playTick(); setSolutionsRetry((n) => n + 1); }}
+                        className="rk-btn-primary rk-focus-ring min-h-[44px] px-4 rounded-full rk-caption font-bold"
+                      >
+                        Try again
+                      </button>
+                    </div>
+                  )}
+
+                  {!loadingSolutions && !solutionsFailed && filteredQs.length === 0 && (
                     <div className="rk-surface p-8 text-center space-y-1">
                       <p className="rk-body font-bold">No {filter.toLowerCase()} questions in this attempt</p>
                       <p className="rk-caption text-[var(--rk-muted)]">Switch filter tabs above to inspect other questions.</p>
