@@ -16,7 +16,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 5 | Physics in Everyday Life | physics-in-everyday-life | - | - | - | - | - | - |
 | 6 | Chemistry in Daily Life | chemistry-in-daily-life | - | - | - | - | - | - |
 | 7 | Biology & Environment | biology-environment | - | - | - | - | - | - |
-| 8 | Current Affairs | current-affairs | - | - | - | - | - | - |
+| 8 | Current Affairs | current-affairs | draft | draft | - | - | - | - |
 | 9 | Defence Knowledge | defence-knowledge | live | live | - | - | - | - |
 | 10 | Sports, Awards & Books | sports-awards-books | live | live | - | - | - | - |
 | 11 | Static GK | static-gk | - | - | - | - | - | - |
@@ -158,3 +158,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
   stored text matches the checked copy.
 - 2026-12-24: the solution page now shows `image_url` figures (PR #108, merged), so the earlier note on Syllogism & Venn
   Diagrams no longer applies.
+- 2026-12-24: Current Affairs Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because it is not the
+  first chapter of its subject). The tested facts were checked by web search on 23-24 December 2026 (an official source or
+  two independent ones). Verifier `problems = null` for both; stored text matches the checked copy. Recheck in January:
+  UN Caretaker Secretary-General, DRDO Chairman, India-EU trade agreement status.
