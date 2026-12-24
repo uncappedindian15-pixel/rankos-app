@@ -71,7 +71,7 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 54 | Art, Culture, Dance, Religion & Heritage | art-culture-dance-religion-and-heritage | - | gk | - | - | - | - |
 | 55 | Sports | sports | draft | gk | 25 | 7/7 | 17/20 | 2026-12-24 |
 | 56 | Awards, Books, Authors & Entertainment | awards-books-authors-and-entertainment | - | gk | - | - | - | - |
-| 57 | Defence, Wars & Coast Guard | defence-wars-and-coast-guard | - | gk | - | - | - | - |
+| 57 | Defence, Wars & Coast Guard | defence-wars-and-coast-guard | draft | gk | 25 | 7/7 | 22/27 | 2026-12-24 |
 | 58 | National Symbols, Facts & Personalities | national-symbols-facts-and-personalities | - | gk | - | - | - | - |
 | 59 | Discoveries & Science-Tech | discoveries-and-science-tech | - | gk | - | - | - | - |
 | 60 | Current Affairs | current-affairs | draft | gk | 25 | 8/8 | 8/25 | 2026-12-24 |
