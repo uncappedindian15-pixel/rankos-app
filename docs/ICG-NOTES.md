@@ -12,7 +12,7 @@ The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). P
 |---|---|---|---|---|---|
 | 1 | Reading Comprehension | reading-comprehension | live | 60/67 | reading-comprehension |
 | 2 | Cloze Test | cloze-test | live | 52/86 | cloze-test |
-| 3 | Vocabulary & Usage of Words | vocabulary-and-usage-of-words | - | - | homonyms-and-confused-words |
+| 3 | Vocabulary & Usage of Words | vocabulary-and-usage-of-words | draft | - | homonyms-and-confused-words |
 | 4 | Synonyms & Antonyms | synonyms-and-antonyms | live | 75/96 | vocabulary-synonyms-antonyms |
 | 5 | Idioms & Phrases | idioms-and-phrases | live | 59/79 | idioms-phrases |
 | 6 | One-Word Substitution | one-word-substitution | draft | 48/49 | one-word-substitution |
@@ -47,15 +47,15 @@ The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). P
 | 35 | Acids, Bases & Salts | acids-bases-and-salts | draft | - | chemistry-in-daily-life |
 | 36 | Metals & Non-Metals | metals-and-non-metals | - | - | chemistry-in-daily-life |
 | 37 | Carbon Compounds | carbon-compounds | - | - | chemistry-in-daily-life |
-| 38 | Food, Nutrition & Health | food-nutrition-and-health | - | - | biology-environment |
+| 38 | Food, Nutrition & Health | food-nutrition-and-health | draft | - | biology-environment |
 | 39 | Human Physiology | human-physiology | live | 50/51 | biology-environment |
-| 40 | Diseases | diseases | - | - | biology-environment |
+| 40 | Diseases | diseases | draft | - | biology-environment |
 | 41 | Basic Computer Science | basic-computer-science | - | - | - |
 | 42 | Algebra | algebra | - | - | algebra-equations |
 | 43 | Basic Trigonometry | basic-trigonometry | draft | - | heights-and-distances |
 | 44 | Geometry | geometry | draft | 58/58 | - |
 | 45 | Statistics | statistics | draft | - | probability-and-statistics |
-| 46 | Probability & Set Theory | probability-and-set-theory | - | - | probability-and-statistics |
+| 46 | Probability & Set Theory | probability-and-set-theory | draft | - | probability-and-statistics |
 | 47 | Ancient & Medieval History | ancient-and-medieval-history | live | 67/67 | indian-history |
 | 48 | Modern History & Freedom Movement | modern-history-and-freedom-movement | draft | 56/58 | indian-history |
 | 49 | Indian Geography | indian-geography | draft | 54/57 | indian-geography |
