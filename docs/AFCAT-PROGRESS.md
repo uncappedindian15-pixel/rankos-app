@@ -51,7 +51,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 30 | Ratio, Age & Averages | ratio-age-averages | live | live | - | - | - | - |
 | 31 | Time, Speed, Distance & Work | time-speed-distance-work | live | live | - | - | - | - |
 | 32 | Algebra & Equations | algebra-equations | - | - | - | - | - | - |
-| 33 | Simple & Compound Interest | simple-compound-interest | - | - | - | - | - | - |
+| 33 | Simple & Compound Interest | simple-compound-interest | draft | draft | - | - | - | - |
 | 34 | Mensuration | mensuration | live | live | - | - | - | - |
 | 35 | Data Interpretation | data-interpretation | - | - | - | - | - | - |
 | 36 | Analogy & Classification | analogy-classification | live | live | - | - | - | - |
