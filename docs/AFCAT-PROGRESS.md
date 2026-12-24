@@ -64,7 +64,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 43 | Heights & Distances | heights-and-distances | - | - | - | - | - | - |
 | 44 | Direction Sense & Order-Ranking | direction-sense-and-order-ranking | live | live | - | - | - | - |
 | 45 | Syllogism & Venn Diagrams | syllogism-and-venn-diagrams | live | live | - | - | - | - |
-| 46 | Clocks & Calendars | clocks-and-calendars | - | - | - | - | - | - |
+| 46 | Clocks & Calendars | clocks-and-calendars | draft | draft | - | - | - | - |
 
 ## Military Aptitude Test
 
@@ -176,3 +176,4 @@ ICG has its own tracker; nothing from AFCAT goes there.
   Set 1 and Set 2 (only on the owner's `afcat next`).
 - 2026-12-24: handoff State corrected to the database: 56 live, 2 draft at the time of the check (Science & Technology
   Set 1-2, uploaded earlier that day), not 0 draft as stated in the owner's message.
+- 2026-12-24: Clocks & Calendars Set 1 and Set 2 marked draft after the owner's `afcat next`. Both were already in Supabase as hidden drafts (20 questions each, is_published = false), and the verifier checks passed (`problems` null). Owner publishes. Total now: 56 live, 6 draft, 170 of 232 sets remaining. Next: Probability & Statistics Set 1 and Set 2 (only on the owner's `afcat next`).
