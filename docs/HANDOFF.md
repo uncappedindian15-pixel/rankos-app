@@ -11,11 +11,10 @@ Read `content-engine/AGENT-TIPS.md` before the first database call: it saves hou
 ## Exactly where work stopped (2026-12-24)
 
 - Nothing is half done. Everything made so far is in the database and merged to `main`.
-- **Next item: short notes 17-20 of 60**: `simple-and-compound-interest`, `force-gravitation-and-newtons-laws`,
-  `electricity-and-current`, `national-symbols-facts-and-personalities`. Then the other 40 notes, then 60 flashcard decks (0 made).
-- `node content-engine/next.mjs notes 4` prints these four tasks. Do not make the 16 finished notes again.
-- 12 notes are hidden and wait for the owner to publish: Synonyms, Cloze, Speed, Ratio, Sports, Current Affairs,
-  Ancient & Medieval History, Awards, Reading Comprehension, Time & Work, Human Physiology, Discoveries.
+- **Next item: short notes 21-24 of 60**: `geometry`, `number-system-decimals-lcm-and-hcf`, `one-word-substitution`,
+  `mensuration-and-volume`. Then the other 36 notes, then 60 flashcard decks (0 made).
+- `node content-engine/next.mjs notes 4` prints these four tasks. Do not make the 20 finished notes again.
+- Nothing is hidden now: the owner published all 20 finished notes (checked 24 Dec 2026); the tracker shows `live`.
 - The owner may say **"current affairs refresh"** 2-3 days before the exam: re-check the dated facts in the Current Affairs,
   Sports, Awards and Discoveries notes (web search), correct them in the database and raise `version`.
 
@@ -50,7 +49,7 @@ Read `content-engine/AGENT-TIPS.md` before the first database call: it saves hou
 - Plan targets: chapter sets by about 5 Jan, then mocks, PYQs, notes and flashcards by about 15 Jan (targets, not guarantees).
 - Short notes (now): one bilingual note per chapter, `docs/ICG-NOTES.md` is the tracker, `content-engine/types/short-notes.md` the prompt.
   Start with `node content-engine/next.mjs notes 4`. The reader (`src/features/study/NoteBody.jsx`) has an EN / Hindi switch.
-  The owner accepted the format and length of the pilot. 4 notes are live, 12 more are uploaded and hidden, 44 are left.
+  The owner accepted the format and length of the pilot. 20 notes are live, 40 are left.
   Notes are uploaded hidden; the owner publishes them. Raise `version` on every edit, because phones cache notes by version.
   Dated facts (posts, winners, hosts, space missions) in the Current Affairs, Sports, Awards and Discoveries notes were checked on 24 Dec 2026: check them again just before the exam.
 
