@@ -45,6 +45,9 @@ Working recipes and dead ends. Add a line when you lose time on something new. N
 - **The Hindi toggle reads `front.hi`, not the back.** Three formula decks went in with English-only fronts, looked fine in the
   deck file, and failed the S6 gate on every card. `check-cards.mjs` and `sql/verify-cards.sql` now share one rule: a `vocab`
   front may stay English, a `formula`/`gk` front must be asked in Hindi too, a back/hint always explains in Hindi.
+- **A current-affairs deck is not a news list.** The chapter's bank asks 25 dated 2026 items; a deck of institutions and
+  schemes answered 8 of them. Card the bank's own news items, but each one needs two dated sources before it earns a card —
+  the sports and current-affairs decks were built only on items checked against PIB, the service's own release or Wikipedia.
 - **The open-book column is a count, so count the bank.** Chapters carry 29-56 questions, not 40; the old `/40` rows were an
   assumption, and a vocab deck scores only the items it actually cards (idioms 1/39).
 - **Never type a deck with `\n` inside a write_file string.** The file ends up with a literal backslash-n, jsonb turns it into a

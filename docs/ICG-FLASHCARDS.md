@@ -74,4 +74,4 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 57 | Defence, Wars & Coast Guard | defence-wars-and-coast-guard | - | gk | - | - | - | - |
 | 58 | National Symbols, Facts & Personalities | national-symbols-facts-and-personalities | - | gk | - | - | - | - |
 | 59 | Discoveries & Science-Tech | discoveries-and-science-tech | - | gk | - | - | - | - |
-| 60 | Current Affairs | current-affairs | - | gk | - | - | - | - |
+| 60 | Current Affairs | current-affairs | draft | gk | 25 | 8/8 | 8/25 | 2026-12-24 |
