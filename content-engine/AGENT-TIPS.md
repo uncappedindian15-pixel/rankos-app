@@ -42,6 +42,11 @@ Working recipes and dead ends. Add a line when you lose time on something new. N
 4. Insert with `sql/insert-cards.sql`, compare the md5, then `sql/verify-cards.sql`, then `--mark-cards <slug> draft 25 <codes> <open>`.
 
 ## Flashcard gotchas (paid for already)
+- **The Hindi toggle reads `front.hi`, not the back.** Three formula decks went in with English-only fronts, looked fine in the
+  deck file, and failed the S6 gate on every card. `check-cards.mjs` and `sql/verify-cards.sql` now share one rule: a `vocab`
+  front may stay English, a `formula`/`gk` front must be asked in Hindi too, a back/hint always explains in Hindi.
+- **The open-book column is a count, so count the bank.** Chapters carry 29-56 questions, not 40; the old `/40` rows were an
+  assumption, and a vocab deck scores only the items it actually cards (idioms 1/39).
 - **Never type a deck with `\n` inside a write_file string.** The file ends up with a literal backslash-n, jsonb turns it into a
   real newline, and the md5 never matches while every card looks right. Write decks with `python3 - <<'PY'` and `json.dump`
   (a Python `"\n"` becomes a correct JSON escape). Compare the md5 with the row before moving on.

@@ -33,8 +33,14 @@ Deck total: 25 cards, English 1,500–5,200 characters.
 
 ## Order and coverage
 - Order by **how often we would ask it**, not by page order: the most-asked sub-type first, the exotic last.
-- Every sub-type code of the chapter gets cards, at least 2. Spread roughly by the sub-type's share of our 40
-  bank questions, but never leave a code with one card.
+- Every sub-type code of the chapter gets cards, at least 2. Spread roughly by the sub-type's share of the chapter's
+  own bank questions (29-56, counted from the bank, not assumed to be 40), but never leave a code with one card.
+- **Vocab decks card the bank's items first.** Word recall is item-specific: a card only answers a question if that word,
+  idiom or blank choice is on it. Take the tested items from the chapter's bank (S1) before adding anything exotic;
+  the idioms deck carded 25 good idioms and answered 1 of its 39 bank questions, the synonyms deck 4 of 56.
+- **Fronts speak both languages.** In a `formula` or `gk` deck every front that carries an English sentence also carries
+  its Hindi in `hi` — the reader's language toggle shows `front.hi`, and an English-only front is the S6 gate's "no Hindi".
+  Only a `vocab` deck's front stays English (the tested word), and only a language-neutral front may mirror `en`.
 - Mixed diet per deck: at least 12 **fact** cards (`DEF`/`NAME`/`VALUE`/`DATE`/`UNIT`/`FORMULA` — cold recall),
   at least 2 `TRAP` cards (the mistake our own distractors punish), and at most 15 `RULE` cards. A deck of nothing
   but rules is not recall.

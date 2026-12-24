@@ -6,17 +6,20 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 
 - **Category** is decided once, here: `formula` maths/numerical/physics, `vocab` English, `gk` the rest. Do not change it at task time.
 - **Codes** = sub-types of the chapter covered / total (from the machine gate). `Cards` = 25.
-- **Open book** = how many of the chapter's own 40 bank questions the deck alone answers.
+- **Open book** = how many of the chapter's own bank questions the deck alone answers / how many that chapter really has
+  (as of 2026-12-24 the chapters carry 29-56 questions, not a fixed 40). Two standards: **formula/gk** — a card's rule plus
+  the arithmetic the student does counts, a hint does not; **vocab** — the tested word, idiom or blank choice must itself be
+  on a card, because word recall is item-specific. The gap is the work: a vocab deck must card the bank's items first.
 - **Checked** = date the deck's facts were verified. Re-check these before the exam.
 - Order of work: most-asked chapter first (`node content-engine/next.mjs cards` = 12). 12 decks per batch, still one at a time.
 
 | # | Chapter | slug | Status | Category | Cards | Codes | Open book | Checked |
 |---|---|---|---|---|---|---|---|---|
 | 1 | Reading Comprehension | reading-comprehension | - | vocab | - | - | - | - |
-| 2 | Cloze Test | cloze-test | - | vocab | - | - | - | - |
+| 2 | Cloze Test | cloze-test | draft | vocab | 25 | 7/7 | 12/46 | 2026-12-24 |
 | 3 | Vocabulary & Usage of Words | vocabulary-and-usage-of-words | - | vocab | - | - | - | - |
-| 4 | Synonyms & Antonyms | synonyms-and-antonyms | draft | vocab | 25 | 2/2 | 24/40 | 2026-12-24 |
-| 5 | Idioms & Phrases | idioms-and-phrases | draft | vocab | 25 | 4/4 | 25/40 | 2026-12-24 |
+| 4 | Synonyms & Antonyms | synonyms-and-antonyms | draft | vocab | 25 | 2/2 | 4/56 | 2026-12-24 |
+| 5 | Idioms & Phrases | idioms-and-phrases | draft | vocab | 25 | 4/4 | 1/39 | 2026-12-24 |
 | 6 | One-Word Substitution | one-word-substitution | - | vocab | - | - | - | - |
 | 7 | Grammar & Parts of Speech | grammar-and-parts-of-speech | - | vocab | - | - | - | - |
 | 8 | Sentence Completion & Correction | sentence-completion-and-correction | - | vocab | - | - | - | - |
@@ -30,11 +33,11 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 16 | Spelling & Unscrambling | spelling-and-unscrambling | - | vocab | - | - | - | - |
 | 17 | Logical Reasoning | logical-reasoning | - | gk | - | - | - | - |
 | 18 | Number System, Decimals, LCM & HCF | number-system-decimals-lcm-and-hcf | - | formula | - | - | - | - |
-| 19 | Ratio, Proportion & Average | ratio-proportion-and-average | - | formula | - | - | - | - |
-| 20 | Percentage, Profit-Loss & Expenditure | percentage-profit-loss-and-expenditure | draft | formula | 25 | 8/8 | 16/40 | 2026-12-24 |
+| 19 | Ratio, Proportion & Average | ratio-proportion-and-average | draft | formula | 25 | 9/9 | 24/29 | 2026-12-24 |
+| 20 | Percentage, Profit-Loss & Expenditure | percentage-profit-loss-and-expenditure | draft | formula | 25 | 8/8 | 36/39 | 2026-12-24 |
 | 21 | Simple & Compound Interest | simple-and-compound-interest | - | formula | - | - | - | - |
 | 22 | Time & Work | time-and-work | - | formula | - | - | - | - |
-| 23 | Speed, Time & Distance | speed-time-and-distance | draft | formula | 25 | 8/8 | 25/40 | 2026-12-24 |
+| 23 | Speed, Time & Distance | speed-time-and-distance | draft | formula | 25 | 8/8 | 25/29 | 2026-12-24 |
 | 24 | Mensuration & Volume | mensuration-and-volume | - | formula | - | - | - | - |
 | 25 | Matter & Measurements | matter-and-measurements | - | formula | - | - | - | - |
 | 26 | Force, Gravitation & Newton's Laws | force-gravitation-and-newtons-laws | - | formula | - | - | - | - |

@@ -139,7 +139,27 @@ Deck 1: `icg-synonyms-and-antonyms-cards` (English, `vocab`).
 
 Two lessons went straight into `AGENT-TIPS.md`: `ON CONFLICT (exam_id, slug)` (slug alone fails with `42P10`), and the
 `verify-cards.sql` CTE must carry the task codes (else `42703`). The pilot also proved the S2 rule: carding our own set
-words before mock-only words lifted open book from 13/40 to 24/40 with no change in deck size.
+words before mock-only words lifted the open-book count with no change in deck size.
+
+### 9.1 Six decks later: what the gates caught (2026-12-24)
+
+| Deck | md5 (row) | Gate |
+|---|---|---|
+| synonyms (vocab, ch 4, free) | `7fed7aee969a25411cdff9cab7720c85` | null |
+| idioms (vocab, ch 5, free) | `25db246f3e41b0ecc74687f9bf964f51` | null |
+| cloze (vocab, ch 2, free) | `c7b124a15859af0fea71eb9d8c36fb2d` | null |
+| percentage (formula) | `af77ff5741491b5955a4a3857bcef3cc` | null |
+| speed (formula) | `f63ce1ca9d64a2d7a7b855d97f254c80` | null |
+| ratio (formula) | `b0a78b451a166ab0252cca59d99f6a46` | null |
+
+1. **A gate that only one tool knows is not a gate.** `check-cards.mjs` let an English front through in a `formula` deck, and
+   three decks went in with `front.hi == front.en` before the S6 gate failed all 75 cards. Both tools now carry the same rule,
+   and the rule is about what the reader sees: the Hindi toggle renders `front.hi`.
+2. **The open-book column had a made-up denominator.** "/40" was an assumption; the chapters hold 29-56 questions. The column is
+   now `answered / the chapter's real count`, judged by one stated standard per category, and the two vocab decks show the
+   lesson plainly: idioms 1/39, synonyms 4/56 — a word deck must card the bank's words.
+3. A 26-card deck and a four-card md5 drift both came from typing the row by hand. The insert payload is proof-read against the
+   deck file with the per-card hash, and the card count is taken before a line is written.
 
 ## 10. What this pipeline refuses to do
 
