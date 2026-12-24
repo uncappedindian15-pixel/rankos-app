@@ -32,9 +32,11 @@ app stay as they are for the other exams. No app code change.
   - Q51-59: printed twice (the first copy is used).
   - Q18, Q68: no correct option as printed.
   - Q80, Q82, Q90: old news that is no longer true or useful as a current question.
-  - Q95, Q96: the answer could not be confirmed from a reliable source.
-- Small wording changes so that only one answer is right (original GD numbers): 27, 29, 31, 35, 39, 44, 64, 66, 76, 81, 89, 92, 98.
-  In no. 89 one option was also replaced, because two printed options could be defended.
+  - Q95, Q96: the only answer source found was an exam-site key (95 C, 96 D); not confirmed elsewhere.
+- Wording changed from the GD paper (original numbers), mostly so that only one answer is right:
+  27, 29, 31, 35, 39, 44, 64, 66, 70, 76, 81, 85, 89, 92, 93, 98. In no. 89 option (d) was also replaced (SRBM could be defended).
+  No. 48 had the letter (C) printed twice; the four values are unchanged. Small grammar and spelling fixes are not listed.
+- Checked on 2026-12-24: all 100 questions, options, keys and the English and Hindi solutions were read after the upload.
 - Not checked: the test was not run in the app; the text was read from a mirror copy, not from the Coast Guard site.
 
 ## Open
