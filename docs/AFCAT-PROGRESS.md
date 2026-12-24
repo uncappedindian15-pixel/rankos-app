@@ -59,7 +59,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 38 | Number & Letter Series | number-letter-series | - | - | - | - | - | - |
 | 39 | Puzzles & Seating Arrangement | puzzles-seating-arrangement | - | - | - | - | - | - |
 | 40 | HCF, LCM, Decimals & Roots | hcf-lcm-decimals-and-roots | live | live | - | - | - | - |
-| 41 | Mixture & Alligation | mixture-and-alligation | - | - | - | - | - | - |
+| 41 | Mixture & Alligation | mixture-and-alligation | draft | draft | - | - | - | - |
 | 42 | Probability & Statistics | probability-and-statistics | - | - | - | - | - | - |
 | 43 | Heights & Distances | heights-and-distances | - | - | - | - | - | - |
 | 44 | Direction Sense & Order-Ranking | direction-sense-and-order-ranking | live | live | - | - | - | - |
