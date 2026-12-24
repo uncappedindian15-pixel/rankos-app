@@ -11,12 +11,16 @@ Read `content-engine/AGENT-TIPS.md` before the first database call: it saves hou
 ## Exactly where work stopped (2026-12-24)
 
 - Nothing is half done. Everything made so far is in the database and merged to `main`.
-- **Next item: short notes 25-28 of 60**: `modern-history-and-freedom-movement`, `indian-geography`,
-  `neighbours-countries-capitals-and-currencies`, `climate-and-environment`. Then the other 32 notes, then 60 flashcard decks (0 made).
-- `node content-engine/next.mjs notes 4` prints these four tasks. Do not make the 24 finished notes again.
-- **Four notes are hidden now** (`draft`, waiting for the owner to publish): `geometry` 58/58,
-  `number-system-decimals-lcm-and-hcf` 57/57, `one-word-substitution` 48/49, `mensuration-and-volume` 57/57
-  (open-book count from the tracker). The 20 older notes are `live`.
+- **Next item: short notes 29-32 of 60**: `economy`, `basic-trigonometry`, `constitution-and-polity`, `magnetism`.
+  Then the other 28 notes, then 60 flashcard decks (0 made).
+- `node content-engine/next.mjs notes 4` prints these four tasks. Do not make the 28 finished notes again.
+- **Eight notes are hidden now** (`draft`, waiting for the owner to publish): `geometry` 58/58,
+  `number-system-decimals-lcm-and-hcf` 57/57, `one-word-substitution` 48/49, `mensuration-and-volume` 57/57,
+  `modern-history-and-freedom-movement` 56/58, `indian-geography` 54/57,
+  `neighbours-countries-capitals-and-currencies` 43/49, `climate-and-environment` 49/50
+  (open-book counts from the tracker). The 20 older notes are `live`.
+- Dated facts to re-check before the exam: the `indian-geography` coastline figure (11,098.81 km, 2025 revision)
+  and the `climate-and-environment` line on COP31 at Antalya (November 2026, no Antalya Pact).
 - The owner may say **"current affairs refresh"** 2-3 days before the exam: re-check the dated facts in the Current Affairs,
   Sports, Awards and Discoveries notes (web search), correct them in the database and raise `version`.
 
