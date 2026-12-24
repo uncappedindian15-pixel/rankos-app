@@ -34,10 +34,10 @@ The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). P
 | 22 | Time & Work | time-and-work | live | 59/59 | time-speed-distance-work |
 | 23 | Speed, Time & Distance | speed-time-and-distance | live | 67/69 | time-speed-distance-work |
 | 24 | Mensuration & Volume | mensuration-and-volume | draft | 57/57 | mensuration |
-| 25 | Matter & Measurements | matter-and-measurements | - | - | physics-in-everyday-life |
+| 25 | Matter & Measurements | matter-and-measurements | draft | 9/9 | physics-in-everyday-life |
 | 26 | Force, Gravitation & Newton's Laws | force-gravitation-and-newtons-laws | live | 48/50 | physics-in-everyday-life |
-| 27 | Work, Energy & Power | work-energy-and-power | - | - | physics-in-everyday-life |
-| 28 | Heat & Temperature | heat-and-temperature | - | - | physics-in-everyday-life |
+| 27 | Work, Energy & Power | work-energy-and-power | draft | 8/8 | physics-in-everyday-life |
+| 28 | Heat & Temperature | heat-and-temperature | draft | 8/8 | physics-in-everyday-life |
 | 29 | Light | light | live | 48/51 | physics-in-everyday-life |
 | 30 | Sound & Waves | sound-and-waves | - | - | physics-in-everyday-life |
 | 31 | Electricity & Current | electricity-and-current | live | 47/50 | physics-in-everyday-life |
@@ -63,7 +63,7 @@ The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). P
 | 51 | Climate & Environment | climate-and-environment | draft | 49/50 | biology-environment |
 | 52 | Constitution & Polity | constitution-and-polity | draft | - | indian-polity-constitution |
 | 53 | Economy | economy | draft | - | indian-economy |
-| 54 | Art, Culture, Dance, Religion & Heritage | art-culture-dance-religion-and-heritage | - | - | art-and-culture |
+| 54 | Art, Culture, Dance, Religion & Heritage | art-culture-dance-religion-and-heritage | draft | 40/40 | art-and-culture |
 | 55 | Sports | sports | live | 60/60 | sports-awards-books |
 | 56 | Awards, Books, Authors & Entertainment | awards-books-authors-and-entertainment | live | 60/60 | sports-awards-books |
 | 57 | Defence, Wars & Coast Guard | defence-wars-and-coast-guard | live | 62/67 | defence-knowledge |
