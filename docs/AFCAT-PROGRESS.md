@@ -11,7 +11,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 |---|---|---|---|---|---|---|---|---|
 | 1 | Indian Polity & Constitution | indian-polity-constitution | - | - | - | - | - | - |
 | 2 | Indian Geography | indian-geography | - | - | - | - | - | - |
-| 3 | Indian History | indian-history | - | - | - | - | - | - |
+| 3 | Indian History | indian-history | draft | draft | - | - | - | - |
 | 4 | Indian Economy | indian-economy | - | - | - | - | - | - |
 | 5 | Physics in Everyday Life | physics-in-everyday-life | - | - | - | - | - | - |
 | 6 | Chemistry in Daily Life | chemistry-in-daily-life | - | - | - | - | - | - |
@@ -162,3 +162,6 @@ ICG has its own tracker; nothing from AFCAT goes there.
   first chapter of its subject). The tested facts were checked by web search on 23-24 December 2026 (an official source or
   two independent ones). Verifier `problems = null` for both; stored text matches the checked copy. Recheck in January:
   UN Caretaker Secretary-General, DRDO Chairman, India-EU trade agreement status.
+- 2026-12-24: Indian History Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because it is not the
+  first chapter of its subject). All facts are settled history; the dates, sessions and Acts easiest to mix up were
+  confirmed by web search. Verifier `problems = null` for both; stored text matches the checked copy.
