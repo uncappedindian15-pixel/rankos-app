@@ -32,7 +32,7 @@ Full mock (chapter sets are finished, so `next` means this): `node content-engin
 
 Short notes (sets and mocks are finished, so `next` means this): `node content-engine/next.mjs notes 4` prints the prompt and the tasks
 (`notes <slug>` = one chapter). Most asked chapters come first. Per note, one at a time: `sql/notes-questions.sql` → research →
-write → attack and open-book test → `sql/insert-notes.sql` → `sql/verify-notes.sql` until `problems` is null →
+write → attack and open-book test → `check-note.mjs` → `sql/insert-notes.sql` → `sql/verify-notes.sql` until `problems` is null →
 `node content-engine/next.mjs --mark-notes <slug> draft <answered/total>`. Tracker: `../docs/ICG-NOTES.md`.
 Fewer than 4 good notes is better than 4 rushed ones.
 
@@ -45,6 +45,8 @@ For `cards` / PYQ: read `core.md`, `exams/icg-cgcat.md`, the subject file and th
 - `subjects/`: four subject master prompts with a card for every chapter and set
 - `types/`: chapter set, full mock, PYQ, short notes, flashcards
 - `sql/`: upload and check templates
+- `check-note.mjs`: checks a note file before upload and prints the md5 the stored row must have
+- `AGENT-TIPS.md`: tool limits, dead ends and working recipes from earlier sessions
 - `../docs/ICG-BLUEPRINT.md`, `../docs/PROGRESS.md`: what to make and what is done
 
 A new exam later = one `exams/` file, subject files, its blueprint and progress table.

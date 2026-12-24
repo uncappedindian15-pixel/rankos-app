@@ -83,7 +83,9 @@ No honest trick → write the most direct way in one line.
 6. **Last section test**: compare the last section with the first. Same care, same detail.
 
 ## Step 6: Save and check
-1. Fill `sql/insert-notes.sql` (a copy outside the repo) and run it. The row is hidden; it never overwrites a published note.
+1. `node content-engine/check-note.mjs /tmp/n/<chapter-slug>.json "<codes>"` until it says `OK` (short form of `insert-notes.sql`, file outside the repo).
+   Then fill `sql/insert-notes.sql` (a copy outside the repo) and run it. The row is hidden; it never overwrites a published note.
+   Compare `md5(content_json::text)` with the md5 the checker printed: equal means nothing was lost on the way.
 2. Run `sql/verify-notes.sql` for the whole batch: `problems` must be null. Then read `english_words` (English inside Hindi) and remove what is not needed.
 3. Read the stored note once, both languages, as a student.
 4. `node content-engine/next.mjs --mark-notes <slug> draft <answered/total>`.
