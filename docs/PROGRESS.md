@@ -28,7 +28,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 14 | Analogy, Classification & Associative Ability | analogy-classification-and-associative-ability | live | live |
 | 15 | Spatial & Non-Verbal Ability | spatial-and-non-verbal-ability | live | live |
 | 16 | Spelling & Unscrambling | spelling-and-unscrambling | live | live |
-| 17 | Logical Reasoning | logical-reasoning | live | draft |
+| 17 | Logical Reasoning | logical-reasoning | live | live |
 | 18 | Number System, Decimals, LCM & HCF | number-system-decimals-lcm-and-hcf | live | live |
 | 19 | Ratio, Proportion & Average | ratio-proportion-and-average | live | live |
 | 20 | Percentage, Profit-Loss & Expenditure | percentage-profit-loss-and-expenditure | live | live |
@@ -41,15 +41,15 @@ The database is the source of truth; if this table disagrees, trust the database
 
 | # | Chapter | slug | Set 1 | Set 2 |
 |---|---|---|---|---|
-| 25 | Matter & Measurements | matter-and-measurements | draft | draft |
+| 25 | Matter & Measurements | matter-and-measurements | live | live |
 | 26 | Force, Gravitation & Newton's Laws | force-gravitation-and-newtons-laws | live | live |
-| 27 | Work, Energy & Power | work-energy-and-power | draft | draft |
-| 28 | Heat & Temperature | heat-and-temperature | draft | draft |
+| 27 | Work, Energy & Power | work-energy-and-power | live | live |
+| 28 | Heat & Temperature | heat-and-temperature | live | live |
 | 29 | Light | light | live | live |
 | 30 | Sound & Waves | sound-and-waves | draft | draft |
 | 31 | Electricity & Current | electricity-and-current | live | live |
 | 32 | Magnetism | magnetism | live | live |
-| 33 | Universe | universe | - | - |
+| 33 | Universe | universe | draft | draft |
 | 34 | Atomic Structure & Periodic Table | atomic-structure-and-periodic-table | - | - |
 | 35 | Acids, Bases & Salts | acids-bases-and-salts | live | live |
 | 36 | Metals & Non-Metals | metals-and-non-metals | - | - |
