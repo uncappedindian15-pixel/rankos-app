@@ -122,6 +122,18 @@ export function RichMathText({ text, className = '' }) {
   return <span className={`rk-math-safe ${className}`} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
+/** Figure attached to a question; renders nothing when the question has none. */
+export function QuestionFigure({ src }) {
+  if (!src) return null;
+  return (
+    <img
+      src={src}
+      alt="Question diagram"
+      className="max-h-60 max-w-full rounded-rk-sm border border-[var(--rk-border-strong)] object-contain bg-white p-2"
+    />
+  );
+}
+
 export function getBilingualText(value, lang = 'en') {
   if (typeof value === 'string') return value;
   if (value && typeof value === 'object') return value[lang] || value.en || value.hi || '';

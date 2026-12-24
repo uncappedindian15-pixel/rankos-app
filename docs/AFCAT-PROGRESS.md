@@ -17,8 +17,8 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 6 | Chemistry in Daily Life | chemistry-in-daily-life | - | - | - | - | - | - |
 | 7 | Biology & Environment | biology-environment | - | - | - | - | - | - |
 | 8 | Current Affairs | current-affairs | - | - | - | - | - | - |
-| 9 | Defence Knowledge | defence-knowledge | draft | draft | - | - | - | - |
-| 10 | Sports, Awards & Books | sports-awards-books | - | - | - | - | - | - |
+| 9 | Defence Knowledge | defence-knowledge | live | live | - | - | - | - |
+| 10 | Sports, Awards & Books | sports-awards-books | live | live | - | - | - | - |
 | 11 | Static GK | static-gk | - | - | - | - | - | - |
 | 12 | Science & Technology | science-technology | - | - | - | - | - | - |
 | 13 | Art & Culture | art-and-culture | - | - | - | - | - | - |
@@ -28,16 +28,16 @@ ICG has its own tracker; nothing from AFCAT goes there.
 
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
-| 15 | Grammar & Sentence Correction | grammar-sentence-correction | - | - | - | - | - | - |
-| 16 | Vocabulary: Synonyms & Antonyms | vocabulary-synonyms-antonyms | draft | draft | - | - | - | - |
-| 17 | Idioms & Phrases | idioms-phrases | - | - | - | - | - | - |
-| 18 | Para Jumbles | para-jumbles | - | - | - | - | - | - |
-| 19 | Reading Comprehension | reading-comprehension | - | - | - | - | - | - |
-| 20 | Cloze Test | cloze-test | - | - | - | - | - | - |
-| 21 | One-Word Substitution | one-word-substitution | - | - | - | - | - | - |
+| 15 | Grammar & Sentence Correction | grammar-sentence-correction | live | live | - | - | - | - |
+| 16 | Vocabulary: Synonyms & Antonyms | vocabulary-synonyms-antonyms | live | live | - | - | - | - |
+| 17 | Idioms & Phrases | idioms-phrases | draft | draft | - | - | - | - |
+| 18 | Para Jumbles | para-jumbles | draft | draft | - | - | - | - |
+| 19 | Reading Comprehension | reading-comprehension | live | live | - | - | - | - |
+| 20 | Cloze Test | cloze-test | live | live | - | - | - | - |
+| 21 | One-Word Substitution | one-word-substitution | live | live | - | - | - | - |
 | 22 | Spelling & Common Errors | spelling-common-errors | - | - | - | - | - | - |
 | 23 | Narration & Voice | narration-voice | - | - | - | - | - | - |
-| 24 | Sentence Completion | sentence-completion | draft | draft | - | - | - | - |
+| 24 | Sentence Completion | sentence-completion | live | live | - | - | - | - |
 | 25 | Verbal Analogy | verbal-analogy | - | - | - | - | - | - |
 | 26 | Sentence Improvement & Transformation | sentence-improvement-and-transformation | - | - | - | - | - | - |
 | 27 | Homonyms & Confused Words | homonyms-and-confused-words | - | - | - | - | - | - |
@@ -47,23 +47,23 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
 | 28 | Number System & Simplification | number-system-simplification | - | - | - | - | - | - |
-| 29 | Percentage, Profit & Loss | percentage-profit-loss | - | - | - | - | - | - |
+| 29 | Percentage, Profit & Loss | percentage-profit-loss | live | live | - | - | - | - |
 | 30 | Ratio, Age & Averages | ratio-age-averages | - | - | - | - | - | - |
-| 31 | Time, Speed, Distance & Work | time-speed-distance-work | draft | draft | - | - | - | - |
+| 31 | Time, Speed, Distance & Work | time-speed-distance-work | live | live | - | - | - | - |
 | 32 | Algebra & Equations | algebra-equations | - | - | - | - | - | - |
 | 33 | Simple & Compound Interest | simple-compound-interest | - | - | - | - | - | - |
 | 34 | Mensuration | mensuration | - | - | - | - | - | - |
 | 35 | Data Interpretation | data-interpretation | - | - | - | - | - | - |
-| 36 | Analogy & Classification | analogy-classification | - | - | - | - | - | - |
+| 36 | Analogy & Classification | analogy-classification | live | live | - | - | - | - |
 | 37 | Coding-Decoding & Blood Relations | coding-decoding-blood-relations | live | live | - | - | - | - |
 | 38 | Number & Letter Series | number-letter-series | - | - | - | - | - | - |
 | 39 | Puzzles & Seating Arrangement | puzzles-seating-arrangement | - | - | - | - | - | - |
-| 40 | HCF, LCM, Decimals & Roots | hcf-lcm-decimals-and-roots | - | - | - | - | - | - |
+| 40 | HCF, LCM, Decimals & Roots | hcf-lcm-decimals-and-roots | draft | draft | - | - | - | - |
 | 41 | Mixture & Alligation | mixture-and-alligation | - | - | - | - | - | - |
 | 42 | Probability & Statistics | probability-and-statistics | - | - | - | - | - | - |
 | 43 | Heights & Distances | heights-and-distances | - | - | - | - | - | - |
-| 44 | Direction Sense & Order-Ranking | direction-sense-and-order-ranking | - | - | - | - | - | - |
-| 45 | Syllogism & Venn Diagrams | syllogism-and-venn-diagrams | - | - | - | - | - | - |
+| 44 | Direction Sense & Order-Ranking | direction-sense-and-order-ranking | live | live | - | - | - | - |
+| 45 | Syllogism & Venn Diagrams | syllogism-and-venn-diagrams | draft | draft | - | - | - | - |
 | 46 | Clocks & Calendars | clocks-and-calendars | - | - | - | - | - | - |
 
 ## Military Aptitude Test
@@ -111,3 +111,45 @@ ICG has its own tracker; nothing from AFCAT goes there.
 - 2026-12-23: Time, Speed, Distance & Work Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because it
   is not the first chapter of its subject). Answers and distractors were computed by code from the stem numbers. Verifier
   `problems = null` for both; stored text matches the checked copy.
+- 2026-12-23: Defence Knowledge, Sentence Completion, Vocabulary: Synonyms & Antonyms and Time, Speed, Distance & Work
+  Set 1 and Set 2 found published in Supabase (changed 15:32 UTC, not by this workflow). Text still matches the checked
+  copy; tracker set to `live` because the database is the truth.
+- 2026-12-23: Sports, Awards & Books Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because it is not
+  the first chapter of its subject). Verifier `problems = null` for both; stored text matches the checked copy. Champions,
+  hosts and award winners are as of December 2026, so read both sets again before publishing much later.
+- 2026-12-23: Sports, Awards & Books Set 1 and Set 2 found published in Supabase (not by this workflow); tracker set to
+  `live` because the database is the truth.
+- 2026-12-23: One-Word Substitution Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because it is not
+  the first chapter of its subject). Verifier `problems = null` for both; stored text matches the checked copy.
+- 2026-12-23: Percentage, Profit & Loss Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because it is
+  not the first chapter of its subject). All 40 answers were solved again by separate code and match the key. Verifier
+  `problems = null` for both; stored text matches the checked copy.
+- 2026-12-23: Analogy & Classification Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because it is
+  not the first chapter of its subject). Number and letter rules were tested by code on every option, and jumbled words
+  against a word list. Verifier `problems = null` for both; stored text matches the checked copy.
+- 2026-12-23: One-Word Substitution, Percentage, Profit & Loss and Analogy & Classification Set 1 and Set 2 found
+  published in Supabase (not by this workflow). Text still matches the checked copy; tracker set to `live` because the
+  database is the truth.
+- 2026-12-23: Grammar & Sentence Correction Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because it
+  is not the first chapter of its subject). Verifier `problems = null` for both; stored text matches the checked copy.
+- 2026-12-23: Reading Comprehension Set 1 and Set 2 uploaded as drafts (40 questions on 10 original passages,
+  `is_free = false` because it is not the first chapter of its subject). Facts in the passages on Anna Mani, postal reform,
+  mangroves and self-help groups were checked on the web. Verifier `problems = null` for both; stored text matches the
+  checked copy.
+- 2026-12-23: Cloze Test Set 1 and Set 2 uploaded as drafts (40 questions on 10 original passages, `is_free = false`
+  because it is not the first chapter of its subject). Facts in the passages on honeybees, dabbawalas and the black box
+  were checked on the web; the other seven were not. Verifier `problems = null` for both; stored text matches the
+  checked copy.
+- 2026-12-23: Direction Sense & Order-Ranking Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false`
+  because it is not the first chapter of its subject). Every answer was computed by code, and ordering puzzles were
+  brute-forced to one answer. Verifier `problems = null` for both; stored text matches the checked copy.
+- 2026-12-23: Syllogism & Venn Diagrams Set 1 and Set 2 uploaded as drafts (40 questions, 29 with a self-drawn figure,
+  `is_free = false` because it is not the first chapter of its subject). Every answer was checked by code: figure
+  regions, counts and all possible syllogism cases. Verifier `problems = null` for both; stored text matches the checked
+  copy. The scorecard solution page does not show `image_url`, so these figures appear only during the test.
+- 2026-12-23: Grammar & Sentence Correction, Reading Comprehension, Cloze Test and Direction Sense & Order-Ranking Set 1
+  and Set 2 found published in Supabase (not by this workflow); tracker set to `live` because the database is the truth.
+- 2026-12-23: Idioms & Phrases, Para Jumbles and HCF, LCM, Decimals & Roots Set 1 and Set 2 uploaded as drafts (120
+  questions, `is_free = false` because none is the first chapter of its subject). HCF-LCM answers were computed by code
+  and its formulas rendered with KaTeX; Para Jumbles answers were read as joined text. Verifier checks `problems = null`
+  for all six; stored text matches the checked copy.

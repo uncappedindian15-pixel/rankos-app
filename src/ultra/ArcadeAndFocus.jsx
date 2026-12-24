@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, AnimatedNumber, EclipseHalo } from './motion.jsx';
 import { playTick, playCombo, playSoftTap, playSuccess } from './sound.js';
+import { QuestionFigure } from '../shared/content.jsx';
 
 // Curated bilingual Defence & Aviation starter bank used when test payloads aren't hydrated in memory yet
 const DEFENCE_BLITZ_STARTER = [
@@ -368,12 +369,13 @@ export function UltraSpeedBlitzScreen({
                   )}
                 </div>
 
-                <div className={`rk-body-lg font-bold text-[var(--rk-ink)] ${lang === 'hi' ? 'rk-lang-hi' : ''}`}>
+                <div className={`rk-body-lg font-bold text-[var(--rk-ink)] whitespace-pre-line space-y-3 ${lang === 'hi' ? 'rk-lang-hi' : ''}`}>
                   {RichMathTextComponent ? (
                     <RichMathTextComponent text={qPromptText} />
                   ) : (
                     qPromptText
                   )}
+                  <QuestionFigure src={currentQ.image_url} />
                 </div>
 
                 <div className="grid grid-cols-1 gap-2.5">
