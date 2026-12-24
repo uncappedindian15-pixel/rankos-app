@@ -4,6 +4,8 @@
 // node content-engine/next.mjs --mark <slug> <1|2> <-|draft|live>
 // node content-engine/next.mjs mock [n]  -> full prompt and 100 slots of the next (or given) full mock
 // node content-engine/next.mjs --mark-mock <n> <-|building|draft|live>
+// node content-engine/next.mjs notes [count | slug]  -> full prompt of the next short notes (default 1) or of one chapter
+// node content-engine/next.mjs --mark-notes <slug> <-|draft|live> [answered/total]
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -54,11 +56,29 @@ if (args[0] === '--mark-mock') {
   process.exit(0);
 }
 
+// ---- Short notes: docs/ICG-NOTES.md holds the tracker.
+const notesText = read('docs/ICG-NOTES.md');
+const afcat = JSON.parse(read('content-engine/afcat/evidence.json')).papers.filter((p) => p.source === 'response-sheet-copy');
+const notes = rows(notesText).filter((r) => /^\d+$/.test(r[0])).map(([n, name, slug, status, open, topic]) => ({
+  n: Number(n), name, slug, status, open, topic,
+  trend: afcat.map((p) => topic.split(' + ').reduce((sum, t) => sum + (p.chapters[t] || []).length, 0)),
+}));
+if (args[0] === '--mark-notes') {
+  const [, slug, status, open] = args;
+  const c = notes.find((x) => x.slug === slug);
+  if (!c || !['-', 'draft', 'live'].includes(status) || (open && !/^\d+\/\d+$/.test(open))) throw new Error('usage: --mark-notes <slug> <-|draft|live> [answered/total]');
+  fs.writeFileSync(root + 'docs/ICG-NOTES.md', notesText.split('\n').map((line) =>
+    line.startsWith(`| ${c.n} | `) ? `| ${c.n} | ${c.name} | ${c.slug} | ${status} | ${open || c.open} | ${c.topic} |` : line).join('\n'));
+  console.log(`notes ${slug} -> ${status}${open ? ` (open book ${open})` : ''}`);
+  process.exit(0);
+}
+
 // Chapters with the most model-paper questions come first.
 const ordered = [...chapters].sort((a, b) => blueprint.get(b.n).count - blueprint.get(a.n).count || a.n - b.n);
 const pending = ordered.flatMap((c) => [1, 2].filter((s) => c.status[s - 1] === '-').map((set) => ({ ...c, set })));
 if (args[0] === '--status') {
   console.log(`done ${120 - pending.length}/120 sets, pending ${pending.length}`);
+  console.log(`short notes: ${notes.filter((x) => x.status !== '-').length}/60`);
   console.log(`full mocks: ${mocks.map((m) => `${m.n} ${m.status}`).join(', ')}`);
   process.exit(0);
 }
@@ -99,9 +119,44 @@ function mockSlots(n) {
   });
 }
 
+function printNotes(arg) {
+  const total = (x) => x.trend.reduce((a, b) => a + b, 0);
+  const queue = notes.filter((x) => x.status === '-')
+    .sort((a, b) => blueprint.get(b.n).count - blueprint.get(a.n).count || total(b) - total(a) || a.n - b.n);
+  const named = notes.find((x) => x.slug === arg);
+  if (arg && !named && !/^[1-5]$/.test(arg)) throw new Error(`unknown chapter "${arg}" (or a count from 1 to 5)`);
+  const batch = named ? [named] : queue.slice(0, Number(arg) || 1);
+  if (!batch.length) { console.log('All 60 short notes are made. Next: flashcards (types/flashcards.md).'); return; }
+  const done = new Set();
+  const once = (text) => { if (!done.has(text)) { done.add(text); console.log(text); } };
+  ['content-engine/core.md', `content-engine/exams/${EXAM}.md`, 'content-engine/types/short-notes.md'].forEach((p) => once(read(p)));
+  for (const x of batch) {
+    const c = chapters.find((y) => y.n === x.n);
+    const text = read(`content-engine/subjects/${SUBJECT_FILES[c.subject]}.md`);
+    once(text.split('## Chapter cards')[0]);
+    const card = rows(text).find((r) => r[0] === c.slug);
+    const items = [1, 2].flatMap((set) => card[set].replace(/^2026: /, '').split(/, (?=\d+ )/).filter((y) => /^\d+ /.test(y))
+      .map((y, i) => ({ code: set * 100 + i + 1, name: y.replace(/^\d+ /, '') })));
+    const bp = blueprint.get(c.n);
+    console.log(`## TASK: short note, ${c.name}
+slug: ${EXAM}-${c.slug}-notes
+subject: ${c.subject}
+chapter and title: ${c.name}
+is_free: ${c.n <= 5}
+official GD model paper: ${bp.count} question(s): ${bp.types}
+AFCAT 2026, questions per shift (3 shifts): ${x.topic === '-' ? 'no matching topic' : `${x.trend.join(', ')} (${x.topic})`}
+must cover:
+${items.map((y) => `  ${y.code} ${y.name}`).join('\n')}
+codes: ${items.map((y) => y.code).join(',')}
+`);
+  }
+  console.log('One note at a time: sql/notes-questions.sql, write, attack, sql/insert-notes.sql, sql/verify-notes.sql, --mark-notes.');
+}
+if (args[0] === 'notes') { printNotes(args[1]); process.exit(0); }
+
 if (args[0] === 'mock' || !pending.length) {
   const m = args[1] ? mocks.find((x) => x.n === Number(args[1])) : mocks.find((x) => ['building', '-'].includes(x.status));
-  if (!m) { console.log('All full mocks are made. Official Model Paper is made (docs/ICG-PYQ-PLAN.md). Next: short notes, flashcards.'); process.exit(0); }
+  if (!m) { printNotes(args[0] === 'mock' ? '1' : args[0] || '4'); process.exit(0); }
   const sections = mockSlots(m.n);
   if (args[2] !== 'slots') {
     ['content-engine/core.md', `content-engine/exams/${EXAM}.md`, 'content-engine/types/full-mock.md'].forEach((p) => console.log(read(p)));
