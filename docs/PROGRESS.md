@@ -46,7 +46,7 @@ The database is the source of truth; if this table disagrees, trust the database
 | 27 | Work, Energy & Power | work-energy-and-power | draft | draft |
 | 28 | Heat & Temperature | heat-and-temperature | draft | draft |
 | 29 | Light | light | live | live |
-| 30 | Sound & Waves | sound-and-waves | - | - |
+| 30 | Sound & Waves | sound-and-waves | draft | draft |
 | 31 | Electricity & Current | electricity-and-current | live | live |
 | 32 | Magnetism | magnetism | live | live |
 | 33 | Universe | universe | - | - |
