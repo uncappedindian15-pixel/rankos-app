@@ -18,10 +18,10 @@ The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). P
 | 6 | One-Word Substitution | one-word-substitution | draft | 48/49 | one-word-substitution |
 | 7 | Grammar & Parts of Speech | grammar-and-parts-of-speech | draft | - | grammar-sentence-correction |
 | 8 | Sentence Completion & Correction | sentence-completion-and-correction | draft | - | sentence-completion + sentence-improvement-and-transformation |
-| 9 | Punctuation | punctuation | - | - | - |
-| 10 | Direct & Indirect Speech | direct-and-indirect-speech | - | - | narration-voice |
-| 11 | Active & Passive Voice | active-and-passive-voice | - | - | narration-voice |
-| 12 | Number & Letter Series | number-and-letter-series | - | - | number-letter-series |
+| 9 | Punctuation | punctuation | draft | 38/40 | - |
+| 10 | Direct & Indirect Speech | direct-and-indirect-speech | draft | 40/40 | narration-voice |
+| 11 | Active & Passive Voice | active-and-passive-voice | draft | 40/40 | narration-voice |
+| 12 | Number & Letter Series | number-and-letter-series | draft | 40/40 | number-letter-series |
 | 13 | Coding-Decoding | coding-decoding | draft | - | coding-decoding-blood-relations |
 | 14 | Analogy, Classification & Associative Ability | analogy-classification-and-associative-ability | draft | - | analogy-classification + odd-one-out + verbal-analogy |
 | 15 | Spatial & Non-Verbal Ability | spatial-and-non-verbal-ability | draft | - | rotated-figures-cubes-and-dice + visual-reasoning + figure-series-and-pattern-completion |
