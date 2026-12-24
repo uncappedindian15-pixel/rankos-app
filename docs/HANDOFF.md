@@ -37,9 +37,9 @@ Follow `content-engine/README.md`. It holds the loop, prompts and SQL. Do not as
 - Plan targets: chapter sets by about 5 Jan, then mocks, PYQs, notes and flashcards by about 15 Jan (targets, not guarantees).
 - Short notes (now): one bilingual note per chapter, `docs/ICG-NOTES.md` is the tracker, `content-engine/types/short-notes.md` the prompt.
   Start with `node content-engine/next.mjs notes 4`. The reader (`src/features/study/NoteBody.jsx`) has an EN / Hindi switch.
-  The owner accepted the format and length of the pilot. 4 notes are live, 8 more are uploaded and hidden, 48 are left.
+  The owner accepted the format and length of the pilot. 4 notes are live, 12 more are uploaded and hidden, 44 are left.
   Notes are uploaded hidden; the owner publishes them. Raise `version` on every edit, because phones cache notes by version.
-  Dated facts (posts, winners, hosts) in the Current Affairs, Sports and Awards notes were checked on 24 Dec 2026: check them again just before the exam.
+  Dated facts (posts, winners, hosts, space missions) in the Current Affairs, Sports, Awards and Discoveries notes were checked on 24 Dec 2026: check them again just before the exam.
 
 - System audit on 2026-12-24: app code, database rules and the Vercel deployment were checked, the bugs found were fixed,
   and a dummy 100-question mock was run from start to scorecard in a browser. Only the ICG path was run this way.
