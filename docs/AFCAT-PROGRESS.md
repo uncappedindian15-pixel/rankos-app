@@ -20,7 +20,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 9 | Defence Knowledge | defence-knowledge | live | live | - | - | - | - |
 | 10 | Sports, Awards & Books | sports-awards-books | live | live | - | - | - | - |
 | 11 | Static GK | static-gk | - | - | - | - | - | - |
-| 12 | Science & Technology | science-technology | - | - | - | - | - | - |
+| 12 | Science & Technology | science-technology | draft | draft | - | - | - | - |
 | 13 | Art & Culture | art-and-culture | - | - | - | - | - | - |
 | 14 | National & International Organisations | national-and-international-organisations | live | live | - | - | - | - |
 
@@ -163,3 +163,8 @@ ICG has its own tracker; nothing from AFCAT goes there.
   sets, all published, 0 drafts, 0 notes, 0 decks. Verbal Analogy, Simple & Compound Interest and Visual Reasoning
   Set 1 and Set 2 found published in Supabase (not by this workflow); tracker set to `live` because the database is
   the truth. Total now: 56 live, 0 draft, 176 of 232 sets remaining. Next: Science & Technology Set 1 and Set 2.
+- 2026-12-24: Science & Technology Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because it is
+  not the first chapter of its subject). Recent-mission and reactor facts were checked on the web against official
+  sources (ISRO/NASA/PIB-DAE) on the day of writing. Verifier `problems = null` for both; stored text matches the
+  checked copy question by question. Total now: 56 live, 2 draft, 174 of 232 sets remaining. Next: Biology &
+  Environment Set 1 and Set 2 (only on the owner's `afcat next`).

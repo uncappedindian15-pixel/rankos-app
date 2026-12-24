@@ -5,11 +5,12 @@ Read this first for any message that starts with `afcat`. ICG has its own `docs/
 
 ## State (2026-12-24)
 
-56 AFCAT sets are live in Supabase (project `rankvolt`), 0 drafts, 0 notes, 0 decks: Set 1 and Set 2 of 28 chapters
-are written, verified and published (1,120 questions). 176 of 232 sets remain. AFCAT 01/2027 is on **31 Jan 2027**.
+58 AFCAT sets are in Supabase (project `rankvolt`): 56 live, 2 drafts, 0 notes, 0 decks. Set 1 and Set 2 of 28
+chapters are written, verified and published (1,120 questions); Science & Technology Set 1 and Set 2 are uploaded
+as hidden drafts (40 questions, not yet published). 174 of 232 sets remain. AFCAT 01/2027 is on **31 Jan 2027**.
 Tracker cleaned up on 2026-12-24: PR #143 merged as the newest tracker, PR #118 and #135 closed as superseded by it,
 and the tracker matched to `sql/status.sql` (the database is the truth; see the log in `docs/AFCAT-PROGRESS.md`).
-Next: only on the owner's `afcat next` (next chapter: Science & Technology, Set 1 and 2).
+Next: only on the owner's `afcat next` (next chapter: Biology & Environment, Set 1 and 2).
 
 New chat: `docs/AFCAT-HANDOFF.md padho aur afcat next karo`. The line is needed because `AGENTS.md` points to ICG and
 must stay as it is.
