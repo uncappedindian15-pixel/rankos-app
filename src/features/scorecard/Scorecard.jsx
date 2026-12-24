@@ -233,7 +233,7 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
       ctx.strokeRect(72, 410, 936, 410);
       ctx.fillStyle = '#E6BE73';
       ctx.font = 'bold 26px sans-serif';
-      ctx.fillText('RANK / PERCENTILE', 120, 485);
+      ctx.fillText('SCORE', 120, 485);
       ctx.fillStyle = '#FAF8F4';
       ctx.font = 'bold 92px sans-serif';
       ctx.fillText(`${scorePct}%`, 120, 610);
@@ -242,7 +242,7 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
       ctx.fillText(scoreValue, 120, 680);
       ctx.fillStyle = '#9BA3B5';
       ctx.font = '24px sans-serif';
-      ctx.fillText(scorePct >= 90 ? 'Top 1% pace' : scorePct >= 80 ? 'Top 5% zone' : 'Keep climbing — every review compounds.', 120, 742);
+      ctx.fillText('Keep climbing — every review compounds.', 120, 742);
 
       const metrics = [
         ['ACCURACY', `${accuracy || 0}%`],
@@ -426,14 +426,6 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
     };
   }, [attempt.id, score, reducedMotion]);
 
-  const rankEstimate = useMemo(() => {
-    if (scorePct >= 90) return { band: 'Top 1% · AIR League pace' };
-    if (scorePct >= 80) return { band: 'Top 5% · Selection zone' };
-    if (scorePct >= 68) return { band: 'Top 15% · Cutoff competitive' };
-    if (scorePct >= 52) return { band: 'Top 35% · Climbing fast' };
-    return { band: 'Base phase · Clear mistakes to surge' };
-  }, [scorePct]);
-
   const percentileLabel = rankStats && rankStats.totalFirstAttempts > 0 && rankStats.percentile !== null
     ? `${rankStats.percentile}${ordinalSuffix(rankStats.percentile)} percentile · ${rankStats.totalFirstAttempts} first attempts`
     : attempt?.isFirstAttempt
@@ -605,7 +597,7 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
           </div>
         </div>
 
-        {/* PHASE 2: Rank Estimate + Rising Rank Conduit */}
+        {/* PHASE 2: Official rank + Rising Rank Conduit */}
         <AnimatePresence>
           {revealPhase >= 2 && (
             <m.div
@@ -615,10 +607,15 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
               className="relative z-10 pt-5 border-t border-white/12 space-y-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <p className="rk-caption text-white/60">{rankStats ? 'Official Standing' : 'Estimated Standing'}</p>
-                  <p className="font-display text-[18px] font-bold text-[#F3D999] mt-0.5">{rankEstimate.band}</p>
-                </div>
+                {/* Only a real rank from other students' first attempts; never a guess from the score. */}
+                {rankStats?.myRank && rankStats.totalFirstAttempts > 1 ? (
+                  <div>
+                    <p className="rk-caption text-white/60">Official Standing</p>
+                    <p className="font-display text-[18px] font-bold text-[#F3D999] mt-0.5">
+                      Rank {rankStats.myRank} of {rankStats.totalFirstAttempts}
+                    </p>
+                  </div>
+                ) : null}
                 <span className="font-mono-num rk-caption font-bold px-3 py-1 rounded-rk-sm bg-white/10 text-white">
                   {percentileLabel}
                 </span>
