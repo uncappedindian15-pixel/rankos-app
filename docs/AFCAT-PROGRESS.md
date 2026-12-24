@@ -60,7 +60,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 39 | Puzzles & Seating Arrangement | puzzles-seating-arrangement | - | - | - | - | - | - |
 | 40 | HCF, LCM, Decimals & Roots | hcf-lcm-decimals-and-roots | live | live | - | - | - | - |
 | 41 | Mixture & Alligation | mixture-and-alligation | live | live | - | - | - | - |
-| 42 | Probability & Statistics | probability-and-statistics | - | - | - | - | - | - |
+| 42 | Probability & Statistics | probability-and-statistics | live | draft | - | - | - | - |
 | 43 | Heights & Distances | heights-and-distances | - | - | - | - | - | - |
 | 44 | Direction Sense & Order-Ranking | direction-sense-and-order-ranking | live | live | - | - | - | - |
 | 45 | Syllogism & Venn Diagrams | syllogism-and-venn-diagrams | live | live | - | - | - | - |
@@ -177,3 +177,4 @@ ICG has its own tracker; nothing from AFCAT goes there.
 - 2026-12-24: handoff State corrected to the database: 56 live, 2 draft at the time of the check (Science & Technology
   Set 1-2, uploaded earlier that day), not 0 draft as stated in the owner's message.
 - 2026-12-24: Clocks & Calendars Set 1 and Set 2 marked draft after the owner's `afcat next`. Both were already in Supabase as hidden drafts (20 questions each, is_published = false), and the verifier checks passed (`problems` null). Owner publishes. Total now: 56 live, 6 draft, 170 of 232 sets remaining. Next: Probability & Statistics Set 1 and Set 2 (only on the owner's `afcat next`).
+- 2026-12-24: Probability & Statistics Set 1 and Set 2 uploaded (20 questions each, chapter 32, tier B, Numerical Ability). Set 1 was inserted as a hidden draft before the owner's answer, and the owner then chose to keep it. Its database state now reads published, so the tracker shows it as live; no publish step was run by the agent. Set 2 is a hidden draft. Verifier `problems = null` for both; stored payloads match the checked copies (canonical md5). The owner also chose to keep the four earlier drafts (Biology Set 1-2, Clocks Set 1-2). Total now: 57 live, 7 draft, 168 of 232 sets remaining. Next: Art & Culture Set 1 (only on the owner's `afcat next`).
