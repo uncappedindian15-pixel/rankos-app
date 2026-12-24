@@ -48,7 +48,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 |---|---|---|---|---|---|---|---|---|
 | 28 | Number System & Simplification | number-system-simplification | - | - | - | - | - | - |
 | 29 | Percentage, Profit & Loss | percentage-profit-loss | live | live | - | - | - | - |
-| 30 | Ratio, Age & Averages | ratio-age-averages | - | - | - | - | - | - |
+| 30 | Ratio, Age & Averages | ratio-age-averages | draft | draft | - | - | - | - |
 | 31 | Time, Speed, Distance & Work | time-speed-distance-work | live | live | - | - | - | - |
 | 32 | Algebra & Equations | algebra-equations | - | - | - | - | - | - |
 | 33 | Simple & Compound Interest | simple-compound-interest | - | - | - | - | - | - |
@@ -153,3 +153,8 @@ ICG has its own tracker; nothing from AFCAT goes there.
   questions, `is_free = false` because none is the first chapter of its subject). HCF-LCM answers were computed by code
   and its formulas rendered with KaTeX; Para Jumbles answers were read as joined text. Verifier checks `problems = null`
   for all six; stored text matches the checked copy.
+- 2026-12-24: Ratio, Age & Averages Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because it is not
+  the first chapter of its subject). Every answer and option was computed by code. Verifier `problems = null` for both;
+  stored text matches the checked copy.
+- 2026-12-24: the solution page now shows `image_url` figures (PR #108, merged), so the earlier note on Syllogism & Venn
+  Diagrams no longer applies.
