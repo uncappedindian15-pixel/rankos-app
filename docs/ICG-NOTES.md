@@ -56,7 +56,7 @@ The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). P
 | 44 | Geometry | geometry | - | - | - |
 | 45 | Statistics | statistics | - | - | probability-and-statistics |
 | 46 | Probability & Set Theory | probability-and-set-theory | - | - | probability-and-statistics |
-| 47 | Ancient & Medieval History | ancient-and-medieval-history | - | - | indian-history |
+| 47 | Ancient & Medieval History | ancient-and-medieval-history | draft | 67/67 | indian-history |
 | 48 | Modern History & Freedom Movement | modern-history-and-freedom-movement | - | - | indian-history |
 | 49 | Indian Geography | indian-geography | - | - | indian-geography |
 | 50 | Neighbours, Countries, Capitals & Currencies | neighbours-countries-capitals-and-currencies | - | - | national-and-international-organisations |
@@ -64,9 +64,9 @@ The database is the source of truth (`notes.slug` = `icg-cgcat-<slug>-notes`). P
 | 52 | Constitution & Polity | constitution-and-polity | - | - | indian-polity-constitution |
 | 53 | Economy | economy | - | - | indian-economy |
 | 54 | Art, Culture, Dance, Religion & Heritage | art-culture-dance-religion-and-heritage | - | - | art-and-culture |
-| 55 | Sports | sports | - | - | sports-awards-books |
-| 56 | Awards, Books, Authors & Entertainment | awards-books-authors-and-entertainment | - | - | sports-awards-books |
+| 55 | Sports | sports | draft | 60/60 | sports-awards-books |
+| 56 | Awards, Books, Authors & Entertainment | awards-books-authors-and-entertainment | draft | 60/60 | sports-awards-books |
 | 57 | Defence, Wars & Coast Guard | defence-wars-and-coast-guard | live | 62/67 | defence-knowledge |
 | 58 | National Symbols, Facts & Personalities | national-symbols-facts-and-personalities | - | - | static-gk |
 | 59 | Discoveries & Science-Tech | discoveries-and-science-tech | - | - | science-technology |
-| 60 | Current Affairs | current-affairs | - | - | current-affairs |
+| 60 | Current Affairs | current-affairs | draft | 64/65 | current-affairs |
