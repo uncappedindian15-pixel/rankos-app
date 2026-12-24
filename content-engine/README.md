@@ -8,7 +8,7 @@ One system for all content. The owner only types a short command; the agent does
 |---|---|
 | `next` | next batch in the order chapter sets → full mocks → short notes (4 per batch) → flashcards: written, verified, uploaded as drafts, progress saved |
 | `notes` or `notes <chapter>` | the next 4 short notes, or the note of one chapter (English + Hindi), saved as drafts (`types/short-notes.md`) |
-| `cards` or `cards <chapter>` | next 4 flashcard decks, or the deck of one chapter: 25 cards, saved as a draft (`types/flashcards.md`) |
+| `cards` or `cards <chapter>` | next 12 flashcard decks, or the deck of one chapter: 25 cards, saved as a draft (`types/flashcards.md`) |
 | `status` | how much is done and what is next |
 | `theek nahi: <what>` | the rule is changed here, so every later set follows it |
 | `publish` | drafts listed, then published after your confirmation |
@@ -36,11 +36,11 @@ write → attack and open-book test → `check-note.mjs` → `sql/insert-notes.s
 `node content-engine/next.mjs --mark-notes <slug> draft <answered/total>`. Tracker: `../docs/ICG-NOTES.md`.
 Fewer than 4 good notes is better than 4 rushed ones.
 
-Flashcard decks (sets, mocks and notes are finished, so `next` means this): `node content-engine/next.mjs cards 4` prints the
+Flashcard decks (sets, mocks and notes are finished, so `next` means this): `node content-engine/next.mjs cards 12` prints the
 pipeline prompt and the tasks (`cards <slug>` = one chapter). Design and gates: `../docs/ICG-FLASHCARDS-PLAN.md`. Per deck, one at a
 time: `sql/cards-questions.sql` → research and the fact matrix → write → blind answer and attack → `check-cards.mjs` →
 `sql/insert-cards.sql` → `sql/verify-cards.sql` until `problems` is null → `node content-engine/next.mjs --mark-cards <slug> draft 25 <covered>/<total> <answered>/<total>`. Tracker: `../docs/ICG-FLASHCARDS.md`.
-Fewer than 4 good decks is better than 4 rushed ones.
+Twelve per batch, still one deck at a time and the same gates: quality never pays for speed.
 
 For PYQ: read `core.md`, `exams/icg-cgcat.md`, the subject file and the type file first.
 

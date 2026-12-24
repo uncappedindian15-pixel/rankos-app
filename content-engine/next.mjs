@@ -6,7 +6,7 @@
 // node content-engine/next.mjs --mark-mock <n> <-|building|draft|live>
 // node content-engine/next.mjs notes [count | slug]  -> full prompt of the next short notes (default 1) or of one chapter
 // node content-engine/next.mjs --mark-notes <slug> <-|draft|live> [answered/total]
-// node content-engine/next.mjs cards [count 1-4 | slug]  -> full prompt of the next flashcard decks (default 1) or of one chapter
+// node content-engine/next.mjs cards [count 1-12 | slug]  -> full prompt of the next flashcard decks (default 12) or of one chapter
 // node content-engine/next.mjs --mark-cards <slug> <-|draft|live> [cards] [codes covered/total] [answered/total]
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -186,8 +186,8 @@ function printCards(arg) {
   const queue = decks.filter((x) => x.status === '-')
     .sort((a, b) => blueprint.get(b.n).count - blueprint.get(a.n).count || total(b) - total(a) || a.n - b.n);
   const named = decks.find((x) => x.slug === arg);
-  if (arg && !named && !/^[1-4]$/.test(arg)) throw new Error(`unknown chapter "${arg}" (or a count from 1 to 4)`);
-  const batch = named ? [named] : queue.slice(0, Number(arg) || 1);
+  if (arg && !named && !/^([1-9]|1[0-2])$/.test(arg)) throw new Error(`unknown chapter "${arg}" (or a count from 1 to 12)`);
+  const batch = named ? [named] : queue.slice(0, Number(arg) || 12);
   if (!batch.length) { console.log('All 60 flashcard decks are made. Next: see docs/HANDOFF.md.'); return; }
   const done = new Set();
   const once = (text) => { if (!done.has(text)) { done.add(text); console.log(text); } };
