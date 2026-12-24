@@ -9,7 +9,7 @@
 |---|---|---|
 | 1 | live | any month of 2026, most important events first |
 | 2 | draft | defence and maritime events of 2026 |
-| 3 | - | sports and awards of 2026 |
+| 3 | draft | sports and awards of 2026 |
 | 4 | - | appointments, summits and world events of 2026 |
 | 5 | - | science, space and environment news of 2026 |
 | 6 | - | schemes, economy and laws of 2026 |
