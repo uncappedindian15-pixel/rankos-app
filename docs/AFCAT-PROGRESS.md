@@ -15,7 +15,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 4 | Indian Economy | indian-economy | - | - | - | - | - | - |
 | 5 | Physics in Everyday Life | physics-in-everyday-life | - | - | - | - | - | - |
 | 6 | Chemistry in Daily Life | chemistry-in-daily-life | - | - | - | - | - | - |
-| 7 | Biology & Environment | biology-environment | - | - | - | - | - | - |
+| 7 | Biology & Environment | biology-environment | draft | draft | - | - | - | - |
 | 8 | Current Affairs | current-affairs | live | live | - | - | - | - |
 | 9 | Defence Knowledge | defence-knowledge | live | live | - | - | - | - |
 | 10 | Sports, Awards & Books | sports-awards-books | live | live | - | - | - | - |
@@ -168,3 +168,11 @@ ICG has its own tracker; nothing from AFCAT goes there.
   sources (ISRO/NASA/PIB-DAE) on the day of writing. Verifier `problems = null` for both; stored text matches the
   checked copy question by question. Total now: 56 live, 2 draft, 174 of 232 sets remaining. Next: Biology &
   Environment Set 1 and Set 2 (only on the owner's `afcat next`).
+- 2026-12-24: Biology & Environment Set 1 and Set 2 uploaded as drafts (40 questions, `is_free = false` because it is
+  chapter 7 of General Awareness). Facts checked on the web on the day of writing: Chilika and Keoladeo Ramsar dates,
+  Minamata Convention (adopted 2013, in force 2017), Kigali Amendment (adopted 2016, in force 2019), NTCA (December 2005),
+  IUCN Red List categories and HQ. Other facts are long-standing textbook facts. Verifier `problems = null` for both;
+  letters match the planned string. Total now: 56 live, 4 draft, 172 of 232 sets remaining. Next: Clocks & Calendars
+  Set 1 and Set 2 (only on the owner's `afcat next`).
+- 2026-12-24: handoff State corrected to the database: 56 live, 2 draft at the time of the check (Science & Technology
+  Set 1-2, uploaded earlier that day), not 0 draft as stated in the owner's message.
