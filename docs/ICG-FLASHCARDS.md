@@ -15,11 +15,11 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 
 | # | Chapter | slug | Status | Category | Cards | Codes | Open book | Checked |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Reading Comprehension | reading-comprehension | draft | vocab | 25 | 4/4 | 0/27 | 2026-12-24 |
-| 2 | Cloze Test | cloze-test | draft | vocab | 25 | 7/7 | 12/46 | 2026-12-24 |
+| 1 | Reading Comprehension | reading-comprehension | live | vocab | 25 | 4/4 | 0/27 | 2026-12-24 |
+| 2 | Cloze Test | cloze-test | live | vocab | 25 | 7/7 | 12/46 | 2026-12-24 |
 | 3 | Vocabulary & Usage of Words | vocabulary-and-usage-of-words | - | vocab | - | - | - | - |
-| 4 | Synonyms & Antonyms | synonyms-and-antonyms | draft | vocab | 25 | 2/2 | 4/56 | 2026-12-24 |
-| 5 | Idioms & Phrases | idioms-and-phrases | draft | vocab | 25 | 4/4 | 1/39 | 2026-12-24 |
+| 4 | Synonyms & Antonyms | synonyms-and-antonyms | live | vocab | 25 | 2/2 | 4/56 | 2026-12-24 |
+| 5 | Idioms & Phrases | idioms-and-phrases | live | vocab | 25 | 4/4 | 1/39 | 2026-12-24 |
 | 6 | One-Word Substitution | one-word-substitution | - | vocab | - | - | - | - |
 | 7 | Grammar & Parts of Speech | grammar-and-parts-of-speech | - | vocab | - | - | - | - |
 | 8 | Sentence Completion & Correction | sentence-completion-and-correction | - | vocab | - | - | - | - |
@@ -33,11 +33,11 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 16 | Spelling & Unscrambling | spelling-and-unscrambling | - | vocab | - | - | - | - |
 | 17 | Logical Reasoning | logical-reasoning | - | gk | - | - | - | - |
 | 18 | Number System, Decimals, LCM & HCF | number-system-decimals-lcm-and-hcf | - | formula | - | - | - | - |
-| 19 | Ratio, Proportion & Average | ratio-proportion-and-average | draft | formula | 25 | 9/9 | 24/29 | 2026-12-24 |
-| 20 | Percentage, Profit-Loss & Expenditure | percentage-profit-loss-and-expenditure | draft | formula | 25 | 8/8 | 36/39 | 2026-12-24 |
-| 21 | Simple & Compound Interest | simple-and-compound-interest | draft | formula | 25 | 8/8 | 16/40 | 2026-12-24 |
-| 22 | Time & Work | time-and-work | draft | formula | 25 | 8/8 | 17/19 | 2026-12-24 |
-| 23 | Speed, Time & Distance | speed-time-and-distance | draft | formula | 25 | 8/8 | 25/29 | 2026-12-24 |
+| 19 | Ratio, Proportion & Average | ratio-proportion-and-average | live | formula | 25 | 9/9 | 24/29 | 2026-12-24 |
+| 20 | Percentage, Profit-Loss & Expenditure | percentage-profit-loss-and-expenditure | live | formula | 25 | 8/8 | 36/39 | 2026-12-24 |
+| 21 | Simple & Compound Interest | simple-and-compound-interest | live | formula | 25 | 8/8 | 16/40 | 2026-12-24 |
+| 22 | Time & Work | time-and-work | live | formula | 25 | 8/8 | 17/19 | 2026-12-24 |
+| 23 | Speed, Time & Distance | speed-time-and-distance | live | formula | 25 | 8/8 | 25/29 | 2026-12-24 |
 | 24 | Mensuration & Volume | mensuration-and-volume | - | formula | - | - | - | - |
 | 25 | Matter & Measurements | matter-and-measurements | - | formula | - | - | - | - |
 | 26 | Force, Gravitation & Newton's Laws | force-gravitation-and-newtons-laws | - | formula | - | - | - | - |
@@ -53,7 +53,7 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 36 | Metals & Non-Metals | metals-and-non-metals | - | gk | - | - | - | - |
 | 37 | Carbon Compounds | carbon-compounds | - | gk | - | - | - | - |
 | 38 | Food, Nutrition & Health | food-nutrition-and-health | - | gk | - | - | - | - |
-| 39 | Human Physiology | human-physiology | draft | gk | 25 | 7/7 | 10/11 | 2026-12-24 |
+| 39 | Human Physiology | human-physiology | live | gk | 25 | 7/7 | 10/11 | 2026-12-24 |
 | 40 | Diseases | diseases | - | gk | - | - | - | - |
 | 41 | Basic Computer Science | basic-computer-science | - | gk | - | - | - | - |
 | 42 | Algebra | algebra | - | formula | - | - | - | - |
@@ -61,7 +61,7 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 44 | Geometry | geometry | - | formula | - | - | - | - |
 | 45 | Statistics | statistics | - | formula | - | - | - | - |
 | 46 | Probability & Set Theory | probability-and-set-theory | - | formula | - | - | - | - |
-| 47 | Ancient & Medieval History | ancient-and-medieval-history | draft | gk | 25 | 10/10 | 25/27 | 2026-12-24 |
+| 47 | Ancient & Medieval History | ancient-and-medieval-history | live | gk | 25 | 10/10 | 25/27 | 2026-12-24 |
 | 48 | Modern History & Freedom Movement | modern-history-and-freedom-movement | - | gk | - | - | - | - |
 | 49 | Indian Geography | indian-geography | - | gk | - | - | - | - |
 | 50 | Neighbours, Countries, Capitals & Currencies | neighbours-countries-capitals-and-currencies | - | gk | - | - | - | - |
@@ -69,9 +69,9 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 52 | Constitution & Polity | constitution-and-polity | - | gk | - | - | - | - |
 | 53 | Economy | economy | - | gk | - | - | - | - |
 | 54 | Art, Culture, Dance, Religion & Heritage | art-culture-dance-religion-and-heritage | - | gk | - | - | - | - |
-| 55 | Sports | sports | draft | gk | 25 | 7/7 | 17/20 | 2026-12-24 |
-| 56 | Awards, Books, Authors & Entertainment | awards-books-authors-and-entertainment | draft | gk | 25 | 6/6 | 20/20 | 2026-12-24 |
-| 57 | Defence, Wars & Coast Guard | defence-wars-and-coast-guard | draft | gk | 25 | 7/7 | 22/27 | 2026-12-24 |
+| 55 | Sports | sports | live | gk | 25 | 7/7 | 17/20 | 2026-12-24 |
+| 56 | Awards, Books, Authors & Entertainment | awards-books-authors-and-entertainment | live | gk | 25 | 6/6 | 20/20 | 2026-12-24 |
+| 57 | Defence, Wars & Coast Guard | defence-wars-and-coast-guard | live | gk | 25 | 7/7 | 22/27 | 2026-12-24 |
 | 58 | National Symbols, Facts & Personalities | national-symbols-facts-and-personalities | - | gk | - | - | - | - |
-| 59 | Discoveries & Science-Tech | discoveries-and-science-tech | draft | gk | 25 | 5/5 | 34/40 | 2026-12-24 |
-| 60 | Current Affairs | current-affairs | draft | gk | 25 | 8/8 | 8/25 | 2026-12-24 |
+| 59 | Discoveries & Science-Tech | discoveries-and-science-tech | live | gk | 25 | 5/5 | 34/40 | 2026-12-24 |
+| 60 | Current Affairs | current-affairs | live | gk | 25 | 8/8 | 8/25 | 2026-12-24 |

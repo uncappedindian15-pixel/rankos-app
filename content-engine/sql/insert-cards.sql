@@ -1,4 +1,5 @@
 -- TEMPLATE ONLY. Fill a copy outside the repo. Saves one 25-card deck hidden. Running it again replaces the draft; a published deck is never touched.
+-- Then: verify-cards.sql on the hidden row (problems NULL) -> UPDATE flashcard_decks SET is_published = true WHERE slug = ... -> next.mjs --mark-cards <slug> live. The admin studio has no publish control.
 -- Short form: write every bilingual text as ["english","hindi"]; it becomes {"en":..,"hi":..}. So no other list may hold exactly two
 -- plain strings: keep `sources` a single string and `cards` a list of 25. The text must not contain $j$ and no string may hold a ".
 -- Offer: check the filled short form with check-cards.mjs BEFORE this insert; its md5 must come back here.

@@ -61,7 +61,9 @@ Working recipes and dead ends. Add a line when you lose time on something new. N
 - `flashcard_decks` is unique on **(exam_id, slug)**, not on slug: `ON CONFLICT (slug)` fails with `42P10`.
 - In `verify-cards.sql` the `k` CTE must carry `d.codes AS codes`; a branch that reads the task codes from `k` dies with
   `42703 column "codes" does not exist`.
-- `is_published` defaults to **true** here too: always write `false`.
+- `is_published` defaults to **true** here too: always write `false`, gate the hidden row, then publish it
+  (`UPDATE flashcard_decks SET is_published = true WHERE slug = ...`) and mark the tracker row `live`. The admin
+  studio has no publish button (owner, 24 Dec 2026).
 - The app reads `front`, `back`, `hint`, `tag` and ignores `id`/`code`. Progress is keyed by deck slug + card index, so keep
   the card order stable after upload, or a student's mastered count shifts.
 - Hindi rule differs from notes: a front may be language-neutral (the tested English word, a formula) — `hi` = `en` there.

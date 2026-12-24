@@ -112,8 +112,10 @@ needs the owner's decision, not more writing.
   batch cannot be finished inside a session, the finished decks are already in the database and the tracker is marked
   — the batch resumes from the next `-` row. Quality never pays for speed.
 - A deck that fails S4 twice is dropped from the batch and reported, whatever the batch size.
-- Every deck starts `draft` (hidden, version 1). The owner publishes. Any later edit bumps `version` (phones cache
-  by `id@version`), so an edit is always: re-run S1–S6 on that chapter, then `--mark-cards`.
+- Every deck is inserted hidden (version 1), gated in S6, **then published in the same loop**: the admin studio has
+  no publish control (owner, 24 Dec 2026), so the gate is the only publish switch. Order per deck: insert hidden →
+  `verify-cards.sql` problems null → `UPDATE ... SET is_published = true` → `--mark-cards <slug> live`. Any later edit
+  bumps `version` (phones cache by `id@version`), so an edit is always: re-run S1–S6 on that chapter, then re-publish.
 - 5 batches of 12. After every batch a random audit: 5 cards from 2 audited decks are re-proved from the source, and
   the audit line goes into `docs/HANDOFF.md`.
 
@@ -218,4 +220,5 @@ the row. Every other chapter keeps the open-book count.
 - No machine translation of a finished English deck: Hindi is written with the card, not after it.
 - No card invented to fill the 25th slot — a short deck of 25 is fixed by splitting a fat fact, not by padding.
 - No copy of a question stem, and no “this came in the exam” claim.
-- No publishing, no `is_free` change (only chapters 1-5), no edits to a published deck without the owner's word.
+- No `is_free` change (only chapters 1-5), no edit to a published deck without the owner's word. Publishing itself is
+  part of the loop (see §7): hidden insert, gate, publish, mark live.
