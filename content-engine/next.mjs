@@ -6,6 +6,8 @@
 // node content-engine/next.mjs --mark-mock <n> <-|building|draft|live>
 // node content-engine/next.mjs notes [count | slug]  -> full prompt of the next short notes (default 1) or of one chapter
 // node content-engine/next.mjs --mark-notes <slug> <-|draft|live> [answered/total]
+// node content-engine/next.mjs cards [count 1-4 | slug]  -> full prompt of the next flashcard decks (default 1) or of one chapter
+// node content-engine/next.mjs --mark-cards <slug> <-|draft|live> [cards] [codes covered/total] [answered/total]
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -73,12 +75,39 @@ if (args[0] === '--mark-notes') {
   process.exit(0);
 }
 
+// ---- Flashcards: docs/ICG-FLASHCARDS.md holds the tracker (docs/ICG-FLASHCARDS-PLAN.md is the pipeline).
+const cardsText = read('docs/ICG-FLASHCARDS.md');
+const decks = rows(cardsText).filter((r) => /^\d+$/.test(r[0])).map(([n, name, slug, status, category, count, codes, open, checked]) => {
+  const topic = notes.find((x) => x.slug === slug)?.topic || '-';
+  return {
+    n: Number(n), name, slug, status, category, count, codes, open, checked, topic,
+    trend: afcat.map((p) => topic.split(' + ').reduce((sum, t) => sum + (p.chapters[t] || []).length, 0)),
+  };
+});
+if (decks.length !== 60) throw new Error('docs/ICG-FLASHCARDS.md table changed shape');
+if (args[0] === '--mark-cards') {
+  const [, slug, status, count, codes, open] = args;
+  const d = decks.find((x) => x.slug === slug);
+  const okFrac = (v) => !v || /^\d+\/\d+$/.test(v);
+  if (!d || !['-', 'draft', 'live'].includes(status) || (count && !/^\d+$/.test(count)) || !okFrac(codes) || !okFrac(open)) {
+    throw new Error('usage: --mark-cards <slug> <-|draft|live> [cards] [codes covered/total] [answered/total]');
+  }
+  const checked = status === '-' ? '-' : new Date().toISOString().slice(0, 10);
+  fs.writeFileSync(root + 'docs/ICG-FLASHCARDS.md', cardsText.split('\n').map((line) =>
+    line.startsWith(`| ${d.n} | `)
+      ? `| ${d.n} | ${d.name} | ${d.slug} | ${status} | ${d.category} | ${count || d.count} | ${codes || d.codes} | ${open || d.open} | ${checked} |`
+      : line).join('\n'));
+  console.log(`cards ${slug} -> ${status}${count ? ` (${count} cards, codes ${codes || d.codes}, open book ${open || d.open})` : ''}`);
+  process.exit(0);
+}
+
 // Chapters with the most model-paper questions come first.
 const ordered = [...chapters].sort((a, b) => blueprint.get(b.n).count - blueprint.get(a.n).count || a.n - b.n);
 const pending = ordered.flatMap((c) => [1, 2].filter((s) => c.status[s - 1] === '-').map((set) => ({ ...c, set })));
 if (args[0] === '--status') {
   console.log(`done ${120 - pending.length}/120 sets, pending ${pending.length}`);
   console.log(`short notes: ${notes.filter((x) => x.status !== '-').length}/60`);
+  console.log(`flashcard decks: ${decks.filter((x) => x.status !== '-').length}/60`);
   console.log(`full mocks: ${mocks.map((m) => `${m.n} ${m.status}`).join(', ')}`);
   process.exit(0);
 }
@@ -152,11 +181,52 @@ codes: ${items.map((y) => y.code).join(',')}
   }
   console.log('One note at a time: sql/notes-questions.sql, write, attack, sql/insert-notes.sql, sql/verify-notes.sql, --mark-notes.');
 }
+function printCards(arg) {
+  const total = (x) => x.trend.reduce((a, b) => a + b, 0);
+  const queue = decks.filter((x) => x.status === '-')
+    .sort((a, b) => blueprint.get(b.n).count - blueprint.get(a.n).count || total(b) - total(a) || a.n - b.n);
+  const named = decks.find((x) => x.slug === arg);
+  if (arg && !named && !/^[1-4]$/.test(arg)) throw new Error(`unknown chapter "${arg}" (or a count from 1 to 4)`);
+  const batch = named ? [named] : queue.slice(0, Number(arg) || 1);
+  if (!batch.length) { console.log('All 60 flashcard decks are made. Next: see docs/HANDOFF.md.'); return; }
+  const done = new Set();
+  const once = (text) => { if (!done.has(text)) { done.add(text); console.log(text); } };
+  ['content-engine/core.md', `content-engine/exams/${EXAM}.md`, 'content-engine/types/flashcards.md'].forEach((p) => once(read(p)));
+  for (const x of batch) {
+    const c = chapters.find((y) => y.n === x.n);
+    const text = read(`content-engine/subjects/${SUBJECT_FILES[c.subject]}.md`);
+    once(text.split('## Chapter cards')[0]);
+    const card = rows(text).find((r) => r[0] === c.slug);
+    const items = [1, 2].flatMap((set) => card[set].replace(/^2026: /, '').split(/, (?=\d+ )/).filter((y) => /^\d+ /.test(y))
+      .map((y, i) => ({ code: set * 100 + i + 1, name: y.replace(/^\d+ /, '') })));
+    const bp = blueprint.get(c.n);
+    console.log(`## TASK: flashcard deck, ${c.name}
+slug: ${EXAM}-${c.slug}-cards
+title and chapter: ${c.name}
+subject: ${c.subject}
+category: ${x.category}
+is_free: ${c.n <= 5}
+note to align with (no contradiction allowed): ${EXAM}-${c.slug}-notes
+official GD model paper: ${bp.count} question(s): ${bp.types}
+AFCAT 2026, questions per shift (3 shifts): ${x.topic === '-' ? 'no matching topic' : `${x.trend.join(', ')} (${x.topic})`}
+must cover, at least 2 cards each:
+${items.map((y) => `  ${y.code} ${y.name}`).join('\n')}
+codes: ${items.map((y) => y.code).join(',')}
+`);
+  }
+  console.log('One deck at a time: sql/cards-questions.sql, write, blind answer + attack, check-cards.mjs, sql/insert-cards.sql, sql/verify-cards.sql, --mark-cards.');
+}
+if (args[0] === 'cards') { printCards(args[1]); process.exit(0); }
+
 if (args[0] === 'notes') { printNotes(args[1]); process.exit(0); }
 
 if (args[0] === 'mock' || !pending.length) {
   const m = args[1] ? mocks.find((x) => x.n === Number(args[1])) : mocks.find((x) => ['building', '-'].includes(x.status));
-  if (!m) { printNotes(args[0] === 'mock' ? '1' : args[0] || '4'); process.exit(0); }
+  if (!m) {
+    if (notes.some((x) => x.status === '-')) printNotes(args[0] === 'mock' ? '1' : args[0] || '4');
+    else printCards(args[0] === 'mock' ? '4' : args[0] || '4');
+    process.exit(0);
+  }
   const sections = mockSlots(m.n);
   if (args[2] !== 'slots') {
     ['content-engine/core.md', `content-engine/exams/${EXAM}.md`, 'content-engine/types/full-mock.md'].forEach((p) => console.log(read(p)));
