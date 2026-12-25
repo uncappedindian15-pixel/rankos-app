@@ -39,7 +39,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 23 | Narration & Voice | narration-voice | - | - | - | - | - | - |
 | 24 | Sentence Completion | sentence-completion | live | live | - | - | live | - |
 | 25 | Verbal Analogy | verbal-analogy | live | live | - | - | draft | - |
-| 26 | Sentence Improvement & Transformation | sentence-improvement-and-transformation | live | live | - | - | - | - |
+| 26 | Sentence Improvement & Transformation | sentence-improvement-and-transformation | live | live | - | - | draft | - |
 | 27 | Homonyms & Confused Words | homonyms-and-confused-words | live | live | - | - | - | - |
 
 ## Numerical Ability & Reasoning
@@ -79,7 +79,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 53 | Figure Series & Pattern Completion | figure-series-and-pattern-completion | live | live | - | - | draft | - |
 | 54 | Mirror & Water Images | mirror-and-water-images | - | - | - | - | - | - |
 | 55 | Paper Folding & Cutting | paper-folding-and-cutting | - | - | - | - | - | - |
-| 56 | Rotated Figures, Cubes & Dice | rotated-figures-cubes-and-dice | - | - | - | - | - | - |
+| 56 | Rotated Figures, Cubes & Dice | rotated-figures-cubes-and-dice | - | - | - | - | draft | - |
 | 57 | Dot Situation | dot-situation | - | - | - | - | - | - |
 | 58 | Figure Counting | figure-counting | - | - | - | - | - | - |
 
@@ -263,3 +263,12 @@ ICG has its own tracker; nothing from AFCAT goes there.
   revised 2025-26 estimates. Both score 100/100, stored md5 matches (`1635d768`, `59a13bdc`) and the verifier returns
   `problems = null` with `is_published = false` and `is_free = true`. Total now: 18 live, 18 draft, 22 of 58 chapters
   remaining. Next: Rotated Figures, Cubes & Dice (#56, Tier B, paid) (only on `afcat next`).
+- 2026-12-25: Batch 19 uploaded as hidden drafts, both PAID (`is_free = false`). `Rotated Figures, Cubes & Dice` (#56,
+  Tier B) covers two views that leave the opposite face, the standard die with three views and hidden sums, the open net
+  with the faces that meet at a corner, rotated figures with the clockwise cycle, and the painted cube with the "which die
+  can be made" test: 5 sections, 2 tables, 5 examples, 1 net diagram, 6 checks. `Sentence Improvement & Transformation`
+  (#26, Tier B, English wording kept) covers the underlined-part item with the no-improvement option, simple, compound and
+  complex sentences with combining, affirmative, negative and degree changes, too...to against so...that, and questions or
+  exclamations turned into statements: 5 sections, 1 table, 5 examples, 6 checks. Both score 100/100, stored md5 matches
+  (`0e478e72`, `ba71f993`) and the verifier returns `problems = null` with `is_published = false` and `is_free = false`.
+  Total now: 18 live, 20 draft, 20 of 58 chapters remaining. Next: cards from `afcat next` (only on `afcat next`).
