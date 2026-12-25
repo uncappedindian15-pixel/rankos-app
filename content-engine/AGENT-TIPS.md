@@ -11,6 +11,22 @@ Working recipes and dead ends. Add a line when you lose time on something new. N
   Cloze: one query for options and answers, a second for the DISTINCT passages.
 - `q->>'chapter'` = slug finds only mock and model paper items, not chapter sets; `notes-questions.sql` handles both.
 - `insert-notes.sql` turns every list of exactly two plain strings into `{en,hi}`: never leave another list like that.
+- SVG notes: the connector refuses a whole 18 KB note in one statement, so upload it in pieces (base row, then one
+  `jsonb_set('{sections}', sections || $j$[...]$j$)` per section, then `quick_check`). md5 catches every slip.
+- Dollar-quoted strings do **not** process escapes: `\n` inside `$j$...$j$` is a literal backslash-n, which silently
+  changes an SVG (and the md5). Write the SVG on one line, or use a real newline in the statement.
+- `encode(convert_to(svg,'UTF8'),'base64')` keeps long data URIs out of the prompt, but Postgres wraps its base64 at 76
+  characters with newlines: always `replace(encode(...), chr(10), '')` before prefixing `data:image/svg+xml;base64,`.
+- A chunked upload stores the **source** shapes, so md5 will not match until two fixes land: add `chapter_slug`, and turn
+  every two-string list into `{en,hi}` (`check-note` does that with `expand`, and its md5 is over the expanded note).
+  Cheapest repair: one `DO`-less statement that creates `pg_temp.afcat_expand(jsonb)` (array of 2 strings -> `{en,hi}`,
+  recursing into arrays and objects) and then updates the row with it, `RETURNING md5(content_json::text)`.
+- `INSERT INTO public.notes` needs `exam_id = 'afcat'`: without it the row fails `23502` on `exam_id`.
+- After expansion `summary` and `exam_lens` are `{en,hi}` objects, not arrays: `jsonb_array_elements(content_json->'summary')`
+  fails `22023 cannot extract elements from an object`. Read them with `->>'hi'`, and use `jsonb_typeof` when a path may be either.
+- The `--bank` guard compares word overlap, not numbers: an example that reuses a bank stem's wording ("Find the difference
+  between the compound interest and the simple interest on ...") trips 85% even with different figures. Reframe it
+  ("On a sum lent at 10 per cent, the compound interest ... exceeds the simple interest by 40").
 - `jsonb_set` on a `formulas` path replaces the whole list. To add: `(content_json#>'{sections,N,formulas}') || $j$[...]$j$::jsonb`.
 - `is_published` defaults to **true** in `notes` and `flashcard_decks`: always write `false`.
 - Phones cache notes by `id@version`: every edit of a published note needs `version = version + 1`.

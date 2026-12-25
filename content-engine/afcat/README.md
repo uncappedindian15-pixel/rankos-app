@@ -15,7 +15,9 @@ Every chapter gets 4 verified sets of 20 questions: 58 × 4 = 232 sets.
 | `afcat next` / `afcat blocks next` | the next 2 chapter sets (40 Q): written, verified, uploaded as drafts |
 | `afcat mock <1-5>` | build 1 full mock (100 Q, 120 min, +3/−1, `types.md` section 2), verify with `sql/verify-mock.sql`, upload as draft |
 | `afcat pyq <topic or year>` | evidence for that topic or paper from `evidence.json` and the blueprint, plus fresh pattern-based ideas. No PYQ text is copied |
-| `afcat notes <chapter>` | bilingual short notes, saved as a draft |
+| `afcat notes <chapter>` | bilingual chapter-wise short notes (`notes.md` + `notes-next.mjs` + `check-note.mjs`), saved as hidden draft |
+| `afcat notes next` | next 2 pending chapters in Blueprint Tier `A→B→C→S` order (`notes-plan.json`) |
+| `afcat notes status` | live DB audit (`sql/notes-status.sql`) + `node content-engine/afcat/notes-next.mjs --status` |
 | `afcat cards <chapter>` | 25-card deck, saved as a draft |
 | `afcat publish` | exact list of draft slugs and counts first; published only after the owner confirms that list |
 
@@ -41,7 +43,11 @@ A plain `next` still means ICG. New chat: `docs/AFCAT-HANDOFF.md padho aur afcat
 - `exam.md`: official facts, level, language, style
 - `subjects/`: four subject prompts with a card for every chapter and set
 - `types.md`: AFCAT values for chapter set, mock, PYQ, notes and cards
+- `notes.md`: world-class chapter-wise notes charter, 7 laws, 100-pt rubric, subject playbooks, 8-step loop
+- `notes-plan.json`: structured blueprint for all 58 AFCAT chapters (`must_cover`, `is_free`, `evidence`, `dated_facts`, `requires_diagram`)
+- `notes-next.mjs`: chapter-wise notes CLI orchestrator (`--status`, `--validate-plan`, `--mark`, `<slug>`)
+- `check-note.mjs`: automated validator, 100-pt quality scorer, SVG verifier, `--bank` overlap check, `--sql` emitter, canonical `md5`
 - `evidence.json`: which question numbers of each paper belong to which chapter (metadata only)
-- `sql/`: status, insert, verify, publish templates, all limited to `exam_id = 'afcat'`
+- `sql/`: status, insert, verify, publish + `notes-status`, `notes-questions`, `insert-notes`, `verify-notes` (all limited to `exam_id = 'afcat'`)
 - `../afcat-next.mjs`: next batch, status and tracker marks; writes only `docs/AFCAT-PROGRESS.md`
 - `../../docs/AFCAT-BLUEPRINT.md`, `../../docs/AFCAT-PROGRESS.md`: what to make, what is done

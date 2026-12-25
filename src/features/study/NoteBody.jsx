@@ -91,6 +91,9 @@ export function NoteBody({ note, lang = 'en', hideTricks = false }) {
         const evidence = EVIDENCE[sec.evidence];
         const exampleQ = pick(sec.example?.q);
         const exampleA = pick(sec.example?.a);
+        const rawImg = typeof sec.image_url === 'string' ? sec.image_url.trim() : '';
+        const imageUrl = rawImg && /^(data:image\/(svg\+xml|png|jpeg|webp);base64,|https:\/\/)/i.test(rawImg) ? rawImg : '';
+        const diagramCaption = pick(sec.diagram_caption);
 
         return (
           <section key={idx} className={`rk-surface p-4 sm:p-5 space-y-3.5 ${font}`}>
@@ -109,6 +112,22 @@ export function NoteBody({ note, lang = 'en', hideTricks = false }) {
             ) : null}
 
             <NoteTable table={sec.table} pick={pick} />
+
+            {imageUrl ? (
+              <figure className="rounded-[14px] border border-[var(--rk-border-strong)] bg-white p-3 space-y-2">
+                <img
+                  src={imageUrl}
+                  alt={diagramCaption || title || `Diagram ${idx + 1}`}
+                  className="mx-auto max-h-[260px] w-auto object-contain"
+                  loading="lazy"
+                />
+                {diagramCaption ? (
+                  <figcaption className="text-center text-xs font-semibold text-slate-600">
+                    <Rich text={diagramCaption} />
+                  </figcaption>
+                ) : null}
+              </figure>
+            ) : null}
 
             {Array.isArray(sec.formulas) && sec.formulas.length > 0 ? (
               <div className="rk-surface-sunken p-4 space-y-2 border border-[var(--rk-accent-border)]">
