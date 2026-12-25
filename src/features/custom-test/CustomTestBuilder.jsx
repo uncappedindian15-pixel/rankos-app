@@ -544,12 +544,12 @@ export function CustomTestBuilder({
       Array.from(seen.values()).forEach((entry) => {
         const bankKey = mapSubjectToStarterKey(entry.name);
         const qs = STARTER_CUSTOM_BANK[bankKey] || STARTER_CUSTOM_BANK.GK;
-        entry.starterQuestions = qs.map((q) => ({ ...q, subject: entry.name, chapter: 'Starter Chapter Block' }));
+        entry.starterQuestions = qs.map((q) => ({ ...q, subject: entry.name, chapter: 'Starter Chapter-Wise Mock' }));
       });
       if (seen.size === 0) {
         Object.entries(STARTER_CUSTOM_BANK).forEach(([name, qs]) => {
           const entry = ensureEntry(name);
-          entry.starterQuestions = qs.map((q) => ({ ...q, subject: name, chapter: 'Starter Chapter Block' }));
+          entry.starterQuestions = qs.map((q) => ({ ...q, subject: name, chapter: 'Starter Chapter-Wise Mock' }));
         });
       }
     }
@@ -761,7 +761,7 @@ export function CustomTestBuilder({
       }
 
       if (assembled.length === 0) {
-        showToast?.('Could not load questions from Chapter Blocks. Check connection and retry.', 'error');
+        showToast?.('Could not load questions from Chapter-Wise Mocks. Check connection and retry.', 'error');
         return;
       }
 
@@ -849,13 +849,13 @@ export function CustomTestBuilder({
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <span className="inline-flex items-center gap-1.5 text-[10px] font-mono-num font-extrabold uppercase tracking-[0.18em] text-[#FAEAAC]">
-              <Layers size={12} /> Auto-Synced From Chapter Blocks
+              <Layers size={12} /> Auto-Synced From Chapter-Wise Mocks
             </span>
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight">
               Custom Test Studio
             </h1>
             <p className="text-xs sm:text-[13px] text-[#C4CFE4] max-w-lg leading-relaxed">
-              Pick subjects, set exact question counts, choose your own timer — questions transfer automatically from published Chapter Blocks.
+              Pick subjects, set exact question counts, choose your own timer — questions transfer automatically from published chapter-wise mocks.
             </p>
           </div>
 
@@ -952,13 +952,13 @@ export function CustomTestBuilder({
                   <span>
                     {starterModeActive
                       ? `Starter Practice Bank active for ${activeExam?.name}`
-                      : `No Chapter Blocks published for ${activeExam?.name} yet`}
+                      : `No chapter-wise mocks published for ${activeExam?.name} yet`}
                   </span>
                 </p>
                 <p className="text-[11px] text-[var(--rk-muted)] leading-relaxed">
                   {starterModeActive
-                    ? 'As soon as Chapter Blocks JSON are published in Admin Studio, Custom Test pulls straight from them automatically.'
-                    : 'Questions transfer automatically once Chapter Blocks are uploaded — or try our built-in Starter Practice Bank right now.'}
+                    ? 'As soon as chapter-wise mocks are published in Admin Studio, Custom Test pulls straight from them automatically.'
+                    : 'Questions transfer automatically once chapter-wise mocks are uploaded — or try our built-in Starter Practice Bank right now.'}
                 </p>
               </div>
               <m.button
@@ -1074,7 +1074,7 @@ export function CustomTestBuilder({
                         <span>
                           {selectedChs.length > 0
                             ? `${selectedChs.length} chapter${selectedChs.length > 1 ? 's' : ''} filtered`
-                            : `All ${subj.chapters.length} chapter block${subj.chapters.length > 1 ? 's' : ''}`}
+                            : `All ${subj.chapters.length} chapter-wise mock${subj.chapters.length > 1 ? 's' : ''}`}
                         </span>
                         {isExpanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                       </button>
@@ -1340,7 +1340,7 @@ export function CustomTestBuilder({
           {building ? (
             <>
               <Loader2 size={17} className="animate-spin" />
-              <span>Pulling questions from Chapter Blocks…</span>
+              <span>Pulling questions from chapter-wise mocks…</span>
             </>
           ) : (
             <>

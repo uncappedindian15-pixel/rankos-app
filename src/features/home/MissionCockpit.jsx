@@ -1,4 +1,4 @@
-import { useMemo, useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import {
   Play, ChevronRight, ArrowRight, Layers, FileText, BookOpen, Brain,
@@ -9,7 +9,7 @@ import { getExamById } from '../../core/exams.js';
 import { isContentFree } from '../../core/pass.js';
 import { getTestQuestionCount } from '../../core/marking.js';
 import { getChapterRegistryForExam, getRegistryChaptersTotal, matchItemToChapter } from '../../core/syllabi.js';
-import { TiltSpotlightCard, RankosPrimeMetalCard } from '../../ultra/WarPrimitives.jsx';
+import { RankosPrimeMetalCard } from '../../ultra/WarPrimitives.jsx';
 import {
   ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, AnimatedNumber
 } from '../../ultra/motion.jsx';
@@ -19,7 +19,7 @@ import { playTick, playChime, playSuccess, playSoftTap } from '../../shared/soun
 const WEEK_LABELS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 const QUICK_TARGET_PRESETS = [
-  'Solve 1 Chapter Block (20 Qs)',
+  'Solve 1 Chapter-Wise Mock (20 Qs)',
   'Practice 25 PYQs',
   'Revise 1 Short Note',
   'Clear Mistake Vault',
@@ -148,13 +148,7 @@ export function MissionCockpit({
   onResumeUnfinished,
   onDiscardUnfinished,
 }) {
-  const [pulseTick, setPulseTick] = useState(0);
   const [newTargetText, setNewTargetText] = useState('');
-
-  useEffect(() => {
-    const t = setTimeout(() => setPulseTick(1), 60);
-    return () => clearTimeout(t);
-  }, [targetExam?.id]);
 
   const user = appState?.user || {};
   const firstName = useMemo(() => {
@@ -323,14 +317,10 @@ export function MissionCockpit({
 
   const shortExamName = targetExam?.shortName
     || String(examDisplayName).replace(/\s*\([^)]*\)\s*/g, '').trim();
-  const primaryCtaTitle = starterTest && hasTestsForExam ? (starterTest.block_number ? `Start Block ${starterTest.block_number}` : 'Start Test') : 'Browse Chapter Blocks';
+  const primaryCtaTitle = starterTest && hasTestsForExam ? (starterTest.block_number ? `Start Chapter-Wise Mock · Set ${starterTest.block_number}` : 'Start First Mock') : 'Browse Chapter-Wise Mocks';
   const primaryCtaMeta = starterTest && hasTestsForExam
-    ? `${starterTest.title || 'Chapter Block 1'} · ${getTestQuestionCount(starterTest) || 20} Qs`
+    ? `${starterTest.title || 'Chapter-Wise Mock'} · ${getTestQuestionCount(starterTest) || 20} questions · timed test`
     : `No tests are available for ${shortExamName} yet`;
-
-  // SVG Gauge geometry (radius 44)
-  const outerCirc = 2 * Math.PI * 44;
-  const outerProgress = metrics.attemptsCount > 0 ? Math.max(8, metrics.readinessScore) : 0;
 
   return (
     <m.div
@@ -409,10 +399,10 @@ export function MissionCockpit({
         className="flex items-center justify-between gap-2 pt-0.5"
       >
         <div className="min-w-0">
-          <h1 className="font-display text-lg sm:text-2xl font-extrabold tracking-tight text-[var(--rk-ink)] truncate leading-tight">
+          <h1 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--rk-ink)] truncate leading-tight">
             {getGreeting(uiLang, firstName)}
           </h1>
-          <p className="text-[11px] sm:text-xs font-semibold text-[var(--rk-muted)] flex items-center gap-1.5 mt-0.5 truncate">
+          <p className="text-xs sm:text-sm font-semibold text-[var(--rk-muted)] flex items-center gap-1.5 mt-0.5 truncate">
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--rk-accent)] shrink-0" />
             <span className="truncate">{examDisplayName}</span>
             <span aria-hidden="true">·</span>
@@ -436,155 +426,112 @@ export function MissionCockpit({
       </m.header>
 
       {/* ============================================================
-          2. COMPACT AESTHETIC 2-SQUARE PROGRESS BENTO
+          2. ONE CALM PROGRESS STRIP (decluttered 25 Dec 2026)
+          Pehle 2 bade boxes the — ab ek hi saaf strip me saare numbers:
+          Readiness · Accuracy · Questions solved · Syllabus progress.
          ============================================================ */}
       <m.section
         variants={BENTO_ITEM}
         aria-label="Your progress"
-        className="grid grid-cols-2 gap-3"
+        className="rk-surface p-4 sm:p-5 space-y-3"
       >
-        {/* Left Square: Matte Obsidian Readiness Dial */}
-        <TiltSpotlightCard
-          maxTilt={5}
-          isDark={true}
-          className="rounded-[24px] border overflow-hidden relative min-h-[168px] sm:min-h-[180px] p-3.5 sm:p-4 flex flex-col justify-between"
-          style={{
-            background: 'linear-gradient(155deg, #0A0F1D 0%, #121D37 58%, #070B14 100%)',
-            borderColor: 'rgba(230, 190, 115, 0.34)',
-            boxShadow: isDark
-              ? '0 18px 36px -18px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.08)'
-              : '0 16px 32px -16px rgba(11,18,33,0.34), inset 0 1px 0 rgba(255,255,255,0.10)',
-          }}
-        >
-          <div
-            aria-hidden="true"
-            className="absolute -top-10 -right-10 w-28 h-28 rounded-full pointer-events-none"
-            style={{ background: 'radial-gradient(circle, rgba(230,190,115,0.22) 0%, transparent 72%)' }}
-          />
-          <div className="relative z-10 flex items-center justify-between gap-1">
-            <span className="inline-flex items-center gap-1.5 text-[9.5px] font-mono-num font-extrabold uppercase tracking-[0.14em] text-[#D8E1F2]">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              Readiness
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--rk-muted)]">
+            Your progress so far
+          </span>
+          <span className="flex items-center gap-1.5">
+            {streakDays > 0 && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold rk-pill-gold">
+                <Flame size={12} /> {streakDays} day streak
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold rk-pill-gold">
+              <Zap size={12} /> <AnimatedNumber value={xp} /> XP
             </span>
-            <span className="inline-flex items-center gap-0.5 text-[10px] font-mono-num font-extrabold text-emerald-300">
-              <Flame size={10} />
-              {streakDays}d
-            </span>
-          </div>
+          </span>
+        </div>
 
-          <div className="relative z-10 flex items-center justify-center my-1">
-            <div className="relative w-[86px] h-[86px] sm:w-[94px] sm:h-[94px]">
-              <svg viewBox="0 0 112 112" className="w-full h-full -rotate-90" aria-hidden="true">
-                <defs>
-                  <linearGradient id="rvGoldArc" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#FAEAAC" />
-                    <stop offset="55%" stopColor="#E6BE73" />
-                    <stop offset="100%" stopColor="#60A5FA" />
-                  </linearGradient>
-                </defs>
-                <circle cx="56" cy="56" r="44" fill="none" stroke="rgba(255,255,255,0.09)" strokeWidth="7.5" />
-                <m.circle
-                  cx="56"
-                  cy="56"
-                  r="44"
-                  fill="none"
-                  stroke="url(#rvGoldArc)"
-                  strokeWidth="7.5"
-                  strokeLinecap="round"
-                  strokeDasharray={outerCirc}
-                  initial={{ strokeDashoffset: outerCirc }}
-                  animate={{
-                    strokeDashoffset: pulseTick ? outerCirc * (1 - outerProgress / 100) : outerCirc,
-                  }}
-                  transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-                />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="font-mono-num text-[22px] sm:text-2xl font-black text-white leading-none">
-                  {metrics.attemptsCount > 0 ? metrics.readinessScore : 0}
-                </span>
-                <span className="text-[8.5px] font-mono-num font-bold uppercase tracking-[0.14em] text-[#9BA8C2] mt-0.5">
-                  / 100
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="relative z-10 flex items-center justify-between gap-1 pt-2 border-t border-white/10">
-            <span className="text-[10px] font-semibold text-[#9BA8C2]">Accuracy</span>
-            <span className="font-mono-num text-xs font-extrabold text-[#FAEAAC]">
-              {metrics.accuracy !== null ? `${metrics.accuracy}%` : 'Not started'}
-            </span>
-          </div>
-        </TiltSpotlightCard>
-
-        {/* Right Square: Porcelain/Obsidian Telemetry & 7-Day Spark */}
-        <div
-          className="rk-surface rounded-[24px] min-h-[168px] sm:min-h-[180px] p-3.5 sm:p-4 flex flex-col justify-between relative overflow-hidden"
-        >
-          <div className="flex items-center justify-between gap-1">
-            <span className="text-[9.5px] font-mono-num font-extrabold uppercase tracking-[0.14em] text-[var(--rk-muted)]">
-              Progress
-            </span>
-            <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold rk-pill-gold">
-              <Zap size={9.5} />
-              <AnimatedNumber value={xp} />
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2 py-1">
-            <div>
-              <p className="font-mono-num text-xl sm:text-2xl font-black text-[var(--rk-ink)] leading-none">
-                <AnimatedNumber value={metrics.totalSolved} />
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {[
+            {
+              label: 'Readiness',
+              value: metrics.attemptsCount > 0 ? `${metrics.readinessScore}` : '0',
+              suffix: '/100',
+              sub: metrics.attemptsCount > 0 ? `${metrics.attemptsCount} test${metrics.attemptsCount === 1 ? '' : 's'} given` : 'Pehla mock do, score yahi dikhega',
+            },
+            {
+              label: 'Accuracy',
+              value: metrics.accuracy !== null ? `${metrics.accuracy}%` : '—',
+              suffix: '',
+              sub: metrics.accuracy !== null ? 'Sahi jawab ÷ total jawab' : 'Not started — pehla mock do',
+            },
+            {
+              label: 'Questions Solved',
+              value: <AnimatedNumber value={metrics.totalSolved} />,
+              suffix: '',
+              sub: metrics.totalCorrect > 0 ? `${metrics.totalCorrect} sahi hue` : 'Abhi shuruaat hai',
+            },
+            {
+              label: 'Syllabus',
+              value: `${totalChaptersStarted}/${totalSyllabusChapters}`,
+              suffix: '',
+              sub: `${syllabusPct}% complete`,
+            },
+          ].map((stat) => (
+            <div key={stat.label} className="rk-surface-sunken rounded-[16px] px-3 py-3 space-y-1 min-w-0">
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-[var(--rk-muted)] truncate">{stat.label}</p>
+              <p className="font-display text-xl sm:text-2xl font-black text-[var(--rk-ink)] leading-none truncate">
+                {stat.value}
+                {stat.suffix && <span className="text-xs font-bold text-[var(--rk-muted)]">{stat.suffix}</span>}
               </p>
-              <p className="text-[10px] font-semibold text-[var(--rk-muted)] mt-1">Qs Solved</p>
+              <p className="text-[11px] font-semibold text-[var(--rk-muted)] leading-snug">{stat.sub}</p>
             </div>
-            <div>
-              <p className="font-mono-num text-xl sm:text-2xl font-black text-[var(--rk-ink)] leading-none">
-                {totalChaptersStarted}
-                <span className="text-[11px] font-bold text-[var(--rk-muted)]">/{totalSyllabusChapters}</span>
-              </p>
-              <p className="text-[10px] font-semibold text-[var(--rk-muted)] mt-1">
-                {syllabusPct}% Syllabus
-              </p>
-            </div>
-          </div>
+          ))}
+        </div>
 
-          <div className="pt-2 border-t border-[var(--rk-border)] space-y-1.5">
-            <div className="grid grid-cols-7 gap-1 items-end h-[28px]">
-              {weeklyActivity.map((day, idx) => (
-                <div key={day.key} className="h-full flex items-end justify-center">
-                  <m.span
-                    initial={{ height: 3 }}
-                    animate={{ height: `${Math.max(18, day.heightPct)}%` }}
-                    transition={{ duration: 0.5, delay: idx * 0.04, ease: [0.22, 1, 0.36, 1] }}
-                    className="w-full max-w-[10px] rounded-full block"
-                    style={{
-                      background:
-                        day.count > 0
-                          ? day.isToday
-                            ? 'linear-gradient(180deg, #E6BE73 0%, #B88628 100%)'
-                            : 'linear-gradient(180deg, #3B7BFF 0%, #1E46C8 100%)'
-                          : day.isToday
+        <div>
+          <div className="h-2 rounded-full bg-[var(--rk-surface-3)] overflow-hidden" role="img" aria-label={`Syllabus ${syllabusPct}% complete`}>
+            <m.div
+              initial={{ width: 0 }}
+              animate={{ width: `${Math.max(metrics.attemptsCount > 0 ? 4 : 0, syllabusPct)}%` }}
+              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+              className="h-full rounded-full"
+              style={{ background: 'linear-gradient(90deg, #2557F5, #E6BE73)' }}
+            />
+          </div>
+          <div className="grid grid-cols-7 gap-1 items-end h-[26px] mt-3" aria-hidden="true">
+            {weeklyActivity.map((day, idx) => (
+              <div key={day.key} className="h-full flex items-end justify-center">
+                <m.span
+                  initial={{ height: 3 }}
+                  animate={{ height: `${Math.max(18, day.heightPct)}%` }}
+                  transition={{ duration: 0.5, delay: idx * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                  className="w-full max-w-[12px] rounded-full block"
+                  style={{
+                    background:
+                      day.count > 0
+                        ? day.isToday
+                          ? 'linear-gradient(180deg, #E6BE73 0%, #B88628 100%)'
+                          : 'linear-gradient(180deg, #3B7BFF 0%, #1E46C8 100%)'
+                        : day.isToday
                           ? 'var(--rk-gold-soft)'
                           : 'var(--rk-surface-3)',
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
-            <div className="grid grid-cols-7 gap-1 text-center">
-              {weeklyActivity.map((day) => (
-                <span
-                  key={day.key}
-                  className={`text-[8.5px] font-mono-num font-bold leading-none ${
-                    day.isToday ? 'text-[var(--rk-ink)]' : 'text-[var(--rk-muted)]'
-                  }`}
-                >
-                  {day.label}
-                </span>
-              ))}
-            </div>
+                  }}
+                />
+              </div>
+            ))}
+          </div>
+          <div className="grid grid-cols-7 gap-1 text-center mt-1">
+            {weeklyActivity.map((day) => (
+              <span
+                key={day.key}
+                className={`text-[10px] font-mono-num font-bold leading-none ${
+                  day.isToday ? 'text-[var(--rk-ink)]' : 'text-[var(--rk-muted)]'
+                }`}
+              >
+                {day.label}
+              </span>
+            ))}
           </div>
         </div>
       </m.section>
@@ -622,10 +569,10 @@ export function MissionCockpit({
               {starterTest && hasTestsForExam ? <Play size={14} fill="currentColor" /> : <Layers size={15} />}
             </span>
             <div className="min-w-0">
-              <p className="font-display text-[13.5px] sm:text-sm font-extrabold text-white leading-tight truncate">
+              <p className="font-display text-[15px] sm:text-base font-extrabold text-white leading-tight truncate">
                 {primaryCtaTitle}
               </p>
-              <p className="text-[10.5px] font-medium text-[#B8C4DA] truncate mt-0.5">
+              <p className="text-xs font-medium text-[#B8C4DA] truncate mt-0.5">
                 {primaryCtaMeta}
               </p>
             </div>
@@ -657,73 +604,18 @@ export function MissionCockpit({
       </m.section>
 
       {/* ============================================================
-          4. BALANCED 3-PILL QUICK LAUNCH STRIP (Custom Test | Rankers | Mistakes)
-         ============================================================ */}
-      <m.section variants={BENTO_ITEM} className="grid grid-cols-3 gap-2">
-        {[
-          {
-            id: 'custom-test',
-            label: 'Custom Test',
-            sub: 'Self-Made',
-            icon: SlidersHorizontal,
-            tone: 'rk-pill-accent',
-            onClick: () => { playChime(); onOpenTool?.('custom-test'); },
-          },
-          {
-            id: 'leaderboard',
-            label: 'Rankers',
-            sub: 'Podium',
-            icon: Trophy,
-            tone: 'rk-pill-gold',
-            onClick: () => { playTick(); onOpenTool?.('leaderboard'); },
-          },
-          {
-            id: 'mistakes',
-            label: 'Mistakes',
-            sub: allMistakes.length > 0 ? `${allMistakes.length} due` : 'Vault',
-            icon: AlertTriangle,
-            tone: allMistakes.length > 0 ? 'rk-pill-danger' : 'rk-pill-success',
-            onClick: () => { playTick(); onGoRevise?.(); },
-          },
-        ].map((item) => {
-          const Icon = item.icon;
-          return (
-            <m.button
-              key={item.id}
-              type="button"
-              whileHover={{ y: -1 }}
-              whileTap={{ scale: 0.96 }}
-              onClick={item.onClick}
-              className="rk-surface px-2.5 py-2.5 rounded-[18px] flex items-center gap-2 text-left min-w-0"
-            >
-              <span className={`w-8 h-8 rounded-[11px] ${item.tone} flex items-center justify-center shrink-0`}>
-                <Icon size={14} />
-              </span>
-              <div className="min-w-0">
-                <p className="text-[11px] sm:text-xs font-extrabold text-[var(--rk-ink)] truncate leading-tight">
-                  {item.label}
-                </p>
-                <p className="text-[9.5px] sm:text-[10px] font-semibold text-[var(--rk-muted)] truncate mt-0.5">
-                  {item.sub}
-                </p>
-              </div>
-            </m.button>
-          );
-        })}
-      </m.section>
-
-      {/* ============================================================
-          5. THE 5 STUDY PILLARS (Zero Mobile Truncation on "Chapter Blocks"!)
+          5. STUDY OPTIONS — plain-language tiles (Chapter-Wise Mocks first)
          ============================================================ */}
       <m.section variants={BENTO_ITEM} aria-label="Study" className="space-y-2.5">
         <div className="flex items-center justify-between px-0.5">
           <div>
-            <p className="rk-kicker">5-Pillar Exam Workspace</p>
-            <h2 className="font-display text-base sm:text-lg font-extrabold text-[var(--rk-ink)]">
-              Study {examDisplayName}
+            <p className="rk-kicker">Start practice</p>
+            <h2 className="font-display text-lg sm:text-xl font-extrabold text-[var(--rk-ink)]">
+              Aaj kya practice karna hai?
             </h2>
+            <p className="text-xs font-semibold text-[var(--rk-muted)] mt-0.5">{examDisplayName} · ek tap me shuru karo</p>
           </div>
-          <span className="text-[11px] font-mono-num font-bold text-[var(--rk-muted)]">
+          <span className="text-xs font-mono-num font-bold text-[var(--rk-muted)] shrink-0">
             {totalSyllabusChapters} chapters
           </span>
         </div>
@@ -732,8 +624,8 @@ export function MissionCockpit({
           {[
             {
               id: 'blocks',
-              label: 'Chapter Blocks',
-              sub: hasTestsForExam ? '20 Q sets' : 'Coming soon',
+              label: 'Chapter-Wise Mocks',
+              sub: hasTestsForExam ? 'Ek chapter ke 20 sawal · daily practice' : 'Coming soon',
               icon: Layers,
               pill: 'rk-pill-accent',
               route: () => onOpenExam?.(examId, 'mock', 'chapter'),
@@ -741,7 +633,7 @@ export function MissionCockpit({
             {
               id: 'pyqs',
               label: 'PYQs',
-              sub: hasTestsForExam ? 'Real exam shifts' : 'Coming soon',
+              sub: hasTestsForExam ? 'Asli exam papers · real shifts' : 'Coming soon',
               icon: FileText,
               pill: 'rk-pill-gold',
               route: () => onOpenExam?.(examId, 'pyq'),
@@ -749,7 +641,7 @@ export function MissionCockpit({
             {
               id: 'mocks',
               label: 'Full Mocks',
-              sub: hasTestsForExam ? 'Timed CBT papers' : 'Coming soon',
+              sub: hasTestsForExam ? 'Poora paper · real exam timing' : 'Coming soon',
               icon: Award,
               pill: 'rk-pill-accent',
               route: () => onOpenExam?.(examId, 'mock', 'full'),
@@ -757,7 +649,7 @@ export function MissionCockpit({
             {
               id: 'notes',
               label: 'Short Notes',
-              sub: examNotes.length > 0 ? `${examNotes.length} formula sheets` : 'Coming soon',
+              sub: examNotes.length > 0 ? `${examNotes.length} short notes · 10-min revision` : 'Coming soon',
               icon: BookOpen,
               pill: 'rk-pill-success',
               route: () => onOpenExam?.(examId, 'notes'),
@@ -765,7 +657,7 @@ export function MissionCockpit({
             {
               id: 'flashcards',
               label: 'Flashcards',
-              sub: hasTestsForExam ? 'Rapid active recall' : 'Starter decks',
+              sub: hasTestsForExam ? 'Quick cards se yaad pakka karo' : 'Starter decks',
               icon: Brain,
               pill: 'rk-pill-gold',
               spanFullMobile: true,
@@ -790,16 +682,40 @@ export function MissionCockpit({
                   <Icon size={16} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="font-display text-[12.5px] sm:text-[13.5px] font-extrabold text-[var(--rk-ink)] leading-snug">
+                  <p className="font-display text-sm sm:text-[15px] font-extrabold text-[var(--rk-ink)] leading-snug">
                     {tile.label}
                   </p>
-                  <p className="text-[10.5px] sm:text-[11px] text-[var(--rk-muted)] truncate mt-0.5">{tile.sub}</p>
+                  <p className="text-xs text-[var(--rk-muted)] truncate mt-0.5">{tile.sub}</p>
                 </div>
                 <ChevronRight size={13} className="sm:hidden text-[var(--rk-muted)] shrink-0 opacity-70" />
               </m.button>
             );
           })}
         </div>
+      </m.section>
+
+      {/* More tools — one compact row BELOW the main study options (kept, but out of the way) */}
+      <m.section variants={BENTO_ITEM} aria-label="More tools" className="rk-surface px-2 py-1.5 flex items-center gap-1">
+        <span className="pl-2.5 pr-1 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[var(--rk-muted)] shrink-0">More tools</span>
+        {[
+          { id: 'custom-test', label: 'Custom Test', icon: SlidersHorizontal, onClick: () => { playChime(); onOpenTool?.('custom-test'); } },
+          { id: 'leaderboard', label: 'Weekly Rankers', icon: Trophy, onClick: () => { playTick(); onOpenTool?.('leaderboard'); } },
+          { id: 'mistakes', label: allMistakes.length > 0 ? `Mistake Vault (${allMistakes.length})` : 'Mistake Vault', icon: AlertTriangle, onClick: () => { playTick(); onGoRevise?.(); } },
+        ].map((tool) => {
+          const Icon = tool.icon;
+          return (
+            <m.button
+              key={tool.id}
+              type="button"
+              whileTap={{ scale: 0.96 }}
+              onClick={tool.onClick}
+              className="flex-1 min-h-[44px] px-2 rounded-[14px] inline-flex items-center justify-center gap-1.5 text-xs font-extrabold text-[var(--rk-ink-2)] hover:text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)] transition-colors min-w-0"
+            >
+              <Icon size={15} className="shrink-0 text-[var(--rk-accent)]" />
+              <span className="truncate">{tool.label}</span>
+            </m.button>
+          );
+        })}
       </m.section>
 
       {/* ============================================================
@@ -1047,7 +963,7 @@ export function MissionCockpit({
               >
                 <div className="min-w-0">
                   <p className="text-xs font-extrabold text-[var(--rk-ink)] truncate">
-                    {att.testTitle || att.title || 'Chapter Block Run'}
+                    {att.testTitle || att.title || 'Chapter-Wise Mock'}
                   </p>
                   <p className="text-[11px] text-[var(--rk-muted)] mt-0.5">
                     {att.correct ?? 0} correct · {att.wrong ?? 0} wrong

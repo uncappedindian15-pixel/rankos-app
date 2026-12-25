@@ -1,7 +1,7 @@
 // RankVolt shell cache — bump on release; activation purges every other
 // cache so installed PWAs take the latest shell after an update.
-// v10-prod: canonical unhashed /manifest.json and single public/ icon set.
-const CACHE_NAME = 'rankvolt-v10-prod';
+// v11-launch: canonical unhashed /manifest.json and single public/ icon set.
+const CACHE_NAME = 'rankvolt-v11-launch';
 const SHELL_URLS = [
   '/',
   '/index.html',

@@ -389,9 +389,9 @@ export function ProfileScreen({
 
         <p className="relative z-10 text-xs text-[#C8D1E6] leading-relaxed">
           {passActive
-            ? 'All 5 Defence & Aviation exams, Chapter Blocks, PYQ Vaults, Full Mocks, Short Notes & Flashcards are unlocked on your account.'
+            ? 'All 5 Defence & Aviation exams, Chapter-Wise Mocks, PYQ Vaults, Full Mocks, Short Notes & Flashcards are unlocked on your account.'
             : passMode === 'free_beta'
-            ? 'Every mock, chapter block, PYQ vault, and revision deck is unlocked free during launch beta.'
+            ? 'Every chapter-wise mock, full mock, PYQ vault, and revision deck is unlocked free during launch beta.'
             : `One Officer Pass unlocks all 5 exams (AAI JE ATC · AFCAT · ICG AC · CDS · NDA) — ₹${passSettings.price3m} for 3 Months or ₹${passSettings.price1y} for 1 Full Year. Zero AutoPay.`}
         </p>
 
@@ -635,14 +635,22 @@ export function ProfileScreen({
       </m.section>
 
       {onOpenLegal && (
-        <div className="flex items-center justify-center gap-4 text-xs text-[var(--rk-muted)] pt-1">
-          <button type="button" onClick={() => onOpenLegal('privacy')} className="underline hover:text-[var(--rk-ink)]">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-semibold text-[var(--rk-muted)] pt-1">
+          <button type="button" onClick={() => onOpenLegal('privacy')} className="underline underline-offset-4 hover:text-[var(--rk-ink)]">
             Privacy Policy
           </button>
-          <span>·</span>
-          <button type="button" onClick={() => onOpenLegal('terms')} className="underline hover:text-[var(--rk-ink)]">
+          <span aria-hidden="true">·</span>
+          <button type="button" onClick={() => onOpenLegal('terms')} className="underline underline-offset-4 hover:text-[var(--rk-ink)]">
             Terms of Service
           </button>
+          <span aria-hidden="true">·</span>
+          <button type="button" onClick={() => onOpenLegal('refund')} className="underline underline-offset-4 hover:text-[var(--rk-ink)]">
+            Refund Policy
+          </button>
+          <span aria-hidden="true">·</span>
+          <a href="mailto:pushpendrasinghnitharwal@gmail.com" className="underline underline-offset-4 hover:text-[var(--rk-ink)]">
+            Support Email
+          </a>
         </div>
       )}
     </m.div>

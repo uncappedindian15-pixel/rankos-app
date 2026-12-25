@@ -269,24 +269,25 @@ describe('logged-in + empty DB → every tab renders crash-free', () => {
 
     // ---- Home (target exam preselected → shell, no picker) ----
     await screen.findByText('Hello, Pushpendra', undefined, { timeout: 5000 });
-    await screen.findByRole('button', { name: /Browse Chapter Blocks/ }, { timeout: 5000 });
+    await screen.findByRole('button', { name: /Browse Chapter-Wise Mocks/ }, { timeout: 5000 });
     noCrash();
 
     const dock = screen.getByLabelText('Bottom navigation');
 
     // ---- Practice → auto-opens the target-exam workspace (Chapter Sets cockpit) ----
     fireEvent.click(within(dock).getByText('Practice'));
-    await screen.findByText('Blocks (0)', undefined, { timeout: 5000 });
+    await screen.findByText('Chapter Mocks (0)', undefined, { timeout: 5000 });
     await screen.findByText('Physics'); // AAI subject grid renders (empty catalog)
     noCrash();
     noCrash();
 
     // ---- Chapter Sets (drawer → Mock Tests → chapter segment) ----
     fireEvent.click(screen.getByLabelText('Open navigation menu'));
-    fireEvent.click(await screen.findByText('Mock Tests'));
-    await screen.findByText('Blocks (0)', undefined, { timeout: 5000 });
+    const drawer = document.querySelector('.rv-menu-drawer');
+    fireEvent.click(await within(drawer).findByText('Chapter-Wise Mocks'));
+    await screen.findByText('Chapter Mocks (0)', undefined, { timeout: 5000 });
     await screen.findByText('Full Mocks (0)');
-    await screen.findByText('Chapter-Wise 20-Q Blocks');
+    expect((await screen.findAllByText('Chapter-Wise Mocks')).length).toBeGreaterThan(0);
     noCrash();
 
     // ---- Full Mocks segment ----
@@ -362,7 +363,7 @@ describe('header exam switcher stays in sync with Home and Practice', () => {
 });
 
 describe('empty DB → all 5 exams × all 5 pillars render crash-free (Phase 2)', () => {
-  it('opens every exam workspace and visits Blocks, PYQ Vault, Full Mocks, Notes, Flashcards', async () => {
+  it('opens every exam workspace and visits Chapter-Wise Mocks, PYQ Vault, Full Mocks, Notes, Flashcards', async () => {
     h.loggedIn = true;
     h.profile = { ...OWNER_PROFILE };
     renderApp();
@@ -380,7 +381,7 @@ describe('empty DB → all 5 exams × all 5 pillars render crash-free (Phase 2)'
     for (const name of examNames) {
       fireEvent.click(screen.getByLabelText(`Open ${name} workspace`));
       // Pillar tabs present
-      await screen.findByRole('tab', { name: /Blocks \(/ }, { timeout: 5000 });
+      await screen.findByRole('tab', { name: /Chapter-Wise Mocks \(/ }, { timeout: 5000 });
       await screen.findByRole('tab', { name: /PYQ Vault/ });
       await screen.findByRole('tab', { name: /Full Mocks \(/ });
       await screen.findByRole('tab', { name: /Notes \(/ });

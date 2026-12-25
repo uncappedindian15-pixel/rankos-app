@@ -23,10 +23,10 @@ describe('exam-driven admin selectors and session routing', () => {
     for (const exam of EXAMS) {
       const { unmount } = render(<><MissionCockpit appState={{ tests: [], attempts: [], mistakes: [], dailyGoals: [], streakDays: 0, targetExamId: exam.id }} targetExam={exam} setAppState={() => {}} onOpenExam={() => {}} /><ProgressHub attempts={[]} streakDays={0} xp={0} targetExam={exam} /></>);
       // New clean Home: one main action, simple progress, honest empty states.
-      expect(screen.getByRole('button', { name: /Browse Chapter Blocks/ })).toBeTruthy();
+      expect(screen.getByRole('button', { name: /Browse Chapter-Wise Mocks/ })).toBeTruthy();
       expect(screen.getByLabelText('Target exam date')).toBeTruthy();
       expect(screen.getByLabelText('Your progress')).toBeTruthy();
-      expect(screen.getAllByText('Not started').length).toBeGreaterThan(0);
+      expect(screen.getAllByText(/Not started/).length).toBeGreaterThan(0);
       // ("Strong" with zero attempts lives in ProgressHub — a known separate bug, not asserted here.)
       expect(screen.getByLabelText('Subject-wise mastery breakdown')).toBeTruthy();
       expect(document.body.textContent).not.toMatch(/NaN|Infinity/);
@@ -50,7 +50,7 @@ describe('exam-driven admin selectors and session routing', () => {
         expect(screen.getByLabelText('Your next step')).toBeTruthy();
         expect(screen.getByLabelText('Study')).toBeTruthy();
         expect(screen.getByLabelText('Your progress')).toBeTruthy();
-        expect(screen.getByRole('button', { name: 'Chapter Blocks' })).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'Chapter-Wise Mocks' })).toBeTruthy();
         expect(screen.getByRole('button', { name: 'Flashcards' })).toBeTruthy();
         // Beta is live, so Home must not push a Pass sale.
         expect(screen.queryByRole('button', { name: /RankVolt Pass/ })).toBeNull();

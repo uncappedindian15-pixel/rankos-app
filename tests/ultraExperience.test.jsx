@@ -78,7 +78,7 @@ describe('Pass 10 Ultra Pro Max Design & Arcade Suite on RankVolt', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('CustomTestBuilder pulls questions automatically from published Chapter Blocks JSON with custom subject counts and timer', async () => {
+  it('CustomTestBuilder pulls questions automatically from published chapter-wise mocks JSON with custom subject counts and timer', async () => {
     const onLaunch = vi.fn();
     const chapterBlocks = [
       {
@@ -179,7 +179,7 @@ describe('Pass 10 Ultra Pro Max Design & Arcade Suite on RankVolt', () => {
     expect(screen.queryByText('Finish Ray Optics Set 1')).toBeNull();
   });
 
-  it('CustomTestBuilder allows trying built-in Starter Practice Bank when an exam has zero published Chapter Blocks', async () => {
+  it('CustomTestBuilder allows trying built-in Starter Practice Bank when an exam has zero published chapter-wise mocks', async () => {
     const onLaunch = vi.fn();
     render(
       wrap(
@@ -194,7 +194,7 @@ describe('Pass 10 Ultra Pro Max Design & Arcade Suite on RankVolt', () => {
         />
       )
     );
-    expect(screen.getByText(/No Chapter Blocks published/i)).toBeTruthy();
+    expect(screen.getByText(/No chapter-wise mocks published/i)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Try Starter Bank/i }));
     const launchBtn = screen.getByRole('button', { name: /Start Custom Test/i });
     fireEvent.click(launchBtn);
