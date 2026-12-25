@@ -433,8 +433,13 @@ export function MissionCockpit({
       <m.section
         variants={BENTO_ITEM}
         aria-label="Your progress"
-        className="rk-surface p-4 sm:p-5 space-y-4"
+        className="rk-surface relative overflow-hidden p-4 sm:p-5 space-y-4"
       >
+        <div
+          aria-hidden="true"
+          className="absolute top-0 inset-x-0 h-[3px]"
+          style={{ background: 'linear-gradient(90deg, transparent, #2557F5, #E6BE73, transparent)' }}
+        />
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--rk-muted)]">
             Your progress so far
@@ -488,7 +493,7 @@ export function MissionCockpit({
           </div>
 
           {/* Colour-coded stat rows — everything wraps inside its row */}
-          <div className="flex-1 min-w-0 space-y-3">
+          <div className="flex-1 min-w-0 space-y-2.5">
             {[
               {
                 label: 'Accuracy',
@@ -505,7 +510,11 @@ export function MissionCockpit({
                 sub: `${syllabusPct}% complete`,
               },
             ].map((row) => (
-              <div key={row.label} className="min-w-0">
+              <div
+                key={row.label}
+                className="min-w-0 rounded-[14px] px-3 py-2.5"
+                style={{ backgroundColor: `${row.color}14` }}
+              >
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-[11px] font-extrabold uppercase tracking-[0.12em] flex items-center gap-1.5 min-w-0" style={{ color: row.color }}>
                     <span aria-hidden="true" className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: row.color }} />
@@ -526,18 +535,20 @@ export function MissionCockpit({
               </div>
             ))}
 
-            <div className="flex items-baseline justify-between gap-2 pt-2.5 border-t border-[var(--rk-border)] min-w-0">
-              <span className="text-[11px] font-extrabold uppercase tracking-[0.12em] flex items-center gap-1.5 min-w-0" style={{ color: '#B88628' }}>
-                <span aria-hidden="true" className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: '#B88628' }} />
-                <span className="truncate">Questions Solved</span>
-              </span>
-              <span className="font-display text-lg font-black text-[var(--rk-ink)] leading-none shrink-0">
-                <AnimatedNumber value={metrics.totalSolved} />
-              </span>
+            <div className="rounded-[14px] px-3 py-2.5 min-w-0" style={{ backgroundColor: '#B8862814' }}>
+              <div className="flex items-baseline justify-between gap-2 min-w-0">
+                <span className="text-[11px] font-extrabold uppercase tracking-[0.12em] flex items-center gap-1.5 min-w-0" style={{ color: '#B88628' }}>
+                  <span aria-hidden="true" className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: '#B88628' }} />
+                  <span className="truncate">Questions Solved</span>
+                </span>
+                <span className="font-display text-lg font-black text-[var(--rk-ink)] leading-none shrink-0">
+                  <AnimatedNumber value={metrics.totalSolved} />
+                </span>
+              </div>
+              <p className="text-[11px] font-semibold text-[var(--rk-muted)] leading-snug mt-1">
+                {metrics.totalCorrect > 0 ? `${metrics.totalCorrect} correct so far` : metrics.attemptsCount > 0 ? 'Keep going — every question counts' : 'Take your first mock to begin'}
+              </p>
             </div>
-            <p className="text-[11px] font-semibold text-[var(--rk-muted)] leading-snug -mt-2">
-              {metrics.totalCorrect > 0 ? `${metrics.totalCorrect} correct so far` : metrics.attemptsCount > 0 ? 'Keep going — every question counts' : 'Take your first mock to begin'}
-            </p>
           </div>
         </div>
 
@@ -603,12 +614,12 @@ export function MissionCockpit({
           className="hm-cta w-full min-h-[54px] px-4 py-2.5 rounded-[18px] flex items-center justify-between gap-3 text-left border transition-all"
           style={{
             background: isDark
-              ? 'linear-gradient(135deg, #151E34 0%, #0D1426 100%)'
-              : 'linear-gradient(135deg, #0D1424 0%, #16223C 62%, #0B1221 100%)',
-            borderColor: 'rgba(230, 190, 115, 0.38)',
+              ? 'linear-gradient(135deg, #1D3A75 0%, #101E42 55%, #0A1128 100%)'
+              : 'linear-gradient(135deg, #2B5CFF 0%, #1B42C4 55%, #0D1B4C 100%)',
+            borderColor: 'rgba(230, 190, 115, 0.45)',
             boxShadow: isDark
-              ? '0 12px 26px -14px rgba(0,0,0,0.85), inset 0 1px 0 rgba(250,234,172,0.14)'
-              : '0 12px 26px -14px rgba(11,18,33,0.45), inset 0 1px 0 rgba(255,255,255,0.10)',
+              ? '0 12px 26px -14px rgba(0,0,0,0.85), inset 0 1px 0 rgba(250,234,172,0.16)'
+              : '0 12px 26px -14px rgba(27,66,196,0.55), inset 0 1px 0 rgba(255,255,255,0.18)',
             color: '#FAF8F4',
           }}
         >
@@ -676,7 +687,7 @@ export function MissionCockpit({
               label: 'Chapter-Wise Mocks',
               sub: hasTestsForExam ? '20 questions per chapter' : 'Coming soon',
               icon: Layers,
-              pill: 'rk-pill-accent',
+              tone: '#2557F5',
               route: () => onOpenExam?.(examId, 'mock', 'chapter'),
             },
             {
@@ -684,7 +695,7 @@ export function MissionCockpit({
               label: 'PYQs',
               sub: hasTestsForExam ? 'Real exam papers' : 'Coming soon',
               icon: FileText,
-              pill: 'rk-pill-gold',
+              tone: '#7C3AED',
               route: () => onOpenExam?.(examId, 'pyq'),
             },
             {
@@ -692,7 +703,7 @@ export function MissionCockpit({
               label: 'Full Mocks',
               sub: hasTestsForExam ? 'Full paper · real timing' : 'Coming soon',
               icon: Award,
-              pill: 'rk-pill-accent',
+              tone: '#0C9468',
               route: () => onOpenExam?.(examId, 'mock', 'full'),
             },
             {
@@ -700,7 +711,7 @@ export function MissionCockpit({
               label: 'Short Notes',
               sub: examNotes.length > 0 ? `${examNotes.length} notes · quick revision` : 'Coming soon',
               icon: BookOpen,
-              pill: 'rk-pill-success',
+              tone: '#9A6B14',
               route: () => onOpenExam?.(examId, 'notes'),
             },
             {
@@ -708,12 +719,13 @@ export function MissionCockpit({
               label: 'Flashcards',
               sub: hasTestsForExam ? 'Quick revision cards' : 'Starter decks',
               icon: Brain,
-              pill: 'rk-pill-gold',
+              tone: '#DB2777',
               spanFullMobile: true,
               route: () => onOpenExam?.(examId, 'cards'),
             },
           ].map((tile) => {
             const Icon = tile.icon;
+            const iconTone = tile.id === 'notes' && isDark ? '#E6BE73' : tile.tone;
             return (
               <m.button
                 key={tile.id}
@@ -726,8 +738,15 @@ export function MissionCockpit({
                 className={`rk-surface relative p-3.5 rounded-[20px] h-full min-h-[108px] flex flex-col items-start gap-2 text-left transition-all ${
                   tile.spanFullMobile ? 'col-span-2 sm:col-span-1 min-h-[92px]' : ''
                 }`}
+                style={{
+                  backgroundColor: `${tile.tone}14`,
+                  borderColor: `${tile.tone}33`,
+                }}
               >
-                <span className={`w-10 h-10 rounded-[12px] ${tile.pill} flex items-center justify-center shrink-0`}>
+                <span
+                  className="w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0"
+                  style={{ backgroundColor: `${tile.tone}2E`, color: iconTone }}
+                >
                   <Icon size={17} />
                 </span>
                 <span className="min-w-0 w-full">
@@ -736,7 +755,7 @@ export function MissionCockpit({
                   </span>
                   <span className="block text-xs text-[var(--rk-muted)] leading-snug line-clamp-2 mt-0.5">{tile.sub}</span>
                 </span>
-                <ChevronRight size={15} className="absolute top-3.5 right-3.5 text-[var(--rk-muted)] opacity-60" aria-hidden="true" />
+                <ChevronRight size={15} className="absolute top-3.5 right-3.5 opacity-70" style={{ color: iconTone }} aria-hidden="true" />
               </m.button>
             );
           })}
@@ -751,7 +770,7 @@ export function MissionCockpit({
         <div className="grid grid-cols-3 gap-2.5">
           {[
             { id: 'custom-test', label: 'Custom Test', icon: SlidersHorizontal, tone: '#2557F5', onClick: () => { playChime(); onOpenTool?.('custom-test'); } },
-            { id: 'leaderboard', label: 'Weekly Rankers', icon: Trophy, tone: '#B88628', onClick: () => { playTick(); onOpenTool?.('leaderboard'); } },
+            { id: 'leaderboard', label: 'Weekly Rankers', icon: Trophy, tone: '#9A6B14', onClick: () => { playTick(); onOpenTool?.('leaderboard'); } },
             { id: 'mistakes', label: 'Mistake Vault', icon: AlertTriangle, tone: '#C4364B', badge: allMistakes.length > 0 ? allMistakes.length : null, onClick: () => { playTick(); onGoRevise?.(); } },
           ].map((tool) => {
             const Icon = tool.icon;
@@ -763,8 +782,9 @@ export function MissionCockpit({
                 onClick={tool.onClick}
                 aria-label={tool.badge ? `${tool.label}, ${tool.badge} due` : tool.label}
                 className="rk-surface relative min-h-[82px] rounded-[18px] px-2 py-3 flex flex-col items-center justify-center gap-1.5 text-center transition-all"
+                style={{ backgroundColor: `${tool.tone}14`, borderColor: `${tool.tone}33` }}
               >
-                <span className="w-9 h-9 rounded-[11px] flex items-center justify-center shrink-0" style={{ backgroundColor: `${tool.tone}1A`, color: tool.tone }}>
+                <span className="w-9 h-9 rounded-[11px] flex items-center justify-center shrink-0" style={{ backgroundColor: `${tool.tone}2E`, color: tool.id === 'leaderboard' && isDark ? '#E6BE73' : tool.tone }}>
                   <Icon size={17} />
                 </span>
                 <span className="text-xs font-extrabold text-[var(--rk-ink)] leading-tight">{tool.label}</span>
@@ -1030,9 +1050,22 @@ export function MissionCockpit({
                     {att.correct ?? 0} correct · {att.wrong ?? 0} wrong
                   </p>
                 </div>
-                <span className="rk-pill-accent px-2.5 py-1 rounded-full text-xs font-mono-num font-extrabold shrink-0">
-                  {Math.round(Number(att.accuracy) || 0)}% acc
-                </span>
+                {(() => {
+                  const acc = Math.round(Number(att.accuracy) || 0);
+                  const tone = acc >= 75 ? '#0C9468' : acc >= 40 ? '#2557F5' : '#9A6B14';
+                  return (
+                    <span
+                      className="px-2.5 py-1 rounded-full border text-xs font-mono-num font-extrabold shrink-0"
+                      style={{
+                        backgroundColor: `${tone}1A`,
+                        borderColor: `${tone}40`,
+                        color: tone === '#9A6B14' && isDark ? '#E6BE73' : tone,
+                      }}
+                    >
+                      {acc}% acc
+                    </span>
+                  );
+                })()}
               </button>
             ))}
           </div>

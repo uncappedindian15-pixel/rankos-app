@@ -54,3 +54,65 @@ describe('real Home screen', () => {
     expect(screen.getByRole('button', { name: 'Flashcards' })).toBeTruthy();
   });
 });
+
+describe('home colour system (owner request: more colour, zero mess)', () => {
+  const free = { id: 't1', exam_id: exam.id, content_type: 'block', block_number: 1, is_free: true };
+  const tintOf = (el) => el?.style?.backgroundColor || '';
+
+  it('gives every study tile its own soft brand tint, all five distinct', () => {
+    render(<MissionCockpit appState={{ ...base, tests: [free] }} targetExam={exam} onStartTest={() => {}} onOpenExam={() => {}} />);
+    const tones = ['Chapter-Wise Mocks', 'PYQs', 'Full Mocks', 'Short Notes', 'Flashcards'].map((name) =>
+      tintOf(screen.getByRole('button', { name }))
+    );
+    // sapphire, violet, emerald, deep-gold, pink — one calm tint per job
+    expect(tones[0]).toContain('37, 87, 245');
+    expect(tones[1]).toContain('124, 58, 237');
+    expect(tones[2]).toContain('12, 148, 104');
+    expect(tones[3]).toContain('154, 107, 20');
+    expect(tones[4]).toContain('219, 39, 119');
+    expect(new Set(tones).size).toBe(5);
+    // Tints stay soft (low alpha) — colourful, never loud/messy.
+    tones.forEach((c) => expect(c).toMatch(/0\.0\d+\)$/));
+  });
+
+  it('makes the primary action a rich sapphire gradient and tints the report rows', () => {
+    const { container } = render(
+      <MissionCockpit
+        appState={{ ...base, tests: [free], attempts: [{ examId: exam.id, correct: 8, wrong: 2, accuracy: 80 }] }}
+        targetExam={exam}
+        onStartTest={() => {}}
+        onOpenExam={() => {}}
+      />
+    );
+    const cta = container.querySelector('.hm-cta');
+    expect(cta.style.backgroundImage || cta.style.background).toContain('linear-gradient');
+    expect(cta.style.background).not.toContain('#0D1424'); // old near-black is gone
+    const styles = Array.from(container.querySelectorAll('*')).map((el) => el.style?.backgroundColor || '');
+    expect(styles.some((c) => c.includes('rgba(12, 148, 104'))).toBe(true); // accuracy emerald tint
+    expect(styles.some((c) => c.includes('rgba(37, 87, 245'))).toBe(true); // syllabus sapphire tint
+    expect(styles.some((c) => c.includes('rgba(184, 134, 40'))).toBe(true); // questions gold tint
+  });
+
+  it('colours recent-attempt pills by score: green strong, sapphire mid, gold low', () => {
+    render(
+      <MissionCockpit
+        appState={{
+          ...base,
+          tests: [free],
+          attempts: [
+            { id: 'a1', examId: exam.id, correct: 18, wrong: 2, accuracy: 90, testTitle: 'Strong Mock' },
+            { id: 'a2', examId: exam.id, correct: 10, wrong: 10, accuracy: 50, testTitle: 'Mid Mock' },
+            { id: 'a3', examId: exam.id, correct: 4, wrong: 16, accuracy: 20, testTitle: 'Low Mock' },
+          ],
+        }}
+        targetExam={exam}
+        onStartTest={() => {}}
+        onOpenExam={() => {}}
+      />
+    );
+    const pillFor = (pct) => screen.getByText(`${pct}% acc`);
+    expect(pillFor(90).style.backgroundColor).toContain('rgba(12, 148, 104');
+    expect(pillFor(50).style.backgroundColor).toContain('rgba(37, 87, 245');
+    expect(pillFor(20).style.backgroundColor).toContain('rgba(154, 107, 20');
+  });
+});
