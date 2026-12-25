@@ -41,7 +41,7 @@ bad AS (
   UNION ALL SELECT s,f||' front is yes/no' FROM t WHERE f ~ ' front$' AND btrim(en) ~* '^(is|are|was|were|do|does|did|can|could|has|have|had|will|would|should|shall|must)\y'
   UNION ALL SELECT s,f||' back over 2 lines' FROM t WHERE f ~ ' back$' AND array_length(string_to_array(en,E'\n'),1)>2
   UNION ALL SELECT s,f||' back ends with ?' FROM t WHERE f ~ ' back$' AND btrim(en) LIKE '%?'
-  UNION ALL SELECT s,f||' time-sensitive, needs as of' FROM t WHERE f ~ ' back$' AND (en||hi) ~* '(as of|currently|at present|today)' AND en !~* 'as of'
+  UNION ALL SELECT s,f||' time-sensitive, needs as of' FROM t WHERE f ~ ' back$' AND (en||hi) ~* '(as of|currently|at present|nowadays|today)' AND en !~* 'as of'
   UNION ALL SELECT s,'same front twice' FROM fronts GROUP BY s, n HAVING count(*)>1
   UNION ALL SELECT s,'same back twice' FROM backs GROUP BY s, n HAVING count(*)>1
   UNION ALL SELECT s,'whole deck '||sum(length(en))||' chars, allowed 1500-5200' FROM t WHERE f ~ ' (front|back|hint)$' GROUP BY s

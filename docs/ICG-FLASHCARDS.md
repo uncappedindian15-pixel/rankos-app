@@ -57,17 +57,17 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 40 | Diseases | diseases | - | gk | - | - | - | - |
 | 41 | Basic Computer Science | basic-computer-science | - | gk | - | - | - | - |
 | 42 | Algebra | algebra | - | formula | - | - | - | - |
-| 43 | Basic Trigonometry | basic-trigonometry | - | formula | - | - | - | - |
+| 43 | Basic Trigonometry | basic-trigonometry | live | formula | 25 | 6/6 | 57/57 | 2026-12-25 |
 | 44 | Geometry | geometry | live | formula | 25 | 6/6 | 31/40 | 2026-12-25 |
 | 45 | Statistics | statistics | - | formula | - | - | - | - |
 | 46 | Probability & Set Theory | probability-and-set-theory | - | formula | - | - | - | - |
 | 47 | Ancient & Medieval History | ancient-and-medieval-history | live | gk | 25 | 10/10 | 25/27 | 2026-12-24 |
 | 48 | Modern History & Freedom Movement | modern-history-and-freedom-movement | live | gk | 25 | 8/8 | 29/58 | 2026-12-25 |
 | 49 | Indian Geography | indian-geography | live | gk | 25 | 8/8 | 29/57 | 2026-12-25 |
-| 50 | Neighbours, Countries, Capitals & Currencies | neighbours-countries-capitals-and-currencies | - | gk | - | - | - | - |
-| 51 | Climate & Environment | climate-and-environment | - | gk | - | - | - | - |
+| 50 | Neighbours, Countries, Capitals & Currencies | neighbours-countries-capitals-and-currencies | live | gk | 25 | 6/6 | 28/49 | 2026-12-25 |
+| 51 | Climate & Environment | climate-and-environment | live | gk | 25 | 6/6 | 27/50 | 2026-12-25 |
 | 52 | Constitution & Polity | constitution-and-polity | - | gk | - | - | - | - |
-| 53 | Economy | economy | - | gk | - | - | - | - |
+| 53 | Economy | economy | live | gk | 25 | 9/9 | 33/49 | 2026-12-25 |
 | 54 | Art, Culture, Dance, Religion & Heritage | art-culture-dance-religion-and-heritage | - | gk | - | - | - | - |
 | 55 | Sports | sports | live | gk | 25 | 7/7 | 17/20 | 2026-12-24 |
 | 56 | Awards, Books, Authors & Entertainment | awards-books-authors-and-entertainment | live | gk | 25 | 6/6 | 20/20 | 2026-12-24 |
