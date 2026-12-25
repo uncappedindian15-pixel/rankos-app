@@ -13,7 +13,7 @@ import { TiltSpotlightCard } from '../../ultra/WarPrimitives.jsx';
 import { playTick, playChime, playSuccess } from '../../shared/sound.js';
 
 const HIGHLIGHTS = [
-  { icon: Layers, title: '94+ Chapters', sub: 'All Sets 1–5' },
+  { icon: Layers, title: 'Har Chapter · All Sets', sub: 'Saare 5 exams' },
   { icon: FileCheck, title: 'Full Mocks & PYQs', sub: 'All years & shifts' },
   { icon: SlidersHorizontal, title: 'Custom Tests', sub: 'Self-made mocks' },
   { icon: BookOpen, title: 'Formula Notes', sub: 'EN + हिन्दी' },
@@ -22,13 +22,13 @@ const HIGHLIGHTS = [
 ];
 
 const FREE_ROWS = [
-  'Chapters 1–5 · Set 1 free',
+  'Chapter-Wise Mocks · Ch 1–5 Set 1 free',
   '1 Full Mock & 1 PYQ paper',
   'Starter Notes & Flashcards',
 ];
 
 const PRO_ROWS = [
-  'Every Chapter Block (Sets 1–5)',
+  'Every Chapter-Wise Mock (Sets 1–5)',
   'Unlimited Mocks & PYQ Vault',
   'All Notes, Flashcards & Custom Tests',
 ];
@@ -37,6 +37,7 @@ export function PassScreen({
   settings,
   onBack,
   onCheckout,
+  onOpenLegal,
   hasPass = false,
   isOwnerBypass = false,
   daysLeft = 0,
@@ -218,9 +219,16 @@ export function PassScreen({
                     All 5 Officer Exams.
                   </span>
                 </h1>
-                <p className="text-xs sm:text-sm text-[#B8C5DC] max-w-md">
-                  Unlimited Chapter Blocks, Mocks, PYQs, Short Notes &amp; Custom Tests. One-time payment, zero AutoPay.
+                <p className="text-sm text-[#B8C5DC] max-w-md leading-relaxed">
+                  Unlimited chapter-wise mocks, full mocks, PYQs, short notes &amp; custom tests — saare 5 exams ke liye. One-time payment, zero AutoPay.
                 </p>
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {['All 5 Exams Included', 'No AutoPay · One-Time', '7-Day Money-Back'].map((perk) => (
+                    <span key={perk} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-white/10 border border-white/15 text-white">
+                      <Check size={11} className="text-[#FAEAAC]" /> {perk}
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -458,11 +466,22 @@ export function PassScreen({
               </div>
             ) : null}
 
-            {/* Clean Single Trust Line */}
-            <p className="text-center text-[11px] font-semibold text-[#9FDCC4] flex items-center justify-center gap-1.5">
-              <ShieldCheck size={14} className="shrink-0" />
-              <span>One-Time Payment · Zero AutoPay · Instant Activation</span>
-            </p>
+            {/* Clean Single Trust Line + refund promise */}
+            <div className="flex flex-col items-center gap-1.5 text-center">
+              <p className="text-xs font-bold text-[#9FDCC4] flex items-center justify-center gap-1.5">
+                <ShieldCheck size={14} className="shrink-0" />
+                <span>One-Time Payment · Zero AutoPay · 7-Day Money-Back Guarantee</span>
+              </p>
+              {onOpenLegal && (
+                <button
+                  type="button"
+                  onClick={() => { playTick(); onOpenLegal('refund'); }}
+                  className="text-[11px] font-bold text-[#93C5FD] underline underline-offset-4 hover:text-white"
+                >
+                  Refund Policy dekho — 7 din me full refund, koi sawal nahi
+                </button>
+              )}
+            </div>
           </div>
         </TiltSpotlightCard>
       </m.section>
@@ -534,6 +553,30 @@ export function PassScreen({
             </p>
           ))}
         </article>
+      </m.section>
+
+      {/* Quick answers — students ke common sawal, poster ke neeche */}
+      <m.section variants={BENTO_ITEM} className="rk-surface p-4 sm:p-5 space-y-3" aria-label="Pass ke baare me sawal">
+        <h2 className="font-display text-base font-extrabold text-[var(--rk-ink)]">Pass ke baare me common sawal</h2>
+        {[
+          { q: 'Pass kab activate hota hai?', a: 'Payment confirm hote hi. Online payment par automatic, manual UPI par UTR verify hone ke baad — aam taur par thodi hi der me. Phir saare 5 exams turant khul jate hain.' },
+          { q: 'Kya har mahine paisa katega (AutoPay)?', a: 'Bilkul nahi. RankVolt Pass one-time payment hai — 3 Months ya 1 Year, ek baar. Koi auto-renew, koi recurring charge nahi.' },
+          { q: 'Pasand na aaye to paisa wapas milega?', a: 'Haan. Payment ke 7 din ke andar email karo — full refund 5–7 business days me usi UPI/bank account me aa jayega. Duplicate payment ya Pass activate na hone par bhi full refund milta hai.' },
+        ].map((item) => (
+          <div key={item.q} className="rk-surface-sunken rounded-[16px] p-3.5 space-y-1">
+            <p className="text-sm font-extrabold text-[var(--rk-ink)]">{item.q}</p>
+            <p className="text-sm leading-relaxed text-[var(--rk-muted)]">{item.a}</p>
+          </div>
+        ))}
+        {onOpenLegal && (
+          <button
+            type="button"
+            onClick={() => { playTick(); onOpenLegal('refund'); }}
+            className="text-xs font-extrabold text-[var(--rk-accent)] underline underline-offset-4 hover:text-[var(--rk-ink)]"
+          >
+            Poori Refund Policy padho →
+          </button>
+        )}
       </m.section>
 
       {/* ============================================================

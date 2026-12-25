@@ -98,6 +98,24 @@ try {
   }
 } catch { /* storage may be blocked */ }
 
+// Capture the PWA install prompt at the earliest possible moment.
+// Chrome fires `beforeinstallprompt` once per page-load, often BEFORE React
+// (and its lazy framer-motion import) has mounted — if nobody listens yet,
+// the event is lost and "Install App" buttons can only show manual steps.
+// Stashing it on window lets App/Login/ExamPicker prompt() natively inside
+// the user's tap (the only gesture browsers accept for a 1-tap install).
+try {
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    window.__rankvoltInstallPrompt = event;
+    try { window.dispatchEvent(new Event('rankvolt:installprompt')); } catch { /* noop */ }
+  });
+  window.addEventListener('appinstalled', () => {
+    window.__rankvoltInstallPrompt = null;
+    try { window.dispatchEvent(new Event('rankvolt:installed')); } catch { /* noop */ }
+  });
+} catch { /* storage/events unavailable — App-level listener still applies */ }
+
 if ('serviceWorker' in navigator && window.location.protocol === 'https:' && !(import.meta.env.DEV && !import.meta.env.VITE_SUPABASE_URL)) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch(() => {});

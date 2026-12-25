@@ -2,7 +2,7 @@
   "id": "/",
   "name": "RankVolt — Exam Prep & CBT Mocks",
   "short_name": "RankVolt",
-  "description": "Prepare for AAI JE (ATC), AFCAT, ICG Assistant Commandant, UPSC CDS & NDA with bilingual (English & Hindi) 20-question chapter blocks, PYQs, full CBT mocks, short notes & flashcards.",
+  "description": "Prepare for AAI JE (ATC), AFCAT, ICG Assistant Commandant, UPSC CDS & NDA with bilingual (English & Hindi) chapter-wise mocks (20 questions per chapter), PYQs, full CBT mocks, short notes & flashcards.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

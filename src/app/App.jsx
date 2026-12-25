@@ -2,6 +2,8 @@ import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { m, AnimatePresence, MotionConfig, useReducedMotion } from 'framer-motion';
 import { LeftRail, TopBar, MobileDock, ResumeSheet, BrowserEnvBanner, NetworkStatus, TargetExamModal, AvatarBadgePicker, ConfirmModal, InstallSheet } from './Shell.jsx';
 import { LoginScreen } from '../features/auth/LoginScreen.jsx';
+import { LegalPage, LegalDocContent } from '../features/legal/LegalPage.jsx';
+import { LEGAL_DOCS } from '../core/legal.js';
 import { ExamPicker } from '../features/auth/ExamPicker.jsx';
 import { formatOAuthCallbackError, getOAuthCallbackError, hasOAuthCallbackParams, stripOAuthCallbackParams } from '../features/auth/oauthCallback.js';
 import { getBrowserEnv } from '../utils/browserEnv';
@@ -225,7 +227,7 @@ function computeNextStreak(prevStreak = 0, lastActiveDate = null) {
 
 function getFreshDailyGoals() {
   return [
-    { id: 'g1', text: 'Solve 1 Chapter Block (20 Qs)', title: 'Solve 1 Chapter Block (20 Qs)', done: false },
+    { id: 'g1', text: 'Solve 1 Chapter-Wise Mock (20 Qs)', title: 'Solve 1 Chapter-Wise Mock (20 Qs)', done: false },
     { id: 'g2', text: 'Revise 1 Formula Short Note', title: 'Revise 1 Formula Short Note', done: false },
     { id: 'g3', text: 'Clear 2 Mistake Vault questions', title: 'Clear 2 Mistake Vault questions', done: false }
   ];
@@ -685,6 +687,9 @@ export default function App() {
     return parseRankvoltRoute(window.location.pathname, window.location.search);
   }, []);
   const initialRouteRef = useRef(initialRoute);
+  // Public legal pages (/privacy-policy etc.) render instantly, login-free —
+  // payment gateways/app stores/students must open them without an account.
+  const legalRouteDoc = initialRoute?.name === 'legal' ? (initialRoute.doc || 'privacy') : null;
   const routeHydratedRef = useRef(false);
   const pendingDeepRouteRef = useRef(null);
 
@@ -774,6 +779,7 @@ export default function App() {
       : null;
     applyDocumentSeo(
       resolveRouteSeo({
+        legalDoc: legalRouteDoc,
         loggedIn: Boolean(appState.user),
         isAdminMode,
         specialView,
@@ -781,7 +787,7 @@ export default function App() {
         selectedExamName: activeExamObj?.name || '',
       })
     );
-  }, [appState.user, appState.exams, isAdminMode, specialView, activeTab, selectedExamId]);
+  }, [appState.user, appState.exams, isAdminMode, specialView, activeTab, selectedExamId, legalRouteDoc]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -887,9 +893,21 @@ export default function App() {
     };
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
     window.addEventListener('appinstalled', onAppInstalled);
+    // main.jsx captures the very first beforeinstallprompt before React loads;
+    // adopt that stashed prompt now so Install buttons can prompt() in 1 tap.
+    if (typeof window !== 'undefined' && window.__rankvoltInstallPrompt) {
+      installPromptRef.current = window.__rankvoltInstallPrompt;
+      setInstallPromptReady(true);
+    }
+    const onStashedPrompt = () => {
+      installPromptRef.current = window.__rankvoltInstallPrompt || installPromptRef.current;
+      if (installPromptRef.current) setInstallPromptReady(true);
+    };
+    window.addEventListener('rankvolt:installprompt', onStashedPrompt);
     return () => {
       window.removeEventListener('beforeinstallprompt', onBeforeInstall);
       window.removeEventListener('appinstalled', onAppInstalled);
+      window.removeEventListener('rankvolt:installprompt', onStashedPrompt);
     };
   }, [browserEnv.isInAppBrowser, showToast]);
 
@@ -1819,6 +1837,7 @@ export default function App() {
   }, [activeTab, activeSession?.test?.id, specialView, resolvedSelectedExamId, isAdminMode]);
 
   useEffect(() => {
+    if (initialRouteRef.current?.name === 'legal') return; // keep public legal URLs intact
     if (!routeHydratedRef.current || authChecking || hasOAuthCallbackParams(window.location)) return;
     if (pendingDeepRouteRef.current && !activeSession) return;
     if (currentRankvoltUrl() === rankvoltRoutePath) return;
@@ -2109,8 +2128,14 @@ export default function App() {
       <NetworkStatus />
       <BrowserEnvBanner env={browserEnv} isDark={isDark} />
 
-      {/* Identity gate: OAuth exchange / profile hydration → NOVA / Platinum boot stage. */}
-      {identityLoading ? (
+      {/* Public legal pages first — no login, no boot splash, instant paint. */}
+      {legalRouteDoc ? (
+        <LegalPage
+          initialDoc={legalRouteDoc}
+          isDark={isDark}
+          onBackHome={() => { try { window.location.assign('/'); } catch { window.location.href = '/'; } }}
+        />
+      ) : identityLoading ? (
         <UltraBootSplash isDark={isDark} />
       ) : !appState.user ? (
         <LoginScreen
@@ -2122,6 +2147,9 @@ export default function App() {
           authError={googleSignInError}
           onOpenLegal={(which) => setLegalModal(which)}
           GoogleGIconComponent={GoogleGIcon}
+          canInstall={canShowInstallSheet}
+          isInstalledPwa={isInstalledPwa}
+          onInstallApp={handleInstallApp}
         />
       ) : !appState.hasSelectedExam && !(isOwner && isAdminMode) ? (
         <ExamPicker
@@ -2283,6 +2311,7 @@ export default function App() {
             ) : specialView === 'pass' ? (
               <PassScreen
                 settings={passSettings}
+                onOpenLegal={(which) => setLegalModal(which)}
                 hasPass={hasPaidPass}
                 isOwnerBypass={isOwnerBypass}
                 daysLeft={passState.daysLeft || 0}
@@ -2773,7 +2802,7 @@ export default function App() {
                       { label: 'Home Dashboard', icon: Home, active: activeTab === 'home' && !selectedExamId && !specialView, onClick: () => { playTick(); selectPrimaryTab('home'); } },
                       { label: 'Practice', icon: BookOpen, active: activeTab === 'practice' && !selectedExamId && !specialView, onClick: () => { playTick(); selectPrimaryTab('practice'); } },
                       { label: `All Exams (${appState.exams.length} Defence & Aviation)`, icon: Compass, active: activeTab === 'exams' && !selectedExamId && !specialView, onClick: () => { playTick(); selectPrimaryTab('exams'); } },
-                      { label: 'Mock Tests', icon: Play, active: Boolean(selectedExamId) && examInnerTab === 'mock' && !specialView, onClick: () => { playTick(); openExamSurface(targetExam.id, 'mock', 'chapter'); } },
+                      { label: 'Chapter-Wise Mocks', icon: Play, active: Boolean(selectedExamId) && examInnerTab === 'mock' && !specialView, onClick: () => { playTick(); openExamSurface(targetExam.id, 'mock', 'chapter'); } },
                       { label: 'PYQ Vault', icon: BookOpen, active: Boolean(selectedExamId) && examInnerTab === 'pyq' && !specialView, onClick: () => { playTick(); openExamSurface(targetExam.id, 'pyq'); } },
                       { label: 'Short Notes Library', icon: FileText, active: Boolean(selectedExamId) && examInnerTab === 'notes' && !specialView, onClick: () => { playTick(); openExamSurface(targetExam.id, 'notes'); } },
                       { label: 'Flashcards', icon: Sparkles, active: Boolean(selectedExamId) && examInnerTab === 'cards' && !specialView, onClick: () => { playTick(); openExamSurface(targetExam.id, 'cards'); } }
@@ -2956,36 +2985,42 @@ export default function App() {
         onCancel={() => setConfirmDialog(null)}
       />
 
-      {/* DPDP COMPLIANCE: PRIVACY POLICY & TERMS MODAL */}
+      {/* LEGAL: Privacy / Terms / Refund — full readable docs (src/core/legal.js),
+          same content as the public /privacy-policy, /terms-of-service, /refund-policy pages. */}
       {legalModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-md">
           <button type="button" aria-label="Close legal dialog" onClick={() => setLegalModal(null)} className="absolute inset-0 w-full h-full cursor-default" />
-          <div role="dialog" aria-modal="true" aria-labelledby="legal-modal-title" tabIndex={-1} className="modal-pop rk-glass-modal relative z-10 w-full max-w-lg max-h-[82vh] flex flex-col p-6">
-            <div className="flex items-center justify-between mb-3">
-              <h3 id="legal-modal-title" className="font-display text-base font-extrabold flex items-center gap-2 text-[var(--rk-ink)]">
-                <Scale size={16} className="text-[var(--rk-accent)]" />
-                <span>{legalModal === 'privacy' ? 'Privacy Policy (DPDP Compliant)' : 'Terms of Service'}</span>
-              </h3>
-              <button type="button" onClick={() => setLegalModal(null)} aria-label="Close" className="w-8 h-8 rounded-full rk-btn-secondary flex items-center justify-center"><X size={15} /></button>
+          <div role="dialog" aria-modal="true" aria-labelledby="legal-modal-title" tabIndex={-1} className="modal-pop rk-glass-modal relative z-10 w-full max-w-2xl max-h-[92dvh] sm:max-h-[85vh] flex flex-col p-5 sm:p-7 rounded-t-[26px] sm:rounded-[26px]">
+            <div className="flex items-start justify-between gap-3 mb-3 shrink-0">
+              <div className="min-w-0">
+                <h3 id="legal-modal-title" className="font-display text-lg sm:text-xl font-extrabold flex items-center gap-2 text-[var(--rk-ink)]">
+                  <Scale size={18} className="text-[var(--rk-accent)] shrink-0" />
+                  <span className="truncate">{LEGAL_DOCS[legalModal]?.title || 'Legal'}</span>
+                </h3>
+                <p className="text-xs font-semibold text-[var(--rk-muted)] mt-1">Last updated 25 December 2026 · RankVolt, India</p>
+              </div>
+              <button type="button" onClick={() => setLegalModal(null)} aria-label="Close" className="w-10 h-10 rounded-full rk-btn-secondary flex items-center justify-center shrink-0"><X size={16} /></button>
             </div>
-            <div className="overflow-y-auto text-xs leading-relaxed space-y-3 pr-1 text-[var(--rk-muted)]">
-              {legalModal === 'privacy' ? (
-                <>
-                  <p><strong>1. Data We Collect:</strong> When you sign in with Google, RankVolt stores your name, email, profile photo URL, selected target exam, test attempts, XP, saved mistakes, and bookmarks in Supabase Postgres (Mumbai region — ap-south-1).</p>
-                  <p><strong>2. Purpose:</strong> Your data is used solely to sync your exam preparation progress across devices and power the optional Weekly Rankers leaderboard. We never sell or share your personal data with third-party advertisers.</p>
-                  <p><strong>3. Your Rights (India DPDP Act):</strong> You can export a complete copy of your data (.json) or permanently erase your entire account &amp; cloud profile anytime from <strong>Insights → Account &amp; Privacy</strong>.</p>
-                  <p><strong>4. Contact:</strong> For data requests, email <strong>pushpendrasinghnitharwal@gmail.com</strong>.</p>
-                </>
-              ) : (
-                <>
-                  <p><strong>1. Educational Purpose:</strong> RankVolt is an independent exam preparation platform for Defence & Aviation officer exams — AAI JE (ATC), AFCAT, ICG AC (CGCAT), UPSC CDS and UPSC NDA. It is not affiliated with AAI, the Indian Air Force, the Indian Coast Guard, or UPSC.</p>
-                  <p><strong>2. Fair Use:</strong> Automated scraping, attempting to manipulate leaderboard scores, or abusing database APIs may result in account suspension.</p>
-                  <p><strong>3. Content Accuracy:</strong> While every PYQ and short trick is curated carefully, always verify official exam notifications and answer keys on respective government portals.</p>
-                </>
-              )}
+            <div className="flex flex-wrap gap-2 mb-4 shrink-0" role="tablist" aria-label="Legal documents">
+              {['privacy', 'terms', 'refund'].map((docId) => (
+                <button
+                  key={docId}
+                  type="button"
+                  role="tab"
+                  aria-selected={legalModal === docId}
+                  onClick={() => setLegalModal(docId)}
+                  className={`min-h-[40px] px-3.5 rounded-full text-xs font-extrabold border transition-all ${legalModal === docId ? 'rk-btn-primary border-transparent' : 'rk-btn-secondary'}`}
+                >
+                  {LEGAL_DOCS[docId].title}
+                </button>
+              ))}
             </div>
-            <div className="pt-4 mt-2 flex justify-end">
-              <button type="button" onClick={() => setLegalModal(null)} className="rk-btn-primary px-5 py-2 text-xs">Close</button>
+            <div className="overflow-y-auto overscroll-contain pr-1 flex-1 min-h-0">
+              <LegalDocContent docId={legalModal} />
+            </div>
+            <div className="pt-4 mt-3 border-t border-[var(--rk-border)] flex items-center justify-between gap-2 shrink-0">
+              <p className="text-[11px] font-semibold text-[var(--rk-muted)] leading-snug">Sawal? Email: pushpendrasinghnitharwal@gmail.com</p>
+              <button type="button" onClick={() => setLegalModal(null)} className="rk-btn-primary px-5 min-h-[44px] rounded-full text-sm shrink-0">Samajh gaya</button>
             </div>
           </div>
         </div>

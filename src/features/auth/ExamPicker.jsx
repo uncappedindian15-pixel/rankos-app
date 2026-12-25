@@ -20,8 +20,11 @@ export function ExamPicker({
 }) {
   const isDark = typeof isDarkProp === 'boolean' ? isDarkProp : theme === 'dark';
   const examList = Array.isArray(exams) && exams.length > 0 ? exams : EXAMS;
-  const [selectedId, setSelectedId] = useState(examList[0]?.id || 'aai-je-atc');
+  // No pre-selection: first-time students must consciously pick their exam
+  // (a wrong default once sent students into the wrong dashboard silently).
+  const [selectedId, setSelectedId] = useState(null);
   const [saving, setSaving] = useState(false);
+  const selectedExam = examList.find((e) => e.id === selectedId) || null;
 
   const rawName = user?.firstName || user?.displayName || user?.name || '';
   const firstName = String(rawName).trim().split(/\s+/)[0] || 'Aspirant';
@@ -49,16 +52,16 @@ export function ExamPicker({
         animate="show"
         className="max-w-2xl w-full mx-auto space-y-6 py-6"
       >
-        <m.div variants={BENTO_ITEM} className="text-center space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full rk-pill-gold text-[10px] font-extrabold uppercase tracking-[0.2em]">
+        <m.div variants={BENTO_ITEM} className="text-center space-y-2.5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full rk-pill-gold text-[11px] font-extrabold uppercase tracking-[0.18em]">
             <UltraRankEmblem size={14} isDark={isDark} />
-            <span>Mission Briefing</span>
+            <span>Step 2 of 2 · Choose your exam</span>
           </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--rk-ink)]">
-            Welcome, {firstName}. Pick your target exam.
+          <h1 className="font-display text-2xl sm:text-[32px] font-extrabold text-[var(--rk-ink)] leading-tight">
+            Welcome, {firstName}!
           </h1>
-          <p className="text-xs sm:text-sm text-[var(--rk-muted)] max-w-md mx-auto">
-            Your Dashboard, Chapter Blocks, PYQ Vault, and 1st-Attempt Leaderboard calibrate instantly. You can switch anytime.
+          <p className="text-sm sm:text-base text-[var(--rk-muted)] max-w-md mx-auto leading-relaxed">
+            <strong className="text-[var(--rk-ink)]">Ek exam choose karo</strong> — tumhare saare chapter-wise mocks, PYQs aur notes isi exam ke hisaab se dikhenge. Baad me kabhi bhi change kar sakte ho.
           </p>
         </m.div>
 
@@ -116,11 +119,17 @@ export function ExamPicker({
                   )}
                 </div>
 
-                <p className={`text-xs leading-snug ${active ? 'text-[#C3CBE0]' : 'text-[var(--rk-muted)]'}`}>
+                <p className={`text-sm leading-snug ${active ? 'text-[#C3CBE0]' : 'text-[var(--rk-muted)]'}`}>
                   {exam.fullName}
                 </p>
 
-                <div className="flex items-center justify-between text-[11px] font-mono-num font-bold pt-2 border-t border-current/10">
+                {exam.tagline && (
+                  <p className={`text-xs font-bold ${active ? 'text-[#FAEAAC]' : 'text-[var(--rk-accent)]'}`}>
+                    {exam.tagline}
+                  </p>
+                )}
+
+                <div className="flex items-center justify-between text-xs font-mono-num font-bold pt-2 border-t border-current/10">
                   <span>{chapters} Syllabus Chapters</span>
                   <span>{marking}</span>
                 </div>
@@ -129,18 +138,25 @@ export function ExamPicker({
           })}
         </m.div>
 
-        <m.div variants={BENTO_ITEM} className="flex flex-wrap items-center justify-center gap-3 pt-1">
+        <m.div variants={BENTO_ITEM} className="space-y-3 pt-1">
+          <p className="text-center text-sm font-bold text-[var(--rk-muted)]" role="status" aria-live="polite">
+            {selectedExam
+              ? <>Selected: <span className="text-[var(--rk-ink)]">{selectedExam.name}</span> — bilkul sahi, aage badho!</>
+              : 'Upar se apna exam tap karo, phir neeche wala bada button dabao.'}
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
           <m.button
             type="button"
-            disabled={saving}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.96 }}
+            disabled={saving || !selectedId}
+            whileHover={selectedId ? { scale: 1.02 } : undefined}
+            whileTap={selectedId ? { scale: 0.96 } : undefined}
             onClick={handleConfirm}
-            className="rk-btn-primary min-h-[52px] px-8 rounded-full text-sm font-extrabold inline-flex items-center gap-2 shadow-xl disabled:opacity-60"
+            aria-label={selectedExam ? `Enter Officer Cockpit — start learning with ${selectedExam.name}` : 'Start learning — first select an exam above'}
+            className="rk-btn-primary min-h-[56px] px-8 rounded-full text-base font-extrabold inline-flex items-center gap-2 shadow-xl disabled:opacity-45"
           >
-            <Sparkles size={15} />
-            <span>{saving ? 'Calibrating Cockpit…' : 'Enter Officer Cockpit'}</span>
-            <ArrowRight size={16} />
+            <Sparkles size={16} />
+            <span>{saving ? 'Setting up…' : selectedExam ? `Start Learning · ${selectedExam.short || selectedExam.name}` : 'Pehle exam choose karo'}</span>
+            <ArrowRight size={17} />
           </m.button>
           {canInstall && onInstallApp && (
             <button
@@ -162,6 +178,7 @@ export function ExamPicker({
               Sign Out
             </button>
           )}
+          </div>
         </m.div>
       </m.div>
     </div>

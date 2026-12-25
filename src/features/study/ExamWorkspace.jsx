@@ -430,7 +430,7 @@ export function ExamWorkspace({
         {!hasPass && onOpenPass && (
           <div className="relative z-10 mt-4 pt-3.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
             <p className="text-[11px] sm:text-xs text-[#C8D1E6]">
-              <strong className="text-[#FAEAAC]">Free Starter:</strong> First 5 chapters Set 1, 1 Full Mock, 1 PYQ, 5 Chapter Notes &amp; Starter Flashcards unlocked.
+              <strong className="text-[#FAEAAC]">Free starter:</strong> Ch 1–5 ka Set 1, 1 Full Mock, 1 PYQ aur starter notes free hain. Baaki sab Pass se.
             </p>
             <button
               type="button"
@@ -487,7 +487,7 @@ export function ExamWorkspace({
         className="rk-surface p-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:grid sm:grid-cols-5"
       >
         {[
-          { id: 'blocks', label: `Blocks (${chapterTests.length})`, icon: Layers },
+          { id: 'blocks', label: `Chapter Mocks (${chapterTests.length})`, icon: Layers, ariaLabel: `Chapter-Wise Mocks (${chapterTests.length})` },
           { id: 'pyqs',   label: `PYQ Vault (${pyqTests.length})`,  icon: ScrollText },
           { id: 'mocks',  label: `Full Mocks (${fullMocks.length})`, icon: FileText },
           { id: 'notes',  label: `Notes (${notes.length})`,         icon: BookOpen },
@@ -501,6 +501,7 @@ export function ExamWorkspace({
               type="button"
               role="tab"
               aria-selected={active}
+              aria-label={p.ariaLabel || p.label}
               onClick={() => selectPillar(p.id)}
               className={`min-h-[44px] rounded-[15px] flex items-center justify-center gap-1.5 px-3.5 sm:px-2.5 text-xs font-extrabold transition-all shrink-0 whitespace-nowrap ${
                 active
@@ -694,7 +695,7 @@ function BlocksPillar({
     const maxBlock = Math.max(setsPerChapter, ...Array.from(byBlock.keys()));
     const ladder = [];
     for (let b = 1; b <= maxBlock; b += 1) {
-      const meta = CHAPTER_SET_LADDER[b - 1] || { set: b, name: `Block ${b}`, level: 'Mastery', tone: 'gold' };
+      const meta = CHAPTER_SET_LADDER[b - 1] || { set: b, name: `Set ${b}`, level: 'Mastery', tone: 'gold' };
       ladder.push({ num: b, meta, test: byBlock.get(b) || null });
     }
     const localizedTitle = localizeChapter(chapterName, contentLang);
@@ -739,7 +740,7 @@ function BlocksPillar({
                       Set {step.num} · {step.meta.name}
                     </p>
                     <p className="text-[11px] font-medium text-[var(--rk-muted)]">
-                      20-Q block · {step.meta.level} · uploading soon
+                      20-question mock · {step.meta.level} · coming soon
                     </p>
                   </div>
                   <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[var(--rk-surface-1)] text-[var(--rk-muted)] border border-[var(--rk-border)]">
@@ -858,10 +859,11 @@ function BlocksPillar({
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="rk-kicker">Mastery Ladder</p>
-          <h2 className="font-display text-base sm:text-lg font-extrabold text-[var(--rk-ink)]">
-            Chapter-Wise 20-Q Blocks
+          <p className="rk-kicker">Daily practice · 20 questions each</p>
+          <h2 className="font-display text-lg sm:text-xl font-extrabold text-[var(--rk-ink)]">
+            Chapter-Wise Mocks
           </h2>
+          <p className="text-xs sm:text-sm font-semibold text-[var(--rk-muted)] mt-0.5">Ek chapter choose karo → uska 20-sawal mock do → score turant dekho.</p>
         </div>
         {!hasPass && (
           <span className="rk-pill-gold px-3 py-1 rounded-full text-[10.5px] font-mono-num font-extrabold">

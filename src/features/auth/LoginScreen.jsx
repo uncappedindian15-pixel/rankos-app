@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { m } from 'framer-motion';
-import { ShieldCheck, Target, Layers, Sparkles, AlertCircle, Sun, Moon } from 'lucide-react';
+import { ShieldCheck, Target, Layers, Sparkles, AlertCircle, Sun, Moon, Download } from 'lucide-react';
 import { EXAMS } from '../../core/exams.js';
 import { ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, RankVoltLogo, EclipseHalo } from '../../ultra/motion.jsx';
 import { TiltSpotlightCard } from '../../ultra/WarPrimitives.jsx';
@@ -36,6 +36,9 @@ export function LoginScreen({
   authError = '',
   onClearError,
   onOpenLegal,
+  canInstall = false,
+  isInstalledPwa = false,
+  onInstallApp,
 }) {
   const isDark = typeof isDarkProp === 'boolean' ? isDarkProp : theme === 'dark';
   const resolvedTheme = isDark ? 'dark' : 'light';
@@ -299,9 +302,9 @@ export function LoginScreen({
                 {/* Flagship Telemetry Pills */}
                 <div className="grid grid-cols-3 gap-2 pt-0.5">
                   {[
-                    { k: '20 Q Sets', v: 'Chapter Ladder' },
+                    { k: '20 Q Mocks', v: 'Chapter-wise practice' },
                     { k: 'EN / हिंदी', v: 'Bilingual CBT' },
-                    { k: 'Offline', v: 'Instant Notes' },
+                    { k: 'Install Free', v: 'Full-screen app' },
                   ].map((mStat) => (
                     <div
                       key={mStat.k}
@@ -466,7 +469,36 @@ export function LoginScreen({
                 </div>
               )}
 
-              <div className="rounded-[16px] px-3.5 py-2.5 rk-surface-sunken flex items-center justify-between gap-2 text-[11px]">
+              {/* 3-step flow — students ko exactly pata chalta hai aage kya hoga */}
+              <div className="grid grid-cols-3 gap-2" aria-label="How RankVolt works">
+                {[
+                  { step: '1', title: 'Google se login', sub: 'Sirf 30 seconds' },
+                  { step: '2', title: 'Exam choose karo', sub: 'AAI · AFCAT · ICG…' },
+                  { step: '3', title: 'FREE mock do', sub: 'Chapter-wise · 20 Qs' },
+                ].map((s) => (
+                  <div key={s.step} className="rounded-[14px] rk-surface-sunken px-2.5 py-2.5 text-center space-y-1">
+                    <span className="mx-auto flex w-6 h-6 rounded-full rk-btn-primary items-center justify-center text-[11px] font-black">{s.step}</span>
+                    <p className="text-xs font-extrabold text-[var(--rk-ink)] leading-tight">{s.title}</p>
+                    <p className="text-[11px] text-[var(--rk-muted)] leading-tight">{s.sub}</p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Install entry BEFORE login — link open karte hi app install ka option */}
+              {!isInstalledPwa && onInstallApp && (
+                <m.button
+                  type="button"
+                  whileTap={busy ? undefined : { scale: 0.98 }}
+                  onClick={() => { playTick(); onInstallApp(); }}
+                  aria-label="Install RankVolt App on your phone home screen"
+                  className="w-full min-h-[52px] px-5 rounded-full rk-pill-gold font-extrabold text-sm flex items-center justify-center gap-2 border shadow-sm"
+                >
+                  <Download size={17} className="shrink-0" />
+                  <span>Install RankVolt App — phone me add karo</span>
+                </m.button>
+              )}
+
+              <div className="rounded-[16px] px-3.5 py-2.5 rk-surface-sunken flex items-center justify-between gap-2 text-xs">
                 <span className="font-bold text-[var(--rk-ink-2)]">
                   Start Free · First 5 chapters, 1 Mock &amp; 1 PYQ unlocked
                 </span>
@@ -492,7 +524,7 @@ export function LoginScreen({
                 })}
               </div>
 
-              <p className="text-[11px] text-center text-[var(--rk-muted)] leading-relaxed pt-1">
+              <p className="text-xs text-center text-[var(--rk-muted)] leading-relaxed pt-1">
                 By continuing you agree to our{' '}
                 <button
                   type="button"
@@ -500,8 +532,8 @@ export function LoginScreen({
                   className="underline font-bold text-[var(--rk-ink)] hover:text-[var(--rk-accent)]"
                 >
                   Terms
-                </button>{' '}
-                &amp;{' '}
+                </button>
+                {', '}
                 <button
                   type="button"
                   onClick={() => onOpenLegal?.('privacy')}
@@ -509,7 +541,15 @@ export function LoginScreen({
                 >
                   Privacy Policy
                 </button>
-                .
+                {' '}&amp;{' '}
+                <button
+                  type="button"
+                  onClick={() => onOpenLegal?.('refund')}
+                  className="underline font-bold text-[var(--rk-ink)] hover:text-[var(--rk-accent)]"
+                >
+                  Refund Policy
+                </button>
+                . Pass par 7-day money-back guarantee hai.
               </p>
             </div>
           </m.div>

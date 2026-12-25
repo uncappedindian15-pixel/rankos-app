@@ -172,7 +172,7 @@ export function LeftRail({
               />
             )}
             <Icon size={17} strokeWidth={active ? 2.4 : 2} className="relative z-10" />
-            <span className="relative z-10 text-[9px] font-bold tracking-tight">{t.label}</span>
+            <span className="relative z-10 text-[10px] font-bold tracking-tight">{t.label}</span>
             {t.id === 'revise' && mistakesCount > 0 && !active && (
               <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[var(--rk-accent)]" />
             )}
@@ -413,9 +413,10 @@ export function TopBar({
               onClick={() => { playTick(); onInstallApp(); }}
               title="Install RankVolt App"
               aria-label="Install RankVolt App"
-              className="flex w-9 h-9 rounded-full rk-pill-gold items-center justify-center border"
+              className="flex min-w-[36px] h-9 px-2.5 rounded-full rk-pill-gold items-center justify-center gap-1.5 border"
             >
               <Download size={14} />
+              <span className="hidden sm:inline text-[11px] font-extrabold">Install</span>
             </m.button>
           )}
 
@@ -523,7 +524,7 @@ export function MobileDock({
             <span className="absolute -top-1 -right-1.5 w-2 h-2 rounded-full bg-[var(--rk-accent)]" />
           )}
         </m.span>
-        <span className="text-[10px] font-extrabold tracking-tight leading-none">{t.label}</span>
+        <span className="text-[11px] font-extrabold tracking-tight leading-none">{t.label}</span>
       </m.button>
     );
   };
@@ -674,8 +675,8 @@ export function ResumeSheet({
   const quickActions = [
     {
       id: 'blocks',
-      title: 'Chapter Blocks',
-      sub: `${targetExam?.name || 'Active Exam'} · 20Q sets`,
+      title: 'Chapter-Wise Mocks',
+      sub: `${targetExam?.name || 'Active Exam'} · 20 sawal per chapter`,
       icon: BookOpen,
       tone: 'rk-pill-accent',
       run: () => (onOpenExam ? onOpenExam(targetExam?.id || 'aai-je-atc', 'mock', 'chapter') : onOpenTargetPicker?.()),
@@ -932,7 +933,7 @@ export function InstallSheet({ open, isIOS, isIos, hasPrompt, isDark = false, on
                     <h3 className="font-display text-base font-extrabold text-white mt-1 leading-tight">
                       Install RankVolt on Home Screen
                     </h3>
-                    <p className="text-[11px] text-[#C8D1E6] leading-snug mt-0.5">
+                    <p className="text-xs text-[#C8D1E6] leading-snug mt-0.5">
                       Full-screen CBT exam hall · Offline short notes · Instant 1-tap launch
                     </p>
                   </div>
@@ -953,7 +954,7 @@ export function InstallSheet({ open, isIOS, isIos, hasPrompt, isDark = false, on
                 {['Full-Screen CBT', 'Offline Ready', 'Zero Bloat'].map((tag) => (
                   <span
                     key={tag}
-                    className="py-1.5 px-2 rounded-[12px] text-[10px] font-bold bg-white/[0.07] border border-white/12 text-[#E5ECFA]"
+                    className="py-2 px-2 rounded-[12px] text-[11px] font-bold bg-white/[0.07] border border-white/12 text-[#E5ECFA]"
                   >
                     {tag}
                   </span>
@@ -996,7 +997,7 @@ export function InstallSheet({ open, isIOS, isIos, hasPrompt, isDark = false, on
                     type="button"
                     whileTap={{ scale: 0.96 }}
                     onClick={handlePrimaryInstall}
-                    className="flex-1 min-h-[44px] px-4 rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shadow-lg"
+                    className="flex-1 min-h-[52px] px-4 rounded-full text-sm font-extrabold inline-flex items-center justify-center gap-1.5 shadow-lg"
                     style={{
                       background: 'linear-gradient(135deg, #F8E2A8 0%, #E6BE73 100%)',
                       color: '#07090F',
@@ -1008,7 +1009,7 @@ export function InstallSheet({ open, isIOS, isIos, hasPrompt, isDark = false, on
                   <button
                     type="button"
                     onClick={() => { playTick(); closeFn?.(); }}
-                    className="min-h-[44px] px-4 rounded-full text-xs font-bold bg-white/10 hover:bg-white/16 text-[#C8D1E6] hover:text-white border border-white/15 transition-colors"
+                    className="min-h-[52px] px-4 rounded-full text-sm font-bold bg-white/10 hover:bg-white/16 text-[#C8D1E6] hover:text-white border border-white/15 transition-colors"
                   >
                     Later
                   </button>

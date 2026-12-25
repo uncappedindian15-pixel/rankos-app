@@ -194,8 +194,8 @@ html, body {
   width: 100%;
   max-width: 100%;
   font-family: var(--rk-font-sans);
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 16px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
@@ -315,7 +315,7 @@ html, body {
 /* Swiss-Watch Micro-Label & Sculpted Hero Numerals */
 .rk-kicker {
   font-family: var(--rk-font-mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -337,9 +337,9 @@ html, body {
   background: linear-gradient(90deg, transparent 0%, var(--rk-border-strong) 22%, var(--rk-border-strong) 78%, transparent 100%);
 }
 
-.rk-body-lg { font-size: 15px; line-height: 1.52; }
-.rk-body { font-size: 14px; line-height: 1.5; }
-.rk-caption { font-size: 12px; line-height: 1.4; }
+.rk-body-lg { font-size: 16px; line-height: 1.58; }
+.rk-body { font-size: 15px; line-height: 1.56; }
+.rk-caption { font-size: 13px; line-height: 1.45; }
 
 /* Hindi Devanagari Typography (+10% line-height) */
 [data-lang="hi"], .rk-lang-hi {
@@ -1291,3 +1291,18 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
   max-height: none;
 }
 .rk-option-math .katex { line-height: 1.6; }
+
+
+/* ================================================================
+   LAUNCH READABILITY (25 Dec 2026) — bigger text, calmer density
+   - Legal pages: generous line-height so policy text is easy to read.
+   - Interactive elements keep comfortable tap targets on phones.
+   ================================================================ */
+.legal-doc p,
+.legal-doc li { line-height: 1.72; }
+.legal-doc h3 { margin-top: 4px; }
+
+@media (pointer: coarse) {
+  .rankvolt-root button,
+  .rankvolt-root a[role="button"] { -webkit-tap-highlight-color: transparent; }
+}

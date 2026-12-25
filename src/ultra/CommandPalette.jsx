@@ -43,7 +43,7 @@ export function UltraCommandPalette({
   const results = useMemo(() => {
     const term = q.trim().toLowerCase();
     const tools = [
-      { id: 'tool-custom-test', kind: 'Tool', icon: SlidersHorizontal, title: 'Custom Test Studio', sub: 'Build subject-wise timed mock from Chapter Blocks', action: () => onJumpTool('custom-test') },
+      { id: 'tool-custom-test', kind: 'Tool', icon: SlidersHorizontal, title: 'Custom Test Studio', sub: 'Build subject-wise timed mock from chapter-wise mocks', action: () => onJumpTool('custom-test') },
       { id: 'tool-lb', kind: 'Tool', icon: Trophy, title: 'Weekly Rankers Leaderboard', sub: 'Compare weekly & all-time XP', action: () => onJumpTool('leaderboard') },
       { id: 'tool-vault', kind: 'Tool', icon: Layers, title: 'Mistake Vault & 3D Flashcards', sub: 'Review saved traps & stacked formula deck', action: () => onJumpTool('revise') }
     ];
