@@ -416,7 +416,7 @@ export function validateSingleNoteObject(obj, validExamIds) {
     const label = `Section ${i + 1}`;
     if (!isFilledNoteText(s.heading)) return { valid: false, error: `${label}: missing "heading".`, data: null };
     if (!isFilledNoteText(s.core_concept)) return { valid: false, error: `${label}: missing "core_concept".`, data: null };
-    if (!Array.isArray(s.formulas)) return { valid: false, error: `${label}: "formulas" must be an array.`, data: null };
+    if (s.formulas !== undefined && s.formulas !== null && !Array.isArray(s.formulas)) return { valid: false, error: `${label}: "formulas" must be an array when provided.`, data: null };
     if (!isValidBilingualSolutionField(s.short_trick)) return { valid: false, error: `${label}: missing "short_trick".`, data: null };
     if (!isValidBilingualSolutionField(s.exam_trap)) return { valid: false, error: `${label}: missing "exam_trap".`, data: null };
   }
