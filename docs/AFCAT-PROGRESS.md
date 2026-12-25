@@ -61,7 +61,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 40 | HCF, LCM, Decimals & Roots | hcf-lcm-decimals-and-roots | live | live | - | - | - | - |
 | 41 | Mixture & Alligation | mixture-and-alligation | live | live | - | - | - | - |
 | 42 | Probability & Statistics | probability-and-statistics | live | draft | - | - | - | - |
-| 43 | Heights & Distances | heights-and-distances | draft | - | - | - | - | - |
+| 43 | Heights & Distances | heights-and-distances | draft | draft | - | - | - | - |
 | 44 | Direction Sense & Order-Ranking | direction-sense-and-order-ranking | live | live | - | - | - | - |
 | 45 | Syllogism & Venn Diagrams | syllogism-and-venn-diagrams | live | live | - | - | - | - |
 | 46 | Clocks & Calendars | clocks-and-calendars | live | live | - | - | - | - |
