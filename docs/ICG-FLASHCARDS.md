@@ -17,7 +17,7 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 |---|---|---|---|---|---|---|---|---|
 | 1 | Reading Comprehension | reading-comprehension | live | vocab | 25 | 4/4 | 0/27 | 2026-12-24 |
 | 2 | Cloze Test | cloze-test | live | vocab | 25 | 7/7 | 12/46 | 2026-12-24 |
-| 3 | Vocabulary & Usage of Words | vocabulary-and-usage-of-words | - | vocab | - | - | - | - |
+| 3 | Vocabulary & Usage of Words | vocabulary-and-usage-of-words | live | vocab | 25 | 5/5 | 48/48 | 2026-12-25 |
 | 4 | Synonyms & Antonyms | synonyms-and-antonyms | live | vocab | 25 | 2/2 | 4/56 | 2026-12-24 |
 | 5 | Idioms & Phrases | idioms-and-phrases | live | vocab | 25 | 4/4 | 1/39 | 2026-12-24 |
 | 6 | One-Word Substitution | one-word-substitution | live | vocab | 25 | 7/7 | 25/49 | 2026-12-25 |
@@ -39,7 +39,7 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 22 | Time & Work | time-and-work | live | formula | 25 | 8/8 | 17/19 | 2026-12-24 |
 | 23 | Speed, Time & Distance | speed-time-and-distance | live | formula | 25 | 8/8 | 25/29 | 2026-12-24 |
 | 24 | Mensuration & Volume | mensuration-and-volume | live | formula | 25 | 7/7 | 57/57 | 2026-12-25 |
-| 25 | Matter & Measurements | matter-and-measurements | - | formula | - | - | - | - |
+| 25 | Matter & Measurements | matter-and-measurements | live | formula | 25 | 7/7 | 48/48 | 2026-12-25 |
 | 26 | Force, Gravitation & Newton's Laws | force-gravitation-and-newtons-laws | live | formula | 25 | 8/8 | 28/40 | 2026-12-24 |
 | 27 | Work, Energy & Power | work-energy-and-power | - | formula | - | - | - | - |
 | 28 | Heat & Temperature | heat-and-temperature | - | formula | - | - | - | - |
@@ -54,7 +54,7 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 37 | Carbon Compounds | carbon-compounds | - | gk | - | - | - | - |
 | 38 | Food, Nutrition & Health | food-nutrition-and-health | live | gk | 25 | 6/6 | 46/48 | 2026-12-25 |
 | 39 | Human Physiology | human-physiology | live | gk | 25 | 7/7 | 10/11 | 2026-12-24 |
-| 40 | Diseases | diseases | - | gk | - | - | - | - |
+| 40 | Diseases | diseases | live | gk | 25 | 6/6 | 48/48 | 2026-12-25 |
 | 41 | Basic Computer Science | basic-computer-science | - | gk | - | - | - | - |
 | 42 | Algebra | algebra | - | formula | - | - | - | - |
 | 43 | Basic Trigonometry | basic-trigonometry | live | formula | 25 | 6/6 | 57/57 | 2026-12-25 |
@@ -68,7 +68,7 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 51 | Climate & Environment | climate-and-environment | live | gk | 25 | 6/6 | 27/50 | 2026-12-25 |
 | 52 | Constitution & Polity | constitution-and-polity | live | gk | 25 | 9/9 | 29/57 | 2026-12-25 |
 | 53 | Economy | economy | live | gk | 25 | 9/9 | 33/49 | 2026-12-25 |
-| 54 | Art, Culture, Dance, Religion & Heritage | art-culture-dance-religion-and-heritage | - | gk | - | - | - | - |
+| 54 | Art, Culture, Dance, Religion & Heritage | art-culture-dance-religion-and-heritage | live | gk | 25 | 7/7 | 49/51 | 2026-12-25 |
 | 55 | Sports | sports | live | gk | 25 | 7/7 | 17/20 | 2026-12-24 |
 | 56 | Awards, Books, Authors & Entertainment | awards-books-authors-and-entertainment | live | gk | 25 | 6/6 | 20/20 | 2026-12-24 |
 | 57 | Defence, Wars & Coast Guard | defence-wars-and-coast-guard | live | gk | 25 | 7/7 | 22/27 | 2026-12-24 |
