@@ -201,7 +201,7 @@ function printCards(arg) {
       .map((y, i) => ({ code: set * 100 + i + 1, name: y.replace(/^\d+ /, '') })));
     const bp = blueprint.get(c.n);
     console.log(`## TASK: flashcard deck, ${c.name}
-slug: ${EXAM}-${c.slug}-cards
+slug: icg-${c.slug}-cards
 title and chapter: ${c.name}
 subject: ${c.subject}
 category: ${x.category}
