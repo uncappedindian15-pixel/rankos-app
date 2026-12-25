@@ -409,7 +409,7 @@ export function ExamWorkspace({
                 </span>
               )}
             </div>
-            <h1 className="font-display text-xl sm:text-2xl font-extrabold truncate text-white">
+            <h1 className="font-display text-xl sm:text-2xl font-extrabold leading-tight text-white">
               {exam.name}
             </h1>
             <p className="text-xs font-medium text-[#B8C2D8] truncate">
@@ -430,7 +430,7 @@ export function ExamWorkspace({
         {!hasPass && onOpenPass && (
           <div className="relative z-10 mt-4 pt-3.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
             <p className="text-[11px] sm:text-xs text-[#C8D1E6]">
-              <strong className="text-[#FAEAAC]">Free starter:</strong> Ch 1–5 ka Set 1, 1 Full Mock, 1 PYQ aur starter notes free hain. Baaki sab Pass se.
+              <strong className="text-[#FAEAAC]">Free starter:</strong> Set 1 of Chapters 1–5, 1 Full Mock, 1 PYQ and starter notes are free. Everything else is in Pass.
             </p>
             <button
               type="button"
@@ -715,7 +715,7 @@ function BlocksPillar({
             <p className="rk-kicker">
               {localizeSubject(activeSubject, contentLang)} · Chapter {String(chapterNum).padStart(2, '0')}
             </p>
-            <h2 className={`font-display text-lg sm:text-xl font-extrabold truncate text-[var(--rk-ink)] ${contentLang === 'hi' ? 'font-hi' : ''}`}>
+            <h2 className={`font-display text-lg sm:text-xl font-extrabold leading-snug text-[var(--rk-ink)] ${contentLang === 'hi' ? 'font-hi' : ''}`}>
               {localizedTitle}
             </h2>
             {contentLang === 'hi' && localizedTitle !== chapterName && (
@@ -863,7 +863,7 @@ function BlocksPillar({
           <h2 className="font-display text-lg sm:text-xl font-extrabold text-[var(--rk-ink)]">
             Chapter-Wise Mocks
           </h2>
-          <p className="text-xs sm:text-sm font-semibold text-[var(--rk-muted)] mt-0.5">Ek chapter choose karo → uska 20-sawal mock do → score turant dekho.</p>
+          <p className="text-xs sm:text-sm font-semibold text-[var(--rk-muted)] mt-0.5">Pick a chapter, take its 20-question mock, and see your score instantly.</p>
         </div>
         {!hasPass && (
           <span className="rk-pill-gold px-3 py-1 rounded-full text-[10.5px] font-mono-num font-extrabold">

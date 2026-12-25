@@ -302,7 +302,7 @@ export function LoginScreen({
                 {/* Flagship Telemetry Pills */}
                 <div className="grid grid-cols-3 gap-2 pt-0.5">
                   {[
-                    { k: '20 Q Mocks', v: 'Chapter-wise practice' },
+                    { k: '20 Q Mocks', v: 'Chapter-wise' },
                     { k: 'EN / हिंदी', v: 'Bilingual CBT' },
                     { k: 'Install Free', v: 'Full-screen app' },
                   ].map((mStat) => (
@@ -469,12 +469,12 @@ export function LoginScreen({
                 </div>
               )}
 
-              {/* 3-step flow — students ko exactly pata chalta hai aage kya hoga */}
+              {/* 3-step flow — students always know what happens next */}
               <div className="grid grid-cols-3 gap-2" aria-label="How RankVolt works">
                 {[
-                  { step: '1', title: 'Google se login', sub: 'Sirf 30 seconds' },
-                  { step: '2', title: 'Exam choose karo', sub: 'AAI · AFCAT · ICG…' },
-                  { step: '3', title: 'FREE mock do', sub: 'Chapter-wise · 20 Qs' },
+                  { step: '1', title: 'Sign in with Google', sub: 'Only 30 seconds' },
+                  { step: '2', title: 'Choose your exam', sub: 'AAI · AFCAT · ICG…' },
+                  { step: '3', title: 'Take a FREE mock', sub: 'Chapter-wise · 20 Qs' },
                 ].map((s) => (
                   <div key={s.step} className="rounded-[14px] rk-surface-sunken px-2.5 py-2.5 text-center space-y-1">
                     <span className="mx-auto flex w-6 h-6 rounded-full rk-btn-primary items-center justify-center text-[11px] font-black">{s.step}</span>
@@ -484,7 +484,7 @@ export function LoginScreen({
                 ))}
               </div>
 
-              {/* Install entry BEFORE login — link open karte hi app install ka option */}
+              {/* Install entry BEFORE login — visible the moment the link opens */}
               {!isInstalledPwa && onInstallApp && (
                 <m.button
                   type="button"
@@ -494,7 +494,7 @@ export function LoginScreen({
                   className="w-full min-h-[52px] px-5 rounded-full rk-pill-gold font-extrabold text-sm flex items-center justify-center gap-2 border shadow-sm"
                 >
                   <Download size={17} className="shrink-0" />
-                  <span>Install RankVolt App — phone me add karo</span>
+                  <span>Install RankVolt App on your phone</span>
                 </m.button>
               )}
 
@@ -549,7 +549,7 @@ export function LoginScreen({
                 >
                   Refund Policy
                 </button>
-                . Pass par 7-day money-back guarantee hai.
+                . RankVolt Pass comes with a 7-day money-back guarantee.
               </p>
             </div>
           </m.div>

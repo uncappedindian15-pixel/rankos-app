@@ -39,7 +39,7 @@ describe('public legal pages (launch compliance)', () => {
     expect(screen.getAllByText(/7-day money-back|7 din/i).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('tab', { name: 'Privacy Policy' }));
     expect(screen.getByRole('heading', { name: 'Privacy Policy' })).toBeTruthy();
-    expect(screen.getByText(/Simple words me summary/i)).toBeTruthy();
+    expect(screen.getByText(/In simple words/i)).toBeTruthy();
   });
 });
 
@@ -108,7 +108,7 @@ describe('Pass poster trust copy', () => {
     const onOpenLegal = vi.fn();
     render(<PassScreen settings={{ price3m: 99, price1y: 249 }} onCheckout={() => {}} onBack={() => {}} onOpenLegal={onOpenLegal} />);
     expect(screen.getAllByText(/7-Day Money-Back/i).length).toBeGreaterThan(0);
-    expect(screen.getByText(/Kya har mahine paisa katega \(AutoPay\)\?/i)).toBeTruthy();
+    expect(screen.getByText(/Will money be deducted every month \(AutoPay\)\?/i)).toBeTruthy();
     fireEvent.click(screen.getAllByRole('button', { name: /Refund Policy/i })[0]);
     expect(onOpenLegal).toHaveBeenCalledWith('refund');
     // Student-facing name is Chapter-Wise Mocks, never the confusing "Chapter Blocks".

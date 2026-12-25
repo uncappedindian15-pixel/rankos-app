@@ -399,12 +399,12 @@ export function MissionCockpit({
         className="flex items-center justify-between gap-2 pt-0.5"
       >
         <div className="min-w-0">
-          <h1 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--rk-ink)] truncate leading-tight">
+          <h1 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--rk-ink)] leading-tight">
             {getGreeting(uiLang, firstName)}
           </h1>
-          <p className="text-xs sm:text-sm font-semibold text-[var(--rk-muted)] flex items-center gap-1.5 mt-0.5 truncate">
+          <p className="text-xs sm:text-sm font-semibold text-[var(--rk-muted)] flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5">
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--rk-accent)] shrink-0" />
-            <span className="truncate">{examDisplayName}</span>
+            <span className="break-words">{examDisplayName}</span>
             <span aria-hidden="true">·</span>
             <span
               aria-label="Target exam date"
@@ -427,7 +427,7 @@ export function MissionCockpit({
 
       {/* ============================================================
           2. ONE CALM PROGRESS STRIP (decluttered 25 Dec 2026)
-          Pehle 2 bade boxes the — ab ek hi saaf strip me saare numbers:
+          One calm strip: readiness, accuracy, solved questions, syllabus.
           Readiness · Accuracy · Questions solved · Syllabus progress.
          ============================================================ */}
       <m.section
@@ -457,19 +457,19 @@ export function MissionCockpit({
               label: 'Readiness',
               value: metrics.attemptsCount > 0 ? `${metrics.readinessScore}` : '0',
               suffix: '/100',
-              sub: metrics.attemptsCount > 0 ? `${metrics.attemptsCount} test${metrics.attemptsCount === 1 ? '' : 's'} given` : 'Pehla mock do, score yahi dikhega',
+              sub: metrics.attemptsCount > 0 ? `${metrics.attemptsCount} test${metrics.attemptsCount === 1 ? '' : 's'} given` : 'Take your first mock to begin',
             },
             {
               label: 'Accuracy',
               value: metrics.accuracy !== null ? `${metrics.accuracy}%` : '—',
               suffix: '',
-              sub: metrics.accuracy !== null ? 'Sahi jawab ÷ total jawab' : 'Not started — pehla mock do',
+              sub: metrics.accuracy !== null ? 'Across all your tests' : 'Not started yet',
             },
             {
               label: 'Questions Solved',
               value: <AnimatedNumber value={metrics.totalSolved} />,
               suffix: '',
-              sub: metrics.totalCorrect > 0 ? `${metrics.totalCorrect} sahi hue` : 'Abhi shuruaat hai',
+              sub: metrics.totalCorrect > 0 ? `${metrics.totalCorrect} correct so far` : 'Nothing solved yet',
             },
             {
               label: 'Syllabus',
@@ -479,12 +479,12 @@ export function MissionCockpit({
             },
           ].map((stat) => (
             <div key={stat.label} className="rk-surface-sunken rounded-[16px] px-3 py-3 space-y-1 min-w-0">
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-[var(--rk-muted)] truncate">{stat.label}</p>
-              <p className="font-display text-xl sm:text-2xl font-black text-[var(--rk-ink)] leading-none truncate">
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-[var(--rk-muted)] leading-snug">{stat.label}</p>
+              <p className="font-display text-xl sm:text-2xl font-black text-[var(--rk-ink)] leading-[1.1]">
                 {stat.value}
                 {stat.suffix && <span className="text-xs font-bold text-[var(--rk-muted)]">{stat.suffix}</span>}
               </p>
-              <p className="text-[11px] font-semibold text-[var(--rk-muted)] leading-snug">{stat.sub}</p>
+              <p className="text-[11px] font-semibold text-[var(--rk-muted)] leading-snug line-clamp-2">{stat.sub}</p>
             </div>
           ))}
         </div>
@@ -569,10 +569,10 @@ export function MissionCockpit({
               {starterTest && hasTestsForExam ? <Play size={14} fill="currentColor" /> : <Layers size={15} />}
             </span>
             <div className="min-w-0">
-              <p className="font-display text-[15px] sm:text-base font-extrabold text-white leading-tight truncate">
+              <p className="font-display text-[15px] sm:text-base font-extrabold text-white leading-snug line-clamp-2">
                 {primaryCtaTitle}
               </p>
-              <p className="text-xs font-medium text-[#B8C4DA] truncate mt-0.5">
+              <p className="text-xs font-medium text-[#B8C4DA] line-clamp-2 mt-0.5">
                 {primaryCtaMeta}
               </p>
             </div>
@@ -611,9 +611,9 @@ export function MissionCockpit({
           <div>
             <p className="rk-kicker">Start practice</p>
             <h2 className="font-display text-lg sm:text-xl font-extrabold text-[var(--rk-ink)]">
-              Aaj kya practice karna hai?
+              What do you want to practice today?
             </h2>
-            <p className="text-xs font-semibold text-[var(--rk-muted)] mt-0.5">{examDisplayName} · ek tap me shuru karo</p>
+            <p className="text-xs font-semibold text-[var(--rk-muted)] mt-0.5">{examDisplayName} · tap any tile to start</p>
           </div>
           <span className="text-xs font-mono-num font-bold text-[var(--rk-muted)] shrink-0">
             {totalSyllabusChapters} chapters
@@ -625,7 +625,7 @@ export function MissionCockpit({
             {
               id: 'blocks',
               label: 'Chapter-Wise Mocks',
-              sub: hasTestsForExam ? 'Ek chapter ke 20 sawal · daily practice' : 'Coming soon',
+              sub: hasTestsForExam ? '20 questions from one chapter · daily practice' : 'Coming soon',
               icon: Layers,
               pill: 'rk-pill-accent',
               route: () => onOpenExam?.(examId, 'mock', 'chapter'),
@@ -633,7 +633,7 @@ export function MissionCockpit({
             {
               id: 'pyqs',
               label: 'PYQs',
-              sub: hasTestsForExam ? 'Asli exam papers · real shifts' : 'Coming soon',
+              sub: hasTestsForExam ? 'Real exam papers & shifts' : 'Coming soon',
               icon: FileText,
               pill: 'rk-pill-gold',
               route: () => onOpenExam?.(examId, 'pyq'),
@@ -641,7 +641,7 @@ export function MissionCockpit({
             {
               id: 'mocks',
               label: 'Full Mocks',
-              sub: hasTestsForExam ? 'Poora paper · real exam timing' : 'Coming soon',
+              sub: hasTestsForExam ? 'Full paper · real exam timing' : 'Coming soon',
               icon: Award,
               pill: 'rk-pill-accent',
               route: () => onOpenExam?.(examId, 'mock', 'full'),
@@ -657,7 +657,7 @@ export function MissionCockpit({
             {
               id: 'flashcards',
               label: 'Flashcards',
-              sub: hasTestsForExam ? 'Quick cards se yaad pakka karo' : 'Starter decks',
+              sub: hasTestsForExam ? 'Quick cards for strong revision' : 'Starter decks',
               icon: Brain,
               pill: 'rk-pill-gold',
               spanFullMobile: true,
@@ -674,7 +674,7 @@ export function MissionCockpit({
                 whileTap={{ scale: 0.97 }}
                 transition={ULTRA_SPRINGS.tap}
                 onClick={() => { playTick(); tile.route(); }}
-                className={`rk-surface p-3 sm:p-3.5 rounded-[20px] flex items-center sm:flex-col sm:items-start gap-2.5 text-left transition-all ${
+                className={`rk-surface p-3 sm:p-3.5 rounded-[20px] h-full min-h-[78px] flex items-center sm:flex-col sm:items-start gap-2.5 text-left transition-all ${
                   tile.spanFullMobile ? 'col-span-2 sm:col-span-1' : ''
                 }`}
               >
@@ -685,7 +685,7 @@ export function MissionCockpit({
                   <p className="font-display text-sm sm:text-[15px] font-extrabold text-[var(--rk-ink)] leading-snug">
                     {tile.label}
                   </p>
-                  <p className="text-xs text-[var(--rk-muted)] truncate mt-0.5">{tile.sub}</p>
+                  <p className="text-xs text-[var(--rk-muted)] leading-snug line-clamp-2 mt-0.5">{tile.sub}</p>
                 </div>
                 <ChevronRight size={13} className="sm:hidden text-[var(--rk-muted)] shrink-0 opacity-70" />
               </m.button>
@@ -699,7 +699,7 @@ export function MissionCockpit({
         <span className="pl-2.5 pr-1 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[var(--rk-muted)] shrink-0">More tools</span>
         {[
           { id: 'custom-test', label: 'Custom Test', icon: SlidersHorizontal, onClick: () => { playChime(); onOpenTool?.('custom-test'); } },
-          { id: 'leaderboard', label: 'Weekly Rankers', icon: Trophy, onClick: () => { playTick(); onOpenTool?.('leaderboard'); } },
+          { id: 'leaderboard', label: 'Rankers', icon: Trophy, onClick: () => { playTick(); onOpenTool?.('leaderboard'); } },
           { id: 'mistakes', label: allMistakes.length > 0 ? `Mistake Vault (${allMistakes.length})` : 'Mistake Vault', icon: AlertTriangle, onClick: () => { playTick(); onGoRevise?.(); } },
         ].map((tool) => {
           const Icon = tool.icon;

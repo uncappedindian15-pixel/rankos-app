@@ -61,7 +61,7 @@ export function ExamPicker({
             Welcome, {firstName}!
           </h1>
           <p className="text-sm sm:text-base text-[var(--rk-muted)] max-w-md mx-auto leading-relaxed">
-            <strong className="text-[var(--rk-ink)]">Ek exam choose karo</strong> — tumhare saare chapter-wise mocks, PYQs aur notes isi exam ke hisaab se dikhenge. Baad me kabhi bhi change kar sakte ho.
+            <strong className="text-[var(--rk-ink)]">Choose one exam</strong> — your chapter-wise mocks, PYQs and notes will be set for it. You can change it anytime later.
           </p>
         </m.div>
 
@@ -108,7 +108,7 @@ export function ExamPicker({
                       <Compass size={11} />
                       <span>{exam.category || 'Officer Exam'}</span>
                     </span>
-                    <h2 className="font-display text-lg font-extrabold mt-0.5 truncate">{exam.name}</h2>
+                    <h2 className="font-display text-lg font-extrabold mt-0.5 leading-snug">{exam.name}</h2>
                   </div>
                   {active ? (
                     <CheckCircle2 size={20} className="text-[#E6BE73] shrink-0" />
@@ -141,8 +141,8 @@ export function ExamPicker({
         <m.div variants={BENTO_ITEM} className="space-y-3 pt-1">
           <p className="text-center text-sm font-bold text-[var(--rk-muted)]" role="status" aria-live="polite">
             {selectedExam
-              ? <>Selected: <span className="text-[var(--rk-ink)]">{selectedExam.name}</span> — bilkul sahi, aage badho!</>
-              : 'Upar se apna exam tap karo, phir neeche wala bada button dabao.'}
+              ? <>Selected: <span className="text-[var(--rk-ink)]">{selectedExam.name}</span> — perfect, let’s go!</>
+              : 'Tap your exam above, then press the big button below.'}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
           <m.button
@@ -155,7 +155,7 @@ export function ExamPicker({
             className="rk-btn-primary min-h-[56px] px-8 rounded-full text-base font-extrabold inline-flex items-center gap-2 shadow-xl disabled:opacity-45"
           >
             <Sparkles size={16} />
-            <span>{saving ? 'Setting up…' : selectedExam ? `Start Learning · ${selectedExam.short || selectedExam.name}` : 'Pehle exam choose karo'}</span>
+            <span>{saving ? 'Setting up…' : selectedExam ? `Start Learning · ${selectedExam.short || selectedExam.name}` : 'Select an exam first'}</span>
             <ArrowRight size={17} />
           </m.button>
           {canInstall && onInstallApp && (

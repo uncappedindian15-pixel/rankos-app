@@ -24,7 +24,7 @@ export function LegalDocContent({ docId = 'privacy', compact = false }) {
       >
         <p className="text-sm font-extrabold text-[var(--rk-ink)] flex items-center gap-2">
           <CheckCircle2 size={16} className="text-[var(--rk-accent)] shrink-0" />
-          Simple words me summary
+          In simple words
         </p>
         <ul className="mt-2.5 space-y-2">
           {doc.summary.map((line) => (
@@ -85,7 +85,7 @@ export function LegalPage({ initialDoc = 'privacy', isDark = false, onBackHome }
     } catch {
       // history unavailable (embedded webview) — in-page state still changes
     }
-    if (typeof window !== 'undefined') window.scrollTo({ top: 0 });
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -146,11 +146,11 @@ export function LegalPage({ initialDoc = 'privacy', isDark = false, onBackHome }
 
         <div className="rk-surface p-5 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
           <div className="min-w-0">
-            <p className="text-base font-extrabold text-[var(--rk-ink)]">Sawal hai? Hum yahi hain.</p>
-            <p className="text-sm text-[var(--rk-muted)] mt-0.5">Registered email se likho — hum 15 working days ke andar reply karte hain.</p>
+            <p className="text-base font-extrabold text-[var(--rk-ink)]">Questions? We are here to help.</p>
+            <p className="text-sm text-[var(--rk-muted)] mt-0.5">Write from your registered email — we reply within 15 working days.</p>
           </div>
           <a
-            href={`mailto:${LEGAL_CONFIG.supportEmail}?subject=${encodeURIComponent(`RankVolt ${doc.title} — sawal`)}`}
+            href={`mailto:${LEGAL_CONFIG.supportEmail}?subject=${encodeURIComponent(`RankVolt ${doc.title} — question`)}`}
             className="rk-btn-primary min-h-[48px] px-5 rounded-full text-sm font-extrabold inline-flex items-center justify-center gap-2 shrink-0"
           >
             <Mail size={15} /> Email RankVolt

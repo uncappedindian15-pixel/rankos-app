@@ -40,9 +40,9 @@ const privacy = {
   title: 'Privacy Policy',
   subtitle: 'How RankVolt collects, uses and protects your personal data',
   summary: [
-    'RankVolt sirf Google Sign-In use karta hai — hum koi password store nahi karte.',
-    'Aapka data (attempts, mistakes, XP) sirf aapki progress sync karne ke liye use hota hai. Hum data bechte nahi hain aur ads ke liye track nahi karte.',
-    'Aap kabhi bhi apna saara data download (Export) ya permanently delete (Delete Account) kar sakte ho — Profile → Account & Privacy se.',
+    'RankVolt uses Google Sign-In only — we never see or store your password.',
+    'Your data (attempts, mistakes, XP) is used only to sync your progress. We never sell your data or track you for advertising.',
+    'You can export all your data (JSON) or permanently delete your account anytime from Profile → Account & Privacy.',
   ],
   sections: [
     {
@@ -131,9 +131,9 @@ const terms = {
   title: 'Terms of Service',
   subtitle: 'Rules for using RankVolt accounts, tests, notes and RankVolt Pass',
   summary: [
-    'RankVolt ek independent practice platform hai — kisi sarkari exam body se affiliated nahi hai.',
-    'Free me shuru karo: Ch 1–5 ka Set 1, 1 Full Mock, 1 PYQ aur starter notes/flashcards free hain. Baaki sab RankVolt Pass se khulta hai.',
-    'Pass one-time payment hai — koi AutoPay/auto-renew nahi. Refund ke rules Refund Policy me hain (7 din money-back).',
+    'RankVolt is an independent practice platform — not affiliated with any government exam body.',
+    'Start free: Set 1 of Chapters 1–5, 1 Full Mock, 1 PYQ, plus starter notes and flashcards. Everything else unlocks with RankVolt Pass.',
+    'Pass is a one-time payment — no AutoPay, no auto-renewal. Refund rules are in the Refund Policy (7-day money-back).',
   ],
   sections: [
     {
@@ -227,9 +227,9 @@ const refund = {
   title: 'Cancellation & Refund Policy',
   subtitle: 'RankVolt Pass money-back rules — simple and student-friendly',
   summary: [
-    '7 din ke andar refund: Pass kharidne ke 7 din ke andar email karo — poora paisa wapas milega.',
-    'Payment success hua lekin Pass activate nahi hua? Duplicate payment ho gaya? To bhi poora refund milega.',
-    'Refund approve hone ke 5–7 business days me original payment account/UPI me aa jayega.',
+    '7-day money-back: email us within 7 days of buying the Pass and get a full refund.',
+    'Payment succeeded but the Pass did not activate? Paid twice by mistake? You still get a full refund.',
+    'Approved refunds reach your original account/UPI within 5–7 business days.',
   ],
   sections: [
     {

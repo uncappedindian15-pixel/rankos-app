@@ -3019,8 +3019,8 @@ export default function App() {
               <LegalDocContent docId={legalModal} />
             </div>
             <div className="pt-4 mt-3 border-t border-[var(--rk-border)] flex items-center justify-between gap-2 shrink-0">
-              <p className="text-[11px] font-semibold text-[var(--rk-muted)] leading-snug">Sawal? Email: pushpendrasinghnitharwal@gmail.com</p>
-              <button type="button" onClick={() => setLegalModal(null)} className="rk-btn-primary px-5 min-h-[44px] rounded-full text-sm shrink-0">Samajh gaya</button>
+              <p className="text-[11px] font-semibold text-[var(--rk-muted)] leading-snug">Questions? Email: pushpendrasinghnitharwal@gmail.com</p>
+              <button type="button" onClick={() => setLegalModal(null)} className="rk-btn-primary px-5 min-h-[44px] rounded-full text-sm shrink-0">Got it</button>
             </div>
           </div>
         </div>
