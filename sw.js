@@ -3,7 +3,9 @@
 // v11-launch: canonical unhashed /manifest.json and single public/ icon set.
 // v12-wave2: runtime cache capped + trimmed; no-store and oversized
 // responses are never stored (Wave 2 performance pass).
-const CACHE_NAME = 'rankvolt-v12-wave2';
+// v13-razorpay-csp: purge any pre-fix shell so the corrected CSP
+// headers (Razorpay frame-src) apply on next launch for installed PWAs.
+const CACHE_NAME = 'rankvolt-v13-razorpay-csp';
 const RUNTIME_CACHE_MAX_ITEMS = 250;
 const RUNTIME_CACHE_MAX_BYTES = 5 * 1024 * 1024;
 
