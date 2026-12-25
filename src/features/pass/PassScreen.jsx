@@ -105,7 +105,9 @@ export function PassScreen({
     void applyCode(candidate, { silent: true });
   }, [initialPromoCode, referredByCode, applyCode]);
 
-  const discount3m = appliedPromo?.valid ? Math.max(0, Number(appliedPromo.discount_99) || 0) : 0;
+  const discount3m = appliedPromo?.valid && appliedPromo?.min_plan !== 'pass_1y'
+    ? Math.max(0, Number(appliedPromo.discount_99) || 0)
+    : 0;
   const discount1y = appliedPromo?.valid ? Math.max(0, Number(appliedPromo.discount_249) || 0) : 0;
   const price3m = computeDiscountedPrice(basePrice3m, discount3m);
   const price1y = computeDiscountedPrice(basePrice1y, discount1y);

@@ -164,19 +164,15 @@ export function ProfileScreen({
       onOpenPass();
       return;
     }
-    if (passMode === 'razorpay' && passSettings.razorpayKeyId) {
-      const amount = plan === 'pass_1y' ? passSettings.price1y : passSettings.price3m;
-      const res = await openRazorpayCheckout({
-        keyId: passSettings.razorpayKeyId,
-        amountInr: amount,
-        plan,
-        user,
-      });
+    if (passMode === 'razorpay') {
+      const res = await openRazorpayCheckout({ plan, user });
       if (res?.ok) {
         playSuccess();
-        setPassNote('Payment submitted! Activating Pass…');
-      } else if (res?.reason) {
-        setPassNote(res.reason);
+        setPassNote('Payment verified! Your Pass is active.');
+      } else if (res?.reason === 'not_configured') {
+        setPassNote('Online checkout opens soon — founding prices locked.');
+      } else if (res?.reason && res.reason !== 'dismissed') {
+        setPassNote('Payment could not be completed. Please try again.');
       }
     }
   };

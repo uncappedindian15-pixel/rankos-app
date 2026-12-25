@@ -2372,16 +2372,22 @@ export default function App() {
                 onCheckout={(plan, opts = {}) => {
                   void openRazorpayCheckout({
                     plan,
-                    settings: passSettings,
                     user: { name: appState.user?.displayName || '', email: appState.user?.email || '' },
                     appliedCode: opts?.appliedCode || null,
-                    finalAmountRupees: opts?.finalAmountRupees || null,
+                    onVerifying: (verifyingNow) => {
+                      if (verifyingNow) showToast('Payment done — verifying…', 'info');
+                    },
                   }).then((result) => {
                     if (result.ok) {
-                      showToast('Payment received — your Pass is activating.', 'success');
+                      const until = result.proExpiresAt
+                        ? new Date(result.proExpiresAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+                        : null;
+                      showToast(until ? `Pass active till ${until}. Happy learning!` : 'Payment verified — your Pass is active.', 'success');
                       void fetchMySubscription(appState.user?.uid).then(setMySubscription);
                     } else if (result.reason === 'not_configured') showToast('Online checkout opens soon — founding prices locked.', 'info');
-                    else showToast('Checkout cancelled — no charge made.', 'info');
+                    else if (result.reason === 'invalid_code') showToast('That code is no longer valid — remove it and try again.', 'info');
+                    else if (result.reason === 'dismissed') showToast('Checkout cancelled — no charge made.', 'info');
+                    else showToast('Payment could not be completed. If an amount was debited, your Pass activates within a few minutes.', 'info');
                   });
                 }}
               />
@@ -3144,12 +3150,27 @@ export default function App() {
         onClose={() => setPaywallTest(null)}
         showToast={showToast}
         onPayOnline={(plan) => {
-          void openRazorpayCheckout({ plan, settings: passSettings, user: { name: appState.user?.displayName || '', email: appState.user?.email || '' } })
-            .then((res) => {
-              if (res.ok) showToast('Payment received — your Pass is activating.', 'success');
-              else if (res.reason === 'not_configured') showToast('Online checkout opens soon — founding prices locked.', 'info');
-              else showToast('Checkout cancelled — no charge made.', 'info');
-            });
+          const storedCode = readStoredReferral()?.code || appState.user?.referredByCode || null;
+          void openRazorpayCheckout({
+            plan,
+            user: { name: appState.user?.displayName || '', email: appState.user?.email || '' },
+            appliedCode: storedCode,
+            onVerifying: (verifyingNow) => {
+              if (verifyingNow) showToast('Payment done — verifying…', 'info');
+            },
+          }).then((res) => {
+            if (res.ok) {
+              const until = res.proExpiresAt
+                ? new Date(res.proExpiresAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+                : null;
+              showToast(until ? `Pass active till ${until}. Happy learning!` : 'Payment verified — your Pass is active.', 'success');
+              setPaywallTest(null);
+              void fetchMySubscription(appState.user?.uid).then(setMySubscription);
+            } else if (res.reason === 'not_configured') showToast('Online checkout opens soon — founding prices locked.', 'info');
+            else if (res.reason === 'invalid_code') showToast('That code is no longer valid — please open the Pass page to continue.', 'info');
+            else if (res.reason === 'dismissed') showToast('Checkout cancelled — no charge made.', 'info');
+            else showToast('Payment could not be completed. If an amount was debited, your Pass activates within a few minutes.', 'info');
+          });
         }}
       />
 
