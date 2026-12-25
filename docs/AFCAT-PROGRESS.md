@@ -13,7 +13,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 2 | Indian Geography | indian-geography | live | live | - | - | - | - |
 | 3 | Indian History | indian-history | live | live | - | - | - | - |
 | 4 | Indian Economy | indian-economy | draft | draft | - | - | - | - |
-| 5 | Physics in Everyday Life | physics-in-everyday-life | - | - | - | - | - | - |
+| 5 | Physics in Everyday Life | physics-in-everyday-life | draft | draft | - | - | - | - |
 | 6 | Chemistry in Daily Life | chemistry-in-daily-life | - | - | - | - | - | - |
 | 7 | Biology & Environment | biology-environment | live | live | - | - | - | - |
 | 8 | Current Affairs | current-affairs | live | live | - | - | - | - |
