@@ -22,16 +22,16 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 5 | Idioms & Phrases | idioms-and-phrases | live | vocab | 25 | 4/4 | 1/39 | 2026-12-24 |
 | 6 | One-Word Substitution | one-word-substitution | live | vocab | 25 | 7/7 | 25/49 | 2026-12-25 |
 | 7 | Grammar & Parts of Speech | grammar-and-parts-of-speech | - | vocab | - | - | - | - |
-| 8 | Sentence Completion & Correction | sentence-completion-and-correction | - | vocab | - | - | - | - |
+| 8 | Sentence Completion & Correction | sentence-completion-and-correction | live | vocab | 25 | 4/4 | 42/48 | 2026-12-25 |
 | 9 | Punctuation | punctuation | - | vocab | - | - | - | - |
 | 10 | Direct & Indirect Speech | direct-and-indirect-speech | - | vocab | - | - | - | - |
 | 11 | Active & Passive Voice | active-and-passive-voice | - | vocab | - | - | - | - |
 | 12 | Number & Letter Series | number-and-letter-series | - | formula | - | - | - | - |
 | 13 | Coding-Decoding | coding-decoding | live | gk | 25 | 6/6 | 48/48 | 2026-12-25 |
-| 14 | Analogy, Classification & Associative Ability | analogy-classification-and-associative-ability | - | gk | - | - | - | - |
-| 15 | Spatial & Non-Verbal Ability | spatial-and-non-verbal-ability | - | gk | - | - | - | - |
+| 14 | Analogy, Classification & Associative Ability | analogy-classification-and-associative-ability | live | gk | 25 | 6/6 | 45/48 | 2026-12-25 |
+| 15 | Spatial & Non-Verbal Ability | spatial-and-non-verbal-ability | live | gk | 25 | 7/7 | 43/48 | 2026-12-25 |
 | 16 | Spelling & Unscrambling | spelling-and-unscrambling | - | vocab | - | - | - | - |
-| 17 | Logical Reasoning | logical-reasoning | - | gk | - | - | - | - |
+| 17 | Logical Reasoning | logical-reasoning | live | gk | 25 | 8/8 | 53/56 | 2026-12-25 |
 | 18 | Number System, Decimals, LCM & HCF | number-system-decimals-lcm-and-hcf | live | formula | 25 | 7/7 | 37/40 | 2026-12-25 |
 | 19 | Ratio, Proportion & Average | ratio-proportion-and-average | live | formula | 25 | 9/9 | 24/29 | 2026-12-24 |
 | 20 | Percentage, Profit-Loss & Expenditure | percentage-profit-loss-and-expenditure | live | formula | 25 | 8/8 | 36/39 | 2026-12-24 |
