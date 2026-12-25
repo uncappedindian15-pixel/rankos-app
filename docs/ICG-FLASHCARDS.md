@@ -41,16 +41,16 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 24 | Mensuration & Volume | mensuration-and-volume | live | formula | 25 | 7/7 | 57/57 | 2026-12-25 |
 | 25 | Matter & Measurements | matter-and-measurements | live | formula | 25 | 7/7 | 48/48 | 2026-12-25 |
 | 26 | Force, Gravitation & Newton's Laws | force-gravitation-and-newtons-laws | live | formula | 25 | 8/8 | 28/40 | 2026-12-24 |
-| 27 | Work, Energy & Power | work-energy-and-power | - | formula | - | - | - | - |
-| 28 | Heat & Temperature | heat-and-temperature | - | formula | - | - | - | - |
+| 27 | Work, Energy & Power | work-energy-and-power | live | formula | 25 | 7/7 | 47/48 | 2026-12-25 |
+| 28 | Heat & Temperature | heat-and-temperature | live | formula | 25 | 6/6 | 48/48 | 2026-12-25 |
 | 29 | Light | light | live | formula | 25 | 8/8 | 28/40 | 2026-12-24 |
-| 30 | Sound & Waves | sound-and-waves | - | formula | - | - | - | - |
+| 30 | Sound & Waves | sound-and-waves | live | formula | 25 | 7/7 | 48/48 | 2026-12-25 |
 | 31 | Electricity & Current | electricity-and-current | live | formula | 25 | 8/8 | 32/40 | 2026-12-25 |
 | 32 | Magnetism | magnetism | live | formula | 25 | 6/6 | 34/50 | 2026-12-25 |
 | 33 | Universe | universe | - | gk | - | - | - | - |
 | 34 | Atomic Structure & Periodic Table | atomic-structure-and-periodic-table | - | formula | - | - | - | - |
 | 35 | Acids, Bases & Salts | acids-bases-and-salts | live | gk | 25 | 6/6 | 36/49 | 2026-12-25 |
-| 36 | Metals & Non-Metals | metals-and-non-metals | - | gk | - | - | - | - |
+| 36 | Metals & Non-Metals | metals-and-non-metals | live | gk | 25 | 6/6 | 45/48 | 2026-12-25 |
 | 37 | Carbon Compounds | carbon-compounds | - | gk | - | - | - | - |
 | 38 | Food, Nutrition & Health | food-nutrition-and-health | live | gk | 25 | 6/6 | 46/48 | 2026-12-25 |
 | 39 | Human Physiology | human-physiology | live | gk | 25 | 7/7 | 10/11 | 2026-12-24 |
