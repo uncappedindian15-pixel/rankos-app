@@ -79,7 +79,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 53 | Figure Series & Pattern Completion | figure-series-and-pattern-completion | live | live | - | - | - | - |
 | 54 | Mirror & Water Images | mirror-and-water-images | - | - | - | - | - | - |
 | 55 | Paper Folding & Cutting | paper-folding-and-cutting | - | - | - | - | - | - |
-| 56 | Rotated Figures, Cubes & Dice | rotated-figures-cubes-and-dice | - | - | - | - | - | - |
+| 56 | Rotated Figures, Cubes & Dice | rotated-figures-cubes-and-dice | draft | draft | - | - | - | - |
 | 57 | Dot Situation | dot-situation | - | - | - | - | - | - |
 | 58 | Figure Counting | figure-counting | - | - | - | - | - | - |
 
