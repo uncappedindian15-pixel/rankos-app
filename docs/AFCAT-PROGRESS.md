@@ -21,7 +21,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 10 | Sports, Awards & Books | sports-awards-books | live | live | - | - | live | - |
 | 11 | Static GK | static-gk | - | - | - | - | - | - |
 | 12 | Science & Technology | science-technology | live | live | - | - | draft | - |
-| 13 | Art & Culture | art-and-culture | live | live | - | - | - | - |
+| 13 | Art & Culture | art-and-culture | live | live | - | - | draft | - |
 | 14 | National & International Organisations | national-and-international-organisations | live | live | - | - | draft | - |
 
 ## Verbal Ability in English
@@ -70,7 +70,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
-| 47 | Odd One Out | odd-one-out | live | live | - | - | - | - |
+| 47 | Odd One Out | odd-one-out | live | live | - | - | draft | - |
 | 48 | Analogy & Discrimination | analogy-discrimination | - | - | - | - | - | - |
 | 49 | Spatial Ability | spatial-ability | - | - | - | - | - | - |
 | 50 | Visual Reasoning | visual-reasoning | live | live | - | - | draft | - |
@@ -242,3 +242,12 @@ ICG has its own tracker; nothing from AFCAT goes there.
   corrected means: 4 sections, 1 table, 4 examples, 6 checks. Both score 100/100, stored md5 matches (`02f55e0f`,
   `3fac0ece`) and the verifier returns `problems = null` with `is_published = false` and `is_free = false`. Total now:
   18 live, 14 draft, 26 of 58 chapters remaining. Next: Art & Culture (#13, Tier B, paid) (only on `afcat next`).
+- 2026-12-25: Batch 17 uploaded as hidden drafts. `Art & Culture` (#13, Tier B, paid) covers the classical and folk
+  dances with their states, music with instruments and gharanas, temple styles with caves and monuments, folk paintings
+  with crafts and GI tags, and festivals with literature: 5 sections, 3 tables, 5 examples, 6 checks. `Odd One Out`
+  (#47, Tier B, paid) covers rotation against mirror with handedness, sides and parts and shading, symmetry with the
+  inner shape relation, and two-rule sets with the single break: 4 sections, 1 table, 4 examples, 6 checks and one
+  inline SVG of four panels where A, B and D are rotations of one unequal L and C is the mirror. Both score 100/100,
+  stored md5 matches (`80c9155d`, `4dd1789f`) and the verifier returns `problems = null` with `is_published = false`
+  and `is_free = false`. Total now: 18 live, 16 draft, 24 of 58 chapters remaining. Next: Indian Polity & Constitution
+  (#1, Tier B, FREE) (only on `afcat next`).
