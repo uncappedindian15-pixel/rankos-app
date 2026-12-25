@@ -60,11 +60,11 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 39 | Puzzles & Seating Arrangement | puzzles-seating-arrangement | - | - | - | - | - | - |
 | 40 | HCF, LCM, Decimals & Roots | hcf-lcm-decimals-and-roots | live | live | - | - | live | - |
 | 41 | Mixture & Alligation | mixture-and-alligation | live | live | - | - | draft | - |
-| 42 | Probability & Statistics | probability-and-statistics | live | live | - | - | - | - |
+| 42 | Probability & Statistics | probability-and-statistics | live | live | - | - | draft | - |
 | 43 | Heights & Distances | heights-and-distances | live | live | - | - | - | - |
 | 44 | Direction Sense & Order-Ranking | direction-sense-and-order-ranking | live | live | - | - | live | - |
 | 45 | Syllogism & Venn Diagrams | syllogism-and-venn-diagrams | live | live | - | - | live | - |
-| 46 | Clocks & Calendars | clocks-and-calendars | live | live | - | - | - | - |
+| 46 | Clocks & Calendars | clocks-and-calendars | live | live | - | - | draft | - |
 
 ## Military Aptitude Test
 
@@ -234,3 +234,11 @@ ICG has its own tracker; nothing from AFCAT goes there.
   conservation bodies: 4 sections, 2 tables, 6 checks. Both score 100/100, stored md5 matches (`3947a3ee`,
   `8bba42b3`) and the verifier returns `problems = null` with `is_published = false` and `is_free = false`. Total now:
   18 live, 12 draft, 28 of 58 chapters remaining. Next: Clocks & Calendars (#46, Tier B, paid) (only on `afcat next`).
+- 2026-12-25: Batch 16 uploaded as hidden drafts, both Numerical Ability & Reasoning. `Clocks & Calendars` (#46, Tier B,
+  paid) covers the angle between the hands with the 5.5-degree drift, odd days and the day on a date, mirror and water
+  times, and faulty clocks with repeating calendars: 4 sections, 2 tables, 4 examples, 6 checks and one inline SVG dial
+  captioned at 3:00. `Probability & Statistics` (#42, Tier B, paid) covers dice, coins and the word or, cards and balls
+  with and without replacement, mean median mode and range, then two draws, at-least-one by complement and combined or
+  corrected means: 4 sections, 1 table, 4 examples, 6 checks. Both score 100/100, stored md5 matches (`02f55e0f`,
+  `3fac0ece`) and the verifier returns `problems = null` with `is_published = false` and `is_free = false`. Total now:
+  18 live, 14 draft, 26 of 58 chapters remaining. Next: Art & Culture (#13, Tier B, paid) (only on `afcat next`).
