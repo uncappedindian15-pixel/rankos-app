@@ -814,9 +814,10 @@ export function ExamAdmitPass({
         style={{ backgroundColor: '#0B1221' }}
       >
         <img
-          src={isDark ? '/art/nova-hero-eclipse.jpg' : '/art/platinum-pass-horizon.jpg'}
+          src={isDark ? '/art/nova-hero-eclipse.webp' : '/art/platinum-pass-horizon.webp'}
           alt=""
           aria-hidden="true"
+          decoding="async"
           className="absolute inset-0 w-full h-full object-cover object-center opacity-95 pointer-events-none"
         />
         <div

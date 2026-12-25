@@ -4,16 +4,16 @@ import React from 'react';
 // 10 SCULPTED 3D COLLECTOR CHARACTER AVATARS (Zero-Orange Luxury Editions)
 // =========================================================================
 export const CHARACTER_AVATARS = [
-  { id: 'sky_fox', name: 'Sky Fox', title: 'Air Wing Ace', img: '/avatars/sky_fox.jpg', accent: '#3B7BFF', bg: '#102140', code: 'RV-01' },
-  { id: 'alpha_wolf', name: 'Alpha Wolf', title: 'Night Ops Commander', img: '/avatars/alpha_wolf.jpg', accent: '#E6BE73', bg: '#141B2B', code: 'RV-02' },
-  { id: 'cyber_ronin', name: 'Cyber Ronin', title: 'Precision Blade', img: '/avatars/cyber_ronin.jpg', accent: '#60A5FA', bg: '#0E1930', code: 'RV-03' },
-  { id: 'blaze_falcon', name: 'Solar Falcon', title: 'Obsidian Gold Interceptor', img: '/avatars/blaze_falcon.jpg', accent: '#E6BE73', bg: '#181E2E', code: 'RV-04' },
-  { id: 'volt_mech', name: 'Volt Mech', title: 'ATC Radar Core', img: '/avatars/volt_mech.jpg', accent: '#38BDF8', bg: '#0F223D', code: 'RV-05' },
-  { id: 'royal_knight', name: 'Royal Knight', title: 'Academy Marshal', img: '/avatars/royal_knight.jpg', accent: '#D8B364', bg: '#171E30', code: 'RV-06' },
-  { id: 'scholar_owl', name: 'Scholar Owl', title: 'Syllabus Tactician', img: '/avatars/scholar_owl.jpg', accent: '#A78BFA', bg: '#1B1636', code: 'RV-07' },
-  { id: 'cosmo_cat', name: 'Cosmo Cat', title: 'Stratosphere Scout', img: '/avatars/cosmo_cat.jpg', accent: '#818CF8', bg: '#131C3A', code: 'RV-08' },
-  { id: 'chai_panda', name: 'Chai Panda', title: 'Calm Focus Monk', img: '/avatars/chai_panda.jpg', accent: '#34D399', bg: '#0D2922', code: 'RV-09' },
-  { id: 'zen_shiba', name: 'Zen Shiba', title: 'Zero-Panic Strategist', img: '/avatars/zen_shiba.jpg', accent: '#E6BE73', bg: '#1B1F2E', code: 'RV-10' },
+  { id: 'sky_fox', name: 'Sky Fox', title: 'Air Wing Ace', img: '/avatars/sky_fox.webp', accent: '#3B7BFF', bg: '#102140', code: 'RV-01' },
+  { id: 'alpha_wolf', name: 'Alpha Wolf', title: 'Night Ops Commander', img: '/avatars/alpha_wolf.webp', accent: '#E6BE73', bg: '#141B2B', code: 'RV-02' },
+  { id: 'cyber_ronin', name: 'Cyber Ronin', title: 'Precision Blade', img: '/avatars/cyber_ronin.webp', accent: '#60A5FA', bg: '#0E1930', code: 'RV-03' },
+  { id: 'blaze_falcon', name: 'Solar Falcon', title: 'Obsidian Gold Interceptor', img: '/avatars/blaze_falcon.webp', accent: '#E6BE73', bg: '#181E2E', code: 'RV-04' },
+  { id: 'volt_mech', name: 'Volt Mech', title: 'ATC Radar Core', img: '/avatars/volt_mech.webp', accent: '#38BDF8', bg: '#0F223D', code: 'RV-05' },
+  { id: 'royal_knight', name: 'Royal Knight', title: 'Academy Marshal', img: '/avatars/royal_knight.webp', accent: '#D8B364', bg: '#171E30', code: 'RV-06' },
+  { id: 'scholar_owl', name: 'Scholar Owl', title: 'Syllabus Tactician', img: '/avatars/scholar_owl.webp', accent: '#A78BFA', bg: '#1B1636', code: 'RV-07' },
+  { id: 'cosmo_cat', name: 'Cosmo Cat', title: 'Stratosphere Scout', img: '/avatars/cosmo_cat.webp', accent: '#818CF8', bg: '#131C3A', code: 'RV-08' },
+  { id: 'chai_panda', name: 'Chai Panda', title: 'Calm Focus Monk', img: '/avatars/chai_panda.webp', accent: '#34D399', bg: '#0D2922', code: 'RV-09' },
+  { id: 'zen_shiba', name: 'Zen Shiba', title: 'Zero-Panic Strategist', img: '/avatars/zen_shiba.webp', accent: '#E6BE73', bg: '#1B1F2E', code: 'RV-10' },
 ];
 
 // Legacy alias kept so any existing imports continue working seamlessly

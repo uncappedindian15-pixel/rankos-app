@@ -11,11 +11,11 @@ test('index.html ships complete SEO metadata, Open Graph, Twitter Card, valid JS
   assert.match(html, /<title>RankVolt — AAI JE ATC, AFCAT, ICG AC, CDS &amp; NDA Mock Tests &amp; PYQs<\/title>/);
   assert.match(html, /<link rel="canonical" href="https:\/\/rankvolt\.vercel\.app\/"\s*\/>/);
   assert.match(html, /<meta name="keywords" content="[^"]*AAI JE ATC mock test[^"]*RankVolt"/);
-  assert.match(html, /<meta property="og:image" content="https:\/\/rankvolt\.vercel\.app\/og-image\.png"\s*\/>/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/rankvolt\.vercel\.app\/og-image\.jpg"\s*\/>/);
   assert.match(html, /<meta property="og:image:width" content="1200"\s*\/>/);
   assert.match(html, /<meta property="og:image:height" content="630"\s*\/>/);
   assert.match(html, /<meta name="twitter:card" content="summary_large_image"\s*\/>/);
-  assert.match(html, /<meta name="twitter:image" content="https:\/\/rankvolt\.vercel\.app\/og-image\.png"\s*\/>/);
+  assert.match(html, /<meta name="twitter:image" content="https:\/\/rankvolt\.vercel\.app\/og-image\.jpg"\s*\/>/);
   assert.match(html, /<link rel="manifest" href="\/manifest\.json"\s*\/>/);
   assert.match(html, /href="\/favicon\.ico\?v=4"/);
   assert.match(html, /href="\/apple-touch-icon\.png\?v=4"/);
@@ -67,7 +67,7 @@ test('public/robots.txt, public/sitemap.xml, public/manifest.json, and vercel.js
     'public/pwa-512x512.png',
     'public/pwa-maskable-512x512.png',
     'public/rankvolt-icon.svg',
-    'public/og-image.png',
+    'public/og-image.jpg',
   ]) {
     await access(new URL(publicFile, root));
   }
@@ -79,7 +79,7 @@ test('public/robots.txt, public/sitemap.xml, public/manifest.json, and vercel.js
   for (const staticPath of [
     '/robots.txt',
     '/sitemap.xml',
-    '/og-image.png',
+    '/og-image.jpg',
     '/manifest.json',
     '/sw.js',
     '/preboot.js',

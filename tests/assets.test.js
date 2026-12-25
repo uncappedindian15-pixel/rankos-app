@@ -24,13 +24,15 @@ test('captures OAuth boot state before Supabase client initialization and declar
   assert.match(css, /#root\s*\{[^}]*width:\s*100%;[^}]*max-width:\s*100%;[^}]*overflow-x:\s*clip;/s);
 });
 
-test('service worker precaches no legacy artwork or avatars (v11-launch)', async () => {
+test('service worker precaches no legacy artwork or avatars (v12-wave2)', async () => {
   const worker = await readFile(new URL('sw.js', root), 'utf8');
   assert.doesNotMatch(worker, /\/art\//);
   assert.doesNotMatch(worker, /\/avatars\//);
   assert.doesNotMatch(worker, /doctor-in-making/);
   assert.doesNotMatch(worker, /\/icon-(192|512|maskable)/);
-  assert.match(worker, /rankvolt-v11-launch/);
+  assert.match(worker, /rankvolt-v12-wave2/);
+  assert.match(worker, /RUNTIME_CACHE_MAX_ITEMS/);
+  assert.match(worker, /trimCache/);
   assert.match(worker, /'\/manifest\.json'/);
   assert.match(worker, /req\.mode === 'navigate'/);
   assert.match(worker, /oauthQueryKeys\.some/);

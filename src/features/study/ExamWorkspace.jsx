@@ -369,9 +369,10 @@ export function ExamWorkspace({
         style={{ backgroundColor: '#070B14', color: '#FAF8F4' }}
       >
         <img
-          src="/art/platinum-summit-diorama.jpg"
+          src="/art/platinum-summit-diorama.webp"
           alt=""
           aria-hidden="true"
+          decoding="async"
           className="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none select-none"
         />
         <div

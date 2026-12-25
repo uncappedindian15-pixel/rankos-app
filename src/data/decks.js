@@ -18,6 +18,12 @@ const PROGRESS_KEY = 'rankvolt_flash_progress_v1';
 // longer cached, and a stale list older than the TTL is refetched.
 const DECK_CACHE_VERSION = 'v2';
 const DECK_CACHE_TTL_MS = 15 * 60 * 1000;
+// Explicit deck columns (Wave 2: replaces select('*')). cards_json stays:
+// the study screen reads deck.cards synchronously and decks are cached
+// whole in IndexedDB for offline revision.
+const DECK_COLUMNS = 'id,exam_id,slug,title,subject,category,cards_json,is_free,is_published,version';
+const DECK_PAGE_SIZE = 200;
+const DECK_MAX_ROWS = 2000;
 
 /** Cached deck list is usable only when it is v2, non-empty and fresh. */
 function usableDeckCache(cached) {
@@ -59,15 +65,22 @@ export async function fetchDecks(examId) {
   const client = getSupabase();
   if (!client) return [];
   try {
-    let query = client
-      .from('flashcard_decks')
-      .select('*')
-      .eq('is_published', true)
-      .order('created_at', { ascending: true });
-    if (examId) query = query.eq('exam_id', examId);
-    const { data, error } = await query;
-    if (error) return []; // table not migrated yet (by design, Phase 2)
-    const decks = (data || []).map(mapDeckRow);
+    // Range-paged (Wave 2): no silent truncation as deck counts grow.
+    const rowsAll = [];
+    for (let from = 0; ; from += DECK_PAGE_SIZE) {
+      let query = client
+        .from('flashcard_decks')
+        .select(DECK_COLUMNS)
+        .eq('is_published', true)
+        .order('created_at', { ascending: true })
+        .order('id', { ascending: true });
+      if (examId) query = query.eq('exam_id', examId);
+      const { data, error } = await query.range(from, from + DECK_PAGE_SIZE - 1);
+      if (error) return []; // table not migrated yet (by design, Phase 2)
+      rowsAll.push(...(data || []));
+      if (!data || data.length < DECK_PAGE_SIZE || rowsAll.length >= DECK_MAX_ROWS) break;
+    }
+    const decks = rowsAll.map(mapDeckRow);
     // Never cache an empty list: that is exactly how a live deck stayed invisible.
     if (decks.length > 0) {
       try {
@@ -157,13 +170,20 @@ export async function fetchAllDecks() {
   const client = getSupabase();
   if (!client) return [];
   try {
-    const { data, error } = await client
-      .from('flashcard_decks')
-      .select('*')
-      .order('exam_id', { ascending: true })
-      .order('created_at', { ascending: true });
-    if (error) return [];
-    return (data || []).map(mapDeckRow);
+    const rowsAll = [];
+    for (let from = 0; ; from += DECK_PAGE_SIZE) {
+      const { data, error } = await client
+        .from('flashcard_decks')
+        .select(DECK_COLUMNS)
+        .order('exam_id', { ascending: true })
+        .order('created_at', { ascending: true })
+        .order('id', { ascending: true })
+        .range(from, from + DECK_PAGE_SIZE - 1);
+      if (error) return [];
+      rowsAll.push(...(data || []));
+      if (!data || data.length < DECK_PAGE_SIZE || rowsAll.length >= DECK_MAX_ROWS) break;
+    }
+    return rowsAll.map(mapDeckRow);
   } catch {
     return [];
   }

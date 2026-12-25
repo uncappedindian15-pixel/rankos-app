@@ -44,6 +44,9 @@ const LIST_LIMIT = 1000;
 // Every column mapTestRow reads — a missing one silently becomes false/null
 // (e.g. free tests showing as locked).
 const TEST_LIST_COLUMNS = 'id,slug,title,exam_id,category,subject,chapter,shift_label,year,duration_mins,total_questions,positive_marks,negative_marks,sections_meta,content_type,block_number,paper,track,is_free,cutoff_benchmark,version,is_published,created_at,updated_at';
+// Every column mapNoteRow reads (Wave 2: explicit lists replace select('*')).
+const NOTE_COLUMNS = 'id,slug,exam_id,subject,chapter,title,version,is_free,is_published,created_at,updated_at,content_json';
+const NOTE_META_COLUMNS = 'id,slug,exam_id,subject,chapter,title,version,is_published,created_at,updated_at';
 
 function isUuid(value) {
   return UUID_RE.test(String(value || ''));
@@ -53,13 +56,15 @@ function sb() {
   return getSupabase();
 }
 
-async function fetchAllPages(table, select, pageSize = LIST_LIMIT, maxRows = 20000) {
+async function fetchAllPages(table, select, { pageSize = LIST_LIMIT, maxRows = 20000, applyQuery = null } = {}) {
   const client = sb();
   if (!client) throw new Error('Supabase is not configured');
   let out = [];
   let from = 0;
   for (;;) {
-    const { data, error } = await client.from(table).select(select).range(from, from + pageSize - 1);
+    let query = client.from(table).select(select);
+    if (applyQuery) query = applyQuery(query);
+    const { data, error } = await query.range(from, from + pageSize - 1);
     if (error) throw error;
     const rows = Array.isArray(data) ? data : [];
     out = out.concat(rows);
@@ -72,6 +77,35 @@ async function fetchAllPages(table, select, pageSize = LIST_LIMIT, maxRows = 200
 // ---------------------------------------------------------------------------
 // Row → app shape mappers
 // ---------------------------------------------------------------------------
+
+function mapAdminUserRow(p, stats) {
+  const name = String(p.full_name || '').trim();
+  return {
+    id: p.id,
+    uid: p.id,
+    email: p.email || '',
+    displayName: name || (p.email ? String(p.email).split('@')[0] : 'Student'),
+    firstName: name ? name.split(/\s+/)[0] : 'Student',
+    photoURL: '',
+    avatarId: p.avatar_id || 'avatar_1',
+    targetExam: p.selected_exam || null,
+    xp: Number(p.total_xp) || 0,
+    proExpiresAt: p.pro_expires_at || null,
+    referralCode: p.referral_code || null,
+    referredByCode: p.referred_by_code || null,
+    role: p.role || 'student',
+    freeReferralDaysEarned: Number(p.free_referral_days_earned) || 0,
+    streak: 0,
+    testsCompletedCount: stats.tests,
+    totalSolvedCount: stats.solved,
+    completedAttempts: null,
+    loginCount: 1,
+    deviceType: 'Web',
+    lastLoginAt: p.updated_at || null,
+    updatedAt: p.updated_at || null,
+    joinedAt: p.created_at || null
+  };
+}
 
 function mapTestRow(row) {
   return {
@@ -399,21 +433,20 @@ const dbService = {
     }
     if (!client) return { tests: null, notes: null, examConfig: {}, voteCounts: {}, votedByUid: {}, globalSettings: null, cloudLive: false };
     try {
-      const [testsRes, notesMetaRes] = await Promise.all([
-        client
-          .from('tests')
-          .select(TEST_LIST_COLUMNS)
-          .eq('is_published', true)
-          .limit(LIST_LIMIT),
-        client
-          .from('notes')
-          .select('id,slug,exam_id,subject,chapter,title,version,is_published,created_at,updated_at')
-          .eq('is_published', true)
-          .limit(LIST_LIMIT)
+      // Wave 2: range-paged catalog reads — no silent 1000-row truncation
+      // as the catalog grows. A tests failure throws into the stale-manifest
+      // fallback below (same as before); a notes failure degrades to an
+      // empty notes list while tests still return (same as before).
+      const [testsRows, meta] = await Promise.all([
+        fetchAllPages('tests', TEST_LIST_COLUMNS, {
+          applyQuery: (q) => q.eq('is_published', true).order('id', { ascending: true })
+        }),
+        fetchAllPages('notes', NOTE_META_COLUMNS, {
+          applyQuery: (q) => q.eq('is_published', true).order('id', { ascending: true })
+        }).catch(() => [])
       ]);
-      if (testsRes.error) throw testsRes.error;
 
-      const tests = (testsRes.data || []).map(mapTestRow).sort((a, b) => {
+      const tests = testsRows.map(mapTestRow).sort((a, b) => {
         const yearDiff = (Number(b.year) || 0) - (Number(a.year) || 0);
         if (yearDiff !== 0) return yearDiff;
         return String(a.title || '').localeCompare(String(b.title || ''));
@@ -422,15 +455,15 @@ const dbService = {
       // Notes: metadata query first; reuse the versioned IndexedDB copy when
       // every note's version still matches, otherwise refetch bodies once.
       let notes = [];
-      const meta = notesMetaRes.data || [];
       const signature = meta.map((n) => `${n.id}@${n.version}`).sort().join('|');
       const cachedNotes = await getCachedNotes(signature);
       if (cachedNotes && Array.isArray(cachedNotes)) {
         notes = cachedNotes;
-      } else if (!notesMetaRes.error && meta.length > 0) {
-        const fullRes = await client.from('notes').select('*').eq('is_published', true).limit(LIST_LIMIT);
-        if (fullRes.error) throw fullRes.error;
-        notes = (fullRes.data || []).map(mapNoteRow);
+      } else if (meta.length > 0) {
+        const fullNotes = await fetchAllPages('notes', NOTE_COLUMNS, {
+          applyQuery: (q) => q.eq('is_published', true).order('id', { ascending: true })
+        });
+        notes = fullNotes.map(mapNoteRow);
         if (notes.length > 0) await setCachedNotes(signature, notes);
       }
       // Signature mismatch / empty catalog → notes stay []; the manifest cache
@@ -487,27 +520,29 @@ const dbService = {
         }
       }
 
-      const [attemptsRes, mistakesRes, notesRes] = await Promise.all([
-        client
-          .from('attempts')
-          .select('id,test_id,status,score,max_score,accuracy,correct_count,wrong_count,unattempted_count,time_taken_sec,answers_json,completed_at,created_at,is_first_attempt,attempt_kind')
-          .eq('user_id', uid)
-          .eq('status', 'completed')
-          .order('completed_at', { ascending: false })
-          .limit(500),
-        client
-          .from('mistake_vault')
-          .select('question_key,test_id,exam_id,subject,chapter,question_snapshot,is_mastered,created_at')
-          .eq('user_id', uid)
-          .order('created_at', { ascending: false })
-          .limit(500),
-        client.from('note_progress').select('note_id').eq('user_id', uid).limit(1000)
+      // Wave 2: range-paged reads (was silent .limit(500/1000) truncation).
+      // A failed list degrades to [] just like the old `.data || []` path,
+      // so profile hydration still succeeds with partial data.
+      const pageOrEmpty = (promise) => promise.catch(() => []);
+      const [attemptRows, mistakeRows, noteProgressRows] = await Promise.all([
+        pageOrEmpty(fetchAllPages('attempts', 'id,test_id,status,score,max_score,accuracy,correct_count,wrong_count,unattempted_count,time_taken_sec,answers_json,completed_at,created_at,is_first_attempt,attempt_kind', {
+          maxRows: 5000,
+          applyQuery: (q) => q.eq('user_id', uid).eq('status', 'completed').order('completed_at', { ascending: false }).order('id', { ascending: false })
+        })),
+        pageOrEmpty(fetchAllPages('mistake_vault', 'question_key,test_id,exam_id,subject,chapter,question_snapshot,is_mastered,created_at', {
+          maxRows: 5000,
+          applyQuery: (q) => q.eq('user_id', uid).order('created_at', { ascending: false }).order('question_key', { ascending: false })
+        })),
+        pageOrEmpty(fetchAllPages('note_progress', 'note_id', {
+          maxRows: 10000,
+          applyQuery: (q) => q.eq('user_id', uid).order('note_id', { ascending: true })
+        }))
       ]);
 
-      const completedAttempts = (attemptsRes.data || []).map(mapAttemptRow);
-      const savedMistakes = (mistakesRes.data || []).map(mapMistakeRow);
+      const completedAttempts = attemptRows.map(mapAttemptRow);
+      const savedMistakes = mistakeRows.map(mapMistakeRow);
 
-      const revisedNotes = (notesRes.data || []).map((row) => row.note_id);
+      const revisedNotes = noteProgressRows.map((row) => row.note_id);
 
       const data = mapProfileRow(profile, { xp, completedAttempts, savedMistakes, revisedNotes });
       return { status: 'found', data };
@@ -920,6 +955,18 @@ const dbService = {
     const client = sb();
     if (!client) return { status: 'error', users: [], error: 'Supabase not connected' };
     try {
+      // Wave 2: server-side aggregation RPC (one round trip instead of
+      // pulling profiles + every attempt into the browser). Falls back to
+      // the legacy client aggregation below while the Wave 2 migration
+      // (20261225_030) is not applied yet.
+      const { data: rpcData, error: rpcError } = await client.rpc('get_admin_user_stats');
+      if (!rpcError && Array.isArray(rpcData)) {
+        const users = rpcData.map((p) => mapAdminUserRow(p, {
+          tests: Number(p.tests_completed) || 0,
+          solved: Number(p.total_solved) || 0
+        }));
+        return { status: 'ok', users, error: null };
+      }
       const [profileRows, attemptRows] = await Promise.all([
         fetchAllPages('profiles', 'id,email,full_name,avatar_id,selected_exam,total_xp,pro_expires_at,referral_code,referred_by_code,role,free_referral_days_earned,created_at,updated_at'),
         fetchAllPages('attempts', 'user_id,status,correct_count,wrong_count')
@@ -937,35 +984,7 @@ const dbService = {
         entry.solved += (Number(a.correct_count) || 0) + (Number(a.wrong_count) || 0);
       });
 
-      const users = profileRows.map((p) => {
-        const stats = agg.get(p.id) || { tests: 0, solved: 0 };
-        const name = String(p.full_name || '').trim();
-        return {
-          id: p.id,
-          uid: p.id,
-          email: p.email || '',
-          displayName: name || (p.email ? String(p.email).split('@')[0] : 'Student'),
-          firstName: name ? name.split(/\s+/)[0] : 'Student',
-          photoURL: '',
-          avatarId: p.avatar_id || 'avatar_1',
-          targetExam: p.selected_exam || null,
-          xp: Number(p.total_xp) || 0,
-          proExpiresAt: p.pro_expires_at || null,
-          referralCode: p.referral_code || null,
-          referredByCode: p.referred_by_code || null,
-          role: p.role || 'student',
-          freeReferralDaysEarned: Number(p.free_referral_days_earned) || 0,
-          streak: 0,
-          testsCompletedCount: stats.tests,
-          totalSolvedCount: stats.solved,
-          completedAttempts: null,
-          loginCount: 1,
-          deviceType: 'Web',
-          lastLoginAt: p.updated_at || null,
-          updatedAt: p.updated_at || null,
-          joinedAt: p.created_at || null
-        };
-      });
+      const users = profileRows.map((p) => mapAdminUserRow(p, agg.get(p.id) || { tests: 0, solved: 0 }));
 
       return { status: 'ok', users, error: null };
     } catch (err) {
@@ -1060,12 +1079,10 @@ const dbService = {
     const client = sb();
     if (!client) return { tests: [], notes: [] };
     const [tests, notes] = await Promise.all([
-      client.from('tests').select(TEST_LIST_COLUMNS).eq('is_published', false).limit(LIST_LIMIT),
-      client.from('notes').select('*').eq('is_published', false).limit(LIST_LIMIT)
+      fetchAllPages('tests', TEST_LIST_COLUMNS, { applyQuery: (q) => q.eq('is_published', false).order('id', { ascending: true }) }),
+      fetchAllPages('notes', NOTE_COLUMNS, { applyQuery: (q) => q.eq('is_published', false).order('id', { ascending: true }) })
     ]);
-    if (tests.error) throw tests.error;
-    if (notes.error) throw notes.error;
-    return { tests: (tests.data || []).map(mapTestRow), notes: (notes.data || []).map(mapNoteRow) };
+    return { tests: tests.map(mapTestRow), notes: notes.map(mapNoteRow) };
   },
 
   async deleteTest(testId) {
@@ -1125,7 +1142,7 @@ const dbService = {
       version: versions.has(row.slug) ? versions.get(row.slug) + 1 : Number(row.version) || 1,
       updated_at: timestamp,
     }));
-    const { data, error } = await client.from('notes').upsert(payload, { onConflict: 'slug' }).select('*');
+    const { data, error } = await client.from('notes').upsert(payload, { onConflict: 'slug' }).select(NOTE_COLUMNS);
     if (error) throw new Error(error.message);
     this.clearCatalogCache();
     return (data || []).map(mapNoteRow);

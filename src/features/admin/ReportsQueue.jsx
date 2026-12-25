@@ -37,16 +37,24 @@ export function ReportsQueue({ showToast, tests = [] }) {
         setReports([]);
         return;
       }
-      const { data, error } = await client
-        .from('question_reports')
-        .select('id,test_id,question_key,question_id,note,status,created_at,resolved_at')
-        .order('created_at', { ascending: false })
-        .limit(200);
-      if (error) {
-        setReports([]);
-        return;
+      // Range-paged (Wave 2): was a silent .limit(200) truncation keeping
+      // only the newest 200 reports; now every report loads (5000 cap).
+      const all = [];
+      for (let from = 0; ; from += 200) {
+        const { data, error } = await client
+          .from('question_reports')
+          .select('id,test_id,question_key,question_id,note,status,created_at,resolved_at')
+          .order('created_at', { ascending: false })
+          .order('id', { ascending: false })
+          .range(from, from + 199);
+        if (error) {
+          setReports([]);
+          return;
+        }
+        all.push(...(Array.isArray(data) ? data : []));
+        if (!data || data.length < 200 || all.length >= 5000) break;
       }
-      setReports(Array.isArray(data) ? data : []);
+      setReports(all);
     } catch {
       setReports([]);
     } finally {

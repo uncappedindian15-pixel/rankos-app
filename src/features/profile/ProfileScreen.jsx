@@ -201,9 +201,11 @@ export function ProfileScreen({
           }}
         >
           <img
-            src="/art/nova-avatar-halo.jpg"
+            src="/art/nova-avatar-halo.webp"
             alt=""
             aria-hidden="true"
+            loading="lazy"
+            decoding="async"
             className="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none select-none"
           />
           <div

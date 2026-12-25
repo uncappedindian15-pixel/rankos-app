@@ -118,13 +118,20 @@ export async function fetchAllSubscriptions() {
   const c = client();
   if (!c || typeof c.from !== 'function') return { rows: [], synced: false };
   try {
-    const { data, error } = await c
-      .from('subscriptions')
-      .select('id,user_id,plan,status,source,starts_at,ends_at,created_at')
-      .order('created_at', { ascending: false })
-      .limit(500);
-    if (error) return { rows: [], synced: false };
-    return { rows: Array.isArray(data) ? data : [], synced: true };
+    // Range-paged (Wave 2): was a silent .limit(500) truncation.
+    const rows = [];
+    for (let from = 0; ; from += 500) {
+      const { data, error } = await c
+        .from('subscriptions')
+        .select('id,user_id,plan,status,source,starts_at,ends_at,created_at')
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
+        .range(from, from + 499);
+      if (error) return { rows: [], synced: false };
+      rows.push(...(Array.isArray(data) ? data : []));
+      if (!data || data.length < 500 || rows.length >= 5000) break;
+    }
+    return { rows, synced: true };
   } catch {
     return { rows: [], synced: false };
   }
