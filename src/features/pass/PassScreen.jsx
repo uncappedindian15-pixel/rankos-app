@@ -13,7 +13,7 @@ import { TiltSpotlightCard } from '../../ultra/WarPrimitives.jsx';
 import { playTick, playChime, playSuccess } from '../../shared/sound.js';
 
 const HIGHLIGHTS = [
-  { icon: Layers, title: 'Har Chapter · All Sets', sub: 'Saare 5 exams' },
+  { icon: Layers, title: 'Every Chapter · All Sets', sub: 'All 5 exams' },
   { icon: FileCheck, title: 'Full Mocks & PYQs', sub: 'All years & shifts' },
   { icon: SlidersHorizontal, title: 'Custom Tests', sub: 'Self-made mocks' },
   { icon: BookOpen, title: 'Formula Notes', sub: 'EN + हिन्दी' },
@@ -220,7 +220,7 @@ export function PassScreen({
                   </span>
                 </h1>
                 <p className="text-sm text-[#B8C5DC] max-w-md leading-relaxed">
-                  Unlimited chapter-wise mocks, full mocks, PYQs, short notes &amp; custom tests — saare 5 exams ke liye. One-time payment, zero AutoPay.
+                  Unlimited chapter-wise mocks, full mocks, PYQs, short notes &amp; custom tests for all 5 exams. One-time payment, zero AutoPay.
                 </p>
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {['All 5 Exams Included', 'No AutoPay · One-Time', '7-Day Money-Back'].map((perk) => (
@@ -478,7 +478,7 @@ export function PassScreen({
                   onClick={() => { playTick(); onOpenLegal('refund'); }}
                   className="text-[11px] font-bold text-[#93C5FD] underline underline-offset-4 hover:text-white"
                 >
-                  Refund Policy dekho — 7 din me full refund, koi sawal nahi
+                  See the Refund Policy — full refund within 7 days, no questions asked
                 </button>
               )}
             </div>
@@ -498,8 +498,8 @@ export function PassScreen({
                 <Icon size={15} />
               </span>
               <div className="min-w-0">
-                <p className="font-display text-xs font-extrabold text-[var(--rk-ink)] truncate">{item.title}</p>
-                <p className="text-[10.5px] text-[var(--rk-muted)] truncate">{item.sub}</p>
+                <p className="font-display text-xs font-extrabold text-[var(--rk-ink)] leading-snug">{item.title}</p>
+                <p className="text-[11px] text-[var(--rk-muted)] leading-snug">{item.sub}</p>
               </div>
             </div>
           );
@@ -555,13 +555,13 @@ export function PassScreen({
         </article>
       </m.section>
 
-      {/* Quick answers — students ke common sawal, poster ke neeche */}
-      <m.section variants={BENTO_ITEM} className="rk-surface p-4 sm:p-5 space-y-3" aria-label="Pass ke baare me sawal">
-        <h2 className="font-display text-base font-extrabold text-[var(--rk-ink)]">Pass ke baare me common sawal</h2>
+      {/* Quick answers — common student questions, below the poster */}
+      <m.section variants={BENTO_ITEM} className="rk-surface p-4 sm:p-5 space-y-3" aria-label="Pass questions">
+        <h2 className="font-display text-base font-extrabold text-[var(--rk-ink)]">Quick answers about the Pass</h2>
         {[
-          { q: 'Pass kab activate hota hai?', a: 'Payment confirm hote hi. Online payment par automatic, manual UPI par UTR verify hone ke baad — aam taur par thodi hi der me. Phir saare 5 exams turant khul jate hain.' },
-          { q: 'Kya har mahine paisa katega (AutoPay)?', a: 'Bilkul nahi. RankVolt Pass one-time payment hai — 3 Months ya 1 Year, ek baar. Koi auto-renew, koi recurring charge nahi.' },
-          { q: 'Pasand na aaye to paisa wapas milega?', a: 'Haan. Payment ke 7 din ke andar email karo — full refund 5–7 business days me usi UPI/bank account me aa jayega. Duplicate payment ya Pass activate na hone par bhi full refund milta hai.' },
+          { q: 'When does my Pass activate?', a: 'As soon as your payment is confirmed — instantly for online payment, and after UTR verification for manual UPI, usually within a short time. All 5 exams unlock right away.' },
+          { q: 'Will money be deducted every month (AutoPay)?', a: 'No, never. RankVolt Pass is a one-time payment — 3 Months or 1 Year, paid once. No auto-renew, no recurring charge.' },
+          { q: 'What if I do not like it — will I get a refund?', a: 'Yes. Email us within 7 days of payment and get a full refund to your original UPI/bank account within 5–7 business days. Duplicate payments and non-activated Passes are also fully refunded.' },
         ].map((item) => (
           <div key={item.q} className="rk-surface-sunken rounded-[16px] p-3.5 space-y-1">
             <p className="text-sm font-extrabold text-[var(--rk-ink)]">{item.q}</p>
@@ -574,7 +574,7 @@ export function PassScreen({
             onClick={() => { playTick(); onOpenLegal('refund'); }}
             className="text-xs font-extrabold text-[var(--rk-accent)] underline underline-offset-4 hover:text-[var(--rk-ink)]"
           >
-            Poori Refund Policy padho →
+            Read the full Refund Policy →
           </button>
         )}
       </m.section>

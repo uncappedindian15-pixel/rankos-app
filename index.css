@@ -1306,3 +1306,27 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
   .rankvolt-root button,
   .rankvolt-root a[role="button"] { -webkit-tap-highlight-color: transparent; }
 }
+
+
+/* ================================================================
+   BOX FIT + SMOOTHNESS (owner feedback, 25 Dec 2026)
+   - Every label wraps inside its box instead of spilling out.
+   - On touch phones the fixed film-grain repaint is off (smoother
+     scrolling on low-end devices); glass blur stays light.
+   ================================================================ */
+.rankvolt-root p,
+.rankvolt-root h1, .rankvolt-root h2, .rankvolt-root h3,
+.rankvolt-root span {
+  overflow-wrap: break-word;
+}
+.rankvolt-root button span,
+.rankvolt-root button p {
+  min-width: 0;
+}
+
+@media (pointer: coarse) {
+  .rankvolt-root::before,
+  .rankvolt-root[data-theme="dark"]::before {
+    display: none;
+  }
+}

@@ -287,7 +287,7 @@ export function TopBar({
 
   return (
     <header
-      className="sticky top-0 z-30 backdrop-blur-2xl border-b transition-colors"
+      className="sticky top-0 z-30 backdrop-blur-md border-b transition-colors"
       style={{
         backgroundColor: isDark ? 'rgba(6, 8, 14, 0.86)' : 'rgba(244, 246, 250, 0.86)',
         borderColor: isDark ? 'rgba(230, 190, 115, 0.14)' : 'rgba(11, 18, 33, 0.08)',
@@ -676,7 +676,7 @@ export function ResumeSheet({
     {
       id: 'blocks',
       title: 'Chapter-Wise Mocks',
-      sub: `${targetExam?.name || 'Active Exam'} · 20 sawal per chapter`,
+      sub: `${targetExam?.name || 'Active Exam'} · 20 questions per chapter`,
       icon: BookOpen,
       tone: 'rk-pill-accent',
       run: () => (onOpenExam ? onOpenExam(targetExam?.id || 'aai-je-atc', 'mock', 'chapter') : onOpenTargetPicker?.()),
