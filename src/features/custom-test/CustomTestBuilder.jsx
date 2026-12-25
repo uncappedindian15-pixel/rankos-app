@@ -19,6 +19,7 @@ import {
   Loader2,
   RotateCcw,
 } from 'lucide-react';
+import { logger } from '../../lib/logger.js';
 import { EXAMS } from '../../core/exams.js';
 import { getChapterRegistryForExam, matchItemToChapter } from '../../core/syllabi.js';
 import { isContentFree } from '../../core/pass.js';
@@ -797,7 +798,7 @@ export function CustomTestBuilder({
 
       onLaunchCustomTest?.(syntheticTest, mode);
     } catch (err) {
-      console.warn('[RankVolt] CustomTest build error:', err);
+      logger.error('CustomTest build failed', err);
       showToast?.('Unable to assemble custom test right now. Please try again.', 'error');
     } finally {
       setBuilding(false);

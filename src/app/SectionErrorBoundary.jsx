@@ -1,4 +1,5 @@
 import React from 'react';
+import { logger } from '../lib/logger.js';
 
 export class SectionErrorBoundary extends React.Component {
   constructor(props) {
@@ -11,7 +12,7 @@ export class SectionErrorBoundary extends React.Component {
   }
 
   componentDidCatch(error, info) {
-    console.error('[RankVolt SectionErrorBoundary]', error, info);
+    logger.error('SectionErrorBoundary render failed', `${error?.message || error}${info?.componentStack ? `\n${info.componentStack}` : ''}`);
   }
 
   render() {

@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { hasOAuthCallbackParams } from './src/features/auth/oauthCallback.js';
+import { logger } from './src/lib/logger.js';
 import './index.css';
 import './src/design-system/soft-ui.css';
 // Self-hosted fonts (replaces render-blocking Google Fonts). Only the latin and devanagari
@@ -39,7 +40,7 @@ class ErrorBoundary extends React.Component {
     return { hasError: true, errorMessage: error?.message || 'Unexpected rendering error' };
   }
   componentDidCatch(error, info) {
-    console.error('[RankVolt ErrorBoundary]', error, info);
+    logger.error('ErrorBoundary render failed', `${error?.message || error}${info?.componentStack ? `\n${info.componentStack}` : ''}`);
   }
   render() {
     if (this.state.hasError) {
@@ -136,7 +137,7 @@ Promise.all([import('framer-motion'), import('./src/app/App.jsx')]).then(([fm, a
     </React.StrictMode>
   );
 }).catch((error) => {
-  console.error('[RankVolt] Unable to start app', error);
+  logger.error('Unable to start app', error);
   root.render(
     <div style={{ minHeight: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, background: '#05070E', color: '#FAF8F4', fontFamily: 'system-ui, -apple-system, sans-serif', textAlign: 'center' }}>
       <div>

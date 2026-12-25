@@ -141,9 +141,10 @@ export function PartnerStudioScreen({ onBack, showToast }) {
       </m.div>
 
       {loading && !partner ? (
-        <div className="rk-surface p-10 text-center flex flex-col items-center gap-2 rounded-[24px]">
-          <Loader2 size={22} className="animate-spin text-[var(--rk-accent)]" />
-          <p className="text-xs font-bold text-[var(--rk-muted)]">Loading Partner Studio telemetry…</p>
+        <div className="rk-surface rounded-[24px] p-4 space-y-3" role="status" aria-label="Loading Partner Studio telemetry">
+          <div className="rk-skeleton h-36 w-full" />
+          <div className="rk-skeleton h-24 w-full" />
+          <div className="rk-skeleton h-24 w-full" />
         </div>
       ) : !partner ? (
         <div className="rk-surface p-6 text-center space-y-3 rounded-[24px]">

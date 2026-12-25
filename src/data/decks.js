@@ -226,13 +226,16 @@ export async function syncDeckProgress(input, index, status) {
     deckId = input?.id;
     key = cardKey(input, index);
   }
-  if (!deckId || !key || !state) return false;
+  // Tri-state: true = synced, false = write FAILED (caller rolls back
+  // optimistic local progress), null = skipped (guest / no client —
+  // local progress stands, no rollback).
+  if (!deckId || !key || !state) return null;
   const client = getSupabase();
-  if (!client) return false;
+  if (!client) return null;
   try {
     const { data: sessionData } = await client.auth.getSession();
     const uid = sessionData?.session?.user?.id;
-    if (!uid) return false;
+    if (!uid) return null;
     const { error } = await client.from('flashcard_progress').upsert(
       { user_id: uid, deck_id: deckId, card_key: String(key), status: state },
       { onConflict: 'user_id,deck_id,card_key' }

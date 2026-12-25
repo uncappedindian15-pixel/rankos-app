@@ -138,6 +138,23 @@ export function ReferEarnScreen({
     }
   };
 
+  if (loading && !dashboard) {
+    return (
+      <m.main
+        variants={BENTO_CONTAINER}
+        initial="hidden"
+        animate="show"
+        aria-label="Refer and Earn"
+        className="space-y-4 sm:space-y-5 pb-10 max-w-3xl mx-auto"
+      >
+        <m.div variants={BENTO_ITEM} className="rk-skeleton h-10 w-44" role="status" aria-label="Loading referral dashboard" />
+        <m.section variants={BENTO_ITEM} className="rk-skeleton h-44 w-full" />
+        <m.section variants={BENTO_ITEM} className="rk-skeleton h-32 w-full" />
+        <m.section variants={BENTO_ITEM} className="rk-skeleton h-32 w-full" />
+      </m.main>
+    );
+  }
+
   return (
     <m.main
       variants={BENTO_CONTAINER}
