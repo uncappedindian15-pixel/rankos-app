@@ -27,7 +27,7 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 10 | Direct & Indirect Speech | direct-and-indirect-speech | - | vocab | - | - | - | - |
 | 11 | Active & Passive Voice | active-and-passive-voice | - | vocab | - | - | - | - |
 | 12 | Number & Letter Series | number-and-letter-series | - | formula | - | - | - | - |
-| 13 | Coding-Decoding | coding-decoding | - | gk | - | - | - | - |
+| 13 | Coding-Decoding | coding-decoding | live | gk | 25 | 6/6 | 48/48 | 2026-12-25 |
 | 14 | Analogy, Classification & Associative Ability | analogy-classification-and-associative-ability | - | gk | - | - | - | - |
 | 15 | Spatial & Non-Verbal Ability | spatial-and-non-verbal-ability | - | gk | - | - | - | - |
 | 16 | Spelling & Unscrambling | spelling-and-unscrambling | - | vocab | - | - | - | - |
@@ -46,10 +46,10 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 29 | Light | light | live | formula | 25 | 8/8 | 28/40 | 2026-12-24 |
 | 30 | Sound & Waves | sound-and-waves | - | formula | - | - | - | - |
 | 31 | Electricity & Current | electricity-and-current | live | formula | 25 | 8/8 | 32/40 | 2026-12-25 |
-| 32 | Magnetism | magnetism | - | formula | - | - | - | - |
+| 32 | Magnetism | magnetism | live | formula | 25 | 6/6 | 34/50 | 2026-12-25 |
 | 33 | Universe | universe | - | gk | - | - | - | - |
 | 34 | Atomic Structure & Periodic Table | atomic-structure-and-periodic-table | - | formula | - | - | - | - |
-| 35 | Acids, Bases & Salts | acids-bases-and-salts | - | gk | - | - | - | - |
+| 35 | Acids, Bases & Salts | acids-bases-and-salts | live | gk | 25 | 6/6 | 36/49 | 2026-12-25 |
 | 36 | Metals & Non-Metals | metals-and-non-metals | - | gk | - | - | - | - |
 | 37 | Carbon Compounds | carbon-compounds | - | gk | - | - | - | - |
 | 38 | Food, Nutrition & Health | food-nutrition-and-health | - | gk | - | - | - | - |
@@ -66,7 +66,7 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 49 | Indian Geography | indian-geography | live | gk | 25 | 8/8 | 29/57 | 2026-12-25 |
 | 50 | Neighbours, Countries, Capitals & Currencies | neighbours-countries-capitals-and-currencies | live | gk | 25 | 6/6 | 28/49 | 2026-12-25 |
 | 51 | Climate & Environment | climate-and-environment | live | gk | 25 | 6/6 | 27/50 | 2026-12-25 |
-| 52 | Constitution & Polity | constitution-and-polity | - | gk | - | - | - | - |
+| 52 | Constitution & Polity | constitution-and-polity | live | gk | 25 | 9/9 | 29/57 | 2026-12-25 |
 | 53 | Economy | economy | live | gk | 25 | 9/9 | 33/49 | 2026-12-25 |
 | 54 | Art, Culture, Dance, Religion & Heritage | art-culture-dance-religion-and-heritage | - | gk | - | - | - | - |
 | 55 | Sports | sports | live | gk | 25 | 7/7 | 17/20 | 2026-12-24 |
