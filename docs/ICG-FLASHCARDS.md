@@ -48,14 +48,14 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 31 | Electricity & Current | electricity-and-current | live | formula | 25 | 8/8 | 32/40 | 2026-12-25 |
 | 32 | Magnetism | magnetism | live | formula | 25 | 6/6 | 34/50 | 2026-12-25 |
 | 33 | Universe | universe | live | gk | 25 | 7/7 | 48/48 | 2026-12-25 |
-| 34 | Atomic Structure & Periodic Table | atomic-structure-and-periodic-table | - | formula | - | - | - | - |
+| 34 | Atomic Structure & Periodic Table | atomic-structure-and-periodic-table | live | formula | 25 | 6/6 | 48/48 | 2026-12-25 |
 | 35 | Acids, Bases & Salts | acids-bases-and-salts | live | gk | 25 | 6/6 | 36/49 | 2026-12-25 |
 | 36 | Metals & Non-Metals | metals-and-non-metals | live | gk | 25 | 6/6 | 45/48 | 2026-12-25 |
 | 37 | Carbon Compounds | carbon-compounds | live | gk | 25 | 7/7 | 45/48 | 2026-12-25 |
 | 38 | Food, Nutrition & Health | food-nutrition-and-health | live | gk | 25 | 6/6 | 46/48 | 2026-12-25 |
 | 39 | Human Physiology | human-physiology | live | gk | 25 | 7/7 | 10/11 | 2026-12-24 |
 | 40 | Diseases | diseases | live | gk | 25 | 6/6 | 48/48 | 2026-12-25 |
-| 41 | Basic Computer Science | basic-computer-science | - | gk | - | - | - | - |
+| 41 | Basic Computer Science | basic-computer-science | live | gk | 25 | 7/7 | 50/50 | 2026-12-25 |
 | 42 | Algebra | algebra | live | formula | 25 | 6/6 | 50/56 | 2026-12-25 |
 | 43 | Basic Trigonometry | basic-trigonometry | live | formula | 25 | 6/6 | 57/57 | 2026-12-25 |
 | 44 | Geometry | geometry | live | formula | 25 | 6/6 | 31/40 | 2026-12-25 |
