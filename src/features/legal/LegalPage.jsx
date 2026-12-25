@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { m } from 'framer-motion';
 import { ArrowLeft, CheckCircle2, Mail, ShieldCheck } from 'lucide-react';
 import { LEGAL_CONFIG, LEGAL_DOC_IDS, LEGAL_DOCS, LEGAL_PATHS, getLegalDoc } from '../../core/legal.js';
+import { PublicFooterLinks } from './PublicPages.jsx';
 import { RankVoltLogo } from '../../ultra/motion.jsx';
 import { playTick } from '../../shared/sound.js';
 
@@ -38,7 +39,7 @@ export function LegalDocContent({ docId = 'privacy', compact = false }) {
 
       {!compact && (
         <p className="text-xs font-semibold text-[var(--rk-muted)]">
-          Effective {LEGAL_CONFIG.effectiveDate} · Last updated {LEGAL_CONFIG.lastUpdated} · RankVolt, India
+          Effective {LEGAL_CONFIG.effectiveDate} · Last updated {LEGAL_CONFIG.lastUpdated} · RankVolt (rankvolt.in), India
         </p>
       )}
 
@@ -157,12 +158,9 @@ export function LegalPage({ initialDoc = 'privacy', isDark = false, onBackHome }
           </a>
         </div>
 
-        <footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm font-semibold text-[var(--rk-muted)] pt-2">
-          {LEGAL_DOC_IDS.map((id) => (
-            <button key={id} type="button" onClick={() => selectDoc(id)} className="underline underline-offset-4 hover:text-[var(--rk-ink)]">
-              {LEGAL_DOCS[id].title}
-            </button>
-          ))}
+        <footer className="pt-2">
+          <PublicFooterLinks />
+          <p className="text-center text-[11px] text-[var(--rk-muted)] mt-3">© {new Date().getFullYear()} RankVolt · rankvolt.in</p>
         </footer>
       </main>
     </div>

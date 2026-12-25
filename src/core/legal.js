@@ -14,9 +14,9 @@
 
 export const LEGAL_CONFIG = {
   brand: 'RankVolt',
-  website: 'https://rankvolt.vercel.app',
-  supportEmail: 'pushpendrasinghnitharwal@gmail.com',
-  grievanceEmail: 'pushpendrasinghnitharwal@gmail.com',
+  website: 'https://rankvolt.in',
+  supportEmail: 'supportrankvolt@gmail.com',
+  grievanceEmail: 'supportrankvolt@gmail.com',
   effectiveDate: '25 December 2026',
   lastUpdated: '25 December 2026',
   jurisdiction: 'India',

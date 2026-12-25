@@ -185,16 +185,41 @@ export function UltraRankEmblem({ size = 32, isDark = true, framed = false, clas
 }
 
 export function RankVoltLogo({ size = 36, className = '', alt = 'RankVolt' }) {
+  // Inline SVG (same artwork as public/rankvolt-icon.svg) so the brand mark
+  // can never fail to load and render as a blank dark tile in any theme.
+  const rawId = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const bgId = `rv-logo-bg-${rawId}`;
+  const boltId = `rv-logo-bolt-${rawId}`;
   return (
-    <img
-      src="/rankvolt-icon.svg?v=4"
-      alt={alt}
+    <svg
       width={size}
       height={size}
-      decoding="async"
-      className={`object-contain shrink-0 select-none ${className}`}
+      viewBox="0 0 512 512"
+      role="img"
+      aria-label={alt || undefined}
+      aria-hidden={alt ? undefined : true}
+      className={`shrink-0 select-none ${className}`}
       style={{ width: size, height: size }}
-    />
+    >
+      <defs>
+        <linearGradient id={bgId} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#16233F" />
+          <stop offset="1" stopColor="#07090F" />
+        </linearGradient>
+        <linearGradient id={boltId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFF2C6" />
+          <stop offset="1" stopColor="#E6BE73" />
+        </linearGradient>
+      </defs>
+      <rect width="512" height="512" rx="112" fill={`url(#${bgId})`} />
+      <path
+        d="M293.3 42.7 L106.7 288 h117.3 L197.3 469.3 L405.3 213.3 H282.7 Z"
+        fill={`url(#${boltId})`}
+        stroke={`url(#${boltId})`}
+        strokeWidth="12"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 
