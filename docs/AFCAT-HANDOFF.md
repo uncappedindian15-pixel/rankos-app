@@ -3,18 +3,28 @@
 Read this first for any message that starts with `afcat`. ICG has its own `docs/HANDOFF.md`; its rules on order and
 "one exam at a time" do not apply here, and nothing here changes ICG.
 
-## State (2026-12-24)
+## State (2026-12-25)
 
-64 AFCAT sets are in Supabase (project `rankvolt`): 63 published, 1 hidden draft (Probability & Statistics Set 2),
-0 notes, 0 decks. 32 chapters have Set 1 and Set 2 written (1,280 questions in total). 168 of 232 sets remain.
+82 AFCAT sets are in Supabase (project `rankvolt`): **80 published, 2 hidden drafts** (`afcat-number-system-simplification-set-1`, `afcat-number-system-simplification-set-2`),
+0 full mocks, 0 notes, 0 decks. 41 chapters have Set 1 and Set 2 written (1,640 questions total). **150 of 232 chapter sets remain**:
+- Tier A Set 1-2: 38/38 live
+- Tier B Set 1-2: 40/44 live (`rotated-figures-cubes-and-dice` 1-2 and `dot-situation` 1-2 remaining — both figure chapters)
+- Tier A Set 3-4: 0/38
+- Tier B Set 3-4: 0/44
+- Tier C Set 1-2: 2 live (`physics-in-everyday-life` 1-2), 2 draft (`number-system-simplification` 1-2), 12 remaining
+- Tier S Set 1-2: 0/18
+- Tier C Set 3-4: 0/16 · Tier S Set 3-4: 0/18
+
+Two explanation math bugs caught during the 2026-12-25 audit were fixed directly in Supabase (v2 → v3):
+- `afcat-simple-compound-interest-s1-q01`: `₹200` → `₹300` per year (EN & HI).
+- `afcat-simple-compound-interest-s2-q18`: corrected false "+20% twice = ₹2,00,000" note (`1,28,000 × 1.2² = ₹1,84,320`; reverse of 0.8 is 1.25 / +25%, EN & HI).
+
 AFCAT 01/2027 is on **31 Jan 2027**.
-Checked on 2026-12-24 against the database (the truth): Biology & Environment, Science & Technology and Clocks &
-Calendars Set 1-2 are published in the database, and the tracker was corrected to match. Tracker cleanup earlier on
-the same day: PR #143 merged as the newest tracker; PR #118 and #135 closed as superseded by it.
-Next: only on the owner's `afcat next` (next chapter: Art & Culture, Set 1 and 2).
+Next chapter batch: **`afcat blocks next`** (or `afcat next`) → `rotated-figures-cubes-and-dice` Set 1 & 2, then `dot-situation` Set 1 & 2, then Tier A Set 3 & 4.
+Full mocks (5 × 100 Q) use `content-engine/afcat/types.md` section 2 and `content-engine/afcat/sql/verify-mock.sql`.
 
-New chat: `docs/AFCAT-HANDOFF.md padho aur afcat next karo`. The line is needed because `AGENTS.md` points to ICG and
-must stay as it is.
+New chat for chapter blocks: `docs/AFCAT-HANDOFF.md padho aur afcat blocks next karo` (Supabase connector on).
+The line is needed because `AGENTS.md` points to ICG and must stay as it is.
 
 ## Read next
 
