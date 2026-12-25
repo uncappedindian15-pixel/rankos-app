@@ -12,7 +12,8 @@ Every chapter gets 4 verified sets of 20 questions: 58 × 4 = 232 sets.
 |---|---|
 | `afcat setup` | done on 2026-12-23; checks that files, tests and official facts are still right |
 | `afcat status` | `sql/status.sql` on Supabase (the truth), then `node content-engine/afcat-next.mjs --status`; the tracker is fixed if it differs |
-| `afcat next` | the next 2 chapter sets (40 Q): written, verified, uploaded as drafts |
+| `afcat next` / `afcat blocks next` | the next 2 chapter sets (40 Q): written, verified, uploaded as drafts |
+| `afcat mock <1-5>` | build 1 full mock (100 Q, 120 min, +3/−1, `types.md` section 2), verify with `sql/verify-mock.sql`, upload as draft |
 | `afcat pyq <topic or year>` | evidence for that topic or paper from `evidence.json` and the blueprint, plus fresh pattern-based ideas. No PYQ text is copied |
 | `afcat notes <chapter>` | bilingual short notes, saved as a draft |
 | `afcat cards <chapter>` | 25-card deck, saved as a draft |

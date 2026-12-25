@@ -9,11 +9,11 @@ ICG has its own tracker; nothing from AFCAT goes there.
 
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Indian Polity & Constitution | indian-polity-constitution | draft | draft | - | - | - | - |
+| 1 | Indian Polity & Constitution | indian-polity-constitution | live | live | - | - | - | - |
 | 2 | Indian Geography | indian-geography | live | live | - | - | - | - |
 | 3 | Indian History | indian-history | live | live | - | - | - | - |
-| 4 | Indian Economy | indian-economy | draft | draft | - | - | - | - |
-| 5 | Physics in Everyday Life | physics-in-everyday-life | - | - | - | - | - | - |
+| 4 | Indian Economy | indian-economy | live | live | - | - | - | - |
+| 5 | Physics in Everyday Life | physics-in-everyday-life | live | live | - | - | - | - |
 | 6 | Chemistry in Daily Life | chemistry-in-daily-life | - | - | - | - | - | - |
 | 7 | Biology & Environment | biology-environment | live | live | - | - | - | - |
 | 8 | Current Affairs | current-affairs | live | live | - | - | - | - |
@@ -21,7 +21,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 10 | Sports, Awards & Books | sports-awards-books | live | live | - | - | - | - |
 | 11 | Static GK | static-gk | - | - | - | - | - | - |
 | 12 | Science & Technology | science-technology | live | live | - | - | - | - |
-| 13 | Art & Culture | art-and-culture | draft | draft | - | - | - | - |
+| 13 | Art & Culture | art-and-culture | live | live | - | - | - | - |
 | 14 | National & International Organisations | national-and-international-organisations | live | live | - | - | - | - |
 
 ## Verbal Ability in English
@@ -39,14 +39,14 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 23 | Narration & Voice | narration-voice | - | - | - | - | - | - |
 | 24 | Sentence Completion | sentence-completion | live | live | - | - | - | - |
 | 25 | Verbal Analogy | verbal-analogy | live | live | - | - | - | - |
-| 26 | Sentence Improvement & Transformation | sentence-improvement-and-transformation | draft | draft | - | - | - | - |
-| 27 | Homonyms & Confused Words | homonyms-and-confused-words | draft | - | - | - | - | - |
+| 26 | Sentence Improvement & Transformation | sentence-improvement-and-transformation | live | live | - | - | - | - |
+| 27 | Homonyms & Confused Words | homonyms-and-confused-words | live | live | - | - | - | - |
 
 ## Numerical Ability & Reasoning
 
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
-| 28 | Number System & Simplification | number-system-simplification | - | - | - | - | - | - |
+| 28 | Number System & Simplification | number-system-simplification | draft | draft | - | - | - | - |
 | 29 | Percentage, Profit & Loss | percentage-profit-loss | live | live | - | - | - | - |
 | 30 | Ratio, Age & Averages | ratio-age-averages | live | live | - | - | - | - |
 | 31 | Time, Speed, Distance & Work | time-speed-distance-work | live | live | - | - | - | - |
@@ -60,8 +60,8 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 39 | Puzzles & Seating Arrangement | puzzles-seating-arrangement | - | - | - | - | - | - |
 | 40 | HCF, LCM, Decimals & Roots | hcf-lcm-decimals-and-roots | live | live | - | - | - | - |
 | 41 | Mixture & Alligation | mixture-and-alligation | live | live | - | - | - | - |
-| 42 | Probability & Statistics | probability-and-statistics | live | draft | - | - | - | - |
-| 43 | Heights & Distances | heights-and-distances | draft | - | - | - | - | - |
+| 42 | Probability & Statistics | probability-and-statistics | live | live | - | - | - | - |
+| 43 | Heights & Distances | heights-and-distances | live | live | - | - | - | - |
 | 44 | Direction Sense & Order-Ranking | direction-sense-and-order-ranking | live | live | - | - | - | - |
 | 45 | Syllogism & Venn Diagrams | syllogism-and-venn-diagrams | live | live | - | - | - | - |
 | 46 | Clocks & Calendars | clocks-and-calendars | live | live | - | - | - | - |
@@ -70,7 +70,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
-| 47 | Odd One Out | odd-one-out | live | draft | - | - | - | - |
+| 47 | Odd One Out | odd-one-out | live | live | - | - | - | - |
 | 48 | Analogy & Discrimination | analogy-discrimination | - | - | - | - | - | - |
 | 49 | Spatial Ability | spatial-ability | - | - | - | - | - | - |
 | 50 | Visual Reasoning | visual-reasoning | live | live | - | - | - | - |
@@ -179,3 +179,4 @@ ICG has its own tracker; nothing from AFCAT goes there.
 - 2026-12-24: Clocks & Calendars Set 1 and Set 2 marked draft after the owner's `afcat next`. Both were already in Supabase as hidden drafts (20 questions each, is_published = false), and the verifier checks passed (`problems` null). Owner publishes. Total now: 56 live, 6 draft, 170 of 232 sets remaining. Next: Probability & Statistics Set 1 and Set 2 (only on the owner's `afcat next`).
 - 2026-12-24: Probability & Statistics Set 1 and Set 2 uploaded (20 questions each, chapter 32, tier B, Numerical Ability). Set 1 was inserted as a hidden draft before the owner's answer, and the owner then chose to keep it. Its database state now reads published, so the tracker shows it as live; no publish step was run by the agent. Set 2 is a hidden draft. Verifier `problems = null` for both; stored payloads match the checked copies (canonical md5). The owner also chose to keep the four earlier drafts (Biology Set 1-2, Clocks Set 1-2). Total now: 57 live, 7 draft, 168 of 232 sets remaining. Next: Art & Culture Set 1 (only on the owner's `afcat next`).
 - 2026-12-24: Tracker checked against Supabase (63 published, 1 hidden). Biology & Environment Set 1-2, Science & Technology Set 1-2 and Clocks & Calendars Set 1-2 are published in the database, so they were marked live (they had shown draft). Probability & Statistics Set 2 stays draft. Total now: 63 live, 1 draft, 168 of 232 sets remaining. Next: Art & Culture Set 1 (only on the owner's `afcat next`).
+- 2026-12-25: Audit & reconciliation against Supabase (80 published, 2 hidden). Marked Indian Polity & Constitution, Indian Economy, Art & Culture, Sentence Improvement & Transformation, Homonyms & Confused Words, Heights & Distances, Probability & Statistics, Odd One Out and Physics in Everyday Life Set 1-2 as `live`; marked Number System & Simplification Set 1-2 as `draft`. Fixed 2 explanation math errors in live SI/CI sets (`afcat-simple-compound-interest-s1-q01`: ₹200 → ₹300/yr; `afcat-simple-compound-interest-s2-q18`: removed false "+20% twice = ₹2,00,000" claim, both EN/HI, bumped both sets to v3). Added `content-engine/afcat/sql/verify-mock.sql` for the 5 full mocks. Total now: 80 live, 2 draft, 150 of 232 sets remaining. Next: Rotated Figures, Cubes & Dice Set 1-2 (last Tier B figure sets, then Dot Situation Set 1-2, then Tier A Set 3-4).
