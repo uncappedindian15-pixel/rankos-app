@@ -1,14 +1,13 @@
 /**
- * RankVolt — flashcard decks data service (Phase 2).
+ * RankVolt — flashcard decks data service (Phase 2+).
  *
- * Reads `public.flashcard_decks` (draft migration §8.3 — applied only after
- * owner approval) with the versioned IndexedDB cache, exactly like test
- * payloads/notes. Until the migration runs the query errors → we degrade to
- * a clean empty state (never a crash, never fake cards).
+ * Reads `public.flashcard_decks` (migration §8.3 applied — table live with RLS).
+ * Published decks are fetched per exam with a versioned, TTL-bound IndexedDB
+ * cache (15 min) exactly like test payloads/notes; an empty list is never
+ * cached, so decks go live the moment the owner publishes them.
  *
- * Mastery ('known' | 'again') is stored locally for now
- * (`rankvolt_flash_progress_v1`); server sync via `flashcard_progress`
- * lands with the same migration decision in Phase 3.
+ * Mastery ('known' | 'again') lives locally (`rankvolt_flash_progress_v1`)
+ * and is mirrored best-effort into `flashcard_progress` per card flip.
  */
 import { getSupabase } from '../lib/supabase.ts';
 import { idbGet, idbSet } from '../lib/idbCache.ts';
@@ -105,9 +104,12 @@ export function saveFlashProgress(progress) {
   }
 }
 
-/** Card identity: deck slug + index (stable across versions of the same deck). */
+/** Card identity: deck id (or slug) + the card's own id — must be unique per deck,
+ * because every deck numbers its cards c01, c02, … the same way. Accepts the deck
+ * object, or the deck id/slug string the UI passes (e.g. cardKey(deck.id, card.id)). */
 export function cardKey(deck, index) {
-  return `${deck?.slug || deck?.id || 'deck'}#${index}`;
+  const deckPart = typeof deck === 'string' ? deck : (deck?.slug || deck?.id || 'deck');
+  return `${deckPart}#${index}`;
 }
 
 // ---------------------------------------------------------------------------
