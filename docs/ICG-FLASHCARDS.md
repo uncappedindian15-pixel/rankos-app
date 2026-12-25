@@ -25,12 +25,12 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 8 | Sentence Completion & Correction | sentence-completion-and-correction | live | vocab | 25 | 4/4 | 42/48 | 2026-12-25 |
 | 9 | Punctuation | punctuation | live | vocab | 25 | 7/7 | 48/48 | 2026-12-25 |
 | 10 | Direct & Indirect Speech | direct-and-indirect-speech | live | vocab | 25 | 7/7 | 48/48 | 2026-12-25 |
-| 11 | Active & Passive Voice | active-and-passive-voice | - | vocab | - | - | - | - |
-| 12 | Number & Letter Series | number-and-letter-series | - | formula | - | - | - | - |
+| 11 | Active & Passive Voice | active-and-passive-voice | live | vocab | 25 | 7/7 | 48/48 | 2026-12-25 |
+| 12 | Number & Letter Series | number-and-letter-series | live | formula | 25 | 7/7 | 48/48 | 2026-12-25 |
 | 13 | Coding-Decoding | coding-decoding | live | gk | 25 | 6/6 | 48/48 | 2026-12-25 |
 | 14 | Analogy, Classification & Associative Ability | analogy-classification-and-associative-ability | live | gk | 25 | 6/6 | 45/48 | 2026-12-25 |
 | 15 | Spatial & Non-Verbal Ability | spatial-and-non-verbal-ability | live | gk | 25 | 7/7 | 43/48 | 2026-12-25 |
-| 16 | Spelling & Unscrambling | spelling-and-unscrambling | - | vocab | - | - | - | - |
+| 16 | Spelling & Unscrambling | spelling-and-unscrambling | live | vocab | 25 | 4/4 | 47/48 | 2026-12-25 |
 | 17 | Logical Reasoning | logical-reasoning | live | gk | 25 | 8/8 | 53/56 | 2026-12-25 |
 | 18 | Number System, Decimals, LCM & HCF | number-system-decimals-lcm-and-hcf | live | formula | 25 | 7/7 | 37/40 | 2026-12-25 |
 | 19 | Ratio, Proportion & Average | ratio-proportion-and-average | live | formula | 25 | 9/9 | 24/29 | 2026-12-24 |
@@ -47,7 +47,7 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 30 | Sound & Waves | sound-and-waves | live | formula | 25 | 7/7 | 48/48 | 2026-12-25 |
 | 31 | Electricity & Current | electricity-and-current | live | formula | 25 | 8/8 | 32/40 | 2026-12-25 |
 | 32 | Magnetism | magnetism | live | formula | 25 | 6/6 | 34/50 | 2026-12-25 |
-| 33 | Universe | universe | - | gk | - | - | - | - |
+| 33 | Universe | universe | live | gk | 25 | 7/7 | 48/48 | 2026-12-25 |
 | 34 | Atomic Structure & Periodic Table | atomic-structure-and-periodic-table | - | formula | - | - | - | - |
 | 35 | Acids, Bases & Salts | acids-bases-and-salts | live | gk | 25 | 6/6 | 36/49 | 2026-12-25 |
 | 36 | Metals & Non-Metals | metals-and-non-metals | live | gk | 25 | 6/6 | 45/48 | 2026-12-25 |
