@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { m } from 'framer-motion';
 import { ShieldCheck, Target, Layers, Sparkles, AlertCircle, Sun, Moon, Download } from 'lucide-react';
 import { EXAMS } from '../../core/exams.js';
-import { ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, RankVoltLogo, EclipseHalo } from '../../ultra/motion.jsx';
-import { TiltSpotlightCard } from '../../ultra/WarPrimitives.jsx';
+import { ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, RankVoltLogo } from '../../ultra/motion.jsx';
 import { playTick } from '../../shared/sound.js';
 import {
   computeGisButtonWidth,
@@ -186,27 +185,48 @@ export function LoginScreen({
 
   return (
     <div
-      className="rankvolt-root login-canvas min-h-[100dvh] w-full flex flex-col justify-between p-4 sm:p-6 lg:p-8 overflow-x-hidden"
+      className="rankvolt-root login-canvas min-h-[100dvh] w-full flex flex-col p-4 sm:p-6 overflow-x-hidden relative"
       data-theme={resolvedTheme}
     >
-      {/* Top Minimal Brand Bar */}
-      <header className="max-w-5xl w-full mx-auto flex items-center justify-between gap-3 relative z-10">
+      {/* Brand atmosphere: sapphire + gold studio glows over a fine dot grid.
+          No stock imagery, no rotating rings — the RankVolt navy/gold identity
+          carries the first screen on its own. */}
+      <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
+        <div
+          className="absolute inset-0 opacity-60"
+          style={{
+            backgroundImage: 'radial-gradient(var(--rk-border-strong) 1px, transparent 1.4px)',
+            backgroundSize: '22px 22px',
+          }}
+        />
+        <div
+          className="absolute -top-36 -left-36 w-[340px] h-[340px] rounded-full"
+          style={{ background: 'radial-gradient(circle, rgba(37,87,245,0.26) 0%, transparent 65%)' }}
+        />
+        <div
+          className="absolute -top-24 -right-28 w-[300px] h-[300px] rounded-full"
+          style={{ background: 'radial-gradient(circle, rgba(230,190,115,0.20) 0%, transparent 65%)' }}
+        />
+      </div>
+
+      {/* Brand bar */}
+      <header className="max-w-[460px] w-full mx-auto flex items-center justify-between gap-3 relative z-10">
         <div className="flex items-center gap-2.5">
           <span
-            className="w-9 h-9 rounded-[11px] flex items-center justify-center border overflow-hidden shrink-0"
+            className="w-11 h-11 aspect-square rounded-[14px] flex items-center justify-center overflow-hidden shrink-0"
             style={{
               background: 'linear-gradient(145deg, #16233F 0%, #07090F 100%)',
-              borderColor: isDark ? 'rgba(230,190,115,0.42)' : 'rgba(15,23,42,0.18)',
+              border: `1px solid ${isDark ? 'rgba(230,190,115,0.42)' : 'rgba(15,23,42,0.20)'}`,
             }}
           >
-            <RankVoltLogo size={36} alt="RankVolt logo" />
+            <RankVoltLogo size={40} alt="RankVolt logo" />
           </span>
           <div>
-            <p className="font-display text-sm font-extrabold tracking-[0.14em] text-[var(--rk-ink)] leading-none">
+            <p className="font-display text-[15px] font-extrabold tracking-[0.18em] text-[var(--rk-ink)] leading-none">
               RANKVOLT
             </p>
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-muted)] mt-0.5">
-              Officer CBT Command
+            <p className="text-[9px] font-bold uppercase tracking-[0.24em] text-[var(--rk-muted)] mt-1">
+              Officer Exam Prep
             </p>
           </div>
         </div>
@@ -217,149 +237,75 @@ export function LoginScreen({
             whileTap={{ scale: 0.92 }}
             onClick={() => { playTick(); onToggleTheme(); }}
             aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="w-9 h-9 rounded-full rk-btn-secondary flex items-center justify-center"
+            className="w-10 h-10 aspect-square rounded-full rk-btn-secondary flex items-center justify-center shrink-0"
           >
-            {isDark ? <Sun size={15} className="text-[#E6BE73]" /> : <Moon size={15} className="text-[#2557F5]" />}
+            {isDark ? <Sun size={16} className="text-[#E6BE73]" /> : <Moon size={16} className="text-[#2557F5]" />}
           </m.button>
         )}
       </header>
 
-      {/* Main Split Editorial Stage */}
-      <main className="max-w-5xl w-full mx-auto my-auto py-3 sm:py-8 relative z-10">
-        <m.div
-          variants={BENTO_CONTAINER}
-          initial="hidden"
-          animate="show"
-          className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-7 items-center"
-        >
-          {/* Left: Flagship Officer Command Stage */}
-          <m.div variants={BENTO_ITEM} className="lg:col-span-6">
-            <TiltSpotlightCard
-              maxTilt={5}
-              className="rounded-[26px] overflow-hidden border relative min-h-[192px] sm:min-h-[350px] lg:min-h-[440px] flex flex-col justify-between p-4 sm:p-7"
+      {/* First screen: one clean column — brand headline, then the sign-in
+          card directly. The Google button sits in the first screenful on a
+          phone instead of below a tall hero image and rows of boxes. */}
+      <main className="max-w-[460px] w-full mx-auto flex-1 flex flex-col justify-center py-6 relative z-10">
+        <m.div variants={BENTO_CONTAINER} initial="hidden" animate="show" className="space-y-5">
+          <m.div variants={BENTO_ITEM} className="text-center space-y-3">
+            <span
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-mono-num font-extrabold uppercase tracking-[0.16em]"
               style={{
-                background: 'linear-gradient(145deg, #070C18 0%, #0E1C3D 55%, #070A14 100%)',
-                borderColor: isDark ? 'rgba(230,190,115,0.42)' : 'rgba(37,87,245,0.34)',
-                boxShadow: 'var(--rk-elev-2)',
-                color: '#FAF8F4',
+                backgroundColor: isDark ? 'rgba(230,190,115,0.14)' : 'rgba(184,136,48,0.12)',
+                border: `1px solid ${isDark ? 'rgba(230,190,115,0.42)' : 'rgba(184,136,48,0.36)'}`,
+                color: isDark ? '#FAEAAC' : 'var(--rk-gold-ink)',
               }}
             >
-              <img
-                src="/art/nova-warrior-stage.jpg"
-                alt=""
-                aria-hidden="true"
-                className="absolute inset-0 w-full h-full object-cover opacity-50 pointer-events-none select-none"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 pointer-events-none"
+              <Sparkles size={12} aria-hidden="true" />
+              <span>Chapter-Wise Mocks · PYQs · Notes</span>
+            </span>
+            <h1 className="font-display text-[32px] sm:text-[38px] font-extrabold text-[var(--rk-ink)] leading-[1.08] tracking-tight">
+              Train on the{' '}
+              <span
                 style={{
-                  background:
-                    'linear-gradient(180deg, rgba(6,10,20,0.68) 0%, rgba(10,18,38,0.42) 42%, rgba(6,9,18,0.96) 100%)',
+                  background: isDark
+                    ? 'linear-gradient(120deg, #FAEAAC 0%, #E6BE73 48%, #93C5FD 100%)'
+                    : 'linear-gradient(120deg, #2557F5 0%, #B88830 100%)',
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
                 }}
-              />
-              <div
-                aria-hidden="true"
-                className="absolute top-0 inset-x-0 h-[2px] pointer-events-none"
-                style={{ background: 'linear-gradient(90deg, transparent, #3B7BFF, #E6BE73, transparent)' }}
-              />
-
-              <div className="relative z-10 flex items-center justify-between gap-2">
+              >
+                real exam screen.
+              </span>
+            </h1>
+            <p className="text-sm text-[var(--rk-muted)] leading-relaxed max-w-[380px] mx-auto">
+              Timed mocks with official marking, bilingual notes and a Mistake
+              Vault — built for defence and aviation aspirants.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-1.5" aria-label="Supported exams">
+              {EXAMS.map((exam) => (
                 <span
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono-num font-extrabold uppercase tracking-[0.18em] border"
-                  style={{
-                    backgroundColor: 'rgba(230,190,115,0.16)',
-                    borderColor: 'rgba(230,190,115,0.48)',
-                    color: '#FAEAAC',
-                  }}
+                  key={exam.id}
+                  className="px-2.5 py-1 rounded-full border border-[var(--rk-border)] bg-[var(--rk-surface-1)] text-[11px] font-extrabold text-[var(--rk-ink-2)] shadow-sm"
                 >
-                  <Sparkles size={11} />
-                  <span>Officer Exam OS</span>
+                  {exam.short || exam.name}
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono-num font-bold bg-white/10 border border-white/15 text-[#93C5FD]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  5 LIVE EXAMS
-                </span>
-              </div>
-
-              <div className="relative z-10 space-y-3.5 mt-5 sm:mt-8">
-                <h1 className="font-display text-2xl sm:text-4xl font-extrabold text-white leading-[1.06] tracking-tight">
-                  Train like the{' '}
-                  <span
-                    style={{
-                      background: 'linear-gradient(135deg, #FAEAAC 0%, #E6BE73 52%, #93C5FD 100%)',
-                      WebkitBackgroundClip: 'text',
-                      WebkitTextFillColor: 'transparent',
-                    }}
-                  >
-                    actual CBT screen.
-                  </span>
-                </h1>
-                <p className="text-xs sm:text-sm text-[#C8D1E6] max-w-md leading-relaxed">
-                  Exact official negative marking, 5-set Chapter Mastery Blocks, authentic PYQ vaults, bilingual notes &amp; live rank telemetry.
-                </p>
-
-                {/* Flagship Telemetry Pills */}
-                <div className="grid grid-cols-3 gap-2 pt-0.5">
-                  {[
-                    { k: '20 Q Mocks', v: 'Chapter-wise' },
-                    { k: 'EN / हिंदी', v: 'Bilingual CBT' },
-                    { k: 'Install Free', v: 'Full-screen app' },
-                  ].map((mStat) => (
-                    <div
-                      key={mStat.k}
-                      className="rounded-[14px] px-2.5 py-2 bg-white/[0.07] border border-white/12 backdrop-blur-sm"
-                    >
-                      <p className="font-mono-num text-xs sm:text-sm font-black text-[#FAEAAC] leading-none">
-                        {mStat.k}
-                      </p>
-                      <p className="text-[9.5px] font-semibold text-[#C3CBE0] mt-1 leading-tight">
-                        {mStat.v}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="flex flex-wrap gap-1.5 pt-0.5">
-                  {EXAMS.map((exam) => (
-                    <span
-                      key={exam.id}
-                      className="px-2.5 py-1 rounded-full text-[10px] font-extrabold tracking-wide bg-white/10 border border-white/16 text-white/95"
-                    >
-                      {exam.name}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </TiltSpotlightCard>
+              ))}
+            </div>
           </m.div>
 
-          {/* Right: Elevated Sign-In Vault Card */}
-          <m.div variants={BENTO_ITEM} className="lg:col-span-6">
-            <div className="rk-surface p-5 sm:p-8 rounded-[28px] space-y-5 relative overflow-hidden">
+          <m.div variants={BENTO_ITEM}>
+            <div className="rk-surface rounded-[28px] p-5 sm:p-6 space-y-4 relative overflow-hidden">
               <div
                 aria-hidden="true"
-                className="absolute top-0 inset-x-0 h-[2px]"
-                style={{ background: 'linear-gradient(90deg, transparent, var(--rk-accent), var(--rk-gold), transparent)' }}
+                className="absolute top-0 inset-x-0 h-[3px]"
+                style={{ background: 'linear-gradient(90deg, transparent, #2557F5, #E6BE73, transparent)' }}
               />
-              <div className="flex items-center gap-3.5">
-                <EclipseHalo size={58} isDark={isDark}>
-                  <span
-                    className="w-11 h-11 rounded-[12px] flex items-center justify-center overflow-hidden border"
-                    style={{
-                      background: 'linear-gradient(145deg, #16233F 0%, #07090F 100%)',
-                      borderColor: 'rgba(230,190,115,0.42)',
-                    }}
-                  >
-                    <RankVoltLogo size={44} alt="RankVolt logo" />
-                  </span>
-                </EclipseHalo>
-                <div>
-                  <p className="rk-kicker">Instant Officer Access</p>
-                  <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[var(--rk-ink)] mt-0.5 leading-tight">
-                    Sign in to RankVolt
-                  </h2>
-                </div>
+              <div className="space-y-1">
+                <h2 className="font-display text-xl font-extrabold text-[var(--rk-ink)] leading-tight">
+                  Sign in to RankVolt
+                </h2>
+                <p className="text-xs text-[var(--rk-muted)] leading-relaxed">
+                  Continue with Google — it takes 30 seconds and your progress
+                  syncs across devices.
+                </p>
               </div>
 
               {displayedError && (
@@ -441,22 +387,18 @@ export function LoginScreen({
                   <m.button
                     type="button"
                     disabled={busy}
-                    whileHover={busy ? undefined : { scale: 1.015 }}
+                    whileHover={busy ? undefined : { scale: 1.01 }}
                     whileTap={busy ? undefined : { scale: 0.97 }}
                     transition={ULTRA_SPRINGS.tap}
                     onClick={() => { playTick(); triggerGoogleRedirect?.(); }}
-                    className="w-full min-h-[56px] px-5 rounded-full font-extrabold text-[15px] flex items-center justify-center gap-3 shadow-xl transition-all disabled:opacity-60"
+                    className="w-full min-h-[52px] px-5 rounded-full font-extrabold text-[15px] flex items-center justify-center gap-3 border shadow-sm transition-all disabled:opacity-60"
                     style={{
-                      background: isDark
-                        ? 'linear-gradient(135deg, #F8E2A8 0%, #E6BE73 100%)'
-                        : 'linear-gradient(135deg, #0D1424 0%, #16223C 68%, #0B1221 100%)',
-                      color: isDark ? '#07090F' : '#FFFFFF',
-                      boxShadow: isDark
-                        ? '0 16px 34px -10px rgba(230,190,115,0.48)'
-                        : '0 16px 34px -12px rgba(11,18,33,0.48)',
+                      backgroundColor: isDark ? '#F8FAFC' : '#0B1221',
+                      borderColor: isDark ? 'rgba(255,255,255,0.24)' : 'rgba(11,18,33,0.20)',
+                      color: isDark ? '#0B1221' : '#FFFFFF',
                     }}
                   >
-                    <span className="w-8 h-8 rounded-full bg-white flex items-center justify-center shrink-0 shadow-sm">
+                    <span className="w-7 h-7 rounded-full bg-white flex items-center justify-center shrink-0 shadow-sm">
                       <GoogleGlyph />
                     </span>
                     <span>{busy ? 'Connecting to Google…' : 'Continue with Google'}</span>
@@ -469,96 +411,103 @@ export function LoginScreen({
                 </div>
               )}
 
-              {/* 3-step flow — students always know what happens next */}
+              <div
+                className="rounded-full px-3.5 py-2 flex items-center justify-between gap-2 text-xs border"
+                style={{
+                  backgroundColor: 'var(--rk-success-soft)',
+                  borderColor: 'var(--rk-success-border)',
+                  color: 'var(--rk-success-ink)',
+                }}
+              >
+                <span className="font-bold min-w-0">
+                  Start free — first 5 chapters, 1 mock &amp; 1 PYQ unlocked
+                </span>
+                <span
+                  className="px-2 py-0.5 rounded-full text-[9.5px] font-mono-num font-extrabold shrink-0 text-white"
+                  style={{ backgroundColor: 'var(--rk-success)' }}
+                >
+                  ₹0 START
+                </span>
+              </div>
+
               <div className="grid grid-cols-3 gap-2" aria-label="How RankVolt works">
                 {[
-                  { step: '1', title: 'Sign in with Google', sub: 'Only 30 seconds' },
-                  { step: '2', title: 'Choose your exam', sub: 'AAI · AFCAT · ICG…' },
-                  { step: '3', title: 'Take a FREE mock', sub: 'Chapter-wise · 20 Qs' },
+                  { step: '1', title: 'Sign in', sub: '30 seconds' },
+                  { step: '2', title: 'Choose exam', sub: '5 exams' },
+                  { step: '3', title: 'FREE mock', sub: '20 questions' },
                 ].map((s) => (
-                  <div key={s.step} className="rounded-[14px] rk-surface-sunken px-2.5 py-2.5 text-center space-y-1">
+                  <div key={s.step} className="rounded-[16px] rk-surface-sunken px-2 py-3 text-center space-y-1.5">
                     <span className="mx-auto flex w-6 h-6 rounded-full rk-btn-primary items-center justify-center text-[11px] font-black">{s.step}</span>
                     <p className="text-xs font-extrabold text-[var(--rk-ink)] leading-tight">{s.title}</p>
-                    <p className="text-[11px] text-[var(--rk-muted)] leading-tight">{s.sub}</p>
+                    <p className="text-[10.5px] text-[var(--rk-muted)] leading-tight">{s.sub}</p>
                   </div>
                 ))}
               </div>
 
-              {/* Install entry BEFORE login — visible the moment the link opens */}
               {!isInstalledPwa && onInstallApp && (
                 <m.button
                   type="button"
                   whileTap={busy ? undefined : { scale: 0.98 }}
                   onClick={() => { playTick(); onInstallApp(); }}
                   aria-label="Install RankVolt App on your phone home screen"
-                  className="w-full min-h-[52px] px-5 rounded-full rk-pill-gold font-extrabold text-sm flex items-center justify-center gap-2 border shadow-sm"
+                  className="w-full min-h-[48px] px-5 rounded-full rk-pill-gold font-extrabold text-sm flex items-center justify-center gap-2 border shadow-sm"
                 >
-                  <Download size={17} className="shrink-0" />
+                  <Download size={16} className="shrink-0" />
                   <span>Install RankVolt App on your phone</span>
                 </m.button>
               )}
-
-              <div className="rounded-[16px] px-3.5 py-2.5 rk-surface-sunken flex items-center justify-between gap-2 text-xs">
-                <span className="font-bold text-[var(--rk-ink-2)]">
-                  Start Free · First 5 chapters, 1 Mock &amp; 1 PYQ unlocked
-                </span>
-                <span className="rk-pill-success px-2 py-0.5 rounded-full text-[9.5px] font-mono-num font-extrabold shrink-0">
-                  ₹0 START
-                </span>
-              </div>
-
-              <div className="grid grid-cols-3 gap-2 pt-0.5">
-                {[
-                  { icon: Target, label: 'Official Marking', sub: 'ATC · AFCAT · CDS' },
-                  { icon: Layers, label: 'Mistake Vault', sub: 'Cloud synced' },
-                  { icon: ShieldCheck, label: '1st-Attempt Rank', sub: 'Zero inflation' },
-                ].map((f) => {
-                  const Icon = f.icon;
-                  return (
-                    <div key={f.label} className="rk-surface-sunken p-2.5 sm:p-3 text-center space-y-1">
-                      <Icon size={15} className="mx-auto text-[var(--rk-accent)]" />
-                      <p className="text-[11px] font-extrabold text-[var(--rk-ink)] leading-tight">{f.label}</p>
-                      <p className="text-[10px] text-[var(--rk-muted)] leading-tight">{f.sub}</p>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <p className="text-xs text-center text-[var(--rk-muted)] leading-relaxed pt-1">
-                By continuing you agree to our{' '}
-                <button
-                  type="button"
-                  onClick={() => onOpenLegal?.('terms')}
-                  className="underline font-bold text-[var(--rk-ink)] hover:text-[var(--rk-accent)]"
-                >
-                  Terms
-                </button>
-                {', '}
-                <button
-                  type="button"
-                  onClick={() => onOpenLegal?.('privacy')}
-                  className="underline font-bold text-[var(--rk-ink)] hover:text-[var(--rk-accent)]"
-                >
-                  Privacy Policy
-                </button>
-                {' '}&amp;{' '}
-                <button
-                  type="button"
-                  onClick={() => onOpenLegal?.('refund')}
-                  className="underline font-bold text-[var(--rk-ink)] hover:text-[var(--rk-accent)]"
-                >
-                  Refund Policy
-                </button>
-                . RankVolt Pass comes with a 7-day money-back guarantee.
-              </p>
             </div>
+          </m.div>
+
+          <m.div variants={BENTO_ITEM} className="space-y-3">
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] font-bold text-[var(--rk-muted)]">
+              <span className="inline-flex items-center gap-1.5">
+                <Target size={14} className="text-[#2557F5]" aria-hidden="true" />
+                Official marking
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Layers size={14} className="text-[#B88830]" aria-hidden="true" />
+                EN · हिंदी notes
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck size={14} className="text-[#0C9468]" aria-hidden="true" />
+                Mistake Vault
+              </span>
+            </div>
+            <p className="text-[11px] text-center text-[var(--rk-muted)] leading-relaxed px-2">
+              By continuing you agree to our{' '}
+              <button
+                type="button"
+                onClick={() => onOpenLegal?.('terms')}
+                className="underline font-bold text-[var(--rk-ink)] hover:text-[var(--rk-accent)]"
+              >
+                Terms
+              </button>
+              {', '}
+              <button
+                type="button"
+                onClick={() => onOpenLegal?.('privacy')}
+                className="underline font-bold text-[var(--rk-ink)] hover:text-[var(--rk-accent)]"
+              >
+                Privacy Policy
+              </button>
+              {' '}&amp;{' '}
+              <button
+                type="button"
+                onClick={() => onOpenLegal?.('refund')}
+                className="underline font-bold text-[var(--rk-ink)] hover:text-[var(--rk-accent)]"
+              >
+                Refund Policy
+              </button>
+              . RankVolt Pass comes with a 7-day money-back guarantee.
+            </p>
           </m.div>
         </m.div>
       </main>
 
-      <footer className="max-w-5xl w-full mx-auto text-center text-[11px] text-[var(--rk-muted)] relative z-10 flex items-center justify-center gap-2 flex-wrap">
-        <RankVoltLogo size={16} className="rounded-[4px]" alt="" />
-        <span>RankVolt · Bilingual CBT Mocks, PYQs &amp; Notes for AAI JE (ATC), AFCAT, ICG AC, UPSC CDS &amp; UPSC NDA</span>
+      <footer className="max-w-[460px] w-full mx-auto text-center text-[10.5px] text-[var(--rk-muted)] relative z-10 flex items-center justify-center gap-2 flex-wrap pb-1">
+        <RankVoltLogo size={14} className="rounded-[4px] shrink-0" alt="" />
+        <span>RankVolt · Mocks, PYQs &amp; bilingual notes for AAI JE (ATC), AFCAT, ICG AC, CDS &amp; NDA</span>
       </footer>
     </div>
   );

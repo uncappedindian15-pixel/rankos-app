@@ -436,18 +436,17 @@ export function TopBar({
 
           <m.button
             type="button"
-            whileHover={{ scale: 1.06 }}
             whileTap={{ scale: 0.93 }}
             onClick={handleAvatarClick}
             aria-label="Open full profile"
             title={`${displayName} · Open Profile & Stats`}
-            className="rounded-full p-[2px] transition-all shrink-0 border border-[var(--rk-border-strong)] bg-[var(--rk-surface-1)]"
-            style={{ boxShadow: 'var(--rk-elev-1)' }}
+            className="w-10 h-10 aspect-square rounded-full p-0 overflow-hidden shrink-0 flex items-center justify-center bg-transparent border-0"
+            style={{ boxShadow: 'none' }}
           >
             <CharacterAvatar
               avatarId={avatarId}
               name={displayName}
-              size={36}
+              size={40}
             />
           </m.button>
         </div>
