@@ -32,7 +32,7 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 15 | Spatial & Non-Verbal Ability | spatial-and-non-verbal-ability | - | gk | - | - | - | - |
 | 16 | Spelling & Unscrambling | spelling-and-unscrambling | - | vocab | - | - | - | - |
 | 17 | Logical Reasoning | logical-reasoning | - | gk | - | - | - | - |
-| 18 | Number System, Decimals, LCM & HCF | number-system-decimals-lcm-and-hcf | - | formula | - | - | - | - |
+| 18 | Number System, Decimals, LCM & HCF | number-system-decimals-lcm-and-hcf | live | formula | 25 | 7/7 | 37/40 | 2026-12-25 |
 | 19 | Ratio, Proportion & Average | ratio-proportion-and-average | live | formula | 25 | 9/9 | 24/29 | 2026-12-24 |
 | 20 | Percentage, Profit-Loss & Expenditure | percentage-profit-loss-and-expenditure | live | formula | 25 | 8/8 | 36/39 | 2026-12-24 |
 | 21 | Simple & Compound Interest | simple-and-compound-interest | live | formula | 25 | 8/8 | 16/40 | 2026-12-24 |
@@ -45,7 +45,7 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 28 | Heat & Temperature | heat-and-temperature | - | formula | - | - | - | - |
 | 29 | Light | light | live | formula | 25 | 8/8 | 28/40 | 2026-12-24 |
 | 30 | Sound & Waves | sound-and-waves | - | formula | - | - | - | - |
-| 31 | Electricity & Current | electricity-and-current | - | formula | - | - | - | - |
+| 31 | Electricity & Current | electricity-and-current | live | formula | 25 | 8/8 | 32/40 | 2026-12-25 |
 | 32 | Magnetism | magnetism | - | formula | - | - | - | - |
 | 33 | Universe | universe | - | gk | - | - | - | - |
 | 34 | Atomic Structure & Periodic Table | atomic-structure-and-periodic-table | - | formula | - | - | - | - |
@@ -58,7 +58,7 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 41 | Basic Computer Science | basic-computer-science | - | gk | - | - | - | - |
 | 42 | Algebra | algebra | - | formula | - | - | - | - |
 | 43 | Basic Trigonometry | basic-trigonometry | - | formula | - | - | - | - |
-| 44 | Geometry | geometry | - | formula | - | - | - | - |
+| 44 | Geometry | geometry | live | formula | 25 | 6/6 | 31/40 | 2026-12-25 |
 | 45 | Statistics | statistics | - | formula | - | - | - | - |
 | 46 | Probability & Set Theory | probability-and-set-theory | - | formula | - | - | - | - |
 | 47 | Ancient & Medieval History | ancient-and-medieval-history | live | gk | 25 | 10/10 | 25/27 | 2026-12-24 |
@@ -72,6 +72,6 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 55 | Sports | sports | live | gk | 25 | 7/7 | 17/20 | 2026-12-24 |
 | 56 | Awards, Books, Authors & Entertainment | awards-books-authors-and-entertainment | live | gk | 25 | 6/6 | 20/20 | 2026-12-24 |
 | 57 | Defence, Wars & Coast Guard | defence-wars-and-coast-guard | live | gk | 25 | 7/7 | 22/27 | 2026-12-24 |
-| 58 | National Symbols, Facts & Personalities | national-symbols-facts-and-personalities | - | gk | - | - | - | - |
+| 58 | National Symbols, Facts & Personalities | national-symbols-facts-and-personalities | live | gk | 25 | 6/6 | 32/40 | 2026-12-25 |
 | 59 | Discoveries & Science-Tech | discoveries-and-science-tech | live | gk | 25 | 5/5 | 34/40 | 2026-12-24 |
 | 60 | Current Affairs | current-affairs | live | gk | 25 | 8/8 | 8/25 | 2026-12-24 |
