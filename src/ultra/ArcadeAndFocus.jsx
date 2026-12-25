@@ -248,7 +248,7 @@ export function UltraSpeedBlitzScreen({
               boxShadow: 'var(--rk-elev-2)'
             }}
           >
-            <img src="/art/nova-streak-ember.jpg" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none" />
+            <img src="/art/nova-streak-ember.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none" />
             <div className="relative z-10 flex flex-col items-center space-y-4">
               <EclipseHalo size={88} isDark={true}>
                 <Zap size={34} className="text-[#E5BA69]" fill="currentColor" />

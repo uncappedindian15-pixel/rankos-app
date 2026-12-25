@@ -1,7 +1,30 @@
 // RankVolt shell cache — bump on release; activation purges every other
 // cache so installed PWAs take the latest shell after an update.
 // v11-launch: canonical unhashed /manifest.json and single public/ icon set.
-const CACHE_NAME = 'rankvolt-v11-launch';
+// v12-wave2: runtime cache capped + trimmed; no-store and oversized
+// responses are never stored (Wave 2 performance pass).
+const CACHE_NAME = 'rankvolt-v12-wave2';
+const RUNTIME_CACHE_MAX_ITEMS = 250;
+const RUNTIME_CACHE_MAX_BYTES = 5 * 1024 * 1024;
+
+/** Evict oldest entries until the runtime cache is within its item cap. */
+function trimCache(cache) {
+  cache.keys().then((keys) => {
+    if (keys.length <= RUNTIME_CACHE_MAX_ITEMS) return;
+    const excess = keys.slice(0, keys.length - RUNTIME_CACHE_MAX_ITEMS);
+    return Promise.all(excess.map((k) => cache.delete(k)));
+  }).catch(() => {});
+}
+
+/** True when a response is safe/allowed to enter the runtime cache. */
+function isCacheableResponse(res) {
+  if (!res || res.status !== 200) return false;
+  const cc = res.headers.get('cache-control') || '';
+  if (cc.includes('no-store')) return false;
+  const len = Number(res.headers.get('content-length') || 0);
+  if (len > RUNTIME_CACHE_MAX_BYTES) return false;
+  return true;
+}
 const SHELL_URLS = [
   '/',
   '/index.html',
@@ -61,7 +84,7 @@ self.addEventListener('fetch', (event) => {
           // An error page must not replace the offline shell.
           if (res.ok) {
             const clone = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', clone)).catch(() => {});
+            caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', clone).then(() => trimCache(cache))).catch(() => {});
           }
           return res;
         })
@@ -72,9 +95,9 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(req)
       .then((res) => {
-        if (res && res.status === 200 && url.origin === self.location.origin) {
+        if (res && url.origin === self.location.origin && isCacheableResponse(res)) {
           const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone).then(() => trimCache(cache))).catch(() => {});
         }
         return res;
       })

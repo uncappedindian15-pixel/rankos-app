@@ -22,15 +22,15 @@ function wrap(ui) {
 }
 
 describe('Pass 10 Ultra Pro Max Design & Arcade Suite on RankVolt', () => {
-  it('restores all 10 3D collector character avatars with valid /avatars/*.jpg assets', () => {
+  it('restores all 10 3D collector character avatars with valid /avatars/*.webp assets', () => {
     expect(CHARACTER_AVATARS).toHaveLength(10);
     for (const av of CHARACTER_AVATARS) {
-      expect(av.img).toMatch(/^\/avatars\/[a-z_]+\.jpg$/);
+      expect(av.img).toMatch(/^\/avatars\/[a-z_]+\.webp$/);
     }
     const { container } = render(wrap(<CharacterAvatar avatarId="sky_fox" size={56} />));
     const img = container.querySelector('img');
     expect(img).toBeTruthy();
-    expect(img.getAttribute('src')).toBe('/avatars/sky_fox.jpg');
+    expect(img.getAttribute('src')).toBe('/avatars/sky_fox.webp');
   });
 
   it('ExamPicker lists all 5 Defence & Aviation officer exams and commits selection', () => {
@@ -367,7 +367,7 @@ describe('Pass 10 Ultra Pro Max Design & Arcade Suite on RankVolt', () => {
     const profileBtn = screen.getByRole('button', { name: /Open full profile/i });
     const img = profileBtn.querySelector('img');
     expect(img).toBeTruthy();
-    expect(img.getAttribute('src')).toBe('/avatars/alpha_wolf.jpg');
+    expect(img.getAttribute('src')).toBe('/avatars/alpha_wolf.webp');
     expect(container.textContent).toContain('EN');
     fireEvent.click(profileBtn);
     expect(onOpenProfile).toHaveBeenCalledTimes(1);
