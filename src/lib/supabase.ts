@@ -18,11 +18,32 @@ export const SUPABASE_ENABLED = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
 export const OWNER_EMAIL = 'pushpendrasinghnitharwal@gmail.com';
 
+const SUPABASE_FETCH_TIMEOUT_MS = 30000;
+
+/**
+ * Fetch with a hard timeout so a hung network can never leave a Supabase
+ * request pending forever. A caller-supplied AbortSignal is respected
+ * untouched; otherwise the request aborts after timeoutMs. (Wave 1 audit:
+ * the repo had no AbortController anywhere — UI-level Promise.race timeouts
+ * freed the screen but left the underlying requests running.)
+ */
+export function createTimeoutFetch(timeoutMs = SUPABASE_FETCH_TIMEOUT_MS) {
+  return (input: Parameters<typeof fetch>[0], init: Parameters<typeof fetch>[1] = {}) => {
+    if (init?.signal) return fetch(input, init);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    return fetch(input, { ...init, signal: controller.signal }).finally(() => clearTimeout(timer));
+  };
+}
+
 let client: SupabaseClient | null = null;
 
 if (SUPABASE_ENABLED) {
   try {
     client = createClient(SUPABASE_URL as string, SUPABASE_ANON_KEY as string, {
+      global: {
+        fetch: createTimeoutFetch(),
+      },
       auth: {
         persistSession: true,
         autoRefreshToken: true,
@@ -266,10 +287,26 @@ export async function setProfileXp(uid: string, totalXp: number): Promise<boolea
   return saveProfilePatch(uid, { total_xp: Math.max(0, Math.round(Number(totalXp) || 0)) });
 }
 
-/** Atomic-ish XP increment: read current total, add delta, write back (own row only). */
+/**
+ * XP increment. Preferred path is the atomic `increment_profile_xp` RPC
+ * (single UPDATE ... total_xp = total_xp + delta, so concurrent tabs can
+ * never lose an increment; the DB cap trigger still enforces daily limits).
+ * Falls back to the legacy read-modify-write while the Wave 1 migration is
+ * not yet applied, and for negative deltas (removals) the RPC does not handle.
+ */
 export async function addProfileXp(uid: string, delta: number): Promise<number | null> {
   if (!client || !uid || !Number.isFinite(delta) || delta === 0) return null;
   try {
+    if (delta > 0 && typeof client.rpc === 'function') {
+      try {
+        const { data, error } = await client.rpc('increment_profile_xp', { p_delta: Math.round(delta) });
+        if (!error && typeof data === 'number') return data;
+        if (!error && data === null) return null; // profile row not hydrated yet
+        // RPC missing (pre-migration) or errored -> legacy fallback below.
+      } catch {
+        // fall through to legacy path
+      }
+    }
     const current = await fetchProfile(uid);
     const base = current.status === 'found' ? Number(current.data?.total_xp) || 0 : 0;
     const next = Math.max(0, base + Math.round(delta));

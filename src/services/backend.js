@@ -641,8 +641,9 @@ const dbService = {
         return true;
       }
 
+      const clientAttemptId = attempt.id || null;
       const answersJson = {
-        clientId: attempt.id || null,
+        clientId: clientAttemptId,
         answers: attempt.answers || {},
         questionTimes: attempt.questionTimes || {},
         testTitle: attempt.testTitle || null,
@@ -676,9 +677,24 @@ const dbService = {
         attempt_kind: ['official', 'reattempt', 'practice', 'sprint', 'mistake_drill'].includes(attempt.attemptKind)
           ? attempt.attemptKind : 'official'
       };
+      // Idempotency key (Wave 1 migration column). If the column does not
+      // exist yet (migration not applied), the save below retries without it.
+      if (clientAttemptId) row.client_attempt_id = clientAttemptId;
 
-      // A failed attempt write must not also drop the XP, so remember it and carry on.
-      let saveError = null;
+      // --- Idempotent save (Wave 1) ---------------------------------------
+      // The in_progress -> completed transition is the dedupe point: updates
+      // are status-guarded, so a duplicate submit/retry transitions 0 rows
+      // and must NOT award XP twice. Inserts upsert on
+      // (user_id, client_attempt_id) with ignoreDuplicates, so a re-submit
+      // of the same client attempt inserts nothing and grants nothing.
+      // A failed attempt write must not drop the XP either (legacy rule):
+      // genuine save errors still grant XP and report failure to the caller.
+      const xpDelta = Number(earnedXp) || 0;
+      const grantXpOnce = async () => {
+        if (xpDelta > 0) await addProfileXp(uid, xpDelta);
+      };
+      const isMissingColumn = (err) => !!err && /client_attempt_id/.test(err.message || '');
+
       let targetId = attemptDbId;
       if (!targetId && targetTestId) {
         const open = await client
@@ -693,17 +709,87 @@ const dbService = {
       }
 
       if (targetId) {
-        const updated = await client.from('attempts').update(row).eq('id', targetId).eq('user_id', uid);
-        saveError = updated.error;
-      } else if (targetTestId) {
-        const inserted = await client.from('attempts').insert({ user_id: uid, test_id: targetTestId, ...row });
-        saveError = inserted.error;
+        const updated = await client
+          .from('attempts')
+          .update(row)
+          .eq('id', targetId)
+          .eq('user_id', uid)
+          .eq('status', 'in_progress')
+          .select('id');
+        if (!updated.error && updated.data && updated.data.length) {
+          await grantXpOnce();
+          return true;
+        }
+        if (updated.error && isMissingColumn(updated.error)) {
+          // Pre-migration database: retry the legacy shape (no new column).
+          const legacyRow = { ...row };
+          delete legacyRow.client_attempt_id;
+          const retry = await client
+            .from('attempts')
+            .update(legacyRow)
+            .eq('id', targetId)
+            .eq('user_id', uid)
+            .eq('status', 'in_progress')
+            .select('id');
+          if (!retry.error && retry.data && retry.data.length) {
+            await grantXpOnce();
+            return true;
+          }
+          if (!retry.error) return true; // already completed by an earlier submit
+          console.warn('[RankVolt] completeAttempt save error:', retry.error.message);
+          await grantXpOnce();
+          return false;
+        }
+        if (updated.error) {
+          console.warn('[RankVolt] completeAttempt save error:', updated.error.message);
+          await grantXpOnce();
+          return false;
+        }
+        // 0 rows transitioned: an earlier submit already completed this row
+        // (XP was granted then), so succeed without granting again. If the
+        // row vanished entirely, fall through to the insert path below.
+        const existing = await client
+          .from('attempts')
+          .select('id, status')
+          .eq('id', targetId)
+          .eq('user_id', uid)
+          .maybeSingle();
+        if (existing.data) return true;
       }
 
-      const xpDelta = Number(earnedXp) || 0;
-      if (xpDelta > 0) await addProfileXp(uid, xpDelta);
-      if (saveError) console.warn('[RankVolt] completeAttempt save error:', saveError.message);
-      return !saveError;
+      if (targetTestId) {
+        const payloadRow = { user_id: uid, test_id: targetTestId, ...row };
+        let inserted;
+        if (clientAttemptId) {
+          inserted = await client
+            .from('attempts')
+            .upsert(payloadRow, { onConflict: 'user_id,client_attempt_id', ignoreDuplicates: true })
+            .select('id');
+        } else {
+          inserted = await client.from('attempts').insert(payloadRow).select('id');
+        }
+        if (inserted.error && isMissingColumn(inserted.error)) {
+          // Pre-migration database: plain insert without the new column.
+          const legacyPayload = { ...payloadRow };
+          delete legacyPayload.client_attempt_id;
+          inserted = await client.from('attempts').insert(legacyPayload).select('id');
+        }
+        if (inserted.error) {
+          console.warn('[RankVolt] completeAttempt save error:', inserted.error.message);
+          await grantXpOnce();
+          return false;
+        }
+        // ignoreDuplicates returns no row when this client_attempt_id was
+        // already saved — that earlier submit already granted the XP.
+        if (clientAttemptId && !(inserted.data && inserted.data.length)) {
+          return true;
+        }
+        await grantXpOnce();
+        return true;
+      }
+
+      await grantXpOnce();
+      return true;
     } catch (err) {
       console.warn('[RankVolt] completeAttempt fallback:', err);
       return false;
