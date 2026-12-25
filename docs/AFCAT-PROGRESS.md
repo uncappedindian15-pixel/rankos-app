@@ -40,7 +40,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 24 | Sentence Completion | sentence-completion | live | live | - | - | live | - |
 | 25 | Verbal Analogy | verbal-analogy | live | live | - | - | draft | - |
 | 26 | Sentence Improvement & Transformation | sentence-improvement-and-transformation | live | live | - | - | draft | - |
-| 27 | Homonyms & Confused Words | homonyms-and-confused-words | live | live | - | - | - | - |
+| 27 | Homonyms & Confused Words | homonyms-and-confused-words | live | live | - | - | draft | - |
 
 ## Numerical Ability & Reasoning
 
@@ -80,7 +80,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 54 | Mirror & Water Images | mirror-and-water-images | - | - | - | - | - | - |
 | 55 | Paper Folding & Cutting | paper-folding-and-cutting | - | - | - | - | - | - |
 | 56 | Rotated Figures, Cubes & Dice | rotated-figures-cubes-and-dice | - | - | - | - | draft | - |
-| 57 | Dot Situation | dot-situation | - | - | - | - | - | - |
+| 57 | Dot Situation | dot-situation | - | - | - | - | draft | - |
 | 58 | Figure Counting | figure-counting | - | - | - | - | - | - |
 
 ## Mocks and pattern papers
@@ -272,3 +272,11 @@ ICG has its own tracker; nothing from AFCAT goes there.
   exclamations turned into statements: 5 sections, 1 table, 5 examples, 6 checks. Both score 100/100, stored md5 matches
   (`0e478e72`, `ba71f993`) and the verifier returns `problems = null` with `is_published = false` and `is_free = false`.
   Total now: 18 live, 20 draft, 20 of 58 chapters remaining. Next: cards from `afcat next` (only on `afcat next`).
+- 2026-12-25: Batch 20 uploaded as hidden drafts, both PAID (`is_free = false`). `Dot Situation` (#57, Tier B) covers the
+  one-dot item with two or three shapes, two dots, three dots, the region shared by exactly two shapes, and two dots over
+  four shapes with the checking order: 5 sections, 2 tables, 5 examples, 1 dot-region diagram, 6 checks. `Homonyms &
+  Confused Words` (#27, Tier B, English wording kept) covers same sound with different spelling, the commonly confused
+  pairs in context, one word filling two blanks, the same word in two senses, and pairs one letter apart with the odd-use
+  item: 5 sections, 3 tables, 5 examples, 6 checks. Both score 100/100, stored md5 matches (`c1ddfae9`, `81949126`) and
+  the verifier returns `problems = null` with `is_published = false` and `is_free = false`. Total now: 18 live, 22 draft,
+  18 of 58 chapters remaining. Next: cards from `afcat next` (only on `afcat next`).
