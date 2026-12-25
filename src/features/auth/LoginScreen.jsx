@@ -489,9 +489,19 @@ export function LoginScreen({
         </m.div>
       </main>
 
-      <footer className="max-w-[460px] w-full mx-auto text-center text-[10.5px] text-[var(--rk-muted)] relative z-10 flex items-center justify-center gap-2 flex-wrap pb-1">
-        <RankVoltLogo size={14} className="rounded-[4px] shrink-0" alt="" />
-        <span>RankVolt · Mocks, PYQs &amp; bilingual notes for AAI JE (ATC), AFCAT, ICG AC, CDS &amp; NDA</span>
+      <footer className="max-w-[460px] w-full mx-auto text-center relative z-10 pb-1 space-y-2.5">
+        <nav aria-label="RankVolt public pages" className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 text-[11px] font-bold text-[var(--rk-muted)]">
+          <a href="/pricing" className="underline underline-offset-4 hover:text-[var(--rk-ink)]">Pricing</a>
+          <a href="/about" className="underline underline-offset-4 hover:text-[var(--rk-ink)]">About</a>
+          <a href="/contact" className="underline underline-offset-4 hover:text-[var(--rk-ink)]">Contact</a>
+          <a href="/terms" className="underline underline-offset-4 hover:text-[var(--rk-ink)]">Terms</a>
+          <a href="/privacy" className="underline underline-offset-4 hover:text-[var(--rk-ink)]">Privacy Policy</a>
+          <a href="/refund" className="underline underline-offset-4 hover:text-[var(--rk-ink)]">Refund Policy</a>
+        </nav>
+        <div className="flex items-center justify-center gap-2 flex-wrap text-[10.5px] text-[var(--rk-muted)]">
+          <RankVoltLogo size={14} className="rounded-[4px] shrink-0" alt="" />
+          <span>RankVolt · Mocks, PYQs &amp; bilingual notes for AAI JE (ATC), AFCAT, ICG AC, CDS &amp; NDA</span>
+        </div>
       </footer>
     </div>
   );

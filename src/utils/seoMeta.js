@@ -23,6 +23,12 @@ const LEGAL_SEO_TITLES = {
   refund: 'Cancellation & Refund Policy | RankVolt',
 };
 
+const PUBLIC_SEO_TITLES = {
+  pricing: 'Pricing | RankVolt',
+  about: 'About RankVolt | RankVolt',
+  contact: 'Contact Us | RankVolt',
+};
+
 /** Resolve title & robots indexability for the active RankVolt view state. */
 export function resolveRouteSeo({
   loggedIn = false,
@@ -31,9 +37,13 @@ export function resolveRouteSeo({
   activeTab = 'home',
   selectedExamName = '',
   legalDoc = null,
+  publicPage = null,
 } = {}) {
   if (legalDoc && LEGAL_SEO_TITLES[legalDoc]) {
     return { title: LEGAL_SEO_TITLES[legalDoc], noindex: false };
+  }
+  if (publicPage && PUBLIC_SEO_TITLES[publicPage]) {
+    return { title: PUBLIC_SEO_TITLES[publicPage], noindex: false };
   }
   if (!loggedIn) {
     return { title: DEFAULT_SEO_TITLE, noindex: false };

@@ -113,7 +113,6 @@ export function PassScreen({
   const pricing1y = { final: price1y, discount: Math.max(0, basePrice1y - price1y) };
   const perMonth3m = Math.max(1, Math.round(price3m / 3));
   const perMonth1y = Math.max(1, Math.round(price1y / 12));
-  const savePct = Math.max(10, Math.round((1 - price1y / (price3m * 4)) * 100));
 
   const offerAction = (plan) => {
     setSelectedPlan(plan);
@@ -341,7 +340,7 @@ export function PassScreen({
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[10px] font-mono-num font-extrabold uppercase tracking-[0.16em] text-[#93C5FD]">
-                      3 Months · <s>₹{pricing3m.discount > 0 ? basePrice3m : 499}</s>
+                      3 Months{pricing3m.discount > 0 ? <> · <s>₹{basePrice3m}</s></> : null}
                     </span>
                     {pricing3m.discount > 0 ? (
                       <span className="px-2 py-0.5 rounded-full text-[9.5px] font-mono-num font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
@@ -382,7 +381,7 @@ export function PassScreen({
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[10px] font-mono-num font-extrabold uppercase tracking-[0.16em] text-[#FAEAAC]">
-                      1 Year · <s>₹{pricing1y.discount > 0 ? basePrice1y : 999}</s>
+                      1 Year{pricing1y.discount > 0 ? <> · <s>₹{basePrice1y}</s></> : null}
                     </span>
                     {pricing1y.discount > 0 ? (
                       <span className="px-2.5 py-0.5 rounded-full text-[9.5px] font-mono-num font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
@@ -396,7 +395,7 @@ export function PassScreen({
                           color: '#07090F',
                         }}
                       >
-                        SAVE {savePct}%
+                        Best Value
                       </span>
                     )}
                   </div>

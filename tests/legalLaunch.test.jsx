@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { parseRankvoltRoute } from '../src/services/router.js';
 import { LEGAL_CONFIG, LEGAL_DOCS } from '../src/core/legal.js';
 import { LegalPage } from '../src/features/legal/LegalPage.jsx';
+import { PricingPage, AboutPage, ContactPage } from '../src/features/legal/PublicPages.jsx';
 import { LoginScreen } from '../src/features/auth/LoginScreen.jsx';
 import { ExamPicker } from '../src/features/auth/ExamPicker.jsx';
 import { PassScreen } from '../src/features/pass/PassScreen.jsx';
@@ -188,5 +189,84 @@ describe('headline visibility regression (owner phone screenshots)', () => {
     expect(accent.style.backgroundClip || accent.style.webkitBackgroundClip).not.toBe('text');
     // The noisy dot-grid backdrop from the messy screenshots must stay gone.
     expect(document.body.innerHTML).not.toContain('22px 22px');
+  });
+});
+
+describe('public pricing/about/contact pages (Razorpay compliance)', () => {
+  it('routes /pricing, /about (+alias), /contact (+alias) without login', () => {
+    expect(parseRankvoltRoute('/pricing')).toEqual({ name: 'public', page: 'pricing' });
+    expect(parseRankvoltRoute('/about')).toEqual({ name: 'public', page: 'about' });
+    expect(parseRankvoltRoute('/about-us')).toEqual({ name: 'public', page: 'about' });
+    expect(parseRankvoltRoute('/contact')).toEqual({ name: 'public', page: 'contact' });
+    expect(parseRankvoltRoute('/contact-us')).toEqual({ name: 'public', page: 'contact' });
+  });
+
+  it('pricing page shows honest ₹0 / ₹99 / ₹249 with zero fake discounts', () => {
+    const { container } = render(<PricingPage isDark={false} onBackHome={() => {}} />);
+    expect(container.textContent).toContain('₹0');
+    expect(container.textContent).toContain('₹99');
+    expect(container.textContent).toContain('₹249');
+    expect(container.textContent).not.toMatch(/₹499(?!\d)/);
+    expect(container.textContent).not.toMatch(/₹999(?!\d)/);
+    expect(container.querySelector('s')).toBeNull();
+    const refundLinks = screen.getAllByRole('link', { name: /Refund Policy/i });
+    expect(refundLinks.length).toBeGreaterThan(0);
+    refundLinks.forEach((link) => expect(link.getAttribute('href')).toBe('/refund'));
+  });
+
+  it('contact page shows brand, Sikar address, support email and response time', () => {
+    render(<ContactPage isDark={false} onBackHome={() => {}} />);
+    expect(screen.getByText(/Brand Name/)).toBeTruthy();
+    expect(screen.getByText(/Sikar, Rajasthan/)).toBeTruthy();
+    expect(screen.getByText(/332715/)).toBeTruthy();
+    expect(screen.getByText(/supportrankvolt@gmail\.com/)).toBeTruthy();
+    expect(screen.getAllByText(/24–48 business hours/).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('about page describes the bilingual platform for the five exams', () => {
+    render(<AboutPage isDark={false} onBackHome={() => {}} />);
+    expect(screen.getByText(/bilingual \(English/i)).toBeTruthy();
+    expect(screen.getByText(/AAI JE ATC, AFCAT, ICG AC/)).toBeTruthy();
+  });
+
+  it('legal config uses the supportrankvolt email and rankvolt.in website', () => {
+    expect(LEGAL_CONFIG.supportEmail).toBe('supportrankvolt@gmail.com');
+    expect(LEGAL_CONFIG.grievanceEmail).toBe('supportrankvolt@gmail.com');
+    expect(LEGAL_CONFIG.website).toContain('rankvolt.in');
+  });
+
+  it('logged-out landing footer links all six public pages', () => {
+    render(
+      <LoginScreen
+        isDark={false}
+        googleClientId=""
+        onGoogleSignIn={() => {}}
+        signingIn={false}
+        authError=""
+        onOpenLegal={() => {}}
+        canInstall={false}
+        isInstalledPwa
+        onInstallApp={() => {}}
+      />
+    );
+    const expected = [
+      ['Pricing', '/pricing'],
+      ['About', '/about'],
+      ['Contact', '/contact'],
+      ['Terms', '/terms'],
+      ['Privacy Policy', '/privacy'],
+      ['Refund Policy', '/refund'],
+    ];
+    for (const [name, href] of expected) {
+      expect(screen.getByRole('link', { name }).getAttribute('href')).toBe(href);
+    }
+  });
+
+  it('PassScreen shows no fake ₹499/₹999 strikethrough without a real promo', () => {
+    const { container } = render(<PassScreen settings={{ price3m: 99, price1y: 249 }} onCheckout={() => {}} onBack={() => {}} onOpenLegal={() => {}} />);
+    expect(container.textContent).not.toContain('₹499');
+    expect(container.textContent).not.toContain('₹999');
+    expect(container.textContent).toContain('₹99');
+    expect(container.textContent).toContain('₹249');
   });
 });

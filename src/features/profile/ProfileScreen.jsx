@@ -650,7 +650,7 @@ export function ProfileScreen({
             Refund Policy
           </button>
           <span aria-hidden="true">·</span>
-          <a href="mailto:pushpendrasinghnitharwal@gmail.com" className="underline underline-offset-4 hover:text-[var(--rk-ink)]">
+          <a href="mailto:supportrankvolt@gmail.com" className="underline underline-offset-4 hover:text-[var(--rk-ink)]">
             Support Email
           </a>
         </div>

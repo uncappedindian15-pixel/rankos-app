@@ -31,6 +31,10 @@ export function parseRankvoltRoute(pathname = '/', search = '') {
   if (segments[0] === 'privacy-policy' || segments[0] === 'privacy') return { name: 'legal', doc: 'privacy' };
   if (segments[0] === 'terms-of-service' || segments[0] === 'terms') return { name: 'legal', doc: 'terms' };
   if (segments[0] === 'refund-policy' || segments[0] === 'refund' || segments[0] === 'refunds') return { name: 'legal', doc: 'refund' };
+  // Public info pages (login-free; pricing/about/contact for payment gateways & students).
+  if (segments[0] === 'pricing') return { name: 'public', page: 'pricing' };
+  if (segments[0] === 'about' || segments[0] === 'about-us') return { name: 'public', page: 'about' };
+  if (segments[0] === 'contact' || segments[0] === 'contact-us') return { name: 'public', page: 'contact' };
   if (segments[0] === 'live-mock' && segments[1]) return { name: 'live-mock', mockId: segments[1], mode };
   if (segments[0] === 'exam' && segments[1] && segments[2] === 'test' && segments[3]) {
     return { name: 'test', examId: segments[1], testId: segments[3], mode };

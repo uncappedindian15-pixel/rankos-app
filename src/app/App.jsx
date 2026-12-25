@@ -3,7 +3,8 @@ import { m, AnimatePresence, MotionConfig, useReducedMotion } from 'framer-motio
 import { LeftRail, TopBar, MobileDock, ResumeSheet, BrowserEnvBanner, NetworkStatus, TargetExamModal, AvatarBadgePicker, ConfirmModal, InstallSheet } from './Shell.jsx';
 import { LoginScreen } from '../features/auth/LoginScreen.jsx';
 import { LegalPage, LegalDocContent } from '../features/legal/LegalPage.jsx';
-import { LEGAL_DOCS } from '../core/legal.js';
+import { PublicInfoPage } from '../features/legal/PublicPages.jsx';
+import { LEGAL_DOCS, LEGAL_CONFIG } from '../core/legal.js';
 import { ExamPicker } from '../features/auth/ExamPicker.jsx';
 import { formatOAuthCallbackError, getOAuthCallbackError, hasOAuthCallbackParams, stripOAuthCallbackParams } from '../features/auth/oauthCallback.js';
 import { getBrowserEnv } from '../utils/browserEnv';
@@ -690,6 +691,7 @@ export default function App() {
   // Public legal pages (/privacy-policy etc.) render instantly, login-free —
   // payment gateways/app stores/students must open them without an account.
   const legalRouteDoc = initialRoute?.name === 'legal' ? (initialRoute.doc || 'privacy') : null;
+  const publicInfoPage = initialRoute?.name === 'public' ? (initialRoute.page || 'pricing') : null;
   const routeHydratedRef = useRef(false);
   const pendingDeepRouteRef = useRef(null);
 
@@ -780,6 +782,7 @@ export default function App() {
     applyDocumentSeo(
       resolveRouteSeo({
         legalDoc: legalRouteDoc,
+        publicPage: publicInfoPage,
         loggedIn: Boolean(appState.user),
         isAdminMode,
         specialView,
@@ -787,7 +790,7 @@ export default function App() {
         selectedExamName: activeExamObj?.name || '',
       })
     );
-  }, [appState.user, appState.exams, isAdminMode, specialView, activeTab, selectedExamId, legalRouteDoc]);
+  }, [appState.user, appState.exams, isAdminMode, specialView, activeTab, selectedExamId, legalRouteDoc, publicInfoPage]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -1880,7 +1883,7 @@ export default function App() {
   }, [activeTab, activeSession?.test?.id, specialView, resolvedSelectedExamId, isAdminMode]);
 
   useEffect(() => {
-    if (initialRouteRef.current?.name === 'legal') return; // keep public legal URLs intact
+    if (initialRouteRef.current?.name === 'legal' || initialRouteRef.current?.name === 'public') return; // keep public URLs intact
     if (!routeHydratedRef.current || authChecking || hasOAuthCallbackParams(window.location)) return;
     if (pendingDeepRouteRef.current && !activeSession) return;
     if (currentRankvoltUrl() === rankvoltRoutePath) return;
@@ -2171,8 +2174,14 @@ export default function App() {
       <NetworkStatus />
       <BrowserEnvBanner env={browserEnv} isDark={isDark} />
 
-      {/* Public legal pages first — no login, no boot splash, instant paint. */}
-      {legalRouteDoc ? (
+      {/* Public pages first — no login, no boot splash, instant paint. */}
+      {publicInfoPage ? (
+        <PublicInfoPage
+          page={publicInfoPage}
+          isDark={isDark}
+          onBackHome={() => { try { window.location.assign('/'); } catch { window.location.href = '/'; } }}
+        />
+      ) : legalRouteDoc ? (
         <LegalPage
           initialDoc={legalRouteDoc}
           isDark={isDark}
@@ -3083,7 +3092,7 @@ export default function App() {
               <LegalDocContent docId={legalModal} />
             </div>
             <div className="pt-4 mt-3 border-t border-[var(--rk-border)] flex items-center justify-between gap-2 shrink-0">
-              <p className="text-[11px] font-semibold text-[var(--rk-muted)] leading-snug">Questions? Email: pushpendrasinghnitharwal@gmail.com</p>
+              <p className="text-[11px] font-semibold text-[var(--rk-muted)] leading-snug">Questions? Email: {LEGAL_CONFIG.supportEmail}</p>
               <button type="button" onClick={() => setLegalModal(null)} className="rk-btn-primary px-5 min-h-[44px] rounded-full text-sm shrink-0">Got it</button>
             </div>
           </div>
