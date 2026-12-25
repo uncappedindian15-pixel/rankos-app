@@ -168,3 +168,25 @@ describe('brand first screen (link-open landing)', () => {
     expect(container.querySelector('img[src*="nova-warrior"]')).toBeNull();
   });
 });
+
+describe('headline visibility regression (owner phone screenshots)', () => {
+  it('renders the gold accent line in a solid colour — never clipped-gradient transparent text', () => {
+    render(
+      <LoginScreen
+        isDark
+        googleClientId=""
+        onGoogleSignIn={() => {}}
+        signingIn={false}
+        authError=""
+        onOpenLegal={() => {}}
+      />
+    );
+    const accent = screen.getByText(/real exam screen\./i);
+    // Solid brand gold (#EBCB8B) — visible on every browser, no boxes, no invisible glyphs.
+    expect(accent.style.color).toBe('rgb(235, 203, 139)');
+    expect(accent.style.webkitTextFillColor || accent.style.getPropertyValue('-webkit-text-fill-color')).not.toBe('transparent');
+    expect(accent.style.backgroundClip || accent.style.webkitBackgroundClip).not.toBe('text');
+    // The noisy dot-grid backdrop from the messy screenshots must stay gone.
+    expect(document.body.innerHTML).not.toContain('22px 22px');
+  });
+});

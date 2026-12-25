@@ -198,13 +198,7 @@ export function ReferEarnScreen({
             <div className="space-y-2">
               <h1 className="font-display text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-white">
                 Invite Friends.{' '}
-                <span
-                  style={{
-                    background: 'linear-gradient(135deg, #FFF3C4 0%, #E6BE73 100%)',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                  }}
-                >
+                <span style={{ color: '#FAEAAC' }}>
                   Unlock Pro Free.
                 </span>
               </h1>

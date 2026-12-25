@@ -199,11 +199,7 @@ export function RankosPrimeMetalCard({
           <div className="relative z-10 my-5">
             <p
               className="font-mono-num text-[15px] sm:text-[17px] font-bold tracking-[0.16em]"
-              style={{
-                background: 'linear-gradient(180deg, #FFFFFF 0%, #E7D6AC 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-              }}
+              style={{ color: '#F1E3BC' }}
             >
               {serial}
             </p>
