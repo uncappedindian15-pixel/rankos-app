@@ -15,12 +15,12 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 4 | Indian Economy | indian-economy | live | live | - | - | - | - |
 | 5 | Physics in Everyday Life | physics-in-everyday-life | live | live | - | - | - | - |
 | 6 | Chemistry in Daily Life | chemistry-in-daily-life | - | - | - | - | - | - |
-| 7 | Biology & Environment | biology-environment | live | live | - | - | - | - |
+| 7 | Biology & Environment | biology-environment | live | live | - | - | draft | - |
 | 8 | Current Affairs | current-affairs | live | live | - | - | draft | - |
 | 9 | Defence Knowledge | defence-knowledge | live | live | - | - | live | - |
 | 10 | Sports, Awards & Books | sports-awards-books | live | live | - | - | live | - |
 | 11 | Static GK | static-gk | - | - | - | - | - | - |
-| 12 | Science & Technology | science-technology | live | live | - | - | - | - |
+| 12 | Science & Technology | science-technology | live | live | - | - | draft | - |
 | 13 | Art & Culture | art-and-culture | live | live | - | - | - | - |
 | 14 | National & International Organisations | national-and-international-organisations | live | live | - | - | draft | - |
 
@@ -224,3 +224,13 @@ ICG has its own tracker; nothing from AFCAT goes there.
   Both score 100/100 in the checker, the stored md5 matches the checked copy (`3f0f5c0f`, `7122f0ef`) and the verifier
   returns `problems = null` with `is_published = false` and `is_free = false`. Total now: 18 live, 10 draft, 30 of 58
   chapters remaining. Next: Science & Technology (#12, Tier B, paid) (only on the owner's `afcat next`).
+- 2026-12-25: Batch 15 uploaded as hidden drafts, both General Awareness. `Science & Technology` (#12, Tier B, paid, dated
+  facts) covers ISRO launchers and orbits, nuclear energy with the three-stage programme and the Kalpakkam fast breeder,
+  computers with AI, quantum and new materials, and 2026 missions with biotech and Indian scientists: 4 sections, 3
+  tables, 6 checks. Its 2026 facts are sourced that day (EOS-05 on GSLV-F17 on 4 September, NVS-03 on GSLV-F18 on 30
+  October with NavIC restored on 3 December, the PSLV-C62 failure in January, a 200-tonne semi-cryogenic engine, and the
+  PFBR first criticality on 6 April 2026). `Biology & Environment` (#7, Tier B, paid) covers body and vitamins, disease
+  agents with pollution, ecosystem and biodiversity with climate treaties, and protected areas with plant biology and
+  conservation bodies: 4 sections, 2 tables, 6 checks. Both score 100/100, stored md5 matches (`3947a3ee`,
+  `8bba42b3`) and the verifier returns `problems = null` with `is_published = false` and `is_free = false`. Total now:
+  18 live, 12 draft, 28 of 58 chapters remaining. Next: Clocks & Calendars (#46, Tier B, paid) (only on `afcat next`).
