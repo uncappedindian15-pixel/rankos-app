@@ -10,35 +10,35 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
 | 1 | Indian Polity & Constitution | indian-polity-constitution | live | live | - | - | - | - |
-| 2 | Indian Geography | indian-geography | live | live | - | - | - | - |
-| 3 | Indian History | indian-history | live | live | - | - | - | - |
+| 2 | Indian Geography | indian-geography | live | live | - | - | draft | - |
+| 3 | Indian History | indian-history | live | live | - | - | draft | - |
 | 4 | Indian Economy | indian-economy | live | live | - | - | - | - |
 | 5 | Physics in Everyday Life | physics-in-everyday-life | live | live | - | - | - | - |
 | 6 | Chemistry in Daily Life | chemistry-in-daily-life | - | - | - | - | - | - |
 | 7 | Biology & Environment | biology-environment | live | live | - | - | - | - |
-| 8 | Current Affairs | current-affairs | live | live | - | - | - | - |
-| 9 | Defence Knowledge | defence-knowledge | live | live | - | - | - | - |
-| 10 | Sports, Awards & Books | sports-awards-books | live | live | - | - | - | - |
+| 8 | Current Affairs | current-affairs | live | live | - | - | draft | - |
+| 9 | Defence Knowledge | defence-knowledge | live | live | - | - | live | - |
+| 10 | Sports, Awards & Books | sports-awards-books | live | live | - | - | live | - |
 | 11 | Static GK | static-gk | - | - | - | - | - | - |
 | 12 | Science & Technology | science-technology | live | live | - | - | - | - |
 | 13 | Art & Culture | art-and-culture | live | live | - | - | - | - |
-| 14 | National & International Organisations | national-and-international-organisations | live | live | - | - | - | - |
+| 14 | National & International Organisations | national-and-international-organisations | live | live | - | - | draft | - |
 
 ## Verbal Ability in English
 
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
-| 15 | Grammar & Sentence Correction | grammar-sentence-correction | live | live | - | - | - | - |
-| 16 | Vocabulary: Synonyms & Antonyms | vocabulary-synonyms-antonyms | live | live | - | - | - | - |
-| 17 | Idioms & Phrases | idioms-phrases | live | live | - | - | - | - |
-| 18 | Para Jumbles | para-jumbles | live | live | - | - | - | - |
-| 19 | Reading Comprehension | reading-comprehension | live | live | - | - | - | - |
-| 20 | Cloze Test | cloze-test | live | live | - | - | - | - |
-| 21 | One-Word Substitution | one-word-substitution | live | live | - | - | - | - |
+| 15 | Grammar & Sentence Correction | grammar-sentence-correction | live | live | - | - | live | - |
+| 16 | Vocabulary: Synonyms & Antonyms | vocabulary-synonyms-antonyms | live | live | - | - | live | - |
+| 17 | Idioms & Phrases | idioms-phrases | live | live | - | - | live | - |
+| 18 | Para Jumbles | para-jumbles | live | live | - | - | live | - |
+| 19 | Reading Comprehension | reading-comprehension | live | live | - | - | live | - |
+| 20 | Cloze Test | cloze-test | live | live | - | - | live | - |
+| 21 | One-Word Substitution | one-word-substitution | live | live | - | - | live | - |
 | 22 | Spelling & Common Errors | spelling-common-errors | - | - | - | - | - | - |
 | 23 | Narration & Voice | narration-voice | - | - | - | - | - | - |
-| 24 | Sentence Completion | sentence-completion | live | live | - | - | - | - |
-| 25 | Verbal Analogy | verbal-analogy | live | live | - | - | - | - |
+| 24 | Sentence Completion | sentence-completion | live | live | - | - | live | - |
+| 25 | Verbal Analogy | verbal-analogy | live | live | - | - | draft | - |
 | 26 | Sentence Improvement & Transformation | sentence-improvement-and-transformation | live | live | - | - | - | - |
 | 27 | Homonyms & Confused Words | homonyms-and-confused-words | live | live | - | - | - | - |
 
@@ -47,23 +47,23 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
 | 28 | Number System & Simplification | number-system-simplification | draft | draft | - | - | - | - |
-| 29 | Percentage, Profit & Loss | percentage-profit-loss | live | live | - | - | - | - |
-| 30 | Ratio, Age & Averages | ratio-age-averages | live | live | - | - | - | - |
-| 31 | Time, Speed, Distance & Work | time-speed-distance-work | live | live | - | - | - | - |
+| 29 | Percentage, Profit & Loss | percentage-profit-loss | live | live | - | - | live | - |
+| 30 | Ratio, Age & Averages | ratio-age-averages | live | live | - | - | live | - |
+| 31 | Time, Speed, Distance & Work | time-speed-distance-work | live | live | - | - | live | - |
 | 32 | Algebra & Equations | algebra-equations | - | - | - | - | - | - |
 | 33 | Simple & Compound Interest | simple-compound-interest | live | live | - | - | - | - |
-| 34 | Mensuration | mensuration | live | live | - | - | - | - |
+| 34 | Mensuration | mensuration | live | live | - | - | draft | - |
 | 35 | Data Interpretation | data-interpretation | - | - | - | - | - | - |
-| 36 | Analogy & Classification | analogy-classification | live | live | - | - | - | - |
-| 37 | Coding-Decoding & Blood Relations | coding-decoding-blood-relations | live | live | - | - | - | - |
+| 36 | Analogy & Classification | analogy-classification | live | live | - | - | live | - |
+| 37 | Coding-Decoding & Blood Relations | coding-decoding-blood-relations | live | live | - | - | live | - |
 | 38 | Number & Letter Series | number-letter-series | - | - | - | - | - | - |
 | 39 | Puzzles & Seating Arrangement | puzzles-seating-arrangement | - | - | - | - | - | - |
-| 40 | HCF, LCM, Decimals & Roots | hcf-lcm-decimals-and-roots | live | live | - | - | - | - |
-| 41 | Mixture & Alligation | mixture-and-alligation | live | live | - | - | - | - |
+| 40 | HCF, LCM, Decimals & Roots | hcf-lcm-decimals-and-roots | live | live | - | - | live | - |
+| 41 | Mixture & Alligation | mixture-and-alligation | live | live | - | - | draft | - |
 | 42 | Probability & Statistics | probability-and-statistics | live | live | - | - | - | - |
 | 43 | Heights & Distances | heights-and-distances | live | live | - | - | - | - |
-| 44 | Direction Sense & Order-Ranking | direction-sense-and-order-ranking | live | live | - | - | - | - |
-| 45 | Syllogism & Venn Diagrams | syllogism-and-venn-diagrams | live | live | - | - | - | - |
+| 44 | Direction Sense & Order-Ranking | direction-sense-and-order-ranking | live | live | - | - | live | - |
+| 45 | Syllogism & Venn Diagrams | syllogism-and-venn-diagrams | live | live | - | - | live | - |
 | 46 | Clocks & Calendars | clocks-and-calendars | live | live | - | - | - | - |
 
 ## Military Aptitude Test
@@ -76,7 +76,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 50 | Visual Reasoning | visual-reasoning | live | live | - | - | - | - |
 | 51 | Statement & Assumption | statement-assumption | - | - | - | - | - | - |
 | 52 | Embedded & Hidden Figures | embedded-and-hidden-figures | - | - | - | - | - | - |
-| 53 | Figure Series & Pattern Completion | figure-series-and-pattern-completion | live | live | - | - | - | - |
+| 53 | Figure Series & Pattern Completion | figure-series-and-pattern-completion | live | live | - | - | draft | - |
 | 54 | Mirror & Water Images | mirror-and-water-images | - | - | - | - | - | - |
 | 55 | Paper Folding & Cutting | paper-folding-and-cutting | - | - | - | - | - | - |
 | 56 | Rotated Figures, Cubes & Dice | rotated-figures-cubes-and-dice | - | - | - | - | - | - |
@@ -180,3 +180,38 @@ ICG has its own tracker; nothing from AFCAT goes there.
 - 2026-12-24: Probability & Statistics Set 1 and Set 2 uploaded (20 questions each, chapter 32, tier B, Numerical Ability). Set 1 was inserted as a hidden draft before the owner's answer, and the owner then chose to keep it. Its database state now reads published, so the tracker shows it as live; no publish step was run by the agent. Set 2 is a hidden draft. Verifier `problems = null` for both; stored payloads match the checked copies (canonical md5). The owner also chose to keep the four earlier drafts (Biology Set 1-2, Clocks Set 1-2). Total now: 57 live, 7 draft, 168 of 232 sets remaining. Next: Art & Culture Set 1 (only on the owner's `afcat next`).
 - 2026-12-24: Tracker checked against Supabase (63 published, 1 hidden). Biology & Environment Set 1-2, Science & Technology Set 1-2 and Clocks & Calendars Set 1-2 are published in the database, so they were marked live (they had shown draft). Probability & Statistics Set 2 stays draft. Total now: 63 live, 1 draft, 168 of 232 sets remaining. Next: Art & Culture Set 1 (only on the owner's `afcat next`).
 - 2026-12-25: Audit & reconciliation against Supabase (80 published, 2 hidden). Marked Indian Polity & Constitution, Indian Economy, Art & Culture, Sentence Improvement & Transformation, Homonyms & Confused Words, Heights & Distances, Probability & Statistics, Odd One Out and Physics in Everyday Life Set 1-2 as `live`; marked Number System & Simplification Set 1-2 as `draft`. Fixed 2 explanation math errors in live SI/CI sets (`afcat-simple-compound-interest-s1-q01`: ₹200 → ₹300/yr; `afcat-simple-compound-interest-s2-q18`: removed false "+20% twice = ₹2,00,000" claim, both EN/HI, bumped both sets to v3). Added `content-engine/afcat/sql/verify-mock.sql` for the 5 full mocks. Total now: 80 live, 2 draft, 150 of 232 sets remaining. Next: Rotated Figures, Cubes & Dice Set 1-2 (last Tier B figure sets, then Dot Situation Set 1-2, then Tier A Set 3-4).
+- 2026-12-25: Batch 10 of the chapter-wise notes uploaded as hidden drafts. `Current Affairs` (#8, Tier A, paid) is the
+  last Tier A chapter and carries dated 2026 facts checked that day (18th BRICS New Delhi, SCO Bishkek with Pakistan as
+  the 2026-27 chair, 52nd G7 Evian, 21st G20 Miami, COP31 Antalya, India AI Impact Summit New Delhi, Sarnath as the 45th
+  UNESCO site, EOS-05/NVS-03/Vikram-1, GII 38, Happiness 116, Hunger 100, Press 157, Jagannath Nayak at DRDO, Gagan
+  Narang at the IOA, Catherine Pollard as UN caretaker head). `Indian History` (#3, Tier B) is the **first free starter
+  chapter** of the set (`is_free = true`, chapters #1-#5 are free for students). Both: 4 sections, 2+ tables, 6
+  quick checks, 12 must-cover codes, canonical md5 matches the database, and the verifier returns `problems = null`.
+- 2026-12-25: Audit against Supabase. The 18 chapters drafted on 2026-12-24/25 now read **published** in the database
+  (version 2, updated 15:18-15:19 IST, in a staggered sequence); no publish statement was run by the agent, so the
+  tracker was reconciled to the database and those chapters are marked `live`. New totals: 18 live, 2 draft, 38 of 58
+  chapters remaining. Next: Figure Series & Pattern Completion (Tier B, #53, paid) (only on the owner's `afcat next`).
+- 2026-12-25: Batch 11 uploaded as hidden drafts: `Figure Series & Pattern Completion` (#53, Tier B, Military Aptitude)
+  with 2 worked examples, 2 tables and **2 self-drawn SVG diagrams** (a 45-degree needle series and a 3x3 matrix with a
+  blank cell), and `National & International Organisations` (#14, Tier B, General Awareness) with 4 tables covering UN
+  agencies, regional secretariats, Indian bodies and report publishers. Both score 100/100 in the checker, the stored
+  md5 matches exactly and the verifier returns `problems = null`. Lessons written into `content-engine/AGENT-TIPS.md`:
+  upload long notes in `jsonb_set` pieces, dollar quotes keep `\n` literal, and PostgreSQL wraps `encode(...,'base64')`
+  at 76 characters, so strip `chr(10)` before building an SVG data URI. Total now: 18 live, 4 draft, 36 of 58 chapters
+  remaining. Next: Indian Geography (#2, Tier B, free starter chapter) (only on the owner's `afcat next`).
+- 2026-12-25: Batch 12 uploaded as hidden drafts. `Indian Geography` (#2, Tier B) is the **second free starter chapter**
+  (`is_free = true`): rivers with dams, passes with states, soils with crops, border lines, parks and world records, in 4
+  sections and 4 tables. `Mensuration` (#34, Tier B, Numerical Ability) carries **4 worked examples, 3 formula tables and
+  one self-drawn SVG** (a cylinder and the same cylinder with a hemispherical cap), covering plane figures, solids, paths
+  and per cent change, and melting or joining solids. Both score 100/100 in the checker, stored md5 matches the checked
+  copy and the verifier returns `problems = null`. One Hindi line was retyped in the database after a stray glyph, then
+  re-checked against the local md5. Total now: 18 live, 6 draft, 34 of 58 chapters remaining; 2 of the 5 free starter
+  chapters are in place (#2, #3). Next: Mixture & Alligation (#41, Tier B, paid) (only on the owner's `afcat next`).
+- 2026-12-25: Batch 13 uploaded as hidden drafts. `Mixture & Alligation` (#41, Tier B, Numerical Ability, paid) covers the
+  alligation rule with mean price, adding water or milk to a ratio, replacement once or repeated, and joined mixtures with
+  profit and three-part blends: 4 sections, 2 tables, 4 worked examples, 6 checks. `Verbal Analogy` (#25, Tier B, Verbal
+  Ability, paid) is the first **English-kept** chapter of the loop: the Hindi text keeps the word pairs (`begin : start`,
+  `wheel : car`) so the relation is read in English, and it carries 1 table, 6 checks and no worked example, as its card
+  requires. Both score 100/100 in the checker, stored md5 matches the checked copy (`4a20bf3d`, `126f7996`) and the
+  verifier returns `problems = null` with `is_published = false` and `is_free = false`. Total now: 18 live, 8 draft, 32 of
+  58 chapters remaining. Next: Simple & Compound Interest (#33, Tier B, paid) (only on the owner's `afcat next`).

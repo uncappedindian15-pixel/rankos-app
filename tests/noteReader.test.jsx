@@ -70,6 +70,23 @@ describe('short notes list', () => {
 });
 
 describe('short notes pipeline', () => {
+  it('renders an optional SVG diagram safely and ignores unsafe image schemes', () => {
+    const svgUri = `data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"></svg>').toString('base64')}`;
+    const noteWithDiagram = {
+      ...sampleNote,
+      sections: [
+        { ...sampleNote.sections[0], image_url: svgUri, diagram_caption: { en: 'Cube net diagram', hi: 'घन नेट आरेख' } },
+        { ...sampleNote.sections[0], heading: { en: 'Unsafe section', hi: 'असुरक्षित खंड' }, image_url: 'javascript:alert(1)', diagram_caption: { en: 'Unsafe', hi: 'असुरक्षित' } },
+      ],
+    };
+    render(<NoteBody note={noteWithDiagram} lang="en" />);
+    const imgs = screen.getAllByRole('img');
+    expect(imgs).toHaveLength(1);
+    expect(imgs[0].getAttribute('src')).toBe(svgUri);
+    expect(screen.getByText('Cube net diagram')).toBeTruthy();
+    expect(screen.queryByText('Unsafe')).toBeNull();
+  });
+
   it('tracks the same 60 chapters as the progress file', () => {
     const notes = rows('docs/ICG-NOTES.md');
     expect(notes).toHaveLength(60);

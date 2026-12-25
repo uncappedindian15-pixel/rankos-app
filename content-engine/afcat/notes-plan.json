@@ -1,0 +1,4621 @@
+{
+  "schema_version": 1,
+  "exam_id": "afcat",
+  "generated_from": [
+    "src/core/syllabi.js",
+    "docs/AFCAT-BLUEPRINT.md",
+    "docs/AFCAT-PROGRESS.md",
+    "content-engine/afcat/evidence.json",
+    "content-engine/afcat/subjects/*.md"
+  ],
+  "notes_free_rule": "is_free = true only for registry chapters #1-#5 (matches src/core/pass.js and ExamWorkspace.jsx)",
+  "target_notes_primary": "Tier A (19) + Tier B (22) = 41 chapters first; Tier C (8) + Tier S (9) = 17 chapters follow for 58/58 complete coverage",
+  "chapters": [
+    {
+      "order": 1,
+      "n": 37,
+      "slug": "coding-decoding-blood-relations",
+      "name": "Coding-Decoding & Blood Relations",
+      "subject": "Numerical Ability & Reasoning",
+      "tier": "A",
+      "score": 5.9,
+      "category": "aptitude",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "7/7/7",
+        "model": "6/6",
+        "memory": "4/4/6/4/2",
+        "total_official": 12,
+        "total_2026": 21,
+        "total_memory": 20
+      },
+      "pattern": "Two each: blood relation, coding, letter-cluster triad, symbol operation; same in all three 2026 papers",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 3,
+      "min_tables": 0,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "letter-shift coding",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "blood relation in words",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "change of signs",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "letter-cluster triads",
+          "from_set": 1
+        },
+        {
+          "code": 105,
+          "topic": "word to number code",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "coded blood relation",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "coded inequality",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "mixed letter and position code",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "interchange signs or numbers",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "blood relation where gender is not given",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "coded inequality, either-or",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "n": 9,
+      "slug": "defence-knowledge",
+      "name": "Defence Knowledge",
+      "subject": "General Awareness",
+      "tier": "A",
+      "score": 4.8,
+      "category": "gk",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "5/5/5",
+        "model": "5/5",
+        "memory": "4/5/6/4/3",
+        "total_official": 10,
+        "total_2026": 15,
+        "total_memory": 22
+      },
+      "pattern": "Exercises, missiles, aircraft, ranks, operations; many dated",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 0,
+      "min_tables": 2,
+      "requires_diagram": false,
+      "dated_facts": true,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "joint exercises",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "missiles",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "aircraft and helicopters",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "ranks and commands",
+          "from_set": 1
+        },
+        {
+          "code": 105,
+          "topic": "operations and wars",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "ships and submarines",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "radars, drones and air defence",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "gallantry awards",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "training institutes and bases",
+          "from_set": 2
+        },
+        {
+          "code": 205,
+          "topic": "DRDO, HAL and recent inductions",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "indigenous or imported system",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "statements on recent inductions",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 3,
+      "n": 24,
+      "slug": "sentence-completion",
+      "name": "Sentence Completion",
+      "subject": "Verbal Ability in English",
+      "tier": "A",
+      "score": 3.9,
+      "category": "language",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "4/4/5",
+        "model": "4/3",
+        "memory": "2/3/4/4/5",
+        "total_official": 7,
+        "total_2026": 13,
+        "total_memory": 18
+      },
+      "pattern": "Concord, phrasal verb, one double blank",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 0,
+      "min_tables": 1,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": true,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "vocabulary blank",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "verb agreement or tense",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "phrasal verb or preposition",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "connector",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "double blank",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "phrasal verb",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "close-meaning words",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "agreement with a distant subject",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "close words where collocation decides",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "double blank with one half right",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 4,
+      "n": 16,
+      "slug": "vocabulary-synonyms-antonyms",
+      "name": "Vocabulary: Synonyms & Antonyms",
+      "subject": "Verbal Ability in English",
+      "tier": "A",
+      "score": 3.9,
+      "category": "language",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "3/3/3",
+        "model": "4/4",
+        "memory": "5/4/4/10/4",
+        "total_official": 8,
+        "total_2026": 9,
+        "total_memory": 27
+      },
+      "pattern": "2026: 2 antonyms, 1 synonym; older papers ask more",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 0,
+      "min_tables": 2,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": true,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "synonyms of common graduate words",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "antonyms",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "meaning of a word in a sentence",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "synonyms with close distractors",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "antonyms with close distractors",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "meaning in context where the word has two senses",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "synonyms among look-alike words",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "antonyms with a synonym as the trap",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 5,
+      "n": 31,
+      "slug": "time-speed-distance-work",
+      "name": "Time, Speed, Distance & Work",
+      "subject": "Numerical Ability & Reasoning",
+      "tier": "A",
+      "score": 3.8,
+      "category": "aptitude",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "3/2/3",
+        "model": "5/6",
+        "memory": "5/4/3/6/4",
+        "total_official": 11,
+        "total_2026": 8,
+        "total_memory": 22
+      },
+      "pattern": "Work, races, trains, boats",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 3,
+      "min_tables": 0,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "two workers",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "speed, distance, time",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "trains",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "boats",
+          "from_set": 1
+        },
+        {
+          "code": 105,
+          "topic": "average speed",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "work with leaving or joining",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "pipes",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "races",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "upstream and downstream",
+          "from_set": 2
+        },
+        {
+          "code": 205,
+          "topic": "relative speed and meeting",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "average speed for equal distances",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "leak and alternate-day work",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 6,
+      "n": 10,
+      "slug": "sports-awards-books",
+      "name": "Sports, Awards & Books",
+      "subject": "General Awareness",
+      "tier": "A",
+      "score": 3.6,
+      "category": "gk",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "3/3/4",
+        "model": "5/3",
+        "memory": "3/2/6/5/3",
+        "total_official": 8,
+        "total_2026": 10,
+        "total_memory": 19
+      },
+      "pattern": "Champions, trophies, awards; mostly dated",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 0,
+      "min_tables": 2,
+      "requires_diagram": false,
+      "dated_facts": true,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "cups and trophies",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "Olympics and Asian Games",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "terms and players per side",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "national awards",
+          "from_set": 1
+        },
+        {
+          "code": 105,
+          "topic": "books and authors",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "recent champions",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "venues and hosts",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "Nobel and world awards",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "Khel Ratna and Arjuna",
+          "from_set": 2
+        },
+        {
+          "code": 205,
+          "topic": "autobiographies",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "match trophy and sport",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "same award, different year",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 7,
+      "n": 21,
+      "slug": "one-word-substitution",
+      "name": "One-Word Substitution",
+      "subject": "Verbal Ability in English",
+      "tier": "A",
+      "score": 3.4,
+      "category": "language",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "4/4/3",
+        "model": "3/3",
+        "memory": "2/4/4/3/3",
+        "total_official": 6,
+        "total_2026": 11,
+        "total_memory": 16
+      },
+      "pattern": "Close look-alike terms as distractors",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 0,
+      "min_tables": 2,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": true,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "people and their habits",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "professions and studies",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "government and society",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "places and collections",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "manias, phobias and -cides",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "adjectives for qualities",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "abstract nouns",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "look-alike terms",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "terms that differ by one root",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "-cracy and -archy",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 8,
+      "n": 29,
+      "slug": "percentage-profit-loss",
+      "name": "Percentage, Profit & Loss",
+      "subject": "Numerical Ability & Reasoning",
+      "tier": "A",
+      "score": 3.4,
+      "category": "aptitude",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "3/3/2",
+        "model": "3/4",
+        "memory": "4/6/4/4/5",
+        "total_official": 7,
+        "total_2026": 8,
+        "total_memory": 23
+      },
+      "pattern": "P&L twice in most papers, percentage change once",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 3,
+      "min_tables": 0,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "profit and loss per cent",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "discount and marked price",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "percentage change",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "cost from selling price",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "successive discount",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "same selling price, one gain and one loss",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "percentage of percentage",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "dishonest weight and mixed goods",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "per cent on cost or on selling price",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "points against per cent",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 9,
+      "n": 36,
+      "slug": "analogy-classification",
+      "name": "Analogy & Classification",
+      "subject": "Numerical Ability & Reasoning",
+      "tier": "A",
+      "score": 3.4,
+      "category": "aptitude",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "3/3/3",
+        "model": "5/4",
+        "memory": "3/6/4/3/0",
+        "total_official": 9,
+        "total_2026": 9,
+        "total_memory": 16
+      },
+      "pattern": "Word analogy, jumbled-word odd one, letter groups",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 2,
+      "min_tables": 1,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "word analogy",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "odd word",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "number analogy",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "jumbled words, find the odd one",
+          "from_set": 1
+        },
+        {
+          "code": 105,
+          "topic": "odd number group",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "letter-group analogy",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "word analogy with close links",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "odd letter group",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "number pairs",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "two links possible, closer one counts",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "odd pair",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 10,
+      "n": 15,
+      "slug": "grammar-sentence-correction",
+      "name": "Grammar & Sentence Correction",
+      "subject": "Verbal Ability in English",
+      "tier": "A",
+      "score": 3.3,
+      "category": "language",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "3/3/2",
+        "model": "4/5",
+        "memory": "2/3/3/4/5",
+        "total_official": 9,
+        "total_2026": 8,
+        "total_memory": 17
+      },
+      "pattern": "\"As well as\" concord, possessive with gerund; \"No error\" can be right",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 0,
+      "min_tables": 1,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": true,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "subject-verb agreement",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "tense",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "prepositions",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "articles",
+          "from_set": 1
+        },
+        {
+          "code": 105,
+          "topic": "pronoun case",
+          "from_set": 1
+        },
+        {
+          "code": 106,
+          "topic": "no-error items",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "agreement with \"as well as\", \"neither\", \"one of\"",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "possessive with gerund and participles",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "conditionals and modals",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "comparison and parallel structure",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "distant or hidden subject",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "relative clause and pronoun reference",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 11,
+      "n": 19,
+      "slug": "reading-comprehension",
+      "name": "Reading Comprehension",
+      "subject": "Verbal Ability in English",
+      "tier": "A",
+      "score": 3.2,
+      "category": "language",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "3/3/3",
+        "model": "3/3",
+        "memory": "5/2/4/3/5",
+        "total_official": 6,
+        "total_2026": 9,
+        "total_memory": 19
+      },
+      "pattern": "One passage, 3 questions: detail and inference",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 0,
+      "min_tables": 1,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": true,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "direct detail & factual locator",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "main idea, central theme & title",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "vocabulary / word meaning in context",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "inference & implied meaning",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "author tone, attitude & purpose",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "true/not true, assumption & out-of-scope traps",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 12,
+      "n": 20,
+      "slug": "cloze-test",
+      "name": "Cloze Test",
+      "subject": "Verbal Ability in English",
+      "tier": "A",
+      "score": 3.2,
+      "category": "language",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "3/3/3",
+        "model": "3/3",
+        "memory": "8/3/3/0/5",
+        "total_official": 6,
+        "total_2026": 9,
+        "total_memory": 19
+      },
+      "pattern": "One passage, 3 blanks: word choice",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 0,
+      "min_tables": 1,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": true,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "grammatical fit: tense, verb form & subject-verb",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "prepositions & phrasal verbs",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "connectors & contrast/cause signals",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "collocation & tone-matched word choice",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "close synonyms & confused word pairs",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "fits grammar but breaks meaning trap",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 13,
+      "n": 44,
+      "slug": "direction-sense-and-order-ranking",
+      "name": "Direction Sense & Order-Ranking",
+      "subject": "Numerical Ability & Reasoning",
+      "tier": "A",
+      "score": 2.9,
+      "category": "aptitude",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "3/3/3",
+        "model": "4/4",
+        "memory": "3/0/3/1/2",
+        "total_official": 8,
+        "total_2026": 9,
+        "total_memory": 9
+      },
+      "pattern": "2 direction, 1 ranking",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 2,
+      "min_tables": 1,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "final distance",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "final direction",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "rank from both ends",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "shadow or facing",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "turns by degree",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "positions exchanged",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "order from comparison",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "relative direction of two points",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "left and right while facing south",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "shortest distance against path",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 14,
+      "n": 45,
+      "slug": "syllogism-and-venn-diagrams",
+      "name": "Syllogism & Venn Diagrams",
+      "subject": "Numerical Ability & Reasoning",
+      "tier": "A",
+      "score": 2.9,
+      "category": "aptitude",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "2/2/2",
+        "model": "4/4",
+        "memory": "3/1/2/4/8",
+        "total_official": 8,
+        "total_2026": 6,
+        "total_memory": 18
+      },
+      "pattern": "2026: Venn only; syllogism only in memory-based papers · figures",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 2,
+      "min_tables": 1,
+      "requires_diagram": true,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "which diagram fits three classes",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "count from a three-circle diagram",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "two-statement syllogism",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "diagrams with close classes",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "region reading",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "syllogism with \"some\" and \"no\"",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "diagrams with partly shared classes",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "\"at least\" and \"none\" regions",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 15,
+      "n": 17,
+      "slug": "idioms-phrases",
+      "name": "Idioms & Phrases",
+      "subject": "Verbal Ability in English",
+      "tier": "A",
+      "score": 2.8,
+      "category": "language",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "3/3/3",
+        "model": "3/3",
+        "memory": "1/2/2/3/3",
+        "total_official": 6,
+        "total_2026": 9,
+        "total_memory": 11
+      },
+      "pattern": "Meaning of the idiom; literal reading is the trap",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 0,
+      "min_tables": 1,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": true,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "meaning of common idioms",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "idiom used in a sentence",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "idiom that fits the blank",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "less common idioms",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "idiom in a military or work sentence",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "phrasal verbs as phrases",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "idioms whose literal meaning misleads",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "look-alike idioms",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 16,
+      "n": 18,
+      "slug": "para-jumbles",
+      "name": "Para Jumbles",
+      "subject": "Verbal Ability in English",
+      "tier": "A",
+      "score": 2.8,
+      "category": "language",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "3/3/3",
+        "model": "3/3",
+        "memory": "3/2/3/3/0",
+        "total_official": 6,
+        "total_2026": 9,
+        "total_memory": 11
+      },
+      "pattern": "PQRS with a fixed first or last sentence",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 0,
+      "min_tables": 1,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": true,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "PQRS in four parts of one sentence",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "PQRS sentences with fixed first and last",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "PQRS parts of a long sentence",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "PQRS sentences with only the first fixed",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "PQRS where one link word decides between two orders",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "PQRS sentences with only the last fixed",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 17,
+      "n": 40,
+      "slug": "hcf-lcm-decimals-and-roots",
+      "name": "HCF, LCM, Decimals & Roots",
+      "subject": "Numerical Ability & Reasoning",
+      "tier": "A",
+      "score": 2.7,
+      "category": "aptitude",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "4/4/4",
+        "model": "2/2",
+        "memory": "1/2/2/0/0",
+        "total_official": 4,
+        "total_2026": 12,
+        "total_memory": 5
+      },
+      "pattern": "HCF-LCM twice, roots and exponents",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 3,
+      "min_tables": 0,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "LCM word problems",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "HCF word problems",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "square and cube roots",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "exponents and decimals",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "HCF, LCM and product",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "LCM with remainders",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "surds",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "laws of exponents",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "HCF and LCM of fractions",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "compare surds",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 18,
+      "n": 30,
+      "slug": "ratio-age-averages",
+      "name": "Ratio, Age & Averages",
+      "subject": "Numerical Ability & Reasoning",
+      "tier": "A",
+      "score": 2.5,
+      "category": "aptitude",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "1/3/1",
+        "model": "4/2",
+        "memory": "5/5/2/4/2",
+        "total_official": 6,
+        "total_2026": 5,
+        "total_memory": 18
+      },
+      "pattern": "Average, partnership, ratio",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 3,
+      "min_tables": 0,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "share in a ratio",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "average with a change",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "ages",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "partnership",
+          "from_set": 1
+        },
+        {
+          "code": 105,
+          "topic": "proportion",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "partnership with time",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "average replaced or corrected",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "ages in ratio",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "income and expense",
+          "from_set": 2
+        },
+        {
+          "code": 205,
+          "topic": "combined ratio",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "inverse ratio and equal products",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "average of joined groups",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 19,
+      "n": 8,
+      "slug": "current-affairs",
+      "name": "Current Affairs",
+      "subject": "General Awareness",
+      "tier": "A",
+      "score": 2.1,
+      "category": "gk",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "4/2/2",
+        "model": "1/1",
+        "memory": "3/3/2/2/0",
+        "total_official": 2,
+        "total_2026": 8,
+        "total_memory": 10
+      },
+      "pattern": "Summits, days, appointments; raised to A, reason below",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 0,
+      "min_tables": 2,
+      "requires_diagram": false,
+      "dated_facts": true,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "summits and visits",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "appointments",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "awards",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "national schemes and events",
+          "from_set": 1
+        },
+        {
+          "code": 105,
+          "topic": "science and space",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "reports and indices",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "agreements and exercises",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "sports events",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "important days and themes",
+          "from_set": 2
+        },
+        {
+          "code": 205,
+          "topic": "books, places and operations in news",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "statements on recent summits",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "match exercise, place and country",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 20,
+      "n": 3,
+      "slug": "indian-history",
+      "name": "Indian History",
+      "subject": "General Awareness",
+      "tier": "B",
+      "score": 2.1,
+      "category": "gk",
+      "is_free": true,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "2/2/2",
+        "model": "2/2",
+        "memory": "1/4/2/2/3",
+        "total_official": 4,
+        "total_2026": 6,
+        "total_memory": 12
+      },
+      "pattern": "Freedom movement most; match and statement items",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 0,
+      "min_tables": 2,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "freedom movement",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "ancient",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "medieval",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "battles",
+          "from_set": 1
+        },
+        {
+          "code": 105,
+          "topic": "reformers",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "Congress sessions and movements",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "Acts and commissions",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "order of events",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "revolutionaries and leaders",
+          "from_set": 2
+        },
+        {
+          "code": 205,
+          "topic": "dynasties and builders",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "assertion-reason on movements",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "match act, year and effect",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 21,
+      "n": 53,
+      "slug": "figure-series-and-pattern-completion",
+      "name": "Figure Series & Pattern Completion",
+      "subject": "Military Aptitude Test",
+      "tier": "B",
+      "score": 2.1,
+      "category": "non-verbal",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "2/2/2",
+        "model": "2/2",
+        "memory": "3/3/2/4/0",
+        "total_official": 4,
+        "total_2026": 6,
+        "total_memory": 12
+      },
+      "pattern": "1 series, 1 completion · figures",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 2,
+      "min_tables": 1,
+      "requires_diagram": true,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "next figure in a series",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "missing quarter of a pattern",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "series with two moving parts",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "three-by-three figure matrix",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "series with a changing step",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "pattern where shading and lines both matter",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 22,
+      "n": 14,
+      "slug": "national-and-international-organisations",
+      "name": "National & International Organisations",
+      "subject": "General Awareness",
+      "tier": "B",
+      "score": 2.1,
+      "category": "gk",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "3/2/1",
+        "model": "4/2",
+        "memory": "1/2/2/1/1",
+        "total_official": 6,
+        "total_2026": 6,
+        "total_memory": 7
+      },
+      "pattern": "Headquarters, members, new heads",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 0,
+      "min_tables": 2,
+      "requires_diagram": false,
+      "dated_facts": true,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "UN and its agencies",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "headquarters",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "regional groups",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "Indian bodies",
+          "from_set": 1
+        },
+        {
+          "code": 105,
+          "topic": "founding years",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "members and expansion",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "defence and security groups",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "finance bodies",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "heads and reports",
+          "from_set": 2
+        },
+        {
+          "code": 205,
+          "topic": "summits and hosts",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "member or not a member",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "same city, different body",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 23,
+      "n": 2,
+      "slug": "indian-geography",
+      "name": "Indian Geography",
+      "subject": "General Awareness",
+      "tier": "B",
+      "score": 2,
+      "category": "gk",
+      "is_free": true,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "2/2/2",
+        "model": "3/3",
+        "memory": "1/2/1/1/1",
+        "total_official": 6,
+        "total_2026": 6,
+        "total_memory": 6
+      },
+      "pattern": "Rivers, passes, minerals, parks",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 0,
+      "min_tables": 2,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "rivers and dams",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "mountains and passes",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "soils and crops",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "climate",
+          "from_set": 1
+        },
+        {
+          "code": 105,
+          "topic": "minerals",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "lakes, ports and straits",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "national parks and states",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "borders and latitudes",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "world physical features",
+          "from_set": 2
+        },
+        {
+          "code": 205,
+          "topic": "winds and currents",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "statements on monsoon and climate",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "match river, city and state",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 24,
+      "n": 34,
+      "slug": "mensuration",
+      "name": "Mensuration",
+      "subject": "Numerical Ability & Reasoning",
+      "tier": "B",
+      "score": 1.7,
+      "category": "aptitude",
+      "is_free": false,
+      "evidence_default": "afcat",
+      "evidence_counts": {
+        "y2026": "2/2/2",
+        "model": "0/0",
+        "memory": "2/5/2/1/2",
+        "total_official": 0,
+        "total_2026": 6,
+        "total_memory": 12
+      },
+      "pattern": "Area and volume; twice in each 2026 paper",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 3,
+      "min_tables": 1,
+      "requires_diagram": true,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "area of plane figures",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "cube and cuboid",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "cylinder and cone",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "circle",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "path and border",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "change of dimension in per cent",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "melting and recasting",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "sphere and combined solids",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "same perimeter, different area",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "surface after joining or cutting",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 25,
+      "n": 41,
+      "slug": "mixture-and-alligation",
+      "name": "Mixture & Alligation",
+      "subject": "Numerical Ability & Reasoning",
+      "tier": "B",
+      "score": 1.6,
+      "category": "aptitude",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "2/0/3",
+        "model": "2/3",
+        "memory": "1/1/1/0/1",
+        "total_official": 5,
+        "total_2026": 5,
+        "total_memory": 4
+      },
+      "pattern": "Alligation, replacement",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 3,
+      "min_tables": 0,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "ratio by alligation",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "water added",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "mean price",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "two mixtures joined",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "replacement",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "profit by mixing",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "change of ratio",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "three-part mixture",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "replacement done twice or more",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "water removed or added in per cent",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 26,
+      "n": 25,
+      "slug": "verbal-analogy",
+      "name": "Verbal Analogy",
+      "subject": "Verbal Ability in English",
+      "tier": "B",
+      "score": 1.5,
+      "category": "language",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "1/1/2",
+        "model": "3/3",
+        "memory": "0/0/3/0/0",
+        "total_official": 6,
+        "total_2026": 4,
+        "total_memory": 3
+      },
+      "pattern": "1-2 in 2026, 3 in the model papers",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 0,
+      "min_tables": 1,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": true,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "synonym or antonym pair",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "worker and tool or place",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "part and whole",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "cause and effect",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "degree of intensity",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "class and member",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "function",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "study and subject",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "same pair in reverse order",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "degree against synonym",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 27,
+      "n": 33,
+      "slug": "simple-compound-interest",
+      "name": "Simple & Compound Interest",
+      "subject": "Numerical Ability & Reasoning",
+      "tier": "B",
+      "score": 1.5,
+      "category": "aptitude",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "1/1/1",
+        "model": "3/3",
+        "memory": "1/1/1/3/0",
+        "total_official": 6,
+        "total_2026": 3,
+        "total_memory": 6
+      },
+      "pattern": "One in 2026, three in the model papers",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 3,
+      "min_tables": 0,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "simple interest",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "compound interest",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "rate or time",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "difference of the two",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "half-yearly interest",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "sum becomes n times",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "difference for 2 and 3 years",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "growth and depreciation",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "half-yearly and quarterly traps",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "interest of only the nth year",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 28,
+      "n": 50,
+      "slug": "visual-reasoning",
+      "name": "Visual Reasoning",
+      "subject": "Military Aptitude Test",
+      "tier": "B",
+      "score": 1.5,
+      "category": "non-verbal",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "2/2/2",
+        "model": "1/2",
+        "memory": "1/0/2/0/0",
+        "total_official": 3,
+        "total_2026": 6,
+        "total_memory": 3
+      },
+      "pattern": "Number in a figure, letters in a figure · figures",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 2,
+      "min_tables": 1,
+      "requires_diagram": true,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "number missing in a figure",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "letters missing in a figure",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "number figure with two operations",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "letter figure with position values",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "number figure by squares or differences",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "letters and numbers mixed",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 29,
+      "n": 12,
+      "slug": "science-technology",
+      "name": "Science & Technology",
+      "subject": "General Awareness",
+      "tier": "B",
+      "score": 1.4,
+      "category": "gk",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "1/2/2",
+        "model": "0/2",
+        "memory": "2/2/1/0/2",
+        "total_official": 2,
+        "total_2026": 5,
+        "total_memory": 7
+      },
+      "pattern": "Nuclear energy in all 2026 papers; space",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 0,
+      "min_tables": 2,
+      "requires_diagram": false,
+      "dated_facts": true,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "ISRO missions",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "nuclear energy",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "computers and internet",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "satellites and launchers",
+          "from_set": 1
+        },
+        {
+          "code": 105,
+          "topic": "new materials",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "recent missions",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "reactors and policy",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "AI, quantum and semiconductors",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "biotechnology",
+          "from_set": 2
+        },
+        {
+          "code": 205,
+          "topic": "inventors and labs",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "orbits and their use",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "fission and fusion, reactor types",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 30,
+      "n": 7,
+      "slug": "biology-environment",
+      "name": "Biology & Environment",
+      "subject": "General Awareness",
+      "tier": "B",
+      "score": 1.4,
+      "category": "gk",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "2/2/1",
+        "model": "1/1",
+        "memory": "2/0/0/2/2",
+        "total_official": 2,
+        "total_2026": 5,
+        "total_memory": 6
+      },
+      "pattern": "Environment more than body and disease",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 0,
+      "min_tables": 2,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "human body",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "vitamins and deficiency",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "diseases",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "ecosystem",
+          "from_set": 1
+        },
+        {
+          "code": 105,
+          "topic": "protected areas",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "plant biology",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "climate agreements",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "pollution",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "conservation bodies",
+          "from_set": 2
+        },
+        {
+          "code": 205,
+          "topic": "biodiversity terms",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "viral, bacterial or protozoal disease",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "protocol and its aim",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 31,
+      "n": 46,
+      "slug": "clocks-and-calendars",
+      "name": "Clocks & Calendars",
+      "subject": "Numerical Ability & Reasoning",
+      "tier": "B",
+      "score": 1.4,
+      "category": "aptitude",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "2/2/2",
+        "model": "1/0",
+        "memory": "1/0/2/1/1",
+        "total_official": 1,
+        "total_2026": 6,
+        "total_memory": 5
+      },
+      "pattern": "1 clock and 1 calendar in each 2026 paper",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 3,
+      "min_tables": 1,
+      "requires_diagram": true,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "angle between hands",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "mirror time",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "day after n days",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "day on a date",
+          "from_set": 1
+        },
+        {
+          "code": 105,
+          "topic": "faulty clock",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "hands meeting or opposite",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "day of the week across years",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "same calendar year",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "gain and loss of time",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "leap year and century traps",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "mirror and water time",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 32,
+      "n": 42,
+      "slug": "probability-and-statistics",
+      "name": "Probability & Statistics",
+      "subject": "Numerical Ability & Reasoning",
+      "tier": "B",
+      "score": 1.3,
+      "category": "aptitude",
+      "is_free": false,
+      "evidence_default": "afcat",
+      "evidence_counts": {
+        "y2026": "2/2/2",
+        "model": "0/0",
+        "memory": "1/1/1/2/1",
+        "total_official": 0,
+        "total_2026": 6,
+        "total_memory": 6
+      },
+      "pattern": "One probability, one mean/median",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 3,
+      "min_tables": 0,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "dice and coins",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "cards",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "balls",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "mean and median",
+          "from_set": 1
+        },
+        {
+          "code": 105,
+          "topic": "mode and range",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "two draws",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "\"at least one\"",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "combined or corrected mean",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "mean, median, mode relation",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "with and without replacement",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "\"or\" against \"and\"",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 33,
+      "n": 13,
+      "slug": "art-and-culture",
+      "name": "Art & Culture",
+      "subject": "General Awareness",
+      "tier": "B",
+      "score": 1.3,
+      "category": "gk",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "1/1/1",
+        "model": "2/2",
+        "memory": "3/0/1/0/2",
+        "total_official": 4,
+        "total_2026": 3,
+        "total_memory": 6
+      },
+      "pattern": "Dances, music, festivals",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 0,
+      "min_tables": 2,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "classical dances",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "folk dances and states",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "music and instruments",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "festivals",
+          "from_set": 1
+        },
+        {
+          "code": 105,
+          "topic": "paintings",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "temple styles",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "caves and monuments",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "folk arts and GI crafts",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "literature",
+          "from_set": 2
+        },
+        {
+          "code": 205,
+          "topic": "performers and gharanas",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "classical or folk",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "Hindustani and Carnatic",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 34,
+      "n": 47,
+      "slug": "odd-one-out",
+      "name": "Odd One Out",
+      "subject": "Military Aptitude Test",
+      "tier": "B",
+      "score": 1.3,
+      "category": "non-verbal",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "1/1/1",
+        "model": "1/2",
+        "memory": "2/2/2/2/0",
+        "total_official": 3,
+        "total_2026": 3,
+        "total_memory": 8
+      },
+      "pattern": "One odd figure · figures",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 2,
+      "min_tables": 1,
+      "requires_diagram": true,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "rotation against mirror",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "number of sides or parts",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "shading or position",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "two-rule figures",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "symmetry",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "inner and outer shape relation",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "near-identical figures, one mirrored",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "two rules, one broken",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 35,
+      "n": 1,
+      "slug": "indian-polity-constitution",
+      "name": "Indian Polity & Constitution",
+      "subject": "General Awareness",
+      "tier": "B",
+      "score": 1.2,
+      "category": "gk",
+      "is_free": true,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "1/1/1",
+        "model": "1/1",
+        "memory": "1/1/2/3/2",
+        "total_official": 2,
+        "total_2026": 3,
+        "total_memory": 9
+      },
+      "pattern": "Articles, Parliament, bodies",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 0,
+      "min_tables": 2,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "fundamental rights and duties",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "Parliament and bills",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "President, Prime Minister, Governor",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "articles and schedules",
+          "from_set": 1
+        },
+        {
+          "code": 105,
+          "topic": "constitutional bodies",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "amendments",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "courts and writs",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "emergency and centre-state",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "making of the Constitution",
+          "from_set": 2
+        },
+        {
+          "code": 205,
+          "topic": "panchayats and elections",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "constitutional or statutory body",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "which article or schedule fits",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 36,
+      "n": 4,
+      "slug": "indian-economy",
+      "name": "Indian Economy",
+      "subject": "General Awareness",
+      "tier": "B",
+      "score": 1.1,
+      "category": "gk",
+      "is_free": true,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "1/2/2",
+        "model": "0/1",
+        "memory": "1/0/0/1/1",
+        "total_official": 1,
+        "total_2026": 5,
+        "total_memory": 3
+      },
+      "pattern": "RBI tools, terms, schemes",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 0,
+      "min_tables": 2,
+      "requires_diagram": false,
+      "dated_facts": true,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "RBI and banking",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "budget and taxes",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "inflation and GDP terms",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "schemes",
+          "from_set": 1
+        },
+        {
+          "code": 105,
+          "topic": "plans and NITI Aayog",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "monetary tools",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "markets and SEBI",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "trade and external sector",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "digital payments",
+          "from_set": 2
+        },
+        {
+          "code": 205,
+          "topic": "indices and reports",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "effect of repo, CRR and SLR changes",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "fiscal, revenue and primary deficit",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 37,
+      "n": 56,
+      "slug": "rotated-figures-cubes-and-dice",
+      "name": "Rotated Figures, Cubes & Dice",
+      "subject": "Military Aptitude Test",
+      "tier": "B",
+      "score": 1.1,
+      "category": "non-verbal",
+      "is_free": false,
+      "evidence_default": "afcat",
+      "evidence_counts": {
+        "y2026": "2/2/2",
+        "model": "0/0",
+        "memory": "0/0/0/0/1",
+        "total_official": 0,
+        "total_2026": 6,
+        "total_memory": 1
+      },
+      "pattern": "2 dice in each 2026 paper; none in the model papers · figures",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 2,
+      "min_tables": 1,
+      "requires_diagram": true,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "opposite face from two views",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "open net",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "standard dice sum",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "rotated figure",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "three views of one die",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "which die can be made",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "painted cube",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "two views with one common face",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "nets that cannot make the cube",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 38,
+      "n": 26,
+      "slug": "sentence-improvement-and-transformation",
+      "name": "Sentence Improvement & Transformation",
+      "subject": "Verbal Ability in English",
+      "tier": "B",
+      "score": 1,
+      "category": "language",
+      "is_free": false,
+      "evidence_default": "afcat",
+      "evidence_counts": {
+        "y2026": "2/2/2",
+        "model": "0/0",
+        "memory": "0/0/0/0/0",
+        "total_official": 0,
+        "total_2026": 6,
+        "total_memory": 0
+      },
+      "pattern": "2 transformation items in each 2026 paper; none earlier",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 0,
+      "min_tables": 1,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": true,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "improve the underlined part",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "simple, compound, complex",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "affirmative and negative",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "degree of comparison",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "\"too...to\" and \"so...that\"",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "combine two sentences",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "question or exclamation to statement",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "items with \"no improvement\" as an option",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "change of form that must keep the meaning",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 39,
+      "n": 57,
+      "slug": "dot-situation",
+      "name": "Dot Situation",
+      "subject": "Military Aptitude Test",
+      "tier": "B",
+      "score": 0.7,
+      "category": "non-verbal",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "1/1/1",
+        "model": "1/1",
+        "memory": "0/0/0/0/0",
+        "total_official": 2,
+        "total_2026": 3,
+        "total_memory": 0
+      },
+      "pattern": "One in each 2026 and model paper · figures",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 2,
+      "min_tables": 1,
+      "requires_diagram": true,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "one dot, two or three shapes",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "two dots",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "three dots",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "two dots with four shapes",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "region shared by exactly two shapes",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "three dots, four shapes",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 40,
+      "n": 27,
+      "slug": "homonyms-and-confused-words",
+      "name": "Homonyms & Confused Words",
+      "subject": "Verbal Ability in English",
+      "tier": "B",
+      "score": 0.5,
+      "category": "language",
+      "is_free": false,
+      "evidence_default": "afcat",
+      "evidence_counts": {
+        "y2026": "1/1/1",
+        "model": "0/0",
+        "memory": "0/0/0/0/0",
+        "total_official": 0,
+        "total_2026": 3,
+        "total_memory": 0
+      },
+      "pattern": "One in each 2026 paper",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 0,
+      "min_tables": 2,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": true,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "same sound, different spelling",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "commonly confused pairs",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "one word that fits two sentences",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "same word, two meanings",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "confused pairs in context",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "pairs that differ in one letter",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "same word in three senses, find the odd use",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 41,
+      "n": 43,
+      "slug": "heights-and-distances",
+      "name": "Heights & Distances",
+      "subject": "Numerical Ability & Reasoning",
+      "tier": "B",
+      "score": 0.5,
+      "category": "aptitude",
+      "is_free": false,
+      "evidence_default": "afcat",
+      "evidence_counts": {
+        "y2026": "1/1/1",
+        "model": "0/0",
+        "memory": "0/0/0/0/0",
+        "total_official": 0,
+        "total_2026": 3,
+        "total_memory": 0
+      },
+      "pattern": "One in each 2026 paper",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 3,
+      "min_tables": 1,
+      "requires_diagram": true,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "single angle of elevation",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "shadow",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "ladder",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "depression",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "two angles, same side",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "two sides of a tower",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "moving object",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "building and tower",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "observer's own height",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "depression taken as elevation",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 42,
+      "n": 5,
+      "slug": "physics-in-everyday-life",
+      "name": "Physics in Everyday Life",
+      "subject": "General Awareness",
+      "tier": "C",
+      "score": 0.9,
+      "category": "gk",
+      "is_free": true,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "0/1/0",
+        "model": "1/1",
+        "memory": "1/3/1/2/2",
+        "total_official": 2,
+        "total_2026": 1,
+        "total_memory": 9
+      },
+      "pattern": "Units, light, pressure; more in older papers",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 0,
+      "min_tables": 2,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "motion and force",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "light",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "heat",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "electricity",
+          "from_set": 1
+        },
+        {
+          "code": 105,
+          "topic": "sound",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "pressure and flotation",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "lenses and defects",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "energy and power",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "units and instruments",
+          "from_set": 2
+        },
+        {
+          "code": 205,
+          "topic": "effects and laws",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "mass and weight, heat and temperature",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "vector, scalar and unit traps",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 43,
+      "n": 28,
+      "slug": "number-system-simplification",
+      "name": "Number System & Simplification",
+      "subject": "Numerical Ability & Reasoning",
+      "tier": "C",
+      "score": 0.8,
+      "category": "aptitude",
+      "is_free": false,
+      "evidence_default": "afcat",
+      "evidence_counts": {
+        "y2026": "0/2/1",
+        "model": "0/0",
+        "memory": "1/1/1/0/2",
+        "total_official": 0,
+        "total_2026": 3,
+        "total_memory": 5
+      },
+      "pattern": "Divisibility, simplification",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 3,
+      "min_tables": 0,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "divisibility",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "simplification by BODMAS",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "remainders",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "number properties",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "missing digit",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "unit digit",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "fractions and recurring decimals",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "numbers from conditions",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "remainders of powers",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "order of operations",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 44,
+      "n": 11,
+      "slug": "static-gk",
+      "name": "Static GK",
+      "subject": "General Awareness",
+      "tier": "C",
+      "score": 0.6,
+      "category": "gk",
+      "is_free": false,
+      "evidence_default": "afcat",
+      "evidence_counts": {
+        "y2026": "0/0/1",
+        "model": "0/0",
+        "memory": "1/1/1/1/3",
+        "total_official": 0,
+        "total_2026": 1,
+        "total_memory": 7
+      },
+      "pattern": "Firsts, symbols, capitals",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 0,
+      "min_tables": 2,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "firsts in India",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "national symbols",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "important days",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "capitals and currencies",
+          "from_set": 1
+        },
+        {
+          "code": 105,
+          "topic": "largest and longest",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "inventions",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "UNESCO sites",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "abbreviations",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "monuments and places",
+          "from_set": 2
+        },
+        {
+          "code": 205,
+          "topic": "world facts",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "first man or first woman",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "old and new names",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 45,
+      "n": 39,
+      "slug": "puzzles-seating-arrangement",
+      "name": "Puzzles & Seating Arrangement",
+      "subject": "Numerical Ability & Reasoning",
+      "tier": "C",
+      "score": 0.5,
+      "category": "aptitude",
+      "is_free": false,
+      "evidence_default": "syllabus",
+      "evidence_counts": {
+        "y2026": "0/0/0",
+        "model": "0/0",
+        "memory": "1/1/0/1/6",
+        "total_official": 0,
+        "total_2026": 0,
+        "total_memory": 9
+      },
+      "pattern": "Memory-based papers only",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 3,
+      "min_tables": 0,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "from 2 row arrangements of 4",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "from 2 circle arrangements of 4",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "one-line order puzzles",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "from 2 floor or day puzzles of 4",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "from 2 two-attribute puzzles of 4",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "two-row puzzles",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "from 2 circles facing in and out of 4",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "from 2 puzzles with negative clues of 4",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 46,
+      "n": 32,
+      "slug": "algebra-equations",
+      "name": "Algebra & Equations",
+      "subject": "Numerical Ability & Reasoning",
+      "tier": "C",
+      "score": 0.4,
+      "category": "aptitude",
+      "is_free": false,
+      "evidence_default": "afcat",
+      "evidence_counts": {
+        "y2026": "1/0/0",
+        "model": "0/0",
+        "memory": "0/0/3/0/2",
+        "total_official": 0,
+        "total_2026": 1,
+        "total_memory": 5
+      },
+      "pattern": "Mostly 2022-23 papers",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 3,
+      "min_tables": 0,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "linear equations",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "word problems",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "identities",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "quadratic roots",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "two unknowns",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "value of an expression",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "word problems from speed or age",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "sum and product of roots",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "sign mistakes in identities",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "root that must be rejected",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 47,
+      "n": 6,
+      "slug": "chemistry-in-daily-life",
+      "name": "Chemistry in Daily Life",
+      "subject": "General Awareness",
+      "tier": "C",
+      "score": 0.4,
+      "category": "gk",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "0/0/1",
+        "model": "0/1",
+        "memory": "1/0/0/1/0",
+        "total_official": 1,
+        "total_2026": 1,
+        "total_memory": 2
+      },
+      "pattern": "Common compounds, gases",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 0,
+      "min_tables": 2,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "acids, bases, salts",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "metals and alloys",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "common compounds",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "gases",
+          "from_set": 1
+        },
+        {
+          "code": 105,
+          "topic": "fuels",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "atomic basics",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "reactions at home",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "polymers and soaps",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "corrosion and water",
+          "from_set": 2
+        },
+        {
+          "code": 205,
+          "topic": "discoveries and uses",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "similar names (soda, lime, alum)",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "element, compound or mixture",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 48,
+      "n": 38,
+      "slug": "number-letter-series",
+      "name": "Number & Letter Series",
+      "subject": "Numerical Ability & Reasoning",
+      "tier": "C",
+      "score": 0.4,
+      "category": "aptitude",
+      "is_free": false,
+      "evidence_default": "official",
+      "evidence_counts": {
+        "y2026": "0/0/0",
+        "model": "1/0",
+        "memory": "0/1/0/0/4",
+        "total_official": 1,
+        "total_2026": 0,
+        "total_memory": 5
+      },
+      "pattern": "Mostly 2022",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 3,
+      "min_tables": 0,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "next number",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "letter series",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "missing number",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "wrong number",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "two mixed series",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "letter-number series",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "repeated-letter pattern",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "wrong term",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "wrong term near the end",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "two rules in one series",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 49,
+      "n": 52,
+      "slug": "embedded-and-hidden-figures",
+      "name": "Embedded & Hidden Figures",
+      "subject": "Military Aptitude Test",
+      "tier": "C",
+      "score": 0.3,
+      "category": "non-verbal",
+      "is_free": false,
+      "evidence_default": "syllabus",
+      "evidence_counts": {
+        "y2026": "0/0/0",
+        "model": "0/0",
+        "memory": "1/1/2/2/0",
+        "total_official": 0,
+        "total_2026": 0,
+        "total_memory": 6
+      },
+      "pattern": "Memory-based papers only · figures",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 2,
+      "min_tables": 1,
+      "requires_diagram": true,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "which option contains the figure",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "which figure is hidden in the design",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "dense designs",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "rotated designs, figure not rotated",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "decoys of changed size",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "mirrored decoys",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 50,
+      "n": 48,
+      "slug": "analogy-discrimination",
+      "name": "Analogy & Discrimination",
+      "subject": "Military Aptitude Test",
+      "tier": "S",
+      "score": 0.3,
+      "category": "non-verbal",
+      "is_free": false,
+      "evidence_default": "syllabus",
+      "evidence_counts": {
+        "y2026": "0/0/0",
+        "model": "0/0",
+        "memory": "1/2/0/2/0",
+        "total_official": 0,
+        "total_2026": 0,
+        "total_memory": 5
+      },
+      "pattern": "Figure pairs; memory-based papers only · figures",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 2,
+      "min_tables": 1,
+      "requires_diagram": true,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "figure pair by rotation or reflection",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "figure pair by adding or removing parts",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "pair with two changes",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "inside-outside or shading change",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "rotation against reflection",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "two changes, decoy has only one",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 51,
+      "n": 55,
+      "slug": "paper-folding-and-cutting",
+      "name": "Paper Folding & Cutting",
+      "subject": "Military Aptitude Test",
+      "tier": "S",
+      "score": 0.2,
+      "category": "non-verbal",
+      "is_free": false,
+      "evidence_default": "syllabus",
+      "evidence_counts": {
+        "y2026": "0/0/0",
+        "model": "0/0",
+        "memory": "0/1/0/0/2",
+        "total_official": 0,
+        "total_2026": 0,
+        "total_memory": 3
+      },
+      "pattern": "Memory-based papers only · figures",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 2,
+      "min_tables": 1,
+      "requires_diagram": true,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "one or two folds and a punch",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "cut edge after folding",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "three folds",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "diagonal folds",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "unequal folds",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "hole close to the fold",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 52,
+      "n": 22,
+      "slug": "spelling-common-errors",
+      "name": "Spelling & Common Errors",
+      "subject": "Verbal Ability in English",
+      "tier": "S",
+      "score": 0.1,
+      "category": "language",
+      "is_free": false,
+      "evidence_default": "syllabus",
+      "evidence_counts": {
+        "y2026": "0/0/0",
+        "model": "0/0",
+        "memory": "0/2/0/0/0",
+        "total_official": 0,
+        "total_2026": 0,
+        "total_memory": 2
+      },
+      "pattern": "One memory-based paper",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 0,
+      "min_tables": 1,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": true,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "find the correct spelling",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "find the wrong spelling",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "double-letter and silent-letter words",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "ie/ei, -able/-ible",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "spelling inside a sentence",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "often misspelt words",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "British spelling and doubled consonants",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 53,
+      "n": 23,
+      "slug": "narration-voice",
+      "name": "Narration & Voice",
+      "subject": "Verbal Ability in English",
+      "tier": "S",
+      "score": 0.1,
+      "category": "language",
+      "is_free": false,
+      "evidence_default": "syllabus",
+      "evidence_counts": {
+        "y2026": "0/0/0",
+        "model": "0/0",
+        "memory": "2/0/0/0/0",
+        "total_official": 0,
+        "total_2026": 0,
+        "total_memory": 2
+      },
+      "pattern": "One memory-based paper",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 0,
+      "min_tables": 1,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": true,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "simple tense voice",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "modals and questions in passive",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "statements in indirect speech",
+          "from_set": 1
+        },
+        {
+          "code": 104,
+          "topic": "questions and commands",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "mixed tense voice",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "two-object and prepositional passive",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "reported time and pronoun change",
+          "from_set": 2
+        },
+        {
+          "code": 204,
+          "topic": "exclamations and mixed speech",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "verbs that have no passive",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "passive with a preposition other than \"by\"",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 54,
+      "n": 54,
+      "slug": "mirror-and-water-images",
+      "name": "Mirror & Water Images",
+      "subject": "Military Aptitude Test",
+      "tier": "S",
+      "score": 0.1,
+      "category": "non-verbal",
+      "is_free": false,
+      "evidence_default": "syllabus",
+      "evidence_counts": {
+        "y2026": "0/0/0",
+        "model": "0/0",
+        "memory": "0/1/0/1/0",
+        "total_official": 0,
+        "total_2026": 0,
+        "total_memory": 2
+      },
+      "pattern": "Memory-based papers only · figures",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 2,
+      "min_tables": 1,
+      "requires_diagram": true,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "mirror image of words and numbers",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "water image",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "mirror image of a figure",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "mixed letters and digits",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "figure with shading",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "clock and combined image",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "letters that look the same in a mirror",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "mirror against water image",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 55,
+      "n": 58,
+      "slug": "figure-counting",
+      "name": "Figure Counting",
+      "subject": "Military Aptitude Test",
+      "tier": "S",
+      "score": 0.1,
+      "category": "non-verbal",
+      "is_free": false,
+      "evidence_default": "syllabus",
+      "evidence_counts": {
+        "y2026": "0/0/0",
+        "model": "0/0",
+        "memory": "1/1/0/0/0",
+        "total_official": 0,
+        "total_2026": 0,
+        "total_memory": 2
+      },
+      "pattern": "Memory-based papers only · figures",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 2,
+      "min_tables": 1,
+      "requires_diagram": true,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "triangles",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "squares and rectangles",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "lines",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "triangles in a divided figure",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "squares in a grid",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "mixed figures",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "triangles in stars and overlaps",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "squares of different sizes",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 56,
+      "n": 35,
+      "slug": "data-interpretation",
+      "name": "Data Interpretation",
+      "subject": "Numerical Ability & Reasoning",
+      "tier": "S",
+      "score": 0,
+      "category": "aptitude",
+      "is_free": false,
+      "evidence_default": "syllabus",
+      "evidence_counts": {
+        "y2026": "0/0/0",
+        "model": "0/0",
+        "memory": "0/0/0/0/0",
+        "total_official": 0,
+        "total_2026": 0,
+        "total_memory": 0
+      },
+      "pattern": "Not seen and not in the official syllabus; write last",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 2,
+      "min_tables": 1,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "table reading, totals & averages",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "ratios & direct comparison",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "percentage share & percentage change",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "caselet & missing-value extraction",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "pie chart degrees (1% = 3.6 deg)",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "wrong-base & mixed-unit traps",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 57,
+      "n": 49,
+      "slug": "spatial-ability",
+      "name": "Spatial Ability",
+      "subject": "Military Aptitude Test",
+      "tier": "S",
+      "score": 0,
+      "category": "non-verbal",
+      "is_free": false,
+      "evidence_default": "syllabus",
+      "evidence_counts": {
+        "y2026": "0/0/0",
+        "model": "0/0",
+        "memory": "0/0/0/0/0",
+        "total_official": 0,
+        "total_2026": 0,
+        "total_memory": 0
+      },
+      "pattern": "Not seen; part of non-verbal reasoning · figures",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 2,
+      "min_tables": 1,
+      "requires_diagram": true,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "nets of a cube",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "block counting",
+          "from_set": 1
+        },
+        {
+          "code": 103,
+          "topic": "shape assembly",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "nets with symbols",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "painted cube",
+          "from_set": 2
+        },
+        {
+          "code": 203,
+          "topic": "views from top and side",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "nets that do not fold",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "hidden blocks",
+          "from_set": 4
+        }
+      ]
+    },
+    {
+      "order": 58,
+      "n": 51,
+      "slug": "statement-assumption",
+      "name": "Statement & Assumption",
+      "subject": "Military Aptitude Test",
+      "tier": "S",
+      "score": 0,
+      "category": "non-verbal",
+      "is_free": false,
+      "evidence_default": "syllabus",
+      "evidence_counts": {
+        "y2026": "0/0/0",
+        "model": "0/0",
+        "memory": "0/0/0/0/0",
+        "total_official": 0,
+        "total_2026": 0,
+        "total_memory": 0
+      },
+      "pattern": "Not seen; part of verbal reasoning",
+      "min_sections": 4,
+      "max_sections": 6,
+      "min_quick_check": 5,
+      "max_quick_check": 6,
+      "min_examples": 2,
+      "min_tables": 0,
+      "requires_diagram": false,
+      "dated_facts": false,
+      "english_kept": false,
+      "must_cover": [
+        {
+          "code": 101,
+          "topic": "one statement, two assumptions",
+          "from_set": 1
+        },
+        {
+          "code": 102,
+          "topic": "statement and conclusion",
+          "from_set": 1
+        },
+        {
+          "code": 201,
+          "topic": "statement and course of action",
+          "from_set": 2
+        },
+        {
+          "code": 202,
+          "topic": "strong and weak argument",
+          "from_set": 2
+        },
+        {
+          "code": 401,
+          "topic": "implicit or only possible assumption",
+          "from_set": 4
+        },
+        {
+          "code": 402,
+          "topic": "conclusion that goes beyond the statement",
+          "from_set": 4
+        }
+      ]
+    }
+  ]
+}
