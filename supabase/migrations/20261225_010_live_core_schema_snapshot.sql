@@ -1,0 +1,250 @@
+-- ============================================================================
+-- READ-ONLY SNAPSHOT OF LIVE CORE SCHEMA  (Wave 1 audit — captured 2026-12-25)
+-- Project: rankvolt (abqhlzkrbrgoyzsbmwel), Postgres 17, ap-south-1.
+-- Captured via read-only SELECTs against information_schema / pg_policies /
+-- pg_indexes / pg_constraint / pg_trigger / pg_proc. NOTHING was modified.
+--
+-- IMPORTANT: Every DDL statement below is COMMENTED OUT on purpose. This file
+-- documents the live core schema (which previously existed ONLY in the
+-- dashboard, not in version control) in a form that is safe to run: applying
+-- it with `supabase db push` is a no-op. Uncomment a section only after
+-- reviewing it against the live DB at apply time.
+--
+-- Key observations recorded during capture:
+--   * RLS is ENABLED on all 18 public tables; policies follow own-row/admin
+--     patterns (see section 3).
+--   * public.is_admin() compares auth.jwt() email to a hardcoded owner email.
+--     It works, but changing the owner email requires a function update, and
+--     the function body previously existed nowhere in this repo.
+--   * subscriptions already has a partial unique index (one active pass per
+--     user) and attempts has a partial unique index for first attempts.
+--   * attempts has NO client_attempt_id column yet (Wave 1 migration adds it).
+--   * validate_promo_code / track_partner_click are EXECUTE-granted to anon
+--     (proacl shows anon=X), matching the repo migration grants.
+--   * get_leaderboard / get_my_test_rank / get_test_leaderboard return no
+--     emails (privacy-safe), capped at 100 rows server-side.
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- 1. TABLES + COLUMNS  (name:type default / NOTNULL)
+-- ----------------------------------------------------------------------------
+-- public.app_settings: key:text NOTNULL (PK), value:jsonb default='{}' NOTNULL,
+--   updated_by:uuid -> auth.users, updated_at:timestamptz default=now() NOTNULL
+-- public.attempts: id:uuid PK default=gen_random_uuid(), user_id:uuid NOTNULL -> auth.users CASCADE,
+--   test_id:uuid NOTNULL -> tests CASCADE, status:text default='in_progress' NOTNULL
+--   CHECK(status IN ('in_progress','completed')), score:numeric default=0 NOTNULL,
+--   max_score:numeric default=0 NOTNULL, accuracy:numeric default=0 NOTNULL,
+--   correct_count:int default=0 NOTNULL, wrong_count:int default=0 NOTNULL,
+--   unattempted_count:int default=0 NOTNULL, time_taken_sec:int default=0 NOTNULL,
+--   remaining_sec:int, answers_json:jsonb default='{}' NOTNULL, completed_at:timestamptz,
+--   created_at:timestamptz default=now() NOTNULL, updated_at:timestamptz default=now() NOTNULL,
+--   is_first_attempt:boolean default=false NOTNULL, attempt_kind:text default='official' NOTNULL
+--   CHECK(attempt_kind IN ('official','reattempt','practice','sprint','mistake_drill'))
+-- public.first_attempts: user_id:uuid NOTNULL, test_id:uuid NOTNULL, attempt_id:uuid NOTNULL (PK user_id+test_id)
+-- public.flashcard_decks: id:uuid PK, exam_id:text NOTNULL, slug:text NOTNULL, title:text NOTNULL,
+--   subject:text, category:text default='formula' NOTNULL CHECK(category IN ('formula','vocab','gk')),
+--   cards_json:jsonb default='[]' NOTNULL, is_free:boolean default=false NOTNULL,
+--   is_published:boolean default=true NOTNULL, version:int default=1 NOTNULL,
+--   created_at/updated_at timestamptz. UNIQUE(exam_id, slug).
+-- public.flashcard_progress: user_id:uuid, deck_id:uuid -> decks CASCADE, card_key:text,
+--   status:text CHECK(status IN ('known','again')), updated_at (PK user_id+deck_id+card_key)
+-- public.mistake_vault: id:uuid PK, user_id:uuid NOTNULL, test_id:uuid -> tests SET NULL,
+--   question_key:text NOTNULL, exam_id:text NOTNULL, subject:text, chapter:text,
+--   question_snapshot:jsonb NOTNULL, is_mastered:boolean default=false NOTNULL, created_at.
+--   UNIQUE(user_id, question_key).
+-- public.note_progress: user_id:uuid, note_id:uuid -> notes CASCADE, revised_at (PK user_id+note_id)
+-- public.notes: id:uuid PK, slug:text NOTNULL UNIQUE, exam_id:text NOTNULL, subject:text NOTNULL,
+--   chapter:text NOTNULL, title:text NOTNULL, content_json:jsonb NOTNULL, version:int default=1 NOTNULL,
+--   is_published:boolean default=true NOTNULL, is_free:boolean default=false NOTNULL, created_at/updated_at
+-- public.partner_conversions: id PK, partner_id FK CASCADE, buyer_user_id FK profiles CASCADE,
+--   masked_buyer_email, plan_type CHECK('3m_99','1y_249'), original_price>=0, final_price_paid>=0,
+--   commission_amount>=0, tier_applied CHECK('base','pro','elite'), payout_status default='pending',
+--   payout_id FK SET NULL, created_at
+-- public.partner_payouts: id PK, partner_id FK CASCADE, amount>0 CHECK, upi_id, utr_number, admin_note, paid_at
+-- public.partners: id PK, user_id FK profiles CASCADE UNIQUE, partner_name, partner_code UNIQUE
+--   CHECK(trim/upper, len 3..24), channel_link default='', upi_id, discount_99 0..50, discount_249 0..100,
+--   total_clicks>=0 default=0, is_active default=true, created_at/updated_at
+-- public.profiles: id:uuid PK -> auth.users CASCADE, email:text NOTNULL, full_name default='',
+--   avatar_id default='avatar_1', selected_exam, whatsapp_number, total_xp:int default=0 NOTNULL,
+--   badges:jsonb default='[]' NOTNULL, created_at/updated_at, pro_expires_at,
+--   referral_code:text default=generate_referral_code() NOTNULL UNIQUE,
+--   referred_by_code, referred_by_user_id FK profiles SET NULL,
+--   role:text default='student' CHECK('student','partner','admin'),
+--   free_referral_days_earned:int default=0 CHECK(0..60)
+-- public.question_reports: id PK, user_id FK CASCADE, test_id FK SET NULL, question_key, question_id,
+--   note, status default='open' CHECK('open','resolved','dismissed'), admin_note, created_at, resolved_at
+-- public.student_referrals: id PK, referrer_id FK, referee_id FK UNIQUE, CHECK(referrer<>referee),
+--   status CHECK('signed_up','qualified','converted'), reward_days_granted>=0, created/qualified/converted_at
+-- public.subscriptions: id PK, user_id FK CASCADE, plan CHECK('pass_3m','pass_1y'),
+--   status default='active' CHECK('active','expired','revoked'), source CHECK('beta','manual_upi',
+--   'admin_grant','razorpay','referral_trial','referral_reward'), starts_at, ends_at NOTNULL,
+--   razorpay_order_id, razorpay_payment_id, granted_by FK auth.users, created_at.
+--   Partial unique index subs_one_active_idx (user_id) WHERE status='active'.
+-- public.test_payloads: test_id:uuid PK -> tests CASCADE, questions_json:jsonb NOTNULL, updated_at
+-- public.tests: id:uuid PK, slug:text NOTNULL UNIQUE, title:text NOTNULL, exam_id:text NOTNULL,
+--   category:text NOTNULL, subject, chapter, shift_label, year:int, duration_mins:int default=120 NOTNULL,
+--   total_questions:int default=0 NOTNULL, positive_marks:numeric default=1 NOTNULL,
+--   negative_marks:numeric default=0 NOTNULL, sections_meta:jsonb default='[]' NOTNULL,
+--   version:int default=1 NOTNULL, is_published:boolean default=true NOTNULL, created_at/updated_at,
+--   content_type:text default='mock_full' CHECK('block','pyq_full','pyq_subject','mock_full'),
+--   block_number:int, paper:text, track:text, is_free:boolean default=false NOTNULL, cutoff_benchmark:numeric
+-- public.xp_daily: user_id:uuid PK -> auth.users CASCADE, day:date NOTNULL, gained:int NOTNULL
+
+-- ----------------------------------------------------------------------------
+-- 2. ROW LEVEL SECURITY FLAGS
+--    relrowsecurity = true for ALL 18 tables above; relforcerowsecurity = false.
+--    first_attempts / xp_daily additionally have ALL grants revoked from
+--    anon+authenticated (see 20261222_server_grading_and_limits.sql).
+-- ----------------------------------------------------------------------------
+
+-- ----------------------------------------------------------------------------
+-- 3. POLICIES (34 live) — tablename.policyname cmd roles USING / WITH CHECK
+-- ----------------------------------------------------------------------------
+-- app_settings.app_settings_admin_write ALL {public} USING is_admin() CHECK is_admin()
+-- app_settings.app_settings_read_all SELECT {public} USING true
+-- attempts.attempts_admin_select SELECT {public} USING is_admin()
+-- attempts.attempts_own_all ALL {public} USING auth.uid()=user_id CHECK auth.uid()=user_id
+-- flashcard_decks.flashcard_decks_admin_write ALL {public} USING is_admin() CHECK is_admin()
+-- flashcard_decks.flashcard_decks_read_published SELECT {public} USING (is_published OR is_admin())
+-- flashcard_progress.flashcard_progress_own_all ALL {public} USING/CHECK auth.uid()=user_id
+-- mistake_vault.mistakes_own_all ALL {public} USING/CHECK auth.uid()=user_id
+-- note_progress.note_progress_own_all ALL {public} USING/CHECK auth.uid()=user_id
+-- notes.notes_admin_all ALL {public} USING is_admin() CHECK is_admin()
+-- notes.notes_select_published_or_admin SELECT {public}
+--   USING is_admin() OR (is_published AND (is_free OR pass_mode()='free_beta' OR has_active_pass()))
+-- partner_conversions.partner_conversions_admin_write ALL USING/CHECK is_admin()
+-- partner_conversions.partner_conversions_select_own_or_admin SELECT
+--   USING is_admin() OR EXISTS(partners p WHERE p.id=partner_id AND p.user_id=auth.uid())
+-- partner_payouts.partner_payouts_admin_write ALL USING/CHECK is_admin()
+-- partner_payouts.partner_payouts_select_own_or_admin SELECT (same EXISTS pattern as conversions)
+-- partners.partners_admin_all ALL USING/CHECK is_admin()
+-- partners.partners_select_own_or_admin SELECT USING (auth.uid()=user_id OR is_admin())
+-- partners.partners_update_own_upi UPDATE USING/CHECK auth.uid()=user_id
+-- profiles.profiles_insert_own INSERT CHECK auth.uid()=id
+-- profiles.profiles_select_own_or_admin SELECT USING ((auth.uid()=id) OR is_admin())
+-- profiles.profiles_update_own UPDATE USING/CHECK auth.uid()=id
+-- question_reports.question_reports_admin_delete DELETE USING is_admin()
+-- question_reports.question_reports_admin_update UPDATE USING/CHECK is_admin()
+-- question_reports.question_reports_insert_own INSERT CHECK auth.uid()=user_id
+-- question_reports.question_reports_select_own SELECT USING ((auth.uid()=user_id) OR is_admin())
+-- student_referrals.student_referrals_select_own_or_admin SELECT USING ((auth.uid()=referrer_id) OR is_admin())
+-- subscriptions.subscriptions_admin_write ALL USING/CHECK is_admin()
+-- subscriptions.subscriptions_select_own SELECT USING ((auth.uid()=user_id) OR is_admin())
+-- test_payloads.payloads_admin_all ALL USING/CHECK is_admin()
+-- test_payloads.payloads_select_published_or_admin SELECT
+--   USING is_admin() OR EXISTS(tests t WHERE t.id=test_id AND t.is_published
+--     AND (t.is_free OR pass_mode()='free_beta' OR has_active_pass()))
+-- tests.tests_admin_delete DELETE USING is_admin()
+-- tests.tests_admin_insert INSERT CHECK is_admin()
+-- tests.tests_admin_update UPDATE USING/CHECK is_admin()
+-- tests.tests_select_published_or_admin SELECT USING ((is_published=true) OR is_admin())
+
+-- ----------------------------------------------------------------------------
+-- 4. INDEXES (38 live) — verbatim indexdefs
+-- ----------------------------------------------------------------------------
+-- CREATE UNIQUE INDEX app_settings_pkey ON public.app_settings USING btree (key);
+-- CREATE UNIQUE INDEX attempts_one_first_idx ON public.attempts USING btree (user_id, test_id) WHERE is_first_attempt;
+-- CREATE UNIQUE INDEX attempts_pkey ON public.attempts USING btree (id);
+-- CREATE INDEX idx_attempts_user_test ON public.attempts USING btree (user_id, test_id, status);
+-- CREATE UNIQUE INDEX first_attempts_pkey ON public.first_attempts USING btree (user_id, test_id);
+-- CREATE UNIQUE INDEX flashcard_decks_exam_id_slug_key ON public.flashcard_decks USING btree (exam_id, slug);
+-- CREATE UNIQUE INDEX flashcard_decks_pkey ON public.flashcard_decks USING btree (id);
+-- CREATE UNIQUE INDEX flashcard_progress_pkey ON public.flashcard_progress USING btree (user_id, deck_id, card_key);
+-- CREATE UNIQUE INDEX mistake_vault_pkey ON public.mistake_vault USING btree (id);
+-- CREATE UNIQUE INDEX mistake_vault_user_id_question_key_key ON public.mistake_vault USING btree (user_id, question_key);
+-- CREATE UNIQUE INDEX note_progress_pkey ON public.note_progress USING btree (user_id, note_id);
+-- CREATE INDEX idx_notes_exam_subject ON public.notes USING btree (exam_id, subject, is_published);
+-- CREATE UNIQUE INDEX notes_pkey ON public.notes USING btree (id);
+-- CREATE UNIQUE INDEX notes_slug_key ON public.notes USING btree (slug);
+-- CREATE INDEX partner_conversions_buyer_idx ON public.partner_conversions USING btree (buyer_user_id);
+-- CREATE INDEX partner_conversions_partner_status_idx ON public.partner_conversions USING btree (partner_id, payout_status, created_at DESC);
+-- CREATE UNIQUE INDEX partner_conversions_pkey ON public.partner_conversions USING btree (id);
+-- CREATE INDEX partner_payouts_partner_idx ON public.partner_payouts USING btree (partner_id, paid_at DESC);
+-- CREATE UNIQUE INDEX partner_payouts_pkey ON public.partner_payouts USING btree (id);
+-- CREATE UNIQUE INDEX partners_partner_code_key ON public.partners USING btree (partner_code);
+-- CREATE UNIQUE INDEX partners_pkey ON public.partners USING btree (id);
+-- CREATE UNIQUE INDEX partners_user_id_key ON public.partners USING btree (user_id);
+-- CREATE UNIQUE INDEX profiles_pkey ON public.profiles USING btree (id);
+-- CREATE UNIQUE INDEX profiles_referral_code_unique_idx ON public.profiles USING btree (referral_code);
+-- CREATE INDEX profiles_referred_by_code_idx ON public.profiles USING btree (referred_by_code) WHERE (referred_by_code IS NOT NULL);
+-- CREATE UNIQUE INDEX question_reports_pkey ON public.question_reports USING btree (id);
+-- CREATE UNIQUE INDEX student_referrals_pkey ON public.student_referrals USING btree (id);
+-- CREATE UNIQUE INDEX student_referrals_referee_id_key ON public.student_referrals USING btree (referee_id);
+-- CREATE INDEX student_referrals_referrer_idx ON public.student_referrals USING btree (referrer_id, created_at DESC);
+-- CREATE UNIQUE INDEX subs_one_active_idx ON public.subscriptions USING btree (user_id) WHERE (status = 'active'::text);
+-- CREATE UNIQUE INDEX subscriptions_pkey ON public.subscriptions USING btree (id);
+-- CREATE UNIQUE INDEX test_payloads_pkey ON public.test_payloads USING btree (test_id);
+-- CREATE INDEX idx_tests_exam_cat ON public.tests USING btree (exam_id, category, is_published);
+-- CREATE INDEX tests_exam_block_idx ON public.tests USING btree (exam_id, content_type, subject, chapter, block_number);
+-- CREATE INDEX tests_exam_published_idx ON public.tests USING btree (exam_id, is_published);
+-- CREATE UNIQUE INDEX tests_pkey ON public.tests USING btree (id);
+-- CREATE UNIQUE INDEX tests_slug_key ON public.tests USING btree (slug);
+-- CREATE UNIQUE INDEX xp_daily_pkey ON public.xp_daily USING btree (user_id);
+-- NOTE (not present live; candidates for Wave 2 after EXPLAIN verification):
+--   attempts(user_id, status, completed_at DESC)  -- fetchUserProfile ordering
+--   flashcard_decks(is_published, exam_id, created_at) -- decks listing filter/order
+--   mistake_vault(user_id, created_at DESC)       -- vault listing order
+
+-- ----------------------------------------------------------------------------
+-- 5. TRIGGERS (9 live, non-internal)
+-- ----------------------------------------------------------------------------
+-- attempts.trg_attempts_updated BEFORE UPDATE -> set_updated_at()
+-- attempts.trg_grade_attempt BEFORE INSERT OR UPDATE -> grade_attempt()
+-- notes.trg_notes_updated BEFORE UPDATE -> set_updated_at()
+-- partners.trg_guard_partners_self_update BEFORE UPDATE -> guard_partners_self_update()
+-- profiles.trg_cap_profile_xp BEFORE UPDATE OF total_xp -> cap_profile_xp()
+-- profiles.trg_guard_profiles_sensitive_columns BEFORE UPDATE -> guard_profiles_sensitive_columns()
+-- profiles.trg_profiles_updated BEFORE UPDATE -> set_updated_at()
+-- test_payloads.trg_payloads_updated BEFORE UPDATE -> set_updated_at()
+-- tests.trg_tests_updated BEFORE UPDATE -> set_updated_at()
+
+-- ----------------------------------------------------------------------------
+-- 6. SECURITY-CRITICAL FUNCTIONS (verbatim bodies, captured live)
+-- ----------------------------------------------------------------------------
+-- CREATE OR REPLACE FUNCTION public.is_admin()
+--  RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public'
+-- AS $function$
+--   select coalesce((auth.jwt() ->> 'email') = 'pushpendrasinghnitharwal@gmail.com', false);
+-- $function$;
+--
+-- CREATE OR REPLACE FUNCTION public.pass_mode()
+--  RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public'
+-- AS $function$
+--   select coalesce((select value->>'mode' from public.app_settings where key = 'pass'), 'free_beta');
+-- $function$;
+--
+-- CREATE OR REPLACE FUNCTION public.has_active_pass()
+--  RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public'
+-- AS $function$
+--   SELECT EXISTS (
+--     SELECT 1 FROM public.subscriptions
+--     WHERE user_id = auth.uid() AND status = 'active' AND ends_at > now()
+--   )
+--   OR EXISTS (
+--     SELECT 1 FROM public.profiles
+--     WHERE id = auth.uid() AND pro_expires_at IS NOT NULL AND pro_expires_at > now()
+--   );
+-- $function$;
+--
+-- CREATE OR REPLACE FUNCTION public.get_leaderboard(exam_filter text DEFAULT NULL::text, max_rows integer DEFAULT 50)
+--  RETURNS TABLE(user_id uuid, full_name text, avatar_id text, selected_exam text, total_xp integer, tests_completed bigint)
+--  LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public'
+-- AS $function$
+--   select p.id as user_id, coalesce(nullif(trim(p.full_name), ''), 'Aspirant') as full_name, p.avatar_id,
+--          p.selected_exam, p.total_xp, count(a.id) filter (where a.status = 'completed') as tests_completed
+--   from public.profiles p left join public.attempts a on a.user_id = p.id
+--   where (exam_filter is null or p.selected_exam = exam_filter)
+--   group by p.id order by p.total_xp desc, tests_completed desc
+--   limit greatest(1, least(max_rows, 100));
+-- $function$;
+--
+-- Also live (bodies in dashboard / other migrations): generate_referral_code(),
+-- get_my_test_rank(p_test_id uuid), get_test_leaderboard(p_exam_id text, p_test_id uuid, p_limit int),
+-- grade_attempt(), cap_profile_xp(), guard_profiles_sensitive_columns(),
+-- guard_partners_self_update(), set_updated_at(), handle_new_user(), plus the
+-- growth-system RPCs defined in 20261222_dual_growth_system.sql.
+--
+-- Live EXECUTE grants (proacl, abbreviated): get_leaderboard, is_admin,
+-- validate_promo_code, track_partner_click all include anon=X (PUBLIC/anon/
+-- authenticated/service_role). increment_profile_xp does NOT exist yet.
+-- ============================================================================
