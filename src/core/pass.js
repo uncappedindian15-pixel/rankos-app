@@ -139,3 +139,11 @@ export function mergePassSettings(base, override) {
   if (typeof override.razorpayKeyId === 'string') out.razorpayKeyId = override.razorpayKeyId.trim();
   return out;
 }
+
+/** Format an ISO pass expiry date cleanly as "DD MMM YYYY" (e.g. "25 Mar 2027"). */
+export function formatPassExpiry(iso) {
+  if (!iso) return '';
+  const d = iso instanceof Date ? iso : new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+}

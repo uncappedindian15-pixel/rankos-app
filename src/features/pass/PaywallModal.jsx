@@ -4,11 +4,12 @@
  * "Taste this content first" preview, Zero-AutoPay badge, UPI / Razorpay CTA,
  * and deep link to the full RankVolt Pass subscription poster.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
-import { Lock, ShieldCheck, X, Copy, Check, Eye, ArrowRight, Crown, Sparkles } from 'lucide-react';
+import { Lock, ShieldCheck, X, Copy, Check, Eye, ArrowRight, Crown, Sparkles, Loader2 } from 'lucide-react';
 import { playTick, playSuccess, playChime } from '../../shared/sound.js';
 import { getBilingualText } from '../../shared/content.jsx';
+import { loadRazorpayCheckout } from '../../data/razorpayClient.js';
 import { passExpirySummary } from '../../core/passDisplay.js';
 
 export function PaywallModal({
@@ -24,10 +25,24 @@ export function PaywallModal({
 }) {
   const [copied, setCopied] = useState(false);
   const [showTaste, setShowTaste] = useState(false);
+  const [paying, setPaying] = useState(false);
   const mode = settings?.mode || 'manual_upi';
   const price3m = settings?.price3m || 99;
   const price1y = settings?.price1y || 249;
   const upiId = settings?.upiId || '';
+
+  // Preload Razorpay checkout.js silently the moment the paywall opens
+  useEffect(() => {
+    if (!testTitle || mode !== 'razorpay') return;
+    loadRazorpayCheckout().catch(() => {
+      // silent preload — actual click will surface an error if still unreachable
+    });
+  }, [testTitle, mode]);
+
+  useEffect(() => {
+    if (!testTitle) setPaying(false);
+  }, [testTitle]);
+
   // Paid students who somehow land on the paywall still see exactly how long
   // their access has left, instead of a misleading "unlock" promise.
   const passSummary = hasPass ? passExpirySummary(passEndsAt) : null;
@@ -166,7 +181,7 @@ export function PaywallModal({
             {/* Founding Plan Strip */}
             <div className="grid grid-cols-2 gap-2.5">
               <div className="rounded-2xl p-3.5 text-center space-y-0.5 bg-white/[0.05] border border-white/15">
-                <p className="text-[10px] font-mono-num font-bold text-[#93C5FD]"><s>₹499</s> · 80% OFF</p>
+                <p className="text-[10px] font-mono-num font-bold text-[#93C5FD]">90 DAYS</p>
                 <p className="font-mono-num text-2xl font-black text-white">₹{price3m}</p>
                 <p className="text-[11px] font-bold text-[#C3CBE0]">3 Months · All Exams</p>
               </div>
@@ -212,10 +227,21 @@ export function PaywallModal({
             {mode === 'razorpay' ? (
               <button
                 type="button"
-                onClick={() => { playTick(); onPayOnline?.('pass_3m'); }}
-                className="w-full min-h-[46px] rounded-full text-xs font-extrabold bg-[#2557F5] text-white hover:bg-[#1B42C4] transition-colors"
+                disabled={paying}
+                onClick={async () => {
+                  if (paying) return;
+                  playTick();
+                  setPaying(true);
+                  try {
+                    await onPayOnline?.('pass_3m');
+                  } finally {
+                    setPaying(false);
+                  }
+                }}
+                className="w-full min-h-[46px] rounded-full text-xs font-extrabold bg-[#2557F5] text-white hover:bg-[#1B42C4] transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-65"
               >
-                Pay online securely
+                {paying ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : null}
+                <span>{paying ? 'Opening secure checkout...' : `Unlock with ₹${price3m} Pass`}</span>
               </button>
             ) : upiId ? (
               <div className="space-y-2">

@@ -5,9 +5,11 @@ import {
   Layers, BookOpen, FileCheck, Brain, SlidersHorizontal, Trophy, Lock, ArrowRight
 } from 'lucide-react';
 import { EXAMS } from '../../core/exams.js';
+import { formatPassExpiry } from '../../core/pass.js';
 import { computeDiscountedPrice, normalizeGrowthCode } from '../../core/growth.js';
 import { readStoredReferral } from '../../services/attribution.js';
 import { validatePromoCode as defaultValidatePromoCode } from '../../data/growthService.js';
+import { loadRazorpayCheckout } from '../../data/razorpayClient.js';
 import { passExpirySummary } from '../../core/passDisplay.js';
 import { ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, UltraRankEmblem } from '../../ultra/motion.jsx';
 import { TiltSpotlightCard } from '../../ultra/WarPrimitives.jsx';
@@ -42,6 +44,7 @@ export function PassScreen({
   hasPass = false,
   isOwnerBypass = false,
   daysLeft = 0,
+  endsAt = null,
   passEndsAt = null,
   referredByCode = null,
   initialPromoCode = null,
@@ -56,8 +59,34 @@ export function PassScreen({
   const extendLabel1y = hasPass ? 'Extend +1 Year' : 'Choose 1 Year';
 
   const [selectedPlan, setSelectedPlan] = useState('pass_1y');
+  const [checkingOutPlan, setCheckingOutPlan] = useState(null);
+  const [checkoutStage, setCheckoutStage] = useState(null);
+  const [checkoutError, setCheckoutError] = useState('');
+  const [showCancelEscape, setShowCancelEscape] = useState(false);
   const [manualPlan, setManualPlan] = useState(null);
   const [copiedUpi, setCopiedUpi] = useState(false);
+
+  const warmCheckoutScript = useCallback(() => {
+    if (settings?.mode !== 'razorpay') return;
+    loadRazorpayCheckout().catch(() => {
+      // silent preload — click handler reports errors honestly
+    });
+  }, [settings?.mode]);
+
+  // Preload Razorpay checkout.js silently the moment PassScreen mounts
+  useEffect(() => {
+    warmCheckoutScript();
+  }, [warmCheckoutScript]);
+
+  // Reveal a clean "Cancel" escape button after 6s so slow networks never trap the user
+  useEffect(() => {
+    if (!checkingOutPlan) {
+      setShowCancelEscape(false);
+      return undefined;
+    }
+    const timer = window.setTimeout(() => setShowCancelEscape(true), 6000);
+    return () => window.clearTimeout(timer);
+  }, [checkingOutPlan]);
 
   // Promo / Referral / Creator Code state
   const [promoInput, setPromoInput] = useState('');
@@ -122,19 +151,42 @@ export function PassScreen({
   const pricing1y = { final: price1y, discount: Math.max(0, basePrice1y - price1y) };
   const perMonth3m = Math.max(1, Math.round(price3m / 3));
   const perMonth1y = Math.max(1, Math.round(price1y / 12));
+  const validTillLabel = formatPassExpiry(endsAt);
 
-  const offerAction = (plan) => {
+  const offerAction = async (plan) => {
+    if (checkingOutPlan) return;
+    // Set synchronous 0ms feedback BEFORE any async work
     setSelectedPlan(plan);
-    playChime();
+    setCheckoutError('');
     if (settings?.mode === 'manual_upi' && settings.upiId) {
+      playChime();
       setManualPlan(plan);
       return;
     }
+    setCheckingOutPlan(plan);
+    setCheckoutStage('creating_order');
+    playChime();
     const finalAmount = plan === 'pass_1y' ? price1y : price3m;
-    if (appliedPromo?.code) {
-      onCheckout?.(plan, { appliedCode: appliedPromo.code, finalAmountRupees: finalAmount });
-    } else {
-      onCheckout?.(plan);
+    try {
+      const opts = {
+        onStage: (stage) => setCheckoutStage(stage),
+        ...(appliedPromo?.code ? { appliedCode: appliedPromo.code, finalAmountRupees: finalAmount } : {}),
+      };
+      const res = await onCheckout?.(plan, opts);
+      if (res && res.ok === false && res.reason && res.reason !== 'dismissed') {
+        setCheckoutError(
+          res.reason === 'timeout'
+            ? 'Network timed out. Check your connection and tap to retry.'
+            : res.reason === 'invalid_code'
+              ? 'That promo code is no longer valid. Remove it and retry.'
+              : 'Could not open secure checkout. Tap retry to try again.'
+        );
+      }
+    } catch {
+      setCheckoutError('Could not open secure checkout. Tap retry to try again.');
+    } finally {
+      setCheckingOutPlan(null);
+      setCheckoutStage(null);
     }
   };
 
@@ -247,7 +299,7 @@ export function PassScreen({
               >
                 <span className="text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 break-words">
                   <ShieldCheck size={15} className="shrink-0" />
-                  {['Active Pass', activeDaysLeft ? `${activeDaysLeft} day${activeDaysLeft === 1 ? '' : 's'} left` : '', passSummary?.validTill ? `Valid till ${passSummary.validTill}` : '']
+                  {['Active Pass', activeDaysLeft ? `${activeDaysLeft} day${activeDaysLeft === 1 ? '' : 's'} left` : '', (passSummary?.validTill || validTillLabel) ? `Valid till ${passSummary?.validTill || validTillLabel}` : '']
                     .filter(Boolean)
                     .join(' • ')}
                 </span>
@@ -335,11 +387,14 @@ export function PassScreen({
               {/* 3 Months */}
               <m.button
                 type="button"
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.985 }}
+                disabled={Boolean(checkingOutPlan)}
+                whileHover={checkingOutPlan ? undefined : { y: -2 }}
+                whileTap={checkingOutPlan ? undefined : { scale: 0.985 }}
                 transition={ULTRA_SPRINGS.tap}
-                onClick={() => offerAction('pass_3m')}
-                className="rv-pass-offer rounded-[20px] p-4 sm:p-5 text-left border transition-all flex flex-col justify-between gap-4"
+                onPointerEnter={warmCheckoutScript}
+                onTouchStart={warmCheckoutScript}
+                onClick={() => { void offerAction('pass_3m'); }}
+                className="rv-pass-offer rounded-[20px] p-4 sm:p-5 text-left border transition-all flex flex-col justify-between gap-4 active:scale-[0.98] disabled:opacity-75 disabled:cursor-wait"
                 style={{
                   background:
                     selectedPlan === 'pass_3m'
@@ -370,19 +425,29 @@ export function PassScreen({
                   </div>
                 </div>
                 <span className="inline-flex items-center justify-between w-full pt-2.5 border-t border-white/10 text-xs font-extrabold text-[#93C5FD]">
-                  <span>{extendLabel3m}</span>
-                  <ArrowRight size={14} />
+                  {checkingOutPlan === 'pass_3m' ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Loader2 size={13} className="animate-spin" aria-hidden="true" />
+                      <span>Opening secure checkout...</span>
+                    </span>
+                  ) : (
+                    <span>{extendLabel3m}</span>
+                  )}
+                  {checkingOutPlan === 'pass_3m' ? null : <ArrowRight size={14} />}
                 </span>
               </m.button>
 
               {/* 1 Year Best Value */}
               <m.button
                 type="button"
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.985 }}
+                disabled={Boolean(checkingOutPlan)}
+                whileHover={checkingOutPlan ? undefined : { y: -2 }}
+                whileTap={checkingOutPlan ? undefined : { scale: 0.985 }}
                 transition={ULTRA_SPRINGS.tap}
-                onClick={() => offerAction('pass_1y')}
-                className="rv-pass-offer rounded-[20px] p-4 sm:p-5 text-left border-2 transition-all flex flex-col justify-between gap-4"
+                onPointerEnter={warmCheckoutScript}
+                onTouchStart={warmCheckoutScript}
+                onClick={() => { void offerAction('pass_1y'); }}
+                className="rv-pass-offer rounded-[20px] p-4 sm:p-5 text-left border-2 transition-all flex flex-col justify-between gap-4 active:scale-[0.98] disabled:opacity-75 disabled:cursor-wait"
                 style={{
                   background:
                     'linear-gradient(145deg, rgba(230,190,115,0.16) 0%, rgba(13,19,36,0.95) 65%, rgba(37,87,245,0.14) 100%)',
@@ -417,11 +482,63 @@ export function PassScreen({
                   </div>
                 </div>
                 <span className="inline-flex items-center justify-between w-full pt-2.5 border-t border-[#E6BE73]/28 text-xs font-extrabold text-[#FAEAAC]">
-                  <span>{extendLabel1y}</span>
-                  <ArrowRight size={14} />
+                  {checkingOutPlan === 'pass_1y' ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Loader2 size={13} className="animate-spin" aria-hidden="true" />
+                      <span>Opening secure checkout...</span>
+                    </span>
+                  ) : (
+                    <span>{extendLabel1y}</span>
+                  )}
+                  {checkingOutPlan === 'pass_1y' ? null : <ArrowRight size={14} />}
                 </span>
               </m.button>
             </div>
+
+            {/* Inline Checkout Progress / Error Banner */}
+            {checkingOutPlan ? (
+              <div
+                role="status"
+                aria-live="polite"
+                className="rounded-2xl px-4 py-3 border border-[#E6BE73]/35 bg-white/[0.06] flex items-center justify-between gap-3"
+              >
+                <span className="inline-flex items-center gap-2 text-xs font-bold text-[#FAEAAC]">
+                  <Loader2 size={14} className="animate-spin shrink-0" aria-hidden="true" />
+                  <span>
+                    {checkoutStage === 'opening_checkout'
+                      ? 'Step 2: Opening Razorpay UPI...'
+                      : 'Step 1: Creating secure order...'}
+                  </span>
+                </span>
+                {showCancelEscape ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCheckingOutPlan(null);
+                      setCheckoutStage(null);
+                      setShowCancelEscape(false);
+                    }}
+                    className="text-[11px] font-extrabold text-white/80 underline underline-offset-2 hover:text-white shrink-0"
+                  >
+                    Cancel
+                  </button>
+                ) : null}
+              </div>
+            ) : checkoutError ? (
+              <div
+                role="alert"
+                className="rounded-2xl px-4 py-3 border border-rose-400/40 bg-rose-500/15 flex items-center justify-between gap-3"
+              >
+                <span className="text-xs font-bold text-rose-100">{checkoutError}</span>
+                <button
+                  type="button"
+                  onClick={() => { void offerAction(selectedPlan); }}
+                  className="text-[11px] font-extrabold text-white bg-rose-500/40 hover:bg-rose-500/60 px-3 py-1 rounded-full shrink-0"
+                >
+                  Retry
+                </button>
+              </div>
+            ) : null}
 
             {/* Inline Manual UPI Instructions */}
             {manualPlan ? (

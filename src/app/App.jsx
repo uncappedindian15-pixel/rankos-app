@@ -2388,14 +2388,20 @@ export default function App() {
                 hasPass={hasPaidPass}
                 isOwnerBypass={isOwnerBypass}
                 daysLeft={passState.daysLeft || 0}
-                passEndsAt={passState.endsAt}
+                endsAt={passState.endsAt || null}
+                passEndsAt={passState.endsAt || null}
                 referredByCode={appState.user?.referredByCode || null}
                 onBack={() => setSpecialView(null)}
                 onCheckout={(plan, opts = {}) => {
-                  void openRazorpayCheckout({
+                  return openRazorpayCheckout({
                     plan,
-                    user: { name: appState.user?.displayName || '', email: appState.user?.email || '' },
+                    user: {
+                      name: appState.user?.displayName || '',
+                      email: appState.user?.email || '',
+                      contact: appState.user?.phone || appState.user?.contact || '',
+                    },
                     appliedCode: opts?.appliedCode || null,
+                    onStage: opts?.onStage,
                     onVerifying: (verifyingNow) => {
                       if (verifyingNow) showToast('Payment done — verifying…', 'info');
                     },
@@ -2406,6 +2412,7 @@ export default function App() {
                     else if (result.reason === 'invalid_code') showToast('That code is no longer valid — remove it and try again.', 'info');
                     else if (result.reason === 'dismissed') showToast('Checkout cancelled — no charge made.', 'info');
                     else showToast('Payment could not be completed. If an amount was debited, your Pass activates within a few minutes.', 'info');
+                    return result;
                   });
                 }}
               />
@@ -2508,7 +2515,7 @@ export default function App() {
                 contentLang={uiLang}
                 hasPass={hasActivePass}
                 passDaysLeft={passState.daysLeft || 0}
-                passEndsAt={passState.endsAt}
+                passEndsAt={passState.endsAt || null}
                 onOpenExam={openExamSurface}
                 onOpenTool={openPowerTool}
                 rankTier={rankTier}
@@ -3172,9 +3179,13 @@ export default function App() {
         showToast={showToast}
         onPayOnline={(plan) => {
           const storedCode = readStoredReferral()?.code || appState.user?.referredByCode || null;
-          void openRazorpayCheckout({
+          return openRazorpayCheckout({
             plan,
-            user: { name: appState.user?.displayName || '', email: appState.user?.email || '' },
+            user: {
+              name: appState.user?.displayName || '',
+              email: appState.user?.email || '',
+              contact: appState.user?.phone || appState.user?.contact || '',
+            },
             appliedCode: storedCode,
             onVerifying: (verifyingNow) => {
               if (verifyingNow) showToast('Payment done — verifying…', 'info');
@@ -3186,6 +3197,7 @@ export default function App() {
             else if (res.reason === 'invalid_code') showToast('That code is no longer valid — please open the Pass page to continue.', 'info');
             else if (res.reason === 'dismissed') showToast('Checkout cancelled — no charge made.', 'info');
             else showToast('Payment could not be completed. If an amount was debited, your Pass activates within a few minutes.', 'info');
+            return res;
           });
         }}
       />
