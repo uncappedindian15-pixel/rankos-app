@@ -1,7 +1,7 @@
 -- ============================================================================
 -- WAVE 2 PERFORMANCE MIGRATION  (additive + idempotent — NO destructive changes)
--- Prepared 2026-12-25. NOT YET APPLIED to live Supabase — pending explicit
--- owner approval of this exact SQL.
+-- Prepared 2026-12-25. APPLIED to live Supabase (rankvolt) on 2026-12-25
+-- after explicit owner approval of this exact SQL.
 --
 -- Contents:
 --   1. Four CREATE INDEX IF NOT EXISTS matching the hot read paths verified
