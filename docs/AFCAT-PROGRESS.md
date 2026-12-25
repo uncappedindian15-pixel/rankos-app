@@ -12,8 +12,8 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 1 | Indian Polity & Constitution | indian-polity-constitution | live | live | - | - | - | - |
 | 2 | Indian Geography | indian-geography | live | live | - | - | - | - |
 | 3 | Indian History | indian-history | live | live | - | - | - | - |
-| 4 | Indian Economy | indian-economy | draft | draft | - | - | - | - |
-| 5 | Physics in Everyday Life | physics-in-everyday-life | draft | draft | - | - | - | - |
+| 4 | Indian Economy | indian-economy | live | live | - | - | - | - |
+| 5 | Physics in Everyday Life | physics-in-everyday-life | live | live | - | - | - | - |
 | 6 | Chemistry in Daily Life | chemistry-in-daily-life | - | - | - | - | - | - |
 | 7 | Biology & Environment | biology-environment | live | live | - | - | - | - |
 | 8 | Current Affairs | current-affairs | live | live | - | - | - | - |
@@ -39,8 +39,8 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 23 | Narration & Voice | narration-voice | - | - | - | - | - | - |
 | 24 | Sentence Completion | sentence-completion | live | live | - | - | - | - |
 | 25 | Verbal Analogy | verbal-analogy | live | live | - | - | - | - |
-| 26 | Sentence Improvement & Transformation | sentence-improvement-and-transformation | draft | draft | - | - | - | - |
-| 27 | Homonyms & Confused Words | homonyms-and-confused-words | draft | draft | - | - | - | - |
+| 26 | Sentence Improvement & Transformation | sentence-improvement-and-transformation | live | live | - | - | - | - |
+| 27 | Homonyms & Confused Words | homonyms-and-confused-words | live | live | - | - | - | - |
 
 ## Numerical Ability & Reasoning
 
@@ -61,7 +61,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 40 | HCF, LCM, Decimals & Roots | hcf-lcm-decimals-and-roots | live | live | - | - | - | - |
 | 41 | Mixture & Alligation | mixture-and-alligation | live | live | - | - | - | - |
 | 42 | Probability & Statistics | probability-and-statistics | live | live | - | - | - | - |
-| 43 | Heights & Distances | heights-and-distances | draft | draft | - | - | - | - |
+| 43 | Heights & Distances | heights-and-distances | live | live | - | - | - | - |
 | 44 | Direction Sense & Order-Ranking | direction-sense-and-order-ranking | live | live | - | - | - | - |
 | 45 | Syllogism & Venn Diagrams | syllogism-and-venn-diagrams | live | live | - | - | - | - |
 | 46 | Clocks & Calendars | clocks-and-calendars | live | live | - | - | - | - |

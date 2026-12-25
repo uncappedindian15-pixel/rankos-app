@@ -13,7 +13,9 @@ Remaining per the tracker: 152 of 232 sets. The database shows 80 published rows
 | Block number | Set n = block n. Physics S1 = 1, Physics S2 = 2 (confirmed 2026-12-24) |
 | Publish | Owner only, from the admin studio, after reading the exact list. The agent never publishes |
 | Figure chapter | Rotated Figures: text-based alternative (owner's choice) |
-| Where private files live | Open. See section 8 |
+| Where private files live | Decided 2026-12-24: stay outside Git. See section 8 |
+| Rotated Figures insert | Decided 2026-12-24: HOLD. Not inserted until the stems are varied (section 10) |
+| Published sets with known issues | Decided 2026-12-24: not changed by the agent. Listed for the owner (section 10) |
 
 ## 1. Batch rules
 
@@ -132,15 +134,21 @@ flagged" was wrong: this is the required form.
 - Current location: `/home/user/afcat-private/`. That folder is outside the workspace root, so it is not captured in
   persisted snapshots and may be lost. Generators and checkers in the repo can rebuild the math and figure sets; hand-written
   GK and English sets cannot be rebuilt, so they need a durable copy.
-- Owner to decide: a durable location outside Git that the owner controls, or accept the risk. Until then, every verified
-  payload is also recorded by its md5 and length in the session notes.
+- Decided 2026-12-24: the files stay where they are and are not copied into the repo. Reasons:
+  1. The database is already a durable copy. Every published set's verified payload is stored in `test_payloads`, and
+     `md5(questions_json::text)` can be compared with the local canonical md5 at any time.
+  2. The only payloads that exist only locally are the Rotated Figures text sets. They are on hold (section 10) and can be
+     rebuilt with `rotated/text.mjs` and `seedrot.mjs` from the fixed seeds.
+  3. Moving them into a gitignored folder inside the workspace would not make them safer, and the repo is public.
+- Rule that follows: before any local payload is deleted or replaced, confirm its md5 against the database, or against
+  the seed and generator output.
 
 ## 9. Remaining work by pass (tracker view, 2026-12-24)
 
 | Pass | Content | Sets remaining |
 |---|---|---|
 | 1st | Tier A Set 1-2 | 0 |
-| 2nd | Tier B Set 1-2 | 4 (tracker shows 8 draft that the database already has published; reconcile first) |
+| 2nd | Tier B Set 1-2 | 4 (tracker reconciled with the database on 2026-12-24) |
 | 3rd | Tier A Set 3-4 | 38 |
 | 4th | Tier B Set 3-4 | 44 |
 | 5th | Tier C and S Set 1-2 | 32 |
@@ -149,9 +157,10 @@ flagged" was wrong: this is the required form.
 
 ## 10. Known issues in current payloads (found by check-set.mjs, 2026-12-24)
 
-- Rotated Figures text payloads (local, not inserted): many stems share one template ("A standard die lies with X on top...").
-  The checker warns on most pairs. They need varied stems and sub-types before insert. The card rule "change what is
-  asked, not only the numbers" is not met yet.
-- Physics Set 2 Q14: the right option is much longer than the others. Rewrite the options before insert.
-- Physics Set 1: passes with no warning. Physics Set 2: passes with one warning. Both are already published in the database,
-  and no blind-solve record (S6) for them exists in the repo. Run S6 and S7 on them before the owner relies on them.
+- **Rotated Figures text payloads (local, HELD, not inserted):** many stems share one template ("A standard die lies with X
+  on top..."). The checker warns on most pairs. The card rule "change what is asked, not only the numbers" is not met.
+  Hold until the stems are rewritten with varied sub-types. Block plan stays: Set 1 block 1, Set 2 block 2.
+- **Physics Set 2 Q14 (published):** the right option is much longer than the others. Not changed by the agent, because
+  the set is already live. For the owner: fix it from the admin studio if you agree, and say so to the agent to record it.
+- **Physics Set 1 and Set 2 (published):** the checker passes both (Set 2 with one warning). No blind-solve record (S6) and
+  no Hindi read (S7) exist in the repo for either. Owner to decide whether to run them now.
