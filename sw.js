@@ -5,7 +5,9 @@
 // responses are never stored (Wave 2 performance pass).
 // v13-razorpay-csp: purge any pre-fix shell so the corrected CSP
 // headers (Razorpay frame-src) apply on next launch for installed PWAs.
-const CACHE_NAME = 'rankvolt-v13-razorpay-csp';
+// v14-landing-cbt: purge old shell so the redesigned CBT landing screen
+// and Razorpay checkout updates load immediately for returning visitors.
+const CACHE_NAME = 'rankvolt-v14-landing-cbt';
 const RUNTIME_CACHE_MAX_ITEMS = 250;
 const RUNTIME_CACHE_MAX_BYTES = 5 * 1024 * 1024;
 
