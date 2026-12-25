@@ -40,7 +40,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 24 | Sentence Completion | sentence-completion | live | live | - | - | - | - |
 | 25 | Verbal Analogy | verbal-analogy | live | live | - | - | - | - |
 | 26 | Sentence Improvement & Transformation | sentence-improvement-and-transformation | draft | draft | - | - | - | - |
-| 27 | Homonyms & Confused Words | homonyms-and-confused-words | draft | - | - | - | - | - |
+| 27 | Homonyms & Confused Words | homonyms-and-confused-words | draft | draft | - | - | - | - |
 
 ## Numerical Ability & Reasoning
 
