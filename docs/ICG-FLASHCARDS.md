@@ -21,7 +21,7 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 4 | Synonyms & Antonyms | synonyms-and-antonyms | live | vocab | 25 | 2/2 | 4/56 | 2026-12-24 |
 | 5 | Idioms & Phrases | idioms-and-phrases | live | vocab | 25 | 4/4 | 1/39 | 2026-12-24 |
 | 6 | One-Word Substitution | one-word-substitution | live | vocab | 25 | 7/7 | 25/49 | 2026-12-25 |
-| 7 | Grammar & Parts of Speech | grammar-and-parts-of-speech | - | vocab | - | - | - | - |
+| 7 | Grammar & Parts of Speech | grammar-and-parts-of-speech | live | vocab | 25 | 7/7 | 47/48 | 2026-12-25 |
 | 8 | Sentence Completion & Correction | sentence-completion-and-correction | live | vocab | 25 | 4/4 | 42/48 | 2026-12-25 |
 | 9 | Punctuation | punctuation | - | vocab | - | - | - | - |
 | 10 | Direct & Indirect Speech | direct-and-indirect-speech | - | vocab | - | - | - | - |
@@ -52,15 +52,15 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 35 | Acids, Bases & Salts | acids-bases-and-salts | live | gk | 25 | 6/6 | 36/49 | 2026-12-25 |
 | 36 | Metals & Non-Metals | metals-and-non-metals | - | gk | - | - | - | - |
 | 37 | Carbon Compounds | carbon-compounds | - | gk | - | - | - | - |
-| 38 | Food, Nutrition & Health | food-nutrition-and-health | - | gk | - | - | - | - |
+| 38 | Food, Nutrition & Health | food-nutrition-and-health | live | gk | 25 | 6/6 | 46/48 | 2026-12-25 |
 | 39 | Human Physiology | human-physiology | live | gk | 25 | 7/7 | 10/11 | 2026-12-24 |
 | 40 | Diseases | diseases | - | gk | - | - | - | - |
 | 41 | Basic Computer Science | basic-computer-science | - | gk | - | - | - | - |
 | 42 | Algebra | algebra | - | formula | - | - | - | - |
 | 43 | Basic Trigonometry | basic-trigonometry | live | formula | 25 | 6/6 | 57/57 | 2026-12-25 |
 | 44 | Geometry | geometry | live | formula | 25 | 6/6 | 31/40 | 2026-12-25 |
-| 45 | Statistics | statistics | - | formula | - | - | - | - |
-| 46 | Probability & Set Theory | probability-and-set-theory | - | formula | - | - | - | - |
+| 45 | Statistics | statistics | live | formula | 25 | 7/7 | 49/50 | 2026-12-25 |
+| 46 | Probability & Set Theory | probability-and-set-theory | live | formula | 25 | 8/8 | 46/49 | 2026-12-25 |
 | 47 | Ancient & Medieval History | ancient-and-medieval-history | live | gk | 25 | 10/10 | 25/27 | 2026-12-24 |
 | 48 | Modern History & Freedom Movement | modern-history-and-freedom-movement | live | gk | 25 | 8/8 | 29/58 | 2026-12-25 |
 | 49 | Indian Geography | indian-geography | live | gk | 25 | 8/8 | 29/57 | 2026-12-25 |
