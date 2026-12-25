@@ -1,6 +1,10 @@
 -- =====================================================================
 -- Migration 040 — Razorpay one-time Pass payments (ledger + fulfillment)
--- STATUS: DRAFT — NOT APPLIED. Awaiting owner approval of this exact SQL.
+-- STATUS: APPLIED LIVE 2026-12-25 (owner-approved). Supabase migration
+-- version 20261225152536, name razorpay_payments_040. Verified live:
+-- payments columns/constraints/indexes, RLS enabled + 2 policies,
+-- fulfill_razorpay_payment ACL = postgres+service_role only, triggers
+-- trg_sync_profile_active_plan + extended guard, RPC smoke tests pass.
 -- Additive + idempotent only (IF NOT EXISTS / CREATE OR REPLACE).
 -- Reuses existing systems, no parallel tables for partners/referrals:
 --   partners (discount_99/discount_249, is_active)      -> affiliate codes
@@ -356,7 +360,7 @@ BEGIN
   END IF;
 
   SELECT p.id, p.user_id, p.partner_name, p.partner_code, p.discount_99, p.discount_249,
-         p.code_expires_at, p.max_uses, pe.email AS partner_email
+         p.code_expires_at, p.max_uses, p.min_plan, pe.email AS partner_email
   INTO v_partner
   FROM public.partners p
   LEFT JOIN public.profiles pe ON pe.id = p.user_id
