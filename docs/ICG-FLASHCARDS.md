@@ -20,7 +20,7 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 3 | Vocabulary & Usage of Words | vocabulary-and-usage-of-words | - | vocab | - | - | - | - |
 | 4 | Synonyms & Antonyms | synonyms-and-antonyms | live | vocab | 25 | 2/2 | 4/56 | 2026-12-24 |
 | 5 | Idioms & Phrases | idioms-and-phrases | live | vocab | 25 | 4/4 | 1/39 | 2026-12-24 |
-| 6 | One-Word Substitution | one-word-substitution | - | vocab | - | - | - | - |
+| 6 | One-Word Substitution | one-word-substitution | live | vocab | 25 | 7/7 | 25/49 | 2026-12-25 |
 | 7 | Grammar & Parts of Speech | grammar-and-parts-of-speech | - | vocab | - | - | - | - |
 | 8 | Sentence Completion & Correction | sentence-completion-and-correction | - | vocab | - | - | - | - |
 | 9 | Punctuation | punctuation | - | vocab | - | - | - | - |
@@ -38,7 +38,7 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 21 | Simple & Compound Interest | simple-and-compound-interest | live | formula | 25 | 8/8 | 16/40 | 2026-12-24 |
 | 22 | Time & Work | time-and-work | live | formula | 25 | 8/8 | 17/19 | 2026-12-24 |
 | 23 | Speed, Time & Distance | speed-time-and-distance | live | formula | 25 | 8/8 | 25/29 | 2026-12-24 |
-| 24 | Mensuration & Volume | mensuration-and-volume | - | formula | - | - | - | - |
+| 24 | Mensuration & Volume | mensuration-and-volume | live | formula | 25 | 7/7 | 57/57 | 2026-12-25 |
 | 25 | Matter & Measurements | matter-and-measurements | - | formula | - | - | - | - |
 | 26 | Force, Gravitation & Newton's Laws | force-gravitation-and-newtons-laws | live | formula | 25 | 8/8 | 28/40 | 2026-12-24 |
 | 27 | Work, Energy & Power | work-energy-and-power | - | formula | - | - | - | - |
@@ -62,8 +62,8 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 45 | Statistics | statistics | - | formula | - | - | - | - |
 | 46 | Probability & Set Theory | probability-and-set-theory | - | formula | - | - | - | - |
 | 47 | Ancient & Medieval History | ancient-and-medieval-history | live | gk | 25 | 10/10 | 25/27 | 2026-12-24 |
-| 48 | Modern History & Freedom Movement | modern-history-and-freedom-movement | - | gk | - | - | - | - |
-| 49 | Indian Geography | indian-geography | - | gk | - | - | - | - |
+| 48 | Modern History & Freedom Movement | modern-history-and-freedom-movement | live | gk | 25 | 8/8 | 29/58 | 2026-12-25 |
+| 49 | Indian Geography | indian-geography | live | gk | 25 | 8/8 | 29/57 | 2026-12-25 |
 | 50 | Neighbours, Countries, Capitals & Currencies | neighbours-countries-capitals-and-currencies | - | gk | - | - | - | - |
 | 51 | Climate & Environment | climate-and-environment | - | gk | - | - | - | - |
 | 52 | Constitution & Polity | constitution-and-polity | - | gk | - | - | - | - |
