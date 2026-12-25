@@ -17,7 +17,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 6 | Chemistry in Daily Life | chemistry-in-daily-life | - | - | - | - | - | - |
 | 7 | Biology & Environment | biology-environment | live | live | - | - | - | - |
 | 8 | Current Affairs | current-affairs | live | live | - | - | - | - |
-| 9 | Defence Knowledge | defence-knowledge | live | live | draft | draft | - | - |
+| 9 | Defence Knowledge | defence-knowledge | live | live | live | draft | - | - |
 | 10 | Sports, Awards & Books | sports-awards-books | live | live | - | - | - | - |
 | 11 | Static GK | static-gk | - | - | - | - | - | - |
 | 12 | Science & Technology | science-technology | live | live | - | - | - | - |
@@ -37,7 +37,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 21 | One-Word Substitution | one-word-substitution | live | live | - | - | - | - |
 | 22 | Spelling & Common Errors | spelling-common-errors | - | - | - | - | - | - |
 | 23 | Narration & Voice | narration-voice | - | - | - | - | - | - |
-| 24 | Sentence Completion | sentence-completion | live | live | - | - | - | - |
+| 24 | Sentence Completion | sentence-completion | live | live | draft | draft | - | - |
 | 25 | Verbal Analogy | verbal-analogy | live | live | - | - | - | - |
 | 26 | Sentence Improvement & Transformation | sentence-improvement-and-transformation | live | live | - | - | - | - |
 | 27 | Homonyms & Confused Words | homonyms-and-confused-words | live | live | - | - | - | - |
@@ -46,7 +46,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
-| 28 | Number System & Simplification | number-system-simplification | draft | draft | - | - | - | - |
+| 28 | Number System & Simplification | number-system-simplification | live | live | - | - | - | - |
 | 29 | Percentage, Profit & Loss | percentage-profit-loss | live | live | - | - | - | - |
 | 30 | Ratio, Age & Averages | ratio-age-averages | live | live | - | - | - | - |
 | 31 | Time, Speed, Distance & Work | time-speed-distance-work | live | live | - | - | - | - |
@@ -55,7 +55,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 34 | Mensuration | mensuration | live | live | - | - | - | - |
 | 35 | Data Interpretation | data-interpretation | - | - | - | - | - | - |
 | 36 | Analogy & Classification | analogy-classification | live | live | - | - | - | - |
-| 37 | Coding-Decoding & Blood Relations | coding-decoding-blood-relations | live | live | draft | draft | - | - |
+| 37 | Coding-Decoding & Blood Relations | coding-decoding-blood-relations | live | live | live | live | - | - |
 | 38 | Number & Letter Series | number-letter-series | - | - | - | - | - | - |
 | 39 | Puzzles & Seating Arrangement | puzzles-seating-arrangement | - | - | - | - | - | - |
 | 40 | HCF, LCM, Decimals & Roots | hcf-lcm-decimals-and-roots | live | live | - | - | - | - |
@@ -79,8 +79,8 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 53 | Figure Series & Pattern Completion | figure-series-and-pattern-completion | live | live | - | - | - | - |
 | 54 | Mirror & Water Images | mirror-and-water-images | - | - | - | - | - | - |
 | 55 | Paper Folding & Cutting | paper-folding-and-cutting | - | - | - | - | - | - |
-| 56 | Rotated Figures, Cubes & Dice | rotated-figures-cubes-and-dice | draft | draft | - | - | - | - |
-| 57 | Dot Situation | dot-situation | draft | draft | - | - | - | - |
+| 56 | Rotated Figures, Cubes & Dice | rotated-figures-cubes-and-dice | live | live | - | - | - | - |
+| 57 | Dot Situation | dot-situation | live | live | - | - | - | - |
 | 58 | Figure Counting | figure-counting | - | - | - | - | - | - |
 
 ## Mocks and pattern papers
