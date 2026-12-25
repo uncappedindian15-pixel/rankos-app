@@ -12,9 +12,24 @@
 import { getSupabase } from '../lib/supabase.ts';
 
 const PLANS = {
-  pass_3m: { label: 'RankVolt Pass — 3 Months', months: 3 },
-  pass_1y: { label: 'RankVolt Pass — 1 Year', months: 12 },
+  pass_3m: { label: '3-Month RankVolt Pass (90 Days)', months: 3 },
+  pass_1y: { label: '1-Year RankVolt Pass (365 Days)', months: 12 },
 };
+
+const RANKVOLT_CHECKOUT_ICON = 'https://rankvolt.in/pwa-192x192.png';
+
+/** Cleanly remove leftover #r1 / #r2 hash entries without reloading the page. */
+function clearRazorpayHash() {
+  if (typeof window === 'undefined') return;
+  const hash = window.location.hash || '';
+  if (/^#r\d+$/i.test(hash)) {
+    try {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+    } catch {
+      // ignore history API errors in restricted environments
+    }
+  }
+}
 
 let checkoutPromise = null;
 
@@ -50,23 +65,35 @@ async function authHeader() {
   }
 }
 
-async function postJson(path, payload, { withAuth = true } = {}) {
-  const res = await fetch(path, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(withAuth ? await authHeader() : {}),
-    },
-    body: JSON.stringify(payload),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const err = new Error(data?.error || `request_failed_${res.status}`);
-    err.status = res.status;
-    err.payload = data;
+async function postJson(path, payload, { withAuth = true, timeoutMs = 15000 } = {}) {
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  try {
+    const res = await fetch(path, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(withAuth ? await authHeader() : {}),
+      },
+      body: JSON.stringify(payload),
+      ...(controller ? { signal: controller.signal } : {}),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(data?.error || `request_failed_${res.status}`);
+      err.status = res.status;
+      err.payload = data;
+      throw err;
+    }
+    return data;
+  } catch (err) {
+    if (err?.name === 'AbortError') {
+      throw Object.assign(new Error('timeout'), { code: 'timeout' });
+    }
     throw err;
+  } finally {
+    if (timer) clearTimeout(timer);
   }
-  return data;
 }
 
 /** Server-side coupon preview: Base − Discount = Final Payable (paise). */
@@ -84,21 +111,27 @@ export function validateCodeOnServer({ code, planId }) {
  * Amounts fed to checkout always come from the server order response —
  * never from client state (discount math lives on the server).
  */
-export async function buyPassWithRazorpay({ planId, code = '', buyer = {}, onVerifying } = {}) {
+export async function buyPassWithRazorpay({ planId, code = '', buyer = {}, onVerifying, onStage } = {}) {
   const plan = PLANS[planId];
   if (!plan) throw Object.assign(new Error('invalid_plan'), {});
 
   const keyId = (import.meta.env?.VITE_RAZORPAY_KEY_ID || '').trim();
   if (!keyId) throw Object.assign(new Error('not_configured'), { code: 'not_configured' });
 
-  const order = await postJson('/api/razorpay/create-order', {
-    plan_id: planId,
-    code: code || undefined,
-  });
-  if (!order?.order_id) throw Object.assign(new Error('order_failed'), { code: 'order_failed' });
+  onStage?.('creating_order');
 
-  const Razorpay = await loadRazorpayCheckout();
+  // Run order creation and checkout.js preload in PARALLEL to cut cold wait time
+  const [order, Razorpay] = await Promise.all([
+    postJson('/api/razorpay/create-order', {
+      plan_id: planId,
+      code: code || undefined,
+    }),
+    loadRazorpayCheckout(),
+  ]);
+  if (!order?.order_id) throw Object.assign(new Error('order_failed'), { code: 'order_failed' });
   if (!Razorpay) throw Object.assign(new Error('checkout_load_failed'), { code: 'checkout_load_failed' });
+
+  onStage?.('opening_checkout');
 
   return new Promise((resolve, reject) => {
     let settled = false;
@@ -108,6 +141,15 @@ export async function buyPassWithRazorpay({ planId, code = '', buyer = {}, onVer
       reject(err);
     };
 
+    const prefill = {
+      name: buyer.name || '',
+      email: buyer.email || '',
+    };
+    const contact = typeof buyer.contact === 'string' ? buyer.contact.trim() : '';
+    if (contact) {
+      prefill.contact = contact;
+    }
+
     const rzp = new Razorpay({
       key: keyId,
       amount: order.amount,
@@ -115,12 +157,9 @@ export async function buyPassWithRazorpay({ planId, code = '', buyer = {}, onVer
       order_id: order.order_id,
       name: 'RankVolt',
       description: plan.label,
-      prefill: {
-        name: buyer.name || '',
-        email: buyer.email || '',
-        contact: buyer.contact || '',
-      },
-      theme: { color: '#E8590C' },
+      image: RANKVOLT_CHECKOUT_ICON,
+      prefill,
+      theme: { color: '#0B1221' },
       handler: async (response) => {
         try {
           onVerifying?.(true);
@@ -131,24 +170,31 @@ export async function buyPassWithRazorpay({ planId, code = '', buyer = {}, onVer
           });
           if (settled) return;
           settled = true;
+          clearRazorpayHash();
           resolve({
             ok: true,
             planId,
             proExpiresAt: verified?.pro_expires_at || null,
             paymentId: response.razorpay_payment_id || '',
+            orderId: response.razorpay_order_id || order.order_id || '',
           });
         } catch (err) {
+          clearRazorpayHash();
           fail(Object.assign(new Error('verify_failed'), { code: 'verify_failed', cause: err }));
         } finally {
           onVerifying?.(false);
         }
       },
       modal: {
-        ondismiss: () => fail(Object.assign(new Error('user_cancelled'), { code: 'user_cancelled' })),
+        ondismiss: () => {
+          clearRazorpayHash();
+          fail(Object.assign(new Error('user_cancelled'), { code: 'user_cancelled' }));
+        },
       },
     });
 
     rzp.on('payment.failed', () => {
+      clearRazorpayHash();
       fail(Object.assign(new Error('payment_failed'), { code: 'payment_failed' }));
     });
 

@@ -14,7 +14,7 @@ describe('RankVolt Pass presentation and content-specific paywall', () => {
     expect(screen.getByLabelText('Free and Pro comparison')).toBeTruthy();
     expect(screen.getByLabelText('Included exams').textContent).toMatch(/AFCAT/);
     fireEvent.click(screen.getByRole('button', { name: /Unlock RankVolt Pass/ }));
-    expect(checkout).toHaveBeenCalledWith('pass_3m');
+    expect(checkout).toHaveBeenCalledWith('pass_3m', { onStage: expect.any(Function) });
   });
 
   it('shows the configured UPI route and amount after choosing a manual plan', () => {

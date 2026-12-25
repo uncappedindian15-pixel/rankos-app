@@ -113,6 +113,7 @@ describe('PassScreen promo / referral code dynamic pricing', () => {
     expect(checkout).toHaveBeenCalledWith('pass_1y', {
       appliedCode: 'ATC2026',
       finalAmountRupees: 229,
+      onStage: expect.any(Function),
     });
   });
 

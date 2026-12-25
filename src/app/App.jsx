@@ -40,6 +40,7 @@ import { lazyWithRetry } from '../utils/lazyWithRetry.js';
 import { SectionErrorBoundary } from './SectionErrorBoundary.jsx';
 import { PaywallModal } from '../features/pass/PaywallModal.jsx';
 import { PassScreen } from '../features/pass/PassScreen.jsx';
+import { PassActivatedModal } from '../features/pass/PassActivatedModal.jsx';
 import { getEffectiveMarking, getTestQuestionCount } from '../core/marking.js';
 import { EXAM_CHAPTER_REGISTRY } from '../core/syllabi.js';
 import { isSubjectWisePyq, compareFullPyqs, compareSubjectWisePyqs, formatCleanTestTitle, getTestAttemptSummary, extractQuestionSubject } from '../core/examHelpers.js';
@@ -646,6 +647,7 @@ export default function App() {
   const [passSettings, setPassSettings] = useState({ mode: 'manual_upi', price3m: 99, price1y: 249, upiId: '', razorpayKeyId: '' });
   const [mySubscription, setMySubscription] = useState(null);
   const [paywallTest, setPaywallTest] = useState(null); // locked test awaiting Pass (Phase 4)
+  const [activatedPass, setActivatedPass] = useState(null); // post-payment confirmation modal
   const [passReady, setPassReady] = useState(false); // settings+subscription settled (Phase 5)
 
   useEffect(() => {
@@ -2367,27 +2369,36 @@ export default function App() {
                 hasPass={hasPaidPass}
                 isOwnerBypass={isOwnerBypass}
                 daysLeft={passState.daysLeft || 0}
+                endsAt={passState.endsAt || null}
                 referredByCode={appState.user?.referredByCode || null}
                 onBack={() => setSpecialView(null)}
                 onCheckout={(plan, opts = {}) => {
-                  void openRazorpayCheckout({
+                  return openRazorpayCheckout({
                     plan,
-                    user: { name: appState.user?.displayName || '', email: appState.user?.email || '' },
+                    user: {
+                      name: appState.user?.displayName || '',
+                      email: appState.user?.email || '',
+                      contact: appState.user?.phone || appState.user?.contact || '',
+                    },
                     appliedCode: opts?.appliedCode || null,
+                    onStage: opts?.onStage,
                     onVerifying: (verifyingNow) => {
                       if (verifyingNow) showToast('Payment done — verifying…', 'info');
                     },
                   }).then((result) => {
                     if (result.ok) {
-                      const until = result.proExpiresAt
-                        ? new Date(result.proExpiresAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
-                        : null;
-                      showToast(until ? `Pass active till ${until}. Happy learning!` : 'Payment verified — your Pass is active.', 'success');
+                      setActivatedPass({
+                        planId: plan,
+                        proExpiresAt: result.proExpiresAt || null,
+                        paymentId: result.paymentId || '',
+                        orderId: result.orderId || '',
+                      });
                       void fetchMySubscription(appState.user?.uid).then(setMySubscription);
                     } else if (result.reason === 'not_configured') showToast('Online checkout opens soon — founding prices locked.', 'info');
                     else if (result.reason === 'invalid_code') showToast('That code is no longer valid — remove it and try again.', 'info');
                     else if (result.reason === 'dismissed') showToast('Checkout cancelled — no charge made.', 'info');
                     else showToast('Payment could not be completed. If an amount was debited, your Pass activates within a few minutes.', 'info');
+                    return result;
                   });
                 }}
               />
@@ -2490,6 +2501,7 @@ export default function App() {
                 contentLang={uiLang}
                 hasPass={hasActivePass}
                 passDaysLeft={passState.daysLeft || 0}
+                passEndsAt={passState.endsAt || null}
                 onOpenExam={openExamSurface}
                 onOpenTool={openPowerTool}
                 rankTier={rankTier}
@@ -3151,26 +3163,41 @@ export default function App() {
         showToast={showToast}
         onPayOnline={(plan) => {
           const storedCode = readStoredReferral()?.code || appState.user?.referredByCode || null;
-          void openRazorpayCheckout({
+          return openRazorpayCheckout({
             plan,
-            user: { name: appState.user?.displayName || '', email: appState.user?.email || '' },
+            user: {
+              name: appState.user?.displayName || '',
+              email: appState.user?.email || '',
+              contact: appState.user?.phone || appState.user?.contact || '',
+            },
             appliedCode: storedCode,
             onVerifying: (verifyingNow) => {
               if (verifyingNow) showToast('Payment done — verifying…', 'info');
             },
           }).then((res) => {
             if (res.ok) {
-              const until = res.proExpiresAt
-                ? new Date(res.proExpiresAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
-                : null;
-              showToast(until ? `Pass active till ${until}. Happy learning!` : 'Payment verified — your Pass is active.', 'success');
               setPaywallTest(null);
+              setActivatedPass({
+                planId: plan,
+                proExpiresAt: res.proExpiresAt || null,
+                paymentId: res.paymentId || '',
+                orderId: res.orderId || '',
+              });
               void fetchMySubscription(appState.user?.uid).then(setMySubscription);
             } else if (res.reason === 'not_configured') showToast('Online checkout opens soon — founding prices locked.', 'info');
             else if (res.reason === 'invalid_code') showToast('That code is no longer valid — please open the Pass page to continue.', 'info');
             else if (res.reason === 'dismissed') showToast('Checkout cancelled — no charge made.', 'info');
             else showToast('Payment could not be completed. If an amount was debited, your Pass activates within a few minutes.', 'info');
+            return res;
           });
+        }}
+      />
+      <PassActivatedModal
+        pass={activatedPass}
+        onClose={() => {
+          setActivatedPass(null);
+          setPaywallTest(null);
+          if (specialView === 'pass') setSpecialView(null);
         }}
       />
 

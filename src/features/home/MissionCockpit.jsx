@@ -6,7 +6,7 @@ import {
   Award, ShieldCheck, Clock, SlidersHorizontal, Plus, X
 } from 'lucide-react';
 import { getExamById } from '../../core/exams.js';
-import { isContentFree } from '../../core/pass.js';
+import { isContentFree, formatPassExpiry } from '../../core/pass.js';
 import { getTestQuestionCount } from '../../core/marking.js';
 import { getChapterRegistryForExam, getRegistryChaptersTotal, matchItemToChapter } from '../../core/syllabi.js';
 import { RankosPrimeMetalCard } from '../../ultra/WarPrimitives.jsx';
@@ -132,6 +132,7 @@ export function MissionCockpit({
   uiLang = 'en',
   hasPass = false,
   passDaysLeft = 0,
+  passEndsAt = null,
   passSettings,
   onOpenExam,
   onOpenTool,
@@ -413,6 +414,38 @@ export function MissionCockpit({
               {examDateInfo.label}
             </span>
           </p>
+          {hasPass ? (
+            <button
+              type="button"
+              onClick={() => { playTick(); onOpenPass?.(); }}
+              className="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold border transition-colors"
+              style={{
+                backgroundColor: 'rgba(230,190,115,0.16)',
+                borderColor: 'rgba(230,190,115,0.48)',
+                color: '#B88628',
+              }}
+            >
+              <ShieldCheck size={12} className="shrink-0" aria-hidden="true" />
+              <span>PRO</span>
+              <span aria-hidden="true">·</span>
+              <span>{formatPassExpiry(passEndsAt) ? `Active till ${formatPassExpiry(passEndsAt)}` : 'Pass Active'}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => { playTick(); onOpenPass?.(); }}
+              className="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold border transition-colors hover:opacity-90"
+              style={{
+                backgroundColor: 'var(--rk-surface-2)',
+                borderColor: 'var(--rk-border)',
+                color: 'var(--rk-muted)',
+              }}
+            >
+              <span>Free Plan</span>
+              <span aria-hidden="true">·</span>
+              <span className="text-[var(--rk-accent-ink)]">Get Pass • ₹{passSettings?.price3m || 99}</span>
+            </button>
+          )}
         </div>
 
         <button

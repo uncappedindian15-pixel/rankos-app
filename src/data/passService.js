@@ -114,6 +114,24 @@ export async function fetchMySubscription(userId) {
   }
 }
 
+/** My own payment history rows (read-only via existing SELECT RLS). Returns [] if empty/unavailable. */
+export async function fetchMyPayments(userId) {
+  const c = client();
+  if (!c || typeof c.from !== 'function' || !userId) return [];
+  try {
+    const { data, error } = await c
+      .from('payments')
+      .select('id,plan_id,amount_paise,currency,status,razorpay_order_id,razorpay_payment_id,created_at')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(20);
+    if (error || !Array.isArray(data)) return [];
+    return data;
+  } catch {
+    return [];
+  }
+}
+
 /** All subscriptions (Admin Pass Manager). Returns [] until §8.6 is applied. */
 export async function fetchAllSubscriptions() {
   const c = client();
@@ -188,23 +206,26 @@ export async function revokePass(userId) {
  * not_configured | dismissed | payment_failed | invalid_code |
  * verify_failed | unauthenticated | error.
  */
-export async function openRazorpayCheckout({ plan = 'pass_3m', user = {}, appliedCode = null, onVerifying } = {}) {
+export async function openRazorpayCheckout({ plan = 'pass_3m', user = {}, appliedCode = null, onVerifying, onStage } = {}) {
   try {
     const res = await buyPassWithRazorpay({
       planId: plan,
       code: appliedCode || '',
       buyer: user,
       onVerifying,
+      onStage,
     });
     return {
       ok: true,
       paymentId: res?.paymentId || null,
+      orderId: res?.orderId || null,
       proExpiresAt: res?.proExpiresAt || null,
       appliedCode: appliedCode || null,
     };
   } catch (err) {
     const code = err?.code || err?.message || '';
     if (code === 'not_configured') return { ok: false, reason: 'not_configured' };
+    if (code === 'timeout') return { ok: false, reason: 'timeout' };
     if (code === 'user_cancelled') return { ok: false, reason: 'dismissed' };
     if (code === 'payment_failed') return { ok: false, reason: 'payment_failed' };
     if (code === 'invalid_code') return { ok: false, reason: 'invalid_code', codeReason: err?.payload?.reason || '' };
