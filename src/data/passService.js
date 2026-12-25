@@ -13,6 +13,7 @@
 import { getSupabase } from '../lib/supabase.ts';
 import { PASS_CONFIG } from '../core/config.js';
 import { mergePassSettings, planEndDate } from '../core/pass.js';
+import { buyPassWithRazorpay } from './razorpayClient.js';
 
 const LOCAL_SETTINGS_KEY = 'rankvolt_pass_settings_v1';
 
@@ -178,42 +179,37 @@ export async function revokePass(userId) {
 }
 
 /**
- * Razorpay checkout hook (plug-in ready, NO AutoPay/subscription billing —
- * one-time orders only). Opens Razorpay Checkout when a key id is configured;
- * otherwise returns { ok:false, reason:'not_configured' } so UI can say
- * "online checkout opens soon" with zero rewrites later.
+ * Razorpay one-time Pass checkout (NO AutoPay/subscription billing).
+ * Server-backed flow in razorpayClient.js: /api/razorpay/create-order
+ * recomputes the price server-side (₹1 floor), checkout.js opens with the
+ * public key only, and /api/razorpay/verify + webhook fulfill idempotently.
+ * Client-supplied amounts are never trusted. Returns the legacy UI shape:
+ * { ok:true, paymentId, proExpiresAt } | { ok:false, reason } where reason ∈
+ * not_configured | dismissed | payment_failed | invalid_code |
+ * verify_failed | unauthenticated | error.
  */
-export async function openRazorpayCheckout({ plan = 'pass_3m', settings, user = {}, appliedCode = null, finalAmountRupees = null } = {}) {
-  const keyId = settings?.razorpayKeyId || PASS_CONFIG.razorpayKeyId || '';
-  if (!keyId) return { ok: false, reason: 'not_configured' };
-  if (typeof window === 'undefined' || typeof window.Razorpay !== 'function') {
-    return { ok: false, reason: 'sdk_missing' };
+export async function openRazorpayCheckout({ plan = 'pass_3m', user = {}, appliedCode = null, onVerifying } = {}) {
+  try {
+    const res = await buyPassWithRazorpay({
+      planId: plan,
+      code: appliedCode || '',
+      buyer: user,
+      onVerifying,
+    });
+    return {
+      ok: true,
+      paymentId: res?.paymentId || null,
+      proExpiresAt: res?.proExpiresAt || null,
+      appliedCode: appliedCode || null,
+    };
+  } catch (err) {
+    const code = err?.code || err?.message || '';
+    if (code === 'not_configured') return { ok: false, reason: 'not_configured' };
+    if (code === 'user_cancelled') return { ok: false, reason: 'dismissed' };
+    if (code === 'payment_failed') return { ok: false, reason: 'payment_failed' };
+    if (code === 'invalid_code') return { ok: false, reason: 'invalid_code', codeReason: err?.payload?.reason || '' };
+    if (code === 'verify_failed') return { ok: false, reason: 'verify_failed' };
+    if (code === 'unauthenticated' || err?.status === 401) return { ok: false, reason: 'unauthenticated' };
+    return { ok: false, reason: 'error' };
   }
-  const baseRupees = plan === 'pass_1y' ? settings?.price1y || 249 : settings?.price3m || 99;
-  const chargeRupees = Number.isFinite(Number(finalAmountRupees)) && Number(finalAmountRupees) > 0
-    ? Number(finalAmountRupees)
-    : baseRupees;
-  const amount = Math.round(chargeRupees * 100); // paise
-  return new Promise((resolve) => {
-    try {
-      const rzp = new window.Razorpay({
-        key: keyId,
-        amount,
-        currency: 'INR',
-        name: 'RankVolt Pass',
-        description: plan === 'pass_1y' ? 'RankVolt Pass · 1 Year (one-time)' : 'RankVolt Pass · 3 Months (one-time)',
-        prefill: { name: user.name || '', email: user.email || '' },
-        notes: {
-          plan_type: plan === 'pass_1y' ? '1y_249' : '3m_99',
-          ...(appliedCode ? { applied_code: String(appliedCode).trim().toUpperCase() } : {}),
-        },
-        theme: { color: '#4936D1' },
-        handler: (response) => resolve({ ok: true, paymentId: response?.razorpay_payment_id || null, appliedCode: appliedCode || null }),
-        modal: { ondismiss: () => resolve({ ok: false, reason: 'dismissed' }) },
-      });
-      rzp.open();
-    } catch {
-      resolve({ ok: false, reason: 'error' });
-    }
-  });
 }

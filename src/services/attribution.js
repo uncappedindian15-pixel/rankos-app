@@ -81,15 +81,19 @@ function isOAuthUrl(href) {
 }
 
 /**
- * Parse `?ref=CODE` from the current URL, save with 30-day TTL, track partner
- * click once per session, and clean `?ref=` from the address bar when safe.
+ * Parse `?ref=CODE` (or `?code=CODE`) from the current URL, save with 30-day
+ * TTL, track partner click once per session, and clean the params from the
+ * address bar when safe. A `?code=` that belongs to an OAuth redirect is
+ * never treated as a referral code.
  */
 export function captureReferralAttributionFromUrl() {
   if (typeof window === 'undefined') return null;
   try {
     const url = new URL(window.location.href);
+    const oauth = isOAuthUrl(window.location.href);
     const rawRef = url.searchParams.get('ref');
-    const code = normalizeGrowthCode(rawRef);
+    const rawProviderCode = oauth ? null : url.searchParams.get('code');
+    const code = normalizeGrowthCode(rawRef || rawProviderCode);
 
     if (code) {
       saveStoredReferral(code);
@@ -99,9 +103,10 @@ export function captureReferralAttributionFromUrl() {
         void trackPartnerClick(code);
       }
 
-      // Clean only the `ref` parameter when not in an active OAuth redirect URL.
-      if (!isOAuthUrl(window.location.href) && typeof window.history?.replaceState === 'function') {
+      // Clean referral params when not in an active OAuth redirect URL.
+      if (!oauth && typeof window.history?.replaceState === 'function') {
         url.searchParams.delete('ref');
+        url.searchParams.delete('code');
         const nextUrl = `${url.pathname}${url.search ? url.search : ''}${url.hash || ''}`;
         window.history.replaceState(window.history.state, '', nextUrl || '/');
       }
