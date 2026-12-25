@@ -9,10 +9,10 @@ ICG has its own tracker; nothing from AFCAT goes there.
 
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Indian Polity & Constitution | indian-polity-constitution | live | live | - | - | - | - |
+| 1 | Indian Polity & Constitution | indian-polity-constitution | live | live | - | - | draft | - |
 | 2 | Indian Geography | indian-geography | live | live | - | - | draft | - |
 | 3 | Indian History | indian-history | live | live | - | - | draft | - |
-| 4 | Indian Economy | indian-economy | live | live | - | - | - | - |
+| 4 | Indian Economy | indian-economy | live | live | - | - | draft | - |
 | 5 | Physics in Everyday Life | physics-in-everyday-life | live | live | - | - | - | - |
 | 6 | Chemistry in Daily Life | chemistry-in-daily-life | - | - | - | - | - | - |
 | 7 | Biology & Environment | biology-environment | live | live | - | - | draft | - |
@@ -251,3 +251,15 @@ ICG has its own tracker; nothing from AFCAT goes there.
   stored md5 matches (`80c9155d`, `4dd1789f`) and the verifier returns `problems = null` with `is_published = false`
   and `is_free = false`. Total now: 18 live, 16 draft, 24 of 58 chapters remaining. Next: Indian Polity & Constitution
   (#1, Tier B, FREE) (only on `afcat next`).
+- 2026-12-25: Batch 18 uploaded as hidden drafts, and both are FREE starter chapters (`is_free = true`). `Indian Polity &
+  Constitution` (#1, Tier B) covers rights with duties and Article 32, Parliament with the Money Bill route, the
+  President, Prime Minister and Governor, articles with schedules and constitutional bodies, and amendments with
+  emergency and local government: 5 sections, 3 tables, 5 examples, 6 checks. `Indian Economy` (#4, Tier B, dated facts)
+  covers the RBI with the current corridor, the budget with the three deficits, inflation with GDP and indices, schemes
+  with NITI Aayog, and markets with digital payments and the external sector: 5 sections, 3 tables, 5 examples,
+  6 checks. Its dated facts were checked that day: repo 6.00 per cent after the 50 basis point hike on 4 December 2026
+  (SDF 5.75, MSF and Bank Rate 6.25, calibrated tightening, CPI 6.1 per cent in October), and Budget 2026-27 with
+  53.5 lakh crore of spending, 12.2 lakh crore of capex and a 4.3 per cent fiscal deficit against 4.4 per cent in the
+  revised 2025-26 estimates. Both score 100/100, stored md5 matches (`1635d768`, `59a13bdc`) and the verifier returns
+  `problems = null` with `is_published = false` and `is_free = true`. Total now: 18 live, 18 draft, 22 of 58 chapters
+  remaining. Next: Rotated Figures, Cubes & Dice (#56, Tier B, paid) (only on `afcat next`).
