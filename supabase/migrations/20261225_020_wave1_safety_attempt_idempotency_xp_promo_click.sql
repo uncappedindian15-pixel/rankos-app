@@ -1,7 +1,7 @@
 -- ============================================================================
 -- WAVE 1 SAFETY MIGRATION  (additive + idempotent — NO destructive changes)
--- Prepared 2026-12-25. DO NOT APPLY to live Supabase until the owner reviews
--- this exact SQL and gives an explicit go-ahead.
+-- Prepared 2026-12-25. APPLIED to live Supabase (rankvolt) on 2026-12-25
+-- after explicit owner approval of this exact SQL.
 --
 -- Contents:
 --   1. attempts.client_attempt_id + backfill + UNIQUE(user_id, client_attempt_id)
@@ -75,6 +75,9 @@ END;
 $$;
 
 REVOKE ALL ON FUNCTION public.increment_profile_xp(INTEGER) FROM PUBLIC;
+-- Supabase default privileges also auto-grant EXECUTE to anon on new
+-- functions; revoke it explicitly (verified live 2026-12-25).
+REVOKE EXECUTE ON FUNCTION public.increment_profile_xp(INTEGER) FROM anon;
 GRANT EXECUTE ON FUNCTION public.increment_profile_xp(INTEGER) TO authenticated;
 
 -- ----------------------------------------------------------------------------
