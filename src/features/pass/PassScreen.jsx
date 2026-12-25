@@ -209,13 +209,7 @@ export function PassScreen({
                 </span>
                 <h1 className="font-display text-3xl sm:text-4xl font-extrabold leading-[1.06] tracking-tight text-white">
                   One Pass.{' '}
-                  <span
-                    style={{
-                      background: 'linear-gradient(135deg, #FFF3C4 0%, #E6BE73 100%)',
-                      WebkitBackgroundClip: 'text',
-                      WebkitTextFillColor: 'transparent',
-                    }}
-                  >
+                  <span style={{ color: '#FAEAAC' }}>
                     All 5 Officer Exams.
                   </span>
                 </h1>

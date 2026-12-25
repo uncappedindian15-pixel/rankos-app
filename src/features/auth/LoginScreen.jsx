@@ -188,26 +188,10 @@ export function LoginScreen({
       className="rankvolt-root login-canvas min-h-[100dvh] w-full flex flex-col p-4 sm:p-6 overflow-x-hidden relative"
       data-theme={resolvedTheme}
     >
-      {/* Brand atmosphere: sapphire + gold studio glows over a fine dot grid.
-          No stock imagery, no rotating rings — the RankVolt navy/gold identity
-          carries the first screen on its own. */}
-      <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
-        <div
-          className="absolute inset-0 opacity-60"
-          style={{
-            backgroundImage: 'radial-gradient(var(--rk-border-strong) 1px, transparent 1.4px)',
-            backgroundSize: '22px 22px',
-          }}
-        />
-        <div
-          className="absolute -top-36 -left-36 w-[340px] h-[340px] rounded-full"
-          style={{ background: 'radial-gradient(circle, rgba(37,87,245,0.26) 0%, transparent 65%)' }}
-        />
-        <div
-          className="absolute -top-24 -right-28 w-[300px] h-[300px] rounded-full"
-          style={{ background: 'radial-gradient(circle, rgba(230,190,115,0.20) 0%, transparent 65%)' }}
-        />
-      </div>
+      {/* Flat brand canvas. The previous dot-grid + corner glows rendered as
+          visual noise behind every element (owner screenshots) — removed.
+          Brand identity now comes from the logo tile, headline and the
+          sapphire-to-gold hairline on the sign-in card only. */}
 
       {/* Brand bar */}
       <header className="max-w-[460px] w-full mx-auto flex items-center justify-between gap-3 relative z-10">
@@ -261,21 +245,16 @@ export function LoginScreen({
               <Sparkles size={12} aria-hidden="true" />
               <span>Chapter-Wise Mocks · PYQs · Notes</span>
             </span>
-            <h1 className="font-display text-[32px] sm:text-[38px] font-extrabold text-[var(--rk-ink)] leading-[1.08] tracking-tight">
-              Train on the{' '}
+            <h1 className="font-display text-[32px] sm:text-[38px] font-extrabold text-[var(--rk-ink)] leading-[1.1] tracking-tight">
+              <span className="block">Train on the</span>
               <span
-                style={{
-                  background: isDark
-                    ? 'linear-gradient(120deg, #FAEAAC 0%, #E6BE73 48%, #93C5FD 100%)'
-                    : 'linear-gradient(120deg, #2557F5 0%, #B88830 100%)',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                }}
+                className="block"
+                style={{ color: isDark ? '#EBCB8B' : '#9A6B14' }}
               >
                 real exam screen.
               </span>
             </h1>
-            <p className="text-sm text-[var(--rk-muted)] leading-relaxed max-w-[380px] mx-auto">
+            <p className="text-[13px] text-[var(--rk-muted)] leading-relaxed max-w-[340px] mx-auto">
               Timed mocks with official marking, bilingual notes and a Mistake
               Vault — built for defence and aviation aspirants.
             </p>
@@ -412,7 +391,7 @@ export function LoginScreen({
               )}
 
               <div
-                className="rounded-full px-3.5 py-2 flex items-center justify-between gap-2 text-xs border"
+                className="rounded-[18px] px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs border"
                 style={{
                   backgroundColor: 'var(--rk-success-soft)',
                   borderColor: 'var(--rk-success-border)',
@@ -430,14 +409,19 @@ export function LoginScreen({
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 gap-2" aria-label="How RankVolt works">
+              <div className="grid grid-cols-3 divide-x divide-[var(--rk-border)]" aria-label="How RankVolt works">
                 {[
                   { step: '1', title: 'Sign in', sub: '30 seconds' },
                   { step: '2', title: 'Choose exam', sub: '5 exams' },
                   { step: '3', title: 'FREE mock', sub: '20 questions' },
                 ].map((s) => (
-                  <div key={s.step} className="rounded-[16px] rk-surface-sunken px-2 py-3 text-center space-y-1.5">
-                    <span className="mx-auto flex w-6 h-6 rounded-full rk-btn-primary items-center justify-center text-[11px] font-black">{s.step}</span>
+                  <div key={s.step} className="px-2 py-1 text-center space-y-1.5">
+                    <span
+                      className="mx-auto flex w-6 h-6 rounded-full items-center justify-center text-[11px] font-black"
+                      style={{ backgroundColor: '#E6BE73', color: '#171106' }}
+                    >
+                      {s.step}
+                    </span>
                     <p className="text-xs font-extrabold text-[var(--rk-ink)] leading-tight">{s.title}</p>
                     <p className="text-[10.5px] text-[var(--rk-muted)] leading-tight">{s.sub}</p>
                   </div>
