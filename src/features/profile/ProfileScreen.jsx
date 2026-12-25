@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { getPassSettings, fetchMySubscription, openRazorpayCheckout } from '../../data/passService.js';
 import { subscriptionState } from '../../core/pass.js';
+import { passExpirySummary } from '../../core/passDisplay.js';
 import { mergeEffectiveSubscription } from '../../core/growth.js';
 import { isOwnerEmail } from '../../lib/supabase.ts';
 import { fetchTestLeaderboard, fetchTestRankStats } from '../../data/rankService.js';
@@ -156,6 +157,7 @@ export function ProfileScreen({
 
   const passState = subscriptionState(mergeEffectiveSubscription(mySubscription, user.proExpiresAt));
   const passActive = passState.status === 'active' || isOwnerEmail(user.email);
+  const passSummary = passExpirySummary(passState.endsAt);
   const passMode = passSettings.mode || 'manual_upi';
 
   const handleCheckout = async (plan) => {
@@ -362,8 +364,16 @@ export function ProfileScreen({
           </div>
 
           {passActive ? (
-            <span className="pill-mint px-3 py-1 rounded-full text-xs font-extrabold">
-              Active{passState.daysLeft ? ` · ${passState.daysLeft}d left` : ''}
+            <span
+              className="pill-mint px-3 py-1 rounded-full text-[11px] font-extrabold inline-flex items-center gap-1.5"
+              title={passSummary.daysLeftLabel ? `${passSummary.headerLabel} · ${passSummary.daysLeftLabel}` : passSummary.headerLabel}
+            >
+              <span className="font-mono-num text-[10px] uppercase tracking-[0.12em]">PRO</span>
+              <span aria-hidden="true">·</span>
+              <span>{passSummary.headerLabel}</span>
+              {passSummary.daysLeft ? (
+                <span className="font-mono-num font-bold opacity-80">({passSummary.daysLeft}d)</span>
+              ) : null}
             </span>
           ) : passMode === 'free_beta' ? (
             <span className="rk-pill-gold px-3 py-1 rounded-full text-xs font-extrabold">

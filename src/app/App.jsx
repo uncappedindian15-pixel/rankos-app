@@ -41,6 +41,7 @@ import { SectionErrorBoundary } from './SectionErrorBoundary.jsx';
 import { PaywallModal } from '../features/pass/PaywallModal.jsx';
 import { PassScreen } from '../features/pass/PassScreen.jsx';
 import { PassActivatedModal } from '../features/pass/PassActivatedModal.jsx';
+import { estimatedPassEnd } from '../core/passDisplay.js';
 import { getEffectiveMarking, getTestQuestionCount } from '../core/marking.js';
 import { EXAM_CHAPTER_REGISTRY } from '../core/syllabi.js';
 import { isSubjectWisePyq, compareFullPyqs, compareSubjectWisePyqs, formatCleanTestTitle, getTestAttemptSummary, extractQuestionSubject } from '../core/examHelpers.js';
@@ -647,7 +648,7 @@ export default function App() {
   const [passSettings, setPassSettings] = useState({ mode: 'manual_upi', price3m: 99, price1y: 249, upiId: '', razorpayKeyId: '' });
   const [mySubscription, setMySubscription] = useState(null);
   const [paywallTest, setPaywallTest] = useState(null); // locked test awaiting Pass (Phase 4)
-  const [activatedPass, setActivatedPass] = useState(null); // post-payment confirmation modal
+  const [passActivation, setPassActivation] = useState(null); // Razorpay success → confirmation card
   const [passReady, setPassReady] = useState(false); // settings+subscription settled (Phase 5)
 
   useEffect(() => {
@@ -816,6 +817,21 @@ export default function App() {
     setShowConfetti(true);
     setTimeout(() => setShowConfetti(false), 2600);
   }, []);
+
+  // Razorpay verify success → crisp activation card (status + plan + exact
+  // validity), never a fleeting toast. Refreshes the subscription right after.
+  const finishPassActivation = useCallback((result, planId) => {
+    if (!result?.ok) return;
+    const resolvedPlan = result.planId || planId || 'pass_3m';
+    setPassActivation({
+      planId: resolvedPlan,
+      endsAt: result.proExpiresAt || estimatedPassEnd(resolvedPlan),
+      paymentId: result.paymentId || '',
+    });
+    setPaywallTest(null);
+    triggerConfetti();
+    void fetchMySubscription(appState.user?.uid).then(setMySubscription);
+  }, [appState.user?.uid, triggerConfetti]);
 
 
   useEffect(() => {
@@ -2306,6 +2322,9 @@ export default function App() {
               setIsAdminMode(nextAdminMode);
               if (!nextAdminMode) setActiveTab('home');
             }}
+            hasPass={hasPaidPass}
+            passEndsAt={passState.endsAt}
+            onOpenPass={() => { resetSubviewState(); setSpecialView('pass'); }}
             onOpenProfile={() => selectPrimaryTab('insights')}
             onOpenAvatarPicker={() => setShowAvatarPicker(true)}
             CharacterAvatarComponent={CharacterAvatar}
@@ -2370,6 +2389,7 @@ export default function App() {
                 isOwnerBypass={isOwnerBypass}
                 daysLeft={passState.daysLeft || 0}
                 endsAt={passState.endsAt || null}
+                passEndsAt={passState.endsAt || null}
                 referredByCode={appState.user?.referredByCode || null}
                 onBack={() => setSpecialView(null)}
                 onCheckout={(plan, opts = {}) => {
@@ -2387,13 +2407,7 @@ export default function App() {
                     },
                   }).then((result) => {
                     if (result.ok) {
-                      setActivatedPass({
-                        planId: plan,
-                        proExpiresAt: result.proExpiresAt || null,
-                        paymentId: result.paymentId || '',
-                        orderId: result.orderId || '',
-                      });
-                      void fetchMySubscription(appState.user?.uid).then(setMySubscription);
+                      finishPassActivation(result, plan);
                     } else if (result.reason === 'not_configured') showToast('Online checkout opens soon — founding prices locked.', 'info');
                     else if (result.reason === 'invalid_code') showToast('That code is no longer valid — remove it and try again.', 'info');
                     else if (result.reason === 'dismissed') showToast('Checkout cancelled — no charge made.', 'info');
@@ -3158,6 +3172,8 @@ export default function App() {
         testTitle={paywallTest ? (paywallTest.title || 'PRO paper') : null}
         test={paywallTest}
         settings={passSettings}
+        hasPass={hasPaidPass}
+        passEndsAt={passState.endsAt}
         onViewPass={() => { setPaywallTest(null); setSpecialView('pass'); }}
         onClose={() => setPaywallTest(null)}
         showToast={showToast}
@@ -3176,14 +3192,7 @@ export default function App() {
             },
           }).then((res) => {
             if (res.ok) {
-              setPaywallTest(null);
-              setActivatedPass({
-                planId: plan,
-                proExpiresAt: res.proExpiresAt || null,
-                paymentId: res.paymentId || '',
-                orderId: res.orderId || '',
-              });
-              void fetchMySubscription(appState.user?.uid).then(setMySubscription);
+              finishPassActivation(res, plan);
             } else if (res.reason === 'not_configured') showToast('Online checkout opens soon — founding prices locked.', 'info');
             else if (res.reason === 'invalid_code') showToast('That code is no longer valid — please open the Pass page to continue.', 'info');
             else if (res.reason === 'dismissed') showToast('Checkout cancelled — no charge made.', 'info');
@@ -3192,12 +3201,16 @@ export default function App() {
           });
         }}
       />
+
+      {/* POST-PAYMENT CONFIRMATION — crisp activation card, not a toast */}
       <PassActivatedModal
-        pass={activatedPass}
-        onClose={() => {
-          setActivatedPass(null);
+        activation={passActivation}
+        onStartStudying={() => {
+          setPassActivation(null);
           setPaywallTest(null);
-          if (specialView === 'pass') setSpecialView(null);
+          resetSubviewState();
+          setActiveTab('home');
+          showToast('RankVolt Pass active — every chapter, mock and note is unlocked.', 'success');
         }}
       />
 

@@ -10,6 +10,7 @@ import { computeDiscountedPrice, normalizeGrowthCode } from '../../core/growth.j
 import { readStoredReferral } from '../../services/attribution.js';
 import { validatePromoCode as defaultValidatePromoCode } from '../../data/growthService.js';
 import { loadRazorpayCheckout } from '../../data/razorpayClient.js';
+import { passExpirySummary } from '../../core/passDisplay.js';
 import { ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, UltraRankEmblem } from '../../ultra/motion.jsx';
 import { TiltSpotlightCard } from '../../ultra/WarPrimitives.jsx';
 import { playTick, playChime, playSuccess } from '../../shared/sound.js';
@@ -44,12 +45,18 @@ export function PassScreen({
   isOwnerBypass = false,
   daysLeft = 0,
   endsAt = null,
+  passEndsAt = null,
   referredByCode = null,
   initialPromoCode = null,
   validatePromoCodeFn = defaultValidatePromoCode,
 }) {
   const basePrice3m = settings?.price3m || 99;
   const basePrice1y = settings?.price1y || 249;
+  // Paid students keep seeing access truth: days left + the exact expiry date.
+  const passSummary = hasPass ? passExpirySummary(passEndsAt) : null;
+  const activeDaysLeft = passSummary?.daysLeft || daysLeft || 0;
+  const extendLabel3m = hasPass ? 'Extend +3 Months' : 'Choose 3 Months';
+  const extendLabel1y = hasPass ? 'Extend +1 Year' : 'Choose 1 Year';
 
   const [selectedPlan, setSelectedPlan] = useState('pass_1y');
   const [checkingOutPlan, setCheckingOutPlan] = useState(null);
@@ -290,10 +297,11 @@ export function PassScreen({
                   color: '#A7F3D0',
                 }}
               >
-                <span className="text-xs sm:text-sm font-extrabold inline-flex items-center gap-2">
-                  <ShieldCheck size={15} /> Active Pass
-                  {daysLeft ? ` • ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left` : ''}
-                  {validTillLabel ? ` • Valid till ${validTillLabel}` : ''}
+                <span className="text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 break-words">
+                  <ShieldCheck size={15} className="shrink-0" />
+                  {['Active Pass', activeDaysLeft ? `${activeDaysLeft} day${activeDaysLeft === 1 ? '' : 's'} left` : '', (passSummary?.validTill || validTillLabel) ? `Valid till ${passSummary?.validTill || validTillLabel}` : '']
+                    .filter(Boolean)
+                    .join(' • ')}
                 </span>
                 <span className="text-[10px] font-mono-num font-bold tracking-wider">ALL 5 EXAMS UNLOCKED</span>
               </div>
@@ -423,7 +431,7 @@ export function PassScreen({
                       <span>Opening secure checkout...</span>
                     </span>
                   ) : (
-                    <span>{hasPass ? 'Extend +3 Months' : 'Choose 3 Months'}</span>
+                    <span>{extendLabel3m}</span>
                   )}
                   {checkingOutPlan === 'pass_3m' ? null : <ArrowRight size={14} />}
                 </span>
@@ -480,7 +488,7 @@ export function PassScreen({
                       <span>Opening secure checkout...</span>
                     </span>
                   ) : (
-                    <span>{hasPass ? 'Extend +1 Year' : 'Choose 1 Year'}</span>
+                    <span>{extendLabel1y}</span>
                   )}
                   {checkingOutPlan === 'pass_1y' ? null : <ArrowRight size={14} />}
                 </span>

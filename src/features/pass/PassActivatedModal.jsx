@@ -1,144 +1,130 @@
 /**
- * RankVolt Pass — Post-Payment Celebratory Confirmation Modal.
- * Shown immediately after /api/razorpay/verify succeeds so paid users get
- * unmistakable confirmation of their activated plan, exact expiry date, and
- * remaining days before jumping back into studying.
+ * RankVolt — Post-payment Pass activation confirmation (Sapphire & Gold).
+ *
+ * Shown the moment `/api/razorpay/verify` succeeds: a crisp celebratory card
+ * (not a fleeting toast) with the activation status, plan name, exact validity
+ * date, days left, and a single "Start Studying" CTA that closes the paywall
+ * and drops the student back into the unlocked experience.
  */
-import { useEffect } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
-import { CheckCircle2, Crown, Sparkles, ArrowRight } from 'lucide-react';
-import { formatPassExpiry } from '../../core/pass.js';
-import { playSuccess, playTick } from '../../shared/sound.js';
+import { Crown, ShieldCheck, CalendarDays, ArrowRight, Sparkles, Check } from 'lucide-react';
+import { passExpirySummary, passPlanDetails } from '../../core/passDisplay.js';
+import { playTick } from '../../shared/sound.js';
 
-function daysRemainingFrom(iso) {
-  if (!iso) return 0;
-  const endMs = new Date(iso).getTime();
-  if (!Number.isFinite(endMs)) return 0;
-  return Math.max(0, Math.ceil((endMs - Date.now()) / 86_400_000));
-}
-
-export function PassActivatedModal({ pass, onClose }) {
-  const isOpen = Boolean(pass);
-  const planId = pass?.planId || pass?.plan || 'pass_3m';
-  const planName = planId === 'pass_1y'
-    ? '1-Year RankVolt Pass (365 Days)'
-    : '3-Month RankVolt Pass (90 Days)';
-  const validTill = formatPassExpiry(pass?.proExpiresAt);
-  const daysLeft = daysRemainingFrom(pass?.proExpiresAt);
-  const referenceId = pass?.paymentId || pass?.orderId || '';
-
-  useEffect(() => {
-    if (!isOpen) return undefined;
-    playSuccess();
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') onClose?.();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
+export function PassActivatedModal({ activation, onStartStudying }) {
+  const open = Boolean(activation);
+  const plan = passPlanDetails(activation?.planId);
+  const summary = passExpirySummary(activation?.endsAt);
 
   return (
     <AnimatePresence>
-      {isOpen ? (
+      {open ? (
         <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[80] bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
+          className="fixed inset-0 z-[80] bg-black/72 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
-          aria-label="RankVolt Pass Activated"
+          aria-labelledby="rv-pass-activated-title"
+          aria-describedby="rv-pass-activated-validity"
         >
-          <button
-            type="button"
-            aria-label="Close confirmation"
-            onClick={() => { playTick(); onClose?.(); }}
-            className="absolute inset-0 w-full h-full cursor-default"
-          />
           <m.div
-            initial={{ opacity: 0, scale: 0.92, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 12 }}
-            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-            className="relative rk-foil-slab w-full max-w-sm rounded-[28px] p-6 sm:p-7 text-center space-y-5 border"
+            initial={{ opacity: 0, y: 30, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.98 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+            className="rk-foil-slab relative w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-6 space-y-4 overflow-hidden"
             style={{
-              background:
-                'radial-gradient(ellipse 80% 55% at 50% 0%, rgba(230,190,115,0.22) 0%, transparent 60%), linear-gradient(160deg, #0B1221 0%, #0F1A34 55%, #070A12 100%)',
-              borderColor: 'rgba(230,190,115,0.48)',
+              backgroundColor: '#080C17',
               color: '#FAF8F4',
+              borderColor: 'rgba(230,190,115,0.42)',
             }}
           >
-            {/* Celebratory Crest */}
-            <div className="relative mx-auto w-16 h-16 flex items-center justify-center">
+            {/* Top champagne hairline + soft gold glow */}
+            <span
+              aria-hidden="true"
+              className="absolute top-0 left-8 right-8 h-[1px] pointer-events-none"
+              style={{ background: 'linear-gradient(90deg, transparent, rgba(250,234,172,0.7), transparent)' }}
+            />
+            <span
+              aria-hidden="true"
+              className="absolute -top-24 -right-16 w-56 h-56 rounded-full pointer-events-none"
+              style={{ background: 'radial-gradient(circle, rgba(230,190,115,0.22) 0%, transparent 70%)' }}
+            />
+
+            {/* Status */}
+            <div className="relative flex items-center gap-3">
               <span
-                className="w-16 h-16 rounded-full flex items-center justify-center border-2 shadow-xl"
+                className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border"
                 style={{
-                  background: 'linear-gradient(135deg, rgba(230,190,115,0.26), rgba(16,185,129,0.2))',
-                  borderColor: '#E6BE73',
+                  background: 'linear-gradient(145deg, rgba(230,190,115,0.28), rgba(37,87,245,0.16))',
+                  borderColor: 'rgba(230,190,115,0.52)',
                   color: '#FAEAAC',
                 }}
               >
-                <Crown size={30} aria-hidden="true" />
+                <Crown size={22} aria-hidden="true" />
               </span>
-              <span
-                className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full flex items-center justify-center border-2 border-[#0B1221]"
-                style={{ backgroundColor: '#10B981', color: '#FFFFFF' }}
-              >
-                <CheckCircle2 size={16} aria-hidden="true" />
-              </span>
+              <div className="min-w-0">
+                <p className="text-[10px] font-mono-num font-extrabold uppercase tracking-[0.18em] text-[#A7F3D0] inline-flex items-center gap-1">
+                  <Check size={11} aria-hidden="true" /> Payment verified
+                </p>
+                <h2
+                  id="rv-pass-activated-title"
+                  className="font-display text-xl font-extrabold text-white leading-tight"
+                >
+                  RankVolt Pass Activated
+                </h2>
+              </div>
             </div>
 
-            <div className="space-y-1.5">
-              <span className="inline-flex items-center gap-1 text-[10px] font-mono-num font-extrabold uppercase tracking-[0.2em] text-[#FAEAAC]">
-                <Sparkles size={11} aria-hidden="true" /> PAYMENT VERIFIED
-              </span>
-              <h2 className="font-display text-2xl font-extrabold text-white leading-tight">
-                RankVolt Pass Unlocked
-              </h2>
-              <p className="text-xs font-semibold text-[#C3CBE0]">
-                {planName}
-              </p>
-            </div>
-
-            {/* Validity Pill */}
+            {/* Plan + exact validity */}
             <div
-              className="rounded-2xl px-4 py-3.5 border space-y-1"
+              className="relative rounded-2xl p-4 space-y-3 border"
               style={{
-                backgroundColor: 'rgba(16,185,129,0.12)',
-                borderColor: 'rgba(52,211,153,0.38)',
+                backgroundColor: 'rgba(16,185,129,0.10)',
+                borderColor: 'rgba(52,211,153,0.34)',
               }}
             >
-              <p className="text-sm font-extrabold text-[#A7F3D0]">
-                {validTill ? `Valid till ${validTill}` : 'Active immediately'}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-sm font-extrabold text-white inline-flex items-center gap-1.5">
+                  <ShieldCheck size={15} className="text-[#6EE7B7]" aria-hidden="true" />
+                  {plan.label}
+                </span>
+                <span
+                  className="px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-black uppercase tracking-[0.12em]"
+                  style={{ background: 'linear-gradient(135deg, #FFF0C2 0%, #E6BE73 100%)', color: '#07090F' }}
+                >
+                  PRO
+                </span>
+              </div>
+              <div id="rv-pass-activated-validity" className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="text-sm font-extrabold text-[#A7F3D0] inline-flex items-center gap-1.5">
+                  <CalendarDays size={14} aria-hidden="true" />
+                  {summary.statusLabel}
+                </span>
+                <span className="text-xs font-bold text-[#C3CBE0]">
+                  {summary.daysLeftLabel || 'Active now'}
+                </span>
+              </div>
+              <p className="text-[11px] font-semibold text-[#9BA5BA] leading-relaxed">
+                All 5 exams unlocked — chapter-wise mocks, full mocks, PYQ vault, notes &amp; flashcards.
               </p>
-              {daysLeft > 0 ? (
-                <p className="text-xs font-mono-num font-bold text-white/90">
-                  {daysLeft} {daysLeft === 1 ? 'day' : 'days'} left · All 5 exams unlocked
-                </p>
-              ) : (
-                <p className="text-xs font-semibold text-white/85">
-                  All 5 exams, mocks, PYQs &amp; notes unlocked
-                </p>
-              )}
-              {referenceId ? (
-                <p className="text-[10.5px] font-mono-num text-[#9FB2D3] pt-1 break-all">
-                  Ref: {referenceId}
-                </p>
-              ) : null}
             </div>
 
+            {/* Primary CTA */}
             <button
               type="button"
-              onClick={() => { playTick(); onClose?.(); }}
-              className="w-full min-h-[48px] rounded-full text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-xl transition-transform active:scale-[0.98]"
-              style={{
-                background: 'linear-gradient(135deg, #FFF0C2 0%, #E6BE73 100%)',
-                color: '#07090F',
-              }}
+              onClick={() => { playTick(); onStartStudying?.(); }}
+              className="w-full min-h-[50px] rounded-full text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-xl"
+              style={{ background: 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)', color: '#07090F' }}
             >
-              <span>Start Practicing</span>
-              <ArrowRight size={16} aria-hidden="true" />
+              Start Studying <ArrowRight size={16} aria-hidden="true" />
             </button>
+
+            <p className="text-[10.5px] font-semibold text-center text-[#8E9BB5] inline-flex items-center justify-center gap-1.5 w-full">
+              <Sparkles size={11} aria-hidden="true" /> One-time payment · Zero AutoPay · Extend anytime
+            </p>
           </m.div>
         </m.div>
       ) : null}
