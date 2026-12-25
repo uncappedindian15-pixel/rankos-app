@@ -46,7 +46,7 @@ export function MonogramAvatar({ name, size = 40, className = '' }) {
   return (
     <span
       className={`rk-monogram ${className}`}
-      style={{ width: size, height: size, fontSize }}
+      style={{ width: size, height: size, aspectRatio: '1 / 1', fontSize }}
       aria-hidden="true"
     >
       {initials}
@@ -82,17 +82,24 @@ export function CharacterAvatar({
   const avatar = findCharacterAvatar(avatarId);
   const radiusClass = shape === 'rounded' ? 'rounded-[20px]' : 'rounded-full';
 
+  // Deep-fix (25 Dec owner report): the old frame had a 2px accent-coloured
+  // border plus a downward-offset coloured glow shadow — at 36px that read as
+  // a thick OVAL halo around the character, on top of the TopBar button ring.
+  // Now: one clean frame only — perfect aspect-square circle, a hairline
+  // neutral edge, and no glow/shadow at all, so nothing can look oval.
   return (
     <span
-      className={`inline-flex items-center justify-center ${radiusClass} overflow-hidden shrink-0 select-none relative ${className}`}
+      className={`inline-flex items-center justify-center aspect-square ${radiusClass} overflow-hidden shrink-0 select-none relative ${className}`}
       style={{
         width: size,
         height: size,
+        aspectRatio: '1 / 1',
         background: `radial-gradient(circle at 50% 30%, ${avatar.accent}45 0%, ${avatar.bg} 74%)`,
-        border: `2px solid ${avatar.accent}95`,
-        boxShadow: `inset 0 1px 0 rgba(255,255,255,0.28), 0 8px 20px -8px ${avatar.accent}70`,
+        border: '1px solid rgba(255,255,255,0.22)',
+        boxShadow: 'none',
       }}
       title={`${avatar.name} — ${avatar.title}`}
+      data-rankvolt-avatar={avatar.id}
     >
       <img
         src={avatar.img}
@@ -100,8 +107,9 @@ export function CharacterAvatar({
         width={size}
         height={size}
         decoding="async"
+        draggable={false}
         onError={() => setFailed(true)}
-        className="w-full h-full object-cover object-[50%_18%] scale-[1.15] brightness-[1.06] contrast-[1.04]"
+        className="block w-full h-full object-cover object-[50%_18%] scale-[1.15] brightness-[1.06] contrast-[1.04]"
       />
     </span>
   );

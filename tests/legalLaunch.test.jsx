@@ -141,3 +141,30 @@ describe('leaderboard empty state (audit fix)', () => {
     expect(document.body.textContent).not.toMatch(/defend the crown/i);
   });
 });
+
+describe('brand first screen (link-open landing)', () => {
+  it('opens with the clean RankVolt brand hero and compact exam chips, no stock hero art or jargon rings', () => {
+    const { container } = render(
+      <LoginScreen
+        isDark={false}
+        googleClientId=""
+        onGoogleSignIn={() => {}}
+        signingIn={false}
+        authError=""
+        onOpenLegal={() => {}}
+        canInstall
+        isInstalledPwa={false}
+        onInstallApp={() => {}}
+      />
+    );
+    expect(screen.getByText(/real exam screen\./i)).toBeTruthy();
+    expect(screen.getByText(/Sign in to RankVolt/i)).toBeTruthy();
+    expect(screen.getByText('AAI ATC')).toBeTruthy();
+    expect(screen.getByText('AFCAT')).toBeTruthy();
+    expect(screen.getByText('NDA')).toBeTruthy();
+    // Old messy first screen markers must be gone.
+    expect(document.body.textContent).not.toMatch(/Officer Exam OS/i);
+    expect(document.body.textContent).not.toMatch(/live rank telemetry/i);
+    expect(container.querySelector('img[src*="nova-warrior"]')).toBeNull();
+  });
+});

@@ -373,6 +373,40 @@ describe('Pass 10 Ultra Pro Max Design & Arcade Suite on RankVolt', () => {
     expect(onOpenProfile).toHaveBeenCalledTimes(1);
   });
 
+  it('TopBar avatar is a single perfect circle — no double ring, no oval glow frame (deep-fix)', () => {
+    render(
+      wrap(
+        <TopBar
+          appState={{ user: { displayName: 'Aarav Singh' }, xp: 10, avatarId: 'sky_fox' }}
+          targetExam={EXAMS[0]}
+          activeTab="home"
+          uiLang="en"
+          onOpenProfile={vi.fn()}
+          onToggleUiLang={vi.fn()}
+          onToggleTheme={vi.fn()}
+        />
+      )
+    );
+    const btn = screen.getByRole('button', { name: /Open full profile/i });
+    // Fixed square box + clipped circle — mathematically cannot render oval.
+    expect(btn.className).toMatch(/w-10 h-10/);
+    expect(btn.className).toMatch(/aspect-square/);
+    expect(btn.className).toMatch(/overflow-hidden/);
+    expect(btn.className).toMatch(/rounded-full/);
+    // No second ring around it any more (no padding spacer, no border, no bg plate).
+    expect(btn.className).not.toMatch(/p-\[2px\]/);
+    expect(btn.className).not.toMatch(/border-\[/);
+    expect(btn.style.boxShadow).not.toMatch(/rgba\(230,\s*190,\s*115/);
+    // The avatar frame itself: hairline neutral edge, zero glow shadow.
+    const frame = btn.querySelector('[data-rankvolt-avatar]');
+    expect(frame).toBeTruthy();
+    expect(frame.style.aspectRatio).toContain('1 / 1');
+    expect(frame.style.boxShadow).toBe('none');
+    expect(frame.style.borderTopWidth).toBe('1px');
+    // sky_fox accent is #3B7BFF — it must not be used as a ring colour again.
+    expect(frame.style.borderTopColor).not.toMatch(/59, 123, 255|#3b7bff/i);
+  });
+
   it('Scoped Hindi content localizes subjects and chapters only when contentLang is hi', () => {
     expect(localizeSubject('Physics', 'en')).toBe('Physics');
     expect(localizeSubject('Physics', 'hi')).toBe('भौतिक विज्ञान');
