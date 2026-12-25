@@ -15,6 +15,7 @@ import {
   UltraConfirmModal,
 } from '../ultra/CollectorOverlays.jsx';
 import { isSoundMuted, toggleSoundMuted, playTick, playChime, playSoftTap } from '../shared/sound.js';
+import { passExpirySummary } from '../core/passDisplay.js';
 
 const DEFAULT_NAV_TABS = [
   { id: 'home', label: 'Home', hi: 'होम', icon: Home },
@@ -252,6 +253,8 @@ export function TopBar({
   isOwner = false,
   isDark = false,
   uiLang = 'en',
+  hasPass = false,
+  passEndsAt = null,
   onOpenDrawer,
   onOpenTargetPicker,
   onOpenSearch,
@@ -260,6 +263,7 @@ export function TopBar({
   onToggleTheme,
   onToggleAdmin,
   onOpenProfile,
+  onOpenPass,
   onOpenAvatarPicker,
   canInstall = false,
   onInstallApp,
@@ -269,6 +273,8 @@ export function TopBar({
   const user = appState?.user || {};
   const avatarId = resolveCharacterAvatarId(appState?.avatarId);
   const displayName = user.displayName || user.name || user.firstName || 'Aspirant';
+  // Subtle PRO / Pass Active badge — exact expiry, no paywall round trip.
+  const passBadge = hasPass ? passExpirySummary(passEndsAt) : null;
   const compactExamName = targetExam?.shortName
     || String(targetExam?.name || 'Select exam').replace(/\s*\([^)]*\)\s*/g, '').trim();
 
@@ -340,8 +346,30 @@ export function TopBar({
           </m.button>
         </div>
 
-        {/* Right cluster: Live XP Gold Pill + Search + Sound + Lang + Theme + Owner Studio + 3D Avatar */}
+        {/* Right cluster: PRO Badge + Live XP Gold Pill + Search + Sound + Lang + Theme + Owner Studio + 3D Avatar */}
         <div className="flex items-center gap-1.5 shrink-0">
+          {passBadge && (
+            <m.button
+              type="button"
+              whileTap={{ scale: 0.94 }}
+              onClick={() => { playTick(); onOpenPass?.(); }}
+              title={`RankVolt Pass · ${passBadge.headerLabel} · ${passBadge.daysLeftLabel}`}
+              aria-label={`RankVolt Pass active, ${passBadge.headerLabel}`}
+              className="hidden sm:inline-flex items-center gap-1 h-9 px-2.5 rounded-full border text-[10px] font-mono-num font-black uppercase tracking-[0.12em] shrink-0"
+              style={{
+                backgroundColor: isDark ? 'rgba(16,185,129,0.16)' : 'rgba(12,148,104,0.10)',
+                borderColor: isDark ? 'rgba(52,211,153,0.42)' : 'rgba(12,148,104,0.32)',
+                color: isDark ? '#A7F3D0' : '#0C7A52',
+              }}
+            >
+              <ShieldCheck size={12} aria-hidden="true" />
+              <span>PRO</span>
+              <span className="hidden md:inline normal-case font-bold tracking-normal text-[10.5px]">
+                · {passBadge.headerLabel}
+              </span>
+            </m.button>
+          )}
+
           {onOpenLeaderboard && (
             <m.button
               type="button"

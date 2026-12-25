@@ -9,14 +9,28 @@ import { m, AnimatePresence } from 'framer-motion';
 import { Lock, ShieldCheck, X, Copy, Check, Eye, ArrowRight, Crown, Sparkles } from 'lucide-react';
 import { playTick, playSuccess, playChime } from '../../shared/sound.js';
 import { getBilingualText } from '../../shared/content.jsx';
+import { passExpirySummary } from '../../core/passDisplay.js';
 
-export function PaywallModal({ testTitle, test, settings, onClose, onPayOnline, onViewPass, showToast }) {
+export function PaywallModal({
+  testTitle,
+  test,
+  settings,
+  onClose,
+  onPayOnline,
+  onViewPass,
+  showToast,
+  hasPass = false,
+  passEndsAt = null,
+}) {
   const [copied, setCopied] = useState(false);
   const [showTaste, setShowTaste] = useState(false);
   const mode = settings?.mode || 'manual_upi';
   const price3m = settings?.price3m || 99;
   const price1y = settings?.price1y || 249;
   const upiId = settings?.upiId || '';
+  // Paid students who somehow land on the paywall still see exactly how long
+  // their access has left, instead of a misleading "unlock" promise.
+  const passSummary = hasPass ? passExpirySummary(passEndsAt) : null;
   const contentType = String(test?.content_type || '').toLowerCase();
   const tasteLabel = contentType === 'note' ? 'CHAPTER NOTES PREVIEW'
     : contentType === 'deck' ? 'FLASHCARD TASTE'
@@ -96,6 +110,27 @@ export function PaywallModal({ testTitle, test, settings, onClose, onPayOnline, 
               “<strong className="text-white">{testTitle}</strong>” is part of <strong className="text-[#FAEAAC]">RankVolt Pass</strong>. One pass unlocks all 5 exams — AAI JE ATC · AFCAT · ICG AC · CDS · NDA.
             </p>
 
+            {/* Active Pass banner — days left AND exact expiry date */}
+            {passSummary ? (
+              <div
+                role="status"
+                className="rounded-2xl px-3.5 py-2.5 border flex flex-wrap items-center justify-between gap-2"
+                style={{
+                  backgroundColor: 'rgba(16,185,129,0.14)',
+                  borderColor: 'rgba(52,211,153,0.38)',
+                  color: '#A7F3D0',
+                }}
+              >
+                <span className="text-[11.5px] font-extrabold inline-flex items-center gap-1.5">
+                  <ShieldCheck size={14} aria-hidden="true" />
+                  {passSummary.bannerLabel}
+                </span>
+                <span className="text-[9.5px] font-mono-num font-bold uppercase tracking-[0.14em] text-[#6EE7B7]">
+                  Buying again extends it
+                </span>
+              </div>
+            ) : null}
+
             {/* 1-Tap Content Taste Preview */}
             <button
               type="button"
@@ -171,7 +206,7 @@ export function PaywallModal({ testTitle, test, settings, onClose, onPayOnline, 
                 color: '#07090F',
               }}
             >
-              See RankVolt Pass to unlock <ArrowRight size={15} />
+              See RankVolt Pass to {hasPass ? 'extend' : 'unlock'} <ArrowRight size={15} />
             </button>
 
             {mode === 'razorpay' ? (

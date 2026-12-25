@@ -8,6 +8,7 @@ import { EXAMS } from '../../core/exams.js';
 import { computeDiscountedPrice, normalizeGrowthCode } from '../../core/growth.js';
 import { readStoredReferral } from '../../services/attribution.js';
 import { validatePromoCode as defaultValidatePromoCode } from '../../data/growthService.js';
+import { passExpirySummary } from '../../core/passDisplay.js';
 import { ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, UltraRankEmblem } from '../../ultra/motion.jsx';
 import { TiltSpotlightCard } from '../../ultra/WarPrimitives.jsx';
 import { playTick, playChime, playSuccess } from '../../shared/sound.js';
@@ -41,12 +42,18 @@ export function PassScreen({
   hasPass = false,
   isOwnerBypass = false,
   daysLeft = 0,
+  passEndsAt = null,
   referredByCode = null,
   initialPromoCode = null,
   validatePromoCodeFn = defaultValidatePromoCode,
 }) {
   const basePrice3m = settings?.price3m || 99;
   const basePrice1y = settings?.price1y || 249;
+  // Paid students keep seeing access truth: days left + the exact expiry date.
+  const passSummary = hasPass ? passExpirySummary(passEndsAt) : null;
+  const activeDaysLeft = passSummary?.daysLeft || daysLeft || 0;
+  const extendLabel3m = hasPass ? 'Extend +3 Months' : 'Choose 3 Months';
+  const extendLabel1y = hasPass ? 'Extend +1 Year' : 'Choose 1 Year';
 
   const [selectedPlan, setSelectedPlan] = useState('pass_1y');
   const [manualPlan, setManualPlan] = useState(null);
@@ -238,8 +245,11 @@ export function PassScreen({
                   color: '#A7F3D0',
                 }}
               >
-                <span className="text-xs sm:text-sm font-extrabold inline-flex items-center gap-2">
-                  <ShieldCheck size={15} /> Active Pass{daysLeft ? ` · ${daysLeft} days left` : ''}
+                <span className="text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 break-words">
+                  <ShieldCheck size={15} className="shrink-0" />
+                  {['Active Pass', activeDaysLeft ? `${activeDaysLeft} day${activeDaysLeft === 1 ? '' : 's'} left` : '', passSummary?.validTill ? `Valid till ${passSummary.validTill}` : '']
+                    .filter(Boolean)
+                    .join(' • ')}
                 </span>
                 <span className="text-[10px] font-mono-num font-bold tracking-wider">ALL 5 EXAMS UNLOCKED</span>
               </div>
@@ -360,7 +370,7 @@ export function PassScreen({
                   </div>
                 </div>
                 <span className="inline-flex items-center justify-between w-full pt-2.5 border-t border-white/10 text-xs font-extrabold text-[#93C5FD]">
-                  <span>Choose 3 Months</span>
+                  <span>{extendLabel3m}</span>
                   <ArrowRight size={14} />
                 </span>
               </m.button>
@@ -407,7 +417,7 @@ export function PassScreen({
                   </div>
                 </div>
                 <span className="inline-flex items-center justify-between w-full pt-2.5 border-t border-[#E6BE73]/28 text-xs font-extrabold text-[#FAEAAC]">
-                  <span>Choose 1 Year</span>
+                  <span>{extendLabel1y}</span>
                   <ArrowRight size={14} />
                 </span>
               </m.button>

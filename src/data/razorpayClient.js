@@ -10,6 +10,13 @@
  * browser closes mid-flow the Pass still activates server-side.
  */
 import { getSupabase } from '../lib/supabase.ts';
+import {
+  PASS_BRAND,
+  isCheckoutHash,
+  passPlanDetails,
+  resolveCheckoutPrefill,
+  resolveRazorpayImage,
+} from '../core/passDisplay.js';
 
 const PLANS = {
   pass_3m: { label: 'RankVolt Pass — 3 Months', months: 3 },
@@ -50,6 +57,39 @@ async function authHeader() {
   }
 }
 
+/** The authenticated Supabase user (session only — never a network round trip). */
+async function currentAuthUser() {
+  try {
+    const client = getSupabase();
+    if (!client) return null;
+    const { data } = await client.auth.getSession();
+    return data?.session?.user || null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Remove a leftover `#r1` / `#r2` hardware-back hash once Razorpay closes.
+ * replaceState only — the page never reloads and no history entry is added,
+ * so Android back still walks the shell stack correctly.
+ */
+export function clearCheckoutHash() {
+  if (typeof window === 'undefined' || !window.history?.replaceState) return;
+  try {
+    const { pathname, search, hash } = window.location;
+    if (!isCheckoutHash(hash)) return;
+    const currentState = window.history.state || {};
+    window.history.replaceState(
+      { ...currentState, rankvoltRoute: true },
+      '',
+      `${pathname}${search}`
+    );
+  } catch {
+    // Embedded browsers can block history access — the hash is cosmetic only.
+  }
+}
+
 async function postJson(path, payload, { withAuth = true } = {}) {
   const res = await fetch(path, {
     method: 'POST',
@@ -83,6 +123,11 @@ export function validateCodeOnServer({ code, planId }) {
  *
  * Amounts fed to checkout always come from the server order response —
  * never from client state (discount math lives on the server).
+ *
+ * Branding: the modal carries RankVolt's Dark Navy + Golden Yellow identity
+ * (name, plan description, absolute brand-icon URL, theme colour) and the
+ * prefill comes from the authenticated Supabase user — `contact` is passed
+ * only when a real saved phone number exists.
  */
 export async function buyPassWithRazorpay({ planId, code = '', buyer = {}, onVerifying } = {}) {
   const plan = PLANS[planId];
@@ -100,11 +145,25 @@ export async function buyPassWithRazorpay({ planId, code = '', buyer = {}, onVer
   const Razorpay = await loadRazorpayCheckout();
   if (!Razorpay) throw Object.assign(new Error('checkout_load_failed'), { code: 'checkout_load_failed' });
 
+  const planDetails = passPlanDetails(planId);
+  const sessionUser = await currentAuthUser();
+  const prefill = resolveCheckoutPrefill({
+    ...(sessionUser || {}),
+    displayName: buyer.displayName || buyer.name || '',
+    email: buyer.email || sessionUser?.email || '',
+    // Phone is only ever taken from a real saved number — never invented.
+    phone: buyer.phone || buyer.contact || sessionUser?.phone || '',
+  });
+  const brandImage = resolveRazorpayImage(
+    typeof window !== 'undefined' ? window.location.origin : ''
+  );
+
   return new Promise((resolve, reject) => {
     let settled = false;
     const fail = (err) => {
       if (settled) return;
       settled = true;
+      clearCheckoutHash();
       reject(err);
     };
 
@@ -113,14 +172,15 @@ export async function buyPassWithRazorpay({ planId, code = '', buyer = {}, onVer
       amount: order.amount,
       currency: order.currency || 'INR',
       order_id: order.order_id,
-      name: 'RankVolt',
-      description: plan.label,
-      prefill: {
-        name: buyer.name || '',
-        email: buyer.email || '',
-        contact: buyer.contact || '',
+      name: PASS_BRAND.name,
+      description: planDetails.checkoutDescription,
+      image: brandImage,
+      prefill,
+      notes: { plan_id: planDetails.planId },
+      theme: {
+        color: PASS_BRAND.themeColor,
+        backdrop_color: PASS_BRAND.backdropColor,
       },
-      theme: { color: '#E8590C' },
       handler: async (response) => {
         try {
           onVerifying?.(true);
@@ -131,6 +191,7 @@ export async function buyPassWithRazorpay({ planId, code = '', buyer = {}, onVer
           });
           if (settled) return;
           settled = true;
+          clearCheckoutHash();
           resolve({
             ok: true,
             planId,

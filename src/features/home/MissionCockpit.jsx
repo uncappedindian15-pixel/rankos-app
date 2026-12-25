@@ -14,6 +14,7 @@ import {
   ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, AnimatedNumber
 } from '../../ultra/motion.jsx';
 import { getLocalDateKey } from '../../shared/testUtils.js';
+import { passExpirySummary } from '../../core/passDisplay.js';
 import { playTick, playChime, playSuccess, playSoftTap } from '../../shared/sound.js';
 
 const WEEK_LABELS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -132,6 +133,7 @@ export function MissionCockpit({
   uiLang = 'en',
   hasPass = false,
   passDaysLeft = 0,
+  passEndsAt = null,
   passSettings,
   onOpenExam,
   onOpenTool,
@@ -149,6 +151,8 @@ export function MissionCockpit({
   onDiscardUnfinished,
 }) {
   const [newTargetText, setNewTargetText] = useState('');
+  // Paid students see their live Pass + exact expiry right on the Home header.
+  const passBadge = hasPass ? passExpirySummary(passEndsAt) : null;
 
   const user = appState?.user || {};
   const firstName = useMemo(() => {
@@ -412,6 +416,24 @@ export function MissionCockpit({
             >
               {examDateInfo.label}
             </span>
+            {passBadge && (
+              <button
+                type="button"
+                onClick={() => { playTick(); onOpenPass?.(); }}
+                aria-label={`RankVolt Pass active, ${passBadge.headerLabel}`}
+                title={`RankVolt Pass · ${passBadge.headerLabel} · ${passBadge.daysLeftLabel}`}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono-num font-black uppercase tracking-[0.10em] border shrink-0"
+                style={{
+                  backgroundColor: 'rgba(12,148,104,0.12)',
+                  borderColor: 'rgba(12,148,104,0.34)',
+                  color: isDark ? '#A7F3D0' : '#0C7A52',
+                }}
+              >
+                <ShieldCheck size={10} aria-hidden="true" />
+                <span>PRO</span>
+                <span className="normal-case font-bold tracking-normal">· {passBadge.headerLabel}</span>
+              </button>
+            )}
           </p>
         </div>
 
