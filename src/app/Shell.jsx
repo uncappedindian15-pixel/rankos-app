@@ -271,7 +271,6 @@ export function TopBar({
   const displayName = user.displayName || user.name || user.firstName || 'Aspirant';
   const compactExamName = targetExam?.shortName
     || String(targetExam?.name || 'Select exam').replace(/\s*\([^)]*\)\s*/g, '').trim();
-  const isProfileOpen = activeTab === 'insights';
 
   const handleAvatarClick = () => {
     playTick();
@@ -442,17 +441,8 @@ export function TopBar({
             onClick={handleAvatarClick}
             aria-label="Open full profile"
             title={`${displayName} · Open Profile & Stats`}
-            className="rounded-full p-0.5 transition-all shrink-0"
-            style={{
-              border: `2px solid ${
-                isProfileOpen
-                  ? '#E6BE73'
-                  : isDark
-                  ? 'rgba(230,190,115,0.52)'
-                  : 'rgba(37,87,245,0.42)'
-              }`,
-              boxShadow: isProfileOpen ? '0 0 0 3px rgba(230,190,115,0.28)' : 'none',
-            }}
+            className="rounded-full p-[2px] transition-all shrink-0 border border-[var(--rk-border-strong)] bg-[var(--rk-surface-1)]"
+            style={{ boxShadow: 'var(--rk-elev-1)' }}
           >
             <CharacterAvatar
               avatarId={avatarId}
