@@ -6,6 +6,7 @@
  */
 import { createClient, type AuthSession, type AuthUser, type SupabaseClient } from '@supabase/supabase-js';
 import { resetPostLoginViewportGuard } from '../utils/viewportGuard.js';
+import { logger } from './logger.js';
 
 // Capture the redirect marker before createClient's detectSessionInUrl can consume
 // OAuth callback parameters. App startup reads this in-memory value after auth settles.
@@ -56,11 +57,11 @@ if (SUPABASE_ENABLED) {
       }
     });
   } catch (err) {
-    console.warn('[RankVolt] Supabase init fallback:', err);
+    logger.error('Supabase init fallback', err);
     client = null;
   }
 } else {
-  console.warn('[RankVolt] VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY missing — cloud features disabled.');
+  logger.error('Supabase env missing — cloud features disabled (set VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY)');
 }
 
 export const supabase: SupabaseClient = client as SupabaseClient;
@@ -250,13 +251,13 @@ export async function fetchProfile(uid: string): Promise<ProfileResult> {
       .eq('id', uid)
       .maybeSingle();
     if (error) {
-      console.warn('[RankVolt] fetchProfile error:', error.message);
+      logger.error('fetchProfile failed', error.message);
       return { status: 'error', data: null, error };
     }
     if (data) return { status: 'found', data: data as ProfileRow };
     return { status: 'not_found', data: null };
   } catch (err) {
-    console.warn('[RankVolt] fetchProfile network error:', err);
+    logger.error('fetchProfile network error', err);
     return { status: 'error', data: null, error: err };
   }
 }
@@ -272,12 +273,12 @@ export async function saveProfilePatch(uid: string, patch: Partial<ProfileRow>):
     if (Object.keys(clean).length === 0) return true;
     const { error } = await client.from('profiles').update(clean).eq('id', uid);
     if (error) {
-      console.warn('[RankVolt] saveProfilePatch error:', error.message);
+      logger.error('saveProfilePatch failed', error.message);
       return false;
     }
     return true;
   } catch (err) {
-    console.warn('[RankVolt] saveProfilePatch fallback:', err);
+    logger.error('saveProfilePatch fallback', err);
     return false;
   }
 }

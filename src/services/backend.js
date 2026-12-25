@@ -12,6 +12,7 @@
  *  - Leaderboard goes through the privacy-safe `get_leaderboard` RPC (no emails).
  */
 import { getSupabase, initializeAuth as initializeSupabaseAuth, signInWithGoogle as supabaseSignInWithGoogle, signInWithGoogleIdToken as supabaseSignInWithGoogleIdToken, getAuthSession, getAccessToken, onAuthStateChange as supabaseOnAuthStateChange, signOut as supabaseSignOut, fetchProfile, saveProfilePatch, setProfileXp, addProfileXp, isOwnerEmail, OWNER_EMAIL } from '../lib/supabase';
+import { logger } from '../lib/logger.js';
 import {
   getCachedTestPayload,
   setCachedTestPayload,
@@ -482,7 +483,7 @@ const dbService = {
       await setCatalogManifest(payload);
       return { ...payload, fromCache: false, cloudLive: true };
     } catch (err) {
-      console.warn('[RankVolt] catalog fetch fallback:', err);
+      logger.warn('catalog fetch fallback', err);
       const stale = await getCatalogManifest();
       if (stale && Array.isArray(stale.tests) && stale.tests.length > 0) {
         return { ...stale, fromCache: true, cloudLive: true };
@@ -547,7 +548,7 @@ const dbService = {
       const data = mapProfileRow(profile, { xp, completedAttempts, savedMistakes, revisedNotes });
       return { status: 'found', data };
     } catch (err) {
-      console.warn('[RankVolt] fetchUserProfile network error:', err);
+      logger.error('fetchUserProfile network error', err);
       return { status: 'error', data: null, error: err };
     }
   },
@@ -603,7 +604,7 @@ const dbService = {
       this.clearCatalogCache();
       return true;
     } catch (err) {
-      console.warn('[RankVolt] deleteUserAccountData error:', err);
+      logger.error('deleteUserAccountData failed', err);
       return false;
     }
   },
@@ -646,12 +647,12 @@ const dbService = {
         .select('id')
         .maybeSingle();
       if (inserted.error) {
-        console.warn('[RankVolt] beginAttempt error:', inserted.error.message);
+        logger.warn('beginAttempt insert failed', inserted.error.message);
         return null;
       }
       return inserted.data?.id || null;
     } catch (err) {
-      console.warn('[RankVolt] beginAttempt fallback:', err);
+      logger.warn('beginAttempt fallback', err);
       return null;
     }
   },
@@ -771,12 +772,12 @@ const dbService = {
             return true;
           }
           if (!retry.error) return true; // already completed by an earlier submit
-          console.warn('[RankVolt] completeAttempt save error:', retry.error.message);
+          logger.error('completeAttempt save failed', retry.error.message);
           await grantXpOnce();
           return false;
         }
         if (updated.error) {
-          console.warn('[RankVolt] completeAttempt save error:', updated.error.message);
+          logger.error('completeAttempt save failed', updated.error.message);
           await grantXpOnce();
           return false;
         }
@@ -810,7 +811,7 @@ const dbService = {
           inserted = await client.from('attempts').insert(legacyPayload).select('id');
         }
         if (inserted.error) {
-          console.warn('[RankVolt] completeAttempt save error:', inserted.error.message);
+          logger.error('completeAttempt save failed', inserted.error.message);
           await grantXpOnce();
           return false;
         }
@@ -826,7 +827,7 @@ const dbService = {
       await grantXpOnce();
       return true;
     } catch (err) {
-      console.warn('[RankVolt] completeAttempt fallback:', err);
+      logger.error('completeAttempt fallback', err);
       return false;
     }
   },
@@ -842,15 +843,15 @@ const dbService = {
       if (revised) {
         const { error } = await client.from('note_progress').upsert(
           { user_id: uid, note_id: noteId }, { onConflict: 'user_id,note_id' });
-        if (error) console.warn('[RankVolt] syncNoteProgress upsert:', error.message);
+        if (error) { logger.error('syncNoteProgress upsert failed', error.message); return false; }
       } else {
         const { error } = await client.from('note_progress').delete()
           .eq('user_id', uid).eq('note_id', noteId);
-        if (error) console.warn('[RankVolt] syncNoteProgress delete:', error.message);
+        if (error) { logger.error('syncNoteProgress delete failed', error.message); return false; }
       }
       return true;
     } catch (err) {
-      console.warn('[RankVolt] syncNoteProgress fallback:', err);
+      logger.error('syncNoteProgress fallback', err);
       return false;
     }
   },
@@ -864,7 +865,11 @@ const dbService = {
       const uid = sessionData?.session?.user?.id;
       if (!uid) return false;
       if (!add) {
-        await client.from('mistake_vault').delete().eq('user_id', uid).eq('question_key', key);
+        const { error } = await client.from('mistake_vault').delete().eq('user_id', uid).eq('question_key', key);
+        if (error) {
+          logger.error('syncMistake remove failed', error.message);
+          return false;
+        }
         return true;
       }
       const row = {
@@ -881,12 +886,12 @@ const dbService = {
         .from('mistake_vault')
         .upsert(row, { onConflict: 'user_id,question_key' });
       if (error) {
-        console.warn('[RankVolt] syncMistake error:', error.message);
+        logger.error('syncMistake upsert failed', error.message);
         return false;
       }
       return true;
     } catch (err) {
-      console.warn('[RankVolt] syncMistake fallback:', err);
+      logger.error('syncMistake fallback', err);
       return false;
     }
   },
@@ -911,7 +916,7 @@ const dbService = {
         testsCompleted: Number(r.tests_completed) || 0
       }));
     } catch (err) {
-      console.warn('[RankVolt] fetchLeaderboard fallback:', err);
+      logger.warn('fetchLeaderboard fallback', err);
       return null;
     }
   },
@@ -934,7 +939,7 @@ const dbService = {
         .eq('test_id', testId)
         .maybeSingle();
       if (error) {
-        console.warn('[RankVolt] fetchTestQuestions error:', error.message);
+        logger.error('fetchTestQuestions failed', error.message);
         return null;
       }
       const raw = data?.questions_json;
@@ -945,7 +950,7 @@ const dbService = {
       }
       return null;
     } catch (err) {
-      console.warn('[RankVolt] fetchTestQuestions fallback:', err);
+      logger.error('fetchTestQuestions fallback', err);
       return null;
     }
   },

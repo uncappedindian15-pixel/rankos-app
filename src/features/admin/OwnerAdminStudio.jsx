@@ -21,6 +21,7 @@ import {
   XCircle
 } from 'lucide-react';
 import { dbService, APP_NAME } from '../../services/backend';
+import { logger } from '../../lib/logger.js';
 import { DeckStudio } from './DeckStudio.jsx';
 import { PassManager } from './PassManager.jsx';
 import { PartnersAdminPanel } from './PartnersAdminPanel.jsx';
@@ -479,7 +480,7 @@ export function OwnerAdminStudio({
     let alive = true;
     Promise.resolve(dbService.fetchDrafts?.())
       .then((res) => { if (alive && res) setDrafts(res); })
-      .catch((err) => console.warn('[RankVolt] drafts fetch:', err?.message));
+      .catch((err) => logger.error('drafts fetch failed', err?.message));
     return () => { alive = false; };
   }, [adminTab, cloudStatus, cloudBusy]);
 
@@ -710,9 +711,10 @@ export function OwnerAdminStudio({
           )}
 
           {usersStatus === 'loading' && (
-            <div className="rk-surface p-10 text-center flex flex-col items-center gap-2">
-              <Loader2 size={22} className="animate-spin text-blue-500" />
-              <p className="text-xs font-bold opacity-75">Loading registered students from Supabase...</p>
+            <div className="rk-surface p-4 space-y-3" role="status" aria-label="Loading registered students">
+              <div className="rk-skeleton h-20 w-full" />
+              <div className="rk-skeleton h-20 w-full" />
+              <div className="rk-skeleton h-20 w-full" />
             </div>
           )}
 

@@ -1428,9 +1428,9 @@ function FlashcardsPillar({
 
   if (loading) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 animate-pulse" aria-label="Loading flashcards">
-        <div className="rk-surface h-24" />
-        <div className="rk-surface h-24" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="status" aria-label="Loading flashcards">
+        <div className="rk-skeleton h-24" />
+        <div className="rk-skeleton h-24" />
       </div>
     );
   }
@@ -1443,10 +1443,24 @@ function FlashcardsPillar({
     const mark = (status) => {
       if (!card) return;
       if (status === 'got_it') playSuccess(); else playTick();
+      const prevProgress = progress;
       const next = { ...progress, [cardKey(activeDeck.id, card.id)]: status };
       setProgress(next);
       saveFlashProgress(next);
-      syncDeckProgress({ deckId: activeDeck.id, cardId: card.id, status });
+      // Optimistic with rollback: syncDeckProgress is tri-state — false means
+      // the cloud write failed (restore prior progress), null means skipped
+      // for guests/offline (local progress stands).
+      void syncDeckProgress({ deckId: activeDeck.id, cardId: card.id, status }).then((ok) => {
+        if (ok === false) {
+          setProgress(prevProgress);
+          saveFlashProgress(prevProgress);
+          showToast?.('Could not sync this flashcard — progress reverted. Check your connection and try again.', 'error');
+        }
+      }).catch(() => {
+        setProgress(prevProgress);
+        saveFlashProgress(prevProgress);
+        showToast?.('Could not sync this flashcard — progress reverted. Check your connection and try again.', 'error');
+      });
       setFlipped(false);
       if (index + 1 < cards.length) setIndex(index + 1);
       else showToast?.(`Deck finished! ${masteredCount + (status === 'got_it' ? 1 : 0)}/${cards.length} mastered.`, 'success');

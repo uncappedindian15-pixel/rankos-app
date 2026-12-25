@@ -1417,20 +1417,40 @@ export default function App() {
     setAppState((prev) => ({ ...prev, avatarId }));
     setShowAvatarPicker(false);
     showToast(avatarId === 'monogram' ? 'Initials shield selected' : 'Exam shield selected', 'success');
+    // Persist to the cloud profile too (own row only, RLS-enforced). The local
+    // choice is already applied, so a failed sync only risks cross-device
+    // drift until the next profile update — hence info-level feedback.
+    const uid = appState.user?.id || appState.user?.uid;
+    if (uid) {
+      void dbService.saveUserProfile(uid, { avatarId }).then((ok) => {
+        if (ok === false) showToast('Avatar choice could not sync — it will save with your next profile update.', 'info');
+      });
+    }
   };
 
 
   const handleToggleMistake = (testId, examId, subject, question) => {
     const key = questionKey(testId, question);
     const adding = !appState.mistakes.some((m) => m.key === key);
+    const entry = { key, testId, examId, subject, question, savedAt: Date.now() };
     setAppState((prev) => {
       const exists = prev.mistakes.some((m) => m.key === key);
       if (exists) return { ...prev, mistakes: prev.mistakes.filter((m) => m.key !== key) };
-      return { ...prev, mistakes: [{ key, testId, examId, subject, question, savedAt: Date.now() }, ...prev.mistakes] };
+      return { ...prev, mistakes: [entry, ...prev.mistakes] };
     });
     // Mirror the toggle into public.mistake_vault (own rows only, RLS-enforced).
+    // Optimistic with rollback: a failed cloud write restores the prior toggle.
     if (appState.user) {
-      void dbService.syncMistake({ add: adding, key, testId, examId, subject, topic: subject, question });
+      void dbService.syncMistake({ add: adding, key, testId, examId, subject, topic: subject, question }).then((ok) => {
+        if (ok === false) {
+          setAppState((prev) => {
+            if (adding) return { ...prev, mistakes: prev.mistakes.filter((m) => m.key !== key) };
+            if (prev.mistakes.some((m) => m.key === key)) return prev;
+            return { ...prev, mistakes: [entry, ...prev.mistakes] };
+          });
+          showToast('Could not sync this Vault change — reverted. Check your connection and try again.', 'error');
+        }
+      });
     }
   };
 
@@ -1453,7 +1473,19 @@ export default function App() {
         revisedNotes: exists ? prev.revisedNotes.filter((id) => id !== noteId) : [...(prev.revisedNotes || []), noteId]
       };
     });
-    if (appState.user) void dbService.syncNoteProgress({ noteId, revised: !wasRevised });
+    if (appState.user) {
+      void dbService.syncNoteProgress({ noteId, revised: !wasRevised }).then((ok) => {
+        if (ok === false) {
+          setAppState((prev) => ({
+            ...prev,
+            revisedNotes: wasRevised
+              ? [...new Set([...(prev.revisedNotes || []), noteId])]
+              : (prev.revisedNotes || []).filter((id) => id !== noteId)
+          }));
+          showToast('Could not sync your revision tick — reverted. Check your connection and try again.', 'error');
+        }
+      });
+    }
   };
 
   const handleJumpToChapterBlocks = useCallback((examId, subjectName) => {
@@ -2507,9 +2539,27 @@ export default function App() {
                   const todayKey = getLocalDateKey();
                   const alreadyRewarded = (appState.masteredMistakeKeys || []).includes(itemKey);
                   const curWeek = getISOWeekKey();
+                  const prevEntry = (appState.mistakes || []).find((m) => m.key === itemKey) || null;
                   if (appState.user) {
-                    void dbService.syncMistake({ add: false, key: itemKey });
-                    if (!alreadyRewarded) void dbService.awardXp(15);
+                    // Optimistic with rollback: XP is awarded only after the
+                    // Vault delete lands; a failed write restores the entry.
+                    void dbService.syncMistake({ add: false, key: itemKey }).then(async (ok) => {
+                      if (ok === false) {
+                        setAppState((prev) => ({
+                          ...prev,
+                          mistakes: prevEntry ? [prevEntry, ...prev.mistakes.filter((m) => m.key !== itemKey)] : prev.mistakes,
+                          masteredMistakeKeys: alreadyRewarded ? (prev.masteredMistakeKeys || []) : (prev.masteredMistakeKeys || []).filter((k) => k !== itemKey),
+                          xp: alreadyRewarded ? (prev.xp || 0) : Math.max(0, (prev.xp || 0) - 15),
+                          weeklyXp: alreadyRewarded ? (prev.weeklyXp || 0) : Math.max(0, (prev.weeklyXp || 0) - 15)
+                        }));
+                        showToast('Could not sync — mistake restored to your Vault. Check your connection and try again.', 'error');
+                        return;
+                      }
+                      if (!alreadyRewarded) {
+                        const awarded = await dbService.awardXp(15);
+                        if (!awarded) showToast('Mistake mastered! XP sync hiccup — it will reconcile on your next profile update.', 'info');
+                      }
+                    });
                   }
                   setAppState((prev) => {
                     const prevToday = prev.mistakesClearedDate === todayKey ? (prev.mistakesClearedToday || 0) : 0;

@@ -125,12 +125,18 @@ export function RichMathText({ text, className = '' }) {
 /** Figure attached to a question; renders nothing when the question has none. */
 export function QuestionFigure({ src }) {
   if (!src) return null;
+  // Reserve the figure box up front (16:9, capped at the old max-h-60) so the
+  // diagram settling in never shifts the question text below it (CLS).
   return (
-    <img
-      src={src}
-      alt="Question diagram"
-      className="max-h-60 max-w-full rounded-rk-sm border border-[var(--rk-border-strong)] object-contain bg-white p-2"
-    />
+    <span className="block w-full max-w-full" style={{ aspectRatio: '16 / 9', maxHeight: '15rem' }}>
+      <img
+        src={src}
+        alt="Question diagram"
+        loading="lazy"
+        decoding="async"
+        className="h-full w-full rounded-rk-sm border border-[var(--rk-border-strong)] object-contain bg-white p-2"
+      />
+    </span>
   );
 }
 
