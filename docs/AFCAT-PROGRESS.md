@@ -51,7 +51,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 30 | Ratio, Age & Averages | ratio-age-averages | live | live | - | - | live | - |
 | 31 | Time, Speed, Distance & Work | time-speed-distance-work | live | live | - | - | live | - |
 | 32 | Algebra & Equations | algebra-equations | - | - | - | - | - | - |
-| 33 | Simple & Compound Interest | simple-compound-interest | live | live | - | - | - | - |
+| 33 | Simple & Compound Interest | simple-compound-interest | live | live | - | - | draft | - |
 | 34 | Mensuration | mensuration | live | live | - | - | draft | - |
 | 35 | Data Interpretation | data-interpretation | - | - | - | - | - | - |
 | 36 | Analogy & Classification | analogy-classification | live | live | - | - | live | - |
@@ -73,7 +73,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 47 | Odd One Out | odd-one-out | live | live | - | - | - | - |
 | 48 | Analogy & Discrimination | analogy-discrimination | - | - | - | - | - | - |
 | 49 | Spatial Ability | spatial-ability | - | - | - | - | - | - |
-| 50 | Visual Reasoning | visual-reasoning | live | live | - | - | - | - |
+| 50 | Visual Reasoning | visual-reasoning | live | live | - | - | draft | - |
 | 51 | Statement & Assumption | statement-assumption | - | - | - | - | - | - |
 | 52 | Embedded & Hidden Figures | embedded-and-hidden-figures | - | - | - | - | - | - |
 | 53 | Figure Series & Pattern Completion | figure-series-and-pattern-completion | live | live | - | - | draft | - |
@@ -215,3 +215,12 @@ ICG has its own tracker; nothing from AFCAT goes there.
   requires. Both score 100/100 in the checker, stored md5 matches the checked copy (`4a20bf3d`, `126f7996`) and the
   verifier returns `problems = null` with `is_published = false` and `is_free = false`. Total now: 18 live, 8 draft, 32 of
   58 chapters remaining. Next: Simple & Compound Interest (#33, Tier B, paid) (only on the owner's `afcat next`).
+- 2026-12-25: Batch 14 uploaded as hidden drafts. `Simple & Compound Interest` (#33, Tier B, Numerical Ability, paid)
+  covers simple interest with rate/time, compound interest and the two-year gap, half-yearly and quarterly compounding,
+  and sums that become n times with growth, depreciation and the nth-year interest: 4 sections, 2 tables, 4 worked
+  examples, 6 checks. `Visual Reasoning` (#50, Tier B, Military Aptitude, paid) carries a self-drawn SVG figure (a row
+  rule of 2 x 3 = 6 against 4 x 3 = ?), a letter-position table, 4 worked examples and 6 checks, covering number and
+  letter figures, two-operation figures, figures built on squares and differences, and mixed letter-number figures.
+  Both score 100/100 in the checker, the stored md5 matches the checked copy (`3f0f5c0f`, `7122f0ef`) and the verifier
+  returns `problems = null` with `is_published = false` and `is_free = false`. Total now: 18 live, 10 draft, 30 of 58
+  chapters remaining. Next: Science & Technology (#12, Tier B, paid) (only on the owner's `afcat next`).

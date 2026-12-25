@@ -22,6 +22,11 @@ Working recipes and dead ends. Add a line when you lose time on something new. N
   Cheapest repair: one `DO`-less statement that creates `pg_temp.afcat_expand(jsonb)` (array of 2 strings -> `{en,hi}`,
   recursing into arrays and objects) and then updates the row with it, `RETURNING md5(content_json::text)`.
 - `INSERT INTO public.notes` needs `exam_id = 'afcat'`: without it the row fails `23502` on `exam_id`.
+- After expansion `summary` and `exam_lens` are `{en,hi}` objects, not arrays: `jsonb_array_elements(content_json->'summary')`
+  fails `22023 cannot extract elements from an object`. Read them with `->>'hi'`, and use `jsonb_typeof` when a path may be either.
+- The `--bank` guard compares word overlap, not numbers: an example that reuses a bank stem's wording ("Find the difference
+  between the compound interest and the simple interest on ...") trips 85% even with different figures. Reframe it
+  ("On a sum lent at 10 per cent, the compound interest ... exceeds the simple interest by 40").
 - `jsonb_set` on a `formulas` path replaces the whole list. To add: `(content_json#>'{sections,N,formulas}') || $j$[...]$j$::jsonb`.
 - `is_published` defaults to **true** in `notes` and `flashcard_decks`: always write `false`.
 - Phones cache notes by `id@version`: every edit of a published note needs `version = version + 1`.
