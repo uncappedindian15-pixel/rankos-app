@@ -281,9 +281,12 @@ export function ExamWorkspace({
     if (!exam?.id) return;
     let alive = true;
     setDecksLoading(true);
-    fetchDecks(exam.id).then((list) => {
-      if (alive) { setDecks(list); setDecksLoading(false); }
-    });
+    Promise.race([
+      fetchDecks(exam.id),
+      new Promise((resolve) => { window.setTimeout(() => resolve([]), 8000); }),
+    ])
+      .then((list) => { if (alive) { setDecks(Array.isArray(list) ? list : []); setDecksLoading(false); } })
+      .catch(() => { if (alive) { setDecks([]); setDecksLoading(false); } });
     return () => { alive = false; };
   }, [exam?.id]);
 

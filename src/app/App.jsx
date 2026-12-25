@@ -988,9 +988,14 @@ export default function App() {
   // already-selected exam boot straight into the Dashboard while profile syncs
   // silently in the background (eliminates slow perceived screen loads).
   const hasCachedBootTarget = Boolean(appState.hasSelectedExam && appState.targetExamId);
-  const identityLoading = authChecking || (
-    Boolean(appState.user) && !hasCachedBootTarget && !profileLoadError && profileReadyUid !== appState.user.uid
-  );
+  const oauthPending = typeof window !== 'undefined' && hasOAuthCallbackParams(window.location);
+  const profileGate = Boolean(appState.user) && !hasCachedBootTarget && !profileLoadError && profileReadyUid !== appState.user.uid;
+  // Smooth open (25 Dec audit): returning cached students go straight to their
+  // dashboard and logged-out visitors see Login instantly — the splash is only
+  // for the OAuth exchange and first-time profile hydration, never a blanket wait.
+  const identityLoading = oauthPending
+    ? (authChecking || profileGate)
+    : (Boolean(appState.user) ? profileGate : false);
 
   // Warm all high-traffic screen chunks right after boot so tab switches are instant.
   useEffect(() => {
@@ -1121,7 +1126,10 @@ export default function App() {
 
         // Start catalog sync immediately, but never use it as a full-screen gate.
         void refreshCloudCatalog(false);
-        const profileRes = await dbService.fetchUserProfile(fbUser.uid);
+        const profileRes = await Promise.race([
+          dbService.fetchUserProfile(fbUser.uid),
+          new Promise((resolve) => { window.setTimeout(() => resolve({ status: 'error', data: null }), 7000); }),
+        ]);
         if (!mounted) return;
         if (profileRes.status === 'error') {
           // Keep the cached home visible. Do not overwrite local progress on a network error.
@@ -1578,7 +1586,10 @@ export default function App() {
     if (!Array.isArray(readyTest.questions) || readyTest.questions.length === 0) {
       showToast('Loading test questions...', 'info');
       const payloadVersion = test.version ?? 'latest';
-      const loadedQs = await dbService.fetchTestQuestions(test.id, payloadVersion);
+      const loadedQs = await Promise.race([
+        dbService.fetchTestQuestions(test.id, payloadVersion),
+        new Promise((resolve) => { window.setTimeout(() => resolve(null), 12000); }),
+      ]);
       if (loadedQs && loadedQs.length > 0) {
         readyTest = { ...readyTest, questions: loadedQs, questionCount: loadedQs.length };
         setAppState((prev) => ({
@@ -2567,7 +2578,10 @@ export default function App() {
                   ));
                   const qs = [];
                   for (const t of matches) {
-                    const loaded = t.questions?.length ? t.questions : await dbService.fetchTestQuestions(t.id, t.version ?? 'latest');
+                    const loaded = t.questions?.length ? t.questions : await Promise.race([
+                      dbService.fetchTestQuestions(t.id, t.version ?? 'latest'),
+                      new Promise((resolve) => { window.setTimeout(() => resolve(null), 12000); }),
+                    ]);
                     (loaded || []).forEach((q) => qs.push({ ...q, id: `${t.id}__${q.id}`, sourceKey: `${t.id}__${q.id}` }));
                     if (qs.length >= 10) break;
                   }
