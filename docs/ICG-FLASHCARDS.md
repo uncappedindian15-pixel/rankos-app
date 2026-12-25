@@ -23,8 +23,8 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 6 | One-Word Substitution | one-word-substitution | live | vocab | 25 | 7/7 | 25/49 | 2026-12-25 |
 | 7 | Grammar & Parts of Speech | grammar-and-parts-of-speech | live | vocab | 25 | 7/7 | 47/48 | 2026-12-25 |
 | 8 | Sentence Completion & Correction | sentence-completion-and-correction | live | vocab | 25 | 4/4 | 42/48 | 2026-12-25 |
-| 9 | Punctuation | punctuation | - | vocab | - | - | - | - |
-| 10 | Direct & Indirect Speech | direct-and-indirect-speech | - | vocab | - | - | - | - |
+| 9 | Punctuation | punctuation | live | vocab | 25 | 7/7 | 48/48 | 2026-12-25 |
+| 10 | Direct & Indirect Speech | direct-and-indirect-speech | live | vocab | 25 | 7/7 | 48/48 | 2026-12-25 |
 | 11 | Active & Passive Voice | active-and-passive-voice | - | vocab | - | - | - | - |
 | 12 | Number & Letter Series | number-and-letter-series | - | formula | - | - | - | - |
 | 13 | Coding-Decoding | coding-decoding | live | gk | 25 | 6/6 | 48/48 | 2026-12-25 |
@@ -51,12 +51,12 @@ The database is the source of truth (`flashcard_decks.slug` = `icg-<chapter-slug
 | 34 | Atomic Structure & Periodic Table | atomic-structure-and-periodic-table | - | formula | - | - | - | - |
 | 35 | Acids, Bases & Salts | acids-bases-and-salts | live | gk | 25 | 6/6 | 36/49 | 2026-12-25 |
 | 36 | Metals & Non-Metals | metals-and-non-metals | live | gk | 25 | 6/6 | 45/48 | 2026-12-25 |
-| 37 | Carbon Compounds | carbon-compounds | - | gk | - | - | - | - |
+| 37 | Carbon Compounds | carbon-compounds | live | gk | 25 | 7/7 | 45/48 | 2026-12-25 |
 | 38 | Food, Nutrition & Health | food-nutrition-and-health | live | gk | 25 | 6/6 | 46/48 | 2026-12-25 |
 | 39 | Human Physiology | human-physiology | live | gk | 25 | 7/7 | 10/11 | 2026-12-24 |
 | 40 | Diseases | diseases | live | gk | 25 | 6/6 | 48/48 | 2026-12-25 |
 | 41 | Basic Computer Science | basic-computer-science | - | gk | - | - | - | - |
-| 42 | Algebra | algebra | - | formula | - | - | - | - |
+| 42 | Algebra | algebra | live | formula | 25 | 6/6 | 50/56 | 2026-12-25 |
 | 43 | Basic Trigonometry | basic-trigonometry | live | formula | 25 | 6/6 | 57/57 | 2026-12-25 |
 | 44 | Geometry | geometry | live | formula | 25 | 6/6 | 31/40 | 2026-12-25 |
 | 45 | Statistics | statistics | live | formula | 25 | 7/7 | 49/50 | 2026-12-25 |
