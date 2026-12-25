@@ -115,3 +115,29 @@ describe('Pass poster trust copy', () => {
     expect(document.body.textContent).not.toMatch(/Chapter Blocks/);
   });
 });
+
+import { UltraLeaderboardScreen } from '../src/ultra/ArcadeAndFocus.jsx';
+import { EXAMS } from '../src/core/exams.js';
+
+describe('leaderboard empty state (audit fix)', () => {
+  it('shows an honest "Not ranked yet" instead of a fake #1 crown when the board is empty', () => {
+    render(
+      <UltraLeaderboardScreen
+        appState={{
+          user: { uid: 'me-1', firstName: 'Aarav', displayName: 'Aarav' },
+          attempts: [], xp: 0, weeklyXp: 0, weekKey: '2026-W52', avatarId: 'sky_fox',
+        }}
+        cloudLeaderboard={[]}
+        rankTier={{ level: 1, name: 'Officer Cadet', progress: 0 }}
+        targetExam={EXAMS[0]}
+        isDark={false}
+        onBack={() => {}}
+        onLaunchBlitz={() => {}}
+        helpers={{ getISOWeekKey: () => '2026-W52', getWeeklyResetCountdown: () => 'in 2d 3h' }}
+      />
+    );
+    expect(screen.getByText(/Not ranked yet/i)).toBeTruthy();
+    expect(screen.getByText(/first on this board/i)).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/defend the crown/i);
+  });
+});

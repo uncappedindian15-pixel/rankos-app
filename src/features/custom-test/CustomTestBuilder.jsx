@@ -718,7 +718,11 @@ export function CustomTestBuilder({
         if (testIdsToFetch.length > 0) {
           const results = await Promise.all(
             testIdsToFetch.map(async (t) => {
-              const qs = await dbService.fetchTestQuestions(t.id, t.version ?? 'latest');
+              // 12s cap per paper: one hung network call must not stall the build.
+              const qs = await Promise.race([
+                dbService.fetchTestQuestions(t.id, t.version ?? 'latest'),
+                new Promise((resolve) => { window.setTimeout(() => resolve(null), 12000); }),
+              ]);
               return { id: t.id, qs: Array.isArray(qs) ? qs : [] };
             })
           );

@@ -524,6 +524,8 @@ export function UltraLeaderboardScreen({
 
   const myIdx = rows.findIndex((r) => r.isMe);
   const myRank = myIdx + 1;
+  const myBoardXp = myIdx >= 0 ? (rows[myIdx]?.xp || 0) : 0;
+  const isUnranked = rows.length <= 1 && myBoardXp === 0;
   const aheadPlayer = myIdx > 0 ? rows[myIdx - 1] : null;
   const xpGapToAhead = aheadPlayer ? Math.max(1, aheadPlayer.xp - rows[myIdx].xp + 1) : 0;
   const top3 = rows.slice(0, 3);
@@ -588,7 +590,11 @@ export function UltraLeaderboardScreen({
               <span>RANKVOLT League · Resets {resetCountdown}</span>
             </p>
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">
-              Your Standing: <span className="text-[#E6BE73] font-mono-num">#{myRank}</span>
+              {isUnranked ? (
+                <>Your Standing: <span className="text-[#E6BE73] font-mono-num">Not ranked yet</span></>
+              ) : (
+                <>Your Standing: <span className="text-[#E6BE73] font-mono-num">#{myRank}</span></>
+              )}
             </h1>
           </div>
 
@@ -726,7 +732,9 @@ export function UltraLeaderboardScreen({
           ) : (
             <span className="text-emerald-300 font-bold flex items-center gap-2">
               <Trophy size={14} className="text-[#E6BE73] shrink-0" />
-              <span>You lead #1! Keep your streak alive to defend the crown.</span>
+              <span>{rows.length <= 1
+                ? 'You are the first on this board. Finish a mock to set the pace for others.'
+                : 'You lead #1! Keep your streak alive to defend the crown.'}</span>
             </span>
           )}
         </div>
