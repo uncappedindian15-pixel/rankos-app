@@ -29,7 +29,7 @@ import { WeeklyPayoutsPanel } from './WeeklyPayoutsPanel.jsx';
 import { ReportsQueue } from './ReportsQueue.jsx';
 import { templateToString } from './adminTemplates.js';
 import { EXAMS } from '../../core/exams.js';
-import { applyNoteAccessOverrides } from '../../core/noteBulk.js';
+import { applyNoteAccessOverrides, noteAccessOverrideKey } from '../../core/noteBulk.js';
 import { getAdminExamOptions } from './adminExamOptions.js';
 import { QuestionFigure, RichMathText, getBilingualText } from '../../shared/content.jsx';
 import { playTick } from '../../shared/sound.js';
@@ -167,20 +167,25 @@ export function OwnerAdminStudio({
   const notePreviewRows = useMemo(() => {
     if (!noteValidation.data) return [];
     const rows = Array.isArray(noteValidation.data) ? noteValidation.data : [noteValidation.data];
-    const registry = getAdminExamOptions(helperExamId, EXAM_CHAPTER_REGISTRY);
-    const subject = registry.subjects.find((entry) => entry.name === helperSubj) || registry.subjects[0];
-    const chapterTagged = rows.map((note) => {
-      const chapterIndex = subject.chapters.findIndex((chapter) =>
-        chapter.slug === (note.chapter_slug || note.chapter) || chapter.name === note.chapter || chapter.slug === helperChSlug
-      );
-      const chapterNumber = Number(note.chapter_number || note.chapterNumber) || (chapterIndex >= 0 ? chapterIndex + 1 : 1);
-      return { ...note, chapter_number: chapterNumber, content_type: 'note' };
+    // Validation has already preserved stable chapter numbers. Registry and
+    // display positions are not access provenance and must not tag a note free.
+    const chapterTagged = rows.map((note) => ({ ...note, content_type: 'note' }));
+    const applied = applyNoteAccessOverrides(chapterTagged, noteFreeOverrides);
+    const keyCounts = new Map();
+    applied.forEach((note) => {
+      const key = noteAccessOverrideKey(note);
+      if (key) keyCounts.set(key, (keyCounts.get(key) || 0) + 1);
     });
-    return applyNoteAccessOverrides(chapterTagged, noteFreeOverrides).map((note, index) => ({
-      ...note,
-      _overrideKey: `${note.id || index}:${index}`,
-    }));
-  }, [noteValidation, helperExamId, helperSubj, helperChSlug, noteFreeOverrides, EXAM_CHAPTER_REGISTRY]);
+    return applied.map((note) => {
+      const key = noteAccessOverrideKey(note);
+      return {
+        ...note,
+        // A duplicate/missing identity has no safe override key. The table can
+        // still use a row-local React key, but never use it for entitlement.
+        _overrideKey: key && keyCounts.get(key) === 1 ? key : null,
+      };
+    });
+  }, [noteValidation, noteFreeOverrides]);
 
   const loadAllUsers = useCallback(async () => {
     setUsersStatus('loading');
@@ -347,22 +352,8 @@ export function OwnerAdminStudio({
   const publishTest = async () => {
     if (!testValidation.valid || !testValidation.data) return;
     const items = (Array.isArray(testValidation.data) ? testValidation.data : [testValidation.data]).map((item) => ({ ...item }));
-    const hasFreeStarter = new Set((appState.tests || []).filter((test) => test.is_free === true).map((test) => `${test.exam_id}:${test.category === 'PYQ' ? 'pyq' : test.content_type === 'mock_full' ? 'mock' : ''}`));
-    const assignedInBatch = new Set();
-    items.forEach((item) => {
-      if (item.is_free_override) return;
-      const starterType = item.category === 'PYQ' && item.pyq_type !== 'subject_wise'
-        ? 'pyq'
-        : item.content_type === 'mock_full' || item.mock_type === 'full' ? 'mock' : null;
-      if (!starterType) return;
-      const key = `${item.exam_id}:${starterType}`;
-      if (!hasFreeStarter.has(key) && !assignedInBatch.has(key)) {
-        item.is_free = true;
-        assignedInBatch.add(key);
-      } else {
-        item.is_free = false;
-      }
-    });
+    // Access comes only from an explicit flag or the validator's stable
+    // numeric-alias fallback. Never choose the first uploaded paper as free.
     if (cloudStatus !== 'live') {
       showToast('Supabase offline — cannot publish live. Check your connection.', 'error');
       return;
@@ -1134,7 +1125,7 @@ export function OwnerAdminStudio({
                   <span className="text-xs font-extrabold uppercase tracking-wider">Bulk Chapter Notes JSON Studio</span>
                   <button
                     type="button"
-                    onClick={() => { playTick(); const sample = { examId: helperExamId, subject: subjObj.name, chapters: subjObj.chapters.map((chapter, index) => ({ chapterNumber: index + 1, chapterTitle: chapter.name, summary: 'Add the concise concept summary here.', formulas: [], tricks: 'Add a quick recall trick.', pyqTraps: 'Add an exam-specific PYQ trap.' })) }; copyTextSafe(JSON.stringify(sample, null, 2)).then(() => showToast('Multi-chapter Notes JSON template copied.', 'success')); }}
+                    onClick={() => { playTick(); const sample = { examId: helperExamId, subject: subjObj.name, chapters: subjObj.chapters.map((chapter) => ({ chapterTitle: chapter.name, summary: 'Add the concise concept summary here.', formulas: [], tricks: 'Add a quick recall trick.', pyqTraps: 'Add an exam-specific PYQ trap.' })) }; copyTextSafe(JSON.stringify(sample, null, 2)).then(() => showToast('Multi-chapter Notes JSON template copied.', 'success')); }}
                     className="text-xs font-extrabold bg-white/70 dark:bg-slate-900/60 px-2 py-0.5 rounded-full"
                   >
                     Copy Note Template
@@ -1219,13 +1210,16 @@ export function OwnerAdminStudio({
                     <table className="w-full text-left text-xs">
                       <thead><tr><th className="p-2">Chapter</th><th className="p-2">Default Access</th><th className="p-2">Override FREE</th></tr></thead>
                       <tbody>
-                        {noteList.map((note) => (
-                          <tr key={note._overrideKey} className="border-t border-[var(--rk-border)]">
+                        {noteList.map((note, index) => (
+                          <tr key={note._overrideKey || `note-row-${index}`} className="border-t border-[var(--rk-border)]">
                             <td className="p-2">{note.chapter_number}. {note.chapter}</td>
                             <td className="p-2 font-extrabold">{note.is_free ? 'FREE' : 'PRO 🔒'}</td>
                             <td className="p-2">
-                              <label className="flex min-w-[44px] min-h-[44px] items-center justify-center">
-                                <input type="checkbox" checked={note.is_free} aria-label={`Mark ${note.chapter} free`} onChange={(event) => setNoteFreeOverrides((previous) => ({ ...previous, [note._overrideKey]: event.target.checked }))} className="w-5 h-5 rounded accent-[var(--rk-accent)]" />
+                              <label className="flex min-w-[44px] min-h-[44px] items-center justify-center" title={note._overrideKey ? undefined : 'Add a unique stable note ID before overriding access'}>
+                                <input type="checkbox" checked={note.is_free} disabled={!note._overrideKey} aria-label={`Mark ${note.chapter} free`} onChange={(event) => {
+                                  if (!note._overrideKey) return;
+                                  setNoteFreeOverrides((previous) => ({ ...previous, [note._overrideKey]: event.target.checked }));
+                                }} className="w-5 h-5 rounded accent-[var(--rk-accent)] disabled:opacity-40" />
                               </label>
                             </td>
                           </tr>

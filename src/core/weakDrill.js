@@ -71,7 +71,7 @@ export async function buildWeakDrill({
       if (questions.length >= 10) break;
       if (!question || typeof question !== 'object') continue;
       const sourceKey = `${test.id || 'test'}__${question.id ?? questions.length}`;
-      questions.push({ ...question, id: sourceKey, sourceKey });
+      questions.push({ ...question, id: sourceKey, sourceKey, sourceTestId: test.id || null });
       contributingTests.add(test);
     }
     if (questions.length >= 10) break;
@@ -102,4 +102,58 @@ export async function buildWeakDrill({
     marks_negative: 0,
     questions,
   };
+}
+
+/**
+ * Resolve the free flag for a Mistake Vault drill without treating a saved
+ * snapshot as a new entitlement to paid source content.
+ *
+ * A snapshot is reviewable for free when its source paper is explicitly free,
+ * or when the caller can prove a completed attempt for that source (the same
+ * own-attempt review exception used by the solutions RPC). Unknown provenance
+ * fails closed. Pass holders can still launch the drill through resolveAccess;
+ * the returned flag only describes whether the drill is free for everyone.
+ */
+export function getMistakeDrillFreeStatus({
+  mistakes = [],
+  tests = [],
+  attempts = [],
+  isFree = (test, context) => isContentFree(test, context),
+  contextForTest = () => ({}),
+} = {}) {
+  const sourceById = new Map(
+    (Array.isArray(tests) ? tests : [])
+      .filter((test) => test?.id)
+      .map((test) => [String(test.id), test]),
+  );
+  const completedTestIds = new Set(
+    (Array.isArray(attempts) ? attempts : [])
+      .filter((attempt) => {
+        if (!attempt || typeof attempt !== 'object') return false;
+        // Only the server-hydrated profile marks a completion as verified.
+        // Browser history, a legacy date, or a client-supplied status is not
+        // proof and must never reopen a paid source snapshot.
+        return attempt.completionVerified === true && attempt.status === 'completed';
+      })
+      .map((attempt) => {
+        const camelId = attempt.testId;
+        const snakeId = attempt.test_id;
+        if (camelId && snakeId && String(camelId) !== String(snakeId)) return '';
+        return String(camelId || snakeId || '').trim();
+      })
+      .filter(Boolean),
+  );
+
+  return (Array.isArray(mistakes) ? mistakes : []).every((mistake) => {
+    const testId = String(mistake?.testId || '');
+    const source = sourceById.get(testId);
+    if (completedTestIds.has(testId)) return true;
+    if (!source) return false;
+    try {
+      const context = contextForTest(source);
+      return Boolean(context && typeof context === 'object' && isFree(source, context));
+    } catch {
+      return false;
+    }
+  });
 }

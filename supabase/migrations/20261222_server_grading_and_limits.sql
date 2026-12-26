@@ -1,6 +1,6 @@
 -- Scores, first-attempt flags, daily XP and referral rewards were all taken on
 -- trust from the browser. These triggers compute or limit them in the database.
--- Calls without an end-user JWT (migrations, service_role) are left untouched.
+-- Calls without an end-user JWT fail closed; no service-role grading bypass.
 
 -- Remembers each first attempt, so deleting and re-submitting cannot earn a new one.
 CREATE TABLE IF NOT EXISTS public.first_attempts (
@@ -37,7 +37,7 @@ DECLARE
   v_neg NUMERIC;
 BEGIN
   IF auth.uid() IS NULL THEN
-    RETURN NEW;
+    RAISE EXCEPTION 'Authentication required' USING ERRCODE = '42501';
   END IF;
 
   IF TG_OP = 'UPDATE' THEN
@@ -70,7 +70,7 @@ BEGIN
   -- Same rule as reading the questions; otherwise grading would leak paid answers.
   IF NOT FOUND OR NOT COALESCE(
     public.is_admin()
-    OR (v_test.is_published AND (v_test.is_free OR public.pass_mode() = 'free_beta' OR public.has_active_pass())),
+    OR (v_test.is_published AND (v_test.is_free OR public.has_active_pass())),
     false
   ) THEN
     RAISE EXCEPTION 'No access to this test.';

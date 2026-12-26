@@ -377,7 +377,7 @@ export function ProfileScreen({
             </span>
           ) : passMode === 'free_beta' ? (
             <span className="rk-pill-gold px-3 py-1 rounded-full text-xs font-extrabold">
-              Free Beta Open
+              Free content + review
             </span>
           ) : (
             <m.button
@@ -399,7 +399,7 @@ export function ProfileScreen({
           {passActive
             ? 'All 5 Defence & Aviation exams, Chapter-Wise Mocks, PYQ Vaults, Full Mocks, Short Notes & Flashcards are unlocked on your account.'
             : passMode === 'free_beta'
-            ? 'Every chapter-wise mock, full mock, PYQ vault, and revision deck is unlocked free during launch beta.'
+            ? 'Always Free: explicitly marked Free content and eligible Mistake Vault items with verified source access. Pass unlocks remaining content.'
             : `One Officer Pass unlocks all 5 exams (AAI JE ATC · AFCAT · ICG AC · CDS · NDA) — ₹${passSettings.price3m} for 3 Months or ₹${passSettings.price1y} for 1 Full Year. Zero AutoPay.`}
         </p>
 

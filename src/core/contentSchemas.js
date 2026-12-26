@@ -3,6 +3,35 @@ import { getMarkingScheme } from './marking.js';
 import { EXAMS, PAPERS } from './exams.js';
 import { getChapterRegistryForExam, CHAPTER_SET_LADDER, normalizeChapterKey, matchItemToChapter } from './syllabi.js';
 import { isFilledNoteText, isValidBilingualSolutionField } from '../shared/content.jsx';
+import { explicitFreeFlag, isContentFree } from './pass.js';
+
+function positiveInteger(value) {
+  if (typeof value === 'boolean' || value === null || value === undefined || value === '') return null;
+  if (typeof value !== 'number' && typeof value !== 'string') return null;
+  const number = Number(value);
+  return Number.isInteger(number) && number > 0 ? number : null;
+}
+
+const CHAPTER_NUMBER_FIELDS = ['chapter_number', 'chapterNumber', 'chapter_no', 'chapterNo'];
+const BLOCK_NUMBER_FIELDS = ['block_number', 'blockNumber', 'set_number', 'setNumber'];
+
+function readPositiveNumber(record, fields) {
+  const supplied = fields.filter((field) => (
+    record?.[field] !== undefined && record?.[field] !== null && record?.[field] !== ''
+  ));
+  if (supplied.length === 0) return { supplied: false, value: null };
+  const values = supplied.map((field) => positiveInteger(record[field]));
+  // Conflicting aliases or any malformed supplied number are ambiguous;
+  // never repair them with a registry/display ordinal.
+  if (values.some((value) => value === null) || new Set(values).size !== 1) {
+    return { supplied: true, value: null };
+  }
+  return { supplied: true, value: values[0] };
+}
+
+function readChapterNumber(record) {
+  return readPositiveNumber(record, CHAPTER_NUMBER_FIELDS);
+}
 
 /**
  * RankVolt — content JSON prompts + strict validators (Phase 1 extraction).
@@ -180,29 +209,24 @@ export function validateSingleTestObject(obj, validExamIds) {
     return { valid: false, error: `"duration_minutes" must be positive.`, data: null };
   }
   const normalized = { ...obj };
-  const hasAccessOverride = typeof normalized.is_free === 'boolean';
+  const explicitAccess = explicitFreeFlag(normalized);
   const derivedType = normalized.content_type || (normalized.category === 'PYQ'
     ? (normalized.pyq_type === 'subject_wise' ? 'pyq_subject' : 'pyq_full')
     : (normalized.mock_type === 'full' ? 'mock_full' : 'block'));
   normalized.content_type = derivedType;
-  if (normalized.block_number === undefined && (normalized.set_number || normalized.id)) {
-    const match = String(normalized.id || '').match(/(?:set|b)[-_ ]?(\d+)/i);
-    normalized.block_number = Number(normalized.set_number) || (match ? Number(match[1]) : undefined);
-  }
-  if (!Number(normalized.chapter_number || normalized.chapter_index) && normalized.content_type === 'block') {
-    const registry = getChapterRegistryForExam(normalized.exam_id);
-    const subject = registry?.subjects?.find((entry) => normalizeChapterKey(entry.name) === normalizeChapterKey(normalized.subject));
-    const chapter = subject?.chapters?.find((entry) => matchItemToChapter(normalized, entry, subject.name));
-    if (chapter) normalized.chapter_number = subject.chapters.findIndex((entry) => entry.slug === chapter.slug) + 1;
-  }
-  normalized.is_free_override = hasAccessOverride;
-  if (normalized.is_free === undefined) {
-    const itemNumber = Number(normalized.mock_number || normalized.paper_number || normalized.pyq_number) || Number(String(normalized.title || normalized.id || '').match(/(?:mock|paper|pyq)[-_ #]*(\d+)/i)?.[1]) || null;
-    normalized.is_free = derivedType === 'block'
-      ? Number(normalized.block_number) === 1 && Number(normalized.chapter_number || normalized.chapter_index + 1) <= 5
-      : derivedType.startsWith('pyq')
-        ? normalized.starter_paper === true || itemNumber === 1
-        : derivedType === 'mock_full' ? itemNumber === 1 : false;
+  normalized.is_free_override = explicitAccess !== null;
+  delete normalized.isFree;
+  if (explicitAccess !== null) {
+    // Canonicalize valid flags and fail closed for malformed/conflicting ones.
+    normalized.is_free = explicitAccess;
+  } else {
+    // Use the same strict row/alias entitlement predicate as the runtime.
+    // IDs, titles, slugs, registry positions, and generated indices are not
+    // consulted; malformed or conflicting supplied metadata stays paid.
+    normalized.is_free = isContentFree(normalized, {
+      contentType: derivedType,
+      content_type: derivedType,
+    });
   }
   const defaultScheme = getMarkingScheme(normalized.exam_id, normalized.paper, normalized.subject) || { positive: 1, negative: 0 };
   if (normalized.marks_positive === undefined || normalized.marks_positive === null) normalized.marks_positive = defaultScheme.positive;
@@ -252,7 +276,8 @@ export function expandChapterBundleToTests(bundleObj, validExamIds) {
   const reg = getChapterRegistryForExam(examId);
   let resolvedSlug = String(bundleObj.chapter_slug || '').trim().toLowerCase();
   let resolvedChapterName = chapterName;
-  let chapterNumber = Number(bundleObj.chapter_number || bundleObj.chapterNumber) || null;
+  const chapterMetadata = readChapterNumber(bundleObj);
+  let chapterNumber = chapterMetadata.value;
   if (reg) {
     const subjObj = reg.subjects.find((s) => normalizeChapterKey(s.name) === normalizeChapterKey(subject));
     if (subjObj) {
@@ -260,7 +285,9 @@ export function expandChapterBundleToTests(bundleObj, validExamIds) {
       if (matchedCh) {
         resolvedSlug = matchedCh.slug;
         resolvedChapterName = matchedCh.name;
-        chapterNumber = chapterNumber || subjObj.chapters.findIndex((chapter) => chapter.slug === matchedCh.slug) + 1;
+        // Registry position is display metadata only. It is never converted
+        // into a chapter number or an entitlement; callers must supply a
+        // stable chapter_number/chapterNumber (or an explicit is_free flag).
       }
     }
   }
@@ -281,15 +308,26 @@ export function expandChapterBundleToTests(bundleObj, validExamIds) {
 
   let rawSets = [];
   if (Array.isArray(bundleObj.sets) && bundleObj.sets.length > 0) {
-    rawSets = bundleObj.sets.map((s, idx) => ({
-      setNum: typeof s?.set_number === 'number' ? s.set_number : idx + 1,
-      level: s?.level || CHAPTER_SET_LADDER[idx]?.level || `Set ${idx + 1}`,
-      title: s?.title || `${resolvedChapterName} — Set ${typeof s?.set_number === 'number' ? s.set_number : idx + 1} (${s?.level || CHAPTER_SET_LADDER[idx]?.level || 'Practice'})`,
-      id: s?.id || `${examId}-${subjSlug}-${resolvedSlug}-set-${typeof s?.set_number === 'number' ? s.set_number : idx + 1}`,
-      duration_minutes: typeof s?.duration_minutes === 'number' && s.duration_minutes > 0 ? s.duration_minutes : defaultDuration,
-      is_free: s?.is_free,
-      questions: s?.questions
-    }));
+    rawSets = bundleObj.sets.map((s, idx) => {
+      const setMetadata = readPositiveNumber(s, BLOCK_NUMBER_FIELDS);
+      const stableSetNumber = setMetadata.value;
+      const hasStableSetNumber = stableSetNumber !== null;
+      // The display ordinal may come from the input array, but it is never
+      // copied into block_number/set_number entitlement metadata.
+      const setNum = hasStableSetNumber ? stableSetNumber : idx + 1;
+      return {
+        setNum,
+        stableSetNumber,
+        hasStableSetNumber,
+        level: s?.level || CHAPTER_SET_LADDER[idx]?.level || `Set ${idx + 1}`,
+        title: s?.title || `${resolvedChapterName} — Set ${setNum} (${s?.level || CHAPTER_SET_LADDER[idx]?.level || 'Practice'})`,
+        id: s?.id || `${examId}-${subjSlug}-${resolvedSlug}-set-${setNum}`,
+        duration_minutes: typeof s?.duration_minutes === 'number' && s.duration_minutes > 0 ? s.duration_minutes : defaultDuration,
+        is_free: s?.is_free,
+        isFree: s?.isFree,
+        questions: s?.questions
+      };
+    });
   } else if (Array.isArray(bundleObj.questions) && bundleObj.questions.length > 0) {
     // Auto-split flat questions array (e.g. 100 Qs -> 5 sets x 20 Qs)
     const perSet = typeof bundleObj.questions_per_set === 'number' && bundleObj.questions_per_set > 0 ? bundleObj.questions_per_set : 20;
@@ -299,6 +337,7 @@ export function expandChapterBundleToTests(bundleObj, validExamIds) {
       const lvl = CHAPTER_SET_LADDER[i]?.level || `Set ${i + 1}`;
       rawSets.push({
         setNum: i + 1,
+        hasStableSetNumber: false,
         level: lvl,
         title: `${resolvedChapterName} — Set ${i + 1} (${lvl})`,
         id: `${examId}-${subjSlug}-${resolvedSlug}-set-${i + 1}`,
@@ -314,6 +353,12 @@ export function expandChapterBundleToTests(bundleObj, validExamIds) {
   const seenIds = new Set();
   for (let i = 0; i < rawSets.length; i++) {
     const s = rawSets[i];
+    // A set's own supplied access metadata is authoritative. If it is absent,
+    // inherit only the bundle's explicit flag; malformed/conflicting set flags
+    // fail closed instead of falling through to a permissive parent flag.
+    const setAccess = explicitFreeFlag(s);
+    const inheritedAccess = explicitFreeFlag(bundleObj);
+    const explicitAccess = setAccess !== null ? setAccess : inheritedAccess;
     const candidate = {
       id: s.id,
       exam_id: examId,
@@ -324,18 +369,21 @@ export function expandChapterBundleToTests(bundleObj, validExamIds) {
       topic: resolvedChapterName,
       chapter: resolvedChapterName,
       chapter_slug: resolvedSlug,
-      set_number: s.setNum,
-      block_number: s.setNum,
+      ...(s.stableSetNumber !== null && s.stableSetNumber !== undefined
+        ? { set_number: s.stableSetNumber, block_number: s.stableSetNumber }
+        : {}),
       chapter_number: chapterNumber,
       content_type: category === 'PYQ' ? (bundleObj.pyq_type === 'subject_wise' ? 'pyq_subject' : 'pyq_full') : (mockType === 'full' ? 'mock_full' : 'block'),
-      is_free: typeof s.is_free === 'boolean' ? s.is_free : (typeof bundleObj.is_free === 'boolean' ? bundleObj.is_free : (category === 'Mock' && mockType !== 'full' ? chapterNumber !== null && chapterNumber <= 5 && s.setNum === 1 : false)),
-      is_free_override: typeof s.is_free === 'boolean' || typeof bundleObj.is_free === 'boolean',
+      is_free: explicitAccess === null ? undefined : explicitAccess,
+      is_free_override: explicitAccess !== null,
       year,
       duration_minutes: s.duration_minutes,
       marks_positive: marksPositive,
       marks_negative: marksNegative,
       questions: s.questions
     };
+    // Let the single-test validator perform the one canonical access decision;
+    // inferring here as well would mislabel a fallback as an explicit override.
     const check = validateSingleTestObject(candidate, validExamIds);
     if (!check.valid) {
       return { valid: false, error: `Set ${s.setNum} -> ${check.error}`, data: null };
@@ -420,18 +468,30 @@ export function validateSingleNoteObject(obj, validExamIds) {
     if (!isValidBilingualSolutionField(s.short_trick)) return { valid: false, error: `${label}: missing "short_trick".`, data: null };
     if (!isValidBilingualSolutionField(s.exam_trap)) return { valid: false, error: `${label}: missing "exam_trap".`, data: null };
   }
-  return { valid: true, error: null, data: obj };
+  const explicitAccess = explicitFreeFlag(obj);
+  const normalized = { ...obj };
+  delete normalized.isFree;
+  if (explicitAccess !== null) {
+    normalized.is_free = explicitAccess;
+    // Bulk normalization may already have marked an inferred fallback. Keep
+    // that marker instead of promoting it to an administrator override.
+    normalized.is_free_override = obj.is_free_override === true || obj.is_free_override === undefined;
+  }
+  return { valid: true, error: null, data: normalized };
 }
 
 function slugifyNotePart(value) {
   return String(value || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'chapter';
 }
 
-function normalizeBulkNoteRecord(record, parent, index) {
+function normalizeBulkNoteRecord(record, parent) {
   const examId = record.exam_id || record.examId || parent.exam_id || parent.examId || '';
   const subject = record.subject || parent.subject || '';
-  const chapterNumber = Number(record.chapter_number ?? record.chapterNumber ?? record.chapter_index + 1 ?? index + 1) || index + 1;
-  const chapterTitle = record.chapterTitle || record.chapter_title || record.title || record.chapter || `Chapter ${chapterNumber}`;
+  const chapterNumber = readChapterNumber(record).value;
+  const explicitAccess = explicitFreeFlag(record);
+  const normalizedRecord = { ...record };
+  delete normalizedRecord.isFree;
+  const chapterTitle = record.chapterTitle || record.chapter_title || record.title || record.chapter || `Chapter ${chapterNumber || 'unknown'}`;
   const chapterSlug = record.chapter_slug || record.chapterSlug || record.slug || slugifyNotePart(chapterTitle);
   const rawSections = Array.isArray(record.sections) ? record.sections : null;
   const formulas = Array.isArray(record.formulas) ? record.formulas : (record.formulas ? [record.formulas] : []);
@@ -444,9 +504,9 @@ function normalizeBulkNoteRecord(record, parent, index) {
     exam_trap: asText(record.pyqTraps || record.pyq_traps || record.exam_trap),
   }];
   return {
-    ...record,
-    id: record.id || `${slugifyNotePart(examId)}-${slugifyNotePart(subject)}-ch${chapterNumber}-${slugifyNotePart(chapterTitle)}`,
-    slug: record.slug || record.id || `${slugifyNotePart(examId)}-${slugifyNotePart(subject)}-ch${chapterNumber}-${slugifyNotePart(chapterTitle)}`,
+    ...normalizedRecord,
+    id: record.id || `${slugifyNotePart(examId)}-${slugifyNotePart(subject)}-ch${chapterNumber || 'unknown'}-${slugifyNotePart(chapterTitle)}`,
+    slug: record.slug || record.id || `${slugifyNotePart(examId)}-${slugifyNotePart(subject)}-ch${chapterNumber || 'unknown'}-${slugifyNotePart(chapterTitle)}`,
     exam_id: examId,
     subject,
     chapter: chapterTitle,
@@ -454,7 +514,10 @@ function normalizeBulkNoteRecord(record, parent, index) {
     chapter_number: chapterNumber,
     content_type: 'note',
     estimated_read_mins: Number(record.estimated_read_mins || record.estimatedReadMins) || 5,
-    is_free: typeof record.is_free === 'boolean' ? record.is_free : chapterNumber <= 5,
+    is_free: explicitAccess !== null
+      ? explicitAccess
+      : chapterNumber === null ? undefined : chapterNumber <= 5,
+    is_free_override: explicitAccess !== null,
     sections,
   };
 }
@@ -469,11 +532,11 @@ export function validateNoteJson(rawStr, validExamIds) {
   }
   let records = obj;
   if (!Array.isArray(obj) && obj && typeof obj === 'object' && Array.isArray(obj.chapters)) {
-    records = obj.chapters.map((chapter, index) => normalizeBulkNoteRecord(chapter, obj, index));
+    records = obj.chapters.map((chapter) => normalizeBulkNoteRecord(chapter, obj));
   } else if (Array.isArray(obj)) {
-    records = obj.map((record, index) => (
-      record?.summary || record?.chapterTitle || record?.chapterNumber || record?.chapter_number
-        ? normalizeBulkNoteRecord(record, obj, index)
+    records = obj.map((record) => (
+      record?.summary || record?.chapterTitle || readChapterNumber(record).supplied
+        ? normalizeBulkNoteRecord(record, obj)
         : record
     ));
   }

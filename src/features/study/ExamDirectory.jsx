@@ -7,6 +7,7 @@ import {
 import { EXAMS, SYLLABUS_SUMMARY } from '../../core/exams.js';
 import { ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM } from '../../ultra/motion.jsx';
 import { playTick, playChime } from '../../shared/sound.js';
+import { getExamMockAccess } from '../../core/pass.js';
 
 export function ExamDirectory({
   exams,
@@ -14,6 +15,7 @@ export function ExamDirectory({
   notes = [],
   attempts = [],
   targetExamId,
+  hasPass = false,
   theme,
   isDark: isDarkProp,
   onSelectExam,
@@ -38,6 +40,7 @@ export function ExamDirectory({
         totalNotes: exNotes.length,
         doneCount: attemptedTestIds.size,
         pct,
+        access: getExamMockAccess(exTests),
       };
     }
     return map;
@@ -65,14 +68,14 @@ export function ExamDirectory({
             </m.button>
           )}
           <div>
-            <p className="rk-kicker">5 Locked Officer Exams</p>
+            <p className="rk-kicker">Defence &amp; Aviation exam categories</p>
             <h1 className="font-display text-2xl font-extrabold text-[var(--rk-ink)]">
               Defence &amp; Aviation Directory
             </h1>
           </div>
         </div>
-        <span className="rk-pill-gold px-3 py-1.5 rounded-full text-[11px] font-mono-num font-extrabold">
-          All 5 LIVE
+        <span className="rk-pill-neutral px-3 py-1.5 rounded-full text-[11px] font-mono-num font-extrabold">
+          {examList.length} exam categories
         </span>
       </m.header>
 
@@ -80,7 +83,7 @@ export function ExamDirectory({
       <m.div variants={BENTO_ITEM} className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {examList.map((exam) => {
           const isTarget = exam.id === targetExamId;
-          const st = statsByExam[exam.id] || { totalTests: 0, totalNotes: 0, doneCount: 0, pct: 0 };
+          const st = statsByExam[exam.id] || { totalTests: 0, totalNotes: 0, doneCount: 0, pct: 0, access: { free: 0, locked: 0, mock: { free: 0, total: 0 }, pyq: { free: 0, total: 0 } } };
           const summary = SYLLABUS_SUMMARY[exam.id];
           const chapters = summary?.totalChapters || 0;
           const marking = exam.marking
@@ -158,6 +161,21 @@ export function ExamDirectory({
                     />
                   </div>
                 </div>
+
+                {!hasPass && (
+                  <div
+                    className="rk-surface-sunken rounded-rk-sm px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold"
+                    aria-label={`${exam.name} free and remaining full papers`}
+                    data-free-count={st.access.free}
+                    data-remaining-count={st.access.locked}
+                  >
+                    <span className="text-[var(--rk-success-ink)]">Free: {st.access.free} full paper{st.access.free === 1 ? '' : 's'}</span>
+                    <span className="text-[var(--rk-muted)]">Remaining: {st.access.locked} with Pass</span>
+                    <span className="w-full text-[10px] font-semibold text-[var(--rk-muted)]">
+                      {st.access.mock.free}/{st.access.mock.total} regular mocks free · {st.access.pyq.free}/{st.access.pyq.total} full PYQs free
+                    </span>
+                  </div>
+                )}
               </div>
 
               {/* Direct 1-Tap Pillar Chips + Main Open Workspace Button */}

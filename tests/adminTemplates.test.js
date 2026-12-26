@@ -52,7 +52,7 @@ test('validators reject wrong-category and broken payloads', () => {
   assert.equal(validateByType('nonsense', '{}', EXAM_IDS).valid, false);
 });
 
-test('deck imports keep legacy starter numbering and explicit access overrides', () => {
+test('deck imports never infer access from array position and keep explicit overrides', () => {
   const base = SAMPLE_TEMPLATES.deck.json;
   const unnumbered = (slug) => {
     const deck = { ...base, slug, deck_number: undefined, is_free: undefined };
@@ -64,8 +64,16 @@ test('deck imports keep legacy starter numbering and explicit access overrides',
     unnumbered('starter-three'),
   ]), EXAM_IDS);
   assert.equal(starters.valid, true);
-  assert.deepEqual(starters.data.map((deck) => deck.deck_number), [1, 2, 3]);
-  assert.deepEqual(starters.data.map((deck) => deck.is_free), [true, true, false]);
+  assert.deepEqual(starters.data.map((deck) => deck.deck_number), [undefined, undefined, undefined]);
+  assert.deepEqual(starters.data.map((deck) => deck.is_free), [undefined, undefined, undefined]);
+
+  const numbered = validateDeckJson(JSON.stringify([
+    { ...base, slug: 'deck-1', deck_number: 1, is_free: undefined },
+    { ...base, slug: 'deck-3', deck_number: 3, is_free: undefined },
+  ]), EXAM_IDS);
+  assert.equal(numbered.valid, true);
+  assert.deepEqual(numbered.data.map((deck) => deck.deck_number), [1, 3]);
+  assert.deepEqual(numbered.data.map((deck) => deck.is_free), [true, false]);
 
   const overrides = validateDeckJson(JSON.stringify([
     { ...base, slug: 'explicit-paid', deck_number: 1, is_free: false },
@@ -73,6 +81,39 @@ test('deck imports keep legacy starter numbering and explicit access overrides',
   ]), EXAM_IDS);
   assert.equal(overrides.valid, true);
   assert.deepEqual(overrides.data.map((deck) => deck.is_free), [false, true]);
+
+  const invalidNumbers = validateDeckJson(JSON.stringify([-1, 0, 1.5, true].map((deck_number, index) => ({
+    ...base,
+    slug: `deck-${index + 1}`,
+    deck_number,
+    is_free: undefined,
+  }))), EXAM_IDS);
+  assert.equal(invalidNumbers.valid, true);
+  assert.deepEqual(invalidNumbers.data.map((deck) => deck.is_free), [undefined, undefined, undefined, undefined]);
+
+  const conflicting = validateDeckJson(JSON.stringify([
+    { ...base, slug: 'deck-1', deck_number: 1, deckNumber: 3, is_free: undefined },
+    { ...base, slug: 'deck-2', deck_number: 'bad', deckNumber: 2, is_free: undefined },
+  ]), EXAM_IDS);
+  assert.equal(conflicting.valid, true);
+  assert.deepEqual(conflicting.data.map((deck) => deck.is_free), [undefined, undefined]);
+});
+
+test('deck imports canonicalize conflicting flags and ignore generic item ordinals', () => {
+  const base = SAMPLE_TEMPLATES.deck.json;
+  const conflicting = validateDeckJson(JSON.stringify([
+    { ...base, is_free: true, isFree: false },
+  ]), EXAM_IDS);
+  assert.equal(conflicting.valid, true);
+  assert.equal(conflicting.data[0].is_free, false);
+  assert.equal(conflicting.data[0].isFree, undefined);
+
+  const indexed = validateDeckJson(JSON.stringify([
+    { ...base, deck_number: undefined, is_free: undefined, itemNumber: 1 },
+  ]), EXAM_IDS);
+  assert.equal(indexed.valid, true);
+  assert.equal(indexed.data[0].deck_number, undefined);
+  assert.equal(indexed.data[0].is_free, undefined);
 });
 
 test('bulk arrays validate and duplicates are rejected', () => {

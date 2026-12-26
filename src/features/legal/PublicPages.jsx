@@ -82,18 +82,15 @@ function PublicShell({ isDark = false, onBackHome, pill, title, subtitle, childr
 }
 
 const FREE_FEATURES = [
-  'First 5 chapters of every subject (Set 1)',
-  '1 full-length mock test',
-  '1 official previous-year paper (PYQ)',
-  'Starter notes & flashcards',
+  'Content explicitly marked Free in each exam',
+  'Mistake Vault items with free or server-verified source access',
 ];
 
 const PASS_FEATURES = [
-  'All chapter-wise mocks — every set, all 5 exams',
-  'Full PYQ vaults for every exam',
-  'Bilingual (English–हिंदी) short notes',
-  'Flashcards for every chapter',
-  'Mistake Vault & custom test builder',
+  'All remaining PYQs & full-syllabus mocks',
+  'Locked sectional & chapter drills',
+  'Locked bilingual short notes & flashcards',
+  'Custom test builder & remaining content',
 ];
 
 function FeatureList({ items }) {
@@ -153,9 +150,9 @@ export function PricingPage({ isDark = false, onBackHome }) {
     >
       <div className="grid gap-4 md:grid-cols-3">
         <PriceCard
-          name="Free Starter"
+          name="Always Free"
           price="0"
-          period="forever free · no card required"
+          period="no payment for explicitly free content"
           features={FREE_FEATURES}
           ctaLabel="Start Free"
         />
@@ -214,7 +211,7 @@ export function AboutPage({ isDark = false, onBackHome }) {
         <p className="text-base sm:text-lg leading-relaxed text-[var(--rk-ink-2)]">
           RankVolt is a bilingual (English–Hindi) exam preparation platform for AAI JE ATC, AFCAT, ICG AC, UPSC CDS
           and NDA aspirants. It brings chapter-wise practice, previous-year question papers, full-length mocks,
-          bilingual short notes and flashcards into one focused app — with a free starter set, honest one-time Pass
+          bilingual short notes and flashcards into one focused app — with explicitly free content and an honest one-time Pass
           pricing, and a Mistake Vault that turns every wrong answer into revision.
         </p>
         <div className="flex flex-wrap gap-2" aria-label="Exams covered">

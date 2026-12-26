@@ -428,6 +428,7 @@ export function TestEngineScreen({
 
     const fallbackAttempt = {
       id: `att_${Date.now()}`,
+      status: 'completed',
       testId: test.id,
       examId: test.exam_id,
       subject: test.subject || 'General',
@@ -872,9 +873,12 @@ export function TestEngineScreen({
                 </p>
               </div>
               <div className="rk-sol-blue rounded-rk-md p-4 space-y-1">
-                <p className="rk-caption font-bold">
-                  {lang === 'hi' ? 'विस्तृत हल' : 'Step-by-Step Solution'}
-                </p>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <p className="rk-caption font-bold">
+                    {lang === 'hi' ? 'विस्तृत हल' : 'Step-by-Step Solution'}
+                  </p>
+                  <span className="rk-pill-neutral rk-caption font-bold px-2 py-0.5 rounded-rk-sm">Practice review</span>
+                </div>
                 <p className="rk-body min-w-0 overflow-x-auto whitespace-pre-line">
                   <RichMathText text={getBilingualText(currentQ.solution.detailed, lang)} />
                 </p>

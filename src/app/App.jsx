@@ -22,7 +22,7 @@ import { EXAMS, EXAM_IDS } from '../core/exams.js';
 import { classifyCompletion } from '../core/rank.js';
 import { questionKey, mergeAttempts, isStreakAlive } from '../core/progress.js';
 import { isContentFree, resolveAccess, subscriptionState } from '../core/pass.js';
-import { buildWeakDrill } from '../core/weakDrill.js';
+import { buildWeakDrill, getMistakeDrillFreeStatus } from '../core/weakDrill.js';
 import { isEligibleReferralQualificationTest, mergeEffectiveSubscription } from '../core/growth.js';
 import { idbKeys, idbDel, TEST_PAYLOAD_PREFIX, NOTES_CACHE_KEY, CATALOG_MANIFEST_KEY } from '../lib/idbCache.ts';
 import { getPassSettings, fetchMySubscription, openRazorpayCheckout } from '../data/passService.js';
@@ -299,8 +299,7 @@ function filterNotesForCatalog(notes, allowPaid) {
   if (allowPaid) return list;
   return list.filter((note) => isContentFree(note, {
     contentType: 'note',
-    chapterNumber: note?.chapter_number ?? note?.chapterNo ?? note?.chapter_no
-      ?? (Number.isInteger(note?.chapter_index) ? note.chapter_index + 1 : null),
+    chapterNumber: note?.chapter_number ?? note?.chapterNumber ?? note?.chapterNo ?? note?.chapter_no ?? null,
   }));
 }
 
@@ -1133,11 +1132,14 @@ export default function App() {
 
   const hasPaidPass = !previewAsFreeStudent && passState.status === 'active';
   const isOwnerBypass = !previewAsFreeStudent && isOwner;
-  const hasActivePass = hasPaidPass || isOwnerBypass || (!previewAsFreeStudent && passSettings.mode === 'free_beta');
+  // free_beta is a settings compatibility value, never a paid-content
+  // entitlement. Only a real active Pass (or the owner preview bypass) opens
+  // locked mocks, drills, notes and decks in every UI path.
+  const hasActivePass = hasPaidPass || isOwnerBypass;
   const catalogAccessKey = `${passReady ? 'ready' : 'pending'}:${hasActivePass ? 'unlocked' : 'restricted'}:${passSettings.mode}`;
   const catalogUserId = appState.user?.uid || null;
   const subscriptionSettled = passReady && (
-    mySubscriptionOwnerUid === catalogUserId || passSettings.mode === 'free_beta' || isOwnerBypass
+    mySubscriptionOwnerUid === catalogUserId || isOwnerBypass
   );
   const catalogScope = catalogUserId && subscriptionSettled
     ? `${catalogUserId}:${catalogAccessKey}`
@@ -1261,6 +1263,43 @@ export default function App() {
   // offline access cannot bypass the server-side RLS gate. Refetch of free
   // content afterwards is automatic and cheap.
   useEffect(() => {
+    if (passReady && activeSession) {
+      const catalogSessionTest = activeSession.test?.id && Array.isArray(appState.tests)
+        ? appState.tests.find((test) => test.id === activeSession.test.id)
+        : null;
+      // Re-read the current row's provenance instead of trusting a stale
+      // in-memory flag after a catalog refresh. Keep the running question
+      // payload only for the engine; it is not an entitlement source.
+      const sessionTest = catalogSessionTest
+        ? {
+            ...activeSession.test,
+            ...catalogSessionTest,
+            is_free: catalogSessionTest.is_free,
+            is_published: catalogSessionTest.is_published,
+            questions: activeSession.test.questions,
+            accessContext: catalogSessionTest.accessContext || activeSession.test?.accessContext || {},
+          }
+        : activeSession.test;
+      const sessionAccess = resolveAccess({
+        mode: passSettings.mode,
+        isOwner: isOwnerEmail(appState.user?.email) && !previewAsFreeStudent,
+        test: sessionTest,
+        context: sessionTest?.accessContext || {},
+        subscription: previewAsFreeStudent ? null : effectiveSubscription,
+        hasPass: hasActivePass,
+      });
+      if (!sessionAccess.unlocked) {
+        // The running engine owns an in-memory question payload. Close it when
+        // its entitlement, publication state, or Pass disappears.
+        setActiveSession(null);
+        setUnfinishedTest(null);
+        offlineCache.clearActiveTest();
+        showToast('This test is no longer available with your current access.', 'info');
+      }
+    }
+  }, [passReady, activeSession, appState.tests, passSettings.mode, appState.user?.email, effectiveSubscription, previewAsFreeStudent, hasActivePass, showToast]);
+
+  useEffect(() => {
     if (!passReady || !appState.user?.uid || hasActivePass) return undefined;
     // Fail closed before awaiting IndexedDB: paid note/question bodies must not
     // remain renderable while the asynchronous purge is in progress.
@@ -1297,7 +1336,7 @@ export default function App() {
       }
     })();
     return undefined;
-  }, [passReady, hasActivePass, passState.status, passSettings.mode, appState.user?.uid, refreshCloudCatalog]);
+  }, [passReady, hasActivePass, passState.status, passSettings.mode, appState.user?.uid, appState.user?.email, activeSession, effectiveSubscription, previewAsFreeStudent, showToast, refreshCloudCatalog]);
 
   // Await Supabase callback processing before resolving the first auth state.
   // Profile/catalog reads remain background work after the shell is visible.
@@ -1889,7 +1928,15 @@ export default function App() {
       priorAttempts: appState.attempts || [],
       testId: attemptObj.testId
     });
-    const historyAttempt = { ...attemptObj, attemptKind: completionKind.attemptKind, isFirstAttempt: completionKind.isFirstAttempt };
+    const historyAttempt = {
+      ...attemptObj,
+      status: 'completed',
+      // A local submit is history, not server-verified completion proof.
+      // fetchUserProfile marks the matching cloud row after a verified read.
+      completionVerified: false,
+      attemptKind: completionKind.attemptKind,
+      isFirstAttempt: completionKind.isFirstAttempt,
+    };
     delete historyAttempt.questions;
     delete historyAttempt.subjectBreakdown;
     delete historyAttempt.slowestQuestions;
@@ -1982,14 +2029,19 @@ export default function App() {
     const isCurrentRequest = () => isAuthWorkCurrent(requestUid, requestGeneration)
       && (!requestScope || catalogScopeRef.current === requestScope);
     if (!isCurrentRequest()) return;
-    // Phase 4 paywall gate: PRO content locks cleanly in manual_upi/razorpay
-    // modes; free_beta (default) and the owner always pass through.
-    const access = resolveAccess({
+    // Single entitlement gate: explicit FREE content or an active Pass/owner.
+    // Checkout mode never bypasses a locked test. Reuse this check after every
+    // asynchronous payload/attempt boundary so a stale grant cannot open a paper.
+    const isOwner = isOwnerEmail(appState.user?.email) && !previewAsFreeStudent;
+    const accessFor = (candidate) => resolveAccess({
       mode: passSettings.mode,
-      isOwner: isOwnerEmail(appState.user?.email) && !previewAsFreeStudent,
-      test,
-      subscription: effectiveSubscription
+      isOwner,
+      test: candidate,
+      context: candidate?.accessContext || {},
+      subscription: previewAsFreeStudent ? null : effectiveSubscription,
+      hasPass: hasActivePass,
     });
+    const access = accessFor(test);
     if (!access.unlocked) {
       setPaywallTest(test);
       return;
@@ -2006,6 +2058,10 @@ export default function App() {
         new Promise((resolve) => { window.setTimeout(() => resolve(null), 12000); }),
       ]);
       if (!isCurrentRequest()) return;
+      if (!accessFor(test).unlocked) {
+        setPaywallTest(test);
+        return;
+      }
       if (loadedQs && loadedQs.length > 0) {
         readyTest = { ...readyTest, questions: loadedQs, questionCount: loadedQs.length };
         setAppState((prev) => {
@@ -2032,8 +2088,12 @@ export default function App() {
       attemptDbId = await dbService.beginAttempt(test.id);
     }
     if (!isCurrentRequest()) return;
+    if (!accessFor(readyTest).unlocked) {
+      setPaywallTest(readyTest);
+      return;
+    }
     setActiveSession({ test: readyTest, mode, returnTo, resumeData, serverBacked: false, attemptDbId });
-  }, [appState.user?.uid, appState.user?.email, effectiveSubscription, passSettings.mode, previewAsFreeStudent, showToast, isAuthWorkCurrent]);
+  }, [appState.user?.uid, appState.user?.email, effectiveSubscription, passSettings.mode, previewAsFreeStudent, hasActivePass, showToast, isAuthWorkCurrent]);
 
 
   const resumeUnfinishedTest = () => {
@@ -2672,6 +2732,8 @@ export default function App() {
           RankConduitComponent={RankConduit}
           userId={appState.user?.uid || null}
           cacheScope={catalogScope}
+          hasPass={hasActivePass}
+          isOwner={isOwnerEmail(appState.user?.email) && !previewAsFreeStudent}
           onRetake={() => {
             const t = appState.tests.find((x) => x.id === scorecardAttempt.testId)
               || (lastCompletedTest?.id === scorecardAttempt.testId ? lastCompletedTest : null);
@@ -2886,7 +2948,7 @@ export default function App() {
                 onViewAttempt={(attempt) => setScorecardAttempt(attempt)}
                 onRequestContentAccess={(content, context) => {
                   const contentType = context?.contentType || content.content_type || content.contentType;
-                  const access = resolveAccess({ mode: passSettings.mode, isOwner: isOwnerEmail(appState.user?.email) && !previewAsFreeStudent, test: content, context, subscription: effectiveSubscription });
+                  const access = resolveAccess({ mode: passSettings.mode, isOwner: isOwnerEmail(appState.user?.email) && !previewAsFreeStudent, test: content, context, subscription: previewAsFreeStudent ? null : effectiveSubscription, hasPass: hasActivePass });
                   if (!access.unlocked) {
                     setPaywallTest({ ...content, ...context, category: contentType === 'note' ? 'Notes' : content.category, content_type: contentType, title: content.chapter || content.title || 'Premium study content' });
                     return false;
@@ -2967,6 +3029,7 @@ export default function App() {
                 notes={appState.notes}
                 attempts={appState.attempts}
                 targetExamId={appState.targetExamId}
+                hasPass={hasActivePass}
                 isDark={isDark}
                 onOpenExam={(examId, innerTab = 'pyq', folder = null) => openExamSurface(examId, innerTab || 'pyq', folder)}
                 onSetTarget={(examId) => {
@@ -2985,6 +3048,10 @@ export default function App() {
                 isDark={isDark}
                 showToast={showToast}
                 catalogEmpty={catalogEmpty}
+                tests={appState.tests}
+                attempts={appState.attempts}
+                hasPass={hasActivePass}
+                onOpenPass={() => { resetSubviewState(); setSpecialView('pass'); }}
                 onMasterMistake={(itemKey) => {
                   const todayKey = getLocalDateKey();
                   const alreadyRewarded = (appState.masteredMistakeKeys || []).includes(itemKey);
@@ -3036,6 +3103,13 @@ export default function App() {
                 onExploreShortNotes={() => openExamSurface(targetExam.id, 'notes')}
                 onPracticeMistakes={(filteredMistakes) => {
                   if (filteredMistakes.length === 0) return;
+                  const drillIsFree = getMistakeDrillFreeStatus({
+                    mistakes: filteredMistakes,
+                    tests: appState.tests,
+                    attempts: appState.attempts,
+                    contextForTest: (test) => test.accessContext || {},
+                    isFree: (test, context) => isContentFree(test, context),
+                  });
                   const virtualTest = {
                     id: 'mistakes-practice',
                     exam_id: filteredMistakes[0].examId,
@@ -3044,11 +3118,18 @@ export default function App() {
                     subject: 'Revision',
                     topic: 'Mistake Vault',
                     year: 2025,
-                    is_free: true,
+                    // Saved snapshots are free only for an explicitly free source
+                    // or a proven completed attempt; unknown provenance is gated.
+                    is_free: drillIsFree,
                     duration_minutes: Math.max(5, filteredMistakes.length * 2),
                     marks_positive: 2,
                     marks_negative: 0,
-                    questions: filteredMistakes.map((m) => ({ ...m.question, id: m.key, sourceKey: m.key }))
+                    questions: filteredMistakes.map((m) => ({
+                      ...m.question,
+                      id: m.key,
+                      sourceKey: m.key,
+                      sourceTestId: m.testId || null,
+                    }))
                   };
                   startTestSession(virtualTest, 'practice', 'revise');
                 }}
@@ -3091,7 +3172,8 @@ export default function App() {
                         isOwner: isOwnerEmail(appState.user?.email) && !previewAsFreeStudent,
                         test,
                         context,
-                        subscription: effectiveSubscription,
+                        subscription: previewAsFreeStudent ? null : effectiveSubscription,
+                        hasPass: hasActivePass,
                       }).unlocked,
                       isFree: (test, context) => isContentFree(test, context),
                       loadQuestions: async (test) => {

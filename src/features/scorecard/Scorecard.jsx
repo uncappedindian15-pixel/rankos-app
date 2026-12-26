@@ -9,6 +9,7 @@ import { extractQuestionSubject, getEffectiveMarking, formatCount } from '../../
 import { timeBuckets as computeTimeBuckets, chapterRadar as computeRadar, cutoffVerdict, overtimeThresholdSec, TIME_BUCKET_META } from '../../core/rank.js';
 import { fetchTestRankStats } from '../../data/rankService.js';
 import { questionKey } from '../../core/progress.js';
+import { resolveAccess } from '../../core/pass.js';
 
 function ordinalSuffix(n) {
   const v = Math.abs(Math.round(Number(n) || 0)) % 100;
@@ -29,7 +30,7 @@ const RK_SPRINGS = {
 
 const EMPTY_RECORD = Object.freeze({});
 
-export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mistakes, onToggleMistake, onBack, onRetake, RankConduitComponent, userId = null, onJumpToChapterBlocks, cacheScope = null }) {
+export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mistakes, onToggleMistake, onBack, onRetake, RankConduitComponent, userId = null, onJumpToChapterBlocks, cacheScope = null, hasPass = false, isOwner = false }) {
   const RankConduit = RankConduitComponent;
   const [filter, setFilter] = useState('All');
   const [lang, setLang] = useState(contentLang === 'hi' ? 'hi' : 'en');
@@ -172,7 +173,7 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
 
       ctx.fillStyle = '#E6BE73';
       ctx.font = 'bold 18px sans-serif';
-      ctx.fillText(`Practice free CBT Mocks & PYQs at ${window.location.host}`, 58, 548);
+      ctx.fillText(`Practice CBT mocks & PYQs at ${window.location.host}`, 58, 548);
 
       const url = c.toDataURL('image/png');
       const a = document.createElement('a');
@@ -283,7 +284,7 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
       ctx.fillText('Share your climb with your study circle', 72, 1665);
       ctx.fillStyle = '#C3CBE0';
       ctx.font = '23px sans-serif';
-      ctx.fillText('Practice free CBT mocks and PYQs at RankVolt', 72, 1720);
+      ctx.fillText('Practice CBT mocks and PYQs at RankVolt', 72, 1720);
       ctx.fillStyle = '#60A5FA';
       ctx.font = 'bold 20px sans-serif';
       ctx.fillText(deepLink, 72, 1780);
@@ -300,10 +301,34 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
 
   const testQuestions = useMemo(() => (Array.isArray(test?.questions) ? test.questions : []), [test?.questions]);
   const attemptQuestions = useMemo(() => (Array.isArray(attempt?.questions) ? attempt.questions : []), [attempt?.questions]);
+  const hasVerifiedCompletion = attempt?.status === 'completed' && attempt?.completionVerified === true;
+  const verifiedAttemptQuestions = useMemo(() => (
+    hasVerifiedCompletion ? attemptQuestions : []
+  ), [hasVerifiedCompletion, attemptQuestions]);
   const testHasAnswerKeys = testQuestions.some((question) => Number.isInteger(question?.correct_index));
-  const [loadedQuestions, setLoadedQuestions] = useState(() => (
-    testHasAnswerKeys ? testQuestions : attemptQuestions.length > 0 ? attemptQuestions : testQuestions
-  ));
+  const payloadAccess = resolveAccess({
+    test,
+    context: test?.accessContext || {},
+    hasPass,
+    isOwner,
+  });
+  const canUsePayload = Boolean(test) && payloadAccess.unlocked;
+  const reviewTestId = attempt?.testId || test?.id || null;
+  // Question state belongs to one attempt. This key prevents a previous
+  // attempt's payload or RPC review from rendering during the next render.
+  const reviewKey = `${attempt?.id || reviewTestId || 'none'}|${reviewTestId || ''}|${hasVerifiedCompletion ? 'verified' : 'local'}`;
+  const [loadedQuestionsKey, setLoadedQuestionsKey] = useState(reviewKey);
+  const [loadedQuestions, setLoadedQuestions] = useState(() => {
+    if (canUsePayload && testHasAnswerKeys) return testQuestions;
+    return verifiedAttemptQuestions.length > 0 ? verifiedAttemptQuestions : [];
+  });
+  // Remember whether questions came from an ordinary payload. If Pass or a
+  // free flag is revoked, those questions disappear on the very next render;
+  // questions returned by the server attempt RPC have a different provenance.
+  const [loadedQuestionsOrigin, setLoadedQuestionsOrigin] = useState(() => {
+    if (canUsePayload && testHasAnswerKeys) return 'payload';
+    return verifiedAttemptQuestions.length > 0 ? 'snapshot' : null;
+  });
   const [loadingSolutions, setLoadingSolutions] = useState(false);
   const [solutionsFailed, setSolutionsFailed] = useState(false);
   const [solutionsRetry, setSolutionsRetry] = useState(0);
@@ -312,36 +337,90 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
     // A cancelled fetch never clears its own flags, so reset them on every run.
     setLoadingSolutions(false);
     setSolutionsFailed(false);
-    if (testHasAnswerKeys && testQuestions.length > 0) {
+    setLoadedQuestionsKey(reviewKey);
+    setLoadedQuestions([]);
+    setLoadedQuestionsOrigin(null);
+    if (canUsePayload && testHasAnswerKeys && testQuestions.length > 0) {
       setLoadedQuestions(testQuestions);
+      setLoadedQuestionsOrigin('payload');
       return;
     }
-    if (attemptQuestions.length > 0) {
-      setLoadedQuestions(attemptQuestions);
+    if (verifiedAttemptQuestions.length > 0) {
+      // Only server-hydrated attempts carry this marker. Local completion
+      // history is explicitly unverified and cannot use this branch.
+      setLoadedQuestions(verifiedAttemptQuestions);
+      setLoadedQuestionsOrigin('snapshot');
       return;
     }
-    if (!attempt?.testId) return;
-    // A scorecard without source metadata cannot prove that its solution
-    // payload is free/Pass-accessible. Keep the honest failure state instead
-    // of making an unscoped student request.
-    if (!test) {
+    if (!attempt?.testId) {
+      setLoadedQuestions([]);
       setSolutionsFailed(true);
-      setLoadingSolutions(false);
       return;
     }
     let active = true;
+    setLoadedQuestions([]);
     setLoadingSolutions(true);
-    const payloadVersion = test.version ?? 'latest';
-    dbService.fetchTestQuestions(attempt.testId, payloadVersion, null, cacheScope, test).then((qs) => {
+    const loadSolutions = async () => {
+      // Only the server RPC can prove an own-completed-attempt review for a
+      // paid source. Never use a browser/local question snapshot as a fallback.
+      let fromAttempt = null;
+      try {
+        fromAttempt = await dbService.fetchAttemptSolutions(attempt.testId);
+      } catch {
+        fromAttempt = null;
+      }
       if (!active) return;
-      if (Array.isArray(qs) && qs.length > 0) setLoadedQuestions(qs);
-      else setSolutionsFailed(true);
+      if (Array.isArray(fromAttempt) && fromAttempt.length > 0) {
+        setLoadedQuestions(fromAttempt);
+        setLoadedQuestionsOrigin('rpc');
+        setLoadingSolutions(false);
+        return;
+      }
+      // Ordinary payloads remain available only when the current row is free,
+      // published, or covered by Pass/owner access. Otherwise this is a hard stop.
+      if (!canUsePayload || !test) {
+        setLoadedQuestions([]);
+        setLoadedQuestionsOrigin(null);
+        setSolutionsFailed(true);
+        setLoadingSolutions(false);
+        return;
+      }
+      const fromPayload = await dbService.fetchTestQuestions(
+        attempt.testId, test.version ?? 'latest', null, cacheScope, test,
+      );
+      if (!active) return;
+      if (Array.isArray(fromPayload) && fromPayload.length > 0) {
+        setLoadedQuestions(fromPayload);
+        setLoadedQuestionsOrigin('payload');
+      } else {
+        setLoadedQuestions([]);
+        setLoadedQuestionsOrigin(null);
+        setSolutionsFailed(true);
+      }
+      setLoadingSolutions(false);
+    };
+    loadSolutions().catch(() => {
+      if (!active) return;
+      setLoadedQuestions([]);
+      setLoadedQuestionsOrigin(null);
+      setSolutionsFailed(true);
       setLoadingSolutions(false);
     });
     return () => { active = false; };
-  }, [attempt?.testId, attemptQuestions, test, testHasAnswerKeys, testQuestions, solutionsRetry, cacheScope]);
+  }, [attempt?.testId, reviewKey, canUsePayload, test, testHasAnswerKeys, testQuestions, verifiedAttemptQuestions, solutionsRetry, cacheScope]);
 
-  const questions = loadedQuestions;
+  // Do not leave an ordinary payload visible for one render after its access
+  // flag or Pass disappears. Snapshot review also requires the marker to remain
+  // present; RPC results carry their own server response provenance.
+  const questions = useMemo(() => (
+    loadedQuestionsKey !== reviewKey
+      ? []
+      : loadedQuestionsOrigin === 'payload' && !canUsePayload
+        ? []
+        : loadedQuestionsOrigin === 'snapshot' && !hasVerifiedCompletion
+          ? []
+          : loadedQuestions
+  ), [loadedQuestionsKey, reviewKey, loadedQuestionsOrigin, loadedQuestions, canUsePayload, hasVerifiedCompletion]);
   // Filters must not renumber questions: Q7 stays Q7 in the Wrong tab.
   const questionNumbers = useMemo(() => new Map(questions.map((q, i) => [q.id, i + 1])), [questions]);
   const subjectBreakdown = useMemo(() => {
@@ -437,7 +516,7 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
   const percentileLabel = rankStats && rankStats.totalFirstAttempts > 0 && rankStats.percentile !== null
     ? `${rankStats.percentile}${ordinalSuffix(rankStats.percentile)} percentile · ${rankStats.totalFirstAttempts} first attempts`
     : attempt?.isFirstAttempt
-      ? 'Official 1st attempt locked for rank'
+      ? 'Official 1st attempt counts for rank'
       : 'Re-attempt · official rank stays with your 1st attempt';
 
   const totalQs = Math.max(0, correct + wrong + skipped);
@@ -450,15 +529,15 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
   const bookmarkedIds = useMemo(() => {
     const ids = new Set(Array.isArray(attempt?.bookmarkedQuestions) ? attempt.bookmarkedQuestions : []);
     (mistakes || []).forEach((mm) => {
-      if (mm.testId !== test?.id) return;
+      if (mm.testId !== reviewTestId) return;
       const qid = mm.question?.id ?? String(mm.key || '').split('__').pop();
       if (qid) ids.add(qid);
     });
     // Drill questions keep the key of their source test, so also match by key.
     const savedKeys = new Set((mistakes || []).map((mm) => mm.key));
-    questions.forEach((q) => { if (savedKeys.has(questionKey(test?.id, q))) ids.add(q.id); });
+    questions.forEach((q) => { if (savedKeys.has(questionKey(reviewTestId, q))) ids.add(q.id); });
     return ids;
-  }, [attempt, mistakes, questions, test?.id]);
+  }, [attempt, mistakes, questions, reviewTestId]);
 
   const filteredQs = questions.filter((q) => {
     const sel = answers[q.id];
@@ -654,7 +733,10 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
             {/* Compact Scannable Correct / Wrong / Skipped Bar */}
             <section className="rk-surface p-4 sm:p-5 space-y-3.5">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="font-display text-[16px] font-bold">Attempt Breakdown</h2>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h2 className="font-display text-[16px] font-bold">Attempt Breakdown</h2>
+                  <span className="rk-pill-neutral rk-caption font-bold px-2.5 py-1 rounded-rk-sm">Your completed attempt</span>
+                </div>
                 <span className="font-mono-num rk-caption text-[var(--rk-muted)]">{formatCount(totalQs, 'Question')}</span>
               </div>
 
@@ -694,7 +776,7 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                 {attempt?.isFirstAttempt ? (
                   <span className="pill-mint rk-caption font-bold px-2.5 py-1 rounded-rk-sm">Official 1st attempt</span>
                 ) : (
-                  <span className="rk-pill-neutral rk-caption font-bold px-2.5 py-1 rounded-rk-sm">Re-attempt · rank locked</span>
+                  <span className="rk-pill-neutral rk-caption font-bold px-2.5 py-1 rounded-rk-sm">Re-attempt · first attempt counts</span>
                 )}
               </div>
               <div className="grid grid-cols-3 gap-2.5">
@@ -722,7 +804,7 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                 </p>
               ) : (
                 <p className="rk-caption text-[var(--rk-muted)]">
-                  Field comparisons unlock once official 1st attempts open for this paper — your score is saved either way.
+                  Field comparisons appear when official first-attempt data is available — your score is saved either way.
                 </p>
               )}
               {cutoff && (
@@ -855,10 +937,13 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
             )}
 
             {/* Fast Scannable Question-by-Question Review & One-Tap Mistake Vault */}
-            {test && (
+            {attempt?.testId && (
               <section className={`space-y-4 ${lang === 'hi' ? 'rk-lang-hi' : ''}`}>
                 <div className="flex flex-wrap items-center justify-between gap-2.5">
-                  <h2 className="font-display text-[18px] font-bold">Question Review</h2>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h2 className="font-display text-[18px] font-bold">Question Review</h2>
+                    <span className="rk-pill-neutral rk-caption font-bold px-2.5 py-1 rounded-rk-sm">Own-attempt review</span>
+                  </div>
                   <div className="rk-surface-sunken p-1 rounded-full flex items-center gap-1 border border-[var(--rk-border)] shrink-0" role="group" aria-label="Solution layout">
                     <button
                       type="button"
@@ -911,12 +996,10 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                     const sel = answers[q.id];
                     const isCorrect = sel === q.correct_index;
                     const isSkipped = sel === undefined || sel === null;
-                    const key = questionKey(test.id, q);
+                    const key = questionKey(reviewTestId, q);
                     const isSaved = mistakes.some((m) => m.key === key);
                     const qTime = questionTimes?.[q.id];
                     const reattemptPick = reattemptPicks[q.id];
-                    // Answer and solution stay hidden until the student picks again.
-                    const reattempting = Boolean(reattemptOpen[q.id]) && reattemptPick === undefined;
 
                     return (
                       <div key={q.id} className="rk-surface p-4 sm:p-5 space-y-3.5">
@@ -945,7 +1028,7 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                           {/* Prominent One-Tap Add to Mistake Vault */}
                           <button
                             type="button"
-                            onClick={() => { isSaved ? playSoftTap() : playChime(); onToggleMistake(test.id, test.exam_id, extractQuestionSubject(q, test.subject || 'General'), q); }}
+                            onClick={() => { isSaved ? playSoftTap() : playChime(); onToggleMistake(test?.id || attempt.testId, test?.exam_id || attempt.examId, extractQuestionSubject(q, test?.subject || 'General'), q); }}
                             className={`min-h-[44px] px-3.5 rounded-full rk-caption font-bold flex items-center gap-1.5 ${
                               isSaved ? 'pill-coral' : 'rk-btn-secondary'
                             }`}
@@ -963,8 +1046,7 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                           <QuestionFigure src={q.image_url} />
                         </div>
 
-                        {!reattempting && (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             {(q.options[lang] || q.options.en).map((opt, oIdx) => {
                               const right = oIdx === q.correct_index;
                               const picked = oIdx === sel;
@@ -988,14 +1070,22 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                                 </div>
                               );
                             })}
-                          </div>
-                        )}
+                        </div>
 
                         {!isCorrect && (
                           <div className="space-y-2">
-                            {reattemptOpen[q.id] ? (
-                              <>
-                                <p className="rk-caption font-bold text-[var(--rk-muted)]">Reattempt — pick again. This never changes your official 1st-attempt score.</p>
+                            <button
+                              type="button"
+                              onClick={() => { playTick(); setReattemptOpen((prev) => ({ ...prev, [q.id]: !prev[q.id] })); }}
+                              aria-expanded={Boolean(reattemptOpen[q.id])}
+                              className="rk-btn-secondary rk-press rk-focus-ring min-h-[44px] px-4 rounded-full rk-caption font-bold inline-flex items-center gap-1.5"
+                            >
+                              <RotateCcw size={14} aria-hidden="true" />
+                              {reattemptOpen[q.id] ? 'Hide reattempt practice' : 'Reattempt this question'}
+                            </button>
+                            {reattemptOpen[q.id] && (
+                              <div className="space-y-2 rounded-rk-sm border border-[var(--rk-border)] p-3">
+                                <p className="rk-caption font-bold text-[var(--rk-muted)]">Practice again without changing your official first-attempt score. Solutions stay visible.</p>
                                 <div className="grid grid-cols-2 gap-2" role="group" aria-label="Reattempt options">
                                   {(q.options[lang] || q.options.en).map((opt, oIdx) => {
                                     const picked = reattemptPick === oIdx;
@@ -1004,7 +1094,6 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                                       <button
                                         key={oIdx}
                                         type="button"
-                                        disabled={!reattempting}
                                         aria-pressed={picked}
                                         onClick={() => { playTick(); setReattemptPicks((prev) => ({ ...prev, [q.id]: oIdx })); if (right) playChime(); }}
                                         className={`rk-focus-ring min-h-[48px] px-3 py-2 rounded-rk-sm rk-body font-semibold text-left border ${picked ? (right ? 'pill-mint' : 'pill-coral') : 'rk-btn-secondary'}`}
@@ -1015,15 +1104,6 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                                     );
                                   })}
                                 </div>
-                                {reattempting && (
-                                  <button
-                                    type="button"
-                                    onClick={() => { playTick(); setReattemptOpen((prev) => ({ ...prev, [q.id]: false })); }}
-                                    className="rk-focus-ring min-h-[44px] px-2 rk-caption font-bold underline text-[var(--rk-muted)]"
-                                  >
-                                    Show solution
-                                  </button>
-                                )}
                                 {reattemptPick !== undefined && (
                                   <p className={`rk-caption font-bold ${reattemptPick === q.correct_index ? 'text-[var(--rk-success-ink)]' : 'text-[var(--rk-danger-ink)]'}`}>
                                     {reattemptPick === q.correct_index
@@ -1031,21 +1111,12 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                                       : 'Not quite — read the solution below, then drill it from the Mistake Vault.'}
                                   </p>
                                 )}
-                              </>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() => { playTick(); setReattemptOpen((prev) => ({ ...prev, [q.id]: true })); }}
-                                className="rk-btn-secondary rk-press rk-focus-ring min-h-[44px] px-4 rounded-full rk-caption font-bold inline-flex items-center gap-1.5"
-                              >
-                                <RotateCcw size={14} aria-hidden="true" /> Reattempt this question
-                              </button>
+                              </div>
                             )}
                           </div>
                         )}
 
-                        {!reattempting && (
-                          <>
+                        <>
                             <div className="pill-mint rounded-rk-sm p-3.5 space-y-1">
                               <p className="rk-caption font-bold">{lang === 'hi' ? 'ट्रिक और सीधा उत्तर' : 'Quick Trick & Answer'}</p>
                               <p className="rk-body font-medium min-w-0 overflow-x-auto">
@@ -1066,8 +1137,7 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                                 <RichMathText text={getBilingualText(q.solution.exam_trap, lang)} />
                               </p>
                             </div>
-                          </>
-                        )}
+                        </>
                       </div>
                     );
                   })}
@@ -1092,8 +1162,12 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
 
                   {solutionsFailed && (
                     <div className="rk-surface p-8 text-center space-y-3" role="alert">
-                      <p className="rk-body font-bold">Solutions could not be loaded</p>
-                      <p className="rk-caption text-[var(--rk-muted)]">Check your internet connection, then try again.</p>
+                      <p className="rk-body font-bold">{canUsePayload ? 'Solutions could not be loaded' : 'Question review is locked'}</p>
+                      <p className="rk-caption text-[var(--rk-muted)]">
+                        {canUsePayload
+                          ? 'Check your internet connection, then try again.'
+                          : 'An active Pass or server-verified own-attempt review is required. Saved snapshots are not used as proof.'}
+                      </p>
                       <button
                         type="button"
                         onClick={() => { playTick(); setSolutionsRetry((n) => n + 1); }}

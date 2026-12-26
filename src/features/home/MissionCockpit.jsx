@@ -6,7 +6,7 @@ import {
   Award, ShieldCheck, Clock, SlidersHorizontal, Plus, X
 } from 'lucide-react';
 import { getExamById } from '../../core/exams.js';
-import { isContentFree, formatPassExpiry } from '../../core/pass.js';
+import { isContentFree, formatPassExpiry, getStableBlockNumber } from '../../core/pass.js';
 import { getTestQuestionCount } from '../../core/marking.js';
 import { getChapterRegistryForExam, getRegistryChaptersTotal, matchItemToChapter } from '../../core/syllabi.js';
 import { RankosPrimeMetalCard } from '../../ultra/WarPrimitives.jsx';
@@ -63,16 +63,43 @@ function getExamDateInfo(targetExam) {
   return { label: `${diff} days left`, daysLeft: diff };
 }
 
+function primaryTestKind(test) {
+  const type = String(test?.content_type || test?.contentType || '').toLowerCase();
+  if (['block', 'chapter', 'sectional'].includes(type)) return 'chapter';
+  if (type === 'mock_full') return 'full';
+  if (type.startsWith('pyq')) return 'pyq';
+  if (test?.category === 'PYQ') return 'pyq';
+  if (test?.mock_type === 'full') return 'full';
+  if (['chapter', 'sectional'].includes(test?.mock_type)) return 'chapter';
+  // Legacy chapter rows may only have a stable block number. This is display
+  // classification only; it never feeds the access decision below.
+  if (test?.category === 'Mock' && getStableBlockNumber(test) !== null) return 'chapter';
+  return 'test';
+}
+
+function primaryTestLabel(test) {
+  const kind = primaryTestKind(test);
+  if (kind === 'chapter') {
+    const setNumber = getStableBlockNumber(test);
+    return `Start Chapter-Wise Mock${setNumber ? ` · Set ${setNumber}` : ''}`;
+  }
+  if (kind === 'full') return 'Start Full Mock';
+  if (kind === 'pyq') return 'Start PYQ Paper';
+  return 'Start Practice Test';
+}
+
 function findPrimaryStarterTest(examTests, { hasPass = false } = {}) {
   if (!Array.isArray(examTests)) return null;
-  // Free sets first: a Set 1 is not free just because it is Set 1.
-  const free = examTests.filter((t) => isContentFree(t));
-  const primaryFree = free.find((t) => t.block_number === 1) || free[0];
+  // Free content is selected by row provenance, never by list position. A Set
+  // number is used only to choose a sensible display/launch candidate after
+  // the row has already passed the entitlement predicate.
+  const free = examTests.filter((t) => isContentFree(t, t?.accessContext || {}));
+  const primaryFree = free.find((t) => getStableBlockNumber(t) === 1) || free[0];
   if (primaryFree) return primaryFree;
   // Without a Pass there is no honest free test to launch. Keep the CTA as
   // Browse instead of opening a paid paper and immediately showing a paywall.
   if (!hasPass) return null;
-  return examTests.find((t) => t.block_number === 1) || examTests[0] || null;
+  return examTests.find((t) => getStableBlockNumber(t) === 1) || examTests[0] || null;
 }
 
 function computeLast7DaysActivity(attempts) {
@@ -328,10 +355,13 @@ export function MissionCockpit({
 
   const shortExamName = targetExam?.shortName
     || String(examDisplayName).replace(/\s*\([^)]*\)\s*/g, '').trim();
-  const primaryCtaTitle = starterTest && hasTestsForExam ? (starterTest.block_number ? `Start Chapter-Wise Mock · Set ${starterTest.block_number}` : 'Start First Mock') : 'Browse Chapter-Wise Mocks';
-  const primaryCtaMeta = starterTest && hasTestsForExam
-    ? `${starterTest.title || 'Chapter-Wise Mock'} · ${getTestQuestionCount(starterTest) || 20} questions · timed test`
-    : `No tests are available for ${shortExamName} yet`;
+  const hasPrimaryStarter = Boolean(starterTest && hasTestsForExam);
+  const primaryCtaTitle = hasPrimaryStarter ? primaryTestLabel(starterTest) : 'Browse Chapter-Wise Mocks';
+  const primaryCtaMeta = hasPrimaryStarter
+    ? `${starterTest.title || 'Practice test'} · ${getTestQuestionCount(starterTest) || 20} questions · timed test`
+    : hasTestsForExam
+      ? `Locked tests are available for ${shortExamName} · get Pass to start one`
+      : `No tests are available for ${shortExamName} yet`;
 
   return (
     <m.div
