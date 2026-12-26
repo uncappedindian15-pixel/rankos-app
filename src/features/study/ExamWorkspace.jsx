@@ -429,6 +429,7 @@ export function ExamWorkspace({
             percentage={masteryPct}
             size={62}
             strokeWidth={5}
+            isDark
             label=""
           />
         </div>

@@ -1336,3 +1336,28 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
     display: none;
   }
 }
+
+/* ================================================================
+   ADMIN + GROWTH CONTROL GEOMETRY
+   Dense admin tables and growth cards still need the same 44px touch
+   target as every other surface. Keep these rules scoped so compact
+   badges, decorative icons, and non-interactive content are untouched.
+   ================================================================ */
+.rv-admin-studio button,
+.rv-admin-studio select,
+.rv-admin-studio textarea,
+.rv-admin-studio input:not([type="checkbox"]):not([type="file"]),
+.rv-admin-studio label.rk-btn-secondary,
+.rk-growth-screen button,
+.rk-growth-screen a,
+.rk-growth-screen input,
+.rk-growth-screen select,
+.rk-growth-screen textarea {
+  min-height: 44px;
+}
+
+.rv-admin-studio button,
+.rk-growth-screen button,
+.rk-growth-screen a {
+  min-width: 44px;
+}

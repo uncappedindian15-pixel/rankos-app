@@ -105,12 +105,12 @@ export function WeeklyPayoutsPanel({ showToast }) {
             <h2 className="font-display text-base font-extrabold flex items-center gap-2">
               <Wallet size={17} aria-hidden="true" /> Weekly Sunday UPI Payout Queue
             </h2>
-            <p className="text-[11px] font-semibold text-[var(--rk-muted)] mt-0.5">
+            <p className="text-xs font-semibold text-[var(--rk-muted)] mt-0.5">
               Partners with pending balance ≥ ₹{PARTNER_MIN_PAYOUT_INR} are highlighted ready for Sunday settlement.
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <span className="rk-pill-gold px-3 py-1 rounded-full text-[11px] font-mono-num font-black">
+            <span className="rk-pill-gold px-3 py-1 rounded-full text-xs font-mono-num font-black">
               Ready Total: ₹{readyTotal.toLocaleString('en-IN')}
             </span>
             <button
@@ -149,20 +149,20 @@ export function WeeklyPayoutsPanel({ showToast }) {
                     <div className="space-y-0.5 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="font-display text-sm font-extrabold text-[var(--rk-ink)]">{partner.partner_name}</p>
-                        <span className="rk-pill-gold px-2 py-0.5 rounded-full text-[10px] font-mono-num font-black">
+                        <span className="rk-pill-gold px-2 py-0.5 rounded-full text-xs font-mono-num font-black">
                           {partner.partner_code}
                         </span>
                         {ready ? (
-                          <span className="pill-mint px-2.5 py-0.5 rounded-full text-[10px] font-extrabold inline-flex items-center gap-1">
+                          <span className="pill-mint px-2.5 py-0.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1">
                             <Sparkles size={10} /> Ready for Sunday Payout
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--rk-surface-2)] text-[var(--rk-muted)]">
+                          <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--rk-surface-2)] text-[var(--rk-muted)]">
                             Below ₹{PARTNER_MIN_PAYOUT_INR} threshold
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] font-mono-num text-[var(--rk-muted)]">
+                      <p className="text-xs font-mono-num text-[var(--rk-muted)]">
                         {partner.user_email} · {partner.total_sales} verified sales
                       </p>
                     </div>
@@ -171,7 +171,7 @@ export function WeeklyPayoutsPanel({ showToast }) {
                       <p className="font-mono-num text-xl font-black text-[var(--rk-ink)]">
                         ₹{Number(partner.pending_payout).toLocaleString('en-IN')}
                       </p>
-                      <p className="text-[10px] text-[var(--rk-muted)]">Pending commission</p>
+                      <p className="text-xs text-[var(--rk-muted)]">Pending commission</p>
                     </div>
                   </div>
 
@@ -185,7 +185,7 @@ export function WeeklyPayoutsPanel({ showToast }) {
                         <button
                           type="button"
                           onClick={() => { void copyUpi(partner); }}
-                          className="rk-btn-secondary min-h-[44px] px-3 rounded-full text-[11px] font-extrabold inline-flex items-center gap-1.5"
+                          className="rk-btn-secondary min-h-[44px] px-3 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5"
                         >
                           {copiedId === partner.id ? <Check size={12} /> : <Copy size={12} />}
                           <span>{copiedId === partner.id ? 'Copied UPI' : 'Copy UPI ID'}</span>
