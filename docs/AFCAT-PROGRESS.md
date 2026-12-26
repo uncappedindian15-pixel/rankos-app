@@ -31,7 +31,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 15 | Grammar & Sentence Correction | grammar-sentence-correction | live | live | live | live | live | - |
 | 16 | Vocabulary: Synonyms & Antonyms | vocabulary-synonyms-antonyms | live | live | live | live | live | - |
 | 17 | Idioms & Phrases | idioms-phrases | live | live | draft | draft | live | - |
-| 18 | Para Jumbles | para-jumbles | live | live | draft | - | live | - |
+| 18 | Para Jumbles | para-jumbles | live | live | draft | draft | live | - |
 | 19 | Reading Comprehension | reading-comprehension | live | live | live | live | live | - |
 | 20 | Cloze Test | cloze-test | live | live | live | live | live | - |
 | 21 | One-Word Substitution | one-word-substitution | live | live | live | live | live | - |
