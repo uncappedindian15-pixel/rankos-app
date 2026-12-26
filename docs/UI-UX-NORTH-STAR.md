@@ -47,7 +47,7 @@ tokens. `DESIGN.md` §5 still forbids installing a third-party UI framework.
 | [magicuidesign/magicui](https://github.com/magicuidesign/magicui) | 24.6k | MIT | Number tickers, marquee and bento *composition* rules. Use sparingly: our aesthetic is quieter than Magic UI's defaults. |
 | [tremorlabs/tremor](https://github.com/tremorlabs/tremor) | 3.8k | Apache-2.0 | Dashboard math: KPI tile hierarchy, chart axis/label density, colour-by-meaning. Copy the logic, not the palette. |
 | [DavidHDev/react-bits](https://github.com/DavidHDev/react-bits) | 55.1k | MIT + Commons Clause | Text reveal and card hover ideas for the Pass/paywall surface. Licence: no reselling components. |
-| [kokonut-labs/kokonutui](https://github.com/kokonutui) | 2.5k | MIT | Clean, modern card/loader variants for empty states. |
+| [kokonut-labs/kokonutui](https://github.com/kokonut-labs/kokonutui) | 2.5k | MIT | Clean, modern card/loader variants for empty states. |
 | [emilkowalski/vaul](https://github.com/emilkowalski/vaul) | 8.9k | MIT | The best mobile bottom-sheet gesture model (drag resistance, snap points, backdrop). Our sheets should behave like this. |
 | [emilkowalski/sonner](https://github.com/emilkowalski/sonner) | 13.8k | MIT | Toast stacking, pause-on-hover, swipe-to-dismiss, a11y live regions. |
 | [recharts/recharts](https://github.com/recharts/recharts) | 28.0k | MIT | Axis tick rules and tooltip behaviour for the Stats trend chart. |
