@@ -8,7 +8,13 @@ This repo is public: never commit secrets, user data, or unpublished question co
 Follow `content-engine/README.md`. It holds the loop, prompts and SQL. Do not ask the owner to re-explain.
 Read `content-engine/AGENT-TIPS.md` before the first database call: it saves hours of repeated mistakes.
 
-## Exactly where work stopped (2026-12-24)
+## Current verified status (2026-12-26)
+
+- Supabase has **120 chapter sets, 8 full mocks, 60 short notes, and 60 flashcard decks**, all published.
+- `docs/ICG-NOTES.md` status is synchronized with the database. Open-book `-` values were not recalculated.
+- The dated 2026-12-24 sections below are historical snapshots; their draft and next-batch counts are not current.
+
+## Historical snapshot (2026-12-24)
 
 - Nothing is half done. Everything made so far is in the database and merged to `main`.
 - **Incident 24 Dec 2026 — live decks looked dead.** 18 decks were published and anon RLS showed the 4 free ones, but
@@ -66,7 +72,7 @@ Read `content-engine/AGENT-TIPS.md` before the first database call: it saves hou
 - Master prompts live in `content-engine/` (created 2026-12-22 at the owner's request).
 - Publish drafts only after the owner confirms (Admin Studio → Manage → Publish).
 
-## Current state (2026-12-24)
+## Historical state (2026-12-24)
 
 - Exam: CGCAT Stage-I tentatively 16 Jan 2027. 100 MCQ, 120 min, +4/−1, 25 each in 4 sections.
 - App registry is updated to the official 4 sections / 60 chapters.
