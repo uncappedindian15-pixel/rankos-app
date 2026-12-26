@@ -327,6 +327,18 @@ html, body {
   text-transform: uppercase;
 }
 
+/* Dense uppercase micro-label (1.6 density pass).
+   Perceived size on a 360px phone comes from case + tracking + weight, not the
+   pixel value alone: 12px extrabold uppercase with 0.10em tracking read as a
+   headline. 11px / 600 / tight tracking reads like a label again. */
+.rk-micro {
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .rk-metric-hero {
   font-family: var(--rk-font-sans);
   font-variant-numeric: tabular-nums lining-nums;

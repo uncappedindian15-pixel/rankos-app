@@ -565,9 +565,9 @@ export function OwnerAdminStudio({
     <div className="rv-admin-studio space-y-5">
       <div>
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-extrabold tracking-tight">Admin Studio</h1>
-          <span className="pill-ice text-xs font-bold px-2.5 py-0.5 rounded-full">Owner</span>
-          <span className={`${cloudStatus === 'live' ? 'pill-mint' : 'pill-butter'} text-xs font-extrabold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1`}>
+          <h1 className="text-lg font-bold tracking-tight">Admin Studio</h1>
+          <span className="pill-ice rk-micro px-2 py-0.5 rounded-full">Owner</span>
+          <span className={`${cloudStatus === 'live' ? 'pill-mint' : 'pill-butter'} rk-micro px-2 py-0.5 rounded-full inline-flex items-center gap-1`}>
             {cloudStatus === 'live' ? <Cloud size={12} /> : <CloudOff size={12} />}
             <span>{cloudStatus === 'live' ? 'Supabase Live' : 'Offline Cache'}</span>
           </span>
@@ -594,7 +594,7 @@ export function OwnerAdminStudio({
             key={t.id}
             type="button"
             onClick={() => setAdminTab(t.id)}
-            className={`py-2 px-4 rounded-full text-xs font-extrabold whitespace-nowrap shrink-0 transition-[transform,opacity,background-color,border-color,color,box-shadow] ${
+            className={`py-1.5 px-3 rounded-full text-[var(--rk-type-xs)] font-bold whitespace-nowrap shrink-0 transition-[transform,opacity,background-color,border-color,color,box-shadow] ${
               adminTab === t.id ? 'rk-btn-primary' : 'rk-btn-secondary'
             }`}
           >
@@ -611,7 +611,7 @@ export function OwnerAdminStudio({
           {/* Top Action Bar */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="pill-mint text-xs font-extrabold px-3 py-1 rounded-full inline-flex items-center gap-1.5">
+              <span className="pill-mint rk-micro px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
                 <Activity size={12} />
                 <span>Live User Monitor</span>
               </span>
@@ -722,24 +722,24 @@ export function OwnerAdminStudio({
             <>
               {/* 4 Founder KPI Cards */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="navy-card p-4 space-y-1">
-                  <p className="text-xs font-extrabold text-sky-300 uppercase tracking-wider">Total Users</p>
-                  <p className="text-2xl sm:text-3xl font-extrabold text-white tabular-nums">{userStats.totalUsers}</p>
+                <div className="navy-card p-3 space-y-0.5">
+                  <p className="rk-micro text-sky-300">Total Users</p>
+                  <p className="text-xl sm:text-2xl font-extrabold text-white tabular-nums">{userStats.totalUsers}</p>
                   <p className="text-xs text-slate-300">Signed in accounts</p>
                 </div>
-                <div className="rk-surface p-4 space-y-1">
-                  <p className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Active Today</p>
-                  <p className="text-2xl sm:text-3xl font-extrabold tabular-nums">{userStats.activeToday}</p>
+                <div className="rk-surface p-3 space-y-0.5">
+                  <p className="rk-micro text-emerald-600 dark:text-emerald-400">Active Today</p>
+                  <p className="text-xl sm:text-2xl font-extrabold tabular-nums">{userStats.activeToday}</p>
                   <p className={`text-xs font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Last 24 hours</p>
                 </div>
-                <div className="rk-surface p-4 space-y-1">
-                  <p className="text-xs font-extrabold text-violet-600 dark:text-violet-400 uppercase tracking-wider">Active 7d</p>
-                  <p className="text-2xl sm:text-3xl font-extrabold tabular-nums">{userStats.activeWeek}</p>
+                <div className="rk-surface p-3 space-y-0.5">
+                  <p className="rk-micro text-violet-600 dark:text-violet-400">Active 7d</p>
+                  <p className="text-xl sm:text-2xl font-extrabold tabular-nums">{userStats.activeWeek}</p>
                   <p className={`text-xs font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Weekly active</p>
                 </div>
-                <div className="rk-surface p-4 space-y-1">
-                  <p className="text-xs font-extrabold text-blue-600 dark:text-sky-400 uppercase tracking-wider">Total Tests</p>
-                  <p className="text-2xl sm:text-3xl font-extrabold tabular-nums">{userStats.totalAttemptsAll}</p>
+                <div className="rk-surface p-3 space-y-0.5">
+                  <p className="rk-micro text-blue-600 dark:text-sky-400">Total Tests</p>
+                  <p className="text-xl sm:text-2xl font-extrabold tabular-nums">{userStats.totalAttemptsAll}</p>
                   <p className={`text-xs font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{userStats.totalSolvedAll.toLocaleString()} Qs solved</p>
                 </div>
               </div>
@@ -747,7 +747,7 @@ export function OwnerAdminStudio({
               {/* Target Exam Distribution Bar */}
               {userStats.examDistribution.length > 0 && (
                 <div className="rk-surface p-4 space-y-2.5">
-                  <p className="text-xs font-extrabold uppercase tracking-wider opacity-70">Student Target Exams</p>
+                  <p className="rk-micro opacity-70">Student Target Exams</p>
                   <div className="flex flex-wrap gap-2">
                     {userStats.examDistribution.map(([examName, cnt]) => (
                       <span key={examName} className="pill-ice text-xs font-extrabold px-3 py-1 rounded-full">

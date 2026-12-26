@@ -111,9 +111,19 @@ screen.
 | Caption | 13px | 500 | 1.45 | 0 | Sans | Meta, labels |
 | **Micro / Legal** | **12px (hard floor)** | 500 | 1.5 | 0 | Sans | Footnotes, T&Cs |
 | Mono label | 12px | 700 | 1 | 0.16em | Mono | UPPERCASE eyebrows, badges |
+| Micro label (`.rk-micro`) | 11px | 600 | 1.2 | 0.04em | Mono/Sans | UPPERCASE eyebrows inside dense cards |
 
 **Hard rules**
-- **12px is the absolute minimum** for any readable text.
+- **12px is the minimum for sentence-case copy.** The one exception is an
+  UPPERCASE micro-label rendered through `.rk-micro` (11px / 600 / 0.04em) —
+  arbitrary 8–11px font classes stay banned.
+- **Perceived size = case × tracking × weight, not just px.** 12px extrabold
+  uppercase with 0.10em tracking reads like a 15px headline on a 360px phone;
+  the same label at 11px/600/0.04em reads like a label. When a dashboard feels
+  "too big", cut tracking and weight before cutting point size.
+- **Density budget for Home on a 360px phone:** header ≤ 88px, progress card
+  ≤ 330px, primary action ≤ 52px, tiles ≤ 90px tall. If a new block pushes past
+  the budget, tighten the block — do not shrink the page's scroll room.
 - Hindi / Devanagari (`[data-lang="hi"]`): use `--rk-font-hi`, and increase
   line-height by ~1.08×. Never let EN/हिंदी toggle clip or overflow its control;
   controls must size to the longer of the two scripts.
