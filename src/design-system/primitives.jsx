@@ -56,7 +56,9 @@ export function SculptedEmptyState({
   actionLabel,
   onAction,
   compact = false,
+  body,
 }) {
+  const emptyDescription = description ?? body;
   return (
     <div className={`rk-surface relative overflow-hidden text-center flex flex-col items-center justify-center ${compact ? 'p-6 sm:p-7 gap-2.5' : 'p-8 sm:p-11 gap-3'}`}>
       {Icon ? (
@@ -66,7 +68,7 @@ export function SculptedEmptyState({
       ) : null}
       <p className="text-[10px] font-bold uppercase tracking-[0.16em]" style={{ color: 'var(--rk-muted)' }}>{kicker}</p>
       <h3 className="font-display text-lg font-extrabold" style={{ color: 'var(--rk-ink)' }}>{title}</h3>
-      {description ? <p className="text-sm max-w-sm" style={{ color: 'var(--rk-muted)' }}>{description}</p> : null}
+      {emptyDescription ? <p className="text-sm max-w-sm" style={{ color: 'var(--rk-muted)' }}>{emptyDescription}</p> : null}
       {actionLabel && onAction ? (
         <button type="button" onClick={onAction} className="rk-btn-primary rk-press rk-focus-ring min-h-[44px] px-5 rounded-full text-sm font-extrabold">
           {actionLabel}
@@ -89,7 +91,7 @@ export function CatalogEmptyState({ isOwner = false, onOpenOwnerStudio, title = 
         <button
           type="button"
           onClick={onOpenOwnerStudio}
-          className="rk-btn-primary rk-press rk-focus-ring h-10 px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-2"
+          className="rk-btn-primary rk-press rk-focus-ring min-h-[44px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-2"
         >
           Open Owner Studio to Deploy JSON
         </button>

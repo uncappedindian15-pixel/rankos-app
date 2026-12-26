@@ -167,7 +167,7 @@ export function StudyConsistencyHeatmap({ attempts = [], streakDays = 0, lastAct
 
       {/* Heatmap Matrix */}
       <div className="overflow-x-auto no-scrollbar pb-1">
-        <div className="min-w-[300px] space-y-1.5">
+        <div className="min-w-[600px] space-y-1.5">
           {/* Month Row */}
           <div className="grid grid-cols-12 gap-1.5 text-[10px] font-mono-num font-bold text-[var(--rk-muted)] px-0.5">
             {monthLabels.map((m, idx) => (
@@ -188,7 +188,8 @@ export function StudyConsistencyHeatmap({ attempts = [], streakDays = 0, lastAct
                     onMouseEnter={() => setSelectedDay(cell)}
                     onClick={() => setSelectedDay(cell)}
                     aria-label={`${cell.label}: ${cell.tests} mocks`}
-                    className="w-full aspect-square rounded-[5px] transition-colors"
+                    aria-pressed={selectedDay?.key === cell.key}
+                    className="w-full min-w-[44px] min-h-[44px] aspect-square touch-manipulation rounded-[5px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--rk-accent)]"
                     style={getTileStyle(cell.level, cell.isToday)}
                   />
                 ))}

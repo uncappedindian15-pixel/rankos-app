@@ -101,7 +101,7 @@ export function DeckStudio({ showToast, validExamIds = [] }) {
           <button
             type="button"
             onClick={async () => { playTick(); const sample = JSON.parse(templateToString('deck')); const subject = SYLLABUS_SUMMARY[examId]?.subjects?.[0]?.name || 'General'; sample.exam_id = examId; sample.subject = subject; sample.chapter = `${examId}-${subject.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-1`; const ok = await copySafe(JSON.stringify(sample, null, 2)); showToast?.(ok ? 'Exam-specific sample deck JSON copied' : 'Copy failed — select manually', ok ? 'success' : 'error'); }}
-            className="rk-btn-secondary rk-press rk-focus-ring min-h-[40px] px-3.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5"
+            className="rk-btn-secondary rk-press rk-focus-ring min-h-[44px] px-3.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5"
           >
             <Copy size={13} aria-hidden="true" /> Copy Sample JSON Template
           </button>
@@ -193,7 +193,7 @@ export function DeckStudio({ showToast, validExamIds = [] }) {
                   type="button"
                   onClick={() => { void toggle(deck, 'published', deck.is_published === false); }}
                   aria-pressed={deck.is_published !== false}
-                  className={`rk-focus-ring min-h-[40px] px-3 rounded-full text-[11px] font-extrabold inline-flex items-center gap-1.5 ${deck.is_published !== false ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
+                  className={`rk-focus-ring min-h-[44px] px-3 rounded-full text-[11px] font-extrabold inline-flex items-center gap-1.5 ${deck.is_published !== false ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
                 >
                   {deck.is_published !== false ? <Eye size={13} /> : <EyeOff size={13} />} {deck.is_published !== false ? 'Published' : 'Draft'}
                 </button>
@@ -201,7 +201,7 @@ export function DeckStudio({ showToast, validExamIds = [] }) {
                   type="button"
                   onClick={() => { void toggle(deck, 'free', deck.is_free !== true); }}
                   aria-pressed={deck.is_free === true}
-                  className="rk-btn-secondary rk-focus-ring min-h-[40px] px-3 rounded-full text-[11px] font-extrabold inline-flex items-center gap-1.5"
+                  className="rk-btn-secondary rk-focus-ring min-h-[44px] px-3 rounded-full text-[11px] font-extrabold inline-flex items-center gap-1.5"
                 >
                   <Lock size={12} aria-hidden="true" /> {deck.is_free ? 'Free' : 'Pro'}
                 </button>
@@ -209,7 +209,7 @@ export function DeckStudio({ showToast, validExamIds = [] }) {
                   <button
                     type="button"
                     onClick={() => { void confirmDelete(deck); }}
-                    className="rk-focus-ring min-h-[40px] px-3.5 rounded-full text-[11px] font-extrabold text-white"
+                    className="rk-focus-ring min-h-[44px] px-3.5 rounded-full text-[11px] font-extrabold text-white"
                     style={{ background: 'var(--rk-danger)' }}
                   >
                     Confirm delete
@@ -219,7 +219,7 @@ export function DeckStudio({ showToast, validExamIds = [] }) {
                     type="button"
                     onClick={() => { playTick(); setConfirmDeleteId(deck.id); }}
                     aria-label={`Delete deck ${deck.title}`}
-                    className="rk-btn-secondary rk-focus-ring min-h-[40px] w-10 rounded-full flex items-center justify-center text-[var(--rk-danger)]"
+                    className="rk-btn-secondary rk-focus-ring min-h-[44px] w-11 rounded-full flex items-center justify-center text-[var(--rk-danger)]"
                   >
                     <Trash2 size={15} />
                   </button>

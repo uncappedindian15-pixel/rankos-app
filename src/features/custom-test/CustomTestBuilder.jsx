@@ -436,6 +436,7 @@ export function CustomTestBuilder({
   contentLang = 'en',
   hasPass = false,
   passSettings,
+  cacheScope = null,
   onBack,
   onOpenPass,
   onLaunchCustomTest,
@@ -721,7 +722,7 @@ export function CustomTestBuilder({
             testIdsToFetch.map(async (t) => {
               // 12s cap per paper: one hung network call must not stall the build.
               const qs = await Promise.race([
-                dbService.fetchTestQuestions(t.id, t.version ?? 'latest'),
+                dbService.fetchTestQuestions(t.id, t.version ?? 'latest', null, cacheScope, t),
                 new Promise((resolve) => { window.setTimeout(() => resolve(null), 12000); }),
               ]);
               return { id: t.id, qs: Array.isArray(qs) ? qs : [] };
@@ -824,7 +825,7 @@ export function CustomTestBuilder({
           type="button"
           whileTap={{ scale: 0.94 }}
           onClick={() => { playTick(); onBack?.(); }}
-          className="rk-btn-secondary min-h-[42px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5"
+          className="rk-btn-secondary min-h-[44px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5"
         >
           <ChevronLeft size={15} />
           <span>Back</span>
@@ -915,7 +916,7 @@ export function CustomTestBuilder({
                 type="button"
                 whileTap={{ scale: 0.96 }}
                 onClick={() => { playTick(); setSelectedExamId(ex.id); }}
-                className="px-3.5 py-2 rounded-full text-xs font-extrabold border inline-flex items-center gap-1.5 transition-all"
+                className="min-h-[44px] px-3.5 py-2 rounded-full text-xs font-extrabold border inline-flex items-center gap-1.5 transition-all"
                 style={
                   active
                     ? {
@@ -970,7 +971,7 @@ export function CustomTestBuilder({
                 type="button"
                 whileTap={{ scale: 0.96 }}
                 onClick={() => { playChime(); setUseStarterBank((v) => !v); }}
-                className={`px-3.5 py-2 rounded-full text-[11px] font-extrabold shrink-0 border transition-all ${
+                className={`min-h-[44px] px-3.5 py-2 rounded-full text-xs font-extrabold shrink-0 border transition-all ${
                   starterModeActive ? 'rk-pill-gold' : 'rk-btn-primary'
                 }`}
               >
@@ -986,7 +987,7 @@ export function CustomTestBuilder({
                     key={ex.id}
                     type="button"
                     onClick={() => { playTick(); setSelectedExamId(ex.id); }}
-                    className="rk-pill-accent px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold"
+                    className="rk-pill-accent min-h-[44px] px-3 py-1.5 rounded-full text-xs font-extrabold inline-flex items-center"
                   >
                     {ex.name} ({examLiveCounts[ex.id]} Qs)
                   </button>
@@ -1012,7 +1013,7 @@ export function CustomTestBuilder({
               <button
                 type="button"
                 onClick={handleAutoBalance}
-                className="rk-btn-secondary px-3 py-1.5 rounded-full text-[11px] font-extrabold"
+                className="rk-btn-secondary min-h-[44px] px-3 py-2 rounded-full text-xs font-extrabold"
               >
                 Auto-fill
               </button>
@@ -1021,7 +1022,7 @@ export function CustomTestBuilder({
               <button
                 type="button"
                 onClick={handleResetAll}
-                className="rk-btn-secondary px-2.5 py-1.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1"
+                className="rk-btn-secondary min-h-[44px] px-3 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1"
               >
                 <RotateCcw size={11} /> Clear
               </button>
@@ -1073,7 +1074,7 @@ export function CustomTestBuilder({
                       <button
                         type="button"
                         onClick={() => { playTick(); setExpandedSubject(isExpanded ? null : subj.key); }}
-                        className="mt-1 text-[11px] font-bold text-[var(--rk-accent)] inline-flex items-center gap-1 hover:underline"
+                        className="mt-1 min-h-[44px] text-xs font-bold text-[var(--rk-accent)] inline-flex items-center gap-1 hover:underline"
                       >
                         <BookOpen size={11} />
                         <span>
@@ -1093,7 +1094,7 @@ export function CustomTestBuilder({
                       disabled={avail === 0 || count <= 0}
                       aria-label={`Decrease ${subj.name} questions`}
                       onClick={() => setSubjectCount(subj.key, avail, count - (count > 5 ? 5 : 1))}
-                      className="w-8 h-8 rounded-full rk-btn-secondary flex items-center justify-center disabled:opacity-35"
+                      className="w-11 h-11 rounded-full rk-btn-secondary flex items-center justify-center disabled:opacity-35"
                     >
                       <Minus size={13} />
                     </button>
@@ -1105,14 +1106,14 @@ export function CustomTestBuilder({
                       disabled={avail === 0}
                       value={count}
                       onChange={(e) => setSubjectCount(subj.key, avail, e.target.value)}
-                      className="w-12 h-8 text-center rounded-[10px] font-mono-num text-sm font-black bg-[var(--rk-surface-1)] border border-[var(--rk-border-strong)] text-[var(--rk-ink)] outline-none focus:border-[var(--rk-accent)] disabled:opacity-45"
+                      className="w-14 h-11 text-center rounded-[10px] font-mono-num text-sm font-black bg-[var(--rk-surface-1)] border border-[var(--rk-border-strong)] text-[var(--rk-ink)] outline-none focus:border-[var(--rk-accent)] disabled:opacity-45"
                     />
                     <button
                       type="button"
                       disabled={avail === 0 || count >= avail}
                       aria-label={`Increase ${subj.name} questions`}
                       onClick={() => setSubjectCount(subj.key, avail, count + (avail - count >= 5 ? 5 : 1))}
-                      className="w-8 h-8 rounded-full rk-btn-secondary flex items-center justify-center disabled:opacity-35"
+                      className="w-11 h-11 rounded-full rk-btn-secondary flex items-center justify-center disabled:opacity-35"
                     >
                       <Plus size={13} />
                     </button>
@@ -1221,7 +1222,7 @@ export function CustomTestBuilder({
                 setAutoPace(false);
                 setDurationMins(mins);
               }}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-mono-num font-extrabold border transition-colors ${
+              className={`min-h-[44px] px-3.5 py-2 rounded-full text-xs font-mono-num font-extrabold border transition-colors ${
                 durationMins === mins
                   ? 'rk-pill-accent border-[var(--rk-accent)]'
                   : 'bg-[var(--rk-surface-2)] border-[var(--rk-border)] text-[var(--rk-muted)] hover:text-[var(--rk-ink)]'
@@ -1240,7 +1241,7 @@ export function CustomTestBuilder({
                 setAutoPace(false);
                 setDurationMins((mVal) => Math.max(5, mVal - 5));
               }}
-              className="w-8 h-8 rounded-full rk-btn-secondary flex items-center justify-center"
+              className="w-11 h-11 rounded-full rk-btn-secondary flex items-center justify-center"
             >
               <Minus size={13} />
             </button>
@@ -1254,7 +1255,7 @@ export function CustomTestBuilder({
                 setAutoPace(false);
                 setDurationMins(Math.max(1, Math.min(180, Number(e.target.value) || 1)));
               }}
-              className="w-14 h-8 text-center rounded-[10px] font-mono-num text-xs font-black bg-[var(--rk-surface-2)] border border-[var(--rk-border-strong)] text-[var(--rk-ink)] outline-none focus:border-[var(--rk-accent)]"
+              className="w-16 h-11 text-center rounded-[10px] font-mono-num text-sm font-black bg-[var(--rk-surface-2)] border border-[var(--rk-border-strong)] text-[var(--rk-ink)] outline-none focus:border-[var(--rk-accent)]"
             />
             <button
               type="button"
@@ -1264,7 +1265,7 @@ export function CustomTestBuilder({
                 setAutoPace(false);
                 setDurationMins((mVal) => Math.min(180, mVal + 5));
               }}
-              className="w-8 h-8 rounded-full rk-btn-secondary flex items-center justify-center"
+              className="w-11 h-11 rounded-full rk-btn-secondary flex items-center justify-center"
             >
               <Plus size={13} />
             </button>

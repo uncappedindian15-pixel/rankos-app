@@ -58,7 +58,7 @@ export function ExamDirectory({
               whileTap={{ scale: 0.93 }}
               onClick={() => { playTick(); onBack(); }}
               aria-label="Back to Home"
-              className="rk-btn-secondary h-10 px-3.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5"
+              className="rk-btn-secondary min-h-[44px] px-3.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5"
             >
               <ChevronLeft size={15} />
               <span>Home</span>
@@ -129,7 +129,7 @@ export function ExamDirectory({
                     <button
                       type="button"
                       onClick={() => { playChime(); onSetTarget(exam.id); }}
-                      className="rk-btn-secondary h-8 px-3 rounded-full text-[11px] font-bold shrink-0 inline-flex items-center gap-1"
+                      className="rk-btn-secondary min-h-[44px] px-3 rounded-full text-xs font-bold shrink-0 inline-flex items-center gap-1"
                     >
                       <Target size={12} />
                       <span>Set Target</span>
@@ -175,7 +175,7 @@ export function ExamDirectory({
                         key={chip.label}
                         type="button"
                         onClick={() => { playTick(); openExam?.(...chip.args); }}
-                        className="h-8 px-2.5 rounded-full bg-[var(--rk-surface-2)] hover:bg-[var(--rk-surface-3)] border border-[var(--rk-border)] text-[11px] font-bold text-[var(--rk-ink-2)] inline-flex items-center gap-1 transition-colors"
+                        className="min-h-[44px] px-3 rounded-full bg-[var(--rk-surface-2)] hover:bg-[var(--rk-surface-3)] border border-[var(--rk-border)] text-xs font-bold text-[var(--rk-ink-2)] inline-flex items-center gap-1 transition-colors"
                       >
                         <Icon size={11} />
                         <span>{chip.label}</span>

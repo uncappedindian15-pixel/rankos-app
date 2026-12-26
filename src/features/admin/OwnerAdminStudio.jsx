@@ -1293,10 +1293,10 @@ export function OwnerAdminStudio({
         const categoryOptions = Array.from(new Set(manageTests.map((t) => t.category).filter(Boolean))).sort();
         const isSelected = (type, id) => manageSelected.some((s) => s.type === type && s.id === id);
         const filterInput = (value, onChange, placeholder) => (
-          <input type="text" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="rk-input rounded-xl px-3 py-2 text-xs min-h-[40px]" />
+          <input type="text" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="rk-input rounded-xl px-3 py-2 text-xs min-h-[44px]" />
         );
         const selectInput = (value, onChange, options, placeholder) => (
-          <select value={value} onChange={(e) => onChange(e.target.value)} className="rk-input rounded-xl px-3 py-2 text-xs min-h-[40px]">
+          <select value={value} onChange={(e) => onChange(e.target.value)} className="rk-input rounded-xl px-3 py-2 text-xs min-h-[44px]">
             <option value="">{placeholder}</option>
             {options.map((o) => <option key={o} value={o}>{o}</option>)}
           </select>
@@ -1314,7 +1314,7 @@ export function OwnerAdminStudio({
             {selectInput(manageCategory, setManageCategory, categoryOptions, 'All categories')}
             {filterInput(manageSubject, setManageSubject, 'Subject contains…')}
             {filterInput(manageChapter, setManageChapter, 'Chapter contains…')}
-            <select value={manageStatus} onChange={(e) => setManageStatus(e.target.value)} className="rk-input rounded-xl px-3 py-2 text-xs min-h-[40px]">
+            <select value={manageStatus} onChange={(e) => setManageStatus(e.target.value)} className="rk-input rounded-xl px-3 py-2 text-xs min-h-[44px]">
               <option value="all">All status</option>
               <option value="published">Published</option>
               <option value="unpublished">Unpublished</option>
@@ -1432,7 +1432,7 @@ export function OwnerAdminStudio({
                       }
                       downloadJsonFile(`${ready.slug || ready.id}.json`, ready);
                     }}
-                    className="rk-btn-secondary w-8 h-8 rounded-full flex items-center justify-center"
+                    className="rk-btn-secondary w-11 h-11 rounded-full flex items-center justify-center"
                     title="Export JSON"
                   >
                     <Download size={13} />
@@ -1458,7 +1458,7 @@ export function OwnerAdminStudio({
                         }
                       }
                     })}
-                    className="rk-btn-secondary w-8 h-8 rounded-full flex items-center justify-center text-rose-500"
+                    className="rk-btn-secondary w-11 h-11 rounded-full flex items-center justify-center text-rose-500"
                     title="Delete"
                   >
                     <Trash2 size={13} />
@@ -1500,7 +1500,7 @@ export function OwnerAdminStudio({
                     {n.is_published === false ? <><Eye size={13} /> Publish</> : <><Eye size={13} /> Unpublish</>}
                   </button>
                   <button type="button" onClick={() => setEditingItem({ type: 'note', data: JSON.parse(JSON.stringify(n)), qIndex: 0 })} className="rk-btn-secondary px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1"><Edit3 size={13} /><span>Quick Edit</span></button>
-                  <button type="button" onClick={() => downloadJsonFile(`${n.slug || n.id}.json`, n)} className="rk-btn-secondary w-8 h-8 rounded-full flex items-center justify-center" title="Export JSON"><Download size={13} /></button>
+                  <button type="button" onClick={() => downloadJsonFile(`${n.slug || n.id}.json`, n)} className="rk-btn-secondary w-11 h-11 rounded-full flex items-center justify-center" title="Export JSON"><Download size={13} /></button>
                   <button
                     type="button"
                     onClick={() => setConfirmDialog({
@@ -1522,7 +1522,7 @@ export function OwnerAdminStudio({
                         }
                       }
                     })}
-                    className="rk-btn-secondary w-8 h-8 rounded-full flex items-center justify-center text-rose-500"
+                    className="rk-btn-secondary w-11 h-11 rounded-full flex items-center justify-center text-rose-500"
                     title="Delete"
                   >
                     <Trash2 size={13} />
@@ -1658,7 +1658,7 @@ export function QuickEditModal({ editingItem, setEditingItem, onSave, saving = f
               <h3 className="text-base font-extrabold">Quick Edit — {data.title}</h3>
               <p className="text-xs opacity-70">Edit any question inline without re-uploading JSON</p>
             </div>
-            <button type="button" onClick={() => setEditingItem(null)} className="w-8 h-8 rounded-full rk-btn-secondary flex items-center justify-center"><X size={15} /></button>
+            <button type="button" onClick={() => setEditingItem(null)} className="w-11 h-11 rounded-full rk-btn-secondary flex items-center justify-center"><X size={15} /></button>
           </div>
           <div className="flex items-center gap-1.5 overflow-x-auto pb-2 mb-3">
             {data.questions.map((item, idx) => (
@@ -1734,7 +1734,7 @@ export function QuickEditModal({ editingItem, setEditingItem, onSave, saving = f
       <div className="rk-surface w-full max-w-2xl max-h-[88vh] flex flex-col p-5">
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-base font-extrabold">Quick Edit — {data.chapter}</h3>
-          <button type="button" onClick={() => setEditingItem(null)} className="w-8 h-8 rounded-full rk-btn-secondary flex items-center justify-center"><X size={15} /></button>
+          <button type="button" onClick={() => setEditingItem(null)} className="w-11 h-11 rounded-full rk-btn-secondary flex items-center justify-center"><X size={15} /></button>
         </div>
         <div className="flex items-center gap-1.5 pb-2 mb-3 overflow-x-auto">
           {data.sections.map((_, idx) => (

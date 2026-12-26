@@ -134,7 +134,15 @@ export function validateDeckJson(rawStr, validExamIds) {
     seen.add(key);
     const deckNumber = res.data.deck_number || (deckCounts.get(res.data.exam_id) || 0) + 1;
     deckCounts.set(res.data.exam_id, Math.max(deckCounts.get(res.data.exam_id) || 0, deckNumber));
-    validated.push({ ...res.data, deck_number: deckNumber, is_free: typeof res.data.is_free === 'boolean' ? res.data.is_free : deckNumber <= 2 });
+    // deck_number is not a live flashcard_decks column. This admin import rule
+    // intentionally preserves the studio's documented starter-deck behavior;
+    // student filtering never derives a number from a filtered array position.
+    // An explicit boolean always wins over the legacy 1–2 starter default.
+    validated.push({
+      ...res.data,
+      deck_number: deckNumber,
+      is_free: typeof res.data.is_free === 'boolean' ? res.data.is_free : deckNumber <= 2,
+    });
   }
   return { valid: true, error: null, data: validated };
 }

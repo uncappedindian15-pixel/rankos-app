@@ -174,7 +174,7 @@ export function PassManager({ showToast, onPreviewAsFreeStudent }) {
           <Crown size={17} aria-hidden="true" /> Monetization Mode & Pricing
           <span className="rk-chip-soft" style={{ minHeight: 24, fontSize: 10 }}>source: {settingsSource}</span>
         </h2>
-        <button type="button" onClick={onPreviewAsFreeStudent} className="rk-btn-secondary rounded-full min-h-[40px] px-3 text-[11px] font-extrabold">Preview as Free Student</button>
+        <button type="button" onClick={onPreviewAsFreeStudent} className="rk-btn-secondary rounded-full min-h-[44px] px-3 text-[11px] font-extrabold">Preview as Free Student</button>
         </div>
         <div className="grid sm:grid-cols-3 gap-3">
           <label className="space-y-1 block">
@@ -321,14 +321,14 @@ export function PassManager({ showToast, onPreviewAsFreeStudent }) {
                     <button
                       type="button" disabled={busy}
                       onClick={() => { playTick(); void handleGrant(user, 'pass_3m'); }}
-                      className="rk-btn-primary rk-press rk-focus-ring min-h-[40px] px-3.5 rounded-full text-[11px] font-extrabold disabled:opacity-50"
+                      className="rk-btn-primary rk-press rk-focus-ring min-h-[44px] px-3.5 rounded-full text-[11px] font-extrabold disabled:opacity-50"
                     >
                       {busy ? 'Working…' : 'Grant 3M Pass'}
                     </button>
                     <button
                       type="button" disabled={busy}
                       onClick={() => { playTick(); void handleGrant(user, 'pass_1y'); }}
-                      className="rk-btn-secondary rk-press rk-focus-ring min-h-[40px] px-3.5 rounded-full text-[11px] font-extrabold disabled:opacity-50"
+                      className="rk-btn-secondary rk-press rk-focus-ring min-h-[44px] px-3.5 rounded-full text-[11px] font-extrabold disabled:opacity-50"
                     >
                       Grant 1Y Pass
                     </button>
@@ -336,7 +336,7 @@ export function PassManager({ showToast, onPreviewAsFreeStudent }) {
                       <button
                         type="button" disabled={busy}
                         onClick={() => { playTick(); void handleRevoke(user); }}
-                        className="rk-btn-secondary rk-focus-ring min-h-[40px] px-3.5 rounded-full text-[11px] font-extrabold inline-flex items-center gap-1.5 disabled:opacity-50"
+                        className="rk-btn-secondary rk-focus-ring min-h-[44px] px-3.5 rounded-full text-[11px] font-extrabold inline-flex items-center gap-1.5 disabled:opacity-50"
                         style={{ color: 'var(--rk-danger)', borderColor: 'var(--rk-danger)' }}
                       >
                         <XCircle size={13} aria-hidden="true" /> Revoke

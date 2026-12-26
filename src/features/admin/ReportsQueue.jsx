@@ -152,7 +152,7 @@ export function ReportsQueue({ showToast, tests = [] }) {
                   <button
                     type="button" disabled={busyId === r.id}
                     onClick={() => { playTick(); void updateStatus(r, 'resolved'); }}
-                    className="rk-btn-primary rk-press rk-focus-ring min-h-[40px] px-3.5 rounded-full text-[11px] font-extrabold inline-flex items-center gap-1.5 disabled:opacity-50"
+                    className="rk-btn-primary rk-press rk-focus-ring min-h-[44px] px-3.5 rounded-full text-[11px] font-extrabold inline-flex items-center gap-1.5 disabled:opacity-50"
                   >
                     <CheckCircle2 size={13} aria-hidden="true" /> Resolve
                   </button>
@@ -161,7 +161,7 @@ export function ReportsQueue({ showToast, tests = [] }) {
                   <button
                     type="button" disabled={busyId === r.id}
                     onClick={() => { playTick(); void updateStatus(r, 'dismissed'); }}
-                    className="rk-btn-secondary rk-press rk-focus-ring min-h-[40px] px-3.5 rounded-full text-[11px] font-extrabold inline-flex items-center gap-1.5 disabled:opacity-50"
+                    className="rk-btn-secondary rk-press rk-focus-ring min-h-[44px] px-3.5 rounded-full text-[11px] font-extrabold inline-flex items-center gap-1.5 disabled:opacity-50"
                   >
                     <XCircle size={13} aria-hidden="true" /> Dismiss
                   </button>
@@ -170,7 +170,7 @@ export function ReportsQueue({ showToast, tests = [] }) {
                   <button
                     type="button" disabled={busyId === r.id}
                     onClick={() => { void remove(r); }}
-                    className="rk-focus-ring min-h-[40px] px-3.5 rounded-full text-[11px] font-extrabold text-white disabled:opacity-50"
+                    className="rk-focus-ring min-h-[44px] px-3.5 rounded-full text-[11px] font-extrabold text-white disabled:opacity-50"
                     style={{ background: 'var(--rk-danger)' }}
                   >
                     Confirm delete
@@ -180,7 +180,7 @@ export function ReportsQueue({ showToast, tests = [] }) {
                     type="button"
                     onClick={() => { playTick(); setConfirmDeleteId(r.id); }}
                     aria-label="Delete this report"
-                    className="rk-btn-secondary rk-focus-ring min-h-[40px] w-10 rounded-full flex items-center justify-center text-[var(--rk-danger)]"
+                    className="rk-btn-secondary rk-focus-ring min-h-[44px] w-11 rounded-full flex items-center justify-center text-[var(--rk-danger)]"
                   >
                     <Trash2 size={15} />
                   </button>

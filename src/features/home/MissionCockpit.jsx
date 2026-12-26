@@ -63,12 +63,16 @@ function getExamDateInfo(targetExam) {
   return { label: `${diff} days left`, daysLeft: diff };
 }
 
-function findPrimaryStarterTest(examTests) {
+function findPrimaryStarterTest(examTests, { hasPass = false } = {}) {
   if (!Array.isArray(examTests)) return null;
   // Free sets first: a Set 1 is not free just because it is Set 1.
   const free = examTests.filter((t) => isContentFree(t));
-  return free.find((t) => t.block_number === 1) || free[0]
-    || examTests.find((t) => t.block_number === 1) || examTests[0] || null;
+  const primaryFree = free.find((t) => t.block_number === 1) || free[0];
+  if (primaryFree) return primaryFree;
+  // Without a Pass there is no honest free test to launch. Keep the CTA as
+  // Browse instead of opening a paid paper and immediately showing a paywall.
+  if (!hasPass) return null;
+  return examTests.find((t) => t.block_number === 1) || examTests[0] || null;
 }
 
 function computeLast7DaysActivity(attempts) {
@@ -185,7 +189,10 @@ export function MissionCockpit({
   );
 
   const hasTestsForExam = examTests.length > 0 && !catalogEmpty;
-  const starterTest = useMemo(() => findPrimaryStarterTest(examTests), [examTests]);
+  const starterTest = useMemo(
+    () => findPrimaryStarterTest(examTests, { hasPass: hasPass || isOwner || isOwnerBypass }),
+    [examTests, hasPass, isOwner, isOwnerBypass]
+  );
 
   const xp = Number(appState?.xp) || 0;
   const weeklyXp = Number(appState?.weeklyXp) || 0;
@@ -380,14 +387,14 @@ export function MissionCockpit({
             <button
               type="button"
               onClick={() => { playChime(); onResumeUnfinished?.(); }}
-              className="rk-btn-primary px-4 min-h-[36px] text-xs"
+              className="rk-btn-primary px-4 min-h-[44px] text-xs"
             >
               Resume
             </button>
             <button
               type="button"
               onClick={() => { playTick(); onDiscardUnfinished?.(); }}
-              className="rk-btn-secondary px-3 min-h-[36px] text-xs"
+              className="rk-btn-secondary px-3 min-h-[44px] text-xs"
             >
               Discard
             </button>
@@ -439,7 +446,7 @@ export function MissionCockpit({
             <button
               type="button"
               onClick={() => { playTick(); onOpenPass?.(); }}
-              className="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold border transition-colors"
+              className="mt-1.5 min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border transition-colors"
               style={{
                 backgroundColor: 'rgba(230,190,115,0.16)',
                 borderColor: 'rgba(230,190,115,0.48)',
@@ -455,7 +462,7 @@ export function MissionCockpit({
             <button
               type="button"
               onClick={() => { playTick(); onOpenPass?.(); }}
-              className="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold border transition-colors hover:opacity-90"
+              className="mt-1.5 min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border transition-colors hover:opacity-90"
               style={{
                 backgroundColor: 'var(--rk-surface-2)',
                 borderColor: 'var(--rk-border)',
@@ -472,7 +479,7 @@ export function MissionCockpit({
         <button
           type="button"
           onClick={() => { playTick(); onOpenTargetPicker?.(); }}
-          className="rk-btn-secondary px-3 py-1.5 min-h-[34px] text-[11px] font-extrabold shrink-0 inline-flex items-center gap-1"
+          className="rk-btn-secondary px-3 py-2 min-h-[44px] text-xs font-extrabold shrink-0 inline-flex items-center gap-1"
         >
           <span>Switch exam</span>
           <ChevronRight size={13} />
@@ -937,14 +944,14 @@ export function MissionCockpit({
                 maxLength={90}
                 aria-label="Add today's study target"
                 placeholder="Write your target for today…"
-                className="flex-1 min-w-0 h-10 px-3.5 rounded-[13px] text-xs font-semibold bg-[var(--rk-surface-2)] border border-[var(--rk-border-strong)] text-[var(--rk-ink)] placeholder:text-[var(--rk-muted)] outline-none focus:border-[var(--rk-accent)] transition-colors"
+                className="flex-1 min-w-0 h-11 px-3.5 rounded-[13px] text-sm font-semibold bg-[var(--rk-surface-2)] border border-[var(--rk-border-strong)] text-[var(--rk-ink)] placeholder:text-[var(--rk-muted)] outline-none focus:border-[var(--rk-accent)] transition-colors"
               />
               <m.button
                 type="submit"
                 whileTap={{ scale: 0.94 }}
                 disabled={!newTargetText.trim()}
                 aria-label="Add target"
-                className="h-10 px-3.5 rounded-[13px] text-xs font-extrabold inline-flex items-center gap-1 shrink-0 transition-opacity disabled:opacity-40"
+                className="h-11 px-3.5 rounded-[13px] text-xs font-extrabold inline-flex items-center gap-1 shrink-0 transition-opacity disabled:opacity-40"
                 style={{
                   background: isDark
                     ? 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)'
@@ -977,7 +984,7 @@ export function MissionCockpit({
                       type="button"
                       onClick={() => toggleGoal(goal.id)}
                       aria-pressed={goal.done}
-                      className="flex-1 min-w-0 flex items-center gap-2.5 text-left"
+                      className="flex-1 min-w-0 min-h-[44px] flex items-center gap-2.5 text-left"
                     >
                       {goal.done ? (
                         <CheckCircle2 size={18} className="text-[var(--rk-success)] shrink-0" />
@@ -996,7 +1003,7 @@ export function MissionCockpit({
                       type="button"
                       onClick={() => removeGoal(goal.id)}
                       aria-label={`Remove target ${goal.text}`}
-                      className="w-6 h-6 rounded-full flex items-center justify-center text-[var(--rk-muted)] hover:text-[var(--rk-ink)] hover:bg-[var(--rk-surface-3)] shrink-0 transition-colors"
+                      className="w-11 h-11 rounded-full flex items-center justify-center text-[var(--rk-muted)] hover:text-[var(--rk-ink)] hover:bg-[var(--rk-surface-3)] shrink-0 transition-colors"
                     >
                       <X size={12} />
                     </button>
@@ -1018,7 +1025,7 @@ export function MissionCockpit({
                     key={preset}
                     type="button"
                     onClick={() => handleAddTarget(preset)}
-                    className="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-[var(--rk-surface-2)] border border-[var(--rk-border)] text-[var(--rk-muted)] hover:text-[var(--rk-ink)] hover:border-[var(--rk-border-strong)] transition-colors"
+                    className="min-h-[44px] px-3 py-2 rounded-full text-xs font-bold bg-[var(--rk-surface-2)] border border-[var(--rk-border)] text-[var(--rk-muted)] hover:text-[var(--rk-ink)] hover:border-[var(--rk-border-strong)] transition-colors"
                   >
                     + {preset}
                   </button>
@@ -1031,7 +1038,7 @@ export function MissionCockpit({
             <button
               type="button"
               onClick={() => { playChime(); onOpenPass(); }}
-              className="w-full p-3 rounded-[16px] flex items-center justify-between gap-2 border text-left transition-transform active:scale-[0.98]"
+              className="w-full min-h-[44px] p-3 rounded-[16px] flex items-center justify-between gap-2 border text-left transition-transform active:scale-[0.98]"
               style={{
                 background: 'linear-gradient(135deg, rgba(230,190,115,0.14) 0%, rgba(37,87,245,0.08) 100%)',
                 borderColor: 'rgba(230,190,115,0.45)',

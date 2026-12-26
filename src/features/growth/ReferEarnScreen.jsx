@@ -168,7 +168,7 @@ export function ReferEarnScreen({
         <button
           type="button"
           onClick={() => { playTick(); onBack?.(); }}
-          className="rk-btn-secondary min-h-[40px] rounded-full px-4 text-xs font-extrabold inline-flex items-center gap-1.5"
+          className="rk-btn-secondary min-h-[44px] rounded-full px-4 text-xs font-extrabold inline-flex items-center gap-1.5"
         >
           <ArrowLeft size={14} /> Back
         </button>
@@ -178,7 +178,7 @@ export function ReferEarnScreen({
             onClick={() => { playTick(); void loadDashboard(); }}
             disabled={loading}
             aria-label="Refresh referral tracker"
-            className="rk-btn-secondary w-9 h-9 rounded-full inline-flex items-center justify-center disabled:opacity-50"
+            className="rk-btn-secondary w-11 h-11 rounded-full inline-flex items-center justify-center disabled:opacity-50"
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           </button>
@@ -280,7 +280,7 @@ export function ReferEarnScreen({
             whileTap={{ scale: 0.96 }}
             disabled={!code}
             onClick={() => { void copyText(shareLinks.url, 'link', 'Referral link copied!'); }}
-            className="rk-btn-primary min-h-[38px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 disabled:opacity-45"
+            className="rk-btn-primary min-h-[44px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 disabled:opacity-45"
           >
             {copiedField === 'link' ? <Check size={13} /> : <Copy size={13} />}
             <span>{copiedField === 'link' ? 'Copied' : 'Copy Link'}</span>

@@ -9,7 +9,7 @@ import { ExamPicker } from '../features/auth/ExamPicker.jsx';
 import { formatOAuthCallbackError, getOAuthCallbackError, hasOAuthCallbackParams, stripOAuthCallbackParams } from '../features/auth/oauthCallback.js';
 import { getBrowserEnv } from '../utils/browserEnv';
 import { ScrollToTopPill, SculptedEmptyState } from '../design-system/primitives.jsx';
-import { playTick } from '../shared/sound.js';
+import { isSoundMuted, playChime, playTick, toggleSoundMuted } from '../shared/sound.js';
 import { UltraBootSplash } from '../ultra/BootSplash.jsx';
 import { RankVoltLogo } from '../ultra/motion.jsx';
 import { DynamicIslandToast } from '../ultra/CollectorOverlays.jsx';
@@ -21,9 +21,10 @@ import {
 import { EXAMS, EXAM_IDS } from '../core/exams.js';
 import { classifyCompletion } from '../core/rank.js';
 import { questionKey, mergeAttempts, isStreakAlive } from '../core/progress.js';
-import { resolveAccess, subscriptionState } from '../core/pass.js';
+import { isContentFree, resolveAccess, subscriptionState } from '../core/pass.js';
+import { buildWeakDrill } from '../core/weakDrill.js';
 import { isEligibleReferralQualificationTest, mergeEffectiveSubscription } from '../core/growth.js';
-import { idbKeys, idbDel, TEST_PAYLOAD_PREFIX, NOTES_CACHE_KEY } from '../lib/idbCache.ts';
+import { idbKeys, idbDel, TEST_PAYLOAD_PREFIX, NOTES_CACHE_KEY, CATALOG_MANIFEST_KEY } from '../lib/idbCache.ts';
 import { getPassSettings, fetchMySubscription, openRazorpayCheckout } from '../data/passService.js';
 import {
   bindReferralOnSignup,
@@ -55,6 +56,7 @@ import {
   dbService
 } from '../services/backend';
 import { offlineCache } from '../services/offlineCache';
+import { getCacheWriteGeneration, invalidateCacheWrites } from '../services/cacheGeneration.js';
 import { computeUserLevelStats, RANKVOLT_LEVEL_TIERS, formatCount } from '../shared/testUtils';
 import { buildRankvoltRoute, currentRankvoltUrl, parseRankvoltRoute } from '../services/router';
 import { AppStateProvider } from './AppStateContext.jsx';
@@ -104,6 +106,8 @@ import {
   Trophy,
   Gift,
   Briefcase,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 
 const UI_I18N = {
@@ -278,6 +282,60 @@ function createDefaultState() {
     userVotes: {},
     ...createFreshUserProgress()
   };
+}
+
+// Catalog listings are metadata-only. If an older cache contains question
+// bodies, keep the metadata but never resurrect those payloads in app state.
+function stripQuestionPayload(test) {
+  if (!test || typeof test !== 'object' || (!test.questions && !test.questions_json)) return test;
+  const metadata = { ...test };
+  delete metadata.questions;
+  delete metadata.questions_json;
+  return metadata;
+}
+
+function filterNotesForCatalog(notes, allowPaid) {
+  const list = Array.isArray(notes) ? notes : [];
+  if (allowPaid) return list;
+  return list.filter((note) => isContentFree(note, {
+    contentType: 'note',
+    chapterNumber: note?.chapter_number ?? note?.chapterNo ?? note?.chapter_no
+      ?? (Number.isInteger(note?.chapter_index) ? note.chapter_index + 1 : null),
+  }));
+}
+
+const CACHE_OWNER_KEY = 'rankvolt_cache_owner_v1';
+
+function readCacheOwner() {
+  try { return window.localStorage.getItem(CACHE_OWNER_KEY) || null; } catch { return null; }
+}
+
+function writeCacheOwner(uid) {
+  try {
+    if (uid) window.localStorage.setItem(CACHE_OWNER_KEY, uid);
+    else window.localStorage.removeItem(CACHE_OWNER_KEY);
+  } catch { /* storage may be unavailable */ }
+}
+
+// These legacy keys predate account-scoped IndexedDB entries. They must be
+// removed before another identity can hydrate local progress or resume a test.
+// The deletions are awaited by clearAccountCaches so an old deletion cannot
+// race with the next account's first cache write.
+async function clearLegacyAccountStorage(expectedGeneration = null, isCurrent = null) {
+  const valid = () => typeof isCurrent !== 'function' || isCurrent();
+  if (!valid()) return false;
+  let localCleared = true;
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+    window.localStorage.removeItem(ACTIVE_TEST_KEY);
+  } catch {
+    localCleared = false;
+  }
+  const results = await Promise.all([
+    offlineCache.clearActiveTest(expectedGeneration, isCurrent).catch(() => false),
+    offlineCache.clearMistakeVault(expectedGeneration, isCurrent).catch(() => false),
+  ]);
+  return valid() && localCleared && results.every((result) => result !== false);
 }
 
 
@@ -549,7 +607,6 @@ export default function App() {
   const browserEnv = useMemo(() => getBrowserEnv(), []);
   const [appState, setAppState] = useState(() => {
     const saved = dbService.loadLocal();
-    const cachedCatalog = dbService.readCatalogCache();
     const baseState = saved && typeof saved === 'object'
       ? (() => {
           const todayKey = getLocalDateKey();
@@ -568,15 +625,11 @@ export default function App() {
       }
       baseState.exams = INITIAL_EXAMS;
 
-    // Use the synchronous local catalog cache for the first paint. The network/IndexedDB
-    // refresh continues after auth resolves and never needs to cover the home screen.
-    if (Array.isArray(cachedCatalog?.tests) && cachedCatalog.tests.length > 0) {
-      return {
-        ...baseState,
-        tests: cachedCatalog.tests,
-        notes: Array.isArray(cachedCatalog.notes) && cachedCatalog.notes.length > 0 ? cachedCatalog.notes : baseState.notes
-      };
-    }
+    // Only catalog metadata is safe for the pre-auth first paint. Note bodies
+    // and question payloads must wait for an authenticated, access-scoped read.
+    // Unscoped catalog/manifest caches are deliberately not hydrated here.
+    baseState.notes = [];
+    baseState.tests = (Array.isArray(baseState.tests) ? baseState.tests : []).map(stripQuestionPayload);
     return baseState;
   });
 
@@ -589,10 +642,86 @@ export default function App() {
   const authUidRef = useRef(null);
   const bootTimeoutRef = useRef(null);
   const catalogHydratedRef = useRef(false);
+  const catalogRequestRef = useRef(0);
+  const catalogAccessRef = useRef({ allowPaid: false });
+  const catalogScopeRef = useRef(null);
+  const catalogCleanupBlockRef = useRef(false);
+  // Unlike the UID, this generation changes on every real identity transition.
+  // Token refreshes for the same account deliberately leave it untouched.
+  const authGenerationRef = useRef(0);
+  const cleanupGenerationRef = useRef(0);
+  const cleanupPromiseRef = useRef(null);
+  const [catalogAuthRevision, setCatalogAuthRevision] = useState(0);
   const finishInitialBoot = useCallback(() => {
     setInitialBootDone(true);
     setAuthChecking(false);
   }, []);
+
+  const invalidateAuthSession = useCallback((nextUid) => {
+    authUidRef.current = nextUid;
+    authGenerationRef.current += 1;
+    cleanupGenerationRef.current += 1;
+    catalogRequestRef.current += 1;
+    catalogScopeRef.current = null;
+    catalogAccessRef.current.allowPaid = false;
+    catalogCleanupBlockRef.current = true;
+    invalidateCacheWrites();
+    setCatalogAuthRevision((revision) => revision + 1);
+    return authGenerationRef.current;
+  }, []);
+
+  const isAuthWorkCurrent = useCallback((uid, generation) => (
+    authUidRef.current === uid
+    && authGenerationRef.current === generation
+    && !catalogCleanupBlockRef.current
+  ), []);
+
+  const clearAccountCaches = useCallback(() => {
+    const authGeneration = authGenerationRef.current;
+    const uid = authUidRef.current;
+    const existing = cleanupPromiseRef.current;
+    if (existing && existing.authGeneration === authGeneration && existing.uid === uid) {
+      return existing.promise;
+    }
+
+    const cleanupGeneration = ++cleanupGenerationRef.current;
+    catalogRequestRef.current += 1;
+    catalogScopeRef.current = null;
+    catalogAccessRef.current.allowPaid = false;
+    catalogCleanupBlockRef.current = true;
+    invalidateCacheWrites();
+    const cacheGeneration = getCacheWriteGeneration();
+    const isStale = () => cleanupGenerationRef.current !== cleanupGeneration
+      || authGenerationRef.current !== authGeneration
+      || authUidRef.current !== uid;
+
+    const promise = (async () => {
+      let legacyCleared = false;
+      try {
+        legacyCleared = await clearLegacyAccountStorage(cacheGeneration, () => !isStale());
+      } catch {
+        legacyCleared = false;
+      }
+      let cacheResult = false;
+      try {
+        cacheResult = await dbService.clearOfflineCache(() => !isStale());
+      } catch {
+        cacheResult = false;
+      }
+      // An older cleanup must never unblock or alter a newer identity's state.
+      if (isStale()) return false;
+      const cleared = legacyCleared && cacheResult !== false;
+      // A failed deletion stays blocked; a later auth callback can retry it.
+      catalogCleanupBlockRef.current = !cleared;
+      return cleared;
+    })();
+    cleanupPromiseRef.current = { authGeneration, uid, promise };
+    promise.finally(() => {
+      if (cleanupPromiseRef.current?.promise === promise) cleanupPromiseRef.current = null;
+    }).catch(() => {});
+    return promise;
+  }, []);
+
   const [googleSigningIn, setGoogleSigningIn] = useState(false);
   const [googleSignInError, setGoogleSignInError] = useState('');
   const [cloudStatus, setCloudStatus] = useState('checking'); // 'checking' | 'live' | 'fallback'
@@ -626,10 +755,11 @@ export default function App() {
   // Navigation & Drawer State
   const [activeTab, setActiveTab] = useState('home'); // 'home' | 'practice' | 'revise' | 'insights' (exams remains a direct catalog route)
   const [reviseSegment, setReviseSegment] = useState('mistakes'); // 'mistakes' | 'flashcards' | 'saved'
-  const [specialView, setSpecialView] = useState(null); // null | 'blitz' | 'leaderboard' | 'focus'
+  const [specialView, setSpecialView] = useState(null); // null | 'custom-test' | 'blitz' | 'leaderboard' | 'pass' | 'refer' | 'partner'
   const [isAdminMode, setIsAdminMode] = useState(false);
   const [previewAsFreeStudent, setPreviewAsFreeStudent] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [soundMuted, setSoundMuted] = useState(() => isSoundMuted());
   const [quickLaunchOpen, setQuickLaunchOpen] = useState(false);
   const [selectedExamId, setSelectedExamId] = useState(null);
   const [examInnerTab, setExamInnerTab] = useState('mock');
@@ -649,44 +779,37 @@ export default function App() {
   const [lastCompletedTest, setLastCompletedTest] = useState(null);
   const [passSettings, setPassSettings] = useState({ mode: 'manual_upi', price3m: 99, price1y: 249, upiId: '', razorpayKeyId: '' });
   const [mySubscription, setMySubscription] = useState(null);
+  // Subscribe the cached subscription to its owner as well as its value. A
+  // different uid must never inherit the previous account's Pass for even one
+  // render while the new subscription request is in flight.
+  const [mySubscriptionOwnerUid, setMySubscriptionOwnerUid] = useState(null);
   const [paywallTest, setPaywallTest] = useState(null); // locked test awaiting Pass (Phase 4)
   const [passActivation, setPassActivation] = useState(null); // Razorpay success → confirmation card
   const [passReady, setPassReady] = useState(false); // settings+subscription settled (Phase 5)
 
   useEffect(() => {
     let alive = true;
-    const uid = appState.user?.uid;
+    const uid = appState.user?.uid || null;
+    // The derived subscription is owner-scoped below, so this reset is also
+    // safe during the render immediately following an account change.
+    setMySubscription(null);
+    setMySubscriptionOwnerUid(null);
+    setPassReady(false);
     Promise.allSettled([
       getPassSettings().then(({ settings }) => { if (alive) setPassSettings(settings); }),
-      uid ? fetchMySubscription(uid).then((sub) => { if (alive) setMySubscription(sub); }) : Promise.resolve(),
+      uid ? fetchMySubscription(uid).then((sub) => {
+        if (!alive) return;
+        setMySubscription(sub);
+        setMySubscriptionOwnerUid(uid);
+      }) : Promise.resolve(),
     ]).then(() => { if (alive) setPassReady(true); });
     return () => { alive = false; };
   }, [appState.user?.uid]);
-  const effectiveSubscription = useMemo(
-    () => mergeEffectiveSubscription(mySubscription, appState.user?.proExpiresAt),
-    [mySubscription, appState.user?.proExpiresAt]
-  );
-
-  // Phase 5: in gated modes (manual_upi/razorpay) without an active Pass,
-  // purge cached PRO payloads/notes from IndexedDB (cached during beta) so
-  // offline access cannot bypass the server-side RLS gate. Refetch of free
-  // content afterwards is automatic and cheap.
-  useEffect(() => {
-    if (!passReady || !appState.user?.uid) return undefined;
-    if (passSettings.mode === 'free_beta') return undefined;
-    if (isOwnerEmail(appState.user?.email)) return undefined;
-    if (subscriptionState(effectiveSubscription).status === 'active') return undefined;
-    (async () => {
-      try {
-        const keys = await idbKeys();
-        const doomed = keys.filter((k) => k.startsWith(TEST_PAYLOAD_PREFIX) || k === NOTES_CACHE_KEY);
-        await Promise.all(doomed.map((k) => idbDel(k)));
-      } catch {
-        // cache purge is best-effort; server RLS remains the hard gate
-      }
-    })();
-    return undefined;
-  }, [passReady, passSettings.mode, effectiveSubscription, appState.user?.uid, appState.user?.email]);
+  const effectiveSubscription = useMemo(() => {
+    const uid = appState.user?.uid || null;
+    const ownedSubscription = uid && mySubscriptionOwnerUid === uid ? mySubscription : null;
+    return mergeEffectiveSubscription(ownedSubscription, appState.user?.proExpiresAt);
+  }, [mySubscription, mySubscriptionOwnerUid, appState.user?.uid, appState.user?.proExpiresAt]);
 
   const initialRoute = useMemo(() => {
     if (typeof window === 'undefined') return { name: 'home' };
@@ -699,19 +822,6 @@ export default function App() {
   const publicInfoPage = initialRoute?.name === 'public' ? (initialRoute.page || 'pricing') : null;
   const routeHydratedRef = useRef(false);
   const pendingDeepRouteRef = useRef(null);
-
-  useEffect(() => {
-    const onKeyDown = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        if (appState.user && !activeSession) {
-          setShowQuickSearch((v) => !v);
-        }
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [appState.user, appState.hasSelectedExam, activeSession]);
 
   // Modals, Confetti & Toasts
   const [showTargetPicker, setShowTargetPicker] = useState(false);
@@ -820,22 +930,6 @@ export default function App() {
     setTimeout(() => setShowConfetti(false), 2600);
   }, []);
 
-  // Razorpay verify success → crisp activation card (status + plan + exact
-  // validity), never a fleeting toast. Refreshes the subscription right after.
-  const finishPassActivation = useCallback((result, planId) => {
-    if (!result?.ok) return;
-    const resolvedPlan = result.planId || planId || 'pass_3m';
-    setPassActivation({
-      planId: resolvedPlan,
-      endsAt: result.proExpiresAt || estimatedPassEnd(resolvedPlan),
-      paymentId: result.paymentId || '',
-    });
-    setPaywallTest(null);
-    triggerConfetti();
-    void fetchMySubscription(appState.user?.uid).then(setMySubscription);
-  }, [appState.user?.uid, triggerConfetti]);
-
-
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(null), 2800);
@@ -845,7 +939,17 @@ export default function App() {
   // Keep rapid UI interactions buttery: persist the small local progress snapshot
   // after a short quiet window instead of synchronously writing on every state tick.
   useEffect(() => {
-    const timer = window.setTimeout(() => dbService.saveLocal(appState), 180);
+    // A debounced write from the previous identity must not recreate the
+    // local-progress snapshot after account cleanup has removed it.
+    if (catalogCleanupBlockRef.current) return undefined;
+    const generation = authGenerationRef.current;
+    const uid = authUidRef.current;
+    const timer = window.setTimeout(() => {
+      if (authGenerationRef.current === generation && authUidRef.current === uid
+        && !catalogCleanupBlockRef.current) {
+        dbService.saveLocal(appState);
+      }
+    }, 180);
     return () => window.clearTimeout(timer);
   }, [appState]);
 
@@ -874,39 +978,35 @@ export default function App() {
   }, [appState.streakDays, appState.lastActiveDate]);
 
   useEffect(() => {
-    offlineCache.saveMistakeVault(appState.mistakes || []);
-  }, [appState.mistakes]);
+    const generation = authGenerationRef.current;
+    const uid = authUidRef.current;
+    const cacheGeneration = getCacheWriteGeneration();
+    if (catalogCleanupBlockRef.current || authGenerationRef.current !== generation
+      || authUidRef.current !== uid) return;
+    void offlineCache.saveMistakeVault(appState.mistakes || [], cacheGeneration);
+  }, [appState.mistakes, appState.user?.uid, catalogAuthRevision]);
 
   useEffect(() => {
-    if (unfinishedTest) return undefined;
+    if (unfinishedTest || catalogCleanupBlockRef.current || !appState.user?.uid) return undefined;
+    const generation = authGenerationRef.current;
+    const uid = appState.user.uid;
+    const cacheGeneration = getCacheWriteGeneration();
+    const isCurrentRead = () => !catalogCleanupBlockRef.current
+      && authGenerationRef.current === generation
+      && authUidRef.current === uid
+      && getCacheWriteGeneration() === cacheGeneration;
     let mounted = true;
-    offlineCache.getActiveTest().then((snapshot) => {
-      if (!mounted || !snapshot?.testId || (snapshot.endTimeMs && snapshot.endTimeMs <= Date.now())) return;
+    offlineCache.getActiveTest(cacheGeneration, isCurrentRead).then((snapshot) => {
+      if (!mounted || !isCurrentRead() || !snapshot?.testId
+        || (snapshot.endTimeMs && snapshot.endTimeMs <= Date.now())) return;
       setUnfinishedTest(snapshot);
     });
     return () => { mounted = false; };
-  }, [unfinishedTest]);
+  }, [unfinishedTest, appState.user?.uid, catalogAuthRevision]);
 
-  // IndexedDB is asynchronous, so hydrate it as soon as possible when localStorage
-  // did not already provide a catalog for the first authenticated/guest paint.
-  useEffect(() => {
-    let mounted = true;
-    const localCatalog = dbService.readCatalogCache();
-    if (Array.isArray(localCatalog?.tests) && localCatalog.tests.length > 0) {
-      catalogHydratedRef.current = true;
-      return () => { mounted = false; };
-    }
-    offlineCache.getCatalogManifest().then((manifest) => {
-      if (!mounted || catalogHydratedRef.current || !Array.isArray(manifest?.tests) || manifest.tests.length === 0) return;
-      catalogHydratedRef.current = true;
-      setAppState((prev) => ({
-        ...prev,
-        tests: manifest.tests,
-        notes: Array.isArray(manifest.notes) && manifest.notes.length > 0 ? manifest.notes : prev.notes
-      }));
-    });
-    return () => { mounted = false; };
-  }, []);
+  // Catalog manifests are written only with an explicit access scope. Do not
+  // hydrate an unscoped manifest during boot: it may contain another tier's or
+  // account's note bodies. refreshCloudCatalog performs the safe scoped read.
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -1016,9 +1116,34 @@ export default function App() {
   const isOwner = authService.isOwner(appState.user);
   const isPartner = appState.user?.role === 'partner';
   const passState = subscriptionState(effectiveSubscription);
+  const [passClockRevision, setPassClockRevision] = useState(0);
+  const passEndsAt = effectiveSubscription?.ends_at || effectiveSubscription?.endsAt || appState.user?.proExpiresAt || null;
+
+  // A subscription can expire while the tab remains open. Wake at the exact
+  // boundary so locked content and its caches are revoked without a reload.
+  useEffect(() => {
+    const endMs = Date.parse(passEndsAt || '');
+    if (!Number.isFinite(endMs) || endMs <= Date.now()) return undefined;
+    const timer = window.setTimeout(
+      () => setPassClockRevision((revision) => revision + 1),
+      Math.min(endMs - Date.now() + 100, 2147483647),
+    );
+    return () => window.clearTimeout(timer);
+  }, [passEndsAt, passClockRevision]);
+
   const hasPaidPass = !previewAsFreeStudent && passState.status === 'active';
   const isOwnerBypass = !previewAsFreeStudent && isOwner;
   const hasActivePass = hasPaidPass || isOwnerBypass || (!previewAsFreeStudent && passSettings.mode === 'free_beta');
+  const catalogAccessKey = `${passReady ? 'ready' : 'pending'}:${hasActivePass ? 'unlocked' : 'restricted'}:${passSettings.mode}`;
+  const catalogUserId = appState.user?.uid || null;
+  const subscriptionSettled = passReady && (
+    mySubscriptionOwnerUid === catalogUserId || passSettings.mode === 'free_beta' || isOwnerBypass
+  );
+  const catalogScope = catalogUserId && subscriptionSettled
+    ? `${catalogUserId}:${catalogAccessKey}`
+    : null;
+  catalogScopeRef.current = catalogCleanupBlockRef.current ? null : catalogScope;
+  catalogAccessRef.current.allowPaid = !catalogCleanupBlockRef.current && hasActivePass;
   // Live Supabase project with zero deployed content → clean empty states only.
   const catalogEmpty = Boolean(APP_CONFIG.SUPABASE_ENABLED) && (appState.tests?.length === 0);
   // Full-screen gate: while OAuth exchanges or a first-time user's profile
@@ -1045,7 +1170,30 @@ export default function App() {
 
   // Sync Catalog (tests, notes, exam_config, exam_votes) with 15-min localStorage cache
   const refreshCloudCatalog = useCallback(async (forceRefresh = false) => {
-    const res = await dbService.fetchCatalog({ forceRefresh });
+    const requestId = ++catalogRequestRef.current;
+    const requestUid = authUidRef.current || null;
+    const requestGeneration = authGenerationRef.current;
+    const requestScope = catalogScopeRef.current;
+    const requestAllowPaid = catalogAccessRef.current.allowPaid;
+    const isCurrentRequest = () => requestId === catalogRequestRef.current
+      && requestUid === (authUidRef.current || null)
+      && requestGeneration === authGenerationRef.current
+      && requestScope === catalogScopeRef.current
+      && !catalogCleanupBlockRef.current;
+    // Catalog reads are scoped to a settled identity/access state. In
+    // particular, never use an unscoped response as a paid-content fallback.
+    if (!requestUid || !requestScope || catalogCleanupBlockRef.current) return null;
+    let res;
+    try {
+      res = await dbService.fetchCatalog({ forceRefresh, cacheScope: requestScope, isCurrent: isCurrentRequest });
+    } catch {
+      if (isCurrentRequest()) setCloudStatus('fallback');
+      return null;
+    }
+    // Ignore a response from a previous account, request, access scope, or a
+    // cleanup that is still in progress. Otherwise a slow response can
+    // repopulate notes after sign-out/account switch or a Pass expiry.
+    if (!res || !isCurrentRequest()) return res;
     if (!res.cloudLive) {
       setCloudStatus('fallback');
       return;
@@ -1053,20 +1201,103 @@ export default function App() {
     setCloudStatus('live');
     if (Array.isArray(res.tests)) catalogHydratedRef.current = true;
     setAppState((prev) => {
+      if (!isCurrentRequest()) return prev;
       // An empty database is a valid answer: accept [] so empty stays empty
       // (null/undefined keeps the previous local list).
-      const nextTests = Array.isArray(res.tests) ? res.tests : prev.tests;
-      const nextNotes = Array.isArray(res.notes) ? res.notes : prev.notes;
+      const nextTests = Array.isArray(res.tests) ? res.tests.map(stripQuestionPayload) : prev.tests;
+      const nextNotes = Array.isArray(res.notes)
+        ? filterNotesForCatalog(res.notes, requestAllowPaid)
+        : prev.notes;
       const nextExams = prev.exams.map((ex) => {
         const cfg = res.examConfig?.[ex.id];
         return cfg?.status ? { ...ex, status: cfg.status } : ex;
       });
       return { ...prev, tests: nextTests, notes: nextNotes, exams: nextExams };
     });
+    if (!isCurrentRequest()) return;
     if (res.globalSettings && 'announcement' in res.globalSettings) {
       setGlobalAnnouncement(res.globalSettings.announcement || null);
     }
   }, []);
+
+  // Load only after React has rendered the settled account/access scope. The
+  // auth revision covers reauthentication even when the scope string is
+  // unchanged; scope changes cover Pass activation, expiry, beta mode, and
+  // Owner free-student preview without re-running auth.
+  useEffect(() => {
+    if (
+      !catalogScope
+      || !catalogUserId
+      || authUidRef.current !== catalogUserId
+      || catalogCleanupBlockRef.current
+    ) return;
+    void refreshCloudCatalog(false);
+  }, [catalogScope, catalogUserId, catalogAuthRevision, refreshCloudCatalog]);
+
+  // Razorpay verify success → crisp activation card (status + plan + exact
+  // validity), never a fleeting toast. Refreshes the subscription right after.
+  const finishPassActivation = useCallback((result, planId) => {
+    if (!result?.ok) return;
+    const resolvedPlan = result.planId || planId || 'pass_3m';
+    setPassActivation({
+      planId: resolvedPlan,
+      endsAt: result.proExpiresAt || estimatedPassEnd(resolvedPlan),
+      paymentId: result.paymentId || '',
+    });
+    setPaywallTest(null);
+    triggerConfetti();
+    const uid = appState.user?.uid || null;
+    const generation = authGenerationRef.current;
+    void fetchMySubscription(uid).then((subscription) => {
+      if (!uid || authUidRef.current !== uid || authGenerationRef.current !== generation) return;
+      setMySubscription(subscription);
+      setMySubscriptionOwnerUid(uid);
+    }).catch(() => {});
+  }, [appState.user?.uid, triggerConfetti]);
+
+
+  // Phase 5: in gated modes (manual_upi/razorpay) without an active Pass,
+  // purge cached PRO payloads/notes from IndexedDB (cached during beta) so
+  // offline access cannot bypass the server-side RLS gate. Refetch of free
+  // content afterwards is automatic and cheap.
+  useEffect(() => {
+    if (!passReady || !appState.user?.uid || hasActivePass) return undefined;
+    // Fail closed before awaiting IndexedDB: paid note/question bodies must not
+    // remain renderable while the asynchronous purge is in progress.
+    invalidateCacheWrites();
+    const purgeGeneration = getCacheWriteGeneration();
+    const purgeAuthGeneration = authGenerationRef.current;
+    const purgeUid = appState.user.uid;
+    const isCurrentPurge = () => purgeGeneration === getCacheWriteGeneration()
+      && purgeAuthGeneration === authGenerationRef.current
+      && purgeUid === (authUidRef.current || null);
+    dbService.clearCatalogCache();
+    setAppState((prev) => ({
+      ...prev,
+      notes: [],
+      tests: (Array.isArray(prev.tests) ? prev.tests : []).map(stripQuestionPayload),
+    }));
+    (async () => {
+      try {
+        const keys = await idbKeys();
+        if (!isCurrentPurge()) return;
+        const doomed = keys.filter((k) => (
+          k.startsWith(TEST_PAYLOAD_PREFIX)
+          || k.startsWith('flashcard_decks_')
+          || k === NOTES_CACHE_KEY
+          || k.startsWith(`${NOTES_CACHE_KEY}:`)
+          || k === CATALOG_MANIFEST_KEY
+          || k.startsWith(`${CATALOG_MANIFEST_KEY}:`)
+        ));
+        await Promise.all(doomed.map((k) => idbDel(k, purgeGeneration, isCurrentPurge)));
+        if (!isCurrentPurge()) return;
+        await refreshCloudCatalog(true);
+      } catch {
+        // cache purge is best-effort; server RLS remains the hard gate
+      }
+    })();
+    return undefined;
+  }, [passReady, hasActivePass, passState.status, passSettings.mode, appState.user?.uid, refreshCloudCatalog]);
 
   // Await Supabase callback processing before resolving the first auth state.
   // Profile/catalog reads remain background work after the shell is visible.
@@ -1135,9 +1366,12 @@ export default function App() {
 
     const unsub = authService.onAuthChange(async (fbUser) => {
       if (!mounted) return;
-      if (fbUser && authUidRef.current === fbUser.uid) {
+      if (fbUser && authUidRef.current === fbUser.uid && !catalogCleanupBlockRef.current) {
         // A later callback may only contain the hydrated admin claim. Update the
         // identity without restarting profile/catalog hydration or the boot sequence.
+        // A blocked cleanup is different: direct Google sign-in can set the UID
+        // before Supabase emits its callback, so that callback must still run the
+        // full transition/cleanup path rather than skipping it as a token refresh.
         setAppState((prev) => ({
           ...prev,
           user: {
@@ -1147,28 +1381,77 @@ export default function App() {
         }));
         return;
       }
-      authUidRef.current = fbUser?.uid || null;
+      const previousUid = authUidRef.current;
+      const nextUid = fbUser?.uid || null;
+      const storedCacheOwner = readCacheOwner();
+      const wasCleanupBlocked = catalogCleanupBlockRef.current;
+      const isAccountSwitch = Boolean(previousUid && nextUid && previousUid !== nextUid);
+      // A fresh auth callback has no previous in-memory uid. Use the persisted
+      // cache owner to detect a different account after a browser restart;
+      // legacy caches without an owner are cleared once as a safe migration.
+      const shouldClear = fbUser
+        ? wasCleanupBlocked || isAccountSwitch || (!previousUid && storedCacheOwner !== nextUid)
+        : Boolean(previousUid || storedCacheOwner || dbService.hasCatalogCache());
+      // A duplicate SIGNED_OUT callback must not invalidate a newer login or
+      // restart an already-running cleanup. Every other identity transition
+      // advances both the auth and offline-write generations.
+      const isDuplicateSignOut = !fbUser && !previousUid && wasCleanupBlocked;
+      if (!isDuplicateSignOut) {
+        invalidateAuthSession(nextUid);
+      } else {
+        authUidRef.current = nextUid;
+        catalogRequestRef.current += 1;
+        catalogScopeRef.current = null;
+        catalogAccessRef.current.allowPaid = false;
+        setCatalogAuthRevision((revision) => revision + 1);
+      }
+      // Detach sensitive content and personal progress before awaiting cleanup.
+      // The new identity is rendered with fresh progress; same-account hydration
+      // retains its local snapshot only when the persisted owner matches.
+      setAppState((prev) => ({
+        ...prev,
+        ...(shouldClear ? createFreshUserProgress() : {}),
+        user: fbUser || null,
+        notes: [],
+        tests: (Array.isArray(prev.tests) ? prev.tests : []).map(stripQuestionPayload),
+      }));
+      setActiveSession(null);
+      setScorecardAttempt(null);
+      setPaywallTest(null);
+      if (shouldClear || !fbUser) {
+        setUnfinishedTest(null);
+        setLastCompletedTest(null);
+        setPassActivation(null);
+        setActiveNoteId(null);
+        setSelectedExamId(null);
+        setSpecialView(null);
+        setIsAdminMode(false);
+      }
+      catalogCleanupBlockRef.current = shouldClear || (!fbUser && wasCleanupBlocked);
 
       if (fbUser) {
+        const authGeneration = authGenerationRef.current;
+        const cleared = shouldClear ? await clearAccountCaches() : true;
+        if (!mounted || authUidRef.current !== fbUser.uid || authGenerationRef.current !== authGeneration) return;
+        if (shouldClear && cleared) setCatalogAuthRevision((revision) => revision + 1);
+        if (shouldClear) setUnfinishedTest(null);
+        if (cleared) writeCacheOwner(fbUser.uid);
         setProfileReadyUid(null);
         // Preserve local cached stats for the same account; if switching accounts on
         // the same browser, clear target exam so first-time ExamPicker runs cleanly.
-        setAppState((prev) => {
-          const isAccountSwitch = Boolean(prev.user?.uid && prev.user.uid !== fbUser.uid);
-          return isAccountSwitch
-            ? { ...prev, ...createFreshUserProgress(), user: fbUser }
-            : { ...prev, user: fbUser };
-        });
+        setAppState((prev) => shouldClear
+          ? { ...prev, ...createFreshUserProgress(), user: fbUser, notes: [], tests: [] }
+          : { ...prev, user: fbUser });
         setProfileLoadError(false);
         finishInitialBoot();
 
-        // Start catalog sync immediately, but never use it as a full-screen gate.
-        void refreshCloudCatalog(false);
+        // Catalog sync is triggered by the scoped effect after this identity
+        // render. If cleanup failed, the cleanup block keeps it disabled.
         const profileRes = await Promise.race([
           dbService.fetchUserProfile(fbUser.uid),
           new Promise((resolve) => { window.setTimeout(() => resolve({ status: 'error', data: null }), 7000); }),
         ]);
-        if (!mounted) return;
+        if (!mounted || authUidRef.current !== fbUser.uid || authGenerationRef.current !== authGeneration) return;
         if (profileRes.status === 'error') {
           // Keep the cached home visible. Do not overwrite local progress on a network error.
           setProfileLoadError(true);
@@ -1240,10 +1523,24 @@ export default function App() {
         dbService.recordUserLogin(fbUser, remoteProfile);
         setProfileReadyUid(fbUser.uid);
       } else {
+        const authGeneration = authGenerationRef.current;
+        const cleared = shouldClear ? await clearAccountCaches() : true;
+        if (!mounted || authUidRef.current !== null || authGenerationRef.current !== authGeneration) return;
+        if (shouldClear && cleared) setCatalogAuthRevision((revision) => revision + 1);
+        setUnfinishedTest(null);
+        setAppState((prev) => shouldClear
+          ? { ...prev, ...createFreshUserProgress(), user: null, notes: [], tests: [] }
+          : { ...prev, user: null, notes: [], tests: [] });
+        setMySubscription(null);
+        setMySubscriptionOwnerUid(null);
+        setPassReady(false);
+        setActiveSession(null);
+        setScorecardAttempt(null);
+        setPaywallTest(null);
+        if (cleared) writeCacheOwner(null);
         setProfileReadyUid(null);
         // No session → the render root shows the RankVolt login screen.
         finishInitialBoot();
-        void refreshCloudCatalog(false);
       }
     });
 
@@ -1255,7 +1552,7 @@ export default function App() {
       }
       unsub();
     };
-  }, [finishInitialBoot, refreshCloudCatalog, showToast]);
+  }, [finishInitialBoot, refreshCloudCatalog, showToast, clearAccountCaches, invalidateAuthSession]);
 
   // Debounced Student Profile Sync to Firestore users/{uid} (only after profile load finishes)
   const profileSyncTimerRef = useRef(null);
@@ -1308,6 +1605,11 @@ export default function App() {
     );
   };
   const toggleLiteMode = () => setAppState((prev) => ({ ...prev, liteMode: !prev.liteMode }));
+  const handleToggleSound = () => {
+    const nextMuted = toggleSoundMuted();
+    setSoundMuted(nextMuted);
+    if (!nextMuted) playChime();
+  };
 
   // One reset path for every root/dock transition. A tab change must never
   // inherit an old exam child, note reader, modal, or scorecard state.
@@ -1379,6 +1681,7 @@ export default function App() {
     try {
       const userObj = await authService.signInWithGoogleIdToken(credential, rawNonce);
       if (userObj && (userObj.uid || userObj.email)) {
+        if (userObj.uid && authUidRef.current !== userObj.uid) invalidateAuthSession(userObj.uid);
         setAppState((prev) => (prev.user?.uid === userObj.uid ? prev : { ...prev, user: userObj }));
         showToast(`Signed in as ${userObj.firstName || 'Aspirant'}`, 'success');
         return true;
@@ -1405,6 +1708,7 @@ export default function App() {
       // Only a settled, normalized identity may enter app state — the OAuth
       // handshake object {provider,url} must never be stored as the user.
       if (userObj && (userObj.uid || userObj.email)) {
+        if (userObj.uid && authUidRef.current !== userObj.uid) invalidateAuthSession(userObj.uid);
         setAppState((prev) => ({ ...prev, user: userObj }));
         showToast(`Signed in as ${userObj.firstName || 'Aspirant'}`, 'success');
       }
@@ -1424,17 +1728,47 @@ export default function App() {
 
 
   const handleSignOut = async () => {
-    await authService.signOut();
-    // Do not leave account-specific study snapshots in shared-device IndexedDB after logout.
-    await Promise.all([offlineCache.clearActiveTest(), offlineCache.clearMistakeVault()]);
-    try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
+    // Invalidate synchronously, before Supabase's later auth callback. Old
+    // profile/catalog/test work can no longer write into the signed-out UI.
+    const signOutGeneration = invalidateAuthSession(null);
+    setAppState((prev) => ({ ...prev, ...createFreshUserProgress(), user: null, notes: [], tests: [] }));
+    setMySubscription(null);
+    setMySubscriptionOwnerUid(null);
+    setPassReady(false);
+    setActiveSession(null);
+    setScorecardAttempt(null);
+    setPaywallTest(null);
+    setUnfinishedTest(null);
+    setLastCompletedTest(null);
+    setPassActivation(null);
+    setActiveNoteId(null);
+    setSelectedExamId(null);
+    setSpecialView(null);
+    setIsAdminMode(false);
+
+    let signOutFailed = false;
+    try {
+      await authService.signOut();
+    } catch {
+      signOutFailed = true;
+    }
+    // A new account may have signed in while the remote sign-out was pending.
+    // In that case its auth callback owns cleanup and this handler must not
+    // clear the new session's state or owner marker.
+    if (authGenerationRef.current !== signOutGeneration || authUidRef.current !== null) return;
+    const cacheCleared = await clearAccountCaches();
+    if (authGenerationRef.current !== signOutGeneration || authUidRef.current !== null) return;
+    if (cacheCleared) writeCacheOwner(null);
     setProfileReadyUid(null);
-    setAppState((prev) => ({ ...prev, ...createFreshUserProgress(), user: null }));
+    setAppState((prev) => ({ ...prev, ...createFreshUserProgress(), user: null, notes: [], tests: [] }));
+    setMySubscription(null);
+    setMySubscriptionOwnerUid(null);
     clearOverlayViews();
     setActiveSession(null);
     setScorecardAttempt(null);
     setActiveTab('home');
-    showToast('Signed out cleanly', 'info');
+    if (cacheCleared && !signOutFailed) showToast('Signed out cleanly', 'info');
+    else showToast('Signed out, but local cache cleanup needs attention', 'error');
   };
 
   const handleRequestSignOut = () => {
@@ -1636,7 +1970,18 @@ export default function App() {
     if (isFirstCompletedTest) requestInstallSheet();
   };
 
+  const canPersistActiveTest = useCallback(() => {
+    const uid = appState.user?.uid || null;
+    return Boolean(uid) && !catalogCleanupBlockRef.current && authUidRef.current === uid;
+  }, [appState.user?.uid]);
+
   const startTestSession = useCallback(async (test, mode = 'timed', returnTo = 'exam', resumeData = null) => {
+    const requestUid = appState.user?.uid || null;
+    const requestGeneration = authGenerationRef.current;
+    const requestScope = catalogScopeRef.current;
+    const isCurrentRequest = () => isAuthWorkCurrent(requestUid, requestGeneration)
+      && (!requestScope || catalogScopeRef.current === requestScope);
+    if (!isCurrentRequest()) return;
     // Phase 4 paywall gate: PRO content locks cleanly in manual_upi/razorpay
     // modes; free_beta (default) and the owner always pass through.
     const access = resolveAccess({
@@ -1657,18 +2002,23 @@ export default function App() {
       showToast('Loading test questions...', 'info');
       const payloadVersion = test.version ?? 'latest';
       const loadedQs = await Promise.race([
-        dbService.fetchTestQuestions(test.id, payloadVersion),
+        dbService.fetchTestQuestions(test.id, payloadVersion, null, requestScope, test, isCurrentRequest),
         new Promise((resolve) => { window.setTimeout(() => resolve(null), 12000); }),
       ]);
+      if (!isCurrentRequest()) return;
       if (loadedQs && loadedQs.length > 0) {
         readyTest = { ...readyTest, questions: loadedQs, questionCount: loadedQs.length };
-        setAppState((prev) => ({
-          ...prev,
-          tests: prev.tests.map((t) => (t.id === test.id ? { ...t, questions: loadedQs, questionCount: loadedQs.length } : t))
-        }));
+        setAppState((prev) => {
+          if (!isCurrentRequest()) return prev;
+          return {
+            ...prev,
+            tests: prev.tests.map((t) => (t.id === test.id ? { ...t, questions: loadedQs, questionCount: loadedQs.length } : t))
+          };
+        });
       }
     }
 
+    if (!isCurrentRequest()) return;
     if (!readyTest.questions?.length) {
       showToast('Could not load questions. Check internet connection.', 'error');
       return;
@@ -1678,11 +2028,12 @@ export default function App() {
     // Resume-safe: open (or reuse) an `in_progress` row in public.attempts so a
     // crash/interruption completes into the same attempt on retry.
     let attemptDbId = null;
-    if (appState.user?.uid) {
+    if (appState.user?.uid && isCurrentRequest()) {
       attemptDbId = await dbService.beginAttempt(test.id);
     }
+    if (!isCurrentRequest()) return;
     setActiveSession({ test: readyTest, mode, returnTo, resumeData, serverBacked: false, attemptDbId });
-  }, [appState.user?.uid, appState.user?.email, effectiveSubscription, passSettings.mode, previewAsFreeStudent, showToast]);
+  }, [appState.user?.uid, appState.user?.email, effectiveSubscription, passSettings.mode, previewAsFreeStudent, showToast, isAuthWorkCurrent]);
 
 
   const resumeUnfinishedTest = () => {
@@ -1755,8 +2106,24 @@ export default function App() {
       setActiveSession(null);
       setSelectedExamId(null);
       setIsAdminMode(false);
-      setSpecialView(null);
-      setActiveTab('insights');
+      setActiveTab('home');
+      setSpecialView('leaderboard');
+      return;
+    }
+    if (route.name === 'pass') {
+      setActiveSession(null);
+      setSelectedExamId(null);
+      setIsAdminMode(false);
+      setActiveTab('home');
+      setSpecialView('pass');
+      return;
+    }
+    if (route.name === 'custom-test') {
+      setActiveSession(null);
+      setSelectedExamId(null);
+      setIsAdminMode(false);
+      setActiveTab('home');
+      setSpecialView('custom-test');
       return;
     }
     if (route.name === 'refer') {
@@ -1953,6 +2320,9 @@ export default function App() {
     showTargetPicker ||
     legalModal ||
     showIosInstallModal ||
+    quickLaunchOpen ||
+    paywallTest ||
+    passActivation ||
     (installSheetOpen && !activeSession)
   );
 
@@ -1998,6 +2368,18 @@ export default function App() {
     }
     if (showIosInstallModal) {
       setShowIosInstallModal(false);
+      return true;
+    }
+    if (passActivation) {
+      setPassActivation(null);
+      return true;
+    }
+    if (paywallTest) {
+      setPaywallTest(null);
+      return true;
+    }
+    if (quickLaunchOpen) {
+      setQuickLaunchOpen(false);
       return true;
     }
     if (installSheetOpen && !activeSession) {
@@ -2142,10 +2524,12 @@ export default function App() {
     });
   };
 
-  // Global ⌘K / Ctrl+K Spotlight Command Palette shortcut
+  // Global ⌘K / Ctrl+K Spotlight Command Palette shortcut. Register only once:
+  // two toggle handlers cancel each other and make the shortcut appear broken.
   useEffect(() => {
     const onKey = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && appState.user && !activeSession) {
+      if (e.repeat) return;
+      if ((e.metaKey || e.ctrlKey) && e.key?.toLowerCase() === 'k' && appState.user && !activeSession) {
         e.preventDefault();
         setShowQuickSearch((v) => !v);
       }
@@ -2187,7 +2571,7 @@ export default function App() {
   // ================================================================
   // RENDER ROOT (CALM vs REWARD MOOD + MOTIONCONFIG FOR LITE/REDUCED)
   // ================================================================
-  const currentMood = activeSession || (!selectedExamId && !specialView && !isAdminMode && activeTab === 'revise') || specialView === 'focus'
+  const currentMood = activeSession || (!selectedExamId && !specialView && !isAdminMode && activeTab === 'revise')
     ? 'calm'
     : scorecardAttempt
       ? 'reward'
@@ -2265,8 +2649,11 @@ export default function App() {
           mistakes={appState.mistakes}
           onToggleMistake={handleToggleMistake}
           onExit={() => setActiveSession(null)}
+          canPersist={canPersistActiveTest}
           onSaveExit={(snapshot) => {
-            setUnfinishedTest(snapshot || null);
+            if (!snapshot || catalogCleanupBlockRef.current
+              || authUidRef.current !== (appState.user?.uid || null)) return;
+            setUnfinishedTest(snapshot);
             setActiveSession(null);
           }}
           onSubmit={handleCompleteTest}
@@ -2284,6 +2671,7 @@ export default function App() {
           onBack={() => setScorecardAttempt(null)}
           RankConduitComponent={RankConduit}
           userId={appState.user?.uid || null}
+          cacheScope={catalogScope}
           onRetake={() => {
             const t = appState.tests.find((x) => x.id === scorecardAttempt.testId)
               || (lastCompletedTest?.id === scorecardAttempt.testId ? lastCompletedTest : null);
@@ -2347,6 +2735,8 @@ export default function App() {
             CharacterAvatarComponent={CharacterAvatar}
             canInstall={canShowInstallSheet}
             onInstallApp={handleInstallApp}
+            soundMuted={soundMuted}
+            onToggleSound={handleToggleSound}
           />
 
           {/* Main Content Area — tighter top spacing brings the Student Dashboard card higher above the fold. */}
@@ -2355,7 +2745,7 @@ export default function App() {
             className="flex-1 w-full max-w-7xl mx-auto px-3.5 sm:px-6 pt-2.5 sm:pt-4 pb-32"
             style={{ paddingBottom: 'calc(8rem + env(safe-area-inset-bottom))' }}
           >
-            {previewAsFreeStudent ? <div className="rk-inset rounded-2xl px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-2" role="status"><span className="text-xs font-extrabold">FREE STUDENT PREVIEW · content gates are active</span><button type="button" className="rk-btn-primary rounded-full px-4 min-h-[38px] text-xs font-extrabold" onClick={() => { setPreviewAsFreeStudent(false); setIsAdminMode(true); }}>Return to Admin</button></div> : null}
+            {previewAsFreeStudent ? <div className="rk-inset rounded-2xl px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-2" role="status"><span className="text-xs font-extrabold">FREE STUDENT PREVIEW · content gates are active</span><button type="button" className="rk-btn-primary rounded-full px-4 min-h-[44px] text-xs font-extrabold" onClick={() => { setPreviewAsFreeStudent(false); setIsAdminMode(true); }}>Return to Admin</button></div> : null}
             <SectionErrorBoundary>
             {specialView === 'custom-test' || specialView === 'blitz' ? (
               <CustomTestBuilder
@@ -2366,6 +2756,7 @@ export default function App() {
                 contentLang={uiLang}
                 hasPass={hasActivePass}
                 passSettings={passSettings}
+                cacheScope={catalogScope}
                 onBack={() => setSpecialView(null)}
                 onOpenPass={() => setSpecialView('pass')}
                 onLaunchCustomTest={(customTest, mode) => startTestSession(customTest, mode, 'home')}
@@ -2474,6 +2865,7 @@ export default function App() {
                 catalogEmpty={catalogEmpty}
                 isOwner={isOwner}
                 hasPass={hasActivePass}
+                cacheAccountKey={appState.user?.uid || 'guest'}
                 passSettings={passSettings}
                 contentLang={uiLang}
                 onOpenPass={() => { resetSubviewState(); setSpecialView('pass'); }}
@@ -2494,7 +2886,7 @@ export default function App() {
                 onViewAttempt={(attempt) => setScorecardAttempt(attempt)}
                 onRequestContentAccess={(content, context) => {
                   const contentType = context?.contentType || content.content_type || content.contentType;
-                  const access = resolveAccess({ mode: passSettings.mode, isOwner: isOwnerEmail(appState.user?.email) && !previewAsFreeStudent, test: { ...content, ...context }, subscription: effectiveSubscription });
+                  const access = resolveAccess({ mode: passSettings.mode, isOwner: isOwnerEmail(appState.user?.email) && !previewAsFreeStudent, test: content, context, subscription: effectiveSubscription });
                   if (!access.unlocked) {
                     setPaywallTest({ ...content, ...context, category: contentType === 'note' ? 'Notes' : content.category, content_type: contentType, title: content.chapter || content.title || 'Premium study content' });
                     return false;
@@ -2680,38 +3072,45 @@ export default function App() {
                 onOpenLeaderboard={() => openPowerTool('leaderboard')}
                 onOpenLegal={(which) => setLegalModal(which)}
                 onLaunchWeakDrill={async (weakTopic) => {
-                  const matches = appState.tests.filter((t) => (
-                    ((t.topic || t.subject || 'General') === weakTopic || t.subject === weakTopic)
-                    && resolveAccess({ mode: passSettings.mode, isOwner: isOwnerEmail(appState.user?.email) && !previewAsFreeStudent, test: t, subscription: effectiveSubscription }).unlocked
-                  ));
-                  const qs = [];
-                  for (const t of matches) {
-                    const loaded = t.questions?.length ? t.questions : await Promise.race([
-                      dbService.fetchTestQuestions(t.id, t.version ?? 'latest'),
-                      new Promise((resolve) => { window.setTimeout(() => resolve(null), 12000); }),
-                    ]);
-                    (loaded || []).forEach((q) => qs.push({ ...q, id: `${t.id}__${q.id}`, sourceKey: `${t.id}__${q.id}` }));
-                    if (qs.length >= 10) break;
+                  const requestUid = appState.user?.uid || null;
+                  const requestGeneration = authGenerationRef.current;
+                  const requestScope = catalogScopeRef.current;
+                  const isCurrentRequest = () => isAuthWorkCurrent(requestUid, requestGeneration)
+                    && (!requestScope || catalogScopeRef.current === requestScope);
+                  if (!isCurrentRequest()) return;
+                  try {
+                    const drill = await buildWeakDrill({
+                      tests: appState.tests,
+                      subject: weakTopic,
+                      examId: targetExam.id,
+                      // Use stable row metadata, never the filtered array position.
+                      // The same context is reused for the drill's is_free decision.
+                      contextForTest: (test) => test.accessContext || {},
+                      isUnlocked: (test, context) => resolveAccess({
+                        mode: passSettings.mode,
+                        isOwner: isOwnerEmail(appState.user?.email) && !previewAsFreeStudent,
+                        test,
+                        context,
+                        subscription: effectiveSubscription,
+                      }).unlocked,
+                      isFree: (test, context) => isContentFree(test, context),
+                      loadQuestions: async (test) => {
+                        if (test.questions?.length) return test.questions;
+                        return Promise.race([
+                          dbService.fetchTestQuestions(test.id, test.version ?? 'latest', null, requestScope, test, isCurrentRequest),
+                          new Promise((resolve) => { window.setTimeout(() => resolve(null), 12000); }),
+                        ]);
+                      },
+                    });
+                    if (!isCurrentRequest()) return;
+                    if (!drill) {
+                      showToast('No questions found for this topic yet', 'info');
+                      return;
+                    }
+                    await startTestSession(drill, 'practice', 'insights');
+                  } catch {
+                    if (isCurrentRequest()) showToast('Could not build this subject drill. Please try again.', 'error');
                   }
-                  qs.splice(10);
-                  if (qs.length === 0) {
-                    showToast('No questions found for this topic yet', 'info');
-                    return;
-                  }
-                  startTestSession({
-                    id: `weak-drill-${Date.now()}`,
-                    exam_id: targetExam.id,
-                    category: 'PYQ',
-                    title: `Weak Focus Drill: ${weakTopic}`,
-                    subject: weakTopic,
-                    topic: weakTopic,
-                    year: new Date().getFullYear(),
-                    is_free: true,
-                    duration_minutes: Math.max(5, qs.length * 2),
-                    marks_positive: 2,
-                    marks_negative: 0,
-                    questions: qs
-                  }, 'practice', 'insights');
                 }}
                 onExportMyData={handleExportMyData}
                 onDeleteAccount={() => {
@@ -2850,7 +3249,7 @@ export default function App() {
                       type="button"
                       onClick={() => { playTick(); setIsDrawerOpen(false); }}
                       aria-label="Close navigation drawer"
-                      className="w-8 h-8 rounded-full bg-[var(--rk-surface-2)] text-[var(--rk-ink)] flex items-center justify-center shrink-0 hover:bg-white/20"
+                      className="w-11 h-11 rounded-full bg-[var(--rk-surface-2)] text-[var(--rk-ink)] flex items-center justify-center shrink-0 hover:bg-white/20"
                     >
                       <X size={15} />
                     </button>
@@ -2859,7 +3258,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => { playTick(); setIsDrawerOpen(false); setShowAvatarPicker(true); }}
-                      className="flex items-center gap-3 min-w-0 text-left group flex-1"
+                      className="flex items-center gap-3 min-w-0 text-left group flex-1 min-h-[54px]"
                       title="Switch 3D Officer Character"
                     >
                       <div className="relative shrink-0">
@@ -2886,7 +3285,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => { playTick(); setIsDrawerOpen(false); setShowTargetPicker(true); }}
-                      className="w-full px-3 py-1.5 rounded-rk-sm bg-[var(--rk-surface-2)] hover:bg-[var(--rk-surface-3)] border border-[var(--rk-border)] flex items-center justify-between gap-2 text-[11px] transition-colors"
+                      className="w-full min-h-[44px] px-3 py-1.5 rounded-rk-sm bg-[var(--rk-surface-2)] hover:bg-[var(--rk-surface-3)] border border-[var(--rk-border)] flex items-center justify-between gap-2 text-[11px] transition-colors"
                     >
                       <span className="flex items-center gap-1.5 font-bold text-[var(--rk-ink)]">
                         <Target size={12} className="text-[var(--rk-bento-accent)] shrink-0" />
@@ -2935,7 +3334,7 @@ export default function App() {
                           key={row.label}
                           type="button"
                           onClick={row.onClick}
-                          className={`w-full px-3 py-2.5 rounded-rk-sm flex items-center justify-between gap-2 text-xs font-bold transition-colors border ${
+                          className={`w-full min-h-[44px] px-3 py-2 rounded-rk-sm flex items-center justify-between gap-2 text-xs font-bold transition-colors border ${
                             row.active
                               ? 'bg-[var(--rk-surface-2)] border-[var(--rk-border-strong)] text-[var(--rk-ink)]'
                               : 'border-transparent text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'
@@ -2967,7 +3366,7 @@ export default function App() {
                           key={row.label}
                           type="button"
                           onClick={row.onClick}
-                          className={`w-full px-3 py-2.5 rounded-rk-sm flex items-center justify-between gap-2 text-xs font-bold transition-colors border ${
+                          className={`w-full min-h-[44px] px-3 py-2 rounded-rk-sm flex items-center justify-between gap-2 text-xs font-bold transition-colors border ${
                             row.active
                               ? 'bg-[var(--rk-surface-2)] border-[var(--rk-border-strong)] text-[var(--rk-ink)]'
                               : 'border-transparent text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'
@@ -2991,7 +3390,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => { playTick(); selectPrimaryTab('insights'); }}
-                      className={`w-full px-3 py-2.5 rounded-rk-sm flex items-center justify-between gap-2 text-xs font-bold transition-colors border ${
+                      className={`w-full min-h-[44px] px-3 py-2 rounded-rk-sm flex items-center justify-between gap-2 text-xs font-bold transition-colors border ${
                         activeTab === 'insights' && !specialView
                           ? 'bg-[var(--rk-surface-2)] border-[var(--rk-border-strong)] text-[var(--rk-ink)]'
                           : 'border-transparent text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'
@@ -3010,7 +3409,7 @@ export default function App() {
                       type="button"
                       onClick={() => { playTick(); resetSubviewState(); setSpecialView('pass'); setIsDrawerOpen(false); }}
                       aria-current={specialView === 'pass' ? 'page' : undefined}
-                      className={`rv-menu-item w-full px-3 py-2.5 rounded-rk-sm flex items-center justify-between gap-2 text-xs font-bold transition-colors border ${specialView === 'pass' ? 'bg-[var(--rk-surface-2)] border-[var(--rk-border-strong)] text-[var(--rk-ink)]' : 'border-transparent text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'}`}
+                      className={`rv-menu-item w-full min-h-[44px] px-3 py-2 rounded-rk-sm flex items-center justify-between gap-2 text-xs font-bold transition-colors border ${specialView === 'pass' ? 'bg-[var(--rk-surface-2)] border-[var(--rk-border-strong)] text-[var(--rk-ink)]' : 'border-transparent text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'}`}
                     >
                       <span className="flex items-center gap-3 min-w-0"><ShieldCheck size={16} className="text-[var(--rk-gold-ink)] shrink-0" /><span>RankVolt Pass</span></span>
                       <span className="rv-menu-pass-badge">PRO</span>
@@ -3028,7 +3427,7 @@ export default function App() {
                           clearOverlayViews();
                           setIsAdminMode(true);
                         }}
-                        className="rk-btn-primary w-full py-2.5 px-4 rounded-full text-xs flex items-center justify-center gap-2"
+                        className="rk-btn-primary w-full min-h-[44px] py-2 px-4 rounded-full text-xs flex items-center justify-center gap-2"
                       >
                         <Shield size={15} />
                         <span>Open Admin Studio</span>
@@ -3043,17 +3442,17 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => { setIsDrawerOpen(false); handleInstallApp(); }}
-                      className="rk-btn-primary w-full py-2.5 px-4 text-xs flex items-center justify-center gap-2"
+                      className="rk-btn-primary w-full min-h-[44px] py-2 px-4 text-xs flex items-center justify-center gap-2"
                     >
                       <Smartphone size={14} />
                       <span>Install RankVolt App</span>
                     </button>
                   )}
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-3 gap-2">
                     <button
                       type="button"
                       onClick={() => { playTick(); toggleTheme(); }}
-                      className="rk-btn-secondary py-2 px-3 rounded-full text-[11px] font-bold flex items-center justify-center gap-1.5"
+                      className="rk-btn-secondary min-h-[44px] py-2 px-2 rounded-full text-[11px] font-bold flex items-center justify-center gap-1.5"
                     >
                       {isDark ? <Sun size={13} className="text-[#E6BE73]" /> : <Moon size={13} className="text-[#2557F5]" />}
                       <span>{isDark ? 'Light' : 'Dark'}</span>
@@ -3061,16 +3460,27 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => { playTick(); toggleUiLang(); }}
-                      className="rk-btn-secondary py-2 px-3 rounded-full text-[11px] font-bold flex items-center justify-center gap-1.5"
+                      className="rk-btn-secondary min-h-[44px] py-2 px-2 rounded-full text-[11px] font-bold flex items-center justify-center gap-1.5"
                     >
                       <Globe size={13} className="text-[var(--rk-accent)]" />
                       <span>{uiLang === 'en' ? 'EN / हिं' : 'हिं / EN'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleToggleSound}
+                      aria-label={soundMuted ? 'Unmute tactile sound from drawer' : 'Mute tactile sound from drawer'}
+                      className="rk-btn-secondary min-h-[44px] py-2 px-2 rounded-full text-[11px] font-bold flex items-center justify-center gap-1.5"
+                    >
+                      {soundMuted
+                        ? <VolumeX size={13} className="text-[var(--rk-muted)]" />
+                        : <Volume2 size={13} className="text-[var(--rk-accent)]" />}
+                      <span>{soundMuted ? 'Muted' : 'Sound'}</span>
                     </button>
                   </div>
                   <button
                     type="button"
                     onClick={handleRequestSignOut}
-                    className="rk-btn-secondary w-full py-2.5 rounded-full text-xs font-extrabold flex items-center justify-center gap-1.5"
+                    className="rk-btn-secondary w-full min-h-[44px] py-2 rounded-full text-xs font-extrabold flex items-center justify-center gap-1.5"
                   >
                     <LogOut size={14} />
                     <span>Sign Out</span>
@@ -3121,7 +3531,7 @@ export default function App() {
                 </h3>
                 <p className="text-xs font-semibold text-[var(--rk-muted)] mt-1">Last updated 25 December 2026 · RankVolt, India</p>
               </div>
-              <button type="button" onClick={() => setLegalModal(null)} aria-label="Close" className="w-10 h-10 rounded-full rk-btn-secondary flex items-center justify-center shrink-0"><X size={16} /></button>
+              <button type="button" onClick={() => setLegalModal(null)} aria-label="Close" className="w-11 h-11 rounded-full rk-btn-secondary flex items-center justify-center shrink-0"><X size={16} /></button>
             </div>
             <div className="flex flex-wrap gap-2 mb-4 shrink-0" role="tablist" aria-label="Legal documents">
               {['privacy', 'terms', 'refund'].map((docId) => (
@@ -3131,7 +3541,7 @@ export default function App() {
                   role="tab"
                   aria-selected={legalModal === docId}
                   onClick={() => setLegalModal(docId)}
-                  className={`min-h-[40px] px-3.5 rounded-full text-xs font-extrabold border transition-all ${legalModal === docId ? 'rk-btn-primary border-transparent' : 'rk-btn-secondary'}`}
+                  className={`min-h-[44px] px-3.5 rounded-full text-xs font-extrabold border transition-all ${legalModal === docId ? 'rk-btn-primary border-transparent' : 'rk-btn-secondary'}`}
                 >
                   {LEGAL_DOCS[docId].title}
                 </button>
@@ -3158,7 +3568,7 @@ export default function App() {
                 <Smartphone size={16} className="text-[var(--rk-accent)]" />
                 <span>Install RankVolt on iPhone</span>
               </h3>
-              <button type="button" onClick={() => setShowIosInstallModal(false)} aria-label="Close" className="w-8 h-8 rounded-full rk-btn-secondary flex items-center justify-center"><X size={15} /></button>
+              <button type="button" onClick={() => setShowIosInstallModal(false)} aria-label="Close" className="w-11 h-11 rounded-full rk-btn-secondary flex items-center justify-center"><X size={15} /></button>
             </div>
             <ol className="text-xs space-y-2.5 list-decimal pl-4 leading-relaxed text-[var(--rk-muted)]">
               <li>Open this site in <strong>Safari</strong> browser.</li>
@@ -3222,6 +3632,7 @@ export default function App() {
       {/* POST-PAYMENT CONFIRMATION — crisp activation card, not a toast */}
       <PassActivatedModal
         activation={passActivation}
+        onClose={() => setPassActivation(null)}
         onStartStudying={() => {
           setPassActivation(null);
           setPaywallTest(null);

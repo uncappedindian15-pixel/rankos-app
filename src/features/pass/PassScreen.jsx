@@ -224,7 +224,7 @@ export function PassScreen({
         <button
           type="button"
           onClick={() => { playTick(); onBack?.(); }}
-          className="rk-btn-secondary min-h-[40px] rounded-full px-4 text-xs font-extrabold inline-flex items-center gap-1.5"
+          className="rk-btn-secondary min-h-[44px] rounded-full px-4 text-xs font-extrabold inline-flex items-center gap-1.5"
         >
           <ArrowLeft size={14} /> Back
         </button>
@@ -355,13 +355,13 @@ export function PassScreen({
                   }}
                   placeholder="Enter code (e.g. ATC2026 or RV...)"
                   aria-label="Referral or creator code"
-                  className="flex-1 min-w-0 rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-xs font-mono-num font-bold uppercase tracking-wider text-white placeholder:text-white/40 outline-none focus:border-[#E6BE73]"
+                  className="flex-1 min-w-0 h-11 rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-xs font-mono-num font-bold uppercase tracking-wider text-white placeholder:text-white/40 outline-none focus:border-[#E6BE73]"
                 />
                 <button
                   type="button"
                   disabled={promoLoading || !promoInput.trim()}
                   onClick={() => { void applyCode(promoInput); }}
-                  className="min-h-[36px] px-4 rounded-xl text-xs font-extrabold bg-[#E6BE73] text-[#07090F] inline-flex items-center justify-center gap-1.5 shrink-0 disabled:opacity-45"
+                  className="min-h-[44px] px-4 rounded-xl text-xs font-extrabold bg-[#E6BE73] text-[#07090F] inline-flex items-center justify-center gap-1.5 shrink-0 disabled:opacity-45"
                 >
                   {promoLoading ? <Loader2 size={13} className="animate-spin" /> : null}
                   <span>Apply</span>
@@ -570,13 +570,13 @@ export function PassScreen({
                   <button
                     type="button"
                     onClick={() => { void copyUpi(); }}
-                    className="min-h-[38px] rounded-full px-3.5 text-xs font-extrabold inline-flex items-center gap-1.5 bg-white/10 text-white border border-white/20 hover:bg-white/15"
+                    className="min-h-[44px] rounded-full px-3.5 text-xs font-extrabold inline-flex items-center gap-1.5 bg-white/10 text-white border border-white/20 hover:bg-white/15"
                   >
                     <Copy size={12} /> {copiedUpi ? 'Copied' : 'Copy UPI'}
                   </button>
                 </div>
                 <a
-                  className="min-h-[42px] rounded-full px-5 text-xs font-extrabold inline-flex items-center justify-center gap-2 w-full sm:w-auto"
+                  className="min-h-[44px] rounded-full px-5 text-xs font-extrabold inline-flex items-center justify-center gap-2 w-full sm:w-auto"
                   style={{
                     background: 'linear-gradient(135deg, #FFF0C2 0%, #E6BE73 100%)',
                     color: '#07090F',

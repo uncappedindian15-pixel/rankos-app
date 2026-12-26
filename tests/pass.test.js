@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  normalizeMode, isContentFree, planMonths, planEndDate,
+  normalizeMode, isContentFree, optionalFreeFlag, planMonths, planEndDate,
   subscriptionState, resolveAccess, mergePassSettings,
 } from '../src/core/pass.js';
 
@@ -60,6 +60,23 @@ test('resolveAccess gating matrix', () => {
   // owner always bypasses, every mode
   assert.deepEqual(resolveAccess({ mode: 'manual_upi', isOwner: true, test: proTest, nowMs: NOW }), { unlocked: true, reason: 'owner' });
   assert.deepEqual(resolveAccess({ mode: 'razorpay', isOwner: true, test: proTest, nowMs: NOW }), { unlocked: true, reason: 'owner' });
+});
+
+test('resolveAccess forwards chapter and paper context to starter inference', () => {
+  const starter = { content_type: 'block', block_number: 1 };
+  assert.equal(resolveAccess({
+    mode: 'manual_upi', test: starter, context: { contentType: 'block', chapterNumber: 2 }, nowMs: NOW,
+  }).unlocked, true);
+  assert.equal(resolveAccess({
+    mode: 'manual_upi', test: starter, context: { contentType: 'block', chapterNumber: 6 }, nowMs: NOW,
+  }).unlocked, false);
+});
+
+test('save metadata preserves an explicit free flag and omits an absent one', () => {
+  assert.deepEqual(optionalFreeFlag(true), { is_free: true });
+  assert.deepEqual(optionalFreeFlag(false), { is_free: false });
+  assert.deepEqual(optionalFreeFlag(undefined), {});
+  assert.deepEqual(optionalFreeFlag('true'), {});
 });
 
 test('subscriptionState: none/active/expired/revoked with daysLeft', () => {

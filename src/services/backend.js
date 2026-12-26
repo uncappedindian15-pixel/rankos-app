@@ -23,6 +23,8 @@ import {
   clearOfflineCache
 } from '../lib/idbCache';
 import { getISOWeekKey, getLocalDateKey } from '../shared/testUtils';
+import { isContentFree, optionalFreeFlag } from '../core/pass.js';
+import { getCacheWriteGeneration } from './cacheGeneration.js';
 
 export const APP_CONFIG = {
   APP_NAME: 'RankVolt',
@@ -37,6 +39,25 @@ export const ACTIVE_TEST_KEY = 'rankvolt_active_test_v1';
 const CATALOG_CACHE_KEY = 'rankvolt_catalog_cache_v1';
 const CATALOG_CACHE_TTL_MS = 15 * 60 * 1000;
 
+function catalogCacheKey(scope) {
+  const value = String(scope || '').replace(/[^a-zA-Z0-9_-]/g, '_');
+  return value ? `${CATALOG_CACHE_KEY}:${value}` : null;
+}
+
+function scopeAllowsPaid(scope) {
+  return /(^|:)(unlocked|owner|beta|pass)(:|$)/.test(String(scope || ''));
+}
+
+function notesForCache(notes, scope) {
+  const list = Array.isArray(notes) ? notes : [];
+  if (scopeAllowsPaid(scope)) return list;
+  return list.filter((note) => isContentFree(note, {
+    contentType: 'note',
+    chapterNumber: note?.chapter_number ?? note?.chapterNo ?? note?.chapter_no
+      ?? (Number.isInteger(note?.chapter_index) ? note.chapter_index + 1 : null),
+  }));
+}
+
 export const IS_LOCAL_DEV = typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname);
 export const IS_PREVIEW_HOST = IS_LOCAL_DEV || (typeof window !== 'undefined' && window.location.hostname.endsWith('.e2b.app'));
 
@@ -47,7 +68,7 @@ const LIST_LIMIT = 1000;
 const TEST_LIST_COLUMNS = 'id,slug,title,exam_id,category,subject,chapter,shift_label,year,duration_mins,total_questions,positive_marks,negative_marks,sections_meta,content_type,block_number,paper,track,is_free,cutoff_benchmark,version,is_published,created_at,updated_at';
 // Every column mapNoteRow reads (Wave 2: explicit lists replace select('*')).
 const NOTE_COLUMNS = 'id,slug,exam_id,subject,chapter,title,version,is_free,is_published,created_at,updated_at,content_json';
-const NOTE_META_COLUMNS = 'id,slug,exam_id,subject,chapter,title,version,is_published,created_at,updated_at';
+const NOTE_META_COLUMNS = 'id,slug,exam_id,subject,chapter,title,version,is_free,is_published,created_at,updated_at';
 
 function isUuid(value) {
   return UUID_RE.test(String(value || ''));
@@ -108,7 +129,7 @@ function mapAdminUserRow(p, stats) {
   };
 }
 
-function mapTestRow(row) {
+export function mapTestRow(row) {
   return {
     id: row.id,
     slug: row.slug,
@@ -135,7 +156,9 @@ function mapTestRow(row) {
     block_number: typeof row.block_number === 'number' ? row.block_number : null,
     paper: row.paper || null,
     track: row.track || null,
-    is_free: row.is_free === true,
+    // Keep an absent flag absent so legacy rows can still use the starter
+    // inference in isContentFree; an explicit database false must win.
+    is_free: typeof row.is_free === 'boolean' ? row.is_free : undefined,
     cutoff_benchmark: typeof row.cutoff_benchmark === 'number' ? row.cutoff_benchmark : null,
     version: row.version ?? 1,
     is_published: row.is_published !== false,
@@ -144,22 +167,25 @@ function mapTestRow(row) {
   };
 }
 
-function mapNoteRow(row) {
+export function mapNoteRow(row = {}) {
   const { content_json, ...top } = row;
-  const body = content_json && typeof content_json === 'object' ? content_json : {};
+  const body = content_json && typeof content_json === 'object' && !Array.isArray(content_json) ? content_json : {};
+  // The relational columns are the access/routing source of truth. Older note
+  // JSON can contain stale copies of these fields; never let content_json
+  // override them or the UI can disagree with the server-side RLS policy.
   return {
+    ...body,
     id: top.id,
     slug: top.slug,
     exam_id: top.exam_id,
     subject: top.subject,
     chapter: top.chapter,
     title: top.title,
-    version: top.version ?? 1,
-    is_free: top.is_free === true,
-    is_published: top.is_published !== false,
+    version: top.version ?? body.version ?? 1,
+    ...(top.is_free !== undefined ? { is_free: top.is_free === true } : {}),
+    is_published: top.is_published === undefined ? body.is_published !== false : top.is_published !== false,
     created_at: top.created_at,
     updated_at: top.updated_at,
-    ...body
   };
 }
 
@@ -394,9 +420,11 @@ const dbService = {
   },
 
   // -------------------------------------------------- 15-min catalog cache
-  readCatalogCache() {
+  readCatalogCache(scope = null) {
+    const key = catalogCacheKey(scope);
+    if (!key) return null;
     try {
-      const raw = window.localStorage.getItem(CATALOG_CACHE_KEY);
+      const raw = window.localStorage.getItem(key);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed.cachedAt !== 'number') return null;
@@ -406,19 +434,40 @@ const dbService = {
       return null;
     }
   },
-  writeCatalogCache(payload) {
+  writeCatalogCache(payload, scope = null) {
+    const key = catalogCacheKey(scope);
+    if (!key) return false;
     try {
-      window.localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({ ...payload, cachedAt: Date.now() }));
+      window.localStorage.setItem(key, JSON.stringify({ ...payload, cachedAt: Date.now(), cacheScope: scope }));
+      return true;
     } catch {
       // ignore quota errors
+      return false;
     }
   },
   clearCatalogCache() {
     try {
+      const keys = [];
+      for (let index = 0; index < window.localStorage.length; index += 1) {
+        const key = window.localStorage.key(index);
+        if (key === CATALOG_CACHE_KEY || key?.startsWith(`${CATALOG_CACHE_KEY}:`)) keys.push(key);
+      }
+      keys.forEach((key) => window.localStorage.removeItem(key));
       window.localStorage.removeItem(CATALOG_CACHE_KEY);
     } catch {
       // ignore
     }
+  },
+  hasCatalogCache() {
+    try {
+      for (let index = 0; index < window.localStorage.length; index += 1) {
+        const key = window.localStorage.key(index);
+        if (key === CATALOG_CACHE_KEY || key?.startsWith(`${CATALOG_CACHE_KEY}:`)) return true;
+      }
+    } catch {
+      // ignore
+    }
+    return false;
   },
 
   // -------------------------------------------------- catalog (listings)
@@ -426,13 +475,17 @@ const dbService = {
    * Listings query ONLY `public.tests` metadata + `public.notes` (versioned).
    * `questions_json` is NEVER touched here — payloads load per-test on demand.
    */
-  async fetchCatalog({ forceRefresh = false } = {}) {
+  async fetchCatalog({ forceRefresh = false, cacheScope = null, isCurrent = null } = {}) {
+    const writeGeneration = getCacheWriteGeneration();
+    const canCommit = () => writeGeneration === getCacheWriteGeneration()
+      && (typeof isCurrent !== 'function' || isCurrent());
+    if (!canCommit()) return null;
     const client = sb();
-    if (!forceRefresh) {
-      const cached = this.readCatalogCache();
-      if (cached) return { ...cached, fromCache: true, cloudLive: true };
-    }
+    // Always revalidate catalog metadata while online. The local catalog is an
+    // offline fallback, not a 15-minute authority over access/publish changes.
+    // Note bodies still use the version/access signature cache below.
     if (!client) return { tests: null, notes: null, examConfig: {}, voteCounts: {}, votedByUid: {}, globalSettings: null, cloudLive: false };
+    const cachedFallback = !forceRefresh && cacheScope ? this.readCatalogCache(cacheScope) : null;
     try {
       // Wave 2: range-paged catalog reads — no silent 1000-row truncation
       // as the catalog grows. A tests failure throws into the stale-manifest
@@ -447,28 +500,50 @@ const dbService = {
         }).catch(() => [])
       ]);
 
+      if (!canCommit()) return null;
       const tests = testsRows.map(mapTestRow).sort((a, b) => {
         const yearDiff = (Number(b.year) || 0) - (Number(a.year) || 0);
         if (yearDiff !== 0) return yearDiff;
         return String(a.title || '').localeCompare(String(b.title || ''));
       });
 
-      // Notes: metadata query first; reuse the versioned IndexedDB copy when
-      // every note's version still matches, otherwise refetch bodies once.
+      // Notes: metadata query first. Never request a paid note body just to
+      // filter it out in the browser; RLS remains the final server-side gate.
+      // Reuse a scoped body cache only when it covers every currently allowed
+      // note, so an old filtered-empty response cannot hide a valid note.
       let notes = [];
-      const signature = meta.map((n) => `${n.id}@${n.version}`).sort().join('|');
-      const cachedNotes = await getCachedNotes(signature);
-      if (cachedNotes && Array.isArray(cachedNotes)) {
-        notes = cachedNotes;
-      } else if (meta.length > 0) {
+      const noteMetadata = meta.map(mapNoteRow);
+      const accessibleNoteMetadata = notesForCache(noteMetadata, cacheScope);
+      const accessibleNoteIds = new Set(accessibleNoteMetadata.map((note) => note.id).filter(Boolean));
+      const signature = meta.map((n) => (
+        `${n.id}@${n.version}@${n.is_free === true ? 'free' : n.is_free === false ? 'paid' : 'legacy'}@${n.is_published !== false ? 'published' : 'draft'}`
+      )).sort().join('|');
+      const cachedNotes = cacheScope && canCommit()
+        ? await getCachedNotes(signature, cacheScope, writeGeneration, canCommit)
+        : null;
+      if (!canCommit()) return null;
+      const cachedNoteList = Array.isArray(cachedNotes) ? cachedNotes : null;
+      const cachedNoteIds = new Set((cachedNoteList || []).map((note) => note?.id).filter(Boolean));
+      const cacheCoversAccessibleNotes = accessibleNoteMetadata.every((note) => cachedNoteIds.has(note.id));
+      if (meta.length > 0 && cachedNoteList && cacheCoversAccessibleNotes) {
+        notes = notesForCache(cachedNoteList, cacheScope)
+          .filter((note) => accessibleNoteIds.has(note.id));
+      } else if (accessibleNoteMetadata.length > 0) {
         const fullNotes = await fetchAllPages('notes', NOTE_COLUMNS, {
-          applyQuery: (q) => q.eq('is_published', true).order('id', { ascending: true })
+          applyQuery: (q) => q
+            .eq('is_published', true)
+            .in('id', accessibleNoteMetadata.map((note) => note.id))
+            .order('id', { ascending: true })
         });
-        notes = fullNotes.map(mapNoteRow);
-        if (notes.length > 0) await setCachedNotes(signature, notes);
+        if (!canCommit()) return null;
+        notes = notesForCache(fullNotes.map(mapNoteRow), cacheScope)
+          .filter((note) => accessibleNoteIds.has(note.id));
+        if (cacheScope && canCommit()) {
+          await setCachedNotes(signature, notes, cacheScope, writeGeneration, canCommit);
+        }
       }
-      // Signature mismatch / empty catalog → notes stay []; the manifest cache
-      // below covers offline shell loads.
+      if (!canCommit()) return null;
+      notes = notesForCache(notes, cacheScope);
 
       const payload = {
         tests,
@@ -479,14 +554,21 @@ const dbService = {
         globalSettings: null,
         catalogSource: 'supabase'
       };
-      this.writeCatalogCache(payload);
-      await setCatalogManifest(payload);
+      if (cacheScope && canCommit()) {
+        this.writeCatalogCache(payload, cacheScope);
+        await setCatalogManifest(payload, cacheScope, writeGeneration, canCommit);
+      }
+      if (!canCommit()) return null;
       return { ...payload, fromCache: false, cloudLive: true };
     } catch (err) {
+      if (!canCommit()) return null;
       logger.warn('catalog fetch fallback', err);
-      const stale = await getCatalogManifest();
+      const stale = (cacheScope && canCommit()
+        ? await getCatalogManifest(cacheScope, writeGeneration, canCommit)
+        : null) || cachedFallback;
+      if (!canCommit()) return null;
       if (stale && Array.isArray(stale.tests) && stale.tests.length > 0) {
-        return { ...stale, fromCache: true, cloudLive: true };
+        return { ...stale, notes: notesForCache(stale.notes, cacheScope), fromCache: true, cloudLive: true };
       }
       return { tests: null, notes: null, examConfig: {}, voteCounts: {}, votedByUid: {}, globalSettings: null, cloudLive: false };
     }
@@ -926,12 +1008,40 @@ const dbService = {
    * Versioned payload load: check `test_payload_${id}` in IndexedDB first;
    * only when `version` differs do we hit `public.test_payloads`.
    */
-  async fetchTestQuestions(testId, version = 'latest', _publicPath = null) {
+  async fetchTestQuestions(
+    testId,
+    version = 'latest',
+    _publicPath = null,
+    cacheScope = null,
+    test = null,
+    isCurrent = null,
+  ) {
+    const writeGeneration = getCacheWriteGeneration();
+    const canCommit = () => writeGeneration === getCacheWriteGeneration()
+      && (typeof isCurrent !== 'function' || isCurrent());
+    if (!canCommit()) return null;
     const client = sb();
     if (!client || !testId) return null;
     const versionKey = String(version || 'latest');
+    const paidScope = scopeAllowsPaid(cacheScope);
+    const freeTest = test ? isContentFree(test) : null;
+    // Student callers provide source metadata; never reopen an explicitly
+    // unpublished paper from a stale catalog or cached payload. Unscoped calls
+    // remain available to Owner Studio's intentional admin draft-editing path,
+    // where RLS is the authority.
+    if (test?.is_published === false) return null;
+    // A scoped restricted caller must prove the paper is free before using a
+    // payload cache or making a network request. An unscoped student call that
+    // supplies paid metadata is also blocked while access is pending.
+    if ((cacheScope && !paidScope && !freeTest) || (!cacheScope && test && !freeTest)) return null;
     try {
-      const cached = await getCachedTestPayload(testId, versionKey);
+      // Only an explicitly access-scoped caller may use persistent payload
+      // caching. Legacy/unscoped callers go straight to RLS instead of risking
+      // a paid payload left by another account or tier.
+      const cached = cacheScope && canCommit()
+        ? await getCachedTestPayload(testId, versionKey, cacheScope, writeGeneration, canCommit)
+        : null;
+      if (!canCommit()) return null;
       if (Array.isArray(cached) && cached.length > 0) return cached;
       const { data, error } = await client
         .from('test_payloads')
@@ -944,12 +1054,16 @@ const dbService = {
       }
       const raw = data?.questions_json;
       const questions = Array.isArray(raw) ? raw : Array.isArray(raw?.questions) ? raw.questions : [];
+      if (!canCommit()) return null;
       if (questions.length > 0) {
-        await setCachedTestPayload(testId, versionKey, questions);
-        return questions;
+        if (cacheScope && canCommit()) {
+          await setCachedTestPayload(testId, versionKey, questions, cacheScope, writeGeneration, canCommit);
+        }
+        return canCommit() ? questions : null;
       }
       return null;
     } catch (err) {
+      if (!canCommit()) return null;
       logger.error('fetchTestQuestions fallback', err);
       return null;
     }
@@ -1048,7 +1162,9 @@ const dbService = {
         : (() => { const m = String(testObj.id || slug).match(/[-_ ]set[-_ ]?(\d+)/i) || String(testObj.id || slug).match(/[-_ ]b(\d+)(?:[-_]|$)/i); return m ? Number(m[1]) : null; })(),
       paper: testObj.paper ?? null,
       track: testObj.track ?? null,
-      is_free: testObj.is_free === true,
+      // Preserve an existing legacy flag during metadata-only saves. New rows
+      // still use the database's safe default when no flag was supplied.
+      ...optionalFreeFlag(testObj.is_free),
       cutoff_benchmark: typeof testObj.cutoff_benchmark === 'number' ? testObj.cutoff_benchmark : null
     };
 
@@ -1187,8 +1303,13 @@ const dbService = {
   },
 
   /** Settings → Clear Offline Cache (IndexedDB + fallback entries). */
-  async clearOfflineCache() {
-    const removed = await clearOfflineCache();
+  async clearOfflineCache(isCurrent = null) {
+    const valid = () => typeof isCurrent !== 'function' || isCurrent();
+    if (!valid()) return false;
+    const removed = await clearOfflineCache(isCurrent);
+    // An old account's cleanup must not erase the next account's catalog or
+    // referral state after the IndexedDB clear has finished.
+    if (!valid()) return false;
     this.clearCatalogCache();
     try {
       window.localStorage.removeItem('rankvolt_exam_referral_v1');
