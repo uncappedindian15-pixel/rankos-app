@@ -724,23 +724,23 @@ export function OwnerAdminStudio({
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="navy-card p-3 space-y-0.5">
                   <p className="rk-micro text-sky-300">Total Users</p>
-                  <p className="text-xl sm:text-2xl font-extrabold text-white tabular-nums">{userStats.totalUsers}</p>
-                  <p className="text-xs text-slate-300">Signed in accounts</p>
+                  <p className="text-[18px] sm:text-[20px] font-bold text-white tabular-nums">{userStats.totalUsers}</p>
+                  <p className="text-[var(--rk-type-xs)] font-medium text-slate-300">Signed in accounts</p>
                 </div>
                 <div className="rk-surface p-3 space-y-0.5">
                   <p className="rk-micro text-emerald-600 dark:text-emerald-400">Active Today</p>
-                  <p className="text-xl sm:text-2xl font-extrabold tabular-nums">{userStats.activeToday}</p>
-                  <p className={`text-xs font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Last 24 hours</p>
+                  <p className="text-[18px] sm:text-[20px] font-bold tabular-nums">{userStats.activeToday}</p>
+                  <p className={`text-[var(--rk-type-xs)] font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Last 24 hours</p>
                 </div>
                 <div className="rk-surface p-3 space-y-0.5">
                   <p className="rk-micro text-violet-600 dark:text-violet-400">Active 7d</p>
-                  <p className="text-xl sm:text-2xl font-extrabold tabular-nums">{userStats.activeWeek}</p>
-                  <p className={`text-xs font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Weekly active</p>
+                  <p className="text-[18px] sm:text-[20px] font-bold tabular-nums">{userStats.activeWeek}</p>
+                  <p className={`text-[var(--rk-type-xs)] font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Weekly active</p>
                 </div>
                 <div className="rk-surface p-3 space-y-0.5">
                   <p className="rk-micro text-blue-600 dark:text-sky-400">Total Tests</p>
-                  <p className="text-xl sm:text-2xl font-extrabold tabular-nums">{userStats.totalAttemptsAll}</p>
-                  <p className={`text-xs font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{userStats.totalSolvedAll.toLocaleString()} Qs solved</p>
+                  <p className="text-[18px] sm:text-[20px] font-bold tabular-nums">{userStats.totalAttemptsAll}</p>
+                  <p className={`text-[var(--rk-type-xs)] font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{userStats.totalSolvedAll.toLocaleString()} Qs solved</p>
                 </div>
               </div>
 
@@ -750,7 +750,7 @@ export function OwnerAdminStudio({
                   <p className="rk-micro opacity-70">Student Target Exams</p>
                   <div className="flex flex-wrap gap-2">
                     {userStats.examDistribution.map(([examName, cnt]) => (
-                      <span key={examName} className="pill-ice text-xs font-extrabold px-3 py-1 rounded-full">
+                      <span key={examName} className="pill-ice text-[12px] font-semibold px-2 py-0.5 rounded-full">
                         {examName}: {cnt}
                       </span>
                     ))}
@@ -768,13 +768,13 @@ export function OwnerAdminStudio({
                       value={userSearch}
                       onChange={(e) => setUserSearch(e.target.value)}
                       placeholder="Search user by name, email or target exam..."
-                      className="rk-input w-full rounded-full pl-10 pr-4 py-2.5 text-xs sm:text-sm"
+                      className="rk-input w-full rounded-full pl-9 pr-3 py-2 text-[12px] font-medium"
                     />
                   </div>
                   <select
                     value={userSort}
                     onChange={(e) => setUserSort(e.target.value)}
-                    className="rk-input rounded-full px-4 py-2.5 text-xs font-bold"
+                    className="rk-input rounded-full px-3 py-2 text-[12px] font-semibold"
                   >
                     <option value="recent">Sort: Last Active</option>
                     <option value="xp">Sort: Highest XP</option>
@@ -795,7 +795,7 @@ export function OwnerAdminStudio({
                       key={f.id}
                       type="button"
                       onClick={() => setUserFilter(f.id)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap shrink-0 ${
+                      className={`px-2.5 py-1 rounded-full text-[12px] font-semibold whitespace-nowrap shrink-0 ${
                         userFilter === f.id ? 'rk-btn-primary' : 'rk-btn-secondary'
                       }`}
                     >

@@ -16,7 +16,9 @@
 // again so a phone that grabbed v16 cannot keep the heavy uppercase eyebrows.
 // v18-type-audit: whole Home on one audited size/radius ramp (no 14/16px
 // one-offs, no 9/11/13px mixed radii); purge so no phone keeps the old mix.
-const CACHE_NAME = 'rankvolt-v18-type-audit';
+// v19-drawer-admin-density: drawer + admin on the same ramp, iOS-only 16px field
+// floor, text-size-adjust locked; purge so no phone keeps 16px inputs.
+const CACHE_NAME = 'rankvolt-v19-drawer-admin-density';
 const RUNTIME_CACHE_MAX_ITEMS = 250;
 const RUNTIME_CACHE_MAX_BYTES = 5 * 1024 * 1024;
 

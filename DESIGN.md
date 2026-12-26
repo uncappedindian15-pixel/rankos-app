@@ -117,6 +117,11 @@ screen.
 - **12px is the minimum for sentence-case copy.** The one exception is an
   UPPERCASE micro-label rendered through `.rk-micro` (11px / 600 / 0.04em) —
   arbitrary 8–11px font classes stay banned.
+- **Mobile must not rescale the ramp.** `html` pins `text-size-adjust: 100%`, and
+  the 16px field floor (iOS focus-zoom guard) is scoped to iOS via
+  `@supports (-webkit-touch-callout: none)` — applying it on Android forced
+  search fields and selects to 16px inside 11–13px rows, which reads as
+  "irregular, too big" on every screen.
 - **Perceived size = case × tracking × weight, not just px.** 12px extrabold
   uppercase with 0.10em tracking reads like a 15px headline on a 360px phone;
   the same label at 11px/600/0.04em reads like a label. When a dashboard feels
