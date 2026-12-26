@@ -17,8 +17,8 @@ const screenFiles = [
 test('admin and growth screens keep readable text at the 12px design floor', async () => {
   for (const file of screenFiles) {
     const source = await readFile(new URL(file, root), 'utf8');
-    assert.doesNotMatch(source, /text-\[(?:9|9\.5|10|10\.5|11)px\]/, file);
-    assert.doesNotMatch(source, /fontSize:\s*(?:9|9\.5|10|10\.5|11)\b/, file);
+    assert.doesNotMatch(source, /text-\[(?:8|8\.5|9|9\.5|10|10\.5)px\]/, file);
+    assert.doesNotMatch(source, /fontSize:\s*(?:8|8\.5|9|9\.5|10|10\.5)\b/, file);
   }
 });
 

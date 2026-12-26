@@ -18,7 +18,9 @@
 // one-offs, no 9/11/13px mixed radii); purge so no phone keeps the old mix.
 // v19-drawer-admin-density: drawer + admin on the same ramp, iOS-only 16px field
 // floor, text-size-adjust locked; purge so no phone keeps 16px inputs.
-const CACHE_NAME = 'rankvolt-v19-drawer-admin-density';
+// v20-chip-admin-compact: full exam name in the top chip + admin studio one
+// notch down; purge so no phone keeps the truncated chip.
+const CACHE_NAME = 'rankvolt-v20-chip-admin-compact';
 const RUNTIME_CACHE_MAX_ITEMS = 250;
 const RUNTIME_CACHE_MAX_BYTES = 5 * 1024 * 1024;
 

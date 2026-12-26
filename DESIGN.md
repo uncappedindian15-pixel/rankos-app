@@ -142,6 +142,10 @@ screen.
 
   Radii: **10** (chip / icon well) · **12** (row, input) · **14** (card, tile,
   CTA) · **full** (pill). Nothing in between.
+
+  Admin Studio runs one notch tighter: screen title 16px / 700, KPI numbers
+  15px (16 ≥ sm), tabs + chips + fields 11px. **11px is the floor for meta and
+  admin chrome; 8–10.5px stays banned.**
 - **Density budget for Home on a 360px phone:** header ≤ 88px, progress card
   ≤ 330px, primary action ≤ 52px, tiles ≤ 90px tall. If a new block pushes past
   the budget, tighten the block — do not shrink the page's scroll room.
