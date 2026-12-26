@@ -1,10 +1,36 @@
+// RankVolt preboot: apply the saved theme (defaulting to light) to <html>
+// BEFORE first paint. Light is the exam-day default; Deep Dark Navy is the
+// opt-in night-study theme. Keep theme-color in sync with the canvas.
+const rankVoltApplyTheme = (theme) => {
+  const root = document.documentElement;
+  root.setAttribute('data-theme', theme);
+  root.classList.toggle('rk-pre-light', theme === 'light');
+  root.style.colorScheme = theme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute(
+    'content',
+    theme === 'light' ? '#F4F6FA' : '#040508'
+  );
+};
+
 try {
-  const raw =
-    localStorage.getItem('rankvolt_prod_state_v1') ||
-    localStorage.getItem('rankos_prod_state_v4') || // legacy brand devices
-    localStorage.getItem('rankos_app_v1');
-  const parsed = raw ? JSON.parse(raw) : null;
-  if (parsed?.theme === 'light') document.documentElement.classList.add('rk-pre-light');
+  let parsed = null;
+  const keys = [
+    'rankvolt_prod_state_v1',
+    'rankos_prod_state_v4', // legacy brand devices
+    'rankos_app_v1',
+  ];
+  for (const key of keys) {
+    const raw = localStorage.getItem(key);
+    if (!raw) continue;
+    try {
+      parsed = JSON.parse(raw);
+      break;
+    } catch {
+      // Try the next legacy key if this value is corrupt.
+    }
+  }
+  rankVoltApplyTheme(parsed?.theme === 'dark' ? 'dark' : 'light');
 } catch {
-  // Storage can be unavailable or corrupt; boot with the default theme.
+  // Storage can be unavailable; boot with the light default.
+  rankVoltApplyTheme('light');
 }

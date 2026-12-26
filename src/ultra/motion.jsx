@@ -143,7 +143,7 @@ export function BentoCard({ children, className = '', onClick, interactive = fal
 // ================================================================
 // OFFICIAL RANKVOLT LIGHTNING BOLT EMBLEM & LOGO (Matches rankvolt-icon.svg)
 // ================================================================
-export function UltraRankEmblem({ size = 32, isDark = true, framed = false, className = '' }) {
+export function UltraRankEmblem({ size = 32, isDark = false, framed = false, className = '' }) {
   const uid = useId().replace(/:/g, '');
   const bgId = `rk-bg-${uid}`;
   const boltId = `rk-bolt-${uid}`;
@@ -226,7 +226,7 @@ export function RankVoltLogo({ size = 36, className = '', alt = 'RankVolt' }) {
 // ================================================================
 // ANIMATED SOLAR ECLIPSE HALO (Image 1 Signature Profile & Hero Ring)
 // ================================================================
-export function EclipseHalo({ size = 112, isDark = true, children, className = '' }) {
+export function EclipseHalo({ size = 112, isDark = false, children, className = '' }) {
   return (
     <div
       className={`relative inline-flex items-center justify-center shrink-0 ${className}`}
@@ -281,7 +281,7 @@ export function AnimatedProgressRing({
   percentage = 0,
   size = 116,
   strokeWidth = 9,
-  isDark = true,
+  isDark = false,
   label = 'COMPLETE'
 }) {
   const safe = Math.max(0, Math.min(100, Number(percentage) || 0));
@@ -345,7 +345,7 @@ export function AnimatedProgressRing({
 // ================================================================
 // WEEKLY PROGRESS GOLD DOTTED CLIMBING SPARKLINE (Image 1 Center Bottom)
 // ================================================================
-export function WeeklyCurveSpark({ points = [], isDark = true }) {
+export function WeeklyCurveSpark({ points = [], isDark = false }) {
   const safePts = points.length >= 2 ? points : [12, 26, 22, 42, 38, 64, 58, 76];
   const maxVal = Math.max(10, ...safePts);
   const w = 260;
@@ -394,7 +394,7 @@ export function WeeklyCurveSpark({ points = [], isDark = true }) {
 // ZERO-DEPENDENCY INTERACTIVE TOUCH-SCRUB SVG TREND CHART (-512 KB!)
 // Replaces Recharts with silky cubic Bezier + pointer/touch scrubbing
 // ================================================================
-export function InteractiveTrendChart({ data = [], isDark = true, height = 74 }) {
+export function InteractiveTrendChart({ data = [], isDark = false, height = 74 }) {
   const gradId = useId();
   const svgRef = useRef(null);
   const [activeIdx, setActiveIdx] = useState(null);
@@ -601,7 +601,7 @@ export function ScrollToTopPill() {
 // ================================================================
 // MISSION ROADMAP (Image 1 Bottom "CURRENT MISSION / 1-2-3-4-5")
 // ================================================================
-export function MissionRoadmap({ xp = 0, isDark = true, compact = false, title, onAction }) {
+export function MissionRoadmap({ xp = 0, isDark = false, compact = false, title, onAction }) {
   const { idx, current, next, pct, toNext } = computeRoadmapState(xp);
 
   return (

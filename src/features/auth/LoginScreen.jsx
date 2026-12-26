@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { m } from 'framer-motion';
 import { AlertCircle, Sun, Moon, Download, Check, X } from 'lucide-react';
 import { EXAMS } from '../../core/exams.js';
-import { ULTRA_SPRINGS, RankVoltLogo } from '../../ultra/motion.jsx';
+import { RankVoltLogo } from '../../ultra/motion.jsx';
 import { playTick } from '../../shared/sound.js';
 import {
   computeGisButtonWidth,
@@ -10,6 +9,7 @@ import {
   getConfiguredGoogleClientId,
   loadGoogleGsiScript,
 } from './googleGis.js';
+import { Card, Button, SegmentedControl } from '../../design-system/index.jsx';
 
 function GoogleGlyph() {
   return (
@@ -44,7 +44,7 @@ const SAMPLE_PREVIEW = {
 };
 
 export function LoginScreen({
-  theme,
+  theme = 'light',
   isDark: isDarkProp,
   onToggleTheme,
   onGoogleLogin,
@@ -58,11 +58,14 @@ export function LoginScreen({
   onOpenLegal,
   isInstalledPwa = false,
   onInstallApp,
+  GoogleGIconComponent,
+  canInstall,
 }) {
   const isDark = typeof isDarkProp === 'boolean' ? isDarkProp : theme === 'dark';
   const resolvedTheme = isDark ? 'dark' : 'light';
   const busy = Boolean(authLoading || signingIn);
   const triggerGoogleRedirect = onGoogleSignIn || onGoogleLogin;
+  const GoogleIcon = GoogleGIconComponent || GoogleGlyph;
 
   const resolvedClientId = String(googleClientId ?? getConfiguredGoogleClientId()).trim();
   const gisEnabled = Boolean(resolvedClientId && typeof onGoogleIdToken === 'function');
@@ -208,66 +211,64 @@ export function LoginScreen({
 
   const displayedError = authError || localError;
   const showGisFlow = gisEnabled && (gisStatus === 'loading' || gisStatus === 'ready');
-  const accentGold = isDark ? '#EBCB8B' : '#9A6B14';
+
+  const resultFeedback = pickedOption === null
+    ? 'Tap an option to try the marking scheme.'
+    : pickedOption === SAMPLE_PREVIEW.correctId
+      ? 'Correct — saved to your progress.'
+      : 'Wrong — real exams log this straight to your Mistake Vault.';
 
   return (
     <div
       className="rankvolt-root login-canvas min-h-[100dvh] w-full flex flex-col px-5 py-4 sm:px-8 sm:py-6 overflow-x-hidden"
       data-theme={resolvedTheme}
     >
-      {/* Minimal Header */}
+      {/* Minimal header — 44px theme toggle */}
       <header className="max-w-5xl w-full mx-auto flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5">
-          <span
-            className="w-9 h-9 aspect-square rounded-[10px] flex items-center justify-center overflow-hidden shrink-0"
-            style={{
-              backgroundColor: '#07090F',
-              border: `1px solid ${isDark ? 'rgba(235,203,139,0.35)' : 'rgba(15,23,42,0.14)'}`,
-            }}
-          >
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="w-9 h-9 aspect-square rounded-[10px] flex items-center justify-center overflow-hidden shrink-0 border border-[var(--rk-gold-border)] bg-[var(--rk-hero-dark-bg)]">
             <RankVoltLogo size={32} alt="RankVolt logo" />
           </span>
-          <span className="font-display text-[15px] font-extrabold tracking-[0.18em] text-[var(--rk-ink)]">
+          <span className="font-display text-[15px] font-extrabold tracking-[0.18em] text-[var(--rk-ink)] truncate">
             RANKVOLT
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {onToggleTheme && (
-            <m.button
+            <button
               type="button"
-              whileTap={{ scale: 0.92 }}
               onClick={() => { playTick(); onToggleTheme(); }}
               aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-              className="w-9 h-9 aspect-square rounded-full rk-btn-secondary flex items-center justify-center shrink-0"
+              className="w-11 h-11 aspect-square rounded-full rk-btn-secondary rk-press rk-focus-ring flex items-center justify-center"
             >
-              {isDark ? <Sun size={15} className="text-[#EBCB8B]" /> : <Moon size={15} className="text-[#0B1221]" />}
-            </m.button>
+              {isDark ? <Sun size={16} className="text-[var(--rk-gold-bright)]" /> : <Moon size={16} className="text-[var(--rk-ink)]" />}
+            </button>
           )}
         </div>
       </header>
 
-      {/* Product-First Hero */}
+      {/* Product-first hero + direct sign-in */}
       <main className="max-w-5xl w-full mx-auto flex-1 flex flex-col justify-center py-8 lg:py-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left: Stark Headline + Direct Sign-In */}
-          <div className="lg:col-span-6 space-y-6">
+          {/* Left: stark headline + direct sign-in */}
+          <div className="lg:col-span-6 space-y-7">
             <div className="space-y-4">
+              <p className="text-[12px] font-mono-num font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)]">
+                Bilingual CBT mocks · Previous-year papers
+              </p>
               <h1 className="font-display text-[38px] sm:text-[50px] font-extrabold text-[var(--rk-ink)] leading-[1.03] tracking-[-0.03em]">
                 <span className="block">Built for officers.</span>
-                <span className="block mt-1">
-                  Trained on the{' '}
-                  <span style={{ color: accentGold }}>real exam screen.</span>
-                </span>
+                <span className="block mt-1">Trained on the real exam screen.</span>
               </h1>
               <p className="text-[15px] text-[var(--rk-muted)] leading-relaxed max-w-[42ch]">
                 Bilingual CBT mocks, previous-year papers, and an automatic Mistake Vault for India&apos;s defence and aviation exams.
               </p>
             </div>
 
-            {/* Direct Sign-In Action — no nested box */}
+            {/* Direct sign-in action — single gold CTA, no competing loud buttons */}
             <div className="space-y-3 max-w-[380px]">
-              <p className="text-[11px] font-mono-num font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)]">
+              <p className="text-[12px] font-mono-num font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)]">
                 Sign in to RankVolt
               </p>
 
@@ -291,7 +292,7 @@ export function LoginScreen({
                           setLocalError('');
                           onClearError?.();
                         }}
-                        className="underline font-extrabold text-[11px]"
+                        className="underline font-extrabold text-[12px] min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-1 -ml-1"
                       >
                         Dismiss
                       </button>
@@ -302,8 +303,9 @@ export function LoginScreen({
 
               {showGisFlow ? (
                 <div className="space-y-2.5">
+                  {/* Gold-framed primary slot holds the official Google button (no layout shift) */}
                   <div
-                    className="relative w-full max-w-[360px] min-h-[44px] flex items-center justify-center overflow-hidden rounded-full"
+                    className="relative w-full max-w-[360px] min-h-[52px] flex items-center justify-center overflow-hidden rounded-full border border-[var(--rk-gold-border)] bg-[var(--rk-gold-soft)]"
                     aria-busy={busy || gisStatus === 'loading'}
                   >
                     <div
@@ -316,14 +318,7 @@ export function LoginScreen({
                       }}
                     />
                     {gisStatus === 'loading' && (
-                      <div
-                        className="absolute inset-0 flex items-center justify-center gap-2.5 rounded-full text-[13px] font-bold border"
-                        style={{
-                          background: isDark ? '#151B2B' : '#FFFFFF',
-                          borderColor: isDark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.14)',
-                          color: 'var(--rk-ink)',
-                        }}
-                      >
+                      <div className="absolute inset-0 flex items-center justify-center gap-2.5 rounded-full text-[13px] font-bold bg-[var(--rk-glass-bg)] text-[var(--rk-ink)]">
                         <span className="inline-block w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" />
                         <span>Loading Google Sign-In…</span>
                       </div>
@@ -331,7 +326,7 @@ export function LoginScreen({
                   </div>
 
                   {busy && (
-                    <p className="text-[11.5px] font-bold text-[var(--rk-muted)]">
+                    <p className="text-[12px] font-bold text-[var(--rk-muted)]">
                       Signing you in securely…
                     </p>
                   )}
@@ -340,33 +335,26 @@ export function LoginScreen({
                     type="button"
                     disabled={busy}
                     onClick={() => { playTick(); triggerGoogleRedirect?.(); }}
-                    className="text-[11.5px] font-semibold underline underline-offset-4 text-[var(--rk-muted)] hover:text-[var(--rk-ink)] bg-transparent border-0 cursor-pointer disabled:opacity-50"
+                    className="inline-flex w-full min-h-[44px] items-center justify-center px-2 text-center text-[12px] font-semibold underline underline-offset-4 text-[var(--rk-muted)] hover:text-[var(--rk-ink)] bg-transparent border-0 cursor-pointer disabled:opacity-50"
                   >
                     Trouble signing in? Continue via browser redirect
                   </button>
                 </div>
               ) : (
                 <div className="space-y-2">
-                  <m.button
-                    type="button"
-                    disabled={busy}
-                    whileTap={busy ? undefined : { scale: 0.985 }}
-                    transition={ULTRA_SPRINGS.tap}
+                  <Button
+                    variant="gold"
+                    className="w-full min-h-[52px] px-5 rounded-full text-[15px] font-extrabold"
                     onClick={() => { playTick(); triggerGoogleRedirect?.(); }}
-                    className="w-full min-h-[52px] px-5 rounded-full font-extrabold text-[15px] flex items-center justify-center gap-3 border transition-opacity disabled:opacity-60"
-                    style={{
-                      backgroundColor: isDark ? '#F8FAFC' : '#0B1221',
-                      borderColor: isDark ? 'rgba(255,255,255,0.22)' : 'rgba(11,18,33,0.18)',
-                      color: isDark ? '#0B1221' : '#FFFFFF',
-                    }}
+                    disabled={busy}
                   >
                     <span className="w-7 h-7 rounded-full bg-white flex items-center justify-center shrink-0">
-                      <GoogleGlyph />
+                      <GoogleIcon />
                     </span>
                     <span>{busy ? 'Connecting to Google…' : 'Continue with Google'}</span>
-                  </m.button>
+                  </Button>
                   {gisEnabled && gisStatus === 'unavailable' && (
-                    <p className="text-[11px] text-[var(--rk-muted)]">
+                    <p className="text-[12px] text-[var(--rk-muted)]">
                       Using secure browser redirect for this device.
                     </p>
                   )}
@@ -378,7 +366,7 @@ export function LoginScreen({
                   type="button"
                   onClick={() => { playTick(); onInstallApp(); }}
                   aria-label="Install RankVolt App on your phone home screen"
-                  className="w-full min-h-[44px] px-4 rounded-full rk-btn-secondary font-extrabold text-xs flex items-center justify-center gap-2"
+                  className="w-full min-h-[44px] px-4 rounded-full rk-press rk-focus-ring flex items-center justify-center gap-2 text-[13px] font-semibold text-[var(--rk-muted)] hover:text-[var(--rk-ink)] bg-transparent border border-[var(--rk-border)]"
                 >
                   <Download size={14} aria-hidden="true" />
                   <span>Install RankVolt App</span>
@@ -391,97 +379,40 @@ export function LoginScreen({
                 <strong className="font-mono-num text-[var(--rk-ink)]">₹249</strong>/1Y · One-time · 7-day refund.
               </p>
 
-              <p className="text-[10.5px] text-[var(--rk-muted)] leading-relaxed">
-                By continuing you agree to{' '}
-                <button
-                  type="button"
-                  onClick={() => onOpenLegal?.('terms')}
-                  className="underline font-bold text-[var(--rk-ink)] hover:text-[var(--rk-accent)]"
-                >
-                  Terms
-                </button>
-                {', '}
-                <button
-                  type="button"
-                  onClick={() => onOpenLegal?.('privacy')}
-                  className="underline font-bold text-[var(--rk-ink)] hover:text-[var(--rk-accent)]"
-                >
-                  Privacy Policy
-                </button>
-                {' '}&amp;{' '}
-                <button
-                  type="button"
-                  onClick={() => onOpenLegal?.('refund')}
-                  className="underline font-bold text-[var(--rk-ink)] hover:text-[var(--rk-accent)]"
-                >
-                  Refund Policy
-                </button>
-                .
+              <p className="text-[12px] text-[var(--rk-muted)] leading-relaxed">
+                By continuing you agree to our Terms, Privacy &amp; Refund Policy.
               </p>
             </div>
           </div>
 
-          {/* Right: Live Interactive CBT Terminal Preview */}
+          {/* Right: live interactive CBT terminal preview (real sample, zero fake data) */}
           <div className="lg:col-span-6 w-full">
-            <div
-              className="rounded-[20px] border overflow-hidden"
-              style={{
-                backgroundColor: isDark ? '#0B1221' : '#FFFFFF',
-                borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.12)',
-              }}
-            >
-              {/* Exam Switcher Bar */}
-              <div
-                aria-label="Supported exams"
-                className="flex items-center gap-1 px-3 py-2.5 border-b overflow-x-auto"
-                style={{
-                  borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)',
-                  backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#F8FAFC',
-                }}
-              >
-                {EXAMS.map((exam) => {
-                  const active = exam.id === activeExamId;
-                  return (
-                    <button
-                      key={exam.id}
-                      type="button"
-                      onClick={() => {
-                        playTick();
-                        setActiveExamId(exam.id);
-                        setPickedOption(null);
-                      }}
-                      className="px-2.5 py-1 rounded-full text-[11px] font-mono-num font-bold whitespace-nowrap transition-colors shrink-0"
-                      style={{
-                        backgroundColor: active
-                          ? (isDark ? '#EBCB8B' : '#0B1221')
-                          : 'transparent',
-                        color: active
-                          ? (isDark ? '#0B1221' : '#FFFFFF')
-                          : 'var(--rk-muted)',
-                      }}
-                    >
-                      {exam.short || exam.name}
-                    </button>
-                  );
-                })}
+            <Card className="!p-0 overflow-hidden">
+              {/* Exam switcher bar — accessible segmented control, 44px targets */}
+              <div className="px-3 py-2.5 border-b border-[var(--rk-border)] bg-[var(--rk-surface-2)]">
+                <SegmentedControl
+                  label="Supported exams"
+                  value={activeExamId}
+                  onChange={(id) => {
+                    playTick();
+                    setActiveExamId(id);
+                    setPickedOption(null);
+                  }}
+                  options={EXAMS.map((exam) => ({
+                    value: exam.id,
+                    label: exam.short || exam.name,
+                  }))}
+                />
               </div>
 
-              {/* Sample CBT Question Header */}
-              <div
-                className="px-5 py-3 flex items-center justify-between gap-2 border-b text-[11px] font-mono-num"
-                style={{ borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)' }}
-              >
-                <span className="font-bold text-[var(--rk-ink)] truncate">
+              {/* Sample CBT question header */}
+              <div className="px-5 py-3 flex items-center justify-between gap-2 border-b border-[var(--rk-border)] text-[12px] font-mono-num">
+                <span className="font-bold text-[var(--rk-ink)] truncate min-w-0">
                   {activeExam?.short || activeExam?.name} · SAMPLE Q1
                 </span>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span
-                    className="px-2 py-0.5 rounded font-bold"
-                    style={{
-                      backgroundColor: isDark ? 'rgba(235,203,139,0.14)' : 'rgba(154,107,20,0.1)',
-                      color: accentGold,
-                    }}
-                  >
+                  {/* Accessible gold-tinted chip: ink text on gold-soft fill (clears AA) */}
+                  <span className="px-2 py-0.5 rounded-[var(--rk-r-xs)] font-bold text-[var(--rk-ink)] bg-[var(--rk-gold-soft)] border border-[var(--rk-gold-border)]">
                     {markingBadge}
                   </span>
                   <button
@@ -490,15 +421,15 @@ export function LoginScreen({
                       playTick();
                       setPreviewLang((l) => (l === 'en' ? 'hi' : 'en'));
                     }}
-                    className="px-2 py-0.5 rounded border font-bold text-[var(--rk-ink)] hover:opacity-80"
-                    style={{ borderColor: isDark ? 'rgba(255,255,255,0.16)' : 'rgba(15,23,42,0.16)' }}
+                    aria-label="Toggle English and Hindi"
+                    className="min-h-[44px] px-3 rounded-full rk-press rk-focus-ring border border-[var(--rk-border-strong)] text-[var(--rk-ink)] hover:border-[var(--rk-gold-border)] font-bold text-[12px] flex items-center justify-center"
                   >
                     {previewLang === 'en' ? 'EN / हिंदी' : 'हिंदी / EN'}
                   </button>
                 </div>
               </div>
 
-              {/* Question Body */}
+              {/* Question body */}
               <div className="p-5 space-y-4">
                 <p className="text-[15.5px] font-bold text-[var(--rk-ink)] leading-snug">
                   {SAMPLE_PREVIEW.question[previewLang]}
@@ -509,14 +440,14 @@ export function LoginScreen({
                     const isPicked = pickedOption === opt.id;
                     const isCorrect = opt.id === SAMPLE_PREVIEW.correctId;
                     const showResult = pickedOption !== null;
-                    let borderColor = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.1)';
+                    let borderColor = 'var(--rk-border)';
                     let bgColor = 'transparent';
                     if (showResult && isCorrect) {
-                      borderColor = '#10B981';
-                      bgColor = isDark ? 'rgba(16,185,129,0.14)' : 'rgba(16,185,129,0.1)';
+                      borderColor = 'var(--rk-success)';
+                      bgColor = 'var(--rk-success-soft)';
                     } else if (showResult && isPicked && !isCorrect) {
-                      borderColor = '#EF4444';
-                      bgColor = isDark ? 'rgba(239,68,68,0.14)' : 'rgba(239,68,68,0.08)';
+                      borderColor = 'var(--rk-danger)';
+                      bgColor = 'var(--rk-danger-soft)';
                     }
                     return (
                       <button
@@ -526,46 +457,52 @@ export function LoginScreen({
                           playTick();
                           setPickedOption(opt.id);
                         }}
-                        className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-[12px] border text-left text-[13.5px] font-semibold text-[var(--rk-ink)] transition-colors"
+                        className="flex items-center justify-between gap-2 px-3.5 py-3 min-h-[48px] rounded-[var(--rk-r-sm)] border text-left text-[13.5px] font-semibold text-[var(--rk-ink)] rk-press rk-focus-ring transition-colors"
                         style={{ borderColor, backgroundColor: bgColor }}
                       >
-                        <span className="inline-flex items-center gap-2.5">
-                          <span className="font-mono-num text-[11px] font-bold opacity-60">{opt.id}</span>
-                          <span>{opt[previewLang]}</span>
+                        <span className="inline-flex items-center gap-2.5 min-w-0">
+                          <span className="font-mono-num text-[12px] font-bold opacity-60 shrink-0">{opt.id}</span>
+                          <span className="truncate">{opt[previewLang]}</span>
                         </span>
-                        {showResult && isCorrect ? <Check size={14} className="text-emerald-500 shrink-0" /> : null}
-                        {showResult && isPicked && !isCorrect ? <X size={14} className="text-rose-500 shrink-0" /> : null}
+                        {showResult && isCorrect ? <Check size={14} className="text-[var(--rk-success-ink)] shrink-0" /> : null}
+                        {showResult && isPicked && !isCorrect ? <X size={14} className="text-[var(--rk-danger-ink)] shrink-0" /> : null}
                       </button>
                     );
                   })}
                 </div>
 
-                <p className="text-[11px] font-mono-num text-[var(--rk-muted)]">
-                  {pickedOption === null
-                    ? 'Tap an option to try the marking scheme.'
-                    : pickedOption === SAMPLE_PREVIEW.correctId
-                      ? 'Correct — saved to your progress.'
-                      : 'Wrong — real exams log this straight to your Mistake Vault.'}
+                <p className="text-[12px] font-mono-num text-[var(--rk-muted)]">
+                  {resultFeedback}
                 </p>
               </div>
-            </div>
+            </Card>
           </div>
         </div>
       </main>
 
-      {/* Compliant Public Footer */}
+      {/* Compliant public footer — 44px tappable links */}
       <footer className="max-w-5xl w-full mx-auto pt-4 pb-1 border-t border-[var(--rk-border)] flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-[11px] text-[var(--rk-muted)]">
+        <div className="flex items-center gap-2 text-[12px] text-[var(--rk-muted)]">
           <RankVoltLogo size={14} className="rounded-[4px] shrink-0" alt="" />
           <span>RankVolt · AAI JE (ATC), AFCAT, ICG AC, CDS &amp; NDA</span>
         </div>
-        <nav aria-label="RankVolt public pages" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] font-bold text-[var(--rk-muted)]">
-          <a href="/pricing" className="hover:text-[var(--rk-ink)] transition-colors">Pricing</a>
-          <a href="/about" className="hover:text-[var(--rk-ink)] transition-colors">About</a>
-          <a href="/contact" className="hover:text-[var(--rk-ink)] transition-colors">Contact</a>
-          <a href="/terms" className="hover:text-[var(--rk-ink)] transition-colors">Terms</a>
-          <a href="/privacy" className="hover:text-[var(--rk-ink)] transition-colors">Privacy Policy</a>
-          <a href="/refund" className="hover:text-[var(--rk-ink)] transition-colors">Refund Policy</a>
+        <nav aria-label="RankVolt public pages" className="flex flex-wrap items-center justify-center gap-x-1 gap-y-1 text-[12px] font-bold">
+          {[
+            ['/pricing', 'Pricing'],
+            ['/about', 'About'],
+            ['/contact', 'Contact'],
+            ['/terms', 'Terms'],
+            ['/privacy', 'Privacy Policy'],
+            ['/refund', 'Refund Policy'],
+          ].map(([href, label]) => (
+            <a
+              key={href}
+              href={href}
+              className="inline-flex items-center min-h-[44px] px-3 rounded-[var(--rk-r-xs)] text-[var(--rk-muted)] hover:text-[var(--rk-ink)] transition-colors"
+            >
+              {label}
+            </a>
+          ))}
         </nav>
       </footer>
     </div>

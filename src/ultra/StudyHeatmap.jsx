@@ -18,7 +18,7 @@ function formatShortDate(d) {
 // 12-WEEK (84-DAY) STUDY CONSISTENCY HEATMAP
 // Platinum Sapphire intensity tiers (Light) · Liquid Gold tiers (Dark)
 // ================================================================
-export function StudyConsistencyHeatmap({ attempts = [], streakDays = 0, lastActiveDate = null, isDark = true }) {
+export function StudyConsistencyHeatmap({ attempts = [], streakDays = 0, lastActiveDate = null, isDark = false }) {
   const [selectedDay, setSelectedDay] = useState(null);
 
   const { weeks, activeDaysCount, totalTests84, monthLabels } = useMemo(() => {

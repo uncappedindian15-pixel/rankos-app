@@ -11,7 +11,7 @@ const BOOT_STEPS = [
 // ================================================================
 // FLAGSHIP CINEMATIC BOOT SPLASH (Seamless handoff from index.html)
 // ================================================================
-export function UltraBootSplash({ isDark = true }) {
+export function UltraBootSplash({ isDark = false }) {
   const [stepIdx, setStepIdx] = useState(0);
 
   useEffect(() => {

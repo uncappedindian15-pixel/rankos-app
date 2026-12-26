@@ -27,7 +27,7 @@ export function PublicFooterLinks({ className = '' }) {
       className={`flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm font-semibold text-[var(--rk-muted)] ${className}`}
     >
       {PUBLIC_PAGE_LINKS.map((link) => (
-        <a key={link.href} href={link.href} className="underline underline-offset-4 hover:text-[var(--rk-ink)]">
+        <a key={link.href} href={link.href} className="inline-flex items-center min-h-[44px] px-2 underline underline-offset-4 hover:text-[var(--rk-ink)]">
           {link.label}
         </a>
       ))}
@@ -43,7 +43,7 @@ function PublicShell({ isDark = false, onBackHome, pill, title, subtitle, childr
           <button
             type="button"
             onClick={() => { playTick(); onBackHome?.(); }}
-            className="rk-btn-secondary min-h-[40px] px-3.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0"
+            className="rk-btn-secondary min-h-[44px] px-3.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0"
           >
             <ArrowLeft size={14} /> <span>RankVolt Home</span>
           </button>
@@ -59,7 +59,7 @@ function PublicShell({ isDark = false, onBackHome, pill, title, subtitle, childr
 
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6 pb-16">
         <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="space-y-3">
-          <span className="rk-pill-gold inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-[0.16em]">
+          <span className="rk-pill-gold inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-extrabold uppercase tracking-[0.16em]">
             <ShieldCheck size={12} /> {pill}
           </span>
           <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--rk-ink)] leading-[1.08]">
@@ -72,7 +72,7 @@ function PublicShell({ isDark = false, onBackHome, pill, title, subtitle, childr
 
         <footer className="pt-2">
           <PublicFooterLinks />
-          <p className="text-center text-[11px] text-[var(--rk-muted)] mt-3">
+          <p className="text-center text-[12px] text-[var(--rk-muted)] mt-3">
             © {new Date().getFullYear()} RankVolt · rankvolt.in
           </p>
         </footer>
@@ -121,7 +121,7 @@ function PriceCard({ name, price, period, features, ctaLabel, featured = false }
         <div className="flex items-center justify-between gap-2">
           <h3 className="font-display text-base font-extrabold text-[var(--rk-ink)]">{name}</h3>
           {featured && (
-            <span className="rk-pill-gold px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-[0.12em]">
+            <span className="rk-pill-gold px-2.5 py-1 rounded-full text-[12px] font-extrabold uppercase tracking-[0.12em]">
               365 Days
             </span>
           )}
@@ -258,7 +258,7 @@ export function ContactPage({ isDark = false, onBackHome }) {
       icon: Mail,
       label: 'Support Email',
       valueNode: (
-        <a href={`mailto:${LEGAL_CONFIG.supportEmail}`} className="underline underline-offset-4 hover:text-[var(--rk-accent)]">
+        <a href={`mailto:${LEGAL_CONFIG.supportEmail}`} className="inline-flex items-center min-h-[44px] px-2 underline underline-offset-4 hover:text-[var(--rk-accent)]">
           {LEGAL_CONFIG.supportEmail}
         </a>
       ),
@@ -285,7 +285,7 @@ export function ContactPage({ isDark = false, onBackHome }) {
                 <Icon size={18} className="text-[var(--rk-accent)]" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--rk-muted)]">{row.label}</p>
+                <p className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-[var(--rk-muted)]">{row.label}</p>
                 <p className="text-base font-bold text-[var(--rk-ink)] mt-1 break-words">{row.valueNode || row.value}</p>
               </div>
             </div>

@@ -24,9 +24,11 @@ export function Card({ as: Tag = 'div', interactive = false, className = '', chi
 }
 
 /* ---------- Button ----------
-   variant: primary | secondary | ghost. Min 44px tap target. */
+   variant: primary | gold | secondary | ghost. Min 44px tap target. */
 const BUTTON_VARIANTS = {
   primary: 'bg-[var(--rk-action)] text-[var(--rk-action-text)] hover:bg-[var(--rk-action-hover)]',
+  // Gold CTA: dark ink is intentional in both themes (AA on either gold fill).
+  gold: 'bg-[var(--rk-gold)] text-[var(--rk-gold-cta-ink)] border border-[var(--rk-gold-border)] hover:bg-[var(--rk-gold-bright)]',
   secondary: 'bg-[var(--rk-surface-2)] text-[var(--rk-ink)] border border-[var(--rk-border-strong)]',
   ghost: 'bg-transparent text-[var(--rk-ink)]'
 };
@@ -47,12 +49,31 @@ export function Button({ variant = 'primary', className = '', type = 'button', c
   );
 }
 
+/* ---------- SectionHeader ----------
+   Scannable block heading: mono kicker + display title + muted description.
+   Used to give landing/section content crisp hierarchy without text walls. */
+export function SectionHeader({ kicker, title, description, className = '' }) {
+  return (
+    <div className={cx('space-y-2', className)}>
+      {kicker ? (
+        <p className="text-[12px] font-mono-num font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)]">{kicker}</p>
+      ) : null}
+      {title ? (
+        <h2 className="font-display text-[24px] sm:text-[28px] font-extrabold text-[var(--rk-ink)] leading-[1.1] tracking-[-0.02em]">{title}</h2>
+      ) : null}
+      {description ? (
+        <p className="text-[15px] text-[var(--rk-muted)] leading-relaxed max-w-[48ch]">{description}</p>
+      ) : null}
+    </div>
+  );
+}
+
 /* ---------- Chip / Badge ----------
    tone: neutral | success | warning | danger | info. Always pairs colour with text. */
 const TONES = {
   neutral: 'bg-[var(--rk-surface-2)] text-[var(--rk-muted)] border-[var(--rk-border)]',
   success: 'bg-[rgba(16,185,129,0.12)] text-[var(--rk-success)] border-[rgba(16,185,129,0.35)]',
-  warning: 'bg-[rgba(245,158,11,0.12)] text-[var(--rk-gold)] border-[rgba(245,158,11,0.35)]',
+  warning: 'bg-[var(--rk-gold-soft)] text-[var(--rk-gold-ink)] border-[var(--rk-gold-border)]',
   danger: 'bg-[rgba(225,29,72,0.12)] text-[var(--rk-danger)] border-[rgba(225,29,72,0.35)]',
   info: 'bg-[var(--rk-action-soft)] text-[var(--rk-action-ink)] border-[var(--rk-action-border)]'
 };
@@ -119,7 +140,7 @@ export function EmptyState({ illustration, title, body, action }) {
 
 /* ---------- StatTile ---------- */
 export function StatTile({ label, value, hint, icon: Icon, tone = 'neutral' }) {
-  const iconTone = tone === 'warning' ? 'text-[var(--rk-gold)]' : 'text-[var(--rk-action-ink)]';
+  const iconTone = tone === 'warning' ? 'text-[var(--rk-gold-ink)]' : 'text-[var(--rk-action-ink)]';
   return (
     <Card className="flex flex-col gap-1.5 min-w-0">
       <div className="flex items-center justify-between gap-2">
