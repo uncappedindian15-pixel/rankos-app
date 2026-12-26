@@ -117,7 +117,7 @@ export function WeeklyPayoutsPanel({ showToast }) {
               type="button"
               disabled={loading}
               onClick={() => { playTick(); void loadQueue(); }}
-              className="rk-btn-secondary min-h-[36px] px-3 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5"
+              className="rk-btn-secondary min-h-[44px] px-3 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5"
             >
               <RefreshCw size={12} className={loading ? 'animate-spin' : ''} /> Refresh
             </button>
@@ -185,7 +185,7 @@ export function WeeklyPayoutsPanel({ showToast }) {
                         <button
                           type="button"
                           onClick={() => { void copyUpi(partner); }}
-                          className="rk-btn-secondary min-h-[34px] px-3 rounded-full text-[11px] font-extrabold inline-flex items-center gap-1.5"
+                          className="rk-btn-secondary min-h-[44px] px-3 rounded-full text-[11px] font-extrabold inline-flex items-center gap-1.5"
                         >
                           {copiedId === partner.id ? <Check size={12} /> : <Copy size={12} />}
                           <span>{copiedId === partner.id ? 'Copied UPI' : 'Copy UPI ID'}</span>
@@ -220,7 +220,7 @@ export function WeeklyPayoutsPanel({ showToast }) {
                       type="button"
                       disabled={busy || !partner.upi_id}
                       onClick={() => { void handleSettle(partner); }}
-                      className="sm:col-span-3 rk-btn-primary min-h-[38px] px-4 rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 disabled:opacity-45"
+                      className="sm:col-span-3 rk-btn-primary min-h-[44px] px-4 rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 disabled:opacity-45"
                     >
                       {busy ? <Loader2 size={13} className="animate-spin" /> : <CheckCircle2 size={13} />}
                       <span>{busy ? 'Settling…' : 'Mark as Paid'}</span>

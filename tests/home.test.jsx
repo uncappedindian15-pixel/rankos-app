@@ -27,6 +27,26 @@ describe('real Home screen', () => {
     expect(onStartTest.mock.calls[0][0].id).toBe('free');
   });
 
+  it('does not launch a paid paper when no free starter exists without a Pass', () => {
+    const onStartTest = vi.fn();
+    const onOpenExam = vi.fn();
+    const paid = { id: 'paid-set', exam_id: exam.id, content_type: 'block', block_number: 1, is_free: false };
+    render(<MissionCockpit appState={{ ...base, tests: [paid] }} targetExam={exam} onStartTest={onStartTest} onOpenExam={onOpenExam} />);
+    const cta = document.querySelector('.hm-cta');
+    expect(cta.textContent).toMatch(/Browse Chapter-Wise Mocks/);
+    fireEvent.click(cta);
+    expect(onStartTest).not.toHaveBeenCalled();
+    expect(onOpenExam).toHaveBeenCalledWith(exam.id, 'mock', 'chapter');
+  });
+
+  it('lets a Pass holder start the first available paper when no free starter exists', () => {
+    const onStartTest = vi.fn();
+    const paid = { id: 'paid-set', exam_id: exam.id, content_type: 'block', block_number: 1, is_free: false };
+    render(<MissionCockpit appState={{ ...base, tests: [paid] }} targetExam={exam} hasPass onStartTest={onStartTest} onOpenExam={() => {}} />);
+    fireEvent.click(document.querySelector('.hm-cta'));
+    expect(onStartTest).toHaveBeenCalledWith(paid, 'timed');
+  });
+
   it('with zero content it is honest: no fake numbers, no Strong, CTA browses instead', () => {
     const onOpenExam = vi.fn();
     render(<MissionCockpit appState={base} targetExam={EXAMS[2]} onOpenExam={onOpenExam} onStartTest={() => {}} />);

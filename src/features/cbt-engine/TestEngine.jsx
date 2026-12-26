@@ -27,6 +27,7 @@ import { submitQuestionReport } from '../../data/rankService.js';
 import { StopwatchPill } from './StopwatchPill.jsx';
 import { localizeSubject } from '../../core/chapterHindi.js';
 import { questionKey } from '../../core/progress.js';
+import { getCacheWriteGeneration } from '../../services/cacheGeneration.js';
 
 const RK_SPRINGS = {
   tap: { type: 'spring', stiffness: 520, damping: 32, mass: 0.6 },
@@ -94,6 +95,7 @@ export function TestEngineScreen({
   showToast,
   registerBackHandler,
   onBackDepthChange,
+  canPersist = null,
 }) {
   const { test, mode, resumeData, serverBacked = false } = session;
   const questions = useMemo(() => test.questions || [], [test.questions]);
@@ -149,6 +151,14 @@ export function TestEngineScreen({
   const qEnteredAtRef = useRef(Date.now());
   const lastQIdRef = useRef(questions[resumeData?.currentIndex || 0]?.id);
   const submittedRef = useRef(false);
+  const persistenceGenerationRef = useRef(getCacheWriteGeneration());
+  const canPersistRef = useRef(canPersist);
+  canPersistRef.current = canPersist;
+  const activeSaveRef = useRef(Promise.resolve(true));
+  const persistenceAllowed = useCallback(() => (
+    persistenceGenerationRef.current === getCacheWriteGeneration()
+    && (!canPersistRef.current || canPersistRef.current())
+  ), []);
   const tabSwitchCountRef = useRef(0);
   const desktopPaletteBtnRefs = useRef({});
   const mobilePaletteBtnRefs = useRef({});
@@ -293,22 +303,30 @@ export function TestEngineScreen({
   }, [answers, currentIndex, currentQ, marked, mode, questionTimes, showStartBrief, test.id, test.title, visited]);
 
   const persistActiveSnapshotNow = useCallback(() => {
+    if (!persistenceAllowed()) return null;
     const snapshot = buildActiveSnapshot();
+    if (!persistenceAllowed()) return null;
     try {
       window.localStorage.setItem(ACTIVE_TEST_KEY, JSON.stringify(snapshot));
     } catch {
       // IndexedDB remains the recovery path when localStorage is unavailable.
     }
-    offlineCache.saveActiveTest(snapshot);
+    activeSaveRef.current = Promise.resolve(
+      offlineCache.saveActiveTest(snapshot, persistenceGenerationRef.current),
+    ).catch(() => false);
     return snapshot;
-  }, [buildActiveSnapshot]);
+  }, [buildActiveSnapshot, persistenceAllowed]);
 
   const requestExit = useCallback(() => {
     if (showStartBrief) {
       onExit();
       return;
     }
-    persistActiveSnapshotNow();
+    const snapshot = persistActiveSnapshotNow();
+    if (!snapshot) {
+      onExit();
+      return;
+    }
     setShowExitModal(true);
   }, [onExit, persistActiveSnapshotNow, showStartBrief]);
 
@@ -576,7 +594,7 @@ export function TestEngineScreen({
               type="button"
               onClick={() => { playTick(); requestExit(); }}
               aria-label="Exit test"
-              className="rk-btn-secondary min-h-[40px] px-3 rounded-rk-sm rk-caption font-bold shrink-0"
+              className="rk-btn-secondary min-h-[44px] px-3 rounded-rk-sm rk-caption font-bold shrink-0"
             >
               Exit
             </button>
@@ -592,7 +610,7 @@ export function TestEngineScreen({
               type="button"
               onClick={() => { playTick(); setLang((l) => (l === 'en' ? 'hi' : 'en')); }}
               aria-label={`Switch question language. Current: ${lang === 'en' ? 'English' : 'Hindi'}`}
-              className="rk-btn-secondary min-h-[40px] w-[62px] rounded-rk-sm rk-caption font-bold flex items-center justify-center shrink-0"
+              className="rk-btn-secondary min-h-[44px] w-[62px] rounded-rk-sm rk-caption font-bold flex items-center justify-center shrink-0"
             >
               {lang === 'en' ? 'EN · हिं' : 'हिं · EN'}
             </button>
@@ -600,7 +618,7 @@ export function TestEngineScreen({
               type="button"
               onClick={() => { playTick(); setShowPaletteMobile(true); }}
               aria-label="Open Question Palette"
-              className="lg:hidden rk-btn-secondary min-h-[40px] min-w-[40px] px-2 rounded-rk-sm flex items-center justify-center gap-1 shrink-0"
+              className="lg:hidden rk-btn-secondary min-h-[44px] min-w-[44px] px-2 rounded-rk-sm flex items-center justify-center gap-1 shrink-0"
             >
               <Grid size={15} />
               <span className="font-mono-num text-[11px] font-bold hidden xs:inline">{currentIndex + 1}/{questions.length}</span>
@@ -609,7 +627,7 @@ export function TestEngineScreen({
               <button
                 type="button"
                 onClick={() => { playTick(); requestSubmit(); }}
-                className="rk-btn-primary min-h-[40px] px-3.5 rk-caption shrink-0"
+                className="rk-btn-primary min-h-[44px] px-3.5 rk-caption shrink-0"
               >
                 Submit
               </button>
@@ -618,7 +636,7 @@ export function TestEngineScreen({
               <button
                 type="button"
                 onClick={() => { playTick(); requestSubmit(); }}
-                className="rk-btn-primary min-h-[40px] px-3.5 rk-caption shrink-0"
+                className="rk-btn-primary min-h-[44px] px-3.5 rk-caption shrink-0"
               >
                 Finish
               </button>
@@ -633,7 +651,7 @@ export function TestEngineScreen({
               <button
                 type="button"
                 onClick={() => handleSelectSection('All')}
-                className={`min-h-[36px] px-3 rounded-rk-sm rk-caption font-bold whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                className={`min-h-[44px] px-3 rounded-rk-sm rk-caption font-bold whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
                   activeSection === 'All' ? 'rk-btn-primary' : 'rk-btn-secondary'
                 }`}
               >
@@ -649,7 +667,7 @@ export function TestEngineScreen({
                     key={sec.name}
                     type="button"
                     onClick={() => handleSelectSection(sec.name)}
-                    className={`min-h-[36px] px-3 rounded-rk-sm rk-caption font-bold whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                    className={`min-h-[44px] px-3 rounded-rk-sm rk-caption font-bold whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
                       isActiveSec
                         ? 'rk-btn-primary'
                         : isCurrentHere
@@ -732,7 +750,7 @@ export function TestEngineScreen({
                   type="button"
                   onClick={() => { playTick(); setFontScale((s) => (s === 0.92 ? 1 : s === 1 ? 1.14 : 0.92)); }}
                   aria-label="Cycle question font size"
-                  className="rk-btn-secondary min-h-[36px] min-w-[36px] px-2 rounded-rk-sm font-mono-num rk-caption font-bold"
+                  className="rk-btn-secondary min-h-[44px] min-w-[44px] px-2 rounded-rk-sm font-mono-num rk-caption font-bold"
                 >
                   {fontScale > 1 ? 'A+' : fontScale < 1 ? 'A-' : 'A'}
                 </button>
@@ -740,7 +758,7 @@ export function TestEngineScreen({
                   type="button"
                   onClick={() => { playTick(); onToggleTheme(); }}
                   aria-label="Toggle Light or Dark Theme"
-                  className="rk-btn-secondary min-h-[36px] min-w-[36px] rounded-rk-sm flex items-center justify-center"
+                  className="rk-btn-secondary min-h-[44px] min-w-[44px] rounded-rk-sm flex items-center justify-center"
                 >
                   {isDark ? <Sun size={14} /> : <Moon size={14} />}
                 </button>
@@ -752,7 +770,7 @@ export function TestEngineScreen({
                     showToast(isSavedMistake ? 'Bookmark removed' : 'Bookmarked — saved to Mistake Vault', 'info');
                   }}
                   aria-label={isSavedMistake ? 'Remove bookmark' : 'Bookmark this question'}
-                  className={`min-h-[36px] px-2.5 rounded-rk-sm rk-caption font-bold flex items-center gap-1 ${isSavedMistake ? 'pill-coral' : 'rk-btn-secondary'}`}
+                  className={`min-h-[44px] px-2.5 rounded-rk-sm rk-caption font-bold flex items-center gap-1 ${isSavedMistake ? 'pill-coral' : 'rk-btn-secondary'}`}
                 >
                   <Bookmark size={13} />
                   <span>{isSavedMistake ? 'Bookmarked' : 'Bookmark'}</span>
@@ -761,7 +779,7 @@ export function TestEngineScreen({
                   type="button"
                   onClick={() => { playTick(); setShowReport(true); }}
                   aria-label="Report a typo or error in this question"
-                  className="rk-btn-secondary min-h-[36px] px-2.5 rounded-rk-sm rk-caption font-bold flex items-center gap-1.5"
+                  className="rk-btn-secondary min-h-[44px] min-w-[44px] px-2.5 rounded-rk-sm rk-caption font-bold flex items-center gap-1.5"
                 >
                   <Flag size={13} />
                   <span className="hidden xs:inline">Report</span>
@@ -1082,7 +1100,7 @@ export function TestEngineScreen({
                   type="button"
                   onClick={onExit}
                   aria-label="Close brief"
-                  className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0"
+                  className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0"
                 >
                   <X size={16} />
                 </button>
@@ -1138,7 +1156,7 @@ export function TestEngineScreen({
                 <button
                   type="button"
                   onClick={() => { playTick(); setLang((l) => (l === 'hi' ? 'en' : 'hi')); }}
-                  className="rk-pill-gold px-2.5 py-1 rounded-full text-[10.5px] font-extrabold"
+                  className="rk-pill-gold min-h-[44px] px-3 py-2 rounded-full text-xs font-extrabold inline-flex items-center"
                 >
                   Switch to {lang === 'hi' ? 'English' : 'हिंदी'}
                 </button>
@@ -1197,7 +1215,7 @@ export function TestEngineScreen({
                   type="button"
                   onClick={() => setShowPaletteMobile(false)}
                   aria-label="Close Question Palette"
-                  className="w-10 h-10 rounded-rk-sm rk-btn-secondary flex items-center justify-center"
+                  className="w-11 h-11 rounded-rk-sm rk-btn-secondary flex items-center justify-center"
                 >
                   <X size={16} />
                 </button>
@@ -1208,7 +1226,7 @@ export function TestEngineScreen({
                   <button
                     type="button"
                     onClick={() => handleSelectSection('All')}
-                    className={`min-h-[36px] px-3 rounded-rk-sm rk-caption font-bold whitespace-nowrap shrink-0 ${activeSection === 'All' ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
+                    className={`min-h-[44px] px-3 rounded-rk-sm rk-caption font-bold whitespace-nowrap shrink-0 ${activeSection === 'All' ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
                   >
                     All ({questions.length})
                   </button>
@@ -1217,7 +1235,7 @@ export function TestEngineScreen({
                       key={sec.name}
                       type="button"
                       onClick={() => handleSelectSection(sec.name)}
-                      className={`min-h-[36px] px-3 rounded-rk-sm rk-caption font-bold whitespace-nowrap shrink-0 ${activeSection === sec.name ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
+                      className={`min-h-[44px] px-3 rounded-rk-sm rk-caption font-bold whitespace-nowrap shrink-0 ${activeSection === sec.name ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
                     >
                       {sec.name} ({sec.indices.length})
                     </button>
@@ -1324,8 +1342,15 @@ export function TestEngineScreen({
               <button type="button" onClick={() => setShowExitModal(false)} className="rk-btn-secondary min-h-[48px] px-4 rk-caption font-bold">Continue Test</button>
               <button
                 type="button"
-                onClick={() => {
+                onClick={async () => {
                   const snapshot = persistActiveSnapshotNow();
+                  if (!snapshot) {
+                    setShowExitModal(false);
+                    onExit();
+                    return;
+                  }
+                  await activeSaveRef.current;
+                  if (!persistenceAllowed()) return;
                   setShowExitModal(false);
                   onSaveExit?.(snapshot);
                   if (!onSaveExit) onExit(snapshot);

@@ -212,7 +212,7 @@ export function UltraSpeedBlitzScreen({
           type="button"
           whileTap={{ scale: 0.94 }}
           onClick={onBack}
-          className="rk-btn-secondary min-h-[42px] px-4 rounded-full text-xs font-bold flex items-center gap-1.5"
+          className="rk-btn-secondary min-h-[44px] px-4 rounded-full text-xs font-bold flex items-center gap-1.5"
         >
           <ChevronLeft size={15} />
           <span>Back</span>
@@ -222,7 +222,7 @@ export function UltraSpeedBlitzScreen({
           <button
             type="button"
             onClick={() => setLang((l) => (l === 'en' ? 'hi' : 'en'))}
-            className="rk-btn-secondary h-9 px-3 rounded-full text-xs font-extrabold"
+            className="rk-btn-secondary h-11 px-3 rounded-full text-xs font-extrabold"
           >
             {lang === 'en' ? 'EN · हिंदी' : 'हिंदी · EN'}
           </button>
@@ -553,11 +553,11 @@ export function UltraLeaderboardScreen({
       className="max-w-3xl mx-auto space-y-5 pb-8"
     >
       <div className="flex items-center justify-between gap-2">
-        <m.button type="button" whileTap={{ scale: 0.94 }} onClick={() => { playTick(); onBack(); }} className="rk-btn-secondary min-h-[42px] px-4 rounded-full text-xs font-bold flex items-center gap-1.5">
+        <m.button type="button" whileTap={{ scale: 0.94 }} onClick={() => { playTick(); onBack(); }} className="rk-btn-secondary min-h-[44px] px-4 rounded-full text-xs font-bold flex items-center gap-1.5">
           <ChevronLeft size={15} />
           <span>Back</span>
         </m.button>
-        <m.button type="button" whileTap={{ scale: 0.95 }} onClick={() => { playTick(); onLaunchBlitz(); }} className="rk-btn-primary min-h-[42px] px-4 rounded-full text-xs flex items-center gap-1.5">
+        <m.button type="button" whileTap={{ scale: 0.95 }} onClick={() => { playTick(); onLaunchBlitz(); }} className="rk-btn-primary min-h-[44px] px-4 rounded-full text-xs flex items-center gap-1.5">
           <Zap size={13} />
           <span>Earn XP Now</span>
         </m.button>
@@ -607,7 +607,7 @@ export function UltraLeaderboardScreen({
                     key={sc}
                     type="button"
                     onClick={() => { playTick(); setBoardScope(sc); }}
-                    className={`relative px-3.5 h-8 rounded-full text-xs font-bold transition-colors ${
+                    className={`relative px-3.5 h-11 rounded-full text-xs font-bold transition-colors ${
                       active ? 'text-[#06070B]' : 'text-white/75 hover:text-white'
                     }`}
                   >
@@ -626,7 +626,7 @@ export function UltraLeaderboardScreen({
             <button
               type="button"
               onClick={() => { playTick(); setExamFilter((f) => (f === 'all' ? 'my_exam' : 'all')); }}
-              className="px-3 h-9 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 text-xs font-bold text-white"
+              className="px-3 h-11 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 text-xs font-bold text-white"
             >
               {examFilter === 'all' ? 'All Exams' : targetExam.short || targetExam.name}
             </button>

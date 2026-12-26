@@ -93,6 +93,7 @@ describe('Google Identity Services (GIS) nonce & LoginScreen integration', () =>
     expect(initializeCalls[0].nonce).toMatch(/^[0-9a-f]{64}$/);
     expect(initializeCalls[0].use_fedcm_for_prompt).toBe(true);
     expect(renderButton).toHaveBeenCalledTimes(1);
+    expect(renderButton.mock.calls[0][1]).toMatchObject({ shape: 'rectangular', theme: 'outline' });
     expect(screen.getByTestId('rendered-google-btn')).toBeTruthy();
 
     // Secondary fallback link is rendered and invokes existing OAuth redirect handler.

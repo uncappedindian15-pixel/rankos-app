@@ -10,18 +10,21 @@
  * and is mirrored best-effort into `flashcard_progress` per card flip.
  */
 import { getSupabase } from '../lib/supabase.ts';
-import { idbGet, idbSet } from '../lib/idbCache.ts';
+import { idbGet, idbSet, idbDel } from '../lib/idbCache.ts';
+import { isContentFree, optionalFreeFlag } from '../core/pass.js';
+import { getCacheWriteGeneration } from '../services/cacheGeneration.js';
 
 const PROGRESS_KEY = 'rankvolt_flash_progress_v1';
-// v2: the v1 cache stored an empty list when the table had no rows yet and then
-// served that [] forever, so a published deck never appeared. Empty lists are no
-// longer cached, and a stale list older than the TTL is refetched.
-const DECK_CACHE_VERSION = 'v2';
+// v3: empty lists are never cached, stale lists are refetched, and cache keys
+// are separated by free/Pass access so one student's tier cannot populate another's.
+const DECK_CACHE_VERSION = 'v3';
 const DECK_CACHE_TTL_MS = 15 * 60 * 1000;
-// Explicit deck columns (Wave 2: replaces select('*')). cards_json stays:
-// the study screen reads deck.cards synchronously and decks are cached
-// whole in IndexedDB for offline revision.
+// Explicit deck columns (Wave 2: replaces select('*')). Student reads use
+// metadata first and request cards_json only for decks allowed by the current
+// free/Pass scope. Admin reads retain the full payload for editing.
 const DECK_COLUMNS = 'id,exam_id,slug,title,subject,category,cards_json,is_free,is_published,version';
+const DECK_META_COLUMNS = 'id,exam_id,slug,title,subject,category,is_free,is_published,version,created_at';
+const DECK_PAYLOAD_COLUMNS = 'id,cards_json';
 const DECK_PAGE_SIZE = 200;
 const DECK_MAX_ROWS = 2000;
 
@@ -34,11 +37,40 @@ function usableDeckCache(cached) {
   return cached.data;
 }
 
-function deckCacheKey(examId) {
-  return `flashcard_decks_${examId || 'all'}`;
+function normalizeDeckAccessKey(accessKey) {
+  // Only an explicit elevated tier may receive paid card bodies. Unknown or
+  // malformed values must fail closed to the free tier.
+  return ['pass', 'owner', 'beta', 'free_beta'].includes(String(accessKey || '').toLowerCase())
+    ? 'pass'
+    : 'free';
 }
 
-function mapDeckRow(row) {
+function deckCacheKey(examId, accessKey = 'free', accountKey = '') {
+  const safeAccess = normalizeDeckAccessKey(accessKey);
+  const safeAccount = String(accountKey || '').replace(/[^a-zA-Z0-9_-]/g, '_');
+  return `flashcard_decks_${examId || 'all'}_${safeAccess}${safeAccount ? `_${safeAccount}` : ''}`;
+}
+
+/** Apply the student-facing access rule to both network and cached decks. */
+export function filterDecksForAccess(decks, accessKey = 'free') {
+  const list = (Array.isArray(decks) ? decks : []).filter((deck) => deck?.is_published !== false);
+  if (normalizeDeckAccessKey(accessKey) === 'pass') return list;
+  return list.filter((deck) => {
+    // Never invent a deck number from a filtered array position. Legacy rows
+    // use an explicit number or their slug/title; unknown numbering fails closed.
+    const deckNumber = deck.deck_number || deck.deckNumber || null;
+    const accessCtx = {
+      contentType: 'deck', content_type: 'deck',
+      ...(deckNumber ? { itemNumber: deckNumber, deck_number: deckNumber } : {}),
+    };
+    return isContentFree(deck, accessCtx);
+  });
+}
+
+export function mapDeckRow(row) {
+  const deckNumber = Number.isInteger(row.deck_number)
+    ? row.deck_number
+    : Number.isInteger(row.deckNumber) ? row.deckNumber : null;
   return {
     id: row.id,
     slug: row.slug,
@@ -47,51 +79,118 @@ function mapDeckRow(row) {
     subject: row.subject || null,
     category: row.category || 'formula',
     cards: Array.isArray(row.cards_json) ? row.cards_json : [],
-    is_free: row.is_free === true,
+    // The live table has no deck_number column. Preserve it only when a caller
+    // supplies it; never derive access from a post-RLS array index.
+    ...(deckNumber ? { deck_number: deckNumber } : {}),
+    // Absent metadata must not disable slug/title starter inference.
+    is_free: typeof row.is_free === 'boolean' ? row.is_free : undefined,
     is_published: row.is_published !== false,
     version: row.version ?? 1,
   };
 }
 
 /** Published decks for an exam (IDB-cached). Returns [] when the table is absent. */
-export async function fetchDecks(examId) {
-  const key = deckCacheKey(examId);
+export async function fetchDecks(examId, accessKey = 'free', accountKey = '') {
+  const writeGeneration = getCacheWriteGeneration();
+  const canCommit = () => writeGeneration === getCacheWriteGeneration();
+  if (!canCommit()) return [];
+  const key = deckCacheKey(examId, accessKey, accountKey);
+  let cachedDecks = null;
   try {
-    const fresh = usableDeckCache(await idbGet(key));
-    if (fresh) return fresh;
+    cachedDecks = usableDeckCache(await idbGet(key, writeGeneration, canCommit));
+    if (!canCommit()) return [];
+    if (cachedDecks && filterDecksForAccess(cachedDecks, accessKey).length === 0) {
+      await idbDel(key, writeGeneration);
+      if (!canCommit()) return [];
+      cachedDecks = null;
+    }
   } catch {
-    // cache unavailable — fall through to network
+    // cache unavailable — use the network path below
   }
   const client = getSupabase();
-  if (!client) return [];
+  if (!client) {
+    return cachedDecks ? filterDecksForAccess(cachedDecks, accessKey) : [];
+  }
+
   try {
-    // Range-paged (Wave 2): no silent truncation as deck counts grow.
+    // Revalidate metadata on every online read. A cached free deck must not
+    // remain readable after an admin changes it to paid within the cache TTL.
+    // cards_json is deliberately absent from this query.
     const rowsAll = [];
     for (let from = 0; ; from += DECK_PAGE_SIZE) {
       let query = client
         .from('flashcard_decks')
-        .select(DECK_COLUMNS)
+        .select(DECK_META_COLUMNS)
         .eq('is_published', true)
         .order('created_at', { ascending: true })
         .order('id', { ascending: true });
       if (examId) query = query.eq('exam_id', examId);
       const { data, error } = await query.range(from, from + DECK_PAGE_SIZE - 1);
-      if (error) return []; // table not migrated yet (by design, Phase 2)
+      if (!canCommit()) return [];
+      if (error) return cachedDecks ? filterDecksForAccess(cachedDecks, accessKey) : [];
       rowsAll.push(...(data || []));
       if (!data || data.length < DECK_PAGE_SIZE || rowsAll.length >= DECK_MAX_ROWS) break;
     }
-    const decks = rowsAll.map(mapDeckRow);
-    // Never cache an empty list: that is exactly how a live deck stayed invisible.
-    if (decks.length > 0) {
-      try {
-        await idbSet(key, DECK_CACHE_VERSION, decks);
-      } catch {
-        // best-effort cache
+
+    const metadataDecks = rowsAll.map(mapDeckRow);
+    const accessibleDecks = filterDecksForAccess(metadataDecks, accessKey);
+    const cachedById = new Map((cachedDecks || []).map((deck) => [deck.id, deck]));
+    const cardsById = new Map();
+    const payloadIds = accessibleDecks.filter((deck) => {
+      const cached = cachedById.get(deck.id);
+      return !cached
+        || String(cached.version ?? 1) !== String(deck.version ?? 1)
+        || cached.is_free !== deck.is_free
+        || cached.is_published !== deck.is_published
+        || !Array.isArray(cached.cards);
+    }).map((deck) => deck.id).filter(Boolean);
+
+    if (payloadIds.length > 0) {
+      // Defense in depth while an older database policy is still in place:
+      // only request card bodies for IDs that passed the current access rule.
+      // RLS remains the authoritative enforcement point after migration.
+      const payloadRows = [];
+      for (let from = 0; ; from += DECK_PAGE_SIZE) {
+        const { data, error } = await client
+          .from('flashcard_decks')
+          .select(DECK_PAYLOAD_COLUMNS)
+          .in('id', payloadIds)
+          .eq('is_published', true)
+          .range(from, from + DECK_PAGE_SIZE - 1);
+        if (!canCommit()) return [];
+        if (error) return [];
+        payloadRows.push(...(data || []));
+        if (!data || data.length < DECK_PAGE_SIZE || payloadRows.length >= DECK_MAX_ROWS) break;
       }
+      payloadRows.forEach((row) => {
+        cardsById.set(row.id, Array.isArray(row.cards_json) ? row.cards_json : []);
+      });
     }
-    return decks;
+
+    const payloadIdSet = new Set(payloadIds);
+    const decks = accessibleDecks.map((deck) => {
+      const cached = cachedById.get(deck.id);
+      const reuseCached = cached && !payloadIdSet.has(deck.id);
+      return {
+        ...deck,
+        cards: reuseCached ? cached.cards : (cardsById.get(deck.id) || []),
+      };
+    });
+    if (!canCommit()) return [];
+    try {
+      if (decks.length > 0) {
+        await idbSet(key, DECK_CACHE_VERSION, decks, writeGeneration);
+      } else {
+        // Do not leave an older non-empty cache behind after a successful
+        // empty response (including a free user with only paid decks).
+        await idbDel(key, writeGeneration);
+      }
+    } catch {
+      // best-effort cache
+    }
+    return canCommit() ? decks : [];
   } catch {
-    return [];
+    return canCommit() && cachedDecks ? filterDecksForAccess(cachedDecks, accessKey) : [];
   }
 }
 
@@ -137,7 +236,7 @@ function deckToRow(deck, { bumpVersion = false } = {}) {
     subject: deck.subject || null,
     category: ['formula', 'vocab', 'gk'].includes(deck.category) ? deck.category : 'formula',
     cards_json: Array.isArray(deck.cards) ? deck.cards : [],
-    is_free: deck.is_free === true,
+    ...optionalFreeFlag(deck.is_free),
     is_published: deck.is_published !== false,
     ...(bumpVersion ? { version: (Number(deck.version) || 1) + 1 } : {}),
   };

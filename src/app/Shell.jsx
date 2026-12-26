@@ -55,7 +55,7 @@ export function BrowserEnvBanner({ env, isDark = false }) {
           Open in Chrome or Safari for Google sign-in &amp; full-screen CBT install.
         </span>
       </span>
-      <button type="button" onClick={() => setDismissed(true)} aria-label="Dismiss browser notice" className="shrink-0 opacity-75 hover:opacity-100">
+      <button type="button" onClick={() => setDismissed(true)} aria-label="Dismiss browser notice" className="shrink-0 w-11 h-11 -my-2 rounded-full flex items-center justify-center opacity-75 hover:opacity-100">
         <X size={14} />
       </button>
     </div>
@@ -173,7 +173,7 @@ export function LeftRail({
               />
             )}
             <Icon size={17} strokeWidth={active ? 2.4 : 2} className="relative z-10" />
-            <span className="relative z-10 text-[10px] font-bold tracking-tight">{t.label}</span>
+            <span className="relative z-10 text-[11px] font-bold tracking-tight">{t.label}</span>
             {t.id === 'revise' && mistakesCount > 0 && !active && (
               <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[var(--rk-accent)]" />
             )}
@@ -196,7 +196,7 @@ export function LeftRail({
                 onClick={() => { playTick(); onOpenTool(tool.id); }}
                 title={tool.label}
                 aria-label={tool.label}
-                className={`w-10 h-10 rounded-[14px] flex items-center justify-center border transition-colors ${
+                className={`w-11 h-11 rounded-[14px] flex items-center justify-center border transition-colors ${
                   active
                     ? 'rk-pill-gold border-[var(--rk-gold-border)]'
                     : 'border-transparent text-[var(--rk-muted)] hover:text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'
@@ -214,7 +214,7 @@ export function LeftRail({
               onClick={() => { playChime(); onOpenPass(); }}
               title="Unlock RankVolt Pass"
               aria-label="Unlock RankVolt Pass"
-              className="w-10 h-10 rounded-[14px] flex items-center justify-center shadow-md"
+              className="w-11 h-11 rounded-[14px] flex items-center justify-center shadow-md"
               style={{
                 background: 'linear-gradient(135deg, #F8E2A8 0%, #E6BE73 55%, #C6933A 100%)',
                 color: '#07090F',
@@ -267,8 +267,11 @@ export function TopBar({
   onOpenAvatarPicker,
   canInstall = false,
   onInstallApp,
+  soundMuted,
+  onToggleSound,
 }) {
-  const [muted, setMuted] = useState(() => isSoundMuted());
+  const [localSoundMuted, setLocalSoundMuted] = useState(() => isSoundMuted());
+  const muted = soundMuted ?? localSoundMuted;
   const xp = Number(appState?.xp) || 0;
   const user = appState?.user || {};
   const avatarId = resolveCharacterAvatarId(appState?.avatarId);
@@ -285,8 +288,12 @@ export function TopBar({
   };
 
   const handleToggleSound = () => {
+    if (onToggleSound) {
+      onToggleSound();
+      return;
+    }
     const next = toggleSoundMuted();
-    setMuted(next);
+    setLocalSoundMuted(next);
     if (!next) playChime();
   };
 
@@ -306,7 +313,7 @@ export function TopBar({
             whileTap={{ scale: 0.92 }}
             onClick={() => { playTick(); onOpenDrawer?.(); }}
             aria-label="Open navigation menu"
-            className="w-10 h-10 rounded-[14px] rk-btn-secondary flex items-center justify-center shrink-0"
+            className="w-11 h-11 rounded-[14px] rk-btn-secondary flex items-center justify-center shrink-0"
           >
             <Menu size={18} />
           </m.button>
@@ -316,7 +323,7 @@ export function TopBar({
             whileTap={{ scale: 0.97 }}
             onClick={() => { playTick(); onOpenTargetPicker?.(); }}
             aria-label="Active exam. Tap to change."
-            className="min-h-[40px] pl-1.5 pr-3 py-1 rounded-full border flex items-center gap-2 min-w-0 transition-all"
+            className="min-h-[44px] max-w-[84px] sm:max-w-none pl-1.5 pr-2.5 py-1 rounded-full border flex items-center gap-2 min-w-0 transition-all"
             style={{
               backgroundColor: isDark ? 'rgba(17, 21, 31, 0.92)' : '#FFFFFF',
               borderColor: isDark ? 'rgba(230,190,115,0.32)' : 'rgba(11,18,33,0.12)',
@@ -336,7 +343,7 @@ export function TopBar({
               RANKVOLT
             </span>
             <span className="hidden sm:inline w-px h-3.5 bg-[var(--rk-border-strong)]" />
-            <span className="sm:hidden text-xs font-extrabold text-[var(--rk-ink)] whitespace-nowrap">
+            <span className="sm:hidden text-xs font-extrabold text-[var(--rk-ink)] truncate max-w-[54px]">
               {compactExamName}
             </span>
             <span className="hidden sm:inline text-[13px] font-extrabold text-[var(--rk-ink)] truncate max-w-[200px]">
@@ -355,7 +362,7 @@ export function TopBar({
               onClick={() => { playTick(); onOpenPass?.(); }}
               title={`RankVolt Pass · ${passBadge.headerLabel} · ${passBadge.daysLeftLabel}`}
               aria-label={`RankVolt Pass active, ${passBadge.headerLabel}`}
-              className="hidden sm:inline-flex items-center gap-1 h-9 px-2.5 rounded-full border text-[10px] font-mono-num font-black uppercase tracking-[0.12em] shrink-0"
+              className="hidden sm:inline-flex min-h-[44px] items-center gap-1 px-2.5 rounded-full border text-[10px] font-mono-num font-black uppercase tracking-[0.12em] shrink-0"
               style={{
                 backgroundColor: isDark ? 'rgba(16,185,129,0.16)' : 'rgba(12,148,104,0.10)',
                 borderColor: isDark ? 'rgba(52,211,153,0.42)' : 'rgba(12,148,104,0.32)',
@@ -376,7 +383,7 @@ export function TopBar({
               whileTap={{ scale: 0.94 }}
               onClick={() => { playTick(); onOpenLeaderboard(); }}
               title="Open Weekly Rankers Leaderboard"
-              className="hidden md:inline-flex items-center gap-1.5 h-9 px-3 rounded-full rk-pill-gold text-xs font-mono-num font-extrabold"
+              className="hidden lg:inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-full rk-pill-gold text-xs font-mono-num font-extrabold"
             >
               <Trophy size={12} />
               <span>{xp.toLocaleString('en-IN')} XP</span>
@@ -390,7 +397,7 @@ export function TopBar({
               onClick={() => { playTick(); onOpenSearch(); }}
               aria-label="Search exams, chapters and tools"
               title="Quick search (Ctrl+K)"
-              className="h-9 px-2.5 sm:px-3 rounded-full rk-btn-secondary flex items-center gap-1.5 text-xs font-bold"
+              className="h-11 min-w-[44px] px-2.5 sm:px-3 rounded-full rk-btn-secondary flex items-center justify-center gap-1.5 text-xs font-bold"
             >
               <Search size={14} />
               <span className="hidden lg:inline text-[11px] text-[var(--rk-muted)]">⌘K</span>
@@ -403,7 +410,7 @@ export function TopBar({
             onClick={handleToggleSound}
             aria-label={muted ? 'Unmute tactile sound' : 'Mute tactile sound'}
             title={muted ? 'Sound muted' : 'Tactile sound on'}
-            className="hidden sm:flex w-9 h-9 rounded-full rk-btn-secondary items-center justify-center"
+            className="hidden sm:flex w-11 h-11 rounded-full rk-btn-secondary items-center justify-center shrink-0"
           >
             {muted ? <VolumeX size={14} className="text-[var(--rk-muted)]" /> : <Volume2 size={14} className="text-[var(--rk-accent)]" />}
           </m.button>
@@ -414,7 +421,7 @@ export function TopBar({
             onClick={() => { playTick(); onToggleUiLang?.(); }}
             aria-label={uiLang === 'hi' ? 'Study content in Hindi — switch to English' : 'Study content in English — switch to Hindi'}
             title="Study content language (Chapters, Questions, Solutions, Notes & Flashcards)"
-            className={`h-9 px-2.5 rounded-full text-[11px] font-extrabold tracking-wide inline-flex items-center gap-1 border transition-all ${
+            className={`hidden lg:inline-flex h-11 min-w-[44px] px-2.5 rounded-full text-[11px] font-extrabold tracking-wide items-center justify-center gap-1 border transition-all ${
               uiLang === 'hi' ? 'rk-pill-gold' : 'rk-btn-secondary'
             }`}
           >
@@ -428,7 +435,7 @@ export function TopBar({
             whileTap={{ scale: 0.92 }}
             onClick={() => { playTick(); onToggleTheme?.(); }}
             aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="w-9 h-9 rounded-full rk-btn-secondary flex items-center justify-center"
+            className="w-11 h-11 rounded-full rk-btn-secondary flex items-center justify-center"
           >
             {isDark ? <Sun size={15} className="text-[#E6BE73]" /> : <Moon size={15} className="text-[#2557F5]" />}
           </m.button>
@@ -440,10 +447,10 @@ export function TopBar({
               onClick={() => { playTick(); onInstallApp(); }}
               title="Install RankVolt App"
               aria-label="Install RankVolt App"
-              className="flex min-w-[36px] h-9 px-2.5 rounded-full rk-pill-gold items-center justify-center gap-1.5 border"
+              className="hidden lg:flex min-w-[44px] h-11 px-2.5 rounded-full rk-pill-gold items-center justify-center gap-1.5 border"
             >
               <Download size={14} />
-              <span className="hidden sm:inline text-[11px] font-extrabold">Install</span>
+              <span className="hidden xl:inline text-[11px] font-extrabold">Install</span>
             </m.button>
           )}
 
@@ -454,7 +461,7 @@ export function TopBar({
               onClick={() => { playTick(); onToggleAdmin(); }}
               title="Owner Admin Studio"
               aria-label="Owner Admin Studio"
-              className={`w-9 h-9 rounded-full flex items-center justify-center border ${
+              className={`hidden lg:flex w-11 h-11 rounded-full items-center justify-center border ${
                 isAdminMode ? 'rk-btn-primary' : 'rk-pill-gold'
               }`}
             >
@@ -468,13 +475,13 @@ export function TopBar({
             onClick={handleAvatarClick}
             aria-label="Open full profile"
             title={`${displayName} · Open Profile & Stats`}
-            className="w-10 h-10 aspect-square rounded-full p-0 overflow-hidden shrink-0 flex items-center justify-center bg-transparent border-0"
+            className="w-11 h-11 aspect-square rounded-full p-0 overflow-hidden shrink-0 flex items-center justify-center bg-transparent border-0"
             style={{ boxShadow: 'none' }}
           >
             <CharacterAvatar
               avatarId={avatarId}
               name={displayName}
-              size={40}
+              size={44}
             />
           </m.button>
         </div>
@@ -541,7 +548,7 @@ export function MobileDock({
             <span className="absolute -top-1 -right-1.5 w-2 h-2 rounded-full bg-[var(--rk-accent)]" />
           )}
         </m.span>
-        <span className="text-[11px] font-extrabold tracking-tight leading-none">{t.label}</span>
+        <span className="text-xs font-extrabold tracking-tight leading-none">{t.label}</span>
       </m.button>
     );
   };
@@ -581,7 +588,7 @@ export function MobileDock({
                 className="absolute inset-[-3px] rounded-full border-2 border-[#E6BE73] pointer-events-none"
               />
               <Crown size={20} strokeWidth={2.5} className="relative z-10 -mb-0.5" />
-              <span className="relative z-10 text-[8.5px] font-mono-num font-black tracking-[0.16em] uppercase leading-none mt-0.5">
+              <span className="relative z-10 text-[10px] font-mono-num font-black tracking-[0.12em] uppercase leading-none mt-0.5">
                 PASS
               </span>
             </m.button>
@@ -791,7 +798,7 @@ export function ResumeSheet({
                 type="button"
                 onClick={onClose}
                 aria-label="Close quick launch"
-                className="rk-btn-secondary w-8 h-8 rounded-full flex items-center justify-center"
+                className="rk-btn-secondary w-11 h-11 rounded-full flex items-center justify-center"
               >
                 <X size={14} />
               </button>
@@ -823,7 +830,7 @@ export function ResumeSheet({
                       type="button"
                       whileTap={{ scale: 0.96 }}
                       onClick={() => { playChime(); onClose?.(); resumeFn?.(); }}
-                      className="flex-1 min-h-[42px] rounded-full text-xs font-extrabold flex items-center justify-center gap-1.5"
+                      className="flex-1 min-h-[44px] rounded-full text-xs font-extrabold flex items-center justify-center gap-1.5"
                       style={{ backgroundColor: '#E6BE73', color: '#07090F' }}
                     >
                       <Play size={13} />
@@ -833,7 +840,7 @@ export function ResumeSheet({
                       <button
                         type="button"
                         onClick={() => { playSoftTap(); onDiscard(); }}
-                        className="min-h-[42px] px-3.5 rounded-full text-xs font-bold border border-white/20 text-white/80 hover:text-white"
+                        className="min-h-[44px] px-3.5 rounded-full text-xs font-bold border border-white/20 text-white/80 hover:text-white"
                       >
                         Discard
                       </button>
@@ -960,7 +967,7 @@ export function InstallSheet({ open, isIOS, isIos, hasPrompt, isDark = false, on
                   type="button"
                   onClick={() => { playTick(); closeFn?.(); }}
                   aria-label="Close install dialog"
-                  className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0 transition-colors"
+                  className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0 transition-colors"
                 >
                   <X size={14} />
                 </button>
@@ -1003,7 +1010,7 @@ export function InstallSheet({ open, isIOS, isIos, hasPrompt, isDark = false, on
                   <button
                     type="button"
                     onClick={() => { playTick(); closeFn?.(); }}
-                    className="w-full min-h-[38px] rounded-full text-xs font-extrabold bg-white/15 hover:bg-white/22 text-white transition-colors"
+                    className="w-full min-h-[44px] rounded-full text-xs font-extrabold bg-white/15 hover:bg-white/22 text-white transition-colors"
                   >
                     Got it
                   </button>

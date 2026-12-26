@@ -179,7 +179,7 @@ export function UltraAvatarShowcaseModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close Avatar Showcase"
-                className="relative z-10 w-9 h-9 rounded-full bg-white/12 hover:bg-white/22 text-white flex items-center justify-center shrink-0 self-start"
+                className="relative z-10 w-11 h-11 rounded-full bg-white/12 hover:bg-white/22 text-white flex items-center justify-center shrink-0 self-start"
               >
                 <X size={16} />
               </button>
@@ -246,7 +246,7 @@ export function UltraAvatarShowcaseModal({
                   playChime();
                   onSelect(previewId);
                 }}
-                className="rk-btn-primary h-10 px-5 text-xs flex items-center gap-1.5 shrink-0"
+                className="rk-btn-primary h-11 px-5 text-xs flex items-center gap-1.5 shrink-0"
               >
                 <CheckCircle2 size={14} />
                 <span>{previewId === currentAvatarId ? 'Done' : 'Equip Character'}</span>
@@ -309,7 +309,7 @@ export function UltraTargetExamModal({ open, exams = [], targetExamId, isDark, o
                   <p className="text-[11px] text-[var(--rk-muted)]">Personalizes your Dashboard, Admit Pass &amp; Queue</p>
                 </div>
               </div>
-              <button type="button" onClick={onClose} className="rk-btn-secondary w-8 h-8 rounded-full flex items-center justify-center">
+              <button type="button" onClick={onClose} className="rk-btn-secondary w-11 h-11 rounded-full flex items-center justify-center">
                 <X size={14} />
               </button>
             </div>
@@ -404,13 +404,13 @@ export function UltraConfirmModal({ dialog, isDark, onCancel }) {
               </div>
             </div>
             <div className="flex justify-end gap-2.5 pt-1">
-              <button type="button" onClick={onCancel} className="rk-btn-secondary min-h-[42px] px-4 rounded-full text-xs font-bold">
+              <button type="button" onClick={onCancel} className="rk-btn-secondary min-h-[44px] px-4 rounded-full text-xs font-bold">
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={() => { playTick(); dialog.onConfirm(); }}
-                className={`min-h-[42px] px-5 rounded-full text-xs font-bold ${
+                className={`min-h-[44px] px-5 rounded-full text-xs font-bold ${
                   dialog.danger ? 'bg-[var(--rk-danger)] text-white hover:brightness-110' : 'rk-btn-primary'
                 }`}
               >

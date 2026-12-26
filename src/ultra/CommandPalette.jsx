@@ -229,7 +229,7 @@ export function UltraCommandPalette({
                 type="button"
                 onClick={onClose}
                 aria-label="Close Command Palette"
-                className="rk-btn-secondary w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+                className="rk-btn-secondary w-11 h-11 rounded-full flex items-center justify-center shrink-0"
               >
                 <X size={14} />
               </button>

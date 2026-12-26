@@ -120,7 +120,7 @@ export function PartnerStudioScreen({ onBack, showToast }) {
         <button
           type="button"
           onClick={() => { playTick(); onBack?.(); }}
-          className="rk-btn-secondary min-h-[40px] rounded-full px-4 text-xs font-extrabold inline-flex items-center gap-1.5"
+          className="rk-btn-secondary min-h-[44px] rounded-full px-4 text-xs font-extrabold inline-flex items-center gap-1.5"
         >
           <ArrowLeft size={14} /> Back
         </button>
@@ -130,7 +130,7 @@ export function PartnerStudioScreen({ onBack, showToast }) {
             disabled={loading}
             onClick={() => { playTick(); void loadPartnerData(); }}
             aria-label="Refresh partner stats"
-            className="rk-btn-secondary w-9 h-9 rounded-full inline-flex items-center justify-center disabled:opacity-50"
+            className="rk-btn-secondary w-11 h-11 rounded-full inline-flex items-center justify-center disabled:opacity-50"
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           </button>
@@ -154,7 +154,7 @@ export function PartnerStudioScreen({ onBack, showToast }) {
               ? 'This dashboard is reserved for approved YouTube Creators & Telegram Channel Admins.'
               : error}
           </p>
-          <button type="button" onClick={() => onBack?.()} className="rk-btn-primary px-5 min-h-[40px] text-xs font-extrabold">
+          <button type="button" onClick={() => onBack?.()} className="rk-btn-primary px-5 min-h-[44px] text-xs font-extrabold">
             Return to Dashboard
           </button>
         </div>
@@ -208,7 +208,7 @@ export function PartnerStudioScreen({ onBack, showToast }) {
                     <button
                       type="button"
                       onClick={() => { void copyValue(trackingLink, 'link', 'Partner tracking link copied!'); }}
-                      className="px-3 min-h-[34px] rounded-full text-[11px] font-extrabold bg-[#E6BE73] text-[#07090F] inline-flex items-center gap-1 shrink-0"
+                      className="px-3 min-h-[44px] rounded-full text-[11px] font-extrabold bg-[#E6BE73] text-[#07090F] inline-flex items-center gap-1 shrink-0"
                     >
                       {copiedKey === 'link' ? <Check size={12} /> : <Copy size={12} />}
                       <span>{copiedKey === 'link' ? 'Copied' : 'Copy Link'}</span>
@@ -391,7 +391,7 @@ export function PartnerStudioScreen({ onBack, showToast }) {
               <button
                 type="submit"
                 disabled={savingUpi}
-                className="rk-btn-primary w-full min-h-[42px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-2 disabled:opacity-50"
+                className="rk-btn-primary w-full min-h-[44px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {savingUpi ? <Loader2 size={14} className="animate-spin" /> : <ShieldCheck size={14} />}
                 <span>{savingUpi ? 'Saving UPI ID…' : 'Save Payout UPI ID'}</span>

@@ -253,7 +253,7 @@ export function PartnersAdminPanel({ showToast }) {
             type="button"
             disabled={loading}
             onClick={() => { playTick(); void loadPartners(); }}
-            className="rk-btn-secondary min-h-[36px] px-3 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5"
+            className="rk-btn-secondary min-h-[44px] px-3 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5"
           >
             <RefreshCw size={12} className={loading ? 'animate-spin' : ''} /> Refresh
           </button>
@@ -331,7 +331,7 @@ export function PartnersAdminPanel({ showToast }) {
                           <button
                             type="button"
                             onClick={() => { void copyPartnerLink(p); }}
-                            className="rk-btn-secondary min-h-[32px] px-2.5 rounded-full text-[10.5px] font-extrabold inline-flex items-center gap-1"
+                            className="rk-btn-secondary min-h-[44px] px-2.5 rounded-full text-[10.5px] font-extrabold inline-flex items-center gap-1"
                           >
                             {copiedId === p.id ? <Check size={11} /> : <Copy size={11} />} Link
                           </button>
@@ -339,7 +339,7 @@ export function PartnersAdminPanel({ showToast }) {
                             type="button"
                             disabled={togglingId === p.id}
                             onClick={() => { void handleToggle(p); }}
-                            className={`min-h-[32px] px-3 rounded-full text-[10.5px] font-extrabold inline-flex items-center gap-1 border ${
+                            className={`min-h-[44px] px-3 rounded-full text-[10.5px] font-extrabold inline-flex items-center gap-1 border ${
                               p.is_active
                                 ? 'pill-mint border-emerald-500/35'
                                 : 'bg-[var(--rk-surface-2)] text-[var(--rk-muted)] border-[var(--rk-border)]'

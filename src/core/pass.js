@@ -43,6 +43,11 @@ function chapterNumberOf(item, context = {}) {
 }
 
 /** Content-specific starter access; an explicit Admin is_free boolean wins. */
+/** Only write an access flag when the caller actually supplied one. */
+export function optionalFreeFlag(value) {
+  return typeof value === 'boolean' ? { is_free: value } : {};
+}
+
 export function isContentFree(item, context = {}) {
   if (!item || typeof item !== 'object') return false;
   if (typeof item.is_free === 'boolean') return item.is_free;
@@ -112,10 +117,10 @@ export function subscriptionState(subscription, nowMs = Date.now()) {
  * Resolve whether a piece of content opens for a user.
  * → { unlocked, reason: 'owner'|'beta'|'free'|'pass'|'locked' }
  */
-export function resolveAccess({ mode = 'free_beta', isOwner = false, test = null, subscription = null, nowMs = Date.now() } = {}) {
+export function resolveAccess({ mode = 'free_beta', isOwner = false, test = null, subscription = null, context = {}, nowMs = Date.now() } = {}) {
   if (isOwner) return { unlocked: true, reason: 'owner' };
   if (normalizeMode(mode) === 'free_beta') return { unlocked: true, reason: 'beta' };
-  if (isContentFree(test)) return { unlocked: true, reason: 'free' };
+  if (isContentFree(test, context)) return { unlocked: true, reason: 'free' };
   if (subscriptionState(subscription, nowMs).status === 'active') return { unlocked: true, reason: 'pass' };
   return { unlocked: false, reason: 'locked' };
 }

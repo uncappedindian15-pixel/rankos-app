@@ -384,7 +384,7 @@ export function ProfileScreen({
               type="button"
               whileTap={{ scale: 0.96 }}
               onClick={() => handleCheckout('pass_3m')}
-              className="min-h-[40px] px-4 rounded-full text-xs font-extrabold shadow-lg"
+              className="min-h-[44px] px-4 rounded-full text-xs font-extrabold shadow-lg"
               style={{
                 background: 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)',
                 color: '#07090F',
@@ -410,7 +410,7 @@ export function ProfileScreen({
             <button
               type="button"
               onClick={() => { playTick(); onOpenPass(); }}
-              className="min-h-[38px] px-4 rounded-full text-xs font-extrabold bg-white/10 text-white border border-white/20 hover:bg-white/15 transition-colors"
+              className="min-h-[44px] px-4 rounded-full text-xs font-extrabold bg-white/10 text-white border border-white/20 hover:bg-white/15 transition-colors"
             >
               View Pass poster &amp; plans
             </button>
@@ -419,7 +419,7 @@ export function ProfileScreen({
             <button
               type="button"
               onClick={() => { playTick(); onOpenAvatarPicker(); }}
-              className="min-h-[38px] px-4 rounded-full text-xs font-bold bg-white/5 text-[#FAEAAC] border border-[#E6BE73]/30 hover:bg-white/10 transition-colors"
+              className="min-h-[44px] px-4 rounded-full text-xs font-bold bg-white/5 text-[#FAEAAC] border border-[#E6BE73]/30 hover:bg-white/10 transition-colors"
             >
               Switch 3D Character Avatar
             </button>
@@ -439,6 +439,7 @@ export function ProfileScreen({
           isDark={isDark}
           onLaunchWeakDrill={onLaunchWeakDrill}
           onViewAttempt={onViewAttempt}
+          onPracticeSubject={onLaunchWeakDrill}
         />
       </m.section>
 
@@ -463,7 +464,7 @@ export function ProfileScreen({
             <button
               type="button"
               onClick={() => { playTick(); onOpenLeaderboard(); }}
-              className="rk-btn-secondary h-8 px-3.5 rounded-full text-[11px] font-bold"
+              className="rk-btn-secondary min-h-[44px] px-3.5 rounded-full text-xs font-bold"
             >
               Open 3D Podium
             </button>
@@ -566,13 +567,13 @@ export function ProfileScreen({
          ============================================================ */}
       <m.section variants={BENTO_ITEM} className="rk-surface divide-y divide-[var(--rk-border)] overflow-hidden">
         <SettingRow icon={Target} title="Target Exam" sub={targetExam?.fullName || 'Choose active officer exam'}>
-          <button type="button" onClick={() => { playTick(); onOpenTargetPicker?.(); }} className="rk-btn-secondary h-9 px-3.5 rounded-full text-xs font-bold">
+          <button type="button" onClick={() => { playTick(); onOpenTargetPicker?.(); }} className="rk-btn-secondary min-h-[44px] px-3.5 rounded-full text-xs font-bold">
             Change
           </button>
         </SettingRow>
 
         <SettingRow icon={isDark ? Sun : Moon} title="Appearance" sub={isDark ? 'NOVA Obsidian Dark' : 'Platinum Sapphire Light'}>
-          <button type="button" onClick={() => { playTick(); onToggleTheme?.(); }} className="rk-btn-secondary h-9 px-3.5 rounded-full text-xs font-bold">
+          <button type="button" onClick={() => { playTick(); onToggleTheme?.(); }} className="rk-btn-secondary min-h-[44px] px-3.5 rounded-full text-xs font-bold">
             {isDark ? 'Light' : 'Dark'}
           </button>
         </SettingRow>
@@ -582,7 +583,7 @@ export function ProfileScreen({
           title="Study Content Language"
           sub={uiLang === 'hi' ? 'हिंदी · Chapters, Questions, Notes & Flashcards' : 'English · Chapters, Questions, Notes & Flashcards'}
         >
-          <button type="button" onClick={() => { playTick(); onToggleUiLang?.(); }} className="rk-btn-secondary h-9 px-3.5 rounded-full text-xs font-bold">
+          <button type="button" onClick={() => { playTick(); onToggleUiLang?.(); }} className="rk-btn-secondary min-h-[44px] px-3.5 rounded-full text-xs font-bold">
             {uiLang === 'hi' ? 'Switch EN' : 'हिंदी'}
           </button>
         </SettingRow>
@@ -595,21 +596,21 @@ export function ProfileScreen({
               setMuted(next);
               if (!next) playChime();
             }}
-            className="rk-btn-secondary h-9 px-3.5 rounded-full text-xs font-bold"
+            className="rk-btn-secondary min-h-[44px] px-3.5 rounded-full text-xs font-bold"
           >
             {muted ? 'Unmute' : 'On'}
           </button>
         </SettingRow>
 
         <SettingRow icon={Zap} title="Lite Performance Mode" sub={liteMode ? 'Reduced motion & effects active' : 'Full glass & 3D specular effects'}>
-          <button type="button" onClick={() => { playTick(); onToggleLiteMode?.(); }} className="rk-btn-secondary h-9 px-3.5 rounded-full text-xs font-bold">
+          <button type="button" onClick={() => { playTick(); onToggleLiteMode?.(); }} className="rk-btn-secondary min-h-[44px] px-3.5 rounded-full text-xs font-bold">
             {liteMode ? 'On' : 'Off'}
           </button>
         </SettingRow>
 
         {onExportMyData && (
           <SettingRow icon={FileJson} title="Export My Data (DPDP)" sub="Download attempts, vault & profile as JSON">
-            <button type="button" onClick={() => { playTick(); onExportMyData(); }} className="rk-btn-secondary h-9 px-3.5 rounded-full text-xs font-bold">
+            <button type="button" onClick={() => { playTick(); onExportMyData(); }} className="rk-btn-secondary min-h-[44px] px-3.5 rounded-full text-xs font-bold">
               Export
             </button>
           </SettingRow>
@@ -617,14 +618,14 @@ export function ProfileScreen({
 
         {onResetProgress && (
           <SettingRow icon={RotateCcw} title="Reset Local Progress" sub="Clears local attempts & streak cache">
-            <button type="button" onClick={() => { playTick(); onResetProgress(); }} className="rk-btn-secondary h-9 px-3.5 rounded-full text-xs font-bold">
+            <button type="button" onClick={() => { playTick(); onResetProgress(); }} className="rk-btn-secondary min-h-[44px] px-3.5 rounded-full text-xs font-bold">
               Reset
             </button>
           </SettingRow>
         )}
 
         <SettingRow icon={LogOut} title="Sign Out" sub={user.email || 'Signed in with Google'}>
-          <button type="button" onClick={() => { playTick(); onSignOut?.(); }} className="rk-btn-secondary h-9 px-3.5 rounded-full text-xs font-bold">
+          <button type="button" onClick={() => { playTick(); onSignOut?.(); }} className="rk-btn-secondary min-h-[44px] px-3.5 rounded-full text-xs font-bold">
             Sign Out
           </button>
         </SettingRow>
@@ -634,7 +635,7 @@ export function ProfileScreen({
             <button
               type="button"
               onClick={() => { playTick(); onDeleteAccount(); }}
-              className="h-9 px-3.5 rounded-full text-xs font-bold bg-[var(--rk-danger-soft)] text-[var(--rk-danger-ink)] border border-[var(--rk-danger-border)]"
+              className="min-h-[44px] px-3.5 rounded-full text-xs font-bold bg-[var(--rk-danger-soft)] text-[var(--rk-danger-ink)] border border-[var(--rk-danger-border)]"
             >
               Delete
             </button>

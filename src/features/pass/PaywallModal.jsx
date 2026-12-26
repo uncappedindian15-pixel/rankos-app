@@ -115,7 +115,7 @@ export function PaywallModal({
                 type="button"
                 onClick={() => { playTick(); onClose?.(); }}
                 aria-label="Close"
-                className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-white/10 text-white hover:bg-white/15 border border-white/15"
+                className="w-11 h-11 rounded-full flex items-center justify-center shrink-0 bg-white/10 text-white hover:bg-white/15 border border-white/15"
               >
                 <X size={17} />
               </button>
@@ -150,7 +150,7 @@ export function PaywallModal({
             <button
               type="button"
               onClick={() => { playTick(); setShowTaste((shown) => !shown); }}
-              className="w-full min-h-[42px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-2 bg-white/10 text-white border border-white/15 hover:bg-white/15 transition-colors"
+              className="w-full min-h-[44px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-2 bg-white/10 text-white border border-white/15 hover:bg-white/15 transition-colors"
             >
               <Eye size={15} /> {showTaste ? 'Hide free preview' : 'Taste this content first'}
             </button>
@@ -254,7 +254,7 @@ export function PaywallModal({
                     type="button"
                     onClick={() => { void copyUpi(); }}
                     aria-label="Copy UPI ID"
-                    className="min-h-[40px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 bg-[#2557F5] text-white"
+                    className="min-h-[44px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 bg-[#2557F5] text-white"
                   >
                     {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />} {copied ? 'Copied' : 'Copy'}
                   </button>

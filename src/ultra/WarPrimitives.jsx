@@ -183,7 +183,7 @@ export function RankosPrimeMetalCard({
           <button
             type="button"
             onClick={() => { playChime(); onOpenPass ? onOpenPass() : onAction?.('pass'); }}
-            className="px-2.5 py-1 rounded-full text-[9.5px] font-mono-num font-extrabold uppercase tracking-[0.14em] border shrink-0 transition-transform active:scale-95"
+            className="min-h-[44px] min-w-[44px] px-3 py-2 rounded-full text-[10px] font-mono-num font-extrabold uppercase tracking-[0.14em] border shrink-0 transition-transform active:scale-95"
             style={
               hasPass
                 ? { backgroundColor: 'rgba(16,185,129,0.14)', borderColor: 'rgba(52,211,153,0.42)', color: '#A7F3D0' }
@@ -223,7 +223,7 @@ export function RankosPrimeMetalCard({
               whileTap={{ scale: 0.95 }}
               transition={ULTRA_SPRINGS.tap}
               onClick={() => { playChime(); onOpenPass ? onOpenPass() : onAction?.('pass'); }}
-              className="min-h-[38px] px-4 rounded-full text-[11.5px] font-extrabold inline-flex items-center gap-1.5 shrink-0 shadow-lg"
+              className="min-h-[44px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 shadow-lg"
               style={{
                 background: 'linear-gradient(135deg, #FFF0C2 0%, #E6BE73 100%)',
                 color: '#07090F',

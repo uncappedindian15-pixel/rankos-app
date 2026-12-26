@@ -7,75 +7,73 @@ import { idbGet, idbSet, idbDel, idbClearAll, getCatalogManifest as readManifest
 
 export const ACTIVE_TEST_KEY = 'rankvolt_active_test_v1';
 
-async function safeGet(key) {
+async function safeGet(key, expectedGeneration = null, isCurrent = null) {
   try {
-    const entry = await idbGet(key);
+    const entry = await idbGet(key, expectedGeneration, isCurrent);
     return entry?.data ?? null;
   } catch {
     return null;
   }
 }
 
-async function safeSet(key, value) {
+async function safeSet(key, value, expectedGeneration = null) {
   try {
-    return await idbSet(key, 'v1', value);
+    return await idbSet(key, 'v1', value, expectedGeneration);
   } catch {
     return false;
   }
 }
 
 export const offlineCache = {
-  async saveActiveTest(snapshot) {
+  async saveActiveTest(snapshot, expectedGeneration = null) {
     if (!snapshot || typeof snapshot !== 'object') return false;
-    return safeSet('active_test', snapshot);
+    return safeSet('active_test', snapshot, expectedGeneration);
   },
-  async getActiveTest() {
-    return safeGet('active_test');
+  async getActiveTest(expectedGeneration = null, isCurrent = null) {
+    return safeGet('active_test', expectedGeneration, isCurrent);
   },
-  async clearActiveTest() {
+  async clearActiveTest(expectedGeneration = null, isCurrent = null) {
     try {
-      await idbDel('active_test');
-      return true;
+      return await idbDel('active_test', expectedGeneration, isCurrent);
     } catch {
       return false;
     }
   },
 
-  async saveMistakeVault(mistakes) {
-    return safeSet('mistake_vault', Array.isArray(mistakes) ? mistakes : []);
+  async saveMistakeVault(mistakes, expectedGeneration = null) {
+    return safeSet('mistake_vault', Array.isArray(mistakes) ? mistakes : [], expectedGeneration);
   },
-  async getMistakeVault() {
-    return safeGet('mistake_vault');
+  async getMistakeVault(expectedGeneration = null, isCurrent = null) {
+    return safeGet('mistake_vault', expectedGeneration, isCurrent);
   },
-  async clearMistakeVault() {
+  async clearMistakeVault(expectedGeneration = null, isCurrent = null) {
     try {
-      await idbDel('mistake_vault');
-      return true;
+      return await idbDel('mistake_vault', expectedGeneration, isCurrent);
     } catch {
       return false;
     }
   },
 
   // Long-lived catalog manifest (first paint / offline shell).
-  async getCatalogManifest() {
+  async getCatalogManifest(scope = null, expectedGeneration = null, isCurrent = null) {
     try {
-      return await readManifest();
+      return await readManifest(scope, expectedGeneration, isCurrent);
     } catch {
       return null;
     }
   },
-  async saveCatalogManifest(manifest) {
+  async saveCatalogManifest(manifest, scope = null, expectedGeneration = null) {
     try {
-      return await writeManifest(manifest);
+      return await writeManifest(manifest, scope, expectedGeneration);
     } catch {
       return false;
     }
   },
 
   // Settings → Clear Offline Cache (everything RankVolt has cached offline).
-  async clearAll() {
+  async clearAll(isCurrent = null) {
     try {
-      return await idbClearAll();
+      return await idbClearAll(isCurrent);
     } catch {
       return 0;
     }
