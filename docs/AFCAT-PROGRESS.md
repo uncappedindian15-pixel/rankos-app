@@ -83,7 +83,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 55 | Paper Folding & Cutting | paper-folding-and-cutting | - | - | - | - | - | - |
 | 56 | Rotated Figures, Cubes & Dice | rotated-figures-cubes-and-dice | live | live | - | - | live | - |
 | 57 | Dot Situation | dot-situation | live | live | - | - | live | - |
-| 58 | Figure Counting | figure-counting | draft | - | - | - | - | - |
+| 58 | Figure Counting | figure-counting | draft | draft | - | - | - | - |
 
 ## Mocks and pattern papers
 
