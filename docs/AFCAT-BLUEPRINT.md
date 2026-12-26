@@ -99,28 +99,29 @@ prediction.
 
 ## 6. Targets
 
-Every chapter gets 4 sets of 20: Set 1 Foundation, Set 2 Exam Level, Set 3 Speed & Application, Set 4 Trap & Concept
-Check (owner's decision, 2026-12-23). Total 232 sets, 4,640 questions.
+Current generation phase (owner decision, 2026-12-25): every chapter gets 2 sets of 20 for future content:
+Set 1 Foundation and Set 2 Exam Level. Sets 3 Speed & Application and Set 4 Trap & Concept Check are temporarily
+deferred. The earlier 4-set plan is superseded for future generation only; existing Set 3-4 content in Supabase and
+the tracker is preserved. Current phase target: **116 sets, 2,320 questions**.
 
 | Pass | Content | Sets | Questions |
 |---|---|---|---|
 | 1st | Tier A, Set 1-2 (19 chapters) | 38 | 760 |
 | 2nd | Tier B, Set 1-2 (22 chapters) | 44 | 880 |
-| 3rd | Tier A, Set 3-4 | 38 | 760 |
-| 4th | Tier B, Set 3-4 | 44 | 880 |
-| 5th | Tier C and S, Set 1-2 (17 chapters) | 34 | 680 |
-| 6th | Tier C and S, Set 3-4 | 34 | 680 |
+| 3rd | Tier C, Set 1-2 (8 chapters) | 16 | 320 |
+| 4th | Tier S, Set 1-2 (9 chapters) | 18 | 360 |
 
-This order covers every important chapter before 31 Jan first, then adds depth.
+This order covers Set 1-2 for every chapter before any deferred Set 3-4 work is reconsidered. Deferred Sets 3-4
+would add 116 sets / 2,320 questions only if the owner re-enables them.
 
 | Other content | Target | When |
 |---|---|---|
-| Full mocks | 5 × 100 Q | offered to the owner after the 1st pass (2) and the 2nd pass (3) |
+| Full mocks | 5 × 100 Q | offered to the owner after the current Set 1-2 phase or on request |
 | Notes | tier A and B chapters (41) | on `afcat notes`, tier A first |
 | Flashcards | vocabulary, one-word, idioms, General Awareness of tier A and B, formula chapters | on `afcat cards` |
 | PYQ | 0 copied papers. Mocks follow the 2026 pattern; a sourced paper only if the owner supplies one we may reuse | - |
 
-- Two sets of a chapter are written together; before Set 3-4 the stored Set 1-2 are read again, so nothing repeats.
+- Set 1 and Set 2 are written together. Sets 3-4 remain deferred; if they are re-enabled later, read the stored Set 1-2 first so nothing repeats.
 - General Awareness: check dated facts on the day of writing and once more in the week before 31 Jan.
 - Chapters marked "figures" need self-drawn pictures (`types.md`, section 1).
 

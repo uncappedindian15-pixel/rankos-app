@@ -1,4 +1,6 @@
-# AFCAT content tracker (58 chapters × 4 sets × 20 Q = 232 sets)
+# AFCAT content tracker (current phase: 58 chapters × 2 sets × 20 Q = 116 sets; Sets 3-4 deferred)
+Current generation uses Set 1-2 only. Set 3-4 columns are retained for existing content and future reactivation;
+a `-` in those columns is not current-phase work. Existing Set 3-4 content is preserved.
 
 Status: `-` not started · `draft` uploaded, unpublished · `live` published.
 Supabase is the truth. If this table disagrees with `content-engine/afcat/sql/status.sql`, fix this table.
@@ -19,7 +21,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 8 | Current Affairs | current-affairs | live | live | - | - | live | - |
 | 9 | Defence Knowledge | defence-knowledge | live | live | live | live | live | - |
 | 10 | Sports, Awards & Books | sports-awards-books | live | live | live | live | live | - |
-| 11 | Static GK | static-gk | - | - | - | - | live | - |
+| 11 | Static GK | static-gk | live | live | - | - | live | - |
 | 12 | Science & Technology | science-technology | live | live | - | - | live | - |
 | 13 | Art & Culture | art-and-culture | live | live | - | - | live | - |
 | 14 | National & International Organisations | national-and-international-organisations | live | live | - | - | live | - |
