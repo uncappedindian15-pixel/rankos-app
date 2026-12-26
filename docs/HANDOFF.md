@@ -29,6 +29,24 @@ Read `content-engine/AGENT-TIPS.md` before the first database call: it saves hou
 - Migration: `supabase/migrations/20261226_030_partner_studio_analytics.sql` (applied on the live
   project on 2026-12-26). Tests: `tests/partnerStudio.test.js`, `tests/partnerDashboardUi.test.jsx`.
 
+## Owner partner detail + payout workspace (2026-12-26)
+
+- Admin Studio → Partners row **Details** button (and Weekly Payouts → **Full detail & pay**) opens
+  `src/features/admin/PartnerDetailDrawer.jsx`: contact + WhatsApp + channel + joined date, payout method
+  (copy UPI + `upi://pay` deep link with the exact pending amount pre-filled), rate card, pending /
+  lifetime / paid / gross revenue, pending count and month-to-date, opens / signups / passes sold,
+  the whole Pass-sales ledger with All/Pending/Paid filters, payout history with UTR copy, latest masked
+  signups, and CSV statements (`buildPartnerStatementCsv`).
+- Settlement reuses the existing atomic `admin_settle_partner_payout(p_partner_id, p_utr_number, p_admin_note)`
+  RPC — it settles every pending conversion at once and writes the payout row. UTR is required; a missing
+  UPI ID or zero pending commission disables the button with the reason shown on screen.
+- New owner-only RPC `admin_get_partner_detail(p_partner_id UUID)` (STABLE, SECURITY DEFINER, gated by
+  `is_admin()`, EXECUTE revoked from anon, buyer emails masked with `mask_email`).
+  Migration: `supabase/migrations/20261226_040_admin_partner_detail.sql` (applied on the live project on
+  2026-12-26). Tests: `tests/partnerAdminDetailUi.test.jsx` (13 cases).
+- Payout readiness floor is still ₹200 (`summarizePartnerPayout`); the drawer only *warns* below it, the
+  owner can still settle manually.
+
 ## Historical snapshot (2026-12-24)
 
 - Nothing is half done. Everything made so far is in the database and merged to `main`.

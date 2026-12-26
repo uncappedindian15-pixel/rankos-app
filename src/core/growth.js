@@ -196,6 +196,90 @@ export function buildPartnerShareLinks(origin, code, options = {}) {
   };
 }
 
+/**
+ * UPI intent link so the owner can pay a partner straight from the phone.
+ * Returns '' for an invalid/empty UPI ID instead of a broken link.
+ */
+export function buildPartnerUpiPayLink({
+  upiId,
+  payeeName = 'RankVolt Partner',
+  amount = 0,
+  note = '',
+} = {}) {
+  const check = validateUpiId(upiId);
+  if (!check.valid) return '';
+  const rupees = Math.max(0, Math.round(Number(amount) || 0));
+  const parts = [
+    `pa=${encodeURIComponent(check.value)}`,
+    `pn=${encodeURIComponent(String(payeeName || 'RankVolt Partner').trim().slice(0, 50))}`,
+    rupees > 0 ? `am=${rupees}` : '',
+    'cu=INR',
+    note ? `tn=${encodeURIComponent(String(note).trim().slice(0, 50))}` : '',
+  ].filter(Boolean);
+  return `upi://pay?${parts.join('&')}`;
+}
+
+/**
+ * Owner payout readiness. The ₹200 floor is a scheduling rule, not a hard
+ * block — the drawer shows the gap and still allows a manual settlement.
+ */
+export function summarizePartnerPayout(stats = {}) {
+  const amount = Math.max(0, Math.round(Number(stats.pending_payout) || 0));
+  const pendingCount = Math.max(0, Math.round(Number(stats.pending_count) || 0));
+  return {
+    amount,
+    pendingCount,
+    threshold: PARTNER_MIN_PAYOUT_INR,
+    ready: amount >= PARTNER_MIN_PAYOUT_INR,
+    shortfall: Math.max(0, PARTNER_MIN_PAYOUT_INR - amount),
+  };
+}
+
+function csvCell(value) {
+  const text = value === null || value === undefined ? '' : String(value);
+  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+function isoDay(iso) {
+  const value = String(iso || '');
+  return /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : '';
+}
+
+/**
+ * Partner statement CSV for the owner's records (sales ledger or payouts).
+ * Pure string builder: the caller turns it into a Blob and downloads it.
+ */
+export function buildPartnerStatementCsv(kind, { conversions = [], payouts = [] } = {}) {
+  const numbers = (value) => Math.max(0, Math.round(Number(value) || 0));
+  if (kind === 'payouts') {
+    const rows = [
+      ['Payout date', 'Amount INR', 'UPI ID', 'UTR / Reference', 'Admin note'],
+      ...payouts.map((p) => [
+        isoDay(p.paid_at),
+        numbers(p.amount),
+        p.upi_id || '',
+        p.utr_number || '',
+        p.admin_note || '',
+      ]),
+    ];
+    return rows.map((row) => row.map(csvCell).join(',')).join('\r\n');
+  }
+  const rows = [
+    ['Sale date', 'Student (masked)', 'Pass', 'Original INR', 'Paid INR', 'Tier', 'Commission INR', 'Payout status'],
+    ...conversions.map((c) => [
+      isoDay(c.created_at),
+      c.masked_buyer_email || '',
+      getPartnerPlanLabel(c.plan_type),
+      numbers(c.original_price),
+      numbers(c.final_price_paid),
+      c.tier_applied || '',
+      numbers(c.commission_amount),
+      c.payout_status === 'paid' ? 'Paid' : 'Pending',
+    ]),
+  ];
+  return rows.map((row) => row.map(csvCell).join(',')).join('\r\n');
+}
+
 export function buildReferralShareLinks(origin, code) {
   const safeOrigin = String(origin || DEFAULT_APP_ORIGIN).replace(/\/+$/, '');
   const cleanCode = normalizeGrowthCode(code);

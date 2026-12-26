@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { PARTNER_MIN_PAYOUT_INR } from '../../core/growth.js';
 import { fetchAdminPartners, adminSettlePartnerPayout } from '../../data/growthService.js';
+import { PartnerDetailDrawer } from './PartnerDetailDrawer.jsx';
 import { playTick, playSuccess } from '../../shared/sound.js';
 
 export function WeeklyPayoutsPanel({ showToast }) {
@@ -20,6 +21,7 @@ export function WeeklyPayoutsPanel({ showToast }) {
   const [noteByPartner, setNoteByPartner] = useState({});
   const [settlingId, setSettlingId] = useState(null);
   const [copiedId, setCopiedId] = useState(null);
+  const [detailPartner, setDetailPartner] = useState(null);
 
   const loadQueue = useCallback(async () => {
     setLoading(true);
@@ -196,6 +198,14 @@ export function WeeklyPayoutsPanel({ showToast }) {
                         <AlertTriangle size={13} /> Partner has not added a UPI ID yet
                       </span>
                     )}
+                    <button
+                      type="button"
+                      onClick={() => { playTick(); setDetailPartner({ id: partner.id, name: partner.partner_name }); }}
+                      aria-label={`Open full detail and UPI pay link for ${partner.partner_name}`}
+                      className="rk-btn-secondary min-h-[44px] px-3 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5"
+                    >
+                      <Wallet size={12} /> Full detail &amp; pay
+                    </button>
                   </div>
 
                   {/* UTR + Admin Note + Mark as Paid */}
@@ -232,6 +242,16 @@ export function WeeklyPayoutsPanel({ showToast }) {
           </div>
         )}
       </section>
+
+      {detailPartner ? (
+        <PartnerDetailDrawer
+          partnerId={detailPartner.id}
+          fallbackName={detailPartner.name}
+          onClose={() => setDetailPartner(null)}
+          onSettled={() => { void loadQueue(); }}
+          showToast={showToast}
+        />
+      ) : null}
     </div>
   );
 }

@@ -249,6 +249,25 @@ export async function adminUpsertPartner({
   }
 }
 
+/**
+ * Owner-only full partner workspace: profile, money, pending commission lines,
+ * whole Pass-sales ledger and payout history (masks buyer emails server-side).
+ */
+export async function adminGetPartnerDetail(partnerId) {
+  const c = client();
+  if (!c || !partnerId) return { ok: false, error: 'Unavailable', data: null };
+  try {
+    const { data, error } = await c.rpc('admin_get_partner_detail', { p_partner_id: partnerId });
+    if (error) return { ok: false, error: error.message, data: null };
+    if (!data || typeof data !== 'object' || data.error) {
+      return { ok: false, error: data?.error || 'Partner detail not found', data: null };
+    }
+    return { ok: true, error: null, data };
+  } catch (err) {
+    return { ok: false, error: err?.message || 'Could not load partner detail', data: null };
+  }
+}
+
 export async function adminTogglePartnerActive(partner, nextActive) {
   if (!partner?.user_id) return { ok: false, error: 'Missing partner user id' };
   return adminUpsertPartner({
