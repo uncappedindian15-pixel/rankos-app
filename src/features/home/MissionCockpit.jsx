@@ -434,10 +434,10 @@ export function MissionCockpit({
         className="flex items-start justify-between gap-3 pt-0.5"
       >
         <div className="min-w-0 space-y-1">
-          <h1 className="font-display text-[17px] sm:text-xl font-extrabold tracking-tight text-[var(--rk-ink)] leading-tight">
+          <h1 className="font-display text-[16px] sm:text-lg font-bold tracking-tight text-[var(--rk-ink)] leading-tight">
             {getGreeting(uiLang, firstName)}
           </h1>
-          <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] font-semibold text-[var(--rk-muted)]">
+          <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] font-medium text-[var(--rk-muted)]">
             <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[var(--rk-accent)] shrink-0" />
             <span className="break-words">{examDisplayName}</span>
             {examMeta.label ? (
@@ -457,7 +457,7 @@ export function MissionCockpit({
               <span
                 role="status"
                 aria-label="Checking your RankVolt Pass"
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[var(--rk-type-xs)] font-bold border motion-safe:animate-pulse"
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full rk-micro border motion-safe:animate-pulse"
                 style={{
                   backgroundColor: 'var(--rk-surface-2)',
                   borderColor: 'var(--rk-border)',
@@ -471,7 +471,7 @@ export function MissionCockpit({
               <span
                 aria-label={`RankVolt Pass active, ${passBadge.headerLabel}`}
                 title={`RankVolt Pass · ${passBadge.headerLabel} · ${passBadge.daysLeftLabel}`}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold uppercase tracking-[0.08em] border"
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full rk-micro font-mono-num border"
                 style={{
                   backgroundColor: 'rgba(12,148,104,0.10)',
                   borderColor: 'rgba(12,148,104,0.30)',
@@ -484,7 +484,7 @@ export function MissionCockpit({
               </span>
             ) : (
               <span
-                className="px-2 py-0.5 rounded-full text-[var(--rk-type-xs)] font-bold border"
+                className="px-1.5 py-0.5 rounded-full rk-micro border"
                 style={{
                   backgroundColor: 'var(--rk-surface-2)',
                   borderColor: 'var(--rk-border)',
@@ -500,7 +500,7 @@ export function MissionCockpit({
         <button
           type="button"
           onClick={() => { playTick(); onOpenTargetPicker?.(); }}
-          className="rk-btn-secondary px-3 py-2 min-h-[44px] text-xs font-extrabold shrink-0 inline-flex items-center gap-1"
+          className="rk-btn-secondary px-2.5 py-1.5 min-h-[44px] text-[12px] font-bold shrink-0 inline-flex items-center gap-1"
         >
           <span>Switch exam</span>
           <ChevronRight size={13} />
@@ -515,7 +515,7 @@ export function MissionCockpit({
       <m.section
         variants={BENTO_ITEM}
         aria-label="Your progress"
-        className="rk-surface relative overflow-hidden p-3.5 sm:p-5 space-y-3.5"
+        className="rk-surface relative overflow-hidden p-3 sm:p-4 space-y-3"
       >
         <div
           aria-hidden="true"
@@ -523,16 +523,16 @@ export function MissionCockpit({
           style={{ background: 'linear-gradient(90deg, transparent, #2557F5, #E6BE73, transparent)' }}
         />
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <span className="text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.10em] text-[var(--rk-muted)]">
+          <span className="rk-micro text-[var(--rk-muted)]">
             Your progress so far
           </span>
           <span className="flex items-center gap-1.5">
             {streakDays > 0 && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold rk-pill-gold">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold rk-pill-gold">
                 <Flame size={12} /> {streakDays} day streak
               </span>
             )}
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold rk-pill-gold">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold rk-pill-gold">
               <Zap size={12} /> <AnimatedNumber value={xp} /> XP
             </span>
           </span>
@@ -541,7 +541,7 @@ export function MissionCockpit({
         <div className="flex items-center gap-4 sm:gap-5">
           {/* Readiness ring */}
           <div className="shrink-0 text-center">
-            <div className="relative w-[86px] h-[86px] sm:w-[104px] sm:h-[104px] mx-auto">
+            <div className="relative w-[76px] h-[76px] sm:w-[92px] sm:h-[92px] mx-auto">
               <svg viewBox="0 0 112 112" className="w-full h-full -rotate-90" aria-hidden="true">
                 <defs>
                   <linearGradient id="rvReadinessGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -565,17 +565,17 @@ export function MissionCockpit({
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="font-display text-[21px] sm:text-[24px] font-black text-[var(--rk-ink)] leading-none">
+                <span className="font-display text-[18px] sm:text-[20px] font-extrabold text-[var(--rk-ink)] leading-none">
                   {metrics.attemptsCount > 0 ? metrics.readinessScore : 0}
                 </span>
-                <span className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-muted)] mt-0.5">/ 100</span>
+                <span className="text-[11px] font-semibold text-[var(--rk-muted)] mt-0.5">/ 100</span>
               </div>
             </div>
-            <p className="text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.08em] text-[var(--rk-accent)] mt-1">Readiness</p>
+            <p className="rk-micro text-[var(--rk-accent)] mt-0.5">Readiness</p>
           </div>
 
           {/* Colour-coded stat rows — everything wraps inside its row */}
-          <div className="flex-1 min-w-0 space-y-2">
+          <div className="flex-1 min-w-0 space-y-1.5">
             {[
               {
                 label: 'Accuracy',
@@ -594,15 +594,15 @@ export function MissionCockpit({
             ].map((row) => (
               <div
                 key={row.label}
-                className="min-w-0 rounded-[13px] px-3 py-2"
+                className="min-w-0 rounded-[11px] px-2.5 py-1.5"
                 style={{ backgroundColor: `${row.color}14` }}
               >
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.08em] flex items-center gap-1.5 min-w-0" style={{ color: row.color }}>
+                  <span className="rk-micro flex items-center gap-1.5 min-w-0" style={{ color: row.color }}>
                     <span aria-hidden="true" className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: row.color }} />
                     <span className="truncate">{row.label}</span>
                   </span>
-                  <span className="font-display text-base font-black text-[var(--rk-ink)] leading-none shrink-0">{row.value}</span>
+                  <span className="font-display text-[13px] font-extrabold text-[var(--rk-ink)] leading-none shrink-0">{row.value}</span>
                 </div>
                 <div className="h-1 rounded-full overflow-hidden mt-1" style={{ backgroundColor: 'var(--rk-surface-3)' }} role="img" aria-label={`${row.label} ${row.sub}`}>
                   <m.div
@@ -613,21 +613,21 @@ export function MissionCockpit({
                     style={{ backgroundColor: row.color }}
                   />
                 </div>
-                <p className="text-[var(--rk-type-xs)] font-semibold text-[var(--rk-muted)] mt-0.5 leading-snug">{row.sub}</p>
+                <p className="text-[11px] font-medium text-[var(--rk-muted)] mt-0.5 leading-snug">{row.sub}</p>
               </div>
             ))}
 
-            <div className="rounded-[13px] px-3 py-2 min-w-0" style={{ backgroundColor: '#B8862814' }}>
+            <div className="rounded-[11px] px-2.5 py-1.5 min-w-0" style={{ backgroundColor: '#B8862814' }}>
               <div className="flex items-baseline justify-between gap-2 min-w-0">
-                <span className="text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.08em] flex items-center gap-1.5 min-w-0" style={{ color: '#B88628' }}>
+                <span className="rk-micro flex items-center gap-1.5 min-w-0" style={{ color: '#B88628' }}>
                   <span aria-hidden="true" className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: '#B88628' }} />
                   <span className="truncate">Questions Solved</span>
                 </span>
-                <span className="font-display text-base font-black text-[var(--rk-ink)] leading-none shrink-0">
+                <span className="font-display text-[13px] font-extrabold text-[var(--rk-ink)] leading-none shrink-0">
                   <AnimatedNumber value={metrics.totalSolved} />
                 </span>
               </div>
-              <p className="text-[var(--rk-type-xs)] font-semibold text-[var(--rk-muted)] leading-snug mt-0.5">
+              <p className="text-[11px] font-medium text-[var(--rk-muted)] leading-snug mt-0.5">
                 {metrics.totalCorrect > 0 ? `${metrics.totalCorrect} correct so far` : metrics.attemptsCount > 0 ? 'Keep going — every question counts' : 'Take your first mock to begin'}
               </p>
             </div>
@@ -635,16 +635,16 @@ export function MissionCockpit({
         </div>
 
         {/* Last 7 days activity — dots when a day is empty, bars when active */}
-        <div className="pt-3 border-t border-[var(--rk-border)]">
+        <div className="pt-2.5 border-t border-[var(--rk-border)]">
           <div className="flex items-center justify-between gap-2 mb-2">
-            <span className="text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.12em] text-[var(--rk-muted)]">Last 7 days</span>
-            <span className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-muted)]">
+            <span className="rk-micro text-[var(--rk-muted)]">Last 7 days</span>
+            <span className="text-[11px] font-semibold text-[var(--rk-muted)]">
               {weeklyActivity.reduce((sum, d) => sum + d.count, 0) > 0
                 ? `${weeklyActivity.reduce((sum, d) => sum + d.count, 0)} test${weeklyActivity.reduce((sum, d) => sum + d.count, 0) === 1 ? '' : 's'} this week`
                 : 'No tests in the last 7 days'}
             </span>
           </div>
-          <div className="grid grid-cols-7 gap-1 items-end h-[30px]" aria-hidden="true">
+          <div className="grid grid-cols-7 gap-1 items-end h-[26px]" aria-hidden="true">
             {weeklyActivity.map((day, idx) => (
               <div key={day.key} className="h-full flex items-end justify-center">
                 {day.count > 0 ? (
@@ -668,11 +668,11 @@ export function MissionCockpit({
               </div>
             ))}
           </div>
-          <div className="grid grid-cols-7 gap-1 text-center mt-1.5">
+          <div className="grid grid-cols-7 gap-1 text-center mt-1">
             {weeklyActivity.map((day) => (
               <span
                 key={day.key}
-                className={`text-[var(--rk-type-xs)] font-mono-num font-bold leading-none ${
+                className={`text-[11px] font-mono-num font-semibold leading-none ${
                   day.isToday ? 'text-[var(--rk-ink)]' : 'text-[var(--rk-muted)]'
                 }`}
               >
@@ -693,7 +693,7 @@ export function MissionCockpit({
           whileTap={{ scale: 0.985 }}
           transition={ULTRA_SPRINGS.tap}
           onClick={handlePrimaryAction}
-          className="hm-cta w-full min-h-[52px] px-3.5 py-2 rounded-[16px] flex items-center justify-between gap-3 text-left border transition-all"
+          className="hm-cta w-full min-h-[48px] px-3 py-1.5 rounded-[14px] flex items-center justify-between gap-3 text-left border transition-all"
           style={{
             background: isDark
               ? 'linear-gradient(135deg, #1D3A75 0%, #101E42 55%, #0A1128 100%)'
@@ -707,7 +707,7 @@ export function MissionCockpit({
         >
           <div className="flex items-center gap-3 min-w-0">
             <span
-              className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0"
+              className="w-7 h-7 rounded-[9px] flex items-center justify-center shrink-0"
               style={{
                 background: 'linear-gradient(135deg, #FAF0C8 0%, #E6BE73 100%)',
                 color: '#07090F',
@@ -716,17 +716,17 @@ export function MissionCockpit({
               {starterTest && hasTestsForExam ? <Play size={14} fill="currentColor" /> : <Layers size={15} />}
             </span>
             <div className="min-w-0">
-              <p className="font-display text-sm sm:text-[15px] font-extrabold text-white leading-snug line-clamp-2">
+              <p className="font-display text-[13px] sm:text-[14px] font-bold text-white leading-snug line-clamp-1">
                 {primaryCtaTitle}
               </p>
-              <p className="text-[var(--rk-type-xs)] font-medium text-[#B8C4DA] line-clamp-2">
+              <p className="text-[11px] font-medium text-[#B8C4DA] line-clamp-1">
                 {primaryCtaMeta}
               </p>
             </div>
           </div>
 
           <span
-            className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 border"
+            className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 border"
             style={{
               backgroundColor: 'rgba(230, 190, 115, 0.14)',
               borderColor: 'rgba(230, 190, 115, 0.38)',
@@ -756,13 +756,13 @@ export function MissionCockpit({
       <m.section variants={BENTO_ITEM} aria-label="Study" className="space-y-2.5">
         <div className="px-0.5">
           <p className="rk-kicker">Start practice</p>
-          <h2 className="font-display text-lg sm:text-xl font-extrabold text-[var(--rk-ink)] leading-snug">
+          <h2 className="font-display text-[15px] sm:text-[16px] font-bold text-[var(--rk-ink)] leading-snug">
             What do you want to practice today?
           </h2>
-          <p className="text-xs font-semibold text-[var(--rk-muted)] mt-0.5">{examDisplayName} · {totalSyllabusChapters} chapters</p>
+          <p className="text-[11px] font-medium text-[var(--rk-muted)] mt-0.5">{examDisplayName} · {totalSyllabusChapters} chapters</p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
           {[
             {
               id: 'blocks',
@@ -817,8 +817,8 @@ export function MissionCockpit({
                 whileTap={{ scale: 0.97 }}
                 transition={ULTRA_SPRINGS.tap}
                 onClick={() => { playTick(); tile.route(); }}
-                className={`rk-surface relative p-3.5 rounded-[20px] h-full min-h-[104px] flex flex-col items-start gap-2 text-left transition-colors ${
-                  tile.spanFullMobile ? 'col-span-2 sm:col-span-1 min-h-[92px]' : ''
+                className={`rk-surface relative p-2.5 rounded-[16px] h-full min-h-[86px] flex flex-col items-start gap-1.5 text-left transition-colors ${
+                  tile.spanFullMobile ? 'col-span-2 sm:col-span-1 min-h-[74px]' : ''
                 }`}
                 style={{
                   backgroundColor: `${tile.tone}14`,
@@ -826,18 +826,18 @@ export function MissionCockpit({
                 }}
               >
                 <span
-                  className="w-9 h-9 rounded-[11px] flex items-center justify-center shrink-0"
+                  className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0"
                   style={{ backgroundColor: `${tile.tone}2E`, color: iconTone }}
                 >
-                  <Icon size={16} />
+                  <Icon size={14} />
                 </span>
                 <span className="min-w-0 w-full">
-                  <span className="block font-display text-sm font-extrabold text-[var(--rk-ink)] leading-snug">
+                  <span className="block font-display text-[13px] font-bold text-[var(--rk-ink)] leading-snug">
                     {tile.label}
                   </span>
-                  <span className="block text-[var(--rk-type-xs)] text-[var(--rk-muted)] leading-snug line-clamp-2 mt-0.5">{tile.sub}</span>
+                  <span className="block text-[11px] text-[var(--rk-muted)] leading-snug line-clamp-2 mt-0.5">{tile.sub}</span>
                 </span>
-                <ChevronRight size={15} className="absolute top-3.5 right-3.5 text-[var(--rk-muted)]" aria-hidden="true" />
+                <ChevronRight size={13} className="absolute top-2.5 right-2.5 text-[var(--rk-muted)]" aria-hidden="true" />
               </m.button>
             );
           })}
@@ -849,7 +849,7 @@ export function MissionCockpit({
           to "Cust… / Ran… / Mist…" on phones — tiles never clip.) */}
       <m.section variants={BENTO_ITEM} aria-label="More tools" className="space-y-2">
         <p className="rk-kicker px-0.5">More tools</p>
-        <div className="grid grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-3 gap-2">
           {[
             { id: 'custom-test', label: 'Custom Test', icon: SlidersHorizontal, tone: '#2557F5', onClick: () => { playChime(); onOpenTool?.('custom-test'); } },
             { id: 'leaderboard', label: 'Weekly Rankers', icon: Trophy, tone: '#9A6B14', onClick: () => { playTick(); onOpenTool?.('leaderboard'); } },
@@ -863,13 +863,13 @@ export function MissionCockpit({
                 whileTap={{ scale: 0.96 }}
                 onClick={tool.onClick}
                 aria-label={tool.badge ? `${tool.label}, ${tool.badge} due` : tool.label}
-                className="rk-surface relative min-h-[82px] rounded-[20px] px-2 py-3 flex flex-col items-center justify-center gap-1.5 text-center transition-all"
+                className="rk-surface relative min-h-[70px] rounded-[16px] px-1.5 py-2 flex flex-col items-center justify-center gap-1 text-center transition-all"
                 style={{ backgroundColor: `${tool.tone}14`, borderColor: `${tool.tone}33` }}
               >
-                <span className="w-9 h-9 rounded-[11px] flex items-center justify-center shrink-0" style={{ backgroundColor: `${tool.tone}2E`, color: tool.id === 'leaderboard' && isDark ? '#E6BE73' : tool.tone }}>
-                  <Icon size={16} />
+                <span className="w-7 h-7 rounded-[9px] flex items-center justify-center shrink-0" style={{ backgroundColor: `${tool.tone}2E`, color: tool.id === 'leaderboard' && isDark ? '#E6BE73' : tool.tone }}>
+                  <Icon size={13} />
                 </span>
-                <span className="text-xs font-extrabold text-[var(--rk-ink)] leading-tight">{tool.label}</span>
+                <span className="text-[11px] font-bold text-[var(--rk-ink)] leading-tight">{tool.label}</span>
                 {tool.badge ? (
                   <span className="absolute top-2 right-2 min-w-[20px] h-5 px-1 rounded-full bg-[#C4364B] text-white text-[var(--rk-type-xs)] font-black flex items-center justify-center">
                     {tool.badge > 99 ? '99+' : tool.badge}

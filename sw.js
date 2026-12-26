@@ -12,7 +12,9 @@
 // returning PWAs get the flicker-free boot immediately.
 // v16-home-density: Home typography/density + one Pass surface; purge shells so
 // an installed app cannot keep rendering the taller pre-polish Home.
-const CACHE_NAME = 'rankvolt-v16-home-density';
+// v17-compact-type: dense `.rk-micro` labels (11px/600) + tighter tiles; purge
+// again so a phone that grabbed v16 cannot keep the heavy uppercase eyebrows.
+const CACHE_NAME = 'rankvolt-v17-compact-type';
 const RUNTIME_CACHE_MAX_ITEMS = 250;
 const RUNTIME_CACHE_MAX_BYTES = 5 * 1024 * 1024;
 

@@ -83,7 +83,9 @@ describe('dashboard type ramp', () => {
     expect(card).toBeTruthy();
     const markup = card.innerHTML;
     expect(markup).not.toMatch(/text-3xl|text-4xl|text-5xl/);
-    expect(markup).toContain('text-base');
+    // Dense density pass: labels use .rk-micro, values stay compact.
+    expect(markup).toContain('rk-micro');
+    expect(markup).toMatch(/text-\[13px\]/);
   });
 
   it('does not repeat the shortcut row that duplicated More tools', () => {

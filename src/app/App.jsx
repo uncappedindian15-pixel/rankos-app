@@ -3298,7 +3298,7 @@ export default function App() {
                 onClick={(e) => e.stopPropagation()}
               >
                 {/* Top Profile + XP Tier + Target Exam Strip */}
-                <div className="rk-soft-hero rounded-none rounded-tr-rk-lg p-5 space-y-3 shrink-0">
+                <div className="rk-soft-hero rounded-none rounded-tr-rk-lg p-4 space-y-2.5 shrink-0">
                   <div className="flex items-center justify-between gap-2 pb-1 border-b border-[var(--rk-border)]">
                     <div className="flex items-center gap-2 min-w-0">
                       <RankVoltLogo size={26} className="rounded-[7px]" alt="RankVolt" />
@@ -3306,7 +3306,7 @@ export default function App() {
                         <p className="font-display text-xs font-extrabold tracking-[0.14em] text-[var(--rk-ink)] leading-none">
                           RANKVOLT
                         </p>
-                        <p className="text-[var(--rk-type-xs)] font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)] mt-0.5">
+                        <p className="rk-micro text-[var(--rk-muted)] mt-0.5 truncate">
                           Officer CBT Command
                         </p>
                       </div>
@@ -3324,13 +3324,13 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => { playTick(); setIsDrawerOpen(false); setShowAvatarPicker(true); }}
-                      className="flex items-center gap-3 min-w-0 text-left group flex-1 min-h-[54px]"
+                      className="flex items-center gap-2.5 min-w-0 text-left group flex-1 min-h-[48px]"
                       title="Switch 3D Officer Character"
                     >
                       <div className="relative shrink-0">
                         <CharacterAvatar
                           avatarId={resolveCharacterAvatarId(appState.avatarId)}
-                          size={54}
+                          size={46}
                           shape="rounded"
                           fallbackInitial={getUserInitials(appState.user.displayName || appState.user.photoInitial)}
                         />
@@ -3339,9 +3339,9 @@ export default function App() {
                         </span>
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-extrabold text-[var(--rk-ink)] truncate group-hover:text-[var(--rk-accent)] transition-colors">{appState.user.displayName}</p>
-                        <p className="text-[var(--rk-type-xs)] text-[var(--rk-muted)] truncate leading-snug" title={appState.user.email || undefined}>{appState.user.email || 'Aspirant'}</p>
-                        <p className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-gold-ink)] mt-0.5">Tap to change 3D character</p>
+                        <p className="text-[13px] font-bold text-[var(--rk-ink)] truncate group-hover:text-[var(--rk-accent)] transition-colors">{appState.user.displayName}</p>
+                        <p className="text-[11px] text-[var(--rk-muted)] truncate leading-snug" title={appState.user.email || undefined}>{appState.user.email || 'Aspirant'}</p>
+                        <p className="text-[11px] font-semibold text-[var(--rk-gold-ink)] mt-0.5">Change 3D character</p>
                       </div>
                     </button>
                   </div>
@@ -3361,7 +3361,7 @@ export default function App() {
                     </button>
                   )}
 
-                  <div className="flex items-center justify-between gap-2 text-[var(--rk-type-xs)] font-bold">
+                  <div className="flex items-center justify-between gap-2 rk-micro font-bold">
                     <span className="text-[var(--rk-ink-2)] font-mono-num">
                       LVL {rankTier.level} • {rankTier.name} • {(appState.xp || 0).toLocaleString()} XP
                     </span>
@@ -3384,7 +3384,7 @@ export default function App() {
                 <div className="rv-menu-drawer-scroll flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-5">
                   {/* Section 1: Study Hub */}
                   <div className="space-y-1">
-                    <p className="px-3 text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.18em] text-[var(--rk-muted)]">Study Hub</p>
+                    <p className="px-3 rk-micro text-[var(--rk-muted)]">Study Hub</p>
                     {[
                       { label: 'Home Dashboard', icon: Home, active: activeTab === 'home' && !selectedExamId && !specialView, onClick: () => { playTick(); selectPrimaryTab('home'); } },
                       { label: 'Practice', icon: BookOpen, active: activeTab === 'practice' && !selectedExamId && !specialView, onClick: () => { playTick(); selectPrimaryTab('practice'); } },
@@ -3418,7 +3418,7 @@ export default function App() {
 
                   {/* Section 2: Power Tools & Revision */}
                   <div className="space-y-1">
-                    <p className="px-3 text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.18em] text-[var(--rk-muted)]">Power Tools &amp; Revision</p>
+                    <p className="px-3 rk-micro text-[var(--rk-muted)]">Power Tools &amp; Revision</p>
                     {[
                       { label: 'Refer & Earn Free Pro', icon: Gift, active: specialView === 'refer', badge: 'FREE PRO', onClick: () => { playTick(); openPowerTool('refer'); } },
                       ...(isPartner ? [{ label: 'Partner Studio', icon: Briefcase, active: specialView === 'partner', badge: 'CREATOR', onClick: () => { playTick(); openPowerTool('partner'); } }] : []),
