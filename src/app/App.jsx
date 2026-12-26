@@ -25,7 +25,7 @@ import { classifyCompletion } from '../core/rank.js';
 import { questionKey, mergeAttempts, isStreakAlive } from '../core/progress.js';
 import { isContentFree, resolveAccess, subscriptionState } from '../core/pass.js';
 import { buildWeakDrill } from '../core/weakDrill.js';
-import { isEligibleReferralQualificationTest, mergeEffectiveSubscription } from '../core/growth.js';
+import { isEligibleReferralQualificationTest, mergeEffectiveSubscription, resolvePartnerAccess } from '../core/growth.js';
 import { idbKeys, idbDel, TEST_PAYLOAD_PREFIX, NOTES_CACHE_KEY, CATALOG_MANIFEST_KEY } from '../lib/idbCache.ts';
 import { getPassSettings, fetchMySubscription, openRazorpayCheckout } from '../data/passService.js';
 import {
@@ -735,6 +735,7 @@ export default function App() {
   // cached profile role (or a failed profile hydration) can never hide the
   // Partner Studio again. `get_my_partner_status` also self-heals the role.
   const [partnerAccess, setPartnerAccess] = useState(null);
+  const partnerGateRef = useRef(false); // one-shot /partner denial probe
   const [legalModal, setLegalModal] = useState(null); // null | 'privacy' | 'terms'
   const installPromptRef = useRef(null);
   const [installPromptReady, setInstallPromptReady] = useState(false);
@@ -1193,8 +1194,11 @@ export default function App() {
   };
 
   const isOwner = authService.isOwner(appState.user);
-  // Partner access = saved profile role OR a live partners row from the server.
-  const isPartner = appState.user?.role === 'partner' || partnerAccess?.is_partner === true;
+  // Partner Studio is invite-only: the server probe wins as soon as it answers
+  // (active row + same login email). The cached role is only a first-paint
+  // fallback while the probe is still unknown, never an override.
+  const partnerGate = resolvePartnerAccess(partnerAccess, appState.user?.role);
+  const isPartner = partnerGate.isPartner;
   const passState = subscriptionState(effectiveSubscription);
   const [passClockRevision, setPassClockRevision] = useState(0);
   const passEndsAt = effectiveSubscription?.ends_at || effectiveSubscription?.endsAt || appState.user?.proExpiresAt || null;
@@ -2254,9 +2258,24 @@ export default function App() {
       setActiveSession(null);
       setSelectedExamId(null);
       setIsAdminMode(false);
-      setSpecialView('partner');
-      // Deep link /partner must work for a creator whose role just changed.
-      void refreshPartnerAccess();
+      if (isPartner) {
+        setSpecialView('partner');
+        void refreshPartnerAccess();
+        return;
+      }
+      // /partner is not a public page. Probe once (a just-promoted creator may
+      // still be hydrating), then stay on the app with a clear explanation.
+      setSpecialView(null);
+      if (!partnerGateRef.current) {
+        partnerGateRef.current = true;
+        void refreshPartnerAccess().then((res) => {
+          if (res?.ok && res.status?.is_partner === true) {
+            setSpecialView('partner');
+          } else {
+            showToast?.('Partner Studio sirf approved creators ke liye hai. Access owner Admin Studio → Partners se milta hai.', 'info');
+          }
+        });
+      }
       return;
     }
     if (route.name === 'admin') {
@@ -2300,7 +2319,7 @@ export default function App() {
         pendingDeepRouteRef.current = route;
       }
     }
-  }, [appState.tests, appState.targetExamId, appState.exams, isOwner, refreshPartnerAccess, startTestSession, unfinishedTest]);
+  }, [appState.tests, appState.targetExamId, appState.exams, isOwner, isPartner, refreshPartnerAccess, showToast, startTestSession, unfinishedTest]);
 
   useEffect(() => {
     const route = initialRouteRef.current;
@@ -2681,14 +2700,27 @@ export default function App() {
     }
     const normalizedTool = toolId === 'blitz' ? 'custom-test' : toolId;
     if (['custom-test', 'leaderboard', 'pass', 'refer', 'partner'].includes(normalizedTool)) {
+      if (normalizedTool === 'partner' && !isPartner) {
+        // Owner-granted tool only. Anyone else gets a toast, never the studio.
+        void refreshPartnerAccess().then((res) => {
+          if (res?.ok && res.status?.is_partner === true) {
+            resetSubviewState();
+            setIsAdminMode(false);
+            setSpecialView('partner');
+          } else {
+            showToast?.('Partner Studio sirf approved creators ke liye hai.', 'info');
+          }
+        });
+        return;
+      }
       resetSubviewState();
       setIsAdminMode(false);
       setSpecialView(normalizedTool);
       // Opening the studio re-probes access so a just-promoted partner sees
-      // live data on the first tap (never the "pending" screen twice).
+      // live data on the first tap.
       if (normalizedTool === 'partner') void refreshPartnerAccess();
     }
-  }, [openExamSurface, refreshPartnerAccess, resetSubviewState, selectPrimaryTab]);
+  }, [openExamSurface, isPartner, refreshPartnerAccess, resetSubviewState, selectPrimaryTab, showToast]);
 
   // ================================================================
   // RENDER ROOT (CALM vs REWARD MOOD + MOTIONCONFIG FOR LITE/REDUCED)
@@ -3186,7 +3218,6 @@ export default function App() {
                 isPartner={isPartner}
                 partnerAccess={partnerAccess}
                 onOpenPartner={() => openPowerTool('partner')}
-                onRefreshPartnerAccess={refreshPartnerAccess}
                 targetExam={targetExam}
                 isDark={isDark}
                 uiLang={uiLang}

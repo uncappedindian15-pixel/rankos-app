@@ -257,7 +257,7 @@ export function PartnersAdminPanel({ showToast }) {
               Active Partners ({partners.length})
             </h2>
             <p className="text-xs text-[var(--rk-muted)]">
-              Save karte hi creator ko apne aap Partner Studio access mil jaata hai — usse sirf app kholni hai.
+              Save karte hi sirf <strong className="text-[var(--rk-ink)]">isi email</strong> se login karne par Partner Studio dikhta hai (baaki sabke liye option hidden rehta hai). Active toggle off = studio band, payment phir bhi kar sakte hain.
             </p>
           </div>
           <button

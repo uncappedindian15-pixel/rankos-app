@@ -29,6 +29,23 @@ Read `content-engine/AGENT-TIPS.md` before the first database call: it saves hou
 - Migration: `supabase/migrations/20261226_030_partner_studio_analytics.sql` (applied on the live
   project on 2026-12-26). Tests: `tests/partnerStudio.test.js`, `tests/partnerDashboardUi.test.jsx`.
 
+## Partner Studio is invite-only (2026-12-26)
+
+- Entry points (drawer row, side-rail quick tool, Profile card, `/partner`) exist **only** for an
+  owner-approved partner. No promo card, no "check access" button, no self-serve request flow is
+  shown to anyone else.
+- `get_my_partner_status()` v4 (`supabase/migrations/20261226_050_partner_access_lock.sql`) decides:
+  no `partners` row -> `not_partner`; login email != partner profile email -> `email_mismatch`;
+  `partners.is_active = false` -> `paused`; otherwise `is_partner: true`. Role self-heal only runs for
+  an active, email-matching partner and never rewrites the owner's admin role.
+- Client gate `resolvePartnerAccess(status, cachedRole)` in `src/core/growth.js`: the server probe wins
+  the moment it answers, so a demoted/paused partner loses the door and a stale cached `role: 'partner'`
+  can never open it. The cached role is only a first-paint fallback while the probe is unknown.
+- `/partner` for a non-partner probes once, then shows a toast and stays on the app. If the studio is
+  somehow reached, `PartnerStudioScreen` shows a locked screen (no refresh/self-serve button).
+- Admin Studio copy now states the rule: save = access for **that email only**; Active toggle off =
+  studio band (payouts still settle). Tests: `tests/partnerAccessGate.test.jsx`.
+
 ## Owner partner detail + payout workspace (2026-12-26)
 
 - Admin Studio → Partners row **Details** button (and Weekly Payouts → **Full detail & pay**) opens

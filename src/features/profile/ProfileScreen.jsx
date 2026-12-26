@@ -58,7 +58,6 @@ export function ProfileScreen({
   onOpenPass,
   onOpenLeaderboard,
   onOpenPartner,
-  onRefreshPartnerAccess,
   isPartner = false,
   partnerAccess = null,
   onOpenLegal,
@@ -568,108 +567,82 @@ export function ProfileScreen({
       </m.section>
 
       {/* ============================================================
-          8.5 CREATOR PARTNER PROGRAM / STUDIO ENTRY
-          Partners always get a visible door to their dashboard here, even
-          when the side rail or drawer is closed on a phone.
+          8.5 CREATOR PARTNER STUDIO (invite-only)
+          Only an owner-approved partner (active partners row + same login
+          email) sees this card. Everyone else sees nothing at all: no promo,
+          no "check access" door.
          ============================================================ */}
-      <m.section
-        variants={BENTO_ITEM}
-        className="rk-surface p-5 space-y-3.5"
-        aria-label="Creator Partner Studio"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-9 h-9 rounded-[12px] rk-pill-gold flex items-center justify-center shrink-0">
-              <Crown size={16} />
+      {isPartner ? (
+        <m.section
+          variants={BENTO_ITEM}
+          className="rk-surface p-5 space-y-3.5"
+          aria-label="Creator Partner Studio"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-9 h-9 rounded-[12px] rk-pill-gold flex items-center justify-center shrink-0">
+                <Crown size={16} />
+              </span>
+              <div className="min-w-0">
+                <p className="rk-kicker">Creators &amp; Telegram Admins</p>
+                <h2 className="font-display text-base font-extrabold text-[var(--rk-ink)]">
+                  Partner Studio
+                </h2>
+              </div>
+            </div>
+            <span className="px-2.5 py-1 rounded-full text-xs font-mono-num font-extrabold uppercase tracking-[0.08em] pill-mint">
+              Access active
             </span>
-            <div className="min-w-0">
-              <p className="rk-kicker">Creators &amp; Telegram Admins</p>
-              <h2 className="font-display text-base font-extrabold text-[var(--rk-ink)]">
-                Partner Studio
-              </h2>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div className="rk-inset rounded-xl px-3 py-2.5">
+              <span className="text-xs font-extrabold text-[var(--rk-muted)] inline-flex items-center gap-1">
+                <MousePointerClick size={11} /> Link Opens
+              </span>
+              <p className="font-mono-num text-base font-black text-[var(--rk-ink)]">
+                {partnerAccess?.stats ? Number(partnerAccess.stats.clicks || 0).toLocaleString('en-IN') : '—'}
+              </p>
+            </div>
+            <div className="rk-inset rounded-xl px-3 py-2.5">
+              <span className="text-xs font-extrabold text-[var(--rk-muted)] inline-flex items-center gap-1">
+                <Users size={11} /> Signups
+              </span>
+              <p className="font-mono-num text-base font-black text-[var(--rk-ink)]">
+                {partnerAccess?.stats ? Number(partnerAccess.stats.signups || 0).toLocaleString('en-IN') : '—'}
+              </p>
+            </div>
+            <div className="rk-inset rounded-xl px-3 py-2.5">
+              <span className="text-xs font-extrabold text-[var(--rk-muted)] inline-flex items-center gap-1">
+                <Trophy size={11} /> Passes Sold
+              </span>
+              <p className="font-mono-num text-base font-black text-[var(--rk-ink)]">
+                {partnerAccess?.stats ? Number(partnerAccess.stats.sales || 0).toLocaleString('en-IN') : '—'}
+              </p>
+            </div>
+            <div className="rk-inset rounded-xl px-3 py-2.5 border border-[var(--rk-gold-border)]">
+              <span className="text-xs font-extrabold text-[var(--rk-gold-ink)] inline-flex items-center gap-1">
+                <Wallet size={11} /> Pending
+              </span>
+              <p className="font-mono-num text-base font-black text-[var(--rk-ink)]">
+                {partnerAccess?.stats ? formatInr(partnerAccess.stats.pending_payout) : '—'}
+              </p>
             </div>
           </div>
-          <span className={`px-2.5 py-1 rounded-full text-xs font-mono-num font-extrabold uppercase tracking-[0.08em] ${isPartner ? 'pill-mint' : 'rk-pill-gold'}`}>
-            {isPartner ? 'Access active' : 'Invite only'}
-          </span>
-        </div>
-
-        {isPartner ? (
-          <>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <div className="rk-inset rounded-xl px-3 py-2.5">
-                <span className="text-xs font-extrabold text-[var(--rk-muted)] inline-flex items-center gap-1">
-                  <MousePointerClick size={11} /> Link Opens
-                </span>
-                <p className="font-mono-num text-base font-black text-[var(--rk-ink)]">
-                  {partnerAccess?.stats ? Number(partnerAccess.stats.clicks || 0).toLocaleString('en-IN') : '—'}
-                </p>
-              </div>
-              <div className="rk-inset rounded-xl px-3 py-2.5">
-                <span className="text-xs font-extrabold text-[var(--rk-muted)] inline-flex items-center gap-1">
-                  <Users size={11} /> Signups
-                </span>
-                <p className="font-mono-num text-base font-black text-[var(--rk-ink)]">
-                  {partnerAccess?.stats ? Number(partnerAccess.stats.signups || 0).toLocaleString('en-IN') : '—'}
-                </p>
-              </div>
-              <div className="rk-inset rounded-xl px-3 py-2.5">
-                <span className="text-xs font-extrabold text-[var(--rk-muted)] inline-flex items-center gap-1">
-                  <Trophy size={11} /> Passes Sold
-                </span>
-                <p className="font-mono-num text-base font-black text-[var(--rk-ink)]">
-                  {partnerAccess?.stats ? Number(partnerAccess.stats.sales || 0).toLocaleString('en-IN') : '—'}
-                </p>
-              </div>
-              <div className="rk-inset rounded-xl px-3 py-2.5 border border-[var(--rk-gold-border)]">
-                <span className="text-xs font-extrabold text-[var(--rk-gold-ink)] inline-flex items-center gap-1">
-                  <Wallet size={11} /> Pending
-                </span>
-                <p className="font-mono-num text-base font-black text-[var(--rk-ink)]">
-                  {partnerAccess?.stats ? formatInr(partnerAccess.stats.pending_payout) : '—'}
-                </p>
-              </div>
-            </div>
-            <p className="text-xs text-[var(--rk-muted)] leading-relaxed">
-              {partnerAccess?.partner_code
-                ? <>Aapka code <strong className="font-mono-num text-[var(--rk-gold-ink)]">{partnerAccess.partner_code}</strong> live hai — kitne logo ne link khola, kitne signup hue, kaunsa Pass bika aur kitna paisa bana, sab studio mein.</>
-                : 'Kitne logo ne aapki link kholi, kitne Pass bike aur kitna paisa bana — sab live studio mein.'}
-            </p>
-            <button
-              type="button"
-              onClick={() => { playTick(); onOpenPartner?.(); }}
-              className="rk-btn-primary min-h-[44px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-2"
-            >
-              Open Partner Studio <ArrowRight size={13} />
-            </button>
-          </>
-        ) : (
-          <>
-            <p className="text-xs text-[var(--rk-muted)] leading-relaxed">
-              YouTube channels aur Telegram admins ke liye commission program: har 3M Pass par ₹20–₹30
-              aur har 1Y Pass par ₹55–₹80, Sunday UPI payout ke saath. Apna creator code owner set karta hai.
-            </p>
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => { playTick(); onOpenPartner?.(); }}
-                className="rk-btn-secondary min-h-[44px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-2"
-              >
-                Check my partner access <ArrowRight size={13} />
-              </button>
-              {onRefreshPartnerAccess && (
-                <button
-                  type="button"
-                  onClick={() => { playTick(); void onRefreshPartnerAccess(); }}
-                  className="rk-btn-secondary min-h-[44px] px-4 rounded-full text-xs font-extrabold"
-                >
-                  Refresh access
-                </button>
-              )}
-            </div>
-          </>
-        )}
-      </m.section>
+          <p className="text-xs text-[var(--rk-muted)] leading-relaxed">
+            {partnerAccess?.partner_code
+              ? <>Aapka code <strong className="font-mono-num text-[var(--rk-gold-ink)]">{partnerAccess.partner_code}</strong> live hai — kitne logo ne link khola, kitne signup hue, kaunsa Pass bika aur kitna paisa bana, sab studio mein.</>
+              : 'Kitne logo ne aapki link kholi, kitne Pass bike aur kitna paisa bana — sab live studio mein.'}
+          </p>
+          <button
+            type="button"
+            onClick={() => { playTick(); onOpenPartner?.(); }}
+            className="rk-btn-primary min-h-[44px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-2"
+          >
+            Open Partner Studio <ArrowRight size={13} />
+          </button>
+        </m.section>
+      ) : null}
 
       {/* ============================================================
           9. COMMAND CONTROLS & ACCOUNT SETTINGS

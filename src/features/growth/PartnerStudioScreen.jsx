@@ -284,7 +284,9 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
         </div>
       ) : !partner ? (
         /* ---------------------------------------------------------------
-           Access screen: never a dead end. Explains the exact next step.
+           Locked fallback. Partner Studio is invite-only: the owner grants
+           the code in Admin Studio and only that login email gets in, so this
+           screen never offers a self-serve "check access" door.
            --------------------------------------------------------------- */
         <m.section variants={BENTO_ITEM} className="rk-surface p-5 sm:p-6 rounded-[24px] space-y-4">
           <div className="flex items-start gap-3">
@@ -293,52 +295,29 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
             </span>
             <div className="min-w-0 space-y-1">
               <h1 className="font-display text-lg font-extrabold text-[var(--rk-ink)]">
-                Partner Studio access pending
+                Partner Studio locked
               </h1>
               <p className="text-xs text-[var(--rk-muted)] leading-relaxed">
-                Yeh dashboard sirf approved YouTube Creators aur Telegram Channel Admins ke liye hai.
-                {checkedAccess?.reason === 'not_partner'
-                  ? ' Aapke is account ke liye abhi koi creator code assign nahi hua.'
-                  : ' Partner access confirm nahi ho paya — network check karke refresh karein.'}
-                {error && error !== 'not_partner' ? ` (${error})` : ''}
+                {checkedAccess?.reason === 'paused'
+                  ? 'Owner ne is account ka partner access pause kiya hua hai. Re-activate hone par studio apne aap wapas khul jayega.'
+                  : checkedAccess?.reason === 'email_mismatch'
+                    ? 'Is email par partner access nahi hai. Partner Studio sirf usi email se khulta hai jise owner ne Admin Studio → Partners mein save kiya hai.'
+                    : 'Ye dashboard sirf owner-approved creators ke liye hai. Aapke is account par abhi koi creator code assign nahi hua.'}
+                {error && !['not_partner', 'paused', 'email_mismatch'].includes(error) ? ` (${error})` : ''}
               </p>
             </div>
           </div>
 
-          <div className="rk-inset rounded-2xl p-4 space-y-2.5">
-            <p className="text-xs font-extrabold uppercase tracking-[0.08em] text-[var(--rk-muted)]">
-              Access kaise milta hai
-            </p>
-            {[
-              'Owner Admin Studio → Partners tab mein aapka email + code save karta hai.',
-              'Save hote hi aapka account partner ban jaata hai (koi extra form nahi).',
-              'Yeh screen kholte hi access apne aap check ho jaata hai — reload ki zarurat nahi.',
-            ].map((step, i) => (
-              <div key={step} className="flex items-start gap-2.5">
-                <span className="w-6 h-6 rounded-full rk-pill-gold text-xs font-mono-num font-black inline-flex items-center justify-center shrink-0">
-                  {i + 1}
-                </span>
-                <p className="text-xs text-[var(--rk-ink)] leading-relaxed">{step}</p>
-              </div>
-            ))}
-          </div>
+          <p className="text-xs text-[var(--rk-muted)] leading-relaxed">
+            Access owner Admin Studio → Partners tab se deta hai (email + creator code). Uske baad wahi email
+            se login karne par sidebar, drawer aur Profile mein Partner Studio dikhne lagta hai.
+          </p>
 
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
-              onClick={() => {
-                playTick();
-                if (typeof onRefreshAccess === 'function') void onRefreshAccess();
-                void loadPartnerData();
-              }}
-              className="rk-btn-primary min-h-[44px] px-5 rounded-full text-xs font-extrabold inline-flex items-center gap-2"
-            >
-              <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Check access again
-            </button>
-            <button
-              type="button"
               onClick={() => onBack?.()}
-              className="rk-btn-secondary min-h-[44px] px-5 rounded-full text-xs font-extrabold"
+              className="rk-btn-primary min-h-[44px] px-5 rounded-full text-xs font-extrabold"
             >
               Return to Dashboard
             </button>

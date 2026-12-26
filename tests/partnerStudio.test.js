@@ -9,6 +9,7 @@ import {
   getPartnerPlanLabel,
   buildPartnerShareLinks,
   getPartnerTierInfo,
+  resolvePartnerAccess,
 } from '../src/core/growth.js';
 
 test('formatInr renders Indian grouping and optional compact units', () => {
@@ -149,4 +150,42 @@ test('partner studio migration adds open telemetry, access self-heal, and richer
   // Admin upsert reports the granted role and fails loudly for a missing profile.
   assert.match(sql, /'access_role', v_role/);
   assert.match(sql, /No profile found for this partner/);
+});
+
+test('partner access gate is invite-only: server truth beats a cached role', () => {
+  assert.equal(resolvePartnerAccess({ is_partner: true, reason: 'ok' }, 'student').isPartner, true);
+  assert.equal(resolvePartnerAccess({ is_partner: false, reason: 'not_partner' }, 'student').isPartner, false);
+  // Stale cached partner role (demoted, wrong email, paused) never wins.
+  assert.equal(resolvePartnerAccess({ is_partner: false, reason: 'not_partner' }, 'partner').isPartner, false);
+  assert.equal(resolvePartnerAccess({ is_partner: false, reason: 'email_mismatch' }, 'partner').isPartner, false);
+  const paused = resolvePartnerAccess({ is_partner: false, reason: 'paused', is_active: false }, 'partner');
+  assert.equal(paused.isPartner, false);
+  assert.equal(paused.paused, true);
+  // Only while the probe has not answered at all.
+  assert.equal(resolvePartnerAccess(null, 'partner').isPartner, true);
+  assert.equal(resolvePartnerAccess(null, 'student').isPartner, false);
+});
+
+test('partner access migration locks the studio to an active row + matching email', () => {
+  const sql = fs.readFileSync(
+    path.resolve('supabase/migrations/20261226_050_partner_access_lock.sql'),
+    'utf8',
+  );
+
+  // Login email is compared with the profile the partner row was saved for.
+  assert.match(sql, /v_login_email := lower\(trim\(COALESCE\(/);
+  assert.match(sql, /auth\.jwt\(\) ->> 'email'/);
+  assert.match(sql, /'reason', 'email_mismatch'/);
+  // A paused partner row closes the door again.
+  assert.match(sql, /v_partner\.is_active IS NOT TRUE/);
+  assert.match(sql, /'reason', 'paused'/);
+  // Students still get a clean not_partner answer, never an error.
+  assert.match(sql, /'reason', 'not_partner'/);
+  // Only an active, matching partner gets the role self-heal, and the owner is
+  // never rewritten.
+  assert.match(sql, /IF NOT public\.is_admin\(\) AND COALESCE\(v_role, 'student'\) NOT IN \('partner', 'admin'\)/);
+  assert.match(sql, /WHERE id = v_uid\s+AND role = 'student'/);
+  // Kicked out of anon, executable for signed-in users only.
+  assert.match(sql, /REVOKE ALL ON FUNCTION public\.get_my_partner_status\(\) FROM anon/);
+  assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.get_my_partner_status\(\) TO authenticated/);
 });
