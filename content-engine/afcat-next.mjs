@@ -1,7 +1,7 @@
 // AFCAT only. Writes one file: docs/AFCAT-PROGRESS.md. Never touches ICG files.
 // node content-engine/afcat-next.mjs            -> the next 2 sets with their full prompt
 // node content-engine/afcat-next.mjs 1          -> only the next set
-// node content-engine/afcat-next.mjs --status   -> counts from the tracker
+// node content-engine/afcat-next.mjs --status   -> current 2-set phase and deferred Sets 3-4 counts
 // node content-engine/afcat-next.mjs --mark <slug> <1|2|3|4|notes|cards> <-|draft|live>
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -16,8 +16,9 @@ const SUBJECT_FILES = {
   'Military Aptitude Test': 'military-aptitude',
 };
 const FIELDS = ['1', '2', '3', '4', 'notes', 'cards'];
-// Writing order: every important chapter gets Set 1-2 before any chapter gets Set 3-4.
-const PASSES = [['A', 1, 2], ['B', 1, 2], ['A', 3, 4], ['B', 3, 4], ['C', 1, 2], ['S', 1, 2], ['C', 3, 4], ['S', 3, 4]];
+// Current owner phase: generate Set 1-2 only. Sets 3-4 are deferred, not deleted.
+const PASSES = [['A', 1, 2], ['B', 1, 2], ['C', 1, 2], ['S', 1, 2]];
+const DEFERRED_PASSES = [['A', 3, 4], ['B', 3, 4], ['C', 3, 4], ['S', 3, 4]];
 const LEVELS = ['', 'Foundation', 'Exam Level', 'Speed & Application', 'Trap & Concept Check'];
 const rows = (text) => text.split('\n').filter((l) => l.startsWith('|')).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
 
@@ -46,17 +47,20 @@ if (args[0] === '--mark') {
   process.exit(0);
 }
 
-const sets = PASSES.flatMap(([tier, ...nums]) => plan.filter((c) => c.tier === tier)
+const makeSets = (passes) => passes.flatMap(([tier, ...nums]) => plan.filter((c) => c.tier === tier)
   .flatMap((c) => nums.map((set) => ({ ...c, set, state: c.status[set - 1] }))));
+const sets = makeSets(PASSES);
+const deferredSets = makeSets(DEFERRED_PASSES);
 const pending = sets.filter((s) => s.state === '-');
 if (args[0] === '--status') {
   const line = (label, all) => {
     const of = (state) => all.filter((s) => s.state === state).length;
     console.log(`${label}: live ${of('live')}, draft ${of('draft')}, remaining ${of('-')} of ${all.length} sets`);
   };
-  for (const [tier, ...nums] of PASSES) line(`tier ${tier}, Set ${nums.join('-')}`, sets.filter((s) => s.tier === tier && nums.includes(s.set)));
-  line('total', sets);
-  console.log(pending.length ? `next: afcat-${pending[0].slug}-set-${pending[0].set}` : 'all sets written');
+  for (const [tier, ...nums] of PASSES) line(`current tier ${tier}, Set ${nums.join('-')}`, sets.filter((s) => s.tier === tier && nums.includes(s.set)));
+  line('current phase total', sets);
+  line('deferred Sets 3-4 (not current work)', deferredSets);
+  console.log(pending.length ? `next current-phase: afcat-${pending[0].slug}-set-${pending[0].set}` : 'current 2-set phase complete; Sets 3-4 deferred');
   process.exit(0);
 }
 if (args[0] && !['1', '2'].includes(args[0])) throw new Error('usage: next.mjs [1|2] | --status | --mark ...');
@@ -76,7 +80,7 @@ function letters(seedText) {
 }
 
 const batch = pending.slice(0, Number(args[0] || 2));
-if (!batch.length) { console.log('All AFCAT chapter sets are written. Next: full mocks (types.md section 2).'); process.exit(0); }
+if (!batch.length) { console.log('Current 2-set phase is complete. Sets 3-4 are deferred; no new chapter sets will be generated until the owner re-enables them.'); process.exit(0); }
 
 const shown = new Set();
 const print = (path, text = read(path)) => { if (!shown.has(path)) { shown.add(path); console.log(text); } };

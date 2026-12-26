@@ -4,7 +4,8 @@ Separate from ICG. Everything AFCAT needs is in this folder, `content-engine/afc
 The only shared file is `content-engine/core.md` (read only). `AGENTS.md`, ICG files and the ICG tracker are never edited from here;
 ICG work runs in another Arena tab at the same time.
 
-Every chapter gets 4 verified sets of 20 questions: 58 × 4 = 232 sets.
+Current generation phase: every chapter gets 2 verified sets of 20 questions (Set 1-2): 58 × 2 = 116 sets.
+Sets 3-4 are temporarily deferred; existing Set 3-4 content is preserved and will not be regenerated.
 
 ## Owner commands
 
