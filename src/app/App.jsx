@@ -30,6 +30,7 @@ import { idbKeys, idbDel, TEST_PAYLOAD_PREFIX, NOTES_CACHE_KEY, CATALOG_MANIFEST
 import { getPassSettings, fetchMySubscription, openRazorpayCheckout } from '../data/passService.js';
 import {
   bindReferralOnSignup,
+  fetchMyPartnerStatus,
   qualifyStudentReferralOnTestSubmit,
 } from '../data/growthService.js';
 import {
@@ -730,6 +731,10 @@ export default function App() {
   const [cloudStatus, setCloudStatus] = useState('checking'); // 'checking' | 'live' | 'fallback'
   const [profileReadyUid, setProfileReadyUid] = useState(null);
   const [profileLoadError, setProfileLoadError] = useState(false);
+  // Server-truth Creator Partner access. A saved partner row is enough — the
+  // cached profile role (or a failed profile hydration) can never hide the
+  // Partner Studio again. `get_my_partner_status` also self-heals the role.
+  const [partnerAccess, setPartnerAccess] = useState(null);
   const [legalModal, setLegalModal] = useState(null); // null | 'privacy' | 'terms'
   const installPromptRef = useRef(null);
   const [installPromptReady, setInstallPromptReady] = useState(false);
@@ -914,6 +919,54 @@ export default function App() {
     });
     return () => { alive = false; };
   }, [appState.user?.uid, appState.user?.referredByCode, profileReadyUid, showToast]);
+
+  // Creator Partner access (server truth). Runs on every identity change, when
+  // the profile finishes hydrating, and when the tab becomes visible again, so
+  // an owner's promotion shows up without a re-login. A partners row wins even
+  // if profiles.role is still stale.
+  const refreshPartnerAccess = useCallback(async () => {
+    if (!appState.user?.uid) {
+      setPartnerAccess(null);
+      return null;
+    }
+    const res = await fetchMyPartnerStatus();
+    if (res.ok && res.status) setPartnerAccess(res.status);
+    return res;
+  }, [appState.user?.uid]);
+
+  useEffect(() => {
+    const uid = appState.user?.uid;
+    if (!uid) {
+      setPartnerAccess(null);
+      return undefined;
+    }
+    let alive = true;
+    const load = async () => {
+      const res = await fetchMyPartnerStatus();
+      if (!alive || !res.ok || !res.status) return;
+      setPartnerAccess(res.status);
+      // Keep the rest of the app (SEO, referral copy, future gates) in sync
+      // with the server: the owner keeps the admin role, partners get partner.
+      if (res.status.is_partner === true && res.status.role !== 'admin') {
+        setAppState((prev) => (
+          prev.user && prev.user.uid === uid && prev.user.role !== 'partner'
+            ? { ...prev, user: { ...prev.user, role: 'partner' } }
+            : prev
+        ));
+      }
+    };
+    void load();
+    const onVisible = () => {
+      if (typeof document === 'undefined' || document.visibilityState === 'visible') void load();
+    };
+    window.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onVisible);
+    return () => {
+      alive = false;
+      window.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onVisible);
+    };
+  }, [appState.user?.uid, profileReadyUid]);
 
   // Dynamic route SEO: per-view document.title + noindex on Owner Admin Studio & Partner Studio.
   useEffect(() => {
@@ -1140,7 +1193,8 @@ export default function App() {
   };
 
   const isOwner = authService.isOwner(appState.user);
-  const isPartner = appState.user?.role === 'partner';
+  // Partner access = saved profile role OR a live partners row from the server.
+  const isPartner = appState.user?.role === 'partner' || partnerAccess?.is_partner === true;
   const passState = subscriptionState(effectiveSubscription);
   const [passClockRevision, setPassClockRevision] = useState(0);
   const passEndsAt = effectiveSubscription?.ends_at || effectiveSubscription?.endsAt || appState.user?.proExpiresAt || null;
@@ -2201,6 +2255,8 @@ export default function App() {
       setSelectedExamId(null);
       setIsAdminMode(false);
       setSpecialView('partner');
+      // Deep link /partner must work for a creator whose role just changed.
+      void refreshPartnerAccess();
       return;
     }
     if (route.name === 'admin') {
@@ -2244,7 +2300,7 @@ export default function App() {
         pendingDeepRouteRef.current = route;
       }
     }
-  }, [appState.tests, appState.targetExamId, appState.exams, isOwner, startTestSession, unfinishedTest]);
+  }, [appState.tests, appState.targetExamId, appState.exams, isOwner, refreshPartnerAccess, startTestSession, unfinishedTest]);
 
   useEffect(() => {
     const route = initialRouteRef.current;
@@ -2628,8 +2684,11 @@ export default function App() {
       resetSubviewState();
       setIsAdminMode(false);
       setSpecialView(normalizedTool);
+      // Opening the studio re-probes access so a just-promoted partner sees
+      // live data on the first tap (never the "pending" screen twice).
+      if (normalizedTool === 'partner') void refreshPartnerAccess();
     }
-  }, [openExamSurface, resetSubviewState, selectPrimaryTab]);
+  }, [openExamSurface, refreshPartnerAccess, resetSubviewState, selectPrimaryTab]);
 
   // ================================================================
   // RENDER ROOT (CALM vs REWARD MOOD + MOTIONCONFIG FOR LITE/REDUCED)
@@ -2852,6 +2911,8 @@ export default function App() {
               <PartnerStudioScreen
                 onBack={() => setSpecialView(null)}
                 showToast={showToast}
+                partnerAccess={partnerAccess}
+                onRefreshAccess={refreshPartnerAccess}
               />
             ) : specialView === 'pass' ? (
               <PassScreen
@@ -3122,6 +3183,10 @@ export default function App() {
               <ProfileScreen
                 appState={appState}
                 isOwner={isOwner}
+                isPartner={isPartner}
+                partnerAccess={partnerAccess}
+                onOpenPartner={() => openPowerTool('partner')}
+                onRefreshPartnerAccess={refreshPartnerAccess}
                 targetExam={targetExam}
                 isDark={isDark}
                 uiLang={uiLang}

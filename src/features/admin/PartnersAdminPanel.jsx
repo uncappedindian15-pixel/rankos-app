@@ -75,7 +75,10 @@ export function PartnersAdminPanel({ showToast }) {
       });
       if (res.ok) {
         playSuccess();
-        showToast?.(`Partner ${code} activated for ${email}!`, 'success');
+        showToast?.(
+          `Partner ${code} is live for ${email} — Partner Studio access grant ho gaya (app khulte hi dikhega).`,
+          'success',
+        );
         setForm({
           email: '',
           partnerCode: '',
@@ -246,9 +249,14 @@ export function PartnersAdminPanel({ showToast }) {
       {/* Active Partners Live Roster */}
       <section className="rk-surface p-5 space-y-3" aria-label="Partners live table">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-base font-extrabold">
-            Active Partners ({partners.length})
-          </h2>
+          <div className="space-y-0.5">
+            <h2 className="font-display text-base font-extrabold">
+              Active Partners ({partners.length})
+            </h2>
+            <p className="text-xs text-[var(--rk-muted)]">
+              Save karte hi creator ko apne aap Partner Studio access mil jaata hai — usse sirf app kholni hai.
+            </p>
+          </div>
           <button
             type="button"
             disabled={loading}
@@ -278,13 +286,15 @@ export function PartnersAdminPanel({ showToast }) {
           </div>
         ) : (
           <div className="overflow-x-auto -mx-1 px-1">
-            <table className="w-full text-left text-xs min-w-[700px]">
+            <table className="w-full text-left text-xs min-w-[920px]">
               <thead>
                 <tr className="text-xs font-mono-num uppercase tracking-wider text-[var(--rk-muted)] border-b border-[var(--rk-border)]">
                   <th className="py-2.5 pr-3">Partner</th>
                   <th className="py-2.5 px-2">Code &amp; Discounts</th>
-                  <th className="py-2.5 px-2">Clicks / Signups / Sales</th>
+                  <th className="py-2.5 px-2">Opens / Signups / Sales</th>
                   <th className="py-2.5 px-2">Pending / Paid</th>
+                  <th className="py-2.5 px-2">Revenue</th>
+                  <th className="py-2.5 px-2">Access</th>
                   <th className="py-2.5 px-2">UPI ID</th>
                   <th className="py-2.5 pl-2 text-right">Status &amp; Actions</th>
                 </tr>
@@ -318,10 +328,32 @@ export function PartnersAdminPanel({ showToast }) {
                       </td>
                       <td className="py-3 px-2 font-mono-num font-bold text-[var(--rk-ink)]">
                         {p.total_clicks} / {p.total_signups} / <span className="text-emerald-600 dark:text-emerald-400">{p.total_sales}</span>
+                        <span className="block text-xs font-normal text-[var(--rk-muted)]">
+                          {p.unique_visitors || 0} unique visitors
+                        </span>
                       </td>
                       <td className="py-3 px-2 font-mono-num">
                         <span className="font-black text-[var(--rk-gold-ink)]">₹{p.pending_payout}</span>
                         <span className="text-[var(--rk-muted)]"> / ₹{p.total_paid_out}</span>
+                      </td>
+                      <td className="py-3 px-2 font-mono-num text-xs">
+                        <span className="font-bold text-[var(--rk-ink)]">₹{p.gross_revenue || 0}</span>
+                        <span className="block text-[var(--rk-muted)]">commission ₹{p.total_earned || 0}</span>
+                      </td>
+                      <td className="py-3 px-2">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1 ${
+                            p.access_role === 'partner' || p.access_role === 'admin'
+                              ? 'pill-mint'
+                              : 'rk-pill-gold'
+                          }`}
+                        >
+                          {p.access_role === 'partner' || p.access_role === 'admin' ? (
+                            <CheckCircle2 size={10} />
+                          ) : null}
+                          {p.access_role === 'partner' ? 'Studio on' : p.access_role === 'admin' ? 'Owner' : 'No access'}
+                        </span>
+                        <span className="block text-xs text-[var(--rk-muted)] mt-1">/partner</span>
                       </td>
                       <td className="py-3 px-2 font-mono-num text-xs text-[var(--rk-muted)]">
                         {p.upi_id || 'Not set'}

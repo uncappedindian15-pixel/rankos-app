@@ -119,6 +119,83 @@ export function mergeEffectiveSubscription(subscription, proExpiresAt, nowMs = D
   };
 }
 
+/** Indian-format rupee string. compact=true switches to ₹1.2k / ₹1.2L. */
+export function formatInr(value, { compact = false } = {}) {
+  const amount = Math.max(0, Math.round(Number(value) || 0));
+  if (compact && amount >= 10000000) return `₹${(amount / 10000000).toFixed(amount % 10000000 === 0 ? 0 : 1)}Cr`;
+  if (compact && amount >= 100000) return `₹${(amount / 100000).toFixed(amount % 100000 === 0 ? 0 : 1)}L`;
+  if (compact && amount >= 1000) return `₹${(amount / 1000).toFixed(amount % 1000 === 0 ? 0 : 1)}k`;
+  return `₹${amount.toLocaleString('en-IN')}`;
+}
+
+/** Percentage with one decimal, 0 when the denominator is empty. */
+export function percentOf(numerator, denominator) {
+  const n = Number(numerator) || 0;
+  const d = Number(denominator) || 0;
+  if (d <= 0) return 0;
+  return Math.round((Math.max(0, n) / d) * 1000) / 10;
+}
+
+/**
+ * Partner funnel: link opens → attributed signups → Pass buyers.
+ * Pure so the numbers on screen can be tested without a browser.
+ */
+export function computePartnerFunnel(stats = {}) {
+  const opens = Math.max(0, Math.round(Number(stats.total_clicks) || 0));
+  const signups = Math.max(0, Math.round(Number(stats.total_signups) || 0));
+  const sales = Math.max(0, Math.round(Number(stats.total_sales) || 0));
+  return {
+    opens,
+    signups,
+    sales,
+    openToSignupPct: percentOf(signups, opens),
+    signupToPassPct: percentOf(sales, signups),
+    openToPassPct: percentOf(sales, opens),
+    droppedBeforeSignup: Math.max(0, opens - signups),
+    signupsWithoutPass: Math.max(0, signups - sales),
+  };
+}
+
+/** Human plan name for a partner conversion row. */
+export function getPartnerPlanLabel(planType) {
+  const plan = String(planType || '').trim().toLowerCase();
+  if (plan === '1y_249' || plan === 'pass_1y') return '1-Year Pass';
+  if (plan === '3m_99' || plan === 'pass_3m') return '3-Month Pass';
+  return 'RankVolt Pass';
+}
+
+/**
+ * Creator-facing share kit. The link carries ?ref=CODE so every open is
+ * attributed, and the message states the exact rupee discount on each plan.
+ */
+export function buildPartnerShareLinks(origin, code, options = {}) {
+  const base = buildReferralShareLinks(origin, code);
+  const name = String(options.partnerName || '').trim();
+  const d99 = Math.max(0, Math.round(Number(options.discount99) || 0));
+  const d249 = Math.max(0, Math.round(Number(options.discount249) || 0));
+  const cleanCode = normalizeGrowthCode(code);
+  const offer = [
+    d99 > 0 ? `3M Pass ₹${d99} off` : '',
+    d249 > 0 ? `1Y Pass ₹${d249} off` : '',
+  ].filter(Boolean).join(' · ');
+  const intro = name ? `${name} ki taraf se` : 'RankVolt par';
+  const message = [
+    `${intro}: AAI JE ATC, AFCAT, ICG, CDS & NDA ke PYQ + full mocks practice karo.`,
+    cleanCode ? `Mera code ${cleanCode} lagao${offer ? ` → ${offer}` : ''}.` : '',
+    base.url,
+  ].filter(Boolean).join(' ');
+  const telegramText = cleanCode
+    ? `RankVolt pe defence exam PYQ practice — code ${cleanCode}${offer ? `: ${offer}` : ''}`
+    : 'RankVolt pe defence exam PYQ practice';
+  return {
+    url: base.url,
+    code: cleanCode,
+    message,
+    whatsappUrl: `https://wa.me/?text=${encodeURIComponent(message)}`,
+    telegramUrl: `https://t.me/share/url?url=${encodeURIComponent(base.url)}&text=${encodeURIComponent(telegramText)}`,
+  };
+}
+
 export function buildReferralShareLinks(origin, code) {
   const safeOrigin = String(origin || DEFAULT_APP_ORIGIN).replace(/\/+$/, '');
   const cleanCode = normalizeGrowthCode(code);

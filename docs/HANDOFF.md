@@ -14,6 +14,21 @@ Read `content-engine/AGENT-TIPS.md` before the first database call: it saves hou
 - `docs/ICG-NOTES.md` status is synchronized with the database. Open-book `-` values were not recalculated.
 - The dated 2026-12-24 sections below are historical snapshots; their draft and next-batch counts are not current.
 
+## Creator Partner Studio (2026-12-26)
+
+- Admin Studio → Partners saves the partner row **and** `profiles.role='partner'`. Even if a cached
+  client still says `student`, `get_my_partner_status()` (server truth) unlocks Partner Studio and
+  self-heals the role — the partner only has to open the app (drawer → Partner Studio, `/partner`, or
+  Profile → Partner Studio card).
+- Partner tracking: `track_partner_click` now writes deduped daily rows to `partner_link_opens`
+  (md5(ip|user-agent), no PII), ignores the partner's own clicks, and keeps the old BOOLEAN contract.
+- `get_partner_dashboard()` returns opens (total/today/7d/30d), unique visitors, attributed signups,
+  Pass sales split 3M/1Y, buyers, pending/paid/lifetime commission, gross revenue, a 14-day daily
+  series and masked recent signups. `admin_list_partners_summary()` also returns `access_role`,
+  `unique_visitors`, `gross_revenue` and `total_earned` for the owner table.
+- Migration: `supabase/migrations/20261226_030_partner_studio_analytics.sql` (applied on the live
+  project on 2026-12-26). Tests: `tests/partnerStudio.test.js`, `tests/partnerDashboardUi.test.jsx`.
+
 ## Historical snapshot (2026-12-24)
 
 - Nothing is half done. Everything made so far is in the database and merged to `main`.
