@@ -35,8 +35,8 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 19 | Reading Comprehension | reading-comprehension | live | live | live | live | live | - |
 | 20 | Cloze Test | cloze-test | live | live | live | live | live | - |
 | 21 | One-Word Substitution | one-word-substitution | live | live | live | live | live | - |
-| 22 | Spelling & Common Errors | spelling-common-errors | - | - | - | - | - | - |
-| 23 | Narration & Voice | narration-voice | - | - | - | - | - | - |
+| 22 | Spelling & Common Errors | spelling-common-errors | - | - | - | - | draft | - |
+| 23 | Narration & Voice | narration-voice | - | - | - | - | draft | - |
 | 24 | Sentence Completion | sentence-completion | live | live | live | live | live | - |
 | 25 | Verbal Analogy | verbal-analogy | live | live | - | - | live | - |
 | 26 | Sentence Improvement & Transformation | sentence-improvement-and-transformation | live | live | - | - | live | - |
@@ -53,7 +53,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 32 | Algebra & Equations | algebra-equations | - | - | - | - | live | - |
 | 33 | Simple & Compound Interest | simple-compound-interest | live | live | - | - | live | - |
 | 34 | Mensuration | mensuration | live | live | - | - | live | - |
-| 35 | Data Interpretation | data-interpretation | - | - | - | - | - | - |
+| 35 | Data Interpretation | data-interpretation | - | - | - | - | draft | - |
 | 36 | Analogy & Classification | analogy-classification | live | live | live | live | live | - |
 | 37 | Coding-Decoding & Blood Relations | coding-decoding-blood-relations | live | live | live | live | live | - |
 | 38 | Number & Letter Series | number-letter-series | - | - | - | - | live | - |
@@ -72,16 +72,16 @@ ICG has its own tracker; nothing from AFCAT goes there.
 |---|---|---|---|---|---|---|---|---|
 | 47 | Odd One Out | odd-one-out | live | live | - | - | live | - |
 | 48 | Analogy & Discrimination | analogy-discrimination | - | - | - | - | live | - |
-| 49 | Spatial Ability | spatial-ability | - | - | - | - | - | - |
+| 49 | Spatial Ability | spatial-ability | - | - | - | - | draft | - |
 | 50 | Visual Reasoning | visual-reasoning | live | live | - | - | live | - |
-| 51 | Statement & Assumption | statement-assumption | - | - | - | - | - | - |
+| 51 | Statement & Assumption | statement-assumption | - | - | - | - | draft | - |
 | 52 | Embedded & Hidden Figures | embedded-and-hidden-figures | - | - | - | - | live | - |
 | 53 | Figure Series & Pattern Completion | figure-series-and-pattern-completion | live | live | - | - | live | - |
-| 54 | Mirror & Water Images | mirror-and-water-images | - | - | - | - | - | - |
+| 54 | Mirror & Water Images | mirror-and-water-images | - | - | - | - | draft | - |
 | 55 | Paper Folding & Cutting | paper-folding-and-cutting | - | - | - | - | draft | - |
 | 56 | Rotated Figures, Cubes & Dice | rotated-figures-cubes-and-dice | live | live | - | - | live | - |
 | 57 | Dot Situation | dot-situation | live | live | - | - | live | - |
-| 58 | Figure Counting | figure-counting | - | - | - | - | - | - |
+| 58 | Figure Counting | figure-counting | - | - | - | - | draft | - |
 
 ## Mocks and pattern papers
 
