@@ -265,9 +265,9 @@ function createFreshUserProgress() {
 
 function createDefaultState() {
   return {
-    // Brand foundation = Deep Dark Navy. The First Page (and whole entry
-    // experience) opens in dark navy; light is an opt-in toggle.
-    theme: 'dark',
+    // Light is the default for exam-day readability. Deep Dark Navy remains
+    // available as the opt-in night-study theme through the shared toggle.
+    theme: 'light',
     uiLang: 'en',
     liteMode: false,
     user: null,
@@ -848,6 +848,21 @@ export default function App() {
     const timer = window.setTimeout(() => dbService.saveLocal(appState), 180);
     return () => window.clearTimeout(timer);
   }, [appState]);
+
+  // Keep the HTML shell, native browser chrome, and React root on the same
+  // theme. preboot.js does this before first paint; this effect keeps it in
+  // sync after a toggle without waiting for the debounced state save.
+  useEffect(() => {
+    const theme = appState.theme === 'dark' ? 'dark' : 'light';
+    const root = document.documentElement;
+    root.setAttribute('data-theme', theme);
+    root.classList.toggle('rk-pre-light', theme === 'light');
+    root.style.colorScheme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute(
+      'content',
+      theme === 'light' ? '#F4F6FA' : '#040508'
+    );
+  }, [appState.theme]);
 
   // Show 0 once a day has been missed (the stored count only changes on submit).
   useEffect(() => {
@@ -2182,7 +2197,7 @@ export default function App() {
     <AppStateProvider value={{ appState, setAppState }}>
     <MotionConfig reducedMotion={appState.liteMode ? 'always' : 'user'}>
     <div
-      data-theme={appState.theme}
+      data-theme={isDark ? 'dark' : 'light'}
       data-accent="sapphire"
       data-lite={appState.liteMode ? "true" : "false"}
       data-lang={uiLang}

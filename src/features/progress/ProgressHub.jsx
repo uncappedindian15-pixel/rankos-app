@@ -252,7 +252,7 @@ async function renderShareCard(stats) {
   return canvas;
 }
 
-export function ProgressHub({ attempts = [], streakDays = 0, xp = 0, isDark = true, uiLang = 'en', liteMode = false, targetExam, onPracticeSubject, onViewAttempt }) {
+export function ProgressHub({ attempts = [], streakDays = 0, xp = 0, isDark = false, uiLang = 'en', liteMode = false, targetExam, onPracticeSubject, onViewAttempt }) {
   const [metric, setMetric] = useState('score');
   const [sharing, setSharing] = useState(false);
   const hi = uiLang === 'hi';

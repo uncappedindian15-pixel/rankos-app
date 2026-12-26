@@ -1,19 +1,36 @@
-// RankVolt preboot: apply the saved theme (defaulting to dark) to <html>
-// BEFORE first paint so there is no white flash (FOUC). Dark navy is the
-// brand foundation, so only an explicitly saved 'light' theme opts out.
-try {
-  const raw =
-    localStorage.getItem('rankvolt_prod_state_v1') ||
-    localStorage.getItem('rankos_prod_state_v4') || // legacy brand devices
-    localStorage.getItem('rankos_app_v1');
-  const parsed = raw ? JSON.parse(raw) : null;
-  const theme = parsed?.theme === 'light' ? 'light' : 'dark';
+// RankVolt preboot: apply the saved theme (defaulting to light) to <html>
+// BEFORE first paint. Light is the exam-day default; Deep Dark Navy is the
+// opt-in night-study theme. Keep theme-color in sync with the canvas.
+const rankVoltApplyTheme = (theme) => {
   const root = document.documentElement;
   root.setAttribute('data-theme', theme);
-  if (theme === 'light') root.classList.add('rk-pre-light');
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', theme === 'light' ? '#F4F6FA' : '#040508');
+  root.classList.toggle('rk-pre-light', theme === 'light');
+  root.style.colorScheme = theme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute(
+    'content',
+    theme === 'light' ? '#F4F6FA' : '#040508'
+  );
+};
+
+try {
+  let parsed = null;
+  const keys = [
+    'rankvolt_prod_state_v1',
+    'rankos_prod_state_v4', // legacy brand devices
+    'rankos_app_v1',
+  ];
+  for (const key of keys) {
+    const raw = localStorage.getItem(key);
+    if (!raw) continue;
+    try {
+      parsed = JSON.parse(raw);
+      break;
+    } catch {
+      // Try the next legacy key if this value is corrupt.
+    }
+  }
+  rankVoltApplyTheme(parsed?.theme === 'dark' ? 'dark' : 'light');
 } catch {
-  // Storage can be unavailable or corrupt; boot with the default (dark) theme.
-  document.documentElement.setAttribute('data-theme', 'dark');
+  // Storage can be unavailable; boot with the light default.
+  rankVoltApplyTheme('light');
 }

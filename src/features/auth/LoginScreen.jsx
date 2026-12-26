@@ -44,7 +44,7 @@ const SAMPLE_PREVIEW = {
 };
 
 export function LoginScreen({
-  theme,
+  theme = 'light',
   isDark: isDarkProp,
   onToggleTheme,
   onGoogleLogin,
@@ -226,10 +226,7 @@ export function LoginScreen({
       {/* Minimal header — 44px theme toggle */}
       <header className="max-w-5xl w-full mx-auto flex items-center justify-between gap-4">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span
-            className="w-9 h-9 aspect-square rounded-[10px] flex items-center justify-center overflow-hidden shrink-0 border border-[var(--rk-gold-border)]"
-            style={{ backgroundColor: '#07090F' }}
-          >
+          <span className="w-9 h-9 aspect-square rounded-[10px] flex items-center justify-center overflow-hidden shrink-0 border border-[var(--rk-gold-border)] bg-[var(--rk-hero-dark-bg)]">
             <RankVoltLogo size={32} alt="RankVolt logo" />
           </span>
           <span className="font-display text-[15px] font-extrabold tracking-[0.18em] text-[var(--rk-ink)] truncate">
@@ -257,7 +254,7 @@ export function LoginScreen({
           {/* Left: stark headline + direct sign-in */}
           <div className="lg:col-span-6 space-y-7">
             <div className="space-y-4">
-              <p className="text-[11px] font-mono-num font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)]">
+              <p className="text-[12px] font-mono-num font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)]">
                 Bilingual CBT mocks · Previous-year papers
               </p>
               <h1 className="font-display text-[38px] sm:text-[50px] font-extrabold text-[var(--rk-ink)] leading-[1.03] tracking-[-0.03em]">
@@ -271,7 +268,7 @@ export function LoginScreen({
 
             {/* Direct sign-in action — single gold CTA, no competing loud buttons */}
             <div className="space-y-3 max-w-[380px]">
-              <p className="text-[11px] font-mono-num font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)]">
+              <p className="text-[12px] font-mono-num font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)]">
                 Sign in to RankVolt
               </p>
 
@@ -295,7 +292,7 @@ export function LoginScreen({
                           setLocalError('');
                           onClearError?.();
                         }}
-                        className="underline font-extrabold text-[11px]"
+                        className="underline font-extrabold text-[12px] min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-1 -ml-1"
                       >
                         Dismiss
                       </button>
@@ -321,13 +318,7 @@ export function LoginScreen({
                       }}
                     />
                     {gisStatus === 'loading' && (
-                      <div
-                        className="absolute inset-0 flex items-center justify-center gap-2.5 rounded-full text-[13px] font-bold"
-                        style={{
-                          background: isDark ? 'rgba(11,18,33,0.6)' : 'rgba(255,255,255,0.75)',
-                          color: 'var(--rk-ink)',
-                        }}
-                      >
+                      <div className="absolute inset-0 flex items-center justify-center gap-2.5 rounded-full text-[13px] font-bold bg-[var(--rk-glass-bg)] text-[var(--rk-ink)]">
                         <span className="inline-block w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" />
                         <span>Loading Google Sign-In…</span>
                       </div>
@@ -335,7 +326,7 @@ export function LoginScreen({
                   </div>
 
                   {busy && (
-                    <p className="text-[11.5px] font-bold text-[var(--rk-muted)]">
+                    <p className="text-[12px] font-bold text-[var(--rk-muted)]">
                       Signing you in securely…
                     </p>
                   )}
@@ -344,7 +335,7 @@ export function LoginScreen({
                     type="button"
                     disabled={busy}
                     onClick={() => { playTick(); triggerGoogleRedirect?.(); }}
-                    className="text-[11.5px] font-semibold underline underline-offset-4 text-[var(--rk-muted)] hover:text-[var(--rk-ink)] bg-transparent border-0 cursor-pointer disabled:opacity-50"
+                    className="inline-flex w-full min-h-[44px] items-center justify-center px-2 text-center text-[12px] font-semibold underline underline-offset-4 text-[var(--rk-muted)] hover:text-[var(--rk-ink)] bg-transparent border-0 cursor-pointer disabled:opacity-50"
                   >
                     Trouble signing in? Continue via browser redirect
                   </button>
@@ -363,7 +354,7 @@ export function LoginScreen({
                     <span>{busy ? 'Connecting to Google…' : 'Continue with Google'}</span>
                   </Button>
                   {gisEnabled && gisStatus === 'unavailable' && (
-                    <p className="text-[11px] text-[var(--rk-muted)]">
+                    <p className="text-[12px] text-[var(--rk-muted)]">
                       Using secure browser redirect for this device.
                     </p>
                   )}
@@ -415,7 +406,7 @@ export function LoginScreen({
               </div>
 
               {/* Sample CBT question header */}
-              <div className="px-5 py-3 flex items-center justify-between gap-2 border-b border-[var(--rk-border)] text-[11px] font-mono-num">
+              <div className="px-5 py-3 flex items-center justify-between gap-2 border-b border-[var(--rk-border)] text-[12px] font-mono-num">
                 <span className="font-bold text-[var(--rk-ink)] truncate min-w-0">
                   {activeExam?.short || activeExam?.name} · SAMPLE Q1
                 </span>
@@ -449,14 +440,14 @@ export function LoginScreen({
                     const isPicked = pickedOption === opt.id;
                     const isCorrect = opt.id === SAMPLE_PREVIEW.correctId;
                     const showResult = pickedOption !== null;
-                    let borderColor = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.1)';
+                    let borderColor = 'var(--rk-border)';
                     let bgColor = 'transparent';
                     if (showResult && isCorrect) {
-                      borderColor = '#10B981';
-                      bgColor = isDark ? 'rgba(16,185,129,0.14)' : 'rgba(16,185,129,0.1)';
+                      borderColor = 'var(--rk-success)';
+                      bgColor = 'var(--rk-success-soft)';
                     } else if (showResult && isPicked && !isCorrect) {
-                      borderColor = '#EF4444';
-                      bgColor = isDark ? 'rgba(239,68,68,0.14)' : 'rgba(239,68,68,0.08)';
+                      borderColor = 'var(--rk-danger)';
+                      bgColor = 'var(--rk-danger-soft)';
                     }
                     return (
                       <button
@@ -470,11 +461,11 @@ export function LoginScreen({
                         style={{ borderColor, backgroundColor: bgColor }}
                       >
                         <span className="inline-flex items-center gap-2.5 min-w-0">
-                          <span className="font-mono-num text-[11px] font-bold opacity-60 shrink-0">{opt.id}</span>
+                          <span className="font-mono-num text-[12px] font-bold opacity-60 shrink-0">{opt.id}</span>
                           <span className="truncate">{opt[previewLang]}</span>
                         </span>
-                        {showResult && isCorrect ? <Check size={14} className="text-emerald-500 shrink-0" /> : null}
-                        {showResult && isPicked && !isCorrect ? <X size={14} className="text-rose-500 shrink-0" /> : null}
+                        {showResult && isCorrect ? <Check size={14} className="text-[var(--rk-success-ink)] shrink-0" /> : null}
+                        {showResult && isPicked && !isCorrect ? <X size={14} className="text-[var(--rk-danger-ink)] shrink-0" /> : null}
                       </button>
                     );
                   })}
@@ -491,7 +482,7 @@ export function LoginScreen({
 
       {/* Compliant public footer — 44px tappable links */}
       <footer className="max-w-5xl w-full mx-auto pt-4 pb-1 border-t border-[var(--rk-border)] flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-[11px] text-[var(--rk-muted)]">
+        <div className="flex items-center gap-2 text-[12px] text-[var(--rk-muted)]">
           <RankVoltLogo size={14} className="rounded-[4px] shrink-0" alt="" />
           <span>RankVolt · AAI JE (ATC), AFCAT, ICG AC, CDS &amp; NDA</span>
         </div>

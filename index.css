@@ -9,7 +9,8 @@
    Zero muddy orange. Pure Swiss/Apple Titanium engineering.
    ================================================================ */
 
-:root {
+:root,
+[data-theme="light"] {
   /* Typography */
   --rk-font-sans: 'Plus Jakarta Sans', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
   --rk-font-display: 'Space Grotesk', 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
@@ -25,7 +26,8 @@
   --rk-sp-6: 24px;
   --rk-sp-8: 32px;
 
-  /* Three Radii */
+  /* Three Radii + inline badge radius */
+  --rk-r-xs: 4px;
   --rk-r-sm: 12px;
   --rk-r-md: 20px;
   --rk-r-lg: 28px;
@@ -49,13 +51,13 @@
   --rk-ink-2: #1E2B45;
   --rk-muted: #5A657A;
 
-  /* Primary Action: Obsidian Sapphire (#0B1221) */
-  --rk-action: #0B1221;
-  --rk-action-hover: #182745;
-  --rk-action-text: #FFFFFF;
-  --rk-action-ink: #0B1221;
-  --rk-action-soft: rgba(37, 87, 245, 0.09);
-  --rk-action-border: rgba(37, 87, 245, 0.28);
+  /* Primary Action: rich gold with deep ink (AA in both rest and hover). */
+  --rk-action: #A6792A;
+  --rk-action-hover: #D6A84E;
+  --rk-action-text: #06070B;
+  --rk-action-ink: #7A5612;
+  --rk-action-soft: rgba(167, 121, 42, 0.12);
+  --rk-action-border: rgba(167, 121, 42, 0.34);
 
   /* Signature Electric Accent: Royal Cobalt Sapphire (#2557F5) */
   --rk-accent: #2557F5;
@@ -63,12 +65,13 @@
   --rk-accent-soft: rgba(37, 87, 245, 0.10);
   --rk-accent-border: rgba(37, 87, 245, 0.28);
 
-  /* Achievement Accent: Brushed Champagne Gold (#B88830) */
-  --rk-gold: #B88830;
+  /* Achievement Accent: rich gold; use gold-ink for small text. */
+  --rk-gold: #A6792A;
   --rk-gold-bright: #D6A84E;
   --rk-gold-ink: #7A5612;
+  --rk-gold-cta-ink: #06070B;
   --rk-gold-soft: #FBF4E2;
-  --rk-gold-border: rgba(184, 136, 48, 0.34);
+  --rk-gold-border: rgba(167, 121, 42, 0.38);
 
   /* Semantic Status (WCAG AA) */
   --rk-success: #0C9468;
@@ -138,6 +141,7 @@
   --rk-gold: #E6BE73;
   --rk-gold-bright: #FAEAAC;
   --rk-gold-ink: #F8E2A8;
+  --rk-gold-cta-ink: #06070B;
   --rk-gold-soft: rgba(230, 190, 115, 0.13);
   --rk-gold-border: rgba(230, 190, 115, 0.34);
 
@@ -178,7 +182,9 @@
 /* ================================================================
    SIGNATURE ACCENT SKIN (Zero Orange · Locked Royal Sapphire & Champagne Gold)
    ================================================================ */
-:root {
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
   --rk-terracotta: var(--rk-accent);
   --rk-terracotta-deep: var(--rk-accent-deep);
   --rk-terracotta-soft: var(--rk-accent-soft);
@@ -898,7 +904,7 @@ html, body {
 }
 
 /* ================================================================
-   BUTTONS & INPUTS (OBSIDIAN SAPPHIRE IN LIGHT | CHAMPAGNE GOLD IN DARK)
+   BUTTONS & INPUTS (RICH GOLD IN LIGHT | CHAMPAGNE GOLD IN DARK)
    ================================================================ */
 .rk-btn-primary,
 .btn-liquid-blue {

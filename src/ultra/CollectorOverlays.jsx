@@ -76,7 +76,7 @@ export function UltraAvatarShowcaseModal({
   open,
   avatars = [],
   currentAvatarId = 'sky_fox',
-  isDark = true,
+  isDark = false,
   onSelect,
   onClose,
   CharacterAvatarComponent

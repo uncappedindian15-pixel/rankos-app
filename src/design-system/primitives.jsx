@@ -13,7 +13,7 @@ export function AnimatedProgressRing({
   percentage = 0,
   size = 116,
   strokeWidth = 9,
-  isDark = true,
+  isDark = false,
   label = 'COMPLETE',
 }) {
   const safe = Math.max(0, Math.min(100, Number(percentage) || 0));
