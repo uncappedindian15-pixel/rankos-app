@@ -357,7 +357,7 @@ export function MissionCockpit({
       variants={BENTO_CONTAINER}
       initial="hidden"
       animate="show"
-      className="space-y-4 sm:space-y-5 pb-6"
+      className="space-y-3 sm:space-y-4 pb-5"
     >
       {/* Optional Announcement Banner */}
       <AnimatePresence>
@@ -374,7 +374,7 @@ export function MissionCockpit({
             <div className="px-4 py-2.5 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="w-2 h-2 rounded-full bg-[var(--rk-accent)] shrink-0 motion-safe:animate-pulse" />
-                <p className="text-xs font-bold text-[var(--rk-ink)] truncate">{globalAnnouncement.message || globalAnnouncement.title}</p>
+                <p className="text-[12px] font-semibold text-[var(--rk-ink)] truncate">{globalAnnouncement.message || globalAnnouncement.title}</p>
               </div>
               {onDismissAnnouncement && (
                 <button
@@ -394,31 +394,31 @@ export function MissionCockpit({
       {unfinishedTest && (
         <m.div
           variants={BENTO_ITEM}
-          className="rk-surface p-3.5 flex flex-wrap items-center justify-between gap-3 border-[var(--rk-accent)]"
+          className="rk-surface p-3 flex flex-wrap items-center justify-between gap-3 border-[var(--rk-accent)]"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-9 h-9 rounded-[12px] rk-pill-accent flex items-center justify-center shrink-0">
-              <Clock size={16} />
+            <span className="w-8 h-8 rounded-[10px] rk-pill-accent flex items-center justify-center shrink-0">
+              <Clock size={14} />
             </span>
             <div className="min-w-0">
-              <p className="text-xs font-extrabold text-[var(--rk-ink)] truncate">
+              <p className="text-[12px] font-semibold text-[var(--rk-ink)] truncate">
                 Resume: {unfinishedTest.title || 'In-progress test'}
               </p>
-              <p className="text-[var(--rk-type-xs)] text-[var(--rk-muted)]">Saved automatically · continue where you paused</p>
+              <p className="text-[11px] text-[var(--rk-muted)]">Saved automatically · continue where you paused</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => { playChime(); onResumeUnfinished?.(); }}
-              className="rk-btn-primary px-4 min-h-[44px] text-xs"
+              className="rk-btn-primary px-4 min-h-[44px] text-[12px] font-bold"
             >
               Resume
             </button>
             <button
               type="button"
               onClick={() => { playTick(); onDiscardUnfinished?.(); }}
-              className="rk-btn-secondary px-3 min-h-[44px] text-xs"
+              className="rk-btn-secondary px-3 min-h-[44px] text-[12px] font-bold"
             >
               Discard
             </button>
@@ -434,7 +434,7 @@ export function MissionCockpit({
         className="flex items-start justify-between gap-3 pt-0.5"
       >
         <div className="min-w-0 space-y-1">
-          <h1 className="font-display text-[16px] sm:text-lg font-bold tracking-tight text-[var(--rk-ink)] leading-tight">
+          <h1 className="font-display text-[17px] font-bold tracking-tight text-[var(--rk-ink)] leading-tight">
             {getGreeting(uiLang, firstName)}
           </h1>
           <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] font-medium text-[var(--rk-muted)]">
@@ -594,7 +594,7 @@ export function MissionCockpit({
             ].map((row) => (
               <div
                 key={row.label}
-                className="min-w-0 rounded-[11px] px-2.5 py-1.5"
+                className="min-w-0 rounded-[12px] px-2.5 py-1.5"
                 style={{ backgroundColor: `${row.color}14` }}
               >
                 <div className="flex items-baseline justify-between gap-2">
@@ -602,7 +602,7 @@ export function MissionCockpit({
                     <span aria-hidden="true" className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: row.color }} />
                     <span className="truncate">{row.label}</span>
                   </span>
-                  <span className="font-display text-[13px] font-extrabold text-[var(--rk-ink)] leading-none shrink-0">{row.value}</span>
+                  <span className="font-display text-[13px] font-bold text-[var(--rk-ink)] leading-none shrink-0">{row.value}</span>
                 </div>
                 <div className="h-1 rounded-full overflow-hidden mt-1" style={{ backgroundColor: 'var(--rk-surface-3)' }} role="img" aria-label={`${row.label} ${row.sub}`}>
                   <m.div
@@ -617,13 +617,13 @@ export function MissionCockpit({
               </div>
             ))}
 
-            <div className="rounded-[11px] px-2.5 py-1.5 min-w-0" style={{ backgroundColor: '#B8862814' }}>
+            <div className="rounded-[12px] px-2.5 py-1.5 min-w-0" style={{ backgroundColor: '#B8862814' }}>
               <div className="flex items-baseline justify-between gap-2 min-w-0">
                 <span className="rk-micro flex items-center gap-1.5 min-w-0" style={{ color: '#B88628' }}>
                   <span aria-hidden="true" className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: '#B88628' }} />
                   <span className="truncate">Questions Solved</span>
                 </span>
-                <span className="font-display text-[13px] font-extrabold text-[var(--rk-ink)] leading-none shrink-0">
+                <span className="font-display text-[13px] font-bold text-[var(--rk-ink)] leading-none shrink-0">
                   <AnimatedNumber value={metrics.totalSolved} />
                 </span>
               </div>
@@ -707,7 +707,7 @@ export function MissionCockpit({
         >
           <div className="flex items-center gap-3 min-w-0">
             <span
-              className="w-7 h-7 rounded-[9px] flex items-center justify-center shrink-0"
+              className="w-7 h-7 rounded-[10px] flex items-center justify-center shrink-0"
               style={{
                 background: 'linear-gradient(135deg, #FAF0C8 0%, #E6BE73 100%)',
                 color: '#07090F',
@@ -716,7 +716,7 @@ export function MissionCockpit({
               {starterTest && hasTestsForExam ? <Play size={14} fill="currentColor" /> : <Layers size={15} />}
             </span>
             <div className="min-w-0">
-              <p className="font-display text-[13px] sm:text-[14px] font-bold text-white leading-snug line-clamp-1">
+              <p className="font-display text-[13px] font-bold text-white leading-snug line-clamp-1">
                 {primaryCtaTitle}
               </p>
               <p className="text-[11px] font-medium text-[#B8C4DA] line-clamp-1">
@@ -755,8 +755,8 @@ export function MissionCockpit({
          ============================================================ */}
       <m.section variants={BENTO_ITEM} aria-label="Study" className="space-y-2.5">
         <div className="px-0.5">
-          <p className="rk-kicker">Start practice</p>
-          <h2 className="font-display text-[15px] sm:text-[16px] font-bold text-[var(--rk-ink)] leading-snug">
+          <p className="rk-micro text-[var(--rk-muted)]">Start practice</p>
+          <h2 className="font-display text-[15px] font-bold text-[var(--rk-ink)] leading-snug">
             What do you want to practice today?
           </h2>
           <p className="text-[11px] font-medium text-[var(--rk-muted)] mt-0.5">{examDisplayName} · {totalSyllabusChapters} chapters</p>
@@ -817,7 +817,7 @@ export function MissionCockpit({
                 whileTap={{ scale: 0.97 }}
                 transition={ULTRA_SPRINGS.tap}
                 onClick={() => { playTick(); tile.route(); }}
-                className={`rk-surface relative p-2.5 rounded-[16px] h-full min-h-[86px] flex flex-col items-start gap-1.5 text-left transition-colors ${
+                className={`rk-surface relative p-2.5 rounded-[14px] h-full min-h-[86px] flex flex-col items-start gap-1.5 text-left transition-colors ${
                   tile.spanFullMobile ? 'col-span-2 sm:col-span-1 min-h-[74px]' : ''
                 }`}
                 style={{
@@ -848,7 +848,7 @@ export function MissionCockpit({
           (25 Dec fix: the old single squeezed row truncated labels
           to "Cust… / Ran… / Mist…" on phones — tiles never clip.) */}
       <m.section variants={BENTO_ITEM} aria-label="More tools" className="space-y-2">
-        <p className="rk-kicker px-0.5">More tools</p>
+        <p className="rk-micro px-0.5 text-[var(--rk-muted)]">More tools</p>
         <div className="grid grid-cols-3 gap-2">
           {[
             { id: 'custom-test', label: 'Custom Test', icon: SlidersHorizontal, tone: '#2557F5', onClick: () => { playChime(); onOpenTool?.('custom-test'); } },
@@ -863,10 +863,10 @@ export function MissionCockpit({
                 whileTap={{ scale: 0.96 }}
                 onClick={tool.onClick}
                 aria-label={tool.badge ? `${tool.label}, ${tool.badge} due` : tool.label}
-                className="rk-surface relative min-h-[70px] rounded-[16px] px-1.5 py-2 flex flex-col items-center justify-center gap-1 text-center transition-all"
+                className="rk-surface relative min-h-[70px] rounded-[14px] px-1.5 py-2 flex flex-col items-center justify-center gap-1 text-center transition-all"
                 style={{ backgroundColor: `${tool.tone}14`, borderColor: `${tool.tone}33` }}
               >
-                <span className="w-7 h-7 rounded-[9px] flex items-center justify-center shrink-0" style={{ backgroundColor: `${tool.tone}2E`, color: tool.id === 'leaderboard' && isDark ? '#E6BE73' : tool.tone }}>
+                <span className="w-7 h-7 rounded-[10px] flex items-center justify-center shrink-0" style={{ backgroundColor: `${tool.tone}2E`, color: tool.id === 'leaderboard' && isDark ? '#E6BE73' : tool.tone }}>
                   <Icon size={13} />
                 </span>
                 <span className="text-[11px] font-bold text-[var(--rk-ink)] leading-tight">{tool.label}</span>
@@ -908,15 +908,15 @@ export function MissionCockpit({
         </div>
 
         {/* Interactive Manual Today's Targets Card */}
-        <div className="lg:col-span-5 rk-surface p-4 sm:p-5 flex flex-col justify-between gap-3.5">
+        <div className="lg:col-span-5 rk-surface p-3 sm:p-4 flex flex-col justify-between gap-3">
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <p className="rk-kicker">Daily Discipline</p>
-                <h3 className="font-display text-base font-extrabold text-[var(--rk-ink)]">Today’s Targets</h3>
+                <p className="rk-micro text-[var(--rk-muted)]">Daily Discipline</p>
+                <h3 className="font-display text-[13px] font-bold text-[var(--rk-ink)]">Today’s Targets</h3>
               </div>
               <span
-                className={`px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold ${
+                className={`px-2 py-0.5 rounded-full rk-micro font-mono-num ${
                   allTargetsDone ? 'pill-mint' : 'rk-pill-accent'
                 }`}
               >
@@ -955,14 +955,14 @@ export function MissionCockpit({
                 maxLength={90}
                 aria-label="Add today's study target"
                 placeholder="Write your target for today…"
-                className="flex-1 min-w-0 h-11 px-3.5 rounded-[13px] text-sm font-semibold bg-[var(--rk-surface-2)] border border-[var(--rk-border-strong)] text-[var(--rk-ink)] placeholder:text-[var(--rk-muted)] outline-none focus:border-[var(--rk-accent)] transition-colors"
+                className="flex-1 min-w-0 h-11 px-3 rounded-[12px] text-[13px] font-medium bg-[var(--rk-surface-2)] border border-[var(--rk-border-strong)] text-[var(--rk-ink)] placeholder:text-[var(--rk-muted)] outline-none focus:border-[var(--rk-accent)] transition-colors"
               />
               <m.button
                 type="submit"
                 whileTap={{ scale: 0.94 }}
                 disabled={!newTargetText.trim()}
                 aria-label="Add target"
-                className="h-11 px-3.5 rounded-[13px] text-xs font-extrabold inline-flex items-center gap-1 shrink-0 transition-opacity disabled:opacity-40"
+                className="h-11 px-3 rounded-[12px] text-[11px] font-bold inline-flex items-center gap-1 shrink-0 transition-opacity disabled:opacity-40"
                 style={{
                   background: isDark
                     ? 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)'
@@ -978,14 +978,14 @@ export function MissionCockpit({
             {/* Student Target List with Interactive Tick & Delete */}
             <div className="space-y-2">
               {dailyGoals.length === 0 ? (
-                <p className="text-xs text-[var(--rk-muted)] py-1.5">
+                <p className="text-[11px] text-[var(--rk-muted)] py-1">
                   Add your own study goals above or tap a quick target below, then tick them off as you finish.
                 </p>
               ) : (
                 dailyGoals.map((goal) => (
                   <div
                     key={goal.id}
-                    className={`w-full p-2.5 rounded-[14px] flex items-center gap-2 border transition-colors ${
+                    className={`w-full px-2 py-1.5 rounded-[12px] flex items-center gap-2 border transition-colors ${
                       goal.done
                         ? 'bg-emerald-500/[0.07] border-emerald-500/25'
                         : 'rk-surface-sunken hover:border-[var(--rk-accent-border)]'
@@ -998,12 +998,12 @@ export function MissionCockpit({
                       className="flex-1 min-w-0 min-h-[44px] flex items-center gap-2.5 text-left"
                     >
                       {goal.done ? (
-                        <CheckCircle2 size={18} className="text-[var(--rk-success)] shrink-0" />
+                        <CheckCircle2 size={16} className="text-[var(--rk-success)] shrink-0" />
                       ) : (
-                        <Circle size={18} className="text-[var(--rk-muted)] shrink-0" />
+                        <Circle size={16} className="text-[var(--rk-muted)] shrink-0" />
                       )}
                       <span
-                        className={`text-xs font-bold leading-snug break-words ${
+                        className={`text-[12px] font-semibold leading-snug break-words ${
                           goal.done ? 'line-through text-[var(--rk-muted)]' : 'text-[var(--rk-ink)]'
                         }`}
                       >
@@ -1025,7 +1025,7 @@ export function MissionCockpit({
 
             {/* Celebratory All-Done Pill OR 1-Tap Quick Suggestions */}
             {allTargetsDone ? (
-              <div className="rounded-[13px] px-3 py-2 text-xs font-extrabold text-[var(--rk-success)] bg-emerald-500/10 border border-emerald-500/25 flex items-center gap-2">
+              <div className="rounded-[12px] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--rk-success)] bg-emerald-500/10 border border-emerald-500/25 flex items-center gap-2">
                 <Sparkles size={14} className="shrink-0" />
                 <span>All targets completed today! Add one more to push further.</span>
               </div>
@@ -1036,7 +1036,7 @@ export function MissionCockpit({
                     key={preset}
                     type="button"
                     onClick={() => handleAddTarget(preset)}
-                    className="min-h-[44px] px-3 py-2 rounded-full text-xs font-bold bg-[var(--rk-surface-2)] border border-[var(--rk-border)] text-[var(--rk-muted)] hover:text-[var(--rk-ink)] hover:border-[var(--rk-border-strong)] transition-colors"
+                    className="min-h-[40px] px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-[var(--rk-surface-2)] border border-[var(--rk-border)] text-[var(--rk-muted)] hover:text-[var(--rk-ink)] hover:border-[var(--rk-border-strong)] transition-colors"
                   >
                     + {preset}
                   </button>
@@ -1051,7 +1051,7 @@ export function MissionCockpit({
                 <button
                   type="button"
                   onClick={() => { playChime(); onOpenPass(); }}
-                  className="min-h-[44px] inline-flex items-center gap-1 text-[var(--rk-type-xs)] font-extrabold text-[var(--rk-gold-ink)] hover:underline"
+                  className="min-h-[40px] inline-flex items-center gap-1 text-[11px] font-bold text-[var(--rk-gold-ink)] hover:underline"
                 >
                   Unlock all 5 exams
                   <ChevronRight size={12} aria-hidden="true" />
@@ -1062,7 +1062,7 @@ export function MissionCockpit({
                   type="button"
                   title="Invite friends and earn free Pass days"
                   onClick={() => { playTick(); onOpenTool('refer'); }}
-                  className="min-h-[44px] inline-flex items-center gap-1 text-[var(--rk-type-xs)] font-extrabold text-[var(--rk-accent)] hover:underline"
+                  className="min-h-[40px] inline-flex items-center gap-1 text-[11px] font-bold text-[var(--rk-accent)] hover:underline"
                 >
                   Refer &amp; Earn
                   <ChevronRight size={12} aria-hidden="true" />
@@ -1077,16 +1077,16 @@ export function MissionCockpit({
           7. RECENT CBT RUNS
          ============================================================ */}
       {examAttempts.length > 0 && (
-        <m.section variants={BENTO_ITEM} className="rk-surface p-4 sm:p-5 space-y-3">
+        <m.section variants={BENTO_ITEM} className="rk-surface p-3 sm:p-4 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <p className="rk-kicker">Recent Telemetry</p>
-              <h3 className="font-display text-base font-extrabold text-[var(--rk-ink)]">Latest Attempts</h3>
+              <p className="rk-micro text-[var(--rk-muted)]">Recent Telemetry</p>
+              <h3 className="font-display text-[13px] font-bold text-[var(--rk-ink)]">Latest Attempts</h3>
             </div>
             <button
               type="button"
               onClick={() => { playTick(); onOpenExam?.(examId, 'mock', 'chapter'); }}
-              className="text-xs font-bold text-[var(--rk-accent)] hover:underline"
+              className="text-[11px] font-bold text-[var(--rk-accent)] hover:underline"
             >
               Practice more →
             </button>
@@ -1098,13 +1098,13 @@ export function MissionCockpit({
                 key={att.id || idx}
                 type="button"
                 onClick={() => { playTick(); onViewAttempt?.(att); }}
-                className="w-full p-3 rounded-[16px] rk-surface-sunken flex items-center justify-between gap-3 text-left hover:border-[var(--rk-accent-border)] transition-colors"
+                className="w-full px-2.5 py-2 rounded-[12px] rk-surface-sunken flex items-center justify-between gap-3 text-left hover:border-[var(--rk-accent-border)] transition-colors"
               >
                 <div className="min-w-0">
-                  <p className="text-xs font-extrabold text-[var(--rk-ink)] truncate">
+                  <p className="text-[12px] font-semibold text-[var(--rk-ink)] truncate">
                     {att.testTitle || att.title || 'Chapter-Wise Mock'}
                   </p>
-                  <p className="text-[var(--rk-type-xs)] text-[var(--rk-muted)] mt-0.5">
+                  <p className="text-[11px] text-[var(--rk-muted)] mt-0.5">
                     {att.correct ?? 0} correct · {att.wrong ?? 0} wrong
                   </p>
                 </div>
@@ -1113,7 +1113,7 @@ export function MissionCockpit({
                   const tone = acc >= 75 ? '#0C9468' : acc >= 40 ? '#2557F5' : '#9A6B14';
                   return (
                     <span
-                      className="px-2.5 py-1 rounded-full border text-xs font-mono-num font-extrabold shrink-0"
+                      className="px-2 py-0.5 rounded-full border text-[11px] font-mono-num font-bold shrink-0"
                       style={{
                         backgroundColor: `${tone}1A`,
                         borderColor: `${tone}40`,
@@ -1131,7 +1131,7 @@ export function MissionCockpit({
       )}
 
       {!hydrated && (
-        <p className="text-center text-[var(--rk-type-xs)] font-semibold text-[var(--rk-muted)] inline-flex items-center justify-center gap-1.5 w-full">
+        <p className="text-center text-[11px] font-semibold text-[var(--rk-muted)] inline-flex items-center justify-center gap-1.5 w-full">
           <ShieldCheck size={13} /> Syncing telemetry…
         </p>
       )}

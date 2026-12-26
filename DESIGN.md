@@ -121,6 +121,22 @@ screen.
   uppercase with 0.10em tracking reads like a 15px headline on a 360px phone;
   the same label at 11px/600/0.04em reads like a label. When a dashboard feels
   "too big", cut tracking and weight before cutting point size.
+- **Home is on one audited ramp** (`tests/homeTypeScale.test.js` fails CI on any
+  off-scale size or radius):
+
+  | Role | Size / weight | Example |
+  |---|---|---|
+  | Screen greeting | 17px / 700 | "Hello, Pushpendra" |
+  | Section heading | 15px / 700 | "What do you want to practice today?" |
+  | Card + tile title | 13px / 700 | "Today's Targets", "PYQs" |
+  | Value / metric number | 13px / 700 | "17%", "5/60" |
+  | Row title, button | 12px / 600–700 | "AFCAT Full Mock 1" |
+  | Micro label | 11px / 600 | `.rk-micro` eyebrows, day letters |
+  | Meta / sub-line | 11px / 500 | "Across all your tests" |
+  | Hero number | 18px (20px ≥ sm) | readiness score only |
+
+  Radii: **10** (chip / icon well) · **12** (row, input) · **14** (card, tile,
+  CTA) · **full** (pill). Nothing in between.
 - **Density budget for Home on a 360px phone:** header ≤ 88px, progress card
   ≤ 330px, primary action ≤ 52px, tiles ≤ 90px tall. If a new block pushes past
   the budget, tighten the block — do not shrink the page's scroll room.
