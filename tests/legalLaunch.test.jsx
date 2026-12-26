@@ -169,6 +169,7 @@ describe('brand first screen (link-open landing)', () => {
     expect(screen.getByText(/Bilingual CBT Interface/i)).toBeTruthy();
     expect(screen.getByText(/Real PYQs & Full-Length Mocks/i)).toBeTruthy();
     expect(screen.getByText(/Automatic Mistake Vault/i)).toBeTruthy();
+    expect(screen.getByAltText('A focused path to your next RankVolt goal').getAttribute('src')).toBe('/art/platinum-summit-diorama.webp');
     // The old interactive preview and exam-switcher strip must stay removed.
     expect(screen.queryByText(/SAMPLE Q1/i)).toBeNull();
     expect(screen.queryByRole('tablist', { name: /Supported exams/i })).toBeNull();
@@ -198,6 +199,7 @@ describe('headline visibility regression (owner phone screenshots)', () => {
     expect(accent.style.color).not.toBe('transparent');
     expect(accent.style.webkitTextFillColor || accent.style.getPropertyValue('-webkit-text-fill-color')).not.toBe('transparent');
     expect(accent.style.backgroundClip || accent.style.webkitBackgroundClip).not.toBe('text');
+    expect(screen.getByAltText('A focused path to your next RankVolt goal').getAttribute('src')).toBe('/art/nova-hero-eclipse.webp');
     // The noisy dot-grid backdrop from the messy screenshots must stay gone.
     expect(document.body.innerHTML).not.toContain('22px 22px');
   });

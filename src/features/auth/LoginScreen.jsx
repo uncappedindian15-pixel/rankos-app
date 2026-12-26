@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertCircle, Sun, Moon, Download, Zap, Languages, FileText, ListChecks } from 'lucide-react';
+import { AlertCircle, Sun, Moon, Download, Zap, Languages, FileText, ListChecks, ShieldCheck } from 'lucide-react';
 import { EXAMS } from '../../core/exams.js';
 import { RankVoltLogo } from '../../ultra/motion.jsx';
 import { playTick } from '../../shared/sound.js';
@@ -39,9 +39,22 @@ const PUBLIC_LINKS = [
 ];
 
 const VALUE_ITEMS = [
-  { icon: Languages, label: 'Bilingual CBT Interface', detail: '(English & हिंदी)' },
-  { icon: FileText, label: 'Real PYQs & Full-Length Mocks' },
-  { icon: ListChecks, label: 'Automatic Mistake Vault' },
+  {
+    icon: Languages,
+    label: 'Bilingual CBT Interface',
+    detail: '(English & हिंदी)',
+    description: 'Understand every question in the language that feels natural.',
+  },
+  {
+    icon: FileText,
+    label: 'Real PYQs & Full-Length Mocks',
+    description: 'Practise exam-style papers with realistic timing and marking.',
+  },
+  {
+    icon: ListChecks,
+    label: 'Automatic Mistake Vault',
+    description: 'Turn repeated mistakes into focused, useful revision.',
+  },
 ];
 
 const LEGAL_LINK_CLASS = 'rk-focus-ring inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[var(--rk-r-xs)] px-1 text-[12px] font-semibold text-[var(--rk-muted)] underline decoration-[var(--rk-border-strong)] underline-offset-4 transition-colors hover:text-[var(--rk-ink)]';
@@ -232,21 +245,21 @@ export function LoginScreen({
       className="rankvolt-root login-canvas min-h-[100dvh] w-full flex flex-col px-5 py-4 sm:px-8 sm:py-6 overflow-x-hidden"
       data-theme={resolvedTheme}
     >
-      <header className="mx-auto flex min-h-[44px] w-full max-w-5xl items-center justify-between gap-3">
+      <header className="mx-auto flex min-h-[52px] w-full max-w-6xl items-center justify-between gap-3 border-b border-[var(--rk-border)] pb-4">
         <div className="flex min-w-0 items-center gap-2.5">
-          <RankVoltLogo size={36} className="rounded-[10px]" alt="RankVolt logo" />
-          <span className="truncate font-display text-[14px] font-extrabold tracking-[0.14em] text-[var(--rk-ink)]">
+          <RankVoltLogo size={40} className="rounded-[12px]" alt="RankVolt logo" />
+          <span className="truncate font-display text-[15px] font-extrabold tracking-[0.14em] text-[var(--rk-ink)]">
             RANKVOLT
           </span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-2">
           {canInstall && onInstallApp && !isInstalledPwa && (
             <button
               type="button"
               onClick={() => { playTick(); onInstallApp(); }}
               aria-label="Install RankVolt App on your phone home screen"
-              className="rk-press rk-focus-ring inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-3 text-[12px] font-semibold text-[var(--rk-muted)] transition-colors hover:bg-[var(--rk-surface-2)] hover:text-[var(--rk-ink)]"
+              className="rk-btn-secondary rk-press rk-focus-ring inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-3 text-[12px] font-semibold"
             >
               <Download size={15} aria-hidden="true" />
               <span>Install</span>
@@ -265,53 +278,72 @@ export function LoginScreen({
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col py-8 sm:py-10 lg:py-12">
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:gap-x-16 lg:gap-y-8">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col py-8 sm:py-10 lg:py-12">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(360px,0.92fr)] lg:gap-x-14 lg:gap-y-6">
           <section
             aria-labelledby="login-hero-title"
-            className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-1"
+            className="min-w-0 space-y-5 lg:col-start-1 lg:row-start-1"
           >
-            <ul aria-label="Supported exams" className="grid max-w-full grid-cols-3 gap-2 sm:flex sm:flex-wrap">
-              {EXAM_COVERAGE.map((exam) => (
-                <li key={exam.id} className="min-w-0 max-w-full">
-                  <span className="inline-flex min-h-[44px] w-full items-center justify-center whitespace-nowrap rounded-full border border-[var(--rk-border)] bg-[var(--rk-surface-2)] px-3 text-[12px] font-semibold text-[var(--rk-muted)] sm:w-auto">
-                    {exam.label}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <div className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--rk-gold)]" aria-hidden="true" />
+              <p className="rk-micro text-[var(--rk-gold-ink)]">Defence &amp; Aviation Officer Prep</p>
+            </div>
 
-            <div className="space-y-3">
+            <div className="space-y-4">
               <h1
                 id="login-hero-title"
-                className="font-display text-[34px] font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--rk-ink)] sm:text-[44px] lg:text-[48px]"
+                className="font-display text-[38px] font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--rk-ink)] sm:text-[44px] lg:text-[50px]"
               >
                 <span className="block">Prepare with focus.</span>
                 <span className="block">Practice with purpose.</span>
               </h1>
-              <p className="max-w-[42ch] text-[15px] leading-relaxed text-[var(--rk-muted)]">
-                A calm, focused workspace for defence and aviation aspirants.
+              <p className="max-w-[44ch] text-[15px] leading-relaxed text-[var(--rk-muted)] sm:text-base">
+                Chapter-wise practice, real PYQs and full-length mocks—built for your next defence or aviation exam.
               </p>
+            </div>
+
+            <div className="space-y-2 border-t border-[var(--rk-border)] pt-4">
+              <p className="rk-micro text-[var(--rk-muted)]">Built for your exam</p>
+              <ul aria-label="Supported exams" className="flex max-w-full flex-wrap items-center gap-x-2 gap-y-1">
+                {EXAM_COVERAGE.map((exam, index) => (
+                  <li key={exam.id} className="flex items-center whitespace-nowrap text-[12px] font-semibold text-[var(--rk-ink-2)]">
+                    <span>{exam.label}</span>
+                    {index < EXAM_COVERAGE.length - 1 && (
+                      <span className="ml-2 text-[var(--rk-muted)]" aria-hidden="true">·</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
             </div>
           </section>
 
           <Card
             as="section"
             aria-labelledby="auth-card-title"
-            className="!p-0 mx-auto w-full max-w-[440px] overflow-hidden lg:col-start-2 lg:row-span-2 lg:row-start-1"
+            className="!p-0 mx-auto w-full max-w-[460px] overflow-hidden lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center"
           >
-            <div className="p-5 sm:p-6">
-              <div className="flex items-center gap-2">
-                <Zap size={17} className="shrink-0 text-[var(--rk-gold-ink)]" aria-hidden="true" />
-                <h2 id="auth-card-title" className="font-display text-[20px] font-extrabold tracking-[-0.02em] text-[var(--rk-ink)]">
-                  Sign in to RankVolt
-                </h2>
+            <div className="border-b border-[var(--rk-border)] bg-[var(--rk-surface-2)] p-5 sm:p-6">
+              <div className="flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--rk-r-sm)] border border-[var(--rk-border)] bg-[var(--rk-surface-1)]">
+                  <Zap size={18} className="text-[var(--rk-gold-ink)]" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="rk-micro text-[var(--rk-muted)]">Welcome to RankVolt</p>
+                  <h2 id="auth-card-title" className="mt-1 font-display text-[20px] font-extrabold tracking-[-0.02em] text-[var(--rk-ink)]">
+                    Sign in to RankVolt
+                  </h2>
+                  <p className="mt-1 text-[12px] leading-relaxed text-[var(--rk-muted)]">
+                    Your prep, saved and ready when you return.
+                  </p>
+                </div>
               </div>
+            </div>
 
+            <div className="p-5 sm:p-6">
               {displayedError && (
                 <div
                   role="alert"
-                  className="mt-5 flex items-start gap-2 rounded-[var(--rk-r-sm)] border p-3 text-xs"
+                  className="flex items-start gap-2 rounded-[var(--rk-r-sm)] border p-3 text-xs"
                   style={{
                     backgroundColor: 'var(--rk-danger-soft)',
                     borderColor: 'var(--rk-danger-border)',
@@ -337,7 +369,7 @@ export function LoginScreen({
                 </div>
               )}
 
-              <div className="mt-6">
+              <div className="mt-5">
                 {showGisFlow ? (
                   <div className="space-y-2.5">
                     <div
@@ -396,13 +428,30 @@ export function LoginScreen({
                 )}
               </div>
 
-              <div className="mt-6 border-t border-[var(--rk-border)] pt-4">
-                <p className="text-[12px] leading-relaxed text-[var(--rk-muted)]">
-                  Free papers, drills & Mistake Vault · Full Pass{' '}
-                  <span className="font-mono-num text-[var(--rk-ink)]">₹99/3M</span> or{' '}
-                  <span className="font-mono-num text-[var(--rk-ink)]">₹249/1Y</span> · 7-day refund
-                </p>
-                <div className="mt-1 flex flex-wrap items-center gap-x-1 text-[12px] leading-relaxed text-[var(--rk-muted)]">
+              <div className="mt-4 flex items-center justify-center gap-2 text-[12px] font-semibold text-[var(--rk-muted)]">
+                <ShieldCheck size={14} className="shrink-0 text-[var(--rk-success-ink)]" aria-hidden="true" />
+                <span>Secure Google sign-in</span>
+              </div>
+
+              <div className="mt-5 rounded-[var(--rk-r-sm)] border border-[var(--rk-border)] bg-[var(--rk-surface-2)] p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="text-[13px] font-extrabold leading-snug text-[var(--rk-ink)]">
+                    Free papers, drills &amp; Mistake Vault
+                  </p>
+                  <ShieldCheck size={16} className="mt-0.5 shrink-0 text-[var(--rk-success-ink)]" aria-hidden="true" />
+                </div>
+                <div className="mt-3 border-t border-[var(--rk-border)] pt-3">
+                  <p className="text-[12px] font-bold text-[var(--rk-ink-2)]">Full Pass</p>
+                  <p className="mt-1 text-[12px] leading-relaxed text-[var(--rk-muted)]">
+                    <span className="font-mono-num font-bold text-[var(--rk-ink)]">₹99/3M</span> or{' '}
+                    <span className="font-mono-num font-bold text-[var(--rk-ink)]">₹249/1Y</span>
+                  </p>
+                  <p className="mt-1 text-[12px] leading-relaxed text-[var(--rk-muted)]">7-day money-back guarantee</p>
+                </div>
+              </div>
+
+              <div className="mt-4 border-t border-[var(--rk-border)] pt-4">
+                <div className="flex flex-wrap items-center gap-x-1 text-[12px] leading-relaxed text-[var(--rk-muted)]">
                   <span className="w-full sm:w-auto">By continuing you agree to our</span>
                   <LegalLink doc="terms" href="/terms" onOpenLegal={onOpenLegal}>Terms</LegalLink>
                   <span aria-hidden="true">·</span>
@@ -414,29 +463,51 @@ export function LoginScreen({
             </div>
           </Card>
 
-          <section aria-label="RankVolt features" className="min-w-0 lg:col-start-1 lg:row-start-2">
-            <ul className="grid gap-3">
-              {VALUE_ITEMS.map((item) => {
-                const FeatureIcon = item.icon;
-                return (
-                  <li key={item.label} className="flex items-start gap-3">
-                    <FeatureIcon size={17} strokeWidth={1.8} className="mt-0.5 shrink-0 text-[var(--rk-ink)]" aria-hidden="true" />
-                    <p className="text-[13px] font-semibold leading-snug text-[var(--rk-ink)]">
+          <figure className="min-w-0 overflow-hidden rounded-[var(--rk-r-md)] border border-[var(--rk-border)] bg-[var(--rk-surface-1)] lg:col-start-1 lg:row-start-2">
+            <img
+              src={isDark ? '/art/nova-hero-eclipse.webp' : '/art/platinum-summit-diorama.webp'}
+              alt="A focused path to your next RankVolt goal"
+              className="aspect-[16/9] w-full object-cover"
+              loading="eager"
+              decoding="async"
+            />
+            <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--rk-border)] px-4 py-3">
+              <span className="rk-micro text-[var(--rk-muted)]">One focused workspace</span>
+              <span className="text-[12px] font-semibold text-[var(--rk-ink-2)]">Practice · Test · Revise</span>
+            </figcaption>
+          </figure>
+
+        </div>
+
+        <section aria-label="RankVolt features" className="mt-6 min-w-0 lg:mt-8">
+          <p className="rk-micro mb-3 text-[var(--rk-muted)]">Why RankVolt</p>
+          <ul className="grid gap-3 sm:grid-cols-3">
+            {VALUE_ITEMS.map((item) => {
+              const FeatureIcon = item.icon;
+              return (
+                <li key={item.label} className="flex h-full items-start gap-3 rounded-[var(--rk-r-md)] border border-[var(--rk-border)] bg-[var(--rk-surface-1)] p-4">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--rk-r-sm)] bg-[var(--rk-surface-2)]">
+                    <FeatureIcon size={16} strokeWidth={1.8} className="text-[var(--rk-ink)]" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-bold leading-snug text-[var(--rk-ink)]">
                       {item.label}{item.detail ? <span className="font-hi"> {item.detail}</span> : null}
                     </p>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        </div>
+                    <p className="mt-1 text-[12px] leading-relaxed text-[var(--rk-muted)]">{item.description}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       </main>
 
-      <footer className="mx-auto mt-8 w-full max-w-5xl border-t border-[var(--rk-border)] pt-4 pb-1">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="whitespace-nowrap text-[12px] text-[var(--rk-muted)]">
-            RankVolt · Defence &amp; Aviation prep
-          </p>
+      <footer className="mx-auto mt-8 w-full max-w-6xl border-t border-[var(--rk-border)] pt-5 pb-1">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-[12px] font-bold text-[var(--rk-ink-2)]">RankVolt</p>
+            <p className="mt-0.5 text-[12px] text-[var(--rk-muted)]">Defence &amp; Aviation prep · rankvolt.in</p>
+          </div>
           <nav aria-label="RankVolt public pages" className="flex flex-wrap items-center justify-center gap-x-1 gap-y-1 sm:justify-end">
             {PUBLIC_LINKS.map(([href, label]) => (
               <a key={href} href={href} className={FOOTER_LINK_CLASS}>
