@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildWeakDrill, findWeakDrillTests } from '../src/core/weakDrill.js';
+import { buildWeakDrill, findWeakDrillTests, getMistakeDrillFreeStatus } from '../src/core/weakDrill.js';
 import { resolveAccess } from '../src/core/pass.js';
 
 const tests = [
@@ -31,6 +31,7 @@ test('weak drill builds a real CBT test with namespaced ids and a ten-question c
   assert.equal(drill.questions.length, 10);
   assert.equal(drill.questions[0].id, 'physics-1__q0');
   assert.equal(drill.questions[0].sourceKey, 'physics-1__q0');
+  assert.equal(drill.questions[0].sourceTestId, 'physics-1');
   assert.equal(drill.duration_minutes, 20);
 });
 
@@ -108,4 +109,46 @@ test('weak drill ignores unused paid papers when calculating free status', async
   assert.ok(drill);
   assert.equal(drill.is_free, true);
   assert.deepEqual(drill.questions.map((question) => question.sourceKey), ['free-paper__free-q']);
+});
+
+test('Mistake Vault drill does not turn unknown or unattempted paid provenance into free content', () => {
+  const paid = { id: 'paid-paper', is_free: false };
+  const free = { id: 'free-paper', is_free: true };
+  const mistakes = [{ testId: 'paid-paper', key: 'paid-paper__q1' }];
+  assert.equal(getMistakeDrillFreeStatus({ mistakes, tests: [paid] }), false);
+  assert.equal(getMistakeDrillFreeStatus({ mistakes: [{ testId: 'missing', key: 'missing__q1' }], tests: [free] }), false);
+  assert.equal(getMistakeDrillFreeStatus({
+    mistakes,
+    tests: [paid],
+    attempts: [{ testId: 'paid-paper', status: 'completed', completionVerified: true }],
+  }), true);
+  assert.equal(getMistakeDrillFreeStatus({
+    mistakes,
+    tests: [paid],
+    attempts: [{ testId: 'paid-paper', status: 'completed' }],
+  }), false);
+  assert.equal(getMistakeDrillFreeStatus({
+    mistakes,
+    tests: [paid],
+    attempts: [{ testId: 'paid-paper', status: 'in_progress' }],
+  }), false);
+  assert.equal(getMistakeDrillFreeStatus({
+    mistakes,
+    tests: [paid],
+    attempts: [{ testId: 'paid-paper' }],
+  }), false);
+  assert.equal(getMistakeDrillFreeStatus({
+    mistakes,
+    tests: [paid],
+    attempts: [{ testId: 'paid-paper', date: '2026-12-26T00:00:00.000Z' }],
+  }), false);
+  assert.equal(getMistakeDrillFreeStatus({
+    mistakes,
+    tests: [paid],
+    attempts: [{ testId: 'paid-paper', status: 'completed', completionVerified: true, test_id: 'other-paper' }],
+  }), false);
+  assert.equal(getMistakeDrillFreeStatus({
+    mistakes: [{ testId: 'free-paper', key: 'free-paper__q1' }],
+    tests: [free],
+  }), true);
 });

@@ -139,10 +139,48 @@ describe('Pass 10 Ultra Pro Max Design & Arcade Suite on RankVolt', () => {
     const [builtTest, builtMode] = onLaunch.mock.calls[0];
     expect(builtMode).toBe('timed');
     expect(builtTest.isCustomTest).toBe(true);
+    expect(builtTest.is_free).toBe(true);
+    expect(builtTest.questions.every((q) => Boolean(q.sourceTestId))).toBe(true);
     expect(builtTest.duration_minutes).toBe(15);
     expect(builtTest.questions).toHaveLength(4);
     expect(builtTest.questions.filter((q) => q.subject === 'Physics')).toHaveLength(2);
     expect(builtTest.questions.filter((q) => q.subject === 'Maths')).toHaveLength(2);
+  });
+
+  it('CustomTestBuilder keeps a Pass-only source paper Pass-gated', async () => {
+    const onLaunch = vi.fn();
+    const paidBlock = {
+      id: 'paid-physics-block',
+      exam_id: 'aai-je-atc',
+      subject: 'Physics',
+      chapter: 'Ray Optics & Optical Instruments',
+      category: 'Mock',
+      mock_type: 'chapter',
+      content_type: 'block',
+      block_number: 1,
+      is_free: false,
+      total_questions: 1,
+      questions: [
+        { id: 'paid-q', question: { en: 'Paid source question' }, options: { en: ['A', 'B', 'C', 'D'] }, correct_index: 0 },
+      ],
+    };
+    render(
+      wrap(
+        <CustomTestBuilder
+          tests={[paidBlock]}
+          exams={EXAMS}
+          targetExam={EXAMS[0]}
+          hasPass
+          onLaunchCustomTest={onLaunch}
+        />
+      ),
+    );
+    fireEvent.change(screen.getByLabelText('Physics question count'), { target: { value: '1' } });
+    fireEvent.click(screen.getByRole('button', { name: /Start Custom Test/i }));
+    await vi.waitFor(() => expect(onLaunch).toHaveBeenCalledTimes(1));
+    const [builtTest] = onLaunch.mock.calls[0];
+    expect(builtTest.is_free).toBe(false);
+    expect(builtTest.questions[0].sourceTestId).toBe('paid-physics-block');
   });
 
   it('MissionCockpit lets students manually add, tick off, and remove Today’s Targets and renders real Cardholder name', () => {
@@ -445,7 +483,7 @@ describe('Pass 10 Ultra Pro Max Design & Arcade Suite on RankVolt', () => {
     expect(localizeChapter('Electromagnetic Waves', 'hi')).toBe('विद्युत चुम्बकीय तरंगें');
   });
 
-  it('ExamWorkspace renders Hindi chapter names in hi contentLang and marks Chapters 1-5 Set 1 free vs Chapters 6+ Pass', () => {
+  it('ExamWorkspace renders Hindi chapter names and never invents free sets for empty rows', () => {
     render(
       wrap(
         <ExamWorkspace
@@ -463,7 +501,8 @@ describe('Pass 10 Ultra Pro Max Design & Arcade Suite on RankVolt', () => {
     );
     expect(screen.getByText('हिंदी Content Mode')).toBeTruthy();
     expect(screen.getByText('विद्युत चुम्बकीय तरंगें')).toBeTruthy();
-    expect(screen.getAllByText('Set 1 Free').length).toBeGreaterThanOrEqual(5);
+    expect(screen.queryAllByText('Set 1 Free')).toHaveLength(0);
+    expect(screen.getByText('Locked drills · Pass')).toBeTruthy();
     expect(screen.getAllByText('RankVolt Pass').length).toBeGreaterThan(0);
   });
 });

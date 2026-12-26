@@ -24,7 +24,7 @@ const show = (props = {}) => {
   render(
     <ScorecardScreen
       attempt={attempt}
-      test={{ id: 't1', exam_id: 'afcat', subject: 'English', questions: QUESTIONS }}
+      test={{ id: 't1', exam_id: 'afcat', subject: 'English', is_free: true, questions: QUESTIONS }}
       mistakes={[]}
       onToggleMistake={() => {}}
       onBack={() => {}}
@@ -60,33 +60,83 @@ describe('Scorecard question review', () => {
 
   it('counts a saved drill question as bookmarked', async () => {
     show({
-      test: { id: 'mistakes-practice', exam_id: 'afcat', subject: 'Revision', questions: [question('t9__q5', { sourceKey: 't9__q5' })] },
+      test: { id: 'mistakes-practice', exam_id: 'afcat', subject: 'Revision', is_free: true, questions: [question('t9__q5', { sourceKey: 't9__q5' })] },
       mistakes: [{ key: 't9__q5', testId: 't9', question: { id: 'q5' } }]
     });
     const tab = await screen.findByRole('button', { name: /^Bookmarked/ });
     expect(tab.textContent).toContain('1');
   });
 
-  it('hides the answer and solution during a reattempt until a new pick', async () => {
+  it('keeps the answer and solution visible during a free reattempt', async () => {
     show();
     fireEvent.click(await screen.findByRole('button', { name: /^Wrong/ }));
     expect(screen.getByText('Detailed Solution')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Reattempt this question' }));
-    expect(screen.queryByText('Detailed Solution')).toBeNull();
-    expect(screen.queryByText('Quick Trick & Answer')).toBeNull();
-    expect(screen.getAllByText('one')).toHaveLength(1);
+    expect(screen.getByText('Detailed Solution')).toBeTruthy();
+    expect(screen.getByText('Quick Trick & Answer')).toBeTruthy();
+    expect(screen.getAllByText('one').length).toBeGreaterThanOrEqual(2);
     fireEvent.click(screen.getByRole('button', { name: /^A\./ }));
     expect(screen.getByText(/Correct on reattempt/)).toBeTruthy();
     expect(screen.getByText('Detailed Solution')).toBeTruthy();
+    expect(screen.getAllByText('Own-attempt review').length).toBeGreaterThan(0);
   });
 
   it('says when solutions fail to load and recovers on retry', async () => {
+    vi.spyOn(dbService, 'fetchAttemptSolutions').mockResolvedValue(null);
     const fetchQuestions = vi.spyOn(dbService, 'fetchTestQuestions').mockResolvedValueOnce(null).mockResolvedValueOnce(QUESTIONS);
-    show({ test: { id: 't1', exam_id: 'afcat', subject: 'English', questions: [] } });
+    show({ test: { id: 't1', exam_id: 'afcat', subject: 'English', is_free: true, questions: [] } });
     fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(screen.getByText('Stem of q1')).toBeTruthy());
     expect(screen.queryByText('Solutions could not be loaded')).toBeNull();
     expect(fetchQuestions).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not render paid question snapshots without Pass or a verified RPC result', async () => {
+    vi.spyOn(dbService, 'fetchAttemptSolutions').mockResolvedValue(null);
+    const fetchQuestions = vi.spyOn(dbService, 'fetchTestQuestions').mockResolvedValue(null);
+    show({
+      attempt: { ...attempt, questions: [question('local-paid', { question: both('Local paid stem') })] },
+      test: { id: 't1', exam_id: 'afcat', subject: 'English', is_free: false, questions: [question('catalog-paid', { question: both('Catalog paid stem') })] },
+    });
+    expect(await screen.findByText('Question review is locked')).toBeTruthy();
+    expect(screen.queryByText(/Local paid stem|Catalog paid stem/)).toBeNull();
+    expect(fetchQuestions).not.toHaveBeenCalled();
+  });
+
+  it('allows an authorized Pass payload without using a saved snapshot', async () => {
+    const fetchAttempt = vi.spyOn(dbService, 'fetchAttemptSolutions').mockResolvedValue(null);
+    show({
+      hasPass: true,
+      test: { id: 't1', exam_id: 'afcat', subject: 'English', is_free: false, questions: [question('pass-q', { question: both('Pass authorized stem') })] },
+    });
+    expect(await screen.findByText('Pass authorized stem')).toBeTruthy();
+    expect(fetchAttempt).not.toHaveBeenCalled();
+  });
+
+  it('accepts a snapshot only when the cloud attempt is confirmed completed', async () => {
+    show({
+      attempt: {
+        ...attempt,
+        status: 'completed',
+        completionVerified: true,
+        questions: [question('verified-q', { question: both('Verified cloud stem') })],
+      },
+      test: { id: 't1', exam_id: 'afcat', subject: 'English', is_free: false, questions: [question('catalog-q', { question: both('Unverified catalog stem') })] },
+    });
+    expect(await screen.findByText('Verified cloud stem')).toBeTruthy();
+    expect(screen.queryByText('Unverified catalog stem')).toBeNull();
+  });
+
+  it('uses only the server-verified attempt payload for a locked source review', async () => {
+    vi.spyOn(dbService, 'fetchAttemptSolutions').mockResolvedValue([
+      question('server-q', { question: both('Server verified stem') }),
+    ]);
+    show({
+      attempt: { ...attempt, questions: [question('local-q', { question: both('Unverified local stem') })] },
+      test: { id: 't1', exam_id: 'afcat', subject: 'English', is_free: false, questions: [question('catalog-q', { question: both('Unverified catalog stem') })] },
+    });
+    expect(await screen.findByText('Server verified stem')).toBeTruthy();
+    expect(screen.queryByText(/Unverified local stem|Unverified catalog stem/)).toBeNull();
   });
 
   it('never shows a guessed standing from the score alone', async () => {

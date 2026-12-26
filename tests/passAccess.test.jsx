@@ -24,7 +24,7 @@ describe('RankVolt Pass presentation and content-specific paywall', () => {
     expect(screen.getByRole('link', { name: /Continue in UPI app/ }).getAttribute('href')).toContain('am=109');
   });
 
-  it('offers a specific content taste and a full Pass comparison from the lock dialog', () => {
+  it('shows upgrade benefits and plans without exposing locked question payloads', () => {
     const { container } = render(<PaywallModal
       testTitle="AFCAT Full Mock 02"
       test={{ title: 'AFCAT Full Mock 02', mock_type: 'full', questions: [{ question: { en: 'A sample question?' }, options: { en: ['Choice A'] } }] }}
@@ -32,9 +32,13 @@ describe('RankVolt Pass presentation and content-specific paywall', () => {
       onViewPass={() => {}}
       onClose={() => {}}
     />);
-    fireEvent.click(screen.getByRole('button', { name: /Taste this content first/ }));
-    expect(screen.getByText('A sample question?')).toBeTruthy();
-    expect(screen.getByText(/MOCK PREVIEW/)).toBeTruthy();
+    expect(screen.queryByText('A sample question?')).toBeNull();
+    expect(screen.queryByText(/Sample option/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /Taste this content first/ })).toBeNull();
+    expect(screen.getByText('Always Free')).toBeTruthy();
+    expect(screen.getByText('With Pass')).toBeTruthy();
+    expect(screen.getByText('₹99')).toBeTruthy();
+    expect(screen.getByText('₹249')).toBeTruthy();
     expect(container.textContent).toMatch(/See RankVolt Pass to unlock/);
   });
 });

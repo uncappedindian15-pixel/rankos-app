@@ -23,7 +23,7 @@ import {
   clearOfflineCache
 } from '../lib/idbCache';
 import { getISOWeekKey, getLocalDateKey } from '../shared/testUtils';
-import { isContentFree, optionalFreeFlag } from '../core/pass.js';
+import { explicitFreeFlag, getStableBlockNumber, isContentFree, isTestFree, optionalFreeFlagForRecord } from '../core/pass.js';
 import { getCacheWriteGeneration } from './cacheGeneration.js';
 
 export const APP_CONFIG = {
@@ -45,7 +45,17 @@ function catalogCacheKey(scope) {
 }
 
 function scopeAllowsPaid(scope) {
-  return /(^|:)(unlocked|owner|beta|pass)(:|$)/.test(String(scope || ''));
+  // free_beta is not an entitlement. Only an explicit owner/Pass/unlocked
+  // scope may reuse or return paid content from an offline cache.
+  const value = String(scope || '');
+  if (/(^|:)free_beta(?::|$)/.test(value)) return false;
+  return /(^|:)(unlocked|owner|pass)(:|$)/.test(value);
+}
+
+// Keep the test-specific name at the call site so the payload boundary is
+// explicit; it intentionally has the same strict rule as other paid content.
+function testScopeAllowsPaid(scope) {
+  return scopeAllowsPaid(scope);
 }
 
 function notesForCache(notes, scope) {
@@ -53,8 +63,7 @@ function notesForCache(notes, scope) {
   if (scopeAllowsPaid(scope)) return list;
   return list.filter((note) => isContentFree(note, {
     contentType: 'note',
-    chapterNumber: note?.chapter_number ?? note?.chapterNo ?? note?.chapter_no
-      ?? (Number.isInteger(note?.chapter_index) ? note.chapter_index + 1 : null),
+    chapterNumber: note?.chapter_number ?? note?.chapterNumber ?? note?.chapterNo ?? note?.chapter_no ?? null,
   }));
 }
 
@@ -156,9 +165,9 @@ export function mapTestRow(row) {
     block_number: typeof row.block_number === 'number' ? row.block_number : null,
     paper: row.paper || null,
     track: row.track || null,
-    // Keep an absent flag absent so legacy rows can still use the starter
-    // inference in isContentFree; an explicit database false must win.
-    is_free: typeof row.is_free === 'boolean' ? row.is_free : undefined,
+    // Keep an absent/undefined flag absent so legacy rows can still use stable
+    // aliases; an explicit false, null, or conflicting aliases fail closed.
+    ...optionalFreeFlagForRecord(row),
     cutoff_benchmark: typeof row.cutoff_benchmark === 'number' ? row.cutoff_benchmark : null,
     version: row.version ?? 1,
     is_published: row.is_published !== false,
@@ -170,11 +179,28 @@ export function mapTestRow(row) {
 export function mapNoteRow(row = {}) {
   const { content_json, ...top } = row;
   const body = content_json && typeof content_json === 'object' && !Array.isArray(content_json) ? content_json : {};
+  const normalizedBody = { ...body };
+  delete normalizedBody.isFree;
+
   // The relational columns are the access/routing source of truth. Older note
-  // JSON can contain stale copies of these fields; never let content_json
-  // override them or the UI can disagree with the server-side RLS policy.
+  // JSON can contain stale copies of either flag alias; never let content_json
+  // override a supplied relational flag or the UI can disagree with RLS.
+  const hasRelationalFlag = ['is_free', 'isFree'].some((field) => (
+    Object.prototype.hasOwnProperty.call(top, field) && top[field] !== undefined
+  ));
+  const relationalAccess = explicitFreeFlag(top);
+  if (hasRelationalFlag) {
+    delete normalizedBody.is_free;
+  } else {
+    const legacyAccess = explicitFreeFlag(body);
+    if (legacyAccess !== null) {
+      normalizedBody.is_free = legacyAccess;
+      normalizedBody.is_free_override = true;
+    }
+  }
+
   return {
-    ...body,
+    ...normalizedBody,
     id: top.id,
     slug: top.slug,
     exam_id: top.exam_id,
@@ -182,7 +208,7 @@ export function mapNoteRow(row = {}) {
     chapter: top.chapter,
     title: top.title,
     version: top.version ?? body.version ?? 1,
-    ...(top.is_free !== undefined ? { is_free: top.is_free === true } : {}),
+    ...(hasRelationalFlag ? { is_free: relationalAccess === null ? undefined : relationalAccess } : {}),
     is_published: top.is_published === undefined ? body.is_published !== false : top.is_published !== false,
     created_at: top.created_at,
     updated_at: top.updated_at,
@@ -190,7 +216,9 @@ export function mapNoteRow(row = {}) {
 }
 
 function noteToRow(note) {
-  const { id, slug, exam_id, subject, chapter, title, version, is_published, is_free, created_at: _createdAt, updated_at: _updatedAt, ...body } = note || {};
+  const { id, slug, exam_id, subject, chapter, title, version, is_published, created_at: _createdAt, updated_at: _updatedAt, ...body } = note || {};
+  delete body.is_free;
+  delete body.isFree;
   return {
     slug: String(slug || id || '').trim(),
     exam_id: String(exam_id || '').trim(),
@@ -198,8 +226,9 @@ function noteToRow(note) {
     chapter: String(chapter || title || '').trim(),
     title: String(title || chapter || '').trim(),
     version: Number(version) || 1,
-    // is_free column arrives with the §8.2 migration; only send when set.
-    ...(is_free !== undefined ? { is_free: is_free === true } : {}),
+    // is_free column arrives with the §8.2 migration; only send a canonical
+    // boolean. Null, empty, malformed, and conflicting supplied flags fail closed.
+    ...optionalFreeFlagForRecord(note),
     is_published: is_published !== false,
     content_json: body
   };
@@ -622,7 +651,14 @@ const dbService = {
         }))
       ]);
 
-      const completedAttempts = attemptRows.map(mapAttemptRow);
+      const completedAttempts = attemptRows.map((row) => ({
+        ...mapAttemptRow(row),
+        // This query explicitly filters `status = completed`; preserve that
+        // server-side proof in the app shape for the Mistake Vault exception.
+        // Local/browser attempts remain unmarked until this verified read.
+        status: 'completed',
+        completionVerified: true,
+      }));
       const savedMistakes = mistakeRows.map(mapMistakeRow);
 
       const revisedNotes = noteProgressRows.map((row) => row.note_id);
@@ -1023,8 +1059,8 @@ const dbService = {
     const client = sb();
     if (!client || !testId) return null;
     const versionKey = String(version || 'latest');
-    const paidScope = scopeAllowsPaid(cacheScope);
-    const freeTest = test ? isContentFree(test) : null;
+    const paidScope = testScopeAllowsPaid(cacheScope);
+    const freeTest = test ? isTestFree(test, test.accessContext || {}) : null;
     // Student callers provide source metadata; never reopen an explicitly
     // unpublished paper from a stale catalog or cached payload. Unscoped calls
     // remain available to Owner Studio's intentional admin draft-editing path,
@@ -1065,6 +1101,31 @@ const dbService = {
     } catch (err) {
       if (!canCommit()) return null;
       logger.error('fetchTestQuestions fallback', err);
+      return null;
+    }
+  },
+
+  /**
+   * Post-attempt review for students. If deployed, the server RPC checks that
+   * the caller owns a completed attempt before returning its question review.
+   * This is intentionally separate from test_payloads: a paid test's ordinary
+   * question payload remains locked. The RPC is not deployed by the local
+   * review-only migration, so callers must treat an unavailable result as locked.
+   */
+  async fetchAttemptSolutions(testId) {
+    const client = sb();
+    if (!client || !testId || typeof client.rpc !== 'function') return null;
+    try {
+      const { data, error } = await client.rpc('get_attempt_solutions', { p_test_id: testId });
+      if (error) {
+        logger.warn('fetchAttemptSolutions unavailable', error.message);
+        return null;
+      }
+      const raw = data?.questions_json ?? data?.questions ?? data;
+      const questions = Array.isArray(raw) ? raw : Array.isArray(raw?.questions) ? raw.questions : [];
+      return questions.length > 0 ? questions : null;
+    } catch (err) {
+      logger.warn('fetchAttemptSolutions fallback', err);
       return null;
     }
   },
@@ -1158,13 +1219,14 @@ const dbService = {
       content_type: testObj.content_type || (String(testObj.category || '') === 'PYQ'
         ? (testObj.pyq_type === 'subject_wise' ? 'pyq_subject' : 'pyq_full')
         : (testObj.mock_type === 'full' ? 'mock_full' : 'block')),
-      block_number: typeof testObj.block_number === 'number' ? testObj.block_number
-        : (() => { const m = String(testObj.id || slug).match(/[-_ ]set[-_ ]?(\d+)/i) || String(testObj.id || slug).match(/[-_ ]b(\d+)(?:[-_]|$)/i); return m ? Number(m[1]) : null; })(),
+      // Only agreeing persisted block/set aliases are provenance. IDs and
+      // slugs remain routing/display metadata and never synthesize a set number.
+      block_number: getStableBlockNumber(testObj),
       paper: testObj.paper ?? null,
       track: testObj.track ?? null,
       // Preserve an existing legacy flag during metadata-only saves. New rows
       // still use the database's safe default when no flag was supplied.
-      ...optionalFreeFlag(testObj.is_free),
+      ...optionalFreeFlagForRecord(testObj),
       cutoff_benchmark: typeof testObj.cutoff_benchmark === 'number' ? testObj.cutoff_benchmark : null
     };
 

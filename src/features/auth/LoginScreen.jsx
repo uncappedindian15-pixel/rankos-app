@@ -398,7 +398,7 @@ export function LoginScreen({
 
               <div className="mt-6 border-t border-[var(--rk-border)] pt-4">
                 <p className="text-[12px] leading-relaxed text-[var(--rk-muted)]">
-                  Free starter pack (5 chapters, 1 mock, 1 PYQ) · Full Pass{' '}
+                  Explicitly free content & eligible Mistake Vault · Full Pass{' '}
                   <span className="font-mono-num text-[var(--rk-ink)]">₹99/3M</span> or{' '}
                   <span className="font-mono-num text-[var(--rk-ink)]">₹249/1Y</span> · 7-day refund
                 </p>

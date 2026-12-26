@@ -20,6 +20,8 @@ import { QuestionFigure, RichMathText, getBilingualText } from '../../shared/con
 import { formatCount, formatDayCount } from '../../shared/testUtils';
 import { CatalogEmptyState } from '../../design-system/primitives.jsx';
 import { localizeSubject, localizeChapter } from '../../core/chapterHindi.js';
+import { isContentFree } from '../../core/pass.js';
+import { getMistakeDrillFreeStatus } from '../../core/weakDrill.js';
 
 const RK_SPRINGS = {
   tap: { type: 'spring', stiffness: 520, damping: 32, mass: 0.6 },
@@ -38,18 +40,46 @@ export function ReviseSuperHub({
   onOpenNote,
   onExploreShortNotes,
   onPracticeMistakes,
-  catalogEmpty = false
+  catalogEmpty = false,
+  tests = [],
+  attempts = [],
+  hasPass = false,
+  onOpenPass
 }) {
-  const { mistakes, exams, notes, bookmarkedNotes } = appState;
+  const { mistakes = [], exams = [], notes = [], bookmarkedNotes = [] } = appState;
   const [examFilter, setExamFilter] = useState('All');
   const [subjectFilter, setSubjectFilter] = useState('All');
   const [revealedTricks, setRevealedTricks] = useState({});
   const [masteredCountSession, setMasteredCountSession] = useState(0);
   const reducedMotion = useReducedMotion();
 
+  // A saved snapshot is not a new entitlement. Without Pass, only an
+  // explicitly free source or a proven completed attempt may render its body.
+  const accessibleMistakes = useMemo(() => {
+    if (hasPass) return mistakes;
+    return mistakes.filter((mistake) => getMistakeDrillFreeStatus({
+      mistakes: [mistake],
+      tests,
+      attempts,
+      contextForTest: (test) => test?.accessContext || {},
+      isFree: (test, context) => isContentFree(test, context),
+    }));
+  }, [mistakes, tests, attempts, hasPass]);
+
+  const accessibleNotes = useMemo(() => {
+    if (hasPass) return notes;
+    return notes.filter((note) => isContentFree(note, {
+      contentType: 'note',
+      content_type: 'note',
+      chapterNumber: note?.chapter_number ?? note?.chapterNumber ?? note?.chapterNo ?? note?.chapter_no ?? null,
+    }));
+  }, [notes, hasPass]);
+
+  const lockedMistakeCount = Math.max(0, mistakes.length - accessibleMistakes.length);
+
   const allCards = useMemo(() => {
     const cards = [];
-    (Array.isArray(notes) ? notes : []).forEach((n) => {
+    accessibleNotes.forEach((n) => {
       const ex = (Array.isArray(exams) ? exams : []).find((e) => e.id === n.exam_id);
       (Array.isArray(n.sections) ? n.sections : []).forEach((sec, idx) => {
         cards.push({
@@ -66,7 +96,7 @@ export function ReviseSuperHub({
       });
     });
     return cards;
-  }, [notes, exams]);
+  }, [accessibleNotes, exams]);
 
   const [vaultLang, setVaultLang] = useState(appState.uiLang === 'hi' ? 'hi' : 'en');
   const [deckIds, setDeckIds] = useState(() => allCards.map((c) => c.id));
@@ -93,15 +123,15 @@ export function ReviseSuperHub({
   }, [allCards, gotItIds]);
 
   const currentCard = deckIds.length > 0 ? allCards.find((c) => c.id === deckIds[0]) : null;
-  const subjects = ['All', ...Array.from(new Set(mistakes.map((m) => m.subject)))];
-  const filteredMistakes = mistakes.filter((m) => {
+  const subjects = ['All', ...Array.from(new Set(accessibleMistakes.map((m) => m.subject)))];
+  const filteredMistakes = accessibleMistakes.filter((m) => {
     if (examFilter !== 'All' && m.examId !== examFilter) return false;
     if (subjectFilter !== 'All' && m.subject !== subjectFilter) return false;
     return true;
   });
 
-  const savedNotesList = notes.filter((n) => bookmarkedNotes.includes(n.id));
-  const totalVault = mistakes.length + masteredCountSession;
+  const savedNotesList = accessibleNotes.filter((n) => bookmarkedNotes.includes(n.id));
+  const totalVault = accessibleMistakes.length + masteredCountSession;
   // Empty vault (nothing ever cleared) reads 0%, not a misleading 100%.
   const masteryPct = totalVault > 0 ? Math.round((masteredCountSession / totalVault) * 100) : 0;
 
@@ -127,16 +157,33 @@ export function ReviseSuperHub({
   return (
     <div data-mood="calm" className="rv-revise-hub space-y-5">
       <div className="space-y-1">
-        <h1 className="rk-display-md">Revise</h1>
+        <div className="flex items-center gap-2 flex-wrap">
+          <h1 className="rk-display-md">Revise</h1>
+          <span className="rk-pill-neutral rk-caption font-bold px-2.5 py-1 rounded-rk-sm">
+            {hasPass ? 'Pass workspace' : 'Free content & verified reviews'}
+          </span>
+        </div>
         <p className="rk-body text-[var(--rk-muted)]">
           Clear your mistake queue, flip &amp; swipe flashcards, and revisit bookmarked notes.
         </p>
+        {lockedMistakeCount > 0 && !hasPass && (
+          <div className="rk-inset rounded-rk-sm px-3 py-2 flex flex-wrap items-center justify-between gap-2" role="status">
+            <span className="rk-caption font-semibold text-[var(--rk-muted)]">
+              {formatCount(lockedMistakeCount, 'saved item')} needs Pass or a completed source attempt.
+            </span>
+            {onOpenPass && (
+              <button type="button" onClick={onOpenPass} className="rk-caption font-bold text-[var(--rk-action)] min-h-[36px]">
+                Unlock Pass
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Animated Segmented Control */}
       <div className="rv-revise-tabs rk-surface-sunken p-1.5 rounded-rk-md grid grid-cols-3 gap-1 max-w-lg">
         {[
-          { id: 'mistakes', label: `Mistakes (${mistakes.length})` },
+          { id: 'mistakes', label: `Mistakes (${accessibleMistakes.length})` },
           { id: 'flashcards', label: 'Flashcards' },
           { id: 'saved', label: `Saved (${savedNotesList.length})` }
         ].map((seg) => {
@@ -170,9 +217,9 @@ export function ReviseSuperHub({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-0.5">
                 <p className="font-display text-[17px] font-bold">
-                  {mistakes.length === 0
+                  {accessibleMistakes.length === 0
                     ? 'Queue cleared'
-                    : `${formatCount(mistakes.length, 'mistake')} left in queue`}
+                    : `${formatCount(accessibleMistakes.length, 'mistake')} left in queue`}
                 </p>
                 <p className="rk-caption text-[var(--rk-muted)]">
                   Clear each mistake to lock in <span className="font-mono-num font-bold text-[var(--rk-gold-ink)]">+15 XP</span> and close gaps before exam day.
@@ -214,7 +261,7 @@ export function ReviseSuperHub({
           </div>
 
           {/* Queue Filters */}
-          {mistakes.length > 0 && (
+          {accessibleMistakes.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
               <select
                 value={examFilter}
@@ -223,7 +270,7 @@ export function ReviseSuperHub({
                 className="rk-input min-h-[44px] px-3.5 rk-caption font-bold"
               >
                 <option value="All">All Exams</option>
-                {Array.from(new Set(mistakes.map((m) => m.examId))).map((id) => {
+                {Array.from(new Set(accessibleMistakes.map((m) => m.examId))).map((id) => {
                   const ex = exams.find((e) => e.id === id);
                   return <option key={id} value={id}>{ex ? ex.name : id}</option>;
                 })}

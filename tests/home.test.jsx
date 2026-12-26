@@ -27,6 +27,28 @@ describe('real Home screen', () => {
     expect(onStartTest.mock.calls[0][0].id).toBe('free');
   });
 
+  it('labels a free full paper by its real type instead of calling it a chapter mock', () => {
+    const onStartTest = vi.fn();
+    const full = { id: 'full-free', exam_id: exam.id, content_type: 'mock_full', is_free: true, title: 'Full Mock', total_questions: 100 };
+    render(<MissionCockpit appState={{ ...base, tests: [full] }} targetExam={exam} onStartTest={onStartTest} onOpenExam={() => {}} />);
+    const cta = document.querySelector('.hm-cta');
+    expect(cta.textContent).toMatch(/Start Full Mock/);
+    expect(cta.textContent).not.toMatch(/Chapter-Wise Mock/);
+    fireEvent.click(cta);
+    expect(onStartTest).toHaveBeenCalledWith(full, 'timed');
+  });
+
+  it('uses stable set aliases for the CTA label and still skips a locked first row', () => {
+    const onStartTest = vi.fn();
+    const locked = { id: 'locked', exam_id: exam.id, content_type: 'block', block_number: 1, is_free: false };
+    const free = { id: 'free-alias', exam_id: exam.id, content_type: 'block', blockNumber: 2, chapter_number: 1, is_free: true };
+    render(<MissionCockpit appState={{ ...base, tests: [locked, free] }} targetExam={exam} onStartTest={onStartTest} onOpenExam={() => {}} />);
+    const cta = document.querySelector('.hm-cta');
+    expect(cta.textContent).toMatch(/Start Chapter-Wise Mock · Set 2/);
+    fireEvent.click(cta);
+    expect(onStartTest).toHaveBeenCalledWith(free, 'timed');
+  });
+
   it('does not launch a paid paper when no free starter exists without a Pass', () => {
     const onStartTest = vi.fn();
     const onOpenExam = vi.fn();
@@ -34,6 +56,8 @@ describe('real Home screen', () => {
     render(<MissionCockpit appState={{ ...base, tests: [paid] }} targetExam={exam} onStartTest={onStartTest} onOpenExam={onOpenExam} />);
     const cta = document.querySelector('.hm-cta');
     expect(cta.textContent).toMatch(/Browse Chapter-Wise Mocks/);
+    expect(cta.textContent).toMatch(/Locked tests are available/);
+    expect(cta.textContent).not.toMatch(/No tests are available/);
     fireEvent.click(cta);
     expect(onStartTest).not.toHaveBeenCalled();
     expect(onOpenExam).toHaveBeenCalledWith(exam.id, 'mock', 'chapter');

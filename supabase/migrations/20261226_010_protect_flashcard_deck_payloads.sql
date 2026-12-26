@@ -19,7 +19,6 @@ USING (
     is_published = true
     AND (
       is_free = true
-      OR public.pass_mode() = 'free_beta'
       OR public.has_active_pass()
     )
   )

@@ -25,15 +25,14 @@ const HIGHLIGHTS = [
 ];
 
 const FREE_ROWS = [
-  'Chapter-Wise Mocks · Ch 1–5 Set 1 free',
-  '1 Full Mock & 1 PYQ paper',
-  'Starter Notes & Flashcards',
+  'Content explicitly marked Free in each exam',
+  'Mistake Vault items with free or server-verified source access',
 ];
 
 const PRO_ROWS = [
-  'Every Chapter-Wise Mock (Sets 1–5)',
-  'Unlimited Mocks & PYQ Vault',
-  'All Notes, Flashcards & Custom Tests',
+  'All remaining PYQs & full-syllabus mocks',
+  'Locked sectional & chapter drills',
+  'Locked notes, flashcards & custom tests',
 ];
 
 export function PassScreen({
@@ -638,7 +637,7 @@ export function PassScreen({
       >
         <article className="rk-surface p-4 rounded-[20px] space-y-2">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-sm font-extrabold text-[var(--rk-ink)]">Free Starter</h2>
+            <h2 className="font-display text-sm font-extrabold text-[var(--rk-ink)]">Always Free</h2>
             <span className="text-[10px] font-mono-num font-bold text-[var(--rk-muted)]">₹0</span>
           </div>
           {FREE_ROWS.map((row) => (
@@ -649,7 +648,7 @@ export function PassScreen({
           ))}
           <p className="text-xs text-[var(--rk-muted)] flex items-center gap-2 opacity-70">
             <Lock size={12} className="shrink-0" />
-            <span>Chapters 6+ &amp; Sets 2–5 locked</span>
+            <span>Locked drills, notes &amp; decks require Pass</span>
           </p>
         </article>
 

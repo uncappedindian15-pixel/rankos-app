@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { logger } from '../../lib/logger.js';
 import { EXAMS } from '../../core/exams.js';
-import { getChapterRegistryForExam, matchItemToChapter } from '../../core/syllabi.js';
+import { getChapterRegistryForExam } from '../../core/syllabi.js';
 import { isContentFree } from '../../core/pass.js';
 import { getMockType, isSubjectWisePyq } from '../../core/examHelpers.js';
 import { getTestQuestionCount, getMarkingScheme } from '../../core/marking.js';
@@ -409,20 +409,19 @@ function normalizeSubjectKey(name) {
   return String(name || 'General').trim().toLowerCase();
 }
 
-function isTestUnlockedForStudent(test, { hasPass, passSettings, registry }) {
-  if (hasPass || passSettings?.mode === 'free_beta') return true;
-  if (test?.is_free === true || test?.isFree === true) return true;
-  let chapterNumber = null;
-  if (registry && Array.isArray(registry.subjects)) {
-    const subj = registry.subjects.find(
-      (s) => normalizeSubjectKey(s.name) === normalizeSubjectKey(test.subject || test.topic)
-    );
-    if (subj && Array.isArray(subj.chapters)) {
-      const idx = subj.chapters.findIndex((ch) => matchItemToChapter(test, ch));
-      if (idx >= 0) chapterNumber = idx + 1;
-    }
-  }
-  return isContentFree(test, { chapterNumber });
+function getTestAccessContext(test) {
+  // Only metadata already attached to the source row is eligible for the
+  // legacy fallback. Registry/display ordinals are deliberately not copied
+  // into this context: they are array positions, not stable provenance.
+  return { ...(test?.accessContext || {}) };
+}
+
+function isTestUnlockedForStudent(test, { hasPass, passSettings, accessContext }) {
+  // Pass mode is checkout configuration, not an access bypass. In particular,
+  // free_beta must not expose paid chapter/full-mock payloads.
+  void passSettings;
+  if (hasPass) return true;
+  return isContentFree(test, accessContext || getTestAccessContext(test));
 }
 
 const TIME_PRESETS = [10, 15, 20, 30, 45, 60];
@@ -470,7 +469,7 @@ export function CustomTestBuilder({
 
   // Full papers stay out of the pool, so a custom test never reveals mock or PYQ paper questions.
   const poolTests = useMemo(
-    () => (tests || []).filter((t) => getMockType(t) !== 'full' && !(t.category === 'PYQ' && !isSubjectWisePyq(t))),
+    () => (tests || []).filter((t) => t?.is_published !== false && getMockType(t) !== 'full' && !(t.category === 'PYQ' && !isSubjectWisePyq(t))),
     [tests]
   );
 
@@ -528,9 +527,11 @@ export function CustomTestBuilder({
         const matchedReg = regSubjects.find((s) => normalizeSubjectKey(s.name) === normalizeSubjectKey(rawSubj));
         const subjectName = matchedReg ? matchedReg.name : rawSubj;
         const entry = ensureEntry(subjectName);
-        const unlocked = isTestUnlockedForStudent(test, { hasPass, passSettings, registry });
+        const accessContext = getTestAccessContext(test);
+        const unlocked = isTestUnlockedForStudent(test, { hasPass, passSettings, accessContext });
+        const catalogTest = { ...test, accessContext };
         if (unlocked) {
-          entry.unlockedTests.push(test);
+          entry.unlockedTests.push(catalogTest);
           const chName = test.chapter || test.topic || 'General Blocks';
           const chKey = normalizeSubjectKey(chName);
           const prevCh = entry.chaptersMap.get(chKey) || { key: chKey, name: chName, tests: [], questionCount: 0 };
@@ -538,7 +539,7 @@ export function CustomTestBuilder({
           prevCh.questionCount += getTestQuestionCount(test) || 20;
           entry.chaptersMap.set(chKey, prevCh);
         } else {
-          entry.lockedTests.push(test);
+          entry.lockedTests.push(catalogTest);
         }
       });
     } else if (starterModeActive) {
@@ -684,6 +685,7 @@ export function CustomTestBuilder({
     try {
       const assembled = [];
       const pickedSubjectNames = [];
+      let allSourcesFree = true;
 
       if (starterModeActive) {
         subjectCatalog.forEach((subj) => {
@@ -752,6 +754,7 @@ export function CustomTestBuilder({
                 ...q,
                 id: `${t.id}__${q.id || `q${idx + 1}`}`,
                 sourceKey: `${t.id}__${q.id || `q${idx + 1}`}`,
+                sourceTestId: t.id,
                 subject: subj.name,
                 chapter: t.chapter || t.topic || q.chapter || '',
               });
@@ -759,6 +762,12 @@ export function CustomTestBuilder({
           });
 
           const chosen = shuffleArray(subjectPool).slice(0, want);
+          chosen.forEach((question) => {
+            const source = testLookup.get(question.sourceTestId);
+            // A custom drill inherits the strictest source entitlement. A
+            // Pass-only source can never become free just by being assembled.
+            if (!source || !isContentFree(source, source.accessContext || {})) allSourcesFree = false;
+          });
           if (chosen.length > 0) {
             pickedSubjectNames.push(subj.name);
             assembled.push(...chosen);
@@ -780,7 +789,9 @@ export function CustomTestBuilder({
       const syntheticTest = {
         id: `custom-${selectedExamId}-${Date.now()}`,
         isCustomTest: true,
-        is_free: true,
+        // Starter bank is explicitly free; live custom drills inherit the
+        // strictest source paper rule instead of blindly marking everything free.
+        is_free: allSourcesFree,
         exam_id: selectedExamId,
         category: 'Custom',
         title: `Custom Test · ${examShort} (${subjectTag})`,

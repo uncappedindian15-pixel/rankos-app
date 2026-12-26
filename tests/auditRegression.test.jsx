@@ -43,6 +43,27 @@ describe('catalog row mapping keeps access metadata authoritative', () => {
     expect(note.is_free).toBe(true);
   });
 
+  it('fails closed for a null relational flag instead of trusting stale note JSON', () => {
+    const note = mapNoteRow({
+      id: 'note-null',
+      is_free: null,
+      content_json: { is_free: true, chapter_number: 6 },
+    });
+    expect(note.is_free).toBe(false);
+    expect(isContentFree(note, { contentType: 'note', chapterNumber: 6 })).toBe(false);
+  });
+
+  it('fails closed and removes stale isFree aliases for a null relational flag', () => {
+    const note = mapNoteRow({
+      id: 'note-stale-alias',
+      is_free: null,
+      content_json: { isFree: true, sections: [] },
+    });
+    expect(note.is_free).toBe(false);
+    expect(note.isFree).toBeUndefined();
+    expect(isContentFree(note, { contentType: 'note' })).toBe(false);
+  });
+
   it('leaves an absent test flag available for starter inference', () => {
     const test = mapTestRow({
       id: 'mock-1',
@@ -68,7 +89,7 @@ describe('catalog row mapping keeps access metadata authoritative', () => {
   it('leaves an absent deck flag available for deck-number starter inference', () => {
     const deck = mapDeckRow({ id: 'deck-1', cards_json: [] });
     expect(deck.is_free).toBeUndefined();
-    expect(isContentFree(deck, { contentType: 'deck', itemNumber: 1 })).toBe(true);
+    expect(isContentFree(deck, { contentType: 'deck', deckNumber: 1 })).toBe(true);
   });
 
   it('filters cached paid decks for free users but keeps them for Pass holders', () => {
@@ -92,11 +113,22 @@ describe('catalog row mapping keeps access metadata authoritative', () => {
 
   it('uses stable deck metadata instead of filtered positions', () => {
     const decks = [
-      mapDeckRow({ id: 'third', slug: 'deck-3', cards_json: [] }),
-      mapDeckRow({ id: 'first', slug: 'deck-1', cards_json: [] }),
+      mapDeckRow({ id: 'third', slug: 'deck-3', deck_number: 3, cards_json: [] }),
+      mapDeckRow({ id: 'first', slug: 'deck-1', deck_number: 1, cards_json: [] }),
+      mapDeckRow({ id: 'slug-only', slug: 'deck-1', cards_json: [] }),
       mapDeckRow({ id: 'explicit-paid', slug: 'deck-1-paid', is_free: false, cards_json: [] }),
     ];
     expect(filterDecksForAccess(decks, 'free').map((deck) => deck.id)).toEqual(['first']);
+  });
+
+  it('preserves malformed and conflicting deck numbers through row mapping', () => {
+    const malformed = mapDeckRow({ id: 'bad', slug: 'deck-1', deck_number: 'bad', cards_json: [] });
+    const conflict = mapDeckRow({ id: 'conflict', slug: 'deck-1', deck_number: 1, deckNumber: 3, cards_json: [] });
+    expect(filterDecksForAccess([malformed], 'free')).toEqual([]);
+    expect(filterDecksForAccess([conflict], 'free')).toEqual([]);
+    expect(filterDecksForAccess([mapDeckRow({ id: 'ok', deckNumber: 2, cards_json: [] })], 'free').map((deck) => deck.id)).toEqual(['ok']);
+    const conflictingFlags = mapDeckRow({ id: 'flags', is_free: true, isFree: false, cards_json: [] });
+    expect(filterDecksForAccess([conflictingFlags], 'free')).toEqual([]);
   });
 
   it('fails closed for unknown access keys and never restores unpublished decks', () => {

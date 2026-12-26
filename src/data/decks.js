@@ -11,7 +11,7 @@
  */
 import { getSupabase } from '../lib/supabase.ts';
 import { idbGet, idbSet, idbDel } from '../lib/idbCache.ts';
-import { isContentFree, optionalFreeFlag } from '../core/pass.js';
+import { isContentFree, optionalFreeFlagForRecord } from '../core/pass.js';
 import { getCacheWriteGeneration } from '../services/cacheGeneration.js';
 
 const PROGRESS_KEY = 'rankvolt_flash_progress_v1';
@@ -40,7 +40,7 @@ function usableDeckCache(cached) {
 function normalizeDeckAccessKey(accessKey) {
   // Only an explicit elevated tier may receive paid card bodies. Unknown or
   // malformed values must fail closed to the free tier.
-  return ['pass', 'owner', 'beta', 'free_beta'].includes(String(accessKey || '').toLowerCase())
+  return ['pass', 'owner', 'unlocked'].includes(String(accessKey || '').toLowerCase())
     ? 'pass'
     : 'free';
 }
@@ -56,21 +56,28 @@ export function filterDecksForAccess(decks, accessKey = 'free') {
   const list = (Array.isArray(decks) ? decks : []).filter((deck) => deck?.is_published !== false);
   if (normalizeDeckAccessKey(accessKey) === 'pass') return list;
   return list.filter((deck) => {
-    // Never invent a deck number from a filtered array position. Legacy rows
-    // use an explicit number or their slug/title; unknown numbering fails closed.
-    const deckNumber = deck.deck_number || deck.deckNumber || null;
-    const accessCtx = {
-      contentType: 'deck', content_type: 'deck',
-      ...(deckNumber ? { itemNumber: deckNumber, deck_number: deckNumber } : {}),
-    };
-    return isContentFree(deck, accessCtx);
+    // Never invent a deck number from a filtered array position, slug, title,
+    // or UI context. Only agreeing stable numeric aliases are legacy fallback;
+    // malformed supplied metadata fails closed in pass.js.
+    return isContentFree(deck, { contentType: 'deck', content_type: 'deck' });
   });
 }
 
 export function mapDeckRow(row) {
-  const deckNumber = Number.isInteger(row.deck_number)
-    ? row.deck_number
-    : Number.isInteger(row.deckNumber) ? row.deckNumber : null;
+  const numberFields = ['deck_number', 'deckNumber'];
+  const supplied = numberFields.filter((field) => (
+    row[field] !== undefined && row[field] !== null && row[field] !== ''
+  ));
+  const numbers = supplied.map((field) => {
+    const value = row[field];
+    if (typeof value === 'boolean' || (typeof value !== 'number' && typeof value !== 'string')) return null;
+    const number = Number(value);
+    return Number.isInteger(number) && number > 0 ? number : null;
+  });
+  const consistent = supplied.length > 0 && numbers.every((value) => value !== null) && new Set(numbers).size === 1;
+  const numberMetadata = consistent
+    ? { deck_number: numbers[0] }
+    : Object.fromEntries(supplied.map((field) => [field, row[field]]));
   return {
     id: row.id,
     slug: row.slug,
@@ -79,11 +86,12 @@ export function mapDeckRow(row) {
     subject: row.subject || null,
     category: row.category || 'formula',
     cards: Array.isArray(row.cards_json) ? row.cards_json : [],
-    // The live table has no deck_number column. Preserve it only when a caller
-    // supplies it; never derive access from a post-RLS array index.
-    ...(deckNumber ? { deck_number: deckNumber } : {}),
-    // Absent metadata must not disable slug/title starter inference.
-    is_free: typeof row.is_free === 'boolean' ? row.is_free : undefined,
+    // The live table has no deck_number column. Preserve malformed/conflicting
+    // supplied aliases too, so they cannot disappear before the access check.
+    ...numberMetadata,
+    // Absent metadata remains absent for stable numeric legacy fallback;
+    // malformed or conflicting explicit aliases fail closed as paid.
+    ...optionalFreeFlagForRecord(row),
     is_published: row.is_published !== false,
     version: row.version ?? 1,
   };
@@ -236,7 +244,7 @@ function deckToRow(deck, { bumpVersion = false } = {}) {
     subject: deck.subject || null,
     category: ['formula', 'vocab', 'gk'].includes(deck.category) ? deck.category : 'formula',
     cards_json: Array.isArray(deck.cards) ? deck.cards : [],
-    ...optionalFreeFlag(deck.is_free),
+    ...optionalFreeFlagForRecord(deck),
     is_published: deck.is_published !== false,
     ...(bumpVersion ? { version: (Number(deck.version) || 1) + 1 } : {}),
   };

@@ -10,6 +10,8 @@
  * template/deck flows (and tests) can validate without importing JSX.
  */
 
+import { explicitFreeFlag } from '../../core/pass.js';
+
 function bilingualOk(v) {
   if (typeof v === 'string') return v.trim().length > 0;
   if (v && typeof v === 'object') {
@@ -69,7 +71,7 @@ function validateTestLike(obj, validExamIds, type) {
       return { valid: false, error: `${label}: solution needs short_trick, detailed, exam_trap.` };
     }
   }
-  return { valid: true, error: null, data: obj };
+  return { valid: true, error: null, data: canonicalExplicitAccess(obj) };
 }
 
 function validateNoteLike(obj, validExamIds) {
@@ -93,7 +95,42 @@ function validateNoteLike(obj, validExamIds) {
     if (typeof s.short_trick !== 'string' && !bilingualOk(s.short_trick)) return { valid: false, error: `${label}: missing "short_trick".` };
     if (typeof s.exam_trap !== 'string' && !bilingualOk(s.exam_trap)) return { valid: false, error: `${label}: missing "exam_trap".` };
   }
-  return { valid: true, error: null, data: obj };
+  return { valid: true, error: null, data: canonicalExplicitAccess(obj) };
+}
+
+function positiveInteger(value) {
+  if (typeof value === 'boolean' || value === null || value === undefined || value === '') return null;
+  if (typeof value !== 'number' && typeof value !== 'string') return null;
+  const number = Number(value);
+  return Number.isInteger(number) && number > 0 ? number : null;
+}
+
+/** Canonicalize explicit access before an imported row can be persisted. */
+function canonicalExplicitAccess(obj) {
+  const explicit = explicitFreeFlag(obj);
+  const next = { ...obj };
+  delete next.isFree;
+  if (explicit !== null) {
+    next.is_free = explicit;
+    next.is_free_override = true;
+  }
+  return next;
+}
+
+function readDeckNumber(obj) {
+  const fields = ['deck_number', 'deckNumber'];
+  const supplied = fields.filter((field) => (
+    obj?.[field] !== undefined && obj?.[field] !== null && obj?.[field] !== ''
+  ));
+  if (supplied.length > 0) {
+    const values = supplied.map((field) => positiveInteger(obj[field]));
+    if (values.some((value) => value === null) || new Set(values).size !== 1) {
+      return { supplied: true, value: null };
+    }
+    return { supplied: true, value: values[0] };
+  }
+  // A number embedded in a slug/title is not stable deck provenance.
+  return { supplied: false, value: null };
 }
 
 export function validateSingleDeckObject(obj, validExamIds) {
@@ -114,8 +151,13 @@ export function validateSingleDeckObject(obj, validExamIds) {
       return { valid: false, error: `Card ${i + 1}: needs "front" and "back" (string or {en, hi}).` };
     }
   }
-  const deckNumber = Number(obj.deck_number || obj.deckNumber) || Number(String(obj.slug || obj.title).match(/(?:deck|set)[-_ #]*(\d+)/i)?.[1]) || null;
-  return { valid: true, error: null, data: { ...obj, content_type: 'deck', ...(deckNumber ? { deck_number: deckNumber } : {}) } };
+  const deckNumberMetadata = readDeckNumber(obj);
+  const deckNumber = deckNumberMetadata.value;
+  return {
+    valid: true,
+    error: null,
+    data: canonicalExplicitAccess({ ...obj, content_type: 'deck', ...(deckNumber !== null ? { deck_number: deckNumber } : {}) }),
+  };
 }
 
 export function validateDeckJson(rawStr, validExamIds) {
@@ -124,7 +166,6 @@ export function validateDeckJson(rawStr, validExamIds) {
   const list = Array.isArray(parsed.value) ? parsed.value : [parsed.value];
   if (list.length === 0) return { valid: false, error: 'Deck array cannot be empty.', data: null };
   const seen = new Set();
-  const deckCounts = new Map();
   const validated = [];
   for (let i = 0; i < list.length; i++) {
     const res = validateSingleDeckObject(list[i], validExamIds);
@@ -132,16 +173,21 @@ export function validateDeckJson(rawStr, validExamIds) {
     const key = `${res.data.exam_id}__${res.data.slug}`;
     if (seen.has(key)) return { valid: false, error: `Duplicate deck "${key}".`, data: null };
     seen.add(key);
-    const deckNumber = res.data.deck_number || (deckCounts.get(res.data.exam_id) || 0) + 1;
-    deckCounts.set(res.data.exam_id, Math.max(deckCounts.get(res.data.exam_id) || 0, deckNumber));
-    // deck_number is not a live flashcard_decks column. This admin import rule
-    // intentionally preserves the studio's documented starter-deck behavior;
-    // student filtering never derives a number from a filtered array position.
-    // An explicit boolean always wins over the legacy 1–2 starter default.
+    // deck_number is not a live flashcard_decks column. Only an explicit stable
+    // numeric alias may drive the legacy starter rule. Array order, slugs, and
+    // titles are never access signals; an unnumbered deck stays absent so the
+    // database's paid-by-default flag remains authoritative.
+    const deckNumberMetadata = readDeckNumber(res.data);
+    const deckNumber = deckNumberMetadata.value;
+    const hasExplicitFlag = typeof res.data.is_free === 'boolean';
+    // A supplied malformed/conflicting number is not a missing number: do not
+    // infer a number from its slug/title or manufacture a free flag for it.
+    const canInfer = !deckNumberMetadata.supplied || deckNumber !== null;
     validated.push({
       ...res.data,
-      deck_number: deckNumber,
-      is_free: typeof res.data.is_free === 'boolean' ? res.data.is_free : deckNumber <= 2,
+      ...(deckNumber !== null ? { deck_number: deckNumber } : {}),
+      is_free: hasExplicitFlag ? res.data.is_free : (canInfer && deckNumber !== null ? deckNumber <= 2 : undefined),
+      is_free_override: hasExplicitFlag,
     });
   }
   return { valid: true, error: null, data: validated };
