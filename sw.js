@@ -14,7 +14,9 @@
 // an installed app cannot keep rendering the taller pre-polish Home.
 // v17-compact-type: dense `.rk-micro` labels (11px/600) + tighter tiles; purge
 // again so a phone that grabbed v16 cannot keep the heavy uppercase eyebrows.
-const CACHE_NAME = 'rankvolt-v17-compact-type';
+// v18-type-audit: whole Home on one audited size/radius ramp (no 14/16px
+// one-offs, no 9/11/13px mixed radii); purge so no phone keeps the old mix.
+const CACHE_NAME = 'rankvolt-v18-type-audit';
 const RUNTIME_CACHE_MAX_ITEMS = 250;
 const RUNTIME_CACHE_MAX_BYTES = 5 * 1024 * 1024;
 

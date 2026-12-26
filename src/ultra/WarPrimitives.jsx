@@ -166,11 +166,11 @@ export function RankosPrimeMetalCard({
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <UltraRankEmblem size={13} isDark />
-                <span className="text-[var(--rk-type-xs)] font-mono-num font-extrabold uppercase tracking-[0.16em] text-[#FAEAAC] truncate">
+                <span className="rk-micro font-mono-num text-[#FAEAAC] truncate">
                   RANKVOLT PASS
                 </span>
               </div>
-              <span className="block text-[var(--rk-type-xs)] font-semibold tracking-[0.10em] uppercase text-[#9AA9C5] truncate mt-0.5">
+              <span className="block rk-micro text-[#9AA9C5] truncate mt-0.5">
                 {!passSettled
                   ? 'VERIFYING PASS · ALL 5 EXAMS'
                   : hasPass
@@ -184,7 +184,7 @@ export function RankosPrimeMetalCard({
           <button
             type="button"
             onClick={() => { playChime(); onOpenPass ? onOpenPass() : onAction?.('pass'); }}
-            className="min-h-[44px] min-w-[44px] px-3 py-2 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold uppercase tracking-[0.10em] border shrink-0 transition-transform active:scale-95 inline-flex items-center gap-1"
+            className="min-h-[44px] min-w-[44px] px-2.5 py-1.5 rounded-full rk-micro font-mono-num border shrink-0 transition-transform active:scale-95 inline-flex items-center gap-1"
             aria-label={
               !passSettled ? 'Checking your RankVolt Pass'
                 : hasPass ? (isOwnerBypass ? 'Owner access, open Pass details' : 'RankVolt Pass active, open details')
@@ -217,12 +217,12 @@ export function RankosPrimeMetalCard({
         ) : hasPass ? (
           <div>
             <p
-              className="font-mono-num text-[14px] sm:text-[15px] font-bold tracking-[0.14em]"
+              className="font-mono-num text-[13px] font-bold tracking-[0.12em]"
               style={{ color: '#F1E3BC' }}
             >
               {serial}
             </p>
-            <p className="text-[var(--rk-type-xs)] font-mono-num font-semibold uppercase tracking-[0.16em] text-[#8E9DB9] mt-1 truncate">
+            <p className="rk-micro font-mono-num text-[#8E9DB9] mt-1 truncate">
               {resolvedExam} · {resolvedRank}
             </p>
           </div>
@@ -232,7 +232,7 @@ export function RankosPrimeMetalCard({
               <p className="font-display text-[14px] font-bold text-white tracking-tight leading-tight">
                 All 5 exams, <span className="text-[#FAEAAC]">one key</span>
               </p>
-              <p className="text-[var(--rk-type-xs)] font-semibold text-[#A9B6CE]">
+              <p className="text-[var(--rk-type-xs)] font-medium text-[#A9B6CE]">
                 <span className="font-mono-num">₹{price3m}</span> / 3 months · <span className="font-mono-num">₹{price1y}</span> / year · no auto-pay
               </p>
             </div>
@@ -242,7 +242,7 @@ export function RankosPrimeMetalCard({
               whileTap={{ scale: 0.95 }}
               transition={ULTRA_SPRINGS.tap}
               onClick={() => { playChime(); onOpenPass ? onOpenPass() : onAction?.('pass'); }}
-              className="min-h-[44px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 shadow-lg"
+              className="min-h-[40px] px-3.5 rounded-full rk-micro inline-flex items-center gap-1.5 shrink-0 shadow-lg"
               style={{
                 background: 'linear-gradient(135deg, #FFF0C2 0%, #E6BE73 100%)',
                 color: '#07090F',
@@ -259,14 +259,14 @@ export function RankosPrimeMetalCard({
         {/* Bottom Identity Strip */}
         <div className="relative z-10 flex items-end justify-between gap-3 pt-2 border-t border-white/[0.09]">
           <div className="min-w-0">
-            <p className="text-[var(--rk-type-xs)] font-mono-num uppercase tracking-[0.14em] text-[#7E8DA8]">Cardholder</p>
-            <p className="font-display text-xs font-extrabold tracking-[0.14em] text-[#F8E4B0] truncate mt-0.5">
+            <p className="rk-micro font-mono-num text-[#7E8DA8]">Cardholder</p>
+            <p className="font-display text-[12px] font-bold tracking-[0.04em] text-[#F8E4B0] truncate mt-0.5">
               {resolvedHolder}
             </p>
           </div>
           <div className="text-right shrink-0">
-            <p className="text-[var(--rk-type-xs)] font-mono-num uppercase tracking-[0.14em] text-[#7E8DA8]">Exam window</p>
-            <p className="font-mono-num text-xs font-bold text-[#EEF2F9] mt-0.5">
+            <p className="rk-micro font-mono-num text-[#7E8DA8]">Exam window</p>
+            <p className="font-mono-num text-[12px] font-semibold text-[#EEF2F9] mt-0.5">
               {daysLeft !== null && daysLeft !== undefined ? `${daysLeft}D LEFT` : '—'}
             </p>
           </div>
@@ -281,8 +281,8 @@ export function RankosPrimeMetalCard({
             Rank capital
           </p>
           <p className="flex items-baseline gap-1.5 mt-0.5">
-            <AnimatedNumber value={xp} className="font-display text-base font-extrabold text-[var(--rk-ink)] leading-none" />
-            <span className="text-[var(--rk-type-xs)] font-mono-num font-extrabold text-[var(--rk-gold-ink)]">XP</span>
+            <AnimatedNumber value={xp} className="font-display text-[15px] font-bold text-[var(--rk-ink)] leading-none" />
+            <span className="text-[11px] font-mono-num font-bold text-[var(--rk-gold-ink)]">XP</span>
           </p>
         </div>
         <div className="text-right">

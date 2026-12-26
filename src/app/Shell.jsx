@@ -367,7 +367,7 @@ export function TopBar({
             whileTap={{ scale: 0.97 }}
             onClick={() => { playTick(); onOpenTargetPicker?.(); }}
             aria-label="Active exam. Tap to change."
-            className="min-h-[44px] max-w-[84px] sm:max-w-none pl-1.5 pr-2.5 py-1 rounded-full border flex items-center gap-2 min-w-0 transition-all"
+            className="min-h-[44px] max-w-[104px] sm:max-w-none pl-1.5 pr-2 rounded-full border flex items-center gap-2 min-w-0 transition-all"
             style={{
               backgroundColor: isDark ? 'rgba(17, 21, 31, 0.92)' : '#FFFFFF',
               borderColor: isDark ? 'rgba(230,190,115,0.32)' : 'rgba(11,18,33,0.12)',
@@ -383,14 +383,14 @@ export function TopBar({
             >
               <RankVoltLogo size={26} className="rounded-[6px]" alt="RankVolt" />
             </span>
-            <span className="hidden sm:inline font-display font-extrabold text-[var(--rk-type-xs)] tracking-[0.12em] text-[var(--rk-muted)]">
+            <span className="hidden sm:inline font-display font-bold rk-micro text-[var(--rk-muted)]">
               RANKVOLT
             </span>
             <span className="hidden sm:inline w-px h-3.5 bg-[var(--rk-border-strong)]" />
-            <span className="sm:hidden text-xs font-extrabold text-[var(--rk-ink)] truncate max-w-[54px]">
+            <span className="sm:hidden text-[12px] font-bold text-[var(--rk-ink)] truncate">
               {compactExamName}
             </span>
-            <span className="hidden sm:inline text-[13px] font-extrabold text-[var(--rk-ink)] truncate max-w-[200px]">
+            <span className="hidden sm:inline text-[13px] font-bold text-[var(--rk-ink)] truncate max-w-[200px]">
               {targetExam?.name || 'Select exam'}
             </span>
             <ChevronDown size={13} className="text-[var(--rk-muted)] shrink-0" />
@@ -593,7 +593,7 @@ export function MobileDock({
             <span className="absolute -top-1 -right-1.5 w-2 h-2 rounded-full bg-[var(--rk-accent)]" />
           )}
         </m.span>
-        <span className="text-xs font-extrabold tracking-tight leading-none">{t.label}</span>
+        <span className="text-[11px] font-bold tracking-tight leading-none">{t.label}</span>
       </m.button>
     );
   };
@@ -618,23 +618,17 @@ export function MobileDock({
               onClick={() => { playChime(); onOpenPass(); }}
               aria-label="Unlock RankVolt Pass"
               aria-current={passActive ? 'page' : undefined}
-              className="w-[56px] h-[56px] rounded-full flex flex-col items-center justify-center relative border-2"
+              className="w-[46px] h-[46px] rounded-full flex flex-col items-center justify-center relative border"
               style={{
                 background: 'linear-gradient(145deg, #FFF3C4 0%, #E6BE73 48%, #B88628 100%)',
                 borderColor: passActive ? '#FFFFFF' : 'rgba(255, 243, 196, 0.85)',
                 color: '#07090F',
-                boxShadow: '0 10px 28px -4px rgba(230, 190, 115, 0.68), 0 0 0 4px rgba(11, 18, 33, 0.16), inset 0 1px 0 rgba(255,255,255,0.75)',
+                boxShadow: '0 6px 16px -6px rgba(230, 190, 115, 0.55), inset 0 1px 0 rgba(255,255,255,0.7)',
               }}
             >
-              <m.span
-                aria-hidden="true"
-                animate={{ scale: [1, 1.16, 1], opacity: [0.45, 0.1, 0.45] }}
-                transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute inset-[-3px] rounded-full border-2 border-[#E6BE73] pointer-events-none"
-              />
-              <Crown size={20} strokeWidth={2.5} className="relative z-10 -mb-0.5" />
-              <span className="relative z-10 text-[var(--rk-type-xs)] font-mono-num font-black tracking-[0.12em] uppercase leading-none mt-0.5">
-                PASS
+              <Crown size={15} strokeWidth={2.4} className="relative z-10" />
+              <span className="relative z-10 rk-micro font-mono-num leading-none mt-0.5">
+                Pass
               </span>
             </m.button>
           ) : (
