@@ -428,75 +428,70 @@ export function MissionCockpit({
          ============================================================ */}
       <m.header
         variants={BENTO_ITEM}
-        className="flex items-center justify-between gap-2 pt-0.5"
+        className="flex items-start justify-between gap-3 pt-0.5"
       >
-        <div className="min-w-0">
-          <h1 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--rk-ink)] leading-tight">
+        <div className="min-w-0 space-y-1">
+          <h1 className="font-display text-lg sm:text-xl font-extrabold tracking-tight text-[var(--rk-ink)] leading-tight">
             {getGreeting(uiLang, firstName)}
           </h1>
-          <p className="text-xs sm:text-sm font-semibold text-[var(--rk-muted)] flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--rk-accent)] shrink-0" />
+          <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] font-semibold text-[var(--rk-muted)]">
+            <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[var(--rk-accent)] shrink-0" />
             <span className="break-words">{examDisplayName}</span>
             {examMeta.label ? (
               <>
                 <span aria-hidden="true">·</span>
                 <span
                   aria-label={examMeta.a11yLabel}
-                  className="font-mono-num text-[var(--rk-accent-ink)] font-bold shrink-0"
+                  className="font-mono-num text-[var(--rk-accent-ink)] font-bold"
                 >
                   {examMeta.label}
                 </span>
               </>
             ) : null}
-            {passBadge && (
-              <button
-                type="button"
-                onClick={() => { playTick(); onOpenPass?.(); }}
+            {/* Plan status is a quiet inline chip — never a second, price-led CTA
+                row. The Pass card below is the one surface that offers the Pass. */}
+            {!passSettled ? (
+              <span
+                role="status"
+                aria-label="Checking your RankVolt Pass"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[var(--rk-type-xs)] font-bold border motion-safe:animate-pulse"
+                style={{
+                  backgroundColor: 'var(--rk-surface-2)',
+                  borderColor: 'var(--rk-border)',
+                  color: 'var(--rk-muted)',
+                }}
+              >
+                <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[var(--rk-muted)]" />
+                <span>Checking Pass…</span>
+              </span>
+            ) : passBadge ? (
+              <span
                 aria-label={`RankVolt Pass active, ${passBadge.headerLabel}`}
                 title={`RankVolt Pass · ${passBadge.headerLabel} · ${passBadge.daysLeftLabel}`}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-black uppercase tracking-[0.10em] border shrink-0"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold uppercase tracking-[0.08em] border"
                 style={{
-                  backgroundColor: 'rgba(12,148,104,0.12)',
-                  borderColor: 'rgba(12,148,104,0.34)',
+                  backgroundColor: 'rgba(12,148,104,0.10)',
+                  borderColor: 'rgba(12,148,104,0.30)',
                   color: isDark ? '#A7F3D0' : '#0C7A52',
                 }}
               >
-                <ShieldCheck size={10} aria-hidden="true" />
+                <ShieldCheck size={11} aria-hidden="true" />
                 <span>PRO</span>
-                <span className="normal-case font-bold tracking-normal">· {passBadge.headerLabel}</span>
-              </button>
+                <span className="normal-case font-sans font-bold tracking-normal">· {passBadge.headerLabel}</span>
+              </span>
+            ) : (
+              <span
+                className="px-2 py-0.5 rounded-full text-[var(--rk-type-xs)] font-bold border"
+                style={{
+                  backgroundColor: 'var(--rk-surface-2)',
+                  borderColor: 'var(--rk-border)',
+                  color: 'var(--rk-muted)',
+                }}
+              >
+                Free plan
+              </span>
             )}
           </p>
-          {!passSettled ? (
-            <span
-              role="status"
-              aria-label="Checking your RankVolt Pass"
-              className="mt-1.5 min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border motion-safe:animate-pulse"
-              style={{
-                backgroundColor: 'var(--rk-surface-2)',
-                borderColor: 'var(--rk-border)',
-                color: 'var(--rk-muted)',
-              }}
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--rk-muted)]" aria-hidden="true" />
-              <span>Checking Pass…</span>
-            </span>
-          ) : hasPass ? null : (
-            <button
-              type="button"
-              onClick={() => { playTick(); onOpenPass?.(); }}
-              className="mt-1.5 min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border transition-colors hover:opacity-90"
-              style={{
-                backgroundColor: 'var(--rk-surface-2)',
-                borderColor: 'var(--rk-border)',
-                color: 'var(--rk-muted)',
-              }}
-            >
-              <span>Free Plan</span>
-              <span aria-hidden="true">·</span>
-              <span className="text-[var(--rk-accent-ink)]">Get Pass • ₹{passSettings?.price3m || 99}</span>
-            </button>
-          )}
         </div>
 
         <button
@@ -567,7 +562,7 @@ export function MissionCockpit({
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="font-display text-[26px] sm:text-3xl font-black text-[var(--rk-ink)] leading-none">
+                <span className="font-display text-[24px] sm:text-[26px] font-black text-[var(--rk-ink)] leading-none">
                   {metrics.attemptsCount > 0 ? metrics.readinessScore : 0}
                 </span>
                 <span className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-muted)] mt-0.5">/ 100</span>
@@ -600,11 +595,11 @@ export function MissionCockpit({
                 style={{ backgroundColor: `${row.color}14` }}
               >
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.12em] flex items-center gap-1.5 min-w-0" style={{ color: row.color }}>
+                  <span className="text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.08em] flex items-center gap-1.5 min-w-0" style={{ color: row.color }}>
                     <span aria-hidden="true" className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: row.color }} />
                     <span className="truncate">{row.label}</span>
                   </span>
-                  <span className="font-display text-lg font-black text-[var(--rk-ink)] leading-none shrink-0">{row.value}</span>
+                  <span className="font-display text-base font-black text-[var(--rk-ink)] leading-none shrink-0">{row.value}</span>
                 </div>
                 <div className="h-1.5 rounded-full overflow-hidden mt-1.5" style={{ backgroundColor: 'var(--rk-surface-3)' }} role="img" aria-label={`${row.label} ${row.sub}`}>
                   <m.div
@@ -621,11 +616,11 @@ export function MissionCockpit({
 
             <div className="rounded-[14px] px-3 py-2.5 min-w-0" style={{ backgroundColor: '#B8862814' }}>
               <div className="flex items-baseline justify-between gap-2 min-w-0">
-                <span className="text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.12em] flex items-center gap-1.5 min-w-0" style={{ color: '#B88628' }}>
+                <span className="text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.08em] flex items-center gap-1.5 min-w-0" style={{ color: '#B88628' }}>
                   <span aria-hidden="true" className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: '#B88628' }} />
                   <span className="truncate">Questions Solved</span>
                 </span>
-                <span className="font-display text-lg font-black text-[var(--rk-ink)] leading-none shrink-0">
+                <span className="font-display text-base font-black text-[var(--rk-ink)] leading-none shrink-0">
                   <AnimatedNumber value={metrics.totalSolved} />
                 </span>
               </div>
@@ -718,10 +713,10 @@ export function MissionCockpit({
               {starterTest && hasTestsForExam ? <Play size={14} fill="currentColor" /> : <Layers size={15} />}
             </span>
             <div className="min-w-0">
-              <p className="font-display text-[15px] sm:text-base font-extrabold text-white leading-snug line-clamp-2">
+              <p className="font-display text-sm sm:text-[15px] font-extrabold text-white leading-snug line-clamp-2">
                 {primaryCtaTitle}
               </p>
-              <p className="text-xs font-medium text-[#B8C4DA] line-clamp-2 mt-0.5">
+              <p className="text-[var(--rk-type-xs)] font-medium text-[#B8C4DA] line-clamp-2 mt-0.5">
                 {primaryCtaMeta}
               </p>
             </div>
@@ -819,7 +814,7 @@ export function MissionCockpit({
                 whileTap={{ scale: 0.97 }}
                 transition={ULTRA_SPRINGS.tap}
                 onClick={() => { playTick(); tile.route(); }}
-                className={`rk-surface relative p-3.5 rounded-[20px] h-full min-h-[108px] flex flex-col items-start gap-2 text-left transition-all ${
+                className={`rk-surface relative p-3.5 rounded-[20px] h-full min-h-[104px] flex flex-col items-start gap-2 text-left transition-colors ${
                   tile.spanFullMobile ? 'col-span-2 sm:col-span-1 min-h-[92px]' : ''
                 }`}
                 style={{
@@ -828,18 +823,18 @@ export function MissionCockpit({
                 }}
               >
                 <span
-                  className="w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0"
+                  className="w-9 h-9 rounded-[11px] flex items-center justify-center shrink-0"
                   style={{ backgroundColor: `${tile.tone}2E`, color: iconTone }}
                 >
-                  <Icon size={17} />
+                  <Icon size={16} />
                 </span>
                 <span className="min-w-0 w-full">
-                  <span className="block font-display text-[15px] font-extrabold text-[var(--rk-ink)] leading-snug">
+                  <span className="block font-display text-sm font-extrabold text-[var(--rk-ink)] leading-snug">
                     {tile.label}
                   </span>
-                  <span className="block text-xs text-[var(--rk-muted)] leading-snug line-clamp-2 mt-0.5">{tile.sub}</span>
+                  <span className="block text-[var(--rk-type-xs)] text-[var(--rk-muted)] leading-snug line-clamp-2 mt-0.5">{tile.sub}</span>
                 </span>
-                <ChevronRight size={15} className="absolute top-3.5 right-3.5 opacity-70" style={{ color: iconTone }} aria-hidden="true" />
+                <ChevronRight size={15} className="absolute top-3.5 right-3.5 text-[var(--rk-muted)]" aria-hidden="true" />
               </m.button>
             );
           })}
@@ -865,11 +860,11 @@ export function MissionCockpit({
                 whileTap={{ scale: 0.96 }}
                 onClick={tool.onClick}
                 aria-label={tool.badge ? `${tool.label}, ${tool.badge} due` : tool.label}
-                className="rk-surface relative min-h-[82px] rounded-[18px] px-2 py-3 flex flex-col items-center justify-center gap-1.5 text-center transition-all"
+                className="rk-surface relative min-h-[82px] rounded-[20px] px-2 py-3 flex flex-col items-center justify-center gap-1.5 text-center transition-all"
                 style={{ backgroundColor: `${tool.tone}14`, borderColor: `${tool.tone}33` }}
               >
                 <span className="w-9 h-9 rounded-[11px] flex items-center justify-center shrink-0" style={{ backgroundColor: `${tool.tone}2E`, color: tool.id === 'leaderboard' && isDark ? '#E6BE73' : tool.tone }}>
-                  <Icon size={17} />
+                  <Icon size={16} />
                 </span>
                 <span className="text-xs font-extrabold text-[var(--rk-ink)] leading-tight">{tool.label}</span>
                 {tool.badge ? (
@@ -897,7 +892,6 @@ export function MissionCockpit({
             rankTitle={rankTier?.name || 'Officer Cadet'}
             xp={xp}
             weeklyXp={weeklyXp}
-            mistakesCount={allMistakes.length}
             daysLeft={examDateInfo.daysLeft}
             hasPass={hasPass}
             passPending={passPending}
@@ -905,18 +899,8 @@ export function MissionCockpit({
             passDaysLeft={passDaysLeft}
             price3m={passSettings?.price3m || 99}
             price1y={passSettings?.price1y || 249}
-            onStartSprint={() => onOpenExam?.(examId, 'mock', 'chapter')}
-            onLaunchCustomTest={() => onOpenTool?.('custom-test')}
-            onOpenLeaderboard={() => onOpenTool?.('leaderboard')}
-            onGoRevise={onGoRevise}
             onOpenPass={onOpenPass}
-            onAction={(act) => {
-              if (act === 'custom-test' || act === 'blitz') onOpenTool?.('custom-test');
-              else if (act === 'leaderboard') onOpenTool?.('leaderboard');
-              else if (act === 'pass') onOpenPass?.();
-              else if (act === 'sprint') onOpenExam?.(examId, 'mock', 'chapter');
-              else if (act === 'vault') onGoRevise?.();
-            }}
+            onAction={(act) => { if (act === 'pass') onOpenPass?.(); }}
           />
         </div>
 
@@ -1058,44 +1042,30 @@ export function MissionCockpit({
             ) : null}
           </div>
 
-          {showPassPromo && passSettled && onOpenPass && (
-            <button
-              type="button"
-              onClick={() => { playChime(); onOpenPass(); }}
-              className="w-full min-h-[44px] p-3 rounded-[16px] flex items-center justify-between gap-2 border text-left transition-transform active:scale-[0.98]"
-              style={{
-                background: 'linear-gradient(135deg, rgba(230,190,115,0.14) 0%, rgba(37,87,245,0.08) 100%)',
-                borderColor: 'rgba(230,190,115,0.45)',
-              }}
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <Sparkles size={15} className="text-[var(--rk-gold-ink)] shrink-0" />
-                <span className="text-xs font-extrabold text-[var(--rk-ink)] truncate">
-                  Unlock all 5 exams with RankVolt Pass
-                </span>
-              </div>
-              <ChevronRight size={14} className="text-[var(--rk-gold-ink)] shrink-0" />
-            </button>
-          )}
-          {onOpenTool && (
-            <button
-              type="button"
-              onClick={() => { playTick(); onOpenTool('refer'); }}
-              className="w-full p-3 rounded-[16px] flex items-center justify-between gap-2 border text-left transition-transform active:scale-[0.98] bg-[var(--rk-surface-2)] border-[var(--rk-border)] hover:border-[var(--rk-accent-border)]"
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <Sparkles size={15} className="text-[var(--rk-accent)] shrink-0" />
-                <div className="min-w-0">
-                  <span className="block text-xs font-extrabold text-[var(--rk-ink)] truncate">
-                    Refer &amp; Earn · Unlock Pro Free
-                  </span>
-                  <span className="block text-[10.5px] text-[var(--rk-muted)] truncate">
-                    Invite friends → +5 days Pro each (5 friends = 1 month!)
-                  </span>
-                </div>
-              </div>
-              <ChevronRight size={14} className="text-[var(--rk-muted)] shrink-0" />
-            </button>
+          {(showPassPromo || onOpenTool) && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-0 pt-1 border-t border-[var(--rk-border)]">
+              {showPassPromo && passSettled && onOpenPass && (
+                <button
+                  type="button"
+                  onClick={() => { playChime(); onOpenPass(); }}
+                  className="min-h-[44px] inline-flex items-center gap-1 text-[var(--rk-type-xs)] font-extrabold text-[var(--rk-gold-ink)] hover:underline"
+                >
+                  Unlock all 5 exams
+                  <ChevronRight size={12} aria-hidden="true" />
+                </button>
+              )}
+              {onOpenTool && (
+                <button
+                  type="button"
+                  title="Invite friends and earn free Pass days"
+                  onClick={() => { playTick(); onOpenTool('refer'); }}
+                  className="min-h-[44px] inline-flex items-center gap-1 text-[var(--rk-type-xs)] font-extrabold text-[var(--rk-accent)] hover:underline"
+                >
+                  Refer &amp; Earn
+                  <ChevronRight size={12} aria-hidden="true" />
+                </button>
+              )}
+            </div>
           )}
         </div>
       </m.section>

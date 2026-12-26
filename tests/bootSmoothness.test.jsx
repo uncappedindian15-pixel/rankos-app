@@ -6,8 +6,9 @@
  *
  *  1. TWO different splash designs (HTML preboot → React UltraBootSplash) — now
  *     one surface, rendered outside #root, cross-faded after first paint.
- *  2. A paying student briefly read "Free Plan · Get Pass ₹99" (header pill,
- *     metal Pass card, upsell orb) while the subscription read was in flight.
+ *  2. A paying student briefly read a price-led "Free Plan · Get Pass ₹99"
+ *     pill (plus the metal card's ₹ price and the upsell orb) while the
+ *     subscription read was in flight.
  *  3. A long, scaling bento cascade that read as "still loading".
  */
 import fs from 'node:fs';
@@ -111,11 +112,11 @@ describe('one splash surface', () => {
   });
 });
 
-describe('no false "Free Plan" while the Pass is loading', () => {
-  it('never shows Free Plan, PRO or the ₹ upsell before the subscription settles', () => {
+describe('no false plan state while the Pass is loading', () => {
+  it('never shows Free plan, PRO or the ₹ price before the subscription settles', () => {
     renderHome({ hasPass: false, passPending: true, showPassPromo: true });
     expect(screen.getByText(/Checking Pass/)).toBeTruthy();
-    expect(screen.queryByText('Free Plan')).toBeNull();
+    expect(screen.queryByText('Free plan')).toBeNull();
     const header = screen.getByRole('banner');
     expect(within(header).queryByText('PRO')).toBeNull();
     // Metal card is neutral too: no price pill, no Unlock CTA, no promo row.
@@ -124,14 +125,14 @@ describe('no false "Free Plan" while the Pass is loading', () => {
     expect(screen.queryByText('₹99')).toBeNull();
   });
 
-  it('falls back to the real state once settled (paid → PRO, free → Free Plan)', () => {
+  it('falls back to the real state once settled (paid → PRO, free → Free plan)', () => {
     const paid = renderHome({ hasPass: true, passPending: false, passEndsAt: '2027-06-23T00:00:00.000Z' });
     expect(within(screen.getByRole('banner')).getAllByText('PRO').length).toBe(1);
     expect(screen.queryByText(/Checking Pass/)).toBeNull();
     paid.unmount();
 
     renderHome({ hasPass: false, passPending: false });
-    expect(screen.getByText('Free Plan')).toBeTruthy();
+    expect(screen.getByText('Free plan')).toBeTruthy();
     expect(screen.queryByText(/Checking Pass/)).toBeNull();
   });
 });

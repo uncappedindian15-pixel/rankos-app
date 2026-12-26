@@ -194,6 +194,11 @@ fourth visual language.
 - ❌ Generic SaaS filler, fake topper quotes, stars, or invented social proof.
 - ❌ Sub-12px text, sub-44px touch targets, or text that clips/overflows at 360px.
 - ❌ Spend gold on more than ~10% of the screen (outside the First Page's tiny accents) or on more than one focal accent.
+- ❌ Two Pass/upgrade surfaces on one screen. One price-led CTA, one place
+  (`Home`: the metal Pass card). Status elsewhere is a quiet chip — never a
+  44px price pill, never a second gold banner inside another card.
+- ❌ More than one display-size number per screen. On `Home` the readiness value
+  is the only one; card metrics stay at 16–20px.
 - ❌ Install a third-party component framework — compose from these primitives.
 
 ---
