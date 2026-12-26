@@ -19,7 +19,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 8 | Current Affairs | current-affairs | live | live | - | - | live | - |
 | 9 | Defence Knowledge | defence-knowledge | live | live | live | live | live | - |
 | 10 | Sports, Awards & Books | sports-awards-books | live | live | live | live | live | - |
-| 11 | Static GK | static-gk | - | - | - | - | live | - |
+| 11 | Static GK | static-gk | live | live | - | - | live | - |
 | 12 | Science & Technology | science-technology | live | live | - | - | live | - |
 | 13 | Art & Culture | art-and-culture | live | live | - | - | live | - |
 | 14 | National & International Organisations | national-and-international-organisations | live | live | - | - | live | - |
@@ -62,7 +62,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 41 | Mixture & Alligation | mixture-and-alligation | live | live | - | - | live | - |
 | 42 | Probability & Statistics | probability-and-statistics | live | live | - | - | live | - |
 | 43 | Heights & Distances | heights-and-distances | live | live | - | - | live | - |
-| 44 | Direction Sense & Order-Ranking | direction-sense-and-order-ranking | live | live | live | draft | live | - |
+| 44 | Direction Sense & Order-Ranking | direction-sense-and-order-ranking | live | live | live | live | live | - |
 | 45 | Syllogism & Venn Diagrams | syllogism-and-venn-diagrams | live | live | - | - | live | - |
 | 46 | Clocks & Calendars | clocks-and-calendars | live | live | - | - | live | - |
 
@@ -78,7 +78,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 52 | Embedded & Hidden Figures | embedded-and-hidden-figures | - | - | - | - | live | - |
 | 53 | Figure Series & Pattern Completion | figure-series-and-pattern-completion | live | live | - | - | live | - |
 | 54 | Mirror & Water Images | mirror-and-water-images | - | - | - | - | - | - |
-| 55 | Paper Folding & Cutting | paper-folding-and-cutting | - | - | - | - | - | - |
+| 55 | Paper Folding & Cutting | paper-folding-and-cutting | - | - | - | - | draft | - |
 | 56 | Rotated Figures, Cubes & Dice | rotated-figures-cubes-and-dice | live | live | - | - | live | - |
 | 57 | Dot Situation | dot-situation | live | live | - | - | live | - |
 | 58 | Figure Counting | figure-counting | - | - | - | - | - | - |
