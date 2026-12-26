@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { m, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence, useReducedMotionConfig } from 'framer-motion';
 import { ArrowRight, ArrowUp, Calendar, FileText, Flame, Sparkles, Check, Compass } from 'lucide-react';
 import { playTick } from './sound.js';
 
@@ -15,23 +15,26 @@ export const ULTRA_SPRINGS = {
   reward: { type: 'spring', stiffness: 180, damping: 20, mass: 1.0 }
 };
 
+// Calm, fast choreography: the whole Home grid should settle in well under a
+// third of a second. A long stagger (0.06s × 10 cards ≈ 0.6s) plus a scale pop
+// read as "the screen is still loading" on cold start — the opposite of smooth.
 export const BENTO_CONTAINER = {
   hidden: { opacity: 0 },
   show: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.06,
-      delayChildren: 0.04
+      staggerChildren: 0.035,
+      delayChildren: 0
     }
   }
 };
 
 export const BENTO_ITEM = {
-  hidden: { opacity: 0, y: 18, scale: 0.985 },
+  // Transform-only travel (no scale): avoids sub-pixel re-blur of card text.
+  hidden: { opacity: 0, y: 12 },
   show: {
     opacity: 1,
     y: 0,
-    scale: 1,
     transition: ULTRA_SPRINGS.fluid
   }
 };
@@ -72,11 +75,13 @@ export function computeRoadmapState(xp = 0) {
 export function AnimatedNumber({ value = 0, duration = 700, decimals = 0, prefix = '', suffix = '', className = '' }) {
   const [display, setDisplay] = useState(0);
   const prevRef = useRef(0);
+  const reducedMotion = useReducedMotionConfig();
 
   useEffect(() => {
     const startVal = prevRef.current;
     const endVal = Number(value) || 0;
-    if (Math.abs(endVal - startVal) < 0.001) {
+    if (reducedMotion || Math.abs(endVal - startVal) < 0.001) {
+      prevRef.current = endVal;
       setDisplay(endVal);
       return;
     }
@@ -97,7 +102,7 @@ export function AnimatedNumber({ value = 0, duration = 700, decimals = 0, prefix
     };
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [value, duration]);
+  }, [value, duration, reducedMotion]);
 
   const formatted = decimals > 0
     ? display.toFixed(decimals)
@@ -143,7 +148,7 @@ export function BentoCard({ children, className = '', onClick, interactive = fal
 // ================================================================
 // OFFICIAL RANKVOLT LIGHTNING BOLT EMBLEM & LOGO (Matches rankvolt-icon.svg)
 // ================================================================
-export function UltraRankEmblem({ size = 32, isDark = true, framed = false, className = '' }) {
+export function UltraRankEmblem({ size = 32, isDark = false, framed = false, className = '' }) {
   const uid = useId().replace(/:/g, '');
   const bgId = `rk-bg-${uid}`;
   const boltId = `rk-bolt-${uid}`;
@@ -226,7 +231,9 @@ export function RankVoltLogo({ size = 36, className = '', alt = 'RankVolt' }) {
 // ================================================================
 // ANIMATED SOLAR ECLIPSE HALO (Image 1 Signature Profile & Hero Ring)
 // ================================================================
-export function EclipseHalo({ size = 112, isDark = true, children, className = '' }) {
+export function EclipseHalo({ size = 112, isDark = false, children, className = '' }) {
+  const reducedMotion = useReducedMotionConfig();
+
   return (
     <div
       className={`relative inline-flex items-center justify-center shrink-0 ${className}`}
@@ -235,8 +242,8 @@ export function EclipseHalo({ size = 112, isDark = true, children, className = '
       {/* Ambient outer corona breathing pulse */}
       <m.div
         aria-hidden="true"
-        animate={{ scale: [1, 1.07, 1], opacity: [0.55, 0.92, 0.55] }}
-        transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+        animate={reducedMotion ? { opacity: 0.55 } : { scale: [1, 1.07, 1], opacity: [0.55, 0.92, 0.55] }}
+        transition={reducedMotion ? { duration: 0 } : { duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
         className="absolute inset-[-6px] rounded-full pointer-events-none"
         style={{
           background: isDark
@@ -247,8 +254,8 @@ export function EclipseHalo({ size = 112, isDark = true, children, className = '
       {/* Rotating orbital shimmer ring */}
       <m.div
         aria-hidden="true"
-        animate={{ rotate: 360 }}
-        transition={{ duration: 14, repeat: Infinity, ease: 'linear' }}
+        animate={reducedMotion ? { rotate: 0 } : { rotate: 360 }}
+        transition={reducedMotion ? { duration: 0 } : { duration: 14, repeat: Infinity, ease: 'linear' }}
         className="absolute inset-0 rounded-full pointer-events-none"
         style={{
           padding: 2,
@@ -277,75 +284,10 @@ export function EclipseHalo({ size = 112, isDark = true, children, className = '
 // ================================================================
 // ANIMATED OVERALL PROGRESS RING (Image 1 Top-Right "78% COMPLETE")
 // ================================================================
-export function AnimatedProgressRing({
-  percentage = 0,
-  size = 116,
-  strokeWidth = 9,
-  isDark = true,
-  label = 'COMPLETE'
-}) {
-  const safe = Math.max(0, Math.min(100, Number(percentage) || 0));
-  const r = (size - strokeWidth) / 2;
-  const circ = 2 * Math.PI * r;
-  const uid = `ring_${size}_${isDark ? 'd' : 'l'}`;
-
-  return (
-    <div className="relative inline-flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
-        <defs>
-          <linearGradient id={uid} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor={isDark ? '#FAEAAC' : '#2557F5'} />
-            <stop offset="100%" stopColor={isDark ? '#C69842' : '#0B1221'} />
-          </linearGradient>
-        </defs>
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke={isDark ? 'rgba(229,186,105,0.14)' : 'rgba(14,27,43,0.10)'}
-          strokeWidth={strokeWidth}
-        />
-        <m.circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke={`url(#${uid})`}
-          strokeWidth={strokeWidth}
-          strokeLinecap="round"
-          strokeDasharray={circ}
-          initial={{ strokeDashoffset: circ }}
-          animate={{ strokeDashoffset: circ * (1 - safe / 100) }}
-          transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-        <AnimatedNumber
-          value={safe}
-          suffix="%"
-          className={`${
-            size <= 64
-              ? 'text-[13px]'
-              : size <= 92
-              ? 'text-[18px]'
-              : 'text-[22px]'
-          } font-extrabold leading-none text-[var(--rk-ink)]`}
-        />
-        {label && size > 68 && (
-          <span className="text-[9px] font-bold tracking-[0.14em] uppercase mt-1 text-[var(--rk-muted)]">
-            {label}
-          </span>
-        )}
-      </div>
-    </div>
-  );
-}
-
 // ================================================================
 // WEEKLY PROGRESS GOLD DOTTED CLIMBING SPARKLINE (Image 1 Center Bottom)
 // ================================================================
-export function WeeklyCurveSpark({ points = [], isDark = true }) {
+export function WeeklyCurveSpark({ points = [], isDark = false }) {
   const safePts = points.length >= 2 ? points : [12, 26, 22, 42, 38, 64, 58, 76];
   const maxVal = Math.max(10, ...safePts);
   const w = 260;
@@ -394,7 +336,7 @@ export function WeeklyCurveSpark({ points = [], isDark = true }) {
 // ZERO-DEPENDENCY INTERACTIVE TOUCH-SCRUB SVG TREND CHART (-512 KB!)
 // Replaces Recharts with silky cubic Bezier + pointer/touch scrubbing
 // ================================================================
-export function InteractiveTrendChart({ data = [], isDark = true, height = 74 }) {
+export function InteractiveTrendChart({ data = [], isDark = false, height = 74 }) {
   const gradId = useId();
   const svgRef = useRef(null);
   const [activeIdx, setActiveIdx] = useState(null);
@@ -469,7 +411,7 @@ export function InteractiveTrendChart({ data = [], isDark = true, height = 74 })
   return (
     <div className="relative select-none touch-pan-y">
       {/* Crisp Active Point Floating Telemetry Chip */}
-      <div className="flex items-center justify-between text-[10px] font-mono-num font-bold mb-1">
+      <div className="flex items-center justify-between text-[var(--rk-type-xs)] font-mono-num font-bold mb-1">
         <span className="text-[var(--rk-muted)]">
           {activeIdx !== null ? `Scrubbing · ${activePt.name}` : `Latest · ${activePt.name}`}
         </span>
@@ -563,6 +505,7 @@ export function InteractiveTrendChart({ data = [], isDark = true, height = 74 })
 // ================================================================
 export function ScrollToTopPill() {
   const [visible, setVisible] = useState(false);
+  const reducedMotion = useReducedMotionConfig();
 
   useEffect(() => {
     const onScroll = () => {
@@ -578,17 +521,17 @@ export function ScrollToTopPill() {
       {visible && (
         <m.button
           type="button"
-          initial={{ opacity: 0, y: 18, scale: 0.88 }}
+          initial={reducedMotion ? false : { opacity: 0, y: 18, scale: 0.88 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 14, scale: 0.9 }}
-          whileTap={{ scale: 0.92 }}
-          transition={ULTRA_SPRINGS.tap}
+          exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.9 }}
+          whileTap={reducedMotion ? undefined : { scale: 0.92 }}
+          transition={reducedMotion ? { duration: 0 } : ULTRA_SPRINGS.tap}
           onClick={() => {
             playTick();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
           }}
           aria-label="Scroll back to top"
-          className="fixed bottom-24 right-4 lg:bottom-7 lg:right-7 z-30 rk-glass-dock h-10 px-3.5 rounded-full border border-[var(--rk-border-strong)] flex items-center gap-1.5 text-xs font-extrabold text-[var(--rk-ink)] shadow-lg"
+          className="fixed bottom-24 right-4 lg:bottom-7 lg:right-7 z-30 rk-glass-dock h-11 px-3.5 rounded-full border border-[var(--rk-border-strong)] flex items-center gap-1.5 text-xs font-extrabold text-[var(--rk-ink)] shadow-lg"
         >
           <ArrowUp size={14} className="text-[var(--rk-accent)]" />
           <span className="hidden sm:inline">Top</span>
@@ -601,14 +544,14 @@ export function ScrollToTopPill() {
 // ================================================================
 // MISSION ROADMAP (Image 1 Bottom "CURRENT MISSION / 1-2-3-4-5")
 // ================================================================
-export function MissionRoadmap({ xp = 0, isDark = true, compact = false, title, onAction }) {
+export function MissionRoadmap({ xp = 0, isDark = false, compact = false, title, onAction }) {
   const { idx, current, next, pct, toNext } = computeRoadmapState(xp);
 
   return (
     <div className={`rk-surface ${compact ? 'p-4' : 'p-5 sm:p-6'} relative overflow-hidden`}>
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)]">
+          <p className="text-[var(--rk-type-xs)] font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)]">
             Current Mission
           </p>
           <h3 className="font-display text-lg sm:text-xl font-bold tracking-tight text-[var(--rk-ink)] mt-0.5">
@@ -617,7 +560,7 @@ export function MissionRoadmap({ xp = 0, isDark = true, compact = false, title, 
         </div>
         <div className="text-right">
           <AnimatedNumber value={pct} suffix="%" className="text-base font-extrabold text-[var(--rk-gold-ink)]" />
-          <p className="text-[11px] font-mono-num text-[var(--rk-muted)]">
+          <p className="text-[var(--rk-type-xs)] font-mono-num text-[var(--rk-muted)]">
             {next ? `${toNext.toLocaleString()} XP left` : 'Max Rank'}
           </p>
         </div>
@@ -667,7 +610,7 @@ export function MissionRoadmap({ xp = 0, isDark = true, compact = false, title, 
                 initial={{ scale: 0.7, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ delay: 0.08 * i, ...ULTRA_SPRINGS.bounce }}
-                className="relative w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-mono-num font-extrabold border transition-colors"
+                className="relative w-7 h-7 rounded-full flex items-center justify-center text-[var(--rk-type-xs)] font-mono-num font-extrabold border transition-colors"
                 style={
                   active
                     ? {
@@ -700,11 +643,11 @@ export function MissionRoadmap({ xp = 0, isDark = true, compact = false, title, 
                 )}
                 {done ? <Check size={12} strokeWidth={3} /> : tier.step}
               </m.div>
-              <span className={`text-[10px] font-bold mt-2 leading-tight truncate max-w-full ${active ? 'text-[var(--rk-ink)]' : 'text-[var(--rk-muted)]'}`}>
+              <span className={`text-[var(--rk-type-xs)] font-bold mt-2 leading-tight truncate max-w-full ${active ? 'text-[var(--rk-ink)]' : 'text-[var(--rk-muted)]'}`}>
                 {tier.name}
               </span>
               {!compact && (
-                <span className="text-[9px] text-[var(--rk-muted)] hidden sm:block mt-0.5">
+                <span className="text-[var(--rk-type-xs)] text-[var(--rk-muted)] hidden sm:block mt-0.5">
                   {tier.short}
                 </span>
               )}
@@ -715,14 +658,14 @@ export function MissionRoadmap({ xp = 0, isDark = true, compact = false, title, 
 
       {onAction && (
         <div className="mt-4 pt-3 border-t border-[var(--rk-border)] flex items-center justify-between gap-2">
-          <span className="text-[11px] text-[var(--rk-muted)]">
+          <span className="text-[var(--rk-type-xs)] text-[var(--rk-muted)]">
             Active Tier: <strong className="text-[var(--rk-ink)]">{current.name}</strong> ({Math.round(xp).toLocaleString()} XP)
           </span>
           <m.button
             type="button"
             whileTap={{ scale: 0.96 }}
             onClick={onAction}
-            className="text-[11px] font-bold uppercase tracking-wider text-[var(--rk-gold-ink)] flex items-center gap-1 hover:underline"
+            className="text-[var(--rk-type-xs)] font-bold uppercase tracking-wider text-[var(--rk-gold-ink)] flex items-center gap-1 hover:underline"
           >
             <span>Leaderboard</span>
             <ArrowRight size={12} />
@@ -762,7 +705,7 @@ export function ExamAdmitPass({
       {/* Left Main Boarding Ticket Info */}
       <div className="sm:col-span-8 p-5 sm:p-6 flex flex-col justify-between gap-4 relative">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-accent)] flex items-center gap-1.5">
+          <span className="text-[var(--rk-type-xs)] font-bold uppercase tracking-[0.18em] text-[var(--rk-accent)] flex items-center gap-1.5">
             <Compass size={12} />
             <span>RANKVOLT EXAM PASS</span>
           </span>
@@ -770,7 +713,7 @@ export function ExamAdmitPass({
             <button
               type="button"
               onClick={onSwitchExam}
-              className="text-[11px] font-bold text-[var(--rk-muted)] hover:text-[var(--rk-ink)] underline underline-offset-4"
+              className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-muted)] hover:text-[var(--rk-ink)] underline underline-offset-4"
             >
               Switch Target
             </button>
@@ -789,7 +732,7 @@ export function ExamAdmitPass({
         {/* Ticket Metadata Trio */}
         <div className="grid grid-cols-3 gap-2 pt-3 border-t border-dashed border-[var(--rk-border-strong)]">
           <div>
-            <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)]">
+            <div className="flex items-center gap-1 text-[var(--rk-type-xs)] font-bold uppercase tracking-wider text-[var(--rk-muted)]">
               <Calendar size={11} className="text-[var(--rk-accent)]" />
               <span>Countdown</span>
             </div>
@@ -798,7 +741,7 @@ export function ExamAdmitPass({
             </p>
           </div>
           <div>
-            <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)]">
+            <div className="flex items-center gap-1 text-[var(--rk-type-xs)] font-bold uppercase tracking-wider text-[var(--rk-muted)]">
               <FileText size={11} className="text-[var(--rk-accent)]" />
               <span>Papers</span>
             </div>
@@ -807,7 +750,7 @@ export function ExamAdmitPass({
             </p>
           </div>
           <div>
-            <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)]">
+            <div className="flex items-center gap-1 text-[var(--rk-type-xs)] font-bold uppercase tracking-wider text-[var(--rk-muted)]">
               <Sparkles size={11} className="text-[var(--rk-accent)]" />
               <span>Notes</span>
             </div>
@@ -856,7 +799,7 @@ export function ExamAdmitPass({
         />
 
         <div className="relative z-10 flex items-center justify-between">
-          <span className="px-2 py-0.5 rounded-md text-[10px] font-mono-num font-bold tracking-widest text-white bg-black/35 backdrop-blur-sm">
+          <span className="px-2 py-0.5 rounded-md text-[var(--rk-type-xs)] font-mono-num font-bold tracking-widest text-white bg-black/35 backdrop-blur-sm">
             {code}
           </span>
           <Flame size={14} className="text-[#F8E1A6]" />
@@ -873,7 +816,7 @@ export function ExamAdmitPass({
               />
             ))}
           </div>
-          <p className="text-[9px] font-mono-num tracking-[0.22em] text-white/90 mt-1.5 uppercase">
+          <p className="text-[var(--rk-type-xs)] font-mono-num tracking-[0.22em] text-white/90 mt-1.5 uppercase">
             RK-2026-{code.slice(0, 4)}
           </p>
         </div>
@@ -882,64 +825,6 @@ export function ExamAdmitPass({
   );
 }
 
-// ================================================================
-// SCULPTED ARCHITECTURAL EMPTY STATE (Dual-Ring Vector Emblem + Hairline Frame)
-// ================================================================
-export function SculptedEmptyState({
-  icon: Icon,
-  kicker = 'STATUS · READY',
-  title,
-  description,
-  actionLabel,
-  onAction,
-  compact = false
-}) {
-  return (
-    <div
-      className={`rk-surface relative overflow-hidden text-center flex flex-col items-center justify-center ${
-        compact ? 'p-6 sm:p-7 gap-2.5' : 'p-8 sm:p-11 gap-3'
-      }`}
-    >
-      {/* Subtle Concentric Architectural Blueprint Rings */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 220 220"
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 opacity-[0.07]"
-      >
-        <circle cx="110" cy="110" r="96" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="3 6" />
-        <circle cx="110" cy="110" r="66" fill="none" stroke="currentColor" strokeWidth="1" />
-        <circle cx="110" cy="110" r="38" fill="none" stroke="currentColor" strokeWidth="1" />
-        <line x1="110" y1="6" x2="110" y2="214" stroke="currentColor" strokeWidth="0.7" />
-        <line x1="6" y1="110" x2="214" y2="110" stroke="currentColor" strokeWidth="0.7" />
-      </svg>
-
-      {/* Sculpted Dual-Bevel Emblem */}
-      <div className="relative z-10 w-14 h-14 rounded-[18px] p-[1px] bg-gradient-to-b from-[var(--rk-gold)]/55 via-[var(--rk-border-strong)] to-transparent shadow-sm">
-        <div className="w-full h-full rounded-[17px] bg-[var(--rk-surface-2)] flex items-center justify-center text-[var(--rk-accent)]">
-          {Icon ? <Icon size={22} strokeWidth={2.1} /> : <UltraRankEmblem size={24} isDark={false} />}
-        </div>
-      </div>
-
-      <p className="relative z-10 rk-kicker text-[var(--rk-gold-ink)] mt-0.5">{kicker}</p>
-      <h3 className="relative z-10 font-display text-lg sm:text-xl font-bold tracking-tight text-[var(--rk-ink)] max-w-sm">
-        {title}
-      </h3>
-      {description && (
-        <p className="relative z-10 text-xs sm:text-sm text-[var(--rk-muted)] max-w-md leading-relaxed">
-          {description}
-        </p>
-      )}
-      {actionLabel && onAction && (
-        <m.button
-          type="button"
-          whileTap={{ scale: 0.95 }}
-          onClick={() => { playTick(); onAction(); }}
-          className="relative z-10 mt-1.5 rk-btn-primary h-10 px-5 rounded-full text-xs font-bold inline-flex items-center gap-1.5"
-        >
-          <span>{actionLabel}</span>
-        </m.button>
-      )}
-    </div>
-  );
-}
-
+// Canonical design-system primitives keep Ultra import paths backwards-compatible
+// without maintaining divergent accessibility or motion implementations.
+export { AnimatedProgressRing, SculptedEmptyState } from '../design-system/primitives.jsx';

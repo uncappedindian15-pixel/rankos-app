@@ -131,7 +131,7 @@ export function ReportsQueue({ showToast, tests = [] }) {
         <div className="rk-inset rounded-2xl p-6 text-center space-y-1.5">
           <Inbox size={22} className="mx-auto" style={{ color: 'var(--rk-muted)' }} aria-hidden="true" />
           <p className="text-sm font-extrabold">No {statusFilter} reports</p>
-          <p className="text-[11px] font-bold text-[var(--rk-muted)]">Student typo flags from the CBT engine land here instantly.</p>
+          <p className="text-xs font-bold text-[var(--rk-muted)]">Student typo flags from the CBT engine land here instantly.</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -141,9 +141,9 @@ export function ReportsQueue({ showToast, tests = [] }) {
                 <span className={`rk-caption font-bold px-2.5 py-1 rounded-full ${r.status === 'open' ? 'pill-coral' : r.status === 'resolved' ? 'pill-mint' : 'rk-chip-soft'}`}>
                   {r.status}
                 </span>
-                <span className="text-[11px] font-bold text-[var(--rk-muted)]">{fmtWhen(r.created_at)}</span>
+                <span className="text-xs font-bold text-[var(--rk-muted)]">{fmtWhen(r.created_at)}</span>
                 <span className="flex-1" />
-                <span className="font-mono-num text-[11px] font-bold text-[var(--rk-muted)] break-all">Q: {r.question_id || String(r.question_key || '').split('__').pop() || '—'}</span>
+                <span className="font-mono-num text-xs font-bold text-[var(--rk-muted)] break-all">Q: {r.question_id || String(r.question_key || '').split('__').pop() || '—'}</span>
               </div>
               <p className="text-sm font-extrabold break-words">{testTitleById.get(r.test_id) || 'Unknown test'}</p>
               {r.note ? <p className="text-xs font-semibold break-words">“{r.note}”</p> : null}
@@ -152,7 +152,7 @@ export function ReportsQueue({ showToast, tests = [] }) {
                   <button
                     type="button" disabled={busyId === r.id}
                     onClick={() => { playTick(); void updateStatus(r, 'resolved'); }}
-                    className="rk-btn-primary rk-press rk-focus-ring min-h-[40px] px-3.5 rounded-full text-[11px] font-extrabold inline-flex items-center gap-1.5 disabled:opacity-50"
+                    className="rk-btn-primary rk-press rk-focus-ring min-h-[44px] px-3.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 disabled:opacity-50"
                   >
                     <CheckCircle2 size={13} aria-hidden="true" /> Resolve
                   </button>
@@ -161,7 +161,7 @@ export function ReportsQueue({ showToast, tests = [] }) {
                   <button
                     type="button" disabled={busyId === r.id}
                     onClick={() => { playTick(); void updateStatus(r, 'dismissed'); }}
-                    className="rk-btn-secondary rk-press rk-focus-ring min-h-[40px] px-3.5 rounded-full text-[11px] font-extrabold inline-flex items-center gap-1.5 disabled:opacity-50"
+                    className="rk-btn-secondary rk-press rk-focus-ring min-h-[44px] px-3.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 disabled:opacity-50"
                   >
                     <XCircle size={13} aria-hidden="true" /> Dismiss
                   </button>
@@ -170,7 +170,7 @@ export function ReportsQueue({ showToast, tests = [] }) {
                   <button
                     type="button" disabled={busyId === r.id}
                     onClick={() => { void remove(r); }}
-                    className="rk-focus-ring min-h-[40px] px-3.5 rounded-full text-[11px] font-extrabold text-white disabled:opacity-50"
+                    className="rk-focus-ring min-h-[44px] px-3.5 rounded-full text-xs font-extrabold text-white disabled:opacity-50"
                     style={{ background: 'var(--rk-danger)' }}
                   >
                     Confirm delete
@@ -180,7 +180,7 @@ export function ReportsQueue({ showToast, tests = [] }) {
                     type="button"
                     onClick={() => { playTick(); setConfirmDeleteId(r.id); }}
                     aria-label="Delete this report"
-                    className="rk-btn-secondary rk-focus-ring min-h-[40px] w-10 rounded-full flex items-center justify-center text-[var(--rk-danger)]"
+                    className="rk-btn-secondary rk-focus-ring min-h-[44px] w-11 rounded-full flex items-center justify-center text-[var(--rk-danger)]"
                   >
                     <Trash2 size={15} />
                   </button>

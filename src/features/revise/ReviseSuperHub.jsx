@@ -392,7 +392,7 @@ export function ReviseSuperHub({
                   setIsFlipped(false);
                   dragX.set(0);
                 }}
-                className="rk-caption font-bold text-[var(--rk-action-ink)] flex items-center gap-1.5 min-h-[36px]"
+                className="rk-caption font-bold text-[var(--rk-action-ink)] flex items-center gap-1.5 min-h-[44px]"
               >
                 <RefreshCw size={13} />
                 <span>Reset Deck</span>

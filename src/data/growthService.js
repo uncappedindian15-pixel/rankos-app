@@ -92,6 +92,25 @@ export async function fetchPartnerDashboard() {
   }
 }
 
+/**
+ * Server-truth partner access probe.
+ * Works even when the cached profile role is stale: the partners table decides.
+ * The RPC also self-heals profiles.role -> 'partner' when the admin saved the
+ * partner row but the role update never reached this device.
+ */
+export async function fetchMyPartnerStatus() {
+  const c = client();
+  if (!c) return { ok: false, error: 'Supabase not connected', status: null };
+  try {
+    const { data, error } = await c.rpc('get_my_partner_status');
+    if (error) return { ok: false, error: error.message, status: null };
+    const status = data && typeof data === 'object' ? data : { is_partner: false, reason: 'empty' };
+    return { ok: true, error: null, status };
+  } catch (err) {
+    return { ok: false, error: err?.message || 'error', status: null };
+  }
+}
+
 /** Direct RLS-protected partner self-update (trigger enforces upi_id only). */
 export async function updatePartnerUpi(partnerId, upiId) {
   const c = client();
@@ -172,6 +191,10 @@ export async function fetchAdminPartners() {
     pending_payout: Number(p.pending_payout) || 0,
     total_clicks: Number(p.total_clicks) || 0,
     total_signups: Number(p.total_signups) || 0,
+    unique_visitors: Number(p.unique_visitors) || 0,
+    gross_revenue: Number(p.gross_revenue) || 0,
+    total_earned: Number(p.total_earned) || 0,
+    access_role: p.access_role || 'student',
   }));
   return { ok: res.ok, error: res.error, rows, recentPayouts: res.recentPayouts || [] };
 }

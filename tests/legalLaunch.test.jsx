@@ -45,8 +45,9 @@ describe('public legal pages (launch compliance)', () => {
 });
 
 describe('login-first install entry', () => {
-  it('shows an Install App button before login and fires the native install handler on tap', () => {
+  it('shows install and legal actions before login and fires their existing handlers', () => {
     const onInstallApp = vi.fn();
+    const onOpenLegal = vi.fn();
     render(
       <LoginScreen
         isDark={false}
@@ -54,7 +55,7 @@ describe('login-first install entry', () => {
         onGoogleSignIn={() => {}}
         signingIn={false}
         authError=""
-        onOpenLegal={() => {}}
+        onOpenLegal={onOpenLegal}
         canInstall
         isInstalledPwa={false}
         onInstallApp={onInstallApp}
@@ -63,7 +64,9 @@ describe('login-first install entry', () => {
     expect(screen.getByText('Continue with Google')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Install RankVolt App on your phone home screen/i }));
     expect(onInstallApp).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('button', { name: /Refund Policy/i })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Refund Policy/i }).getAttribute('href')).toBe('/refund');
+    fireEvent.click(screen.getByRole('button', { name: /Refund Policy/i }));
+    expect(onOpenLegal).toHaveBeenCalledWith('refund');
   });
 
   it('hides the install button when already installed as a PWA', () => {
@@ -144,7 +147,7 @@ describe('leaderboard empty state (audit fix)', () => {
 });
 
 describe('brand first screen (link-open landing)', () => {
-  it('opens with the clean RankVolt brand hero and compact exam chips, no stock hero art or jargon rings', () => {
+  it('opens with the calm RankVolt hero, wrapped exam coverage and no sample CBT widget', () => {
     const { container } = render(
       <LoginScreen
         isDark={false}
@@ -158,11 +161,18 @@ describe('brand first screen (link-open landing)', () => {
         onInstallApp={() => {}}
       />
     );
-    expect(screen.getByText(/real exam screen\./i)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Prepare with focus/i })).toBeTruthy();
     expect(screen.getByText(/Sign in to RankVolt/i)).toBeTruthy();
-    expect(screen.getByText('AAI ATC')).toBeTruthy();
-    expect(screen.getByText('AFCAT')).toBeTruthy();
-    expect(screen.getByText('NDA')).toBeTruthy();
+    for (const exam of ['AAI JE (ATC)', 'AFCAT', 'ICG AC', 'CDS', 'NDA']) {
+      expect(screen.getByText(exam)).toBeTruthy();
+    }
+    expect(screen.getByText(/Bilingual CBT Interface/i)).toBeTruthy();
+    expect(screen.getByText(/Real PYQs & Full-Length Mocks/i)).toBeTruthy();
+    expect(screen.getByText(/Automatic Mistake Vault/i)).toBeTruthy();
+    // The old interactive preview and exam-switcher strip must stay removed.
+    expect(screen.queryByText(/SAMPLE Q1/i)).toBeNull();
+    expect(screen.queryByRole('tablist', { name: /Supported exams/i })).toBeNull();
+    expect(document.body.textContent).not.toMatch(/Tap an option to try the marking scheme/i);
     // Old messy first screen markers must be gone.
     expect(document.body.textContent).not.toMatch(/Officer Exam OS/i);
     expect(document.body.textContent).not.toMatch(/live rank telemetry/i);
@@ -171,7 +181,7 @@ describe('brand first screen (link-open landing)', () => {
 });
 
 describe('headline visibility regression (owner phone screenshots)', () => {
-  it('renders the gold accent line in a solid colour — never clipped-gradient transparent text', () => {
+  it('renders the headline as solid token-driven text — never clipped-gradient transparent text', () => {
     render(
       <LoginScreen
         isDark
@@ -182,9 +192,10 @@ describe('headline visibility regression (owner phone screenshots)', () => {
         onOpenLegal={() => {}}
       />
     );
-    const accent = screen.getByText(/real exam screen\./i);
-    // Solid brand gold (#EBCB8B) — visible on every browser, no boxes, no invisible glyphs.
-    expect(accent.style.color).toBe('rgb(235, 203, 139)');
+    const accent = screen.getByText(/Practice with purpose/i);
+    // The headline uses the shared ink token, with no inline gradient or invisible glyphs.
+    expect(accent.closest('h1').className).toContain('text-[var(--rk-ink)]');
+    expect(accent.style.color).not.toBe('transparent');
     expect(accent.style.webkitTextFillColor || accent.style.getPropertyValue('-webkit-text-fill-color')).not.toBe('transparent');
     expect(accent.style.backgroundClip || accent.style.webkitBackgroundClip).not.toBe('text');
     // The noisy dot-grid backdrop from the messy screenshots must stay gone.

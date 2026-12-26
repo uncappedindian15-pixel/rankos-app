@@ -11,7 +11,7 @@
  * fully offline and deterministic.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, within, fireEvent, cleanup, waitFor } from '@testing-library/react';
+import { render, screen, within, fireEvent, cleanup, waitFor, act } from '@testing-library/react';
 import { LazyMotion, domAnimation } from 'framer-motion';
 
 const OWNER_EMAIL = 'pushpendrasinghnitharwal@gmail.com';
@@ -21,7 +21,14 @@ const h = vi.hoisted(() => ({
   loggedIn: false,
   profile: null,
   signInError: null,
-  authInitialization: null
+  googleUser: null,
+  profileRequests: [],
+  authInitialization: null,
+  authCallback: null,
+  clearCount: 0,
+  clearFailures: 0,
+  profileGate: null,
+  profileStarted: null
 }));
 
 vi.mock('../src/lib/supabase', () => {
@@ -77,24 +84,30 @@ vi.mock('../src/lib/supabase', () => {
     }),
     signInWithGoogle: async () => {
       if (h.signInError) throw h.signInError;
-      return null;
+      return h.googleUser || null;
     },
     getAuthSession: async () => (h.loggedIn ? { user: authUser } : null),
     getAccessToken: async () => 'test-access-token',
     onAuthStateChange: (callback) => {
+      h.authCallback = callback;
       // INITIAL_SESSION follows auth initialization, just like the real SDK.
       (h.authInitialization || Promise.resolve()).then(() => {
         callback(h.loggedIn ? authUser : null, 'INITIAL_SESSION');
       });
-      return () => {};
+      return () => {
+        if (h.authCallback === callback) h.authCallback = null;
+      };
     },
     signOut: async () => {},
     isOwnerEmail,
-    fetchProfile: async () => (
-      h.loggedIn && h.profile
+    fetchProfile: async (uid) => {
+      h.profileRequests.push(uid);
+      h.profileStarted?.();
+      if (h.profileGate) await h.profileGate;
+      return h.loggedIn && h.profile
         ? { status: 'found', data: h.profile }
-        : { status: 'not_found', data: null }
-    ),
+        : { status: 'not_found', data: null };
+    },
     saveProfilePatch: async () => true,
     setProfileXp: async () => true,
     addProfileXp: async () => 0,
@@ -114,7 +127,13 @@ vi.mock('../src/lib/idbCache', () => ({
   setCachedNotes: async () => {},
   getCatalogManifest: async () => null,
   setCatalogManifest: async () => {},
-  clearOfflineCache: async () => {}
+  clearOfflineCache: async () => {
+    h.clearCount += 1;
+    if (h.clearFailures > 0) {
+      h.clearFailures -= 1;
+      return false;
+    }
+  }
 }));
 
 import App from '../src/app/App.jsx';
@@ -131,6 +150,13 @@ const OWNER_PROFILE = {
   created_at: '2026-01-01T00:00:00.000Z',
   updated_at: '2026-01-01T00:00:00.000Z'
 };
+
+const authUserForTest = (overrides = {}) => ({
+  id: OWNER_PROFILE.id,
+  email: OWNER_EMAIL,
+  user_metadata: { full_name: 'Pushpendra Singh', avatar_url: '' },
+  ...overrides,
+});
 
 function renderApp() {
   return render(
@@ -149,7 +175,14 @@ beforeEach(() => {
   h.loggedIn = false;
   h.profile = null;
   h.signInError = null;
+  h.googleUser = null;
+  h.profileRequests = [];
   h.authInitialization = null;
+  h.authCallback = null;
+  h.clearCount = 0;
+  h.clearFailures = 0;
+  h.profileGate = null;
+  h.profileStarted = null;
 });
 
 afterEach(() => {
@@ -407,4 +440,204 @@ describe('empty DB → all 5 exams × all 5 pillars render crash-free (Phase 2)'
       noCrash();
     }
   }, 60000);
+});
+
+describe('external auth sign-out', () => {
+  it('detaches the rendered account and dashboard without using the profile button', async () => {
+    h.loggedIn = true;
+    h.profile = { ...OWNER_PROFILE };
+    renderApp();
+    await screen.findByText('Hello, Pushpendra', undefined, { timeout: 5000 });
+    expect(h.authCallback).toBeTypeOf('function');
+
+    h.loggedIn = false;
+    await act(async () => {
+      await h.authCallback(null, 'SIGNED_OUT');
+    });
+
+    await screen.findByText('Continue with Google', undefined, { timeout: 5000 });
+    expect(screen.queryByText('Hello, Pushpendra')).toBeNull();
+    expect(screen.queryByLabelText('Bottom navigation')).toBeNull();
+  });
+
+  it('keeps same-account token refreshes without another cache cleanup', async () => {
+    h.loggedIn = true;
+    h.profile = { ...OWNER_PROFILE };
+    renderApp();
+    await screen.findByText('Hello, Pushpendra', undefined, { timeout: 5000 });
+    const before = h.clearCount;
+
+    await act(async () => {
+      await h.authCallback(authUserForTest(), 'TOKEN_REFRESHED');
+    });
+
+    expect(h.clearCount).toBe(before);
+    expect(screen.getByText('Hello, Pushpendra')).toBeTruthy();
+  });
+
+  it('invalidates and cleans the old account on an account switch', async () => {
+    h.loggedIn = true;
+    h.profile = { ...OWNER_PROFILE };
+    renderApp();
+    await screen.findByText('Hello, Pushpendra', undefined, { timeout: 5000 });
+    const before = h.clearCount;
+    const otherId = 'u-test-00000000-0000-4000-8000-000000000002';
+    h.profile = { ...OWNER_PROFILE, id: otherId, email: 'other@example.com', full_name: 'Other User' };
+
+    await act(async () => {
+      await h.authCallback(authUserForTest({
+        id: otherId,
+        email: 'other@example.com',
+        user_metadata: { full_name: 'Other User', avatar_url: '' },
+      }), 'SIGNED_IN');
+    });
+
+    expect(h.clearCount).toBe(before + 1);
+    expect(await screen.findByText('Hello, Other', undefined, { timeout: 5000 })).toBeTruthy();
+    expect(screen.queryByText('Hello, Pushpendra')).toBeNull();
+  });
+
+  it('retries a failed cleanup on the next same-account auth callback', async () => {
+    h.loggedIn = true;
+    h.profile = { ...OWNER_PROFILE };
+    h.clearFailures = 1;
+    renderApp();
+    await screen.findByText('Hello, Pushpendra', undefined, { timeout: 5000 });
+    const before = h.clearCount;
+
+    await act(async () => {
+      await h.authCallback(authUserForTest(), 'TOKEN_REFRESHED');
+    });
+
+    await waitFor(() => expect(h.clearCount).toBe(before + 1));
+    expect(h.clearFailures).toBe(0);
+  });
+
+  it('ignores a profile response that arrives after sign-out', async () => {
+    h.loggedIn = true;
+    h.profile = { ...OWNER_PROFILE };
+    let releaseProfile;
+    let markProfileStarted;
+    h.profileGate = new Promise((resolve) => { releaseProfile = resolve; });
+    h.profileStarted = () => markProfileStarted();
+    const profileStarted = new Promise((resolve) => { markProfileStarted = resolve; });
+    renderApp();
+    await profileStarted;
+
+    h.loggedIn = false;
+    await act(async () => {
+      await h.authCallback(null, 'SIGNED_OUT');
+    });
+    await act(async () => {
+      releaseProfile();
+      await Promise.resolve();
+    });
+
+    await screen.findByText('Continue with Google', undefined, { timeout: 5000 });
+    expect(screen.queryByText('Hello, Pushpendra')).toBeNull();
+  });
+});
+
+describe('direct Google sign-in transition', () => {
+  it('runs cleanup and profile hydration when Supabase callback arrives after the direct result', async () => {
+    const otherId = 'u-test-00000000-0000-4000-8000-000000000002';
+    h.loggedIn = false;
+    h.googleUser = {
+      uid: otherId,
+      email: 'other@example.com',
+      firstName: 'Other',
+      displayName: 'Other User',
+      photoURL: '',
+      isAdmin: false,
+    };
+    renderApp();
+    fireEvent.click(await screen.findByRole('button', { name: /Continue with Google/i }));
+    await waitFor(() => expect(h.googleUser).toBeTruthy());
+
+    h.loggedIn = true;
+    h.profile = {
+      ...OWNER_PROFILE,
+      id: otherId,
+      email: 'other@example.com',
+      full_name: 'Other User',
+    };
+    await act(async () => {
+      await h.authCallback(authUserForTest({
+        id: otherId,
+        email: 'other@example.com',
+        user_metadata: { full_name: 'Other User', avatar_url: '' },
+      }), 'SIGNED_IN');
+    });
+
+    expect(await screen.findByText('Hello, Other', undefined, { timeout: 5000 })).toBeTruthy();
+    expect(h.profileRequests).toContain(otherId);
+    expect(h.clearCount).toBeGreaterThan(0);
+  });
+});
+
+describe('responsive shell controls', () => {
+  it('keeps the drawer sound toggle synchronized with the header', async () => {
+    h.loggedIn = true;
+    h.profile = { ...OWNER_PROFILE };
+    renderApp();
+    await screen.findByText('Hello, Pushpendra', undefined, { timeout: 5000 });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open navigation menu' }));
+    await screen.findByRole('button', { name: 'Close navigation drawer' });
+    const drawerSound = screen.getByRole('button', { name: 'Mute tactile sound from drawer' });
+    fireEvent.click(drawerSound);
+
+    expect(screen.getByRole('button', { name: 'Unmute tactile sound from drawer' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Unmute tactile sound' })).toBeTruthy();
+    expect(window.localStorage.getItem('rankvolt_sound_enabled')).toBe('false');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Unmute tactile sound from drawer' }));
+    expect(screen.getByRole('button', { name: 'Mute tactile sound from drawer' })).toBeTruthy();
+    expect(window.localStorage.getItem('rankvolt_sound_enabled')).toBe('true');
+  });
+});
+
+describe('deep-link hydration and global keyboard behavior', () => {
+  const renderLoggedInAt = (path) => {
+    h.loggedIn = true;
+    h.profile = { ...OWNER_PROFILE };
+    window.history.replaceState({}, '', path);
+    return renderApp();
+  };
+
+  it.each([
+    ['/pass', /One Pass/],
+    ['/leaderboard', /RANKVOLT League/],
+    ['/custom-test', 'Custom Test Studio'],
+    ['/home?view=custom-test', 'Custom Test Studio'],
+  ])('restores %s instead of falling back to Stats or Home', async (path, expected) => {
+    renderLoggedInAt(path);
+    await screen.findByText(expected, undefined, { timeout: 7000 });
+    noCrash();
+  });
+
+  it('closes Quick Launch on the shell Back event without navigating away', async () => {
+    renderLoggedInAt('/');
+    await screen.findByText('Hello, Pushpendra', undefined, { timeout: 7000 });
+    fireEvent.click(screen.getByRole('button', { name: 'Quick Launch actions' }));
+    await screen.findByRole('dialog', { name: 'Quick launch actions' });
+
+    fireEvent.popState(window, { state: { rankvoltIdx: 0 } });
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Quick launch actions' })).toBeNull());
+    expect(screen.getByText('Hello, Pushpendra')).toBeTruthy();
+  });
+
+  it('toggles Cmd/Ctrl+K once and ignores key repeat', async () => {
+    renderLoggedInAt('/');
+    await screen.findByText('Hello, Pushpendra', undefined, { timeout: 7000 });
+    const placeholder = 'Jump to exams, chapters, PYQs, notes, Custom Test...';
+
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    await screen.findByPlaceholderText(placeholder);
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true, repeat: true });
+    expect(screen.getByPlaceholderText(placeholder)).toBeTruthy();
+
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    await waitFor(() => expect(screen.queryByPlaceholderText(placeholder)).toBeNull());
+  });
 });

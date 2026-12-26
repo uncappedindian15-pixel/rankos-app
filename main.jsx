@@ -118,10 +118,58 @@ try {
 } catch { /* storage/events unavailable — App-level listener still applies */ }
 
 if ('serviceWorker' in navigator && window.location.protocol === 'https:' && !(import.meta.env.DEV && !import.meta.env.VITE_SUPABASE_URL)) {
+  // A page that was loaded under an older worker keeps running that bundle even
+  // after a new deployment. `controllerchange` is the moment the new worker
+  // takes over, so we surface a one-tap "New version ready" pill from App.
+  const hadController = Boolean(navigator.serviceWorker.controller);
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
+    navigator.serviceWorker.register('/sw.js').then((registration) => {
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadController) return; // first install: nothing to replace
+        try { window.dispatchEvent(new Event('rankvolt:update-ready')); } catch { /* noop */ }
+      });
+      // Browsers only re-check sw.js on navigation; nudge it on launch so an
+      // installed app notices a release the same day.
+      if (registration && typeof registration.update === 'function') {
+        registration.update().catch(() => {});
+      }
+    }).catch(() => {});
   });
 }
+
+// ---------------------------------------------------------------------------
+// Boot surface handoff (single splash, no visual swap)
+//
+// The splash markup in index.html lives in #rk-boot (a sibling of #root), so it
+// survives React's first commit. App dispatches `rankvolt:app-ready` once the
+// first real screen has painted; only then do we cross-fade the splash out.
+// A 6s fail-safe guarantees the user is never trapped behind it.
+// ---------------------------------------------------------------------------
+const bootNode = typeof document !== 'undefined' ? document.getElementById('rk-boot') : null;
+let bootDismissed = false;
+
+function dismissBootSurface(reason) {
+  if (bootDismissed) return;
+  bootDismissed = true;
+  if (!bootNode) return;
+  const remove = () => {
+    bootNode.setAttribute('data-done', '1');
+    bootNode.classList.add('rk-boot--out');
+    window.setTimeout(() => {
+      try { bootNode.remove(); } catch { /* already detached */ }
+    }, 420);
+  };
+  // One frame of delay so the fade starts over an already-painted app frame.
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(remove);
+  else remove();
+  if (import.meta.env.DEV) logger.warn('bootSurface', `dismissed (${reason})`);
+}
+
+try {
+  window.__rankvoltDismissBoot = dismissBootSurface;
+  window.addEventListener('rankvolt:app-ready', () => dismissBootSurface('app-ready'), { once: true });
+  window.setTimeout(() => dismissBootSurface('timeout'), 6000);
+} catch { /* window unavailable */ }
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 
@@ -136,8 +184,11 @@ Promise.all([import('framer-motion'), import('./src/app/App.jsx')]).then(([fm, a
       <ErrorBoundary>{page}</ErrorBoundary>
     </React.StrictMode>
   );
+  // Effects may already have fired before the listener above was attached.
+  if (window.__rankvoltAppReadyFlag) dismissBootSurface('already-ready');
 }).catch((error) => {
   logger.error('Unable to start app', error);
+  dismissBootSurface('boot-failed');
   root.render(
     <div style={{ minHeight: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, background: '#05070E', color: '#FAF8F4', fontFamily: 'system-ui, -apple-system, sans-serif', textAlign: 'center' }}>
       <div>

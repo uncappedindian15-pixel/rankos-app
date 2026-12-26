@@ -52,6 +52,29 @@ test('validators reject wrong-category and broken payloads', () => {
   assert.equal(validateByType('nonsense', '{}', EXAM_IDS).valid, false);
 });
 
+test('deck imports keep legacy starter numbering and explicit access overrides', () => {
+  const base = SAMPLE_TEMPLATES.deck.json;
+  const unnumbered = (slug) => {
+    const deck = { ...base, slug, deck_number: undefined, is_free: undefined };
+    return deck;
+  };
+  const starters = validateDeckJson(JSON.stringify([
+    unnumbered('starter-one'),
+    unnumbered('starter-two'),
+    unnumbered('starter-three'),
+  ]), EXAM_IDS);
+  assert.equal(starters.valid, true);
+  assert.deepEqual(starters.data.map((deck) => deck.deck_number), [1, 2, 3]);
+  assert.deepEqual(starters.data.map((deck) => deck.is_free), [true, true, false]);
+
+  const overrides = validateDeckJson(JSON.stringify([
+    { ...base, slug: 'explicit-paid', deck_number: 1, is_free: false },
+    { ...base, slug: 'explicit-free', deck_number: 3, is_free: true },
+  ]), EXAM_IDS);
+  assert.equal(overrides.valid, true);
+  assert.deepEqual(overrides.data.map((deck) => deck.is_free), [false, true]);
+});
+
 test('bulk arrays validate and duplicates are rejected', () => {
   const deck = SAMPLE_TEMPLATES.deck.json;
   const bulk = validateDeckJson(JSON.stringify([deck, { ...deck, slug: 'second-deck' }]), EXAM_IDS);

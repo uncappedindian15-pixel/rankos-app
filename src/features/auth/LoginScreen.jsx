@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { m } from 'framer-motion';
-import { ShieldCheck, Target, Layers, Sparkles, AlertCircle, Sun, Moon, Download } from 'lucide-react';
+import { AlertCircle, Sun, Moon, Download, Zap, Languages, FileText, ListChecks } from 'lucide-react';
 import { EXAMS } from '../../core/exams.js';
-import { ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, RankVoltLogo } from '../../ultra/motion.jsx';
+import { RankVoltLogo } from '../../ultra/motion.jsx';
 import { playTick } from '../../shared/sound.js';
 import {
   computeGisButtonWidth,
@@ -10,6 +9,7 @@ import {
   getConfiguredGoogleClientId,
   loadGoogleGsiScript,
 } from './googleGis.js';
+import { Card } from '../../design-system/index.jsx';
 
 function GoogleGlyph() {
   return (
@@ -22,8 +22,51 @@ function GoogleGlyph() {
   );
 }
 
+// Keep the launch coverage in sync with the exam registry without creating an
+// interactive exam switcher on the First Page.
+const EXAM_COVERAGE = EXAMS.map((exam) => ({
+  id: exam.id,
+  label: exam.id === 'aai-je-atc' ? exam.name : exam.short || exam.name,
+}));
+
+const PUBLIC_LINKS = [
+  ['/pricing', 'Pricing'],
+  ['/about', 'About'],
+  ['/contact', 'Contact'],
+  ['/terms', 'Terms'],
+  ['/privacy', 'Privacy Policy'],
+  ['/refund', 'Refund Policy'],
+];
+
+const VALUE_ITEMS = [
+  { icon: Languages, label: 'Bilingual CBT Interface', detail: '(English & हिंदी)' },
+  { icon: FileText, label: 'Real PYQs & Full-Length Mocks' },
+  { icon: ListChecks, label: 'Automatic Mistake Vault' },
+];
+
+const LEGAL_LINK_CLASS = 'rk-focus-ring inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[var(--rk-r-xs)] px-1 text-[12px] font-semibold text-[var(--rk-muted)] underline decoration-[var(--rk-border-strong)] underline-offset-4 transition-colors hover:text-[var(--rk-ink)]';
+const FOOTER_LINK_CLASS = 'rk-press rk-focus-ring inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[var(--rk-r-xs)] px-2.5 text-[12px] font-semibold text-[var(--rk-muted)] transition-colors hover:bg-[var(--rk-surface-2)] hover:text-[var(--rk-ink)]';
+
+function LegalLink({ doc, href, onOpenLegal, children }) {
+  if (typeof onOpenLegal === 'function') {
+    return (
+      <button
+        type="button"
+        className={LEGAL_LINK_CLASS}
+        onClick={() => { playTick(); onOpenLegal(doc); }}
+      >
+        {children}
+      </button>
+    );
+  }
+
+  // Without an in-app modal handler, retain real public destinations so the
+  // legal links also work from an installed standalone PWA.
+  return <a href={href} className={LEGAL_LINK_CLASS}>{children}</a>;
+}
+
 export function LoginScreen({
-  theme,
+  theme = 'light',
   isDark: isDarkProp,
   onToggleTheme,
   onGoogleLogin,
@@ -35,14 +78,16 @@ export function LoginScreen({
   authError = '',
   onClearError,
   onOpenLegal,
-  canInstall = false,
   isInstalledPwa = false,
   onInstallApp,
+  GoogleGIconComponent,
+  canInstall,
 }) {
   const isDark = typeof isDarkProp === 'boolean' ? isDarkProp : theme === 'dark';
   const resolvedTheme = isDark ? 'dark' : 'light';
   const busy = Boolean(authLoading || signingIn);
   const triggerGoogleRedirect = onGoogleSignIn || onGoogleLogin;
+  const GoogleIcon = GoogleGIconComponent || GoogleGlyph;
 
   const resolvedClientId = String(googleClientId ?? getConfiguredGoogleClientId()).trim();
   const gisEnabled = Boolean(resolvedClientId && typeof onGoogleIdToken === 'function');
@@ -78,7 +123,8 @@ export function LoginScreen({
         theme: isDark ? 'filled_black' : 'outline',
         size: 'large',
         text: 'continue_with',
-        shape: 'pill',
+        // A native rectangular button needs no competing outer pill frame.
+        shape: 'rectangular',
         logo_alignment: 'left',
         width,
       });
@@ -102,7 +148,6 @@ export function LoginScreen({
           ux_mode: 'popup',
           callback: async (response) => {
             const activeRawNonce = nonceRef.current?.rawNonce || '';
-            // Consume nonce immediately so the same pair can never be replayed.
             nonceRef.current = null;
 
             const credential = String(response?.credential || '').trim();
@@ -129,13 +174,12 @@ export function LoginScreen({
         renderOfficialButton(googleIdApi);
         if (!cancelled) setGisStatus('ready');
 
-        // Offer One Tap / FedCM once on initial mount without throwing if blocked.
         if (!promptedRef.current && typeof googleIdApi.prompt === 'function') {
           promptedRef.current = true;
           try {
             googleIdApi.prompt();
           } catch {
-            // FedCM/One Tap unavailable or blocked — official GIS button remains active.
+            // FedCM/One Tap unavailable — button remains active.
           }
         }
       } catch {
@@ -185,120 +229,97 @@ export function LoginScreen({
 
   return (
     <div
-      className="rankvolt-root login-canvas min-h-[100dvh] w-full flex flex-col p-4 sm:p-6 overflow-x-hidden relative"
+      className="rankvolt-root login-canvas min-h-[100dvh] w-full flex flex-col px-5 py-4 sm:px-8 sm:py-6 overflow-x-hidden"
       data-theme={resolvedTheme}
     >
-      {/* Flat brand canvas. The previous dot-grid + corner glows rendered as
-          visual noise behind every element (owner screenshots) — removed.
-          Brand identity now comes from the logo tile, headline and the
-          sapphire-to-gold hairline on the sign-in card only. */}
-
-      {/* Brand bar */}
-      <header className="max-w-[460px] w-full mx-auto flex items-center justify-between gap-3 relative z-10">
-        <div className="flex items-center gap-2.5">
-          <span
-            className="w-11 h-11 aspect-square rounded-[14px] flex items-center justify-center overflow-hidden shrink-0"
-            style={{
-              background: 'linear-gradient(145deg, #16233F 0%, #07090F 100%)',
-              border: `1px solid ${isDark ? 'rgba(230,190,115,0.42)' : 'rgba(15,23,42,0.20)'}`,
-            }}
-          >
-            <RankVoltLogo size={40} alt="RankVolt logo" />
+      <header className="mx-auto flex min-h-[44px] w-full max-w-5xl items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <RankVoltLogo size={36} className="rounded-[10px]" alt="RankVolt logo" />
+          <span className="truncate font-display text-[14px] font-extrabold tracking-[0.14em] text-[var(--rk-ink)]">
+            RANKVOLT
           </span>
-          <div>
-            <p className="font-display text-[15px] font-extrabold tracking-[0.18em] text-[var(--rk-ink)] leading-none">
-              RANKVOLT
-            </p>
-            <p className="text-[9px] font-bold uppercase tracking-[0.24em] text-[var(--rk-muted)] mt-1">
-              Officer Exam Prep
-            </p>
-          </div>
         </div>
 
-        {onToggleTheme && (
-          <m.button
-            type="button"
-            whileTap={{ scale: 0.92 }}
-            onClick={() => { playTick(); onToggleTheme(); }}
-            aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="w-10 h-10 aspect-square rounded-full rk-btn-secondary flex items-center justify-center shrink-0"
-          >
-            {isDark ? <Sun size={16} className="text-[#E6BE73]" /> : <Moon size={16} className="text-[#2557F5]" />}
-          </m.button>
-        )}
+        <div className="flex shrink-0 items-center gap-1.5">
+          {canInstall && onInstallApp && !isInstalledPwa && (
+            <button
+              type="button"
+              onClick={() => { playTick(); onInstallApp(); }}
+              aria-label="Install RankVolt App on your phone home screen"
+              className="rk-press rk-focus-ring inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-3 text-[12px] font-semibold text-[var(--rk-muted)] transition-colors hover:bg-[var(--rk-surface-2)] hover:text-[var(--rk-ink)]"
+            >
+              <Download size={15} aria-hidden="true" />
+              <span>Install</span>
+            </button>
+          )}
+          {onToggleTheme && (
+            <button
+              type="button"
+              onClick={() => { playTick(); onToggleTheme(); }}
+              aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+              className="rk-btn-secondary rk-press rk-focus-ring flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+            >
+              {isDark ? <Sun size={16} className="text-[var(--rk-gold-bright)]" /> : <Moon size={16} className="text-[var(--rk-ink)]" />}
+            </button>
+          )}
+        </div>
       </header>
 
-      {/* First screen: one clean column — brand headline, then the sign-in
-          card directly. The Google button sits in the first screenful on a
-          phone instead of below a tall hero image and rows of boxes. */}
-      <main className="max-w-[460px] w-full mx-auto flex-1 flex flex-col justify-center py-6 relative z-10">
-        <m.div variants={BENTO_CONTAINER} initial="hidden" animate="show" className="space-y-5">
-          <m.div variants={BENTO_ITEM} className="text-center space-y-3">
-            <span
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-mono-num font-extrabold uppercase tracking-[0.16em]"
-              style={{
-                backgroundColor: isDark ? 'rgba(230,190,115,0.14)' : 'rgba(184,136,48,0.12)',
-                border: `1px solid ${isDark ? 'rgba(230,190,115,0.42)' : 'rgba(184,136,48,0.36)'}`,
-                color: isDark ? '#FAEAAC' : 'var(--rk-gold-ink)',
-              }}
-            >
-              <Sparkles size={12} aria-hidden="true" />
-              <span>Chapter-Wise Mocks · PYQs · Notes</span>
-            </span>
-            <h1 className="font-display text-[32px] sm:text-[38px] font-extrabold text-[var(--rk-ink)] leading-[1.1] tracking-tight">
-              <span className="block">Train on the</span>
-              <span
-                className="block"
-                style={{ color: isDark ? '#EBCB8B' : '#9A6B14' }}
-              >
-                real exam screen.
-              </span>
-            </h1>
-            <p className="text-[13px] text-[var(--rk-muted)] leading-relaxed max-w-[340px] mx-auto">
-              Timed mocks with official marking, bilingual notes and a Mistake
-              Vault — built for defence and aviation aspirants.
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-1.5" aria-label="Supported exams">
-              {EXAMS.map((exam) => (
-                <span
-                  key={exam.id}
-                  className="px-2.5 py-1 rounded-full border border-[var(--rk-border)] bg-[var(--rk-surface-1)] text-[11px] font-extrabold text-[var(--rk-ink-2)] shadow-sm"
-                >
-                  {exam.short || exam.name}
-                </span>
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col py-8 sm:py-10 lg:py-12">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:gap-x-16 lg:gap-y-8">
+          <section
+            aria-labelledby="login-hero-title"
+            className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-1"
+          >
+            <ul aria-label="Supported exams" className="grid max-w-full grid-cols-3 gap-2 sm:flex sm:flex-wrap">
+              {EXAM_COVERAGE.map((exam) => (
+                <li key={exam.id} className="min-w-0 max-w-full">
+                  <span className="inline-flex min-h-[44px] w-full items-center justify-center whitespace-nowrap rounded-full border border-[var(--rk-border)] bg-[var(--rk-surface-2)] px-3 text-[12px] font-semibold text-[var(--rk-muted)] sm:w-auto">
+                    {exam.label}
+                  </span>
+                </li>
               ))}
-            </div>
-          </m.div>
+            </ul>
 
-          <m.div variants={BENTO_ITEM}>
-            <div className="rk-surface rounded-[28px] p-5 sm:p-6 space-y-4 relative overflow-hidden">
-              <div
-                aria-hidden="true"
-                className="absolute top-0 inset-x-0 h-[3px]"
-                style={{ background: 'linear-gradient(90deg, transparent, #2557F5, #E6BE73, transparent)' }}
-              />
-              <div className="space-y-1">
-                <h2 className="font-display text-xl font-extrabold text-[var(--rk-ink)] leading-tight">
+            <div className="space-y-3">
+              <h1
+                id="login-hero-title"
+                className="font-display text-[34px] font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--rk-ink)] sm:text-[44px] lg:text-[48px]"
+              >
+                <span className="block">Prepare with focus.</span>
+                <span className="block">Practice with purpose.</span>
+              </h1>
+              <p className="max-w-[42ch] text-[15px] leading-relaxed text-[var(--rk-muted)]">
+                A calm, focused workspace for defence and aviation aspirants.
+              </p>
+            </div>
+          </section>
+
+          <Card
+            as="section"
+            aria-labelledby="auth-card-title"
+            className="!p-0 mx-auto w-full max-w-[440px] overflow-hidden lg:col-start-2 lg:row-span-2 lg:row-start-1"
+          >
+            <div className="p-5 sm:p-6">
+              <div className="flex items-center gap-2">
+                <Zap size={17} className="shrink-0 text-[var(--rk-gold-ink)]" aria-hidden="true" />
+                <h2 id="auth-card-title" className="font-display text-[20px] font-extrabold tracking-[-0.02em] text-[var(--rk-ink)]">
                   Sign in to RankVolt
                 </h2>
-                <p className="text-xs text-[var(--rk-muted)] leading-relaxed">
-                  Continue with Google — it takes 30 seconds and your progress
-                  syncs across devices.
-                </p>
               </div>
 
               {displayedError && (
                 <div
                   role="alert"
-                  className="rounded-[16px] p-3.5 border flex items-start gap-2.5 text-xs"
+                  className="mt-5 flex items-start gap-2 rounded-[var(--rk-r-sm)] border p-3 text-xs"
                   style={{
                     backgroundColor: 'var(--rk-danger-soft)',
                     borderColor: 'var(--rk-danger-border)',
                     color: 'var(--rk-danger-ink)',
                   }}
                 >
-                  <AlertCircle size={16} className="shrink-0 mt-0.5" />
-                  <div className="flex-1 min-w-0 space-y-1.5">
+                  <AlertCircle size={15} className="mt-0.5 shrink-0" />
+                  <div className="min-w-0 flex-1 space-y-1">
                     <p className="font-bold leading-snug">{displayedError}</p>
                     {(onClearError || localError) && (
                       <button
@@ -307,7 +328,7 @@ export function LoginScreen({
                           setLocalError('');
                           onClearError?.();
                         }}
-                        className="underline font-extrabold text-[11px]"
+                        className="rk-focus-ring inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-1 text-[12px] font-extrabold underline"
                       >
                         Dismiss
                       </button>
@@ -316,191 +337,113 @@ export function LoginScreen({
                 </div>
               )}
 
-              {showGisFlow ? (
-                <div className="w-full flex flex-col items-center space-y-3">
-                  <div
-                    className="relative w-full max-w-[360px] min-h-[44px] flex items-center justify-center overflow-hidden rounded-full"
-                    aria-busy={busy || gisStatus === 'loading'}
-                  >
+              <div className="mt-6">
+                {showGisFlow ? (
+                  <div className="space-y-2.5">
                     <div
-                      ref={gisButtonHostRef}
-                      data-testid="google-gis-button-host"
-                      className="w-full flex items-center justify-center"
-                      style={{
-                        opacity: busy ? 0.55 : 1,
-                        pointerEvents: busy ? 'none' : 'auto',
-                      }}
-                    />
-                    {gisStatus === 'loading' && (
+                      className="relative flex min-h-[52px] w-full items-center justify-center"
+                      aria-busy={busy || gisStatus === 'loading'}
+                    >
                       <div
-                        className="absolute inset-0 flex items-center justify-center gap-2.5 rounded-full text-[13px] font-bold border"
+                        ref={gisButtonHostRef}
+                        data-testid="google-gis-button-host"
+                        className="flex min-h-[44px] w-full items-center justify-center"
                         style={{
-                          background: isDark ? '#151B2B' : '#FFFFFF',
-                          borderColor: isDark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.14)',
-                          color: 'var(--rk-ink)',
+                          opacity: busy ? 0.55 : 1,
+                          pointerEvents: busy ? 'none' : 'auto',
                         }}
-                      >
-                        <span className="inline-block w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" />
-                        <span>Loading Google Sign-In…</span>
-                      </div>
+                      />
+                      {gisStatus === 'loading' && (
+                        <div className="absolute inset-0 flex items-center justify-center gap-2.5 bg-[var(--rk-surface-1)] text-[13px] font-bold text-[var(--rk-ink)]">
+                          <span className="inline-block h-4 w-4 rounded-full border-2 border-current border-t-transparent animate-spin" />
+                          <span>Loading Google Sign-In…</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => { playTick(); triggerGoogleRedirect?.(); }}
+                      className="rk-focus-ring inline-flex min-h-[44px] w-full items-center justify-center border-0 bg-transparent px-2 text-center text-[12px] font-semibold leading-snug text-[var(--rk-muted)] underline underline-offset-4 transition-colors hover:text-[var(--rk-ink)] disabled:opacity-50"
+                    >
+                      Trouble signing in? Continue via browser redirect
+                    </button>
+
+                    {busy && (
+                      <p className="text-center text-[12px] font-bold text-[var(--rk-muted)]">
+                        Signing you in securely…
+                      </p>
                     )}
                   </div>
-
-                  {busy && (
-                    <p className="text-[11.5px] font-bold text-[var(--rk-muted)] text-center">
-                      Signing you in securely…
-                    </p>
-                  )}
-
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => { playTick(); triggerGoogleRedirect?.(); }}
-                    className="text-[11.5px] font-semibold underline underline-offset-4 text-[var(--rk-muted)] hover:text-[var(--rk-ink)] bg-transparent border-0 cursor-pointer transition-colors disabled:opacity-50 text-center"
-                  >
-                    Trouble signing in? Continue via browser redirect
-                  </button>
-                </div>
-              ) : (
-                <div className="w-full space-y-2">
-                  <m.button
-                    type="button"
-                    disabled={busy}
-                    whileHover={busy ? undefined : { scale: 1.01 }}
-                    whileTap={busy ? undefined : { scale: 0.97 }}
-                    transition={ULTRA_SPRINGS.tap}
-                    onClick={() => { playTick(); triggerGoogleRedirect?.(); }}
-                    className="w-full min-h-[52px] px-5 rounded-full font-extrabold text-[15px] flex items-center justify-center gap-3 border shadow-sm transition-all disabled:opacity-60"
-                    style={{
-                      backgroundColor: isDark ? '#F8FAFC' : '#0B1221',
-                      borderColor: isDark ? 'rgba(255,255,255,0.24)' : 'rgba(11,18,33,0.20)',
-                      color: isDark ? '#0B1221' : '#FFFFFF',
-                    }}
-                  >
-                    <span className="w-7 h-7 rounded-full bg-white flex items-center justify-center shrink-0 shadow-sm">
-                      <GoogleGlyph />
-                    </span>
-                    <span>{busy ? 'Connecting to Google…' : 'Continue with Google'}</span>
-                  </m.button>
-                  {gisEnabled && gisStatus === 'unavailable' && (
-                    <p className="text-[11px] text-center text-[var(--rk-muted)]">
-                      Using secure browser redirect for this device.
-                    </p>
-                  )}
-                </div>
-              )}
-
-              <div
-                className="rounded-[18px] px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs border"
-                style={{
-                  backgroundColor: 'var(--rk-success-soft)',
-                  borderColor: 'var(--rk-success-border)',
-                  color: 'var(--rk-success-ink)',
-                }}
-              >
-                <span className="font-bold min-w-0">
-                  Start free — first 5 chapters, 1 mock &amp; 1 PYQ unlocked
-                </span>
-                <span
-                  className="px-2 py-0.5 rounded-full text-[9.5px] font-mono-num font-extrabold shrink-0 text-white"
-                  style={{ backgroundColor: 'var(--rk-success)' }}
-                >
-                  ₹0 START
-                </span>
-              </div>
-
-              <div className="grid grid-cols-3 divide-x divide-[var(--rk-border)]" aria-label="How RankVolt works">
-                {[
-                  { step: '1', title: 'Sign in', sub: '30 seconds' },
-                  { step: '2', title: 'Choose exam', sub: '5 exams' },
-                  { step: '3', title: 'FREE mock', sub: '20 questions' },
-                ].map((s) => (
-                  <div key={s.step} className="px-2 py-1 text-center space-y-1.5">
-                    <span
-                      className="mx-auto flex w-6 h-6 rounded-full items-center justify-center text-[11px] font-black"
-                      style={{ backgroundColor: '#E6BE73', color: '#171106' }}
+                ) : (
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => { playTick(); triggerGoogleRedirect?.(); }}
+                      disabled={busy}
+                      className="rk-press rk-focus-ring inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[var(--rk-r-sm)] border border-[var(--rk-ink)] bg-[var(--rk-ink)] px-5 text-[15px] font-extrabold text-[var(--rk-bg-0)] transition-colors hover:bg-[var(--rk-ink-2)] disabled:opacity-50 disabled:pointer-events-none"
                     >
-                      {s.step}
-                    </span>
-                    <p className="text-xs font-extrabold text-[var(--rk-ink)] leading-tight">{s.title}</p>
-                    <p className="text-[10.5px] text-[var(--rk-muted)] leading-tight">{s.sub}</p>
+                      <span className="inline-flex shrink-0" aria-hidden="true"><GoogleIcon /></span>
+                      <span>{busy ? 'Connecting to Google…' : 'Continue with Google'}</span>
+                    </button>
+                    {gisEnabled && gisStatus === 'unavailable' && (
+                      <p className="text-center text-[12px] text-[var(--rk-muted)]">
+                        Using secure browser redirect for this device.
+                      </p>
+                    )}
                   </div>
-                ))}
+                )}
               </div>
 
-              {!isInstalledPwa && onInstallApp && (
-                <m.button
-                  type="button"
-                  whileTap={busy ? undefined : { scale: 0.98 }}
-                  onClick={() => { playTick(); onInstallApp(); }}
-                  aria-label="Install RankVolt App on your phone home screen"
-                  className="w-full min-h-[48px] px-5 rounded-full rk-pill-gold font-extrabold text-sm flex items-center justify-center gap-2 border shadow-sm"
-                >
-                  <Download size={16} className="shrink-0" />
-                  <span>Install RankVolt App on your phone</span>
-                </m.button>
-              )}
+              <div className="mt-6 border-t border-[var(--rk-border)] pt-4">
+                <p className="text-[12px] leading-relaxed text-[var(--rk-muted)]">
+                  Free starter pack (5 chapters, 1 mock, 1 PYQ) · Full Pass{' '}
+                  <span className="font-mono-num text-[var(--rk-ink)]">₹99/3M</span> or{' '}
+                  <span className="font-mono-num text-[var(--rk-ink)]">₹249/1Y</span> · 7-day refund
+                </p>
+                <div className="mt-1 flex flex-wrap items-center gap-x-1 text-[12px] leading-relaxed text-[var(--rk-muted)]">
+                  <span className="w-full sm:w-auto">By continuing you agree to our</span>
+                  <LegalLink doc="terms" href="/terms" onOpenLegal={onOpenLegal}>Terms</LegalLink>
+                  <span aria-hidden="true">·</span>
+                  <LegalLink doc="privacy" href="/privacy" onOpenLegal={onOpenLegal}>Privacy</LegalLink>
+                  <span aria-hidden="true">·</span>
+                  <LegalLink doc="refund" href="/refund" onOpenLegal={onOpenLegal}>Refund Policy</LegalLink>
+                </div>
+              </div>
             </div>
-          </m.div>
+          </Card>
 
-          <m.div variants={BENTO_ITEM} className="space-y-3">
-            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] font-bold text-[var(--rk-muted)]">
-              <span className="inline-flex items-center gap-1.5">
-                <Target size={14} className="text-[#2557F5]" aria-hidden="true" />
-                Official marking
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Layers size={14} className="text-[#B88830]" aria-hidden="true" />
-                EN · हिंदी notes
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck size={14} className="text-[#0C9468]" aria-hidden="true" />
-                Mistake Vault
-              </span>
-            </div>
-            <p className="text-[11px] text-center text-[var(--rk-muted)] leading-relaxed px-2">
-              By continuing you agree to our{' '}
-              <button
-                type="button"
-                onClick={() => onOpenLegal?.('terms')}
-                className="underline font-bold text-[var(--rk-ink)] hover:text-[var(--rk-accent)]"
-              >
-                Terms
-              </button>
-              {', '}
-              <button
-                type="button"
-                onClick={() => onOpenLegal?.('privacy')}
-                className="underline font-bold text-[var(--rk-ink)] hover:text-[var(--rk-accent)]"
-              >
-                Privacy Policy
-              </button>
-              {' '}&amp;{' '}
-              <button
-                type="button"
-                onClick={() => onOpenLegal?.('refund')}
-                className="underline font-bold text-[var(--rk-ink)] hover:text-[var(--rk-accent)]"
-              >
-                Refund Policy
-              </button>
-              . RankVolt Pass comes with a 7-day money-back guarantee.
-            </p>
-          </m.div>
-        </m.div>
+          <section aria-label="RankVolt features" className="min-w-0 lg:col-start-1 lg:row-start-2">
+            <ul className="grid gap-3">
+              {VALUE_ITEMS.map((item) => {
+                const FeatureIcon = item.icon;
+                return (
+                  <li key={item.label} className="flex items-start gap-3">
+                    <FeatureIcon size={17} strokeWidth={1.8} className="mt-0.5 shrink-0 text-[var(--rk-ink)]" aria-hidden="true" />
+                    <p className="text-[13px] font-semibold leading-snug text-[var(--rk-ink)]">
+                      {item.label}{item.detail ? <span className="font-hi"> {item.detail}</span> : null}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        </div>
       </main>
 
-      <footer className="max-w-[460px] w-full mx-auto text-center relative z-10 pb-1 space-y-2.5">
-        <nav aria-label="RankVolt public pages" className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 text-[11px] font-bold text-[var(--rk-muted)]">
-          <a href="/pricing" className="underline underline-offset-4 hover:text-[var(--rk-ink)]">Pricing</a>
-          <a href="/about" className="underline underline-offset-4 hover:text-[var(--rk-ink)]">About</a>
-          <a href="/contact" className="underline underline-offset-4 hover:text-[var(--rk-ink)]">Contact</a>
-          <a href="/terms" className="underline underline-offset-4 hover:text-[var(--rk-ink)]">Terms</a>
-          <a href="/privacy" className="underline underline-offset-4 hover:text-[var(--rk-ink)]">Privacy Policy</a>
-          <a href="/refund" className="underline underline-offset-4 hover:text-[var(--rk-ink)]">Refund Policy</a>
-        </nav>
-        <div className="flex items-center justify-center gap-2 flex-wrap text-[10.5px] text-[var(--rk-muted)]">
-          <RankVoltLogo size={14} className="rounded-[4px] shrink-0" alt="" />
-          <span>RankVolt · Mocks, PYQs &amp; bilingual notes for AAI JE (ATC), AFCAT, ICG AC, CDS &amp; NDA</span>
+      <footer className="mx-auto mt-8 w-full max-w-5xl border-t border-[var(--rk-border)] pt-4 pb-1">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="whitespace-nowrap text-[12px] text-[var(--rk-muted)]">
+            RankVolt · Defence &amp; Aviation prep
+          </p>
+          <nav aria-label="RankVolt public pages" className="flex flex-wrap items-center justify-center gap-x-1 gap-y-1 sm:justify-end">
+            {PUBLIC_LINKS.map(([href, label]) => (
+              <a key={href} href={href} className={FOOTER_LINK_CLASS}>
+                {label}
+              </a>
+            ))}
+          </nav>
         </div>
       </footer>
     </div>

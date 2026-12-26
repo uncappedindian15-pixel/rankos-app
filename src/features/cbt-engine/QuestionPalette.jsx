@@ -25,7 +25,7 @@ export function QuestionPalette({
           </span>
         </div>
         {mobile && onClose && (
-          <button type="button" onClick={onClose} aria-label="Close Question Palette" className="w-10 h-10 rounded-rk-sm rk-btn-secondary flex items-center justify-center">×</button>
+          <button type="button" onClick={onClose} aria-label="Close Question Palette" className="w-11 h-11 rounded-rk-sm rk-btn-secondary flex items-center justify-center">×</button>
         )}
       </div>
       <div className="flex-1 overflow-y-auto min-h-0 py-3 pr-1">

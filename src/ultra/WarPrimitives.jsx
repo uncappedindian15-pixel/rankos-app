@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import { m, useMotionValue, useSpring, useTransform } from 'framer-motion';
-import { Play, SlidersHorizontal, Trophy, RotateCcw, ArrowUpRight, Crown } from 'lucide-react';
+import { ArrowUpRight, Crown, ShieldCheck } from 'lucide-react';
 import { ULTRA_SPRINGS, AnimatedNumber, UltraRankEmblem } from './motion.jsx';
-import { playTick, playChime } from './sound.js';
+import { playChime } from './sound.js';
 
 // ================================================================
 // 1. REAL 3D TILT + CURSOR SPOTLIGHT CARD
@@ -83,19 +83,17 @@ export function RankosPrimeMetalCard({
   rankTitle,
   xp = 0,
   weeklyXp = 0,
-  mistakesCount = 0,
   daysLeft,
   hasPass = false,
+  // Subscription read still in flight → show a neutral "checking" shell instead
+  // of the ₹ price invitation that later collapses into an active Pass (the
+  // biggest layout/claim flip a paying student could see on refresh).
+  passPending = false,
   isOwnerBypass = false,
   passDaysLeft = 0,
   price3m = 99,
   price1y = 249,
   onOpenPass,
-  onStartSprint,
-  onLaunchCustomTest,
-  onLaunchBlitz,
-  onOpenLeaderboard,
-  onGoRevise,
   onAction,
 }) {
   const resolvedHolder = String(
@@ -107,14 +105,14 @@ export function RankosPrimeMetalCard({
   const uidSeed = String(user?.uid || user?.email || resolvedHolder || '2026');
   const uidHash = uidSeed.split('').reduce((a, c) => ((a * 31 + c.charCodeAt(0)) % 9000) + 1000, 4582);
   const serial = `4582 · 2026 · ${String(uidHash).padStart(4, '0')} · ${String(Math.min(9999, Math.max(1001, (xp % 8998) + 1001)))}`;
-  const customTestFn = onLaunchCustomTest || onLaunchBlitz || (() => onAction?.('custom-test'));
+  const passSettled = !passPending;
 
   return (
     <div className="space-y-3.5">
       <TiltSpotlightCard
         maxTilt={6}
         spotlightColor="rgba(250, 234, 172, 0.22)"
-        className="rk-titanium-card p-5 sm:p-6 min-h-[214px] flex flex-col justify-between relative overflow-hidden"
+        className="rk-titanium-card p-3.5 sm:p-4 min-h-[150px] flex flex-col justify-between relative overflow-hidden"
         style={{
           background:
             'radial-gradient(ellipse 80% 70% at 88% 12%, rgba(230, 190, 115, 0.20) 0%, transparent 56%), radial-gradient(ellipse 65% 60% at 8% 92%, rgba(59, 123, 255, 0.14) 0%, transparent 54%), linear-gradient(142deg, #0D1220 0%, #070A12 52%, #111829 100%)',
@@ -154,7 +152,7 @@ export function RankosPrimeMetalCard({
         <div className="relative z-10 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
             {/* Tactile Engraved Gold EMV Chip */}
-            <svg width="36" height="26" viewBox="0 0 42 32" fill="none" aria-hidden="true" className="shrink-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
+            <svg width="26" height="19" viewBox="0 0 42 32" fill="none" aria-hidden="true" className="shrink-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
               <defs>
                 <linearGradient id="rkGoldChip" x1="0" y1="0" x2="42" y2="32" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stopColor="#FFF6D6" />
@@ -168,53 +166,74 @@ export function RankosPrimeMetalCard({
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <UltraRankEmblem size={13} isDark />
-                <span className="text-[10px] font-mono-num font-extrabold uppercase tracking-[0.22em] text-[#FAEAAC] truncate">
+                <span className="rk-micro font-mono-num text-[#FAEAAC] truncate">
                   RANKVOLT PASS
                 </span>
               </div>
-              <span className="block text-[9.5px] font-semibold tracking-[0.14em] uppercase text-[#9AA9C5] truncate mt-0.5">
-                {hasPass
-                  ? (isOwnerBypass ? 'COMMAND EDITION · ALL 5 EXAMS' : `ACTIVE${passDaysLeft ? ` · ${passDaysLeft}D LEFT` : ''} · ALL 5 EXAMS`)
-                  : '5 OFFICER EXAMS · 1 KEY'}
+              <span className="block rk-micro text-[#9AA9C5] truncate mt-0.5">
+                {!passSettled
+                  ? 'VERIFYING PASS · ALL 5 EXAMS'
+                  : hasPass
+                    ? (isOwnerBypass ? 'COMMAND EDITION · ALL 5 EXAMS' : `ACTIVE${passDaysLeft ? ` · ${passDaysLeft}D LEFT` : ''} · ALL 5 EXAMS`)
+                    : '5 OFFICER EXAMS · 1 KEY'}
               </span>
             </div>
           </div>
 
+          {(!passSettled || hasPass) && (
           <button
             type="button"
             onClick={() => { playChime(); onOpenPass ? onOpenPass() : onAction?.('pass'); }}
-            className="px-2.5 py-1 rounded-full text-[9.5px] font-mono-num font-extrabold uppercase tracking-[0.14em] border shrink-0 transition-transform active:scale-95"
+            className="min-h-[44px] min-w-[44px] px-2.5 py-1.5 rounded-full rk-micro font-mono-num border shrink-0 transition-transform active:scale-95 inline-flex items-center gap-1"
+            aria-label={
+              !passSettled ? 'Checking your RankVolt Pass'
+                : hasPass ? (isOwnerBypass ? 'Owner access, open Pass details' : 'RankVolt Pass active, open details')
+                  : 'RankVolt Pass, open details'
+            }
             style={
-              hasPass
-                ? { backgroundColor: 'rgba(16,185,129,0.14)', borderColor: 'rgba(52,211,153,0.42)', color: '#A7F3D0' }
-                : { backgroundColor: 'rgba(230,190,115,0.14)', borderColor: 'rgba(230,190,115,0.46)', color: '#FAEAAC' }
+              !passSettled
+                ? { backgroundColor: 'rgba(255,255,255,0.06)', borderColor: 'rgba(255,255,255,0.16)', color: '#9AA9C5' }
+                : hasPass
+                  ? { backgroundColor: 'rgba(16,185,129,0.14)', borderColor: 'rgba(52,211,153,0.42)', color: '#A7F3D0' }
+                  : { backgroundColor: 'rgba(255,255,255,0.06)', borderColor: 'rgba(230,190,115,0.34)', color: '#FAEAAC' }
             }
           >
-            {hasPass ? (isOwnerBypass ? 'OWNER' : 'PRO') : `₹${price3m}`}
+            {!passSettled
+              ? <span className="motion-safe:animate-pulse tracking-[0.3em]">•••</span>
+              : <><ShieldCheck size={11} aria-hidden="true" />{isOwnerBypass ? 'Owner' : 'Pro'}</>}
           </button>
+          )}
         </div>
 
-        {/* Center Stage: Clean Embossed Serial (Pass Holder) OR Minimal Invitation (Starter) */}
-        {hasPass ? (
-          <div className="relative z-10 my-5">
+        {/* Center Stage: Checking shell → Embossed Serial (Pass) OR Invitation (Starter).
+            The wrapper keeps the height constant so resolving the subscription
+            never shoves the card's lower half around. */}
+        <div className="relative z-10 my-2.5 min-h-[62px] flex flex-col justify-center">
+        {!passSettled ? (
+          <div aria-hidden="true" className="space-y-2">
+            <div className="h-[17px] w-2/3 rounded-md motion-safe:animate-pulse" style={{ background: 'rgba(250,234,172,0.16)' }} />
+            <div className="h-[9px] w-2/5 rounded motion-safe:animate-pulse" style={{ background: 'rgba(255,255,255,0.12)' }} />
+          </div>
+        ) : hasPass ? (
+          <div>
             <p
-              className="font-mono-num text-[15px] sm:text-[17px] font-bold tracking-[0.16em]"
+              className="font-mono-num text-[13px] font-bold tracking-[0.12em]"
               style={{ color: '#F1E3BC' }}
             >
               {serial}
             </p>
-            <p className="text-[9.5px] font-mono-num font-semibold uppercase tracking-[0.2em] text-[#8E9DB9] mt-1.5 truncate">
+            <p className="rk-micro font-mono-num text-[#8E9DB9] mt-1 truncate">
               {resolvedExam} · {resolvedRank}
             </p>
           </div>
         ) : (
-          <div className="relative z-10 my-4 flex items-end justify-between gap-3">
+          <div className="flex items-center justify-between gap-3">
             <div className="space-y-1 min-w-0">
-              <p className="font-display text-lg sm:text-[21px] font-extrabold text-white tracking-tight leading-tight">
-                All 5 Exams. <span className="text-[#FAEAAC]">Zero Limits.</span>
+              <p className="font-display text-[14px] font-bold text-white tracking-tight leading-tight">
+                All 5 exams, <span className="text-[#FAEAAC]">one key</span>
               </p>
-              <p className="text-[11px] font-medium text-[#A9B6CE]">
-                ₹{price3m} / 3M · ₹{price1y} / Year · Zero AutoPay
+              <p className="text-[var(--rk-type-xs)] font-medium text-[#A9B6CE]">
+                <span className="font-mono-num">₹{price3m}</span> / 3 months · <span className="font-mono-num">₹{price1y}</span> / year · no auto-pay
               </p>
             </div>
             <m.button
@@ -223,7 +242,7 @@ export function RankosPrimeMetalCard({
               whileTap={{ scale: 0.95 }}
               transition={ULTRA_SPRINGS.tap}
               onClick={() => { playChime(); onOpenPass ? onOpenPass() : onAction?.('pass'); }}
-              className="min-h-[38px] px-4 rounded-full text-[11.5px] font-extrabold inline-flex items-center gap-1.5 shrink-0 shadow-lg"
+              className="min-h-[40px] px-3.5 rounded-full rk-micro inline-flex items-center gap-1.5 shrink-0 shadow-lg"
               style={{
                 background: 'linear-gradient(135deg, #FFF0C2 0%, #E6BE73 100%)',
                 color: '#07090F',
@@ -235,71 +254,44 @@ export function RankosPrimeMetalCard({
             </m.button>
           </div>
         )}
+        </div>
 
         {/* Bottom Identity Strip */}
-        <div className="relative z-10 flex items-end justify-between gap-3 pt-3 border-t border-white/[0.09]">
+        <div className="relative z-10 flex items-end justify-between gap-3 pt-2 border-t border-white/[0.09]">
           <div className="min-w-0">
-            <p className="text-[8.5px] font-mono-num uppercase tracking-[0.22em] text-[#7E8DA8]">Cardholder</p>
-            <p className="font-display text-xs font-extrabold tracking-[0.14em] text-[#F8E4B0] truncate mt-0.5">
+            <p className="rk-micro font-mono-num text-[#7E8DA8]">Cardholder</p>
+            <p className="font-display text-[12px] font-bold tracking-[0.04em] text-[#F8E4B0] truncate mt-0.5">
               {resolvedHolder}
             </p>
           </div>
           <div className="text-right shrink-0">
-            <p className="text-[8.5px] font-mono-num uppercase tracking-[0.22em] text-[#7E8DA8]">Cycle</p>
-            <p className="font-mono-num text-xs font-bold text-[#EEF2F9] mt-0.5">
-              {daysLeft !== null && daysLeft !== undefined ? `${daysLeft}D LEFT` : '2026 / 27'}
+            <p className="rk-micro font-mono-num text-[#7E8DA8]">Exam window</p>
+            <p className="font-mono-num text-[12px] font-semibold text-[#EEF2F9] mt-0.5">
+              {daysLeft !== null && daysLeft !== undefined ? `${daysLeft}D LEFT` : '—'}
             </p>
           </div>
         </div>
       </TiltSpotlightCard>
 
-      {/* Compact Rank Capital + 4 Wired Quick Actions */}
-      <div className="rk-surface p-4 space-y-3">
-        <div className="flex items-end justify-between gap-3">
-          <div>
-            <p className="text-[9.5px] font-mono-num font-bold uppercase tracking-[0.18em] text-[var(--rk-muted)]">
-              Rank Capital
-            </p>
-            <div className="flex items-baseline gap-1.5 mt-0.5">
-              <AnimatedNumber value={xp} className="text-2xl font-black text-[var(--rk-ink)] leading-none" />
-              <span className="text-[11px] font-mono-num font-extrabold text-[var(--rk-gold-ink)]">XP</span>
-            </div>
-          </div>
-          <div className="text-right">
-            <p className="text-[9.5px] font-mono-num font-bold uppercase tracking-[0.14em] text-[var(--rk-muted)]">This Week</p>
-            <p className="font-mono-num text-xs sm:text-sm font-extrabold text-[var(--rk-success)] mt-0.5">
-              +{weeklyXp.toLocaleString('en-IN')} XP
-            </p>
-          </div>
+      {/* Rank strip — XP appears once here; the study tiles and tool row above
+          already own the shortcuts this panel used to repeat. */}
+      <div className="rk-surface px-3 py-2 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="rk-micro font-mono-num text-[var(--rk-muted)]">
+            Rank capital
+          </p>
+          <p className="flex items-baseline gap-1.5 mt-0.5">
+            <AnimatedNumber value={xp} className="font-display text-[15px] font-bold text-[var(--rk-ink)] leading-none" />
+            <span className="text-[11px] font-mono-num font-bold text-[var(--rk-gold-ink)]">XP</span>
+          </p>
         </div>
-
-        <div className="grid grid-cols-4 gap-2 pt-3 border-t border-[var(--rk-border)]">
-          {[
-            { id: 'sprint', label: 'Blocks', icon: Play, onClick: onStartSprint || (() => onAction?.('sprint')) },
-            { id: 'custom-test', label: 'Custom', icon: SlidersHorizontal, onClick: customTestFn },
-            { id: 'rankers', label: 'Rankers', icon: Trophy, onClick: onOpenLeaderboard || (() => onAction?.('leaderboard')) },
-            { id: 'vault', label: mistakesCount > 0 ? `Vault (${mistakesCount})` : 'Vault', icon: RotateCcw, onClick: onGoRevise || (() => onAction?.('vault')) }
-          ].map((act) => {
-            const Icon = act.icon;
-            return (
-              <m.button
-                key={act.id}
-                type="button"
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.92 }}
-                transition={ULTRA_SPRINGS.tap}
-                onClick={() => { playTick(); act.onClick?.(); }}
-                className="flex flex-col items-center gap-1.5 group"
-              >
-                <span className="w-10 h-10 rounded-full border border-[var(--rk-border-strong)] bg-[var(--rk-surface-2)] group-hover:border-[var(--rk-gold)] flex items-center justify-center text-[var(--rk-ink)] group-hover:text-[var(--rk-accent)] transition-colors">
-                  <Icon size={15} />
-                </span>
-                <span className="text-[10px] font-bold text-[var(--rk-muted)] group-hover:text-[var(--rk-ink)] truncate max-w-full">
-                  {act.label}
-                </span>
-              </m.button>
-            );
-          })}
+        <div className="text-right">
+          <p className="rk-micro font-mono-num text-[var(--rk-muted)]">
+            This week
+          </p>
+          <p className="font-mono-num text-[13px] font-bold text-[var(--rk-success)] mt-0.5">
+            +{weeklyXp.toLocaleString('en-IN')} XP
+          </p>
         </div>
       </div>
     </div>

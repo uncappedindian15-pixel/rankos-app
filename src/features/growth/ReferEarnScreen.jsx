@@ -145,7 +145,7 @@ export function ReferEarnScreen({
         initial="hidden"
         animate="show"
         aria-label="Refer and Earn"
-        className="space-y-4 sm:space-y-5 pb-10 max-w-3xl mx-auto"
+        className="rk-growth-screen space-y-4 sm:space-y-5 pb-10 max-w-3xl mx-auto"
       >
         <m.div variants={BENTO_ITEM} className="rk-skeleton h-10 w-44" role="status" aria-label="Loading referral dashboard" />
         <m.section variants={BENTO_ITEM} className="rk-skeleton h-44 w-full" />
@@ -161,14 +161,14 @@ export function ReferEarnScreen({
       initial="hidden"
       animate="show"
       aria-label="Refer and Earn"
-      className="space-y-4 sm:space-y-5 pb-10 max-w-3xl mx-auto"
+      className="rk-growth-screen space-y-4 sm:space-y-5 pb-10 max-w-3xl mx-auto"
     >
       {/* Top Bar */}
       <m.div variants={BENTO_ITEM} className="flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => { playTick(); onBack?.(); }}
-          className="rk-btn-secondary min-h-[40px] rounded-full px-4 text-xs font-extrabold inline-flex items-center gap-1.5"
+          className="rk-btn-secondary min-h-[44px] rounded-full px-4 text-xs font-extrabold inline-flex items-center gap-1.5"
         >
           <ArrowLeft size={14} /> Back
         </button>
@@ -178,11 +178,11 @@ export function ReferEarnScreen({
             onClick={() => { playTick(); void loadDashboard(); }}
             disabled={loading}
             aria-label="Refresh referral tracker"
-            className="rk-btn-secondary w-9 h-9 rounded-full inline-flex items-center justify-center disabled:opacity-50"
+            className="rk-btn-secondary w-11 h-11 rounded-full inline-flex items-center justify-center disabled:opacity-50"
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           </button>
-          <span className="rk-pill-gold px-3 py-1 rounded-full text-[10px] font-mono-num font-extrabold uppercase tracking-[0.14em] inline-flex items-center gap-1.5">
+          <span className="rk-pill-gold px-3 py-1 rounded-full text-xs font-mono-num font-extrabold uppercase tracking-[0.14em] inline-flex items-center gap-1.5">
             <Gift size={11} /> Free Pro Rewards
           </span>
         </div>
@@ -202,11 +202,11 @@ export function ReferEarnScreen({
         >
           <div className="relative z-10 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-mono-num font-extrabold uppercase tracking-[0.2em] text-[#FAEAAC]">
+              <span className="inline-flex items-center gap-1.5 text-xs font-mono-num font-extrabold uppercase tracking-[0.2em] text-[#FAEAAC]">
                 <UltraRankEmblem size={14} isDark /> RANKVOLT SQUAD REWARDS
               </span>
               {proDaysRemaining > 0 && (
-                <span className="px-2.5 py-1 rounded-full text-[10px] font-mono-num font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 inline-flex items-center gap-1">
+                <span className="px-2.5 py-1 rounded-full text-xs font-mono-num font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 inline-flex items-center gap-1">
                   <Crown size={11} /> {proDaysRemaining}d Pro Active
                 </span>
               )}
@@ -239,7 +239,7 @@ export function ReferEarnScreen({
                   className="rounded-2xl p-2.5 sm:p-3 text-center border border-white/12 bg-white/[0.05]"
                 >
                   <p className="font-mono-num text-base sm:text-lg font-black text-[#FAEAAC] leading-none">{stat.val}</p>
-                  <p className="text-[10px] font-semibold text-[#C8D4EA] mt-1 leading-tight">{stat.label}</p>
+                  <p className="text-xs font-semibold text-[#C8D4EA] mt-1 leading-tight">{stat.label}</p>
                 </div>
               ))}
             </div>
@@ -252,7 +252,7 @@ export function ReferEarnScreen({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-display text-sm sm:text-base font-extrabold text-[var(--rk-ink)]">Your Referral Toolkit</h2>
-            <p className="text-[11px] text-[var(--rk-muted)]">Share your link or code — rewards credit automatically.</p>
+            <p className="text-xs text-[var(--rk-muted)]">Share your link or code — rewards credit automatically.</p>
           </div>
           {code ? (
             <button
@@ -280,7 +280,7 @@ export function ReferEarnScreen({
             whileTap={{ scale: 0.96 }}
             disabled={!code}
             onClick={() => { void copyText(shareLinks.url, 'link', 'Referral link copied!'); }}
-            className="rk-btn-primary min-h-[38px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 disabled:opacity-45"
+            className="rk-btn-primary min-h-[44px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 disabled:opacity-45"
           >
             {copiedField === 'link' ? <Check size={13} /> : <Copy size={13} />}
             <span>{copiedField === 'link' ? 'Copied' : 'Copy Link'}</span>
@@ -354,7 +354,7 @@ export function ReferEarnScreen({
               style={{ background: 'linear-gradient(90deg, #E6BE73 0%, #3B7BFF 100%)' }}
             />
           </div>
-          <p className="text-[11px] text-[var(--rk-muted)] leading-snug">
+          <p className="text-xs text-[var(--rk-muted)] leading-snug">
             {qualifiedCount >= REFERRAL_MILESTONE_TARGET
               ? '1-Month Milestone unlocked! (+5 bonus days credited automatically)'
               : `${REFERRAL_MILESTONE_TARGET - milestoneProgress} more qualified friend${REFERRAL_MILESTONE_TARGET - milestoneProgress === 1 ? '' : 's'} to trigger the +5d bonus (30d total)!`}
@@ -379,7 +379,7 @@ export function ReferEarnScreen({
               className="h-full rounded-full bg-emerald-500"
             />
           </div>
-          <p className="text-[11px] text-[var(--rk-muted)] leading-snug">
+          <p className="text-xs text-[var(--rk-muted)] leading-snug">
             {convertedCount > 0
               ? `Plus ${convertedCount * 30} bonus days from friend Pass upgrades (no cap!).`
               : 'Signup rewards cap at 60 days; +30d Pass upgrade bonuses have NO cap.'}
@@ -390,7 +390,7 @@ export function ReferEarnScreen({
       {/* Referred Friends Tracker */}
       <m.section variants={BENTO_ITEM} className="rk-surface p-4 sm:p-5 rounded-[22px] space-y-3" aria-label="Referred friends list">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="font-display text-sm sm:text-base font-extrabold text-[var(--rk-ink)] inline-flex items-center gap-2">
+          <h2 className="font-display text-sm sm:text-base font-extrabold text-[var(--rk-ink)] inline-flex items-center gap-2 min-w-0">
             <Users size={15} className="text-[var(--rk-accent)]" />
             <span>Your Referred Squad ({referrals.length})</span>
           </h2>
@@ -398,7 +398,7 @@ export function ReferEarnScreen({
             <button
               type="button"
               onClick={() => { playTick(); onOpenPass(); }}
-              className="text-[11px] font-extrabold text-[var(--rk-accent-ink)] hover:underline"
+              className="text-xs font-extrabold text-[var(--rk-accent-ink)] hover:underline inline-flex items-center shrink-0 whitespace-nowrap"
             >
               View Pass →
             </button>
@@ -412,7 +412,7 @@ export function ReferEarnScreen({
         ) : referrals.length === 0 ? (
           <div className="rk-inset rounded-2xl p-5 text-center space-y-1.5">
             <p className="text-xs font-extrabold text-[var(--rk-ink)]">No friends joined yet</p>
-            <p className="text-[11px] text-[var(--rk-muted)] max-w-sm mx-auto">
+            <p className="text-xs text-[var(--rk-muted)] max-w-sm mx-auto">
               Share your link in your AAI ATC / AFCAT / CDS / NDA WhatsApp or Telegram study group. As soon as a friend completes 1 chapter test or PYQ, your +5 days Pro unlocks instantly!
             </p>
           </div>
@@ -429,11 +429,11 @@ export function ReferEarnScreen({
                     <p className="text-xs sm:text-sm font-extrabold text-[var(--rk-ink)] truncate">
                       {ref.masked_name || 'Aspirant'}
                     </p>
-                    <p className="text-[11px] font-mono-num text-[var(--rk-muted)] truncate">
+                    <p className="text-xs font-mono-num text-[var(--rk-muted)] truncate">
                       {ref.masked_email || 'st***@rankvolt.in'} · Joined {fmtShortDate(ref.created_at)}
                     </p>
                   </div>
-                  <span className={`px-2.5 py-1 rounded-full text-[10.5px] font-extrabold inline-flex items-center gap-1 shrink-0 ${badge.cls}`}>
+                  <span className={`px-2.5 py-1 rounded-full text-xs font-extrabold inline-flex items-center gap-1 shrink-0 ${badge.cls}`}>
                     {ref.status === 'signed_up' ? <Clock size={11} /> : <CheckCircle2 size={11} />}
                     <span>{badge.label}</span>
                   </span>

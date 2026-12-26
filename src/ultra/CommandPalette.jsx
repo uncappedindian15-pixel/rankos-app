@@ -220,7 +220,7 @@ export function UltraCommandPalette({
                 <button
                   type="button"
                   onClick={() => setQ('')}
-                  className="text-[11px] font-bold text-[var(--rk-muted)] hover:text-[var(--rk-ink)] px-2 py-1 rounded-md"
+                  className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-muted)] hover:text-[var(--rk-ink)] px-2 py-1 rounded-md"
                 >
                   Clear
                 </button>
@@ -229,14 +229,14 @@ export function UltraCommandPalette({
                 type="button"
                 onClick={onClose}
                 aria-label="Close Command Palette"
-                className="rk-btn-secondary w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+                className="rk-btn-secondary w-11 h-11 rounded-full flex items-center justify-center shrink-0"
               >
                 <X size={14} />
               </button>
             </div>
 
             {/* Section Caption */}
-            <div className="px-4 pt-2.5 pb-1 flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)]">
+            <div className="px-4 pt-2.5 pb-1 flex items-center justify-between text-[var(--rk-type-xs)] font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)]">
               <span>{q.trim() ? `Results (${results.length})` : 'Quick Launch & Live Exams'}</span>
               <span className="font-mono-num">{targetExam?.short || 'RANKVOLT'}</span>
             </div>
@@ -292,11 +292,11 @@ export function UltraCommandPalette({
                         </span>
                         <div className="min-w-0">
                           <p className="text-xs sm:text-[13px] font-bold text-[var(--rk-ink)] truncate">{item.title}</p>
-                          <p className="text-[11px] text-[var(--rk-muted)] truncate">{item.sub}</p>
+                          <p className="text-[var(--rk-type-xs)] text-[var(--rk-muted)] truncate">{item.sub}</p>
                         </div>
                       </div>
                       <div className="relative z-10 flex items-center gap-2 shrink-0">
-                        <span className="rk-pill-accent text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
+                        <span className="rk-pill-accent text-[var(--rk-type-xs)] font-extrabold px-2.5 py-0.5 rounded-full">
                           {item.kind}
                         </span>
                         {active && (
@@ -310,22 +310,22 @@ export function UltraCommandPalette({
             </div>
 
             {/* Bottom Keyboard Shortcut Legend */}
-            <div className="hidden sm:flex px-4 py-2.5 border-t border-[var(--rk-border)] items-center justify-between text-[11px] text-[var(--rk-muted)] bg-[var(--rk-surface-2)]/60">
+            <div className="hidden sm:flex px-4 py-2.5 border-t border-[var(--rk-border)] items-center justify-between text-[var(--rk-type-xs)] text-[var(--rk-muted)] bg-[var(--rk-surface-2)]/60">
               <div className="flex items-center gap-3">
                 <span className="flex items-center gap-1">
-                  <kbd className="px-1.5 py-0.5 rounded border border-[var(--rk-border-strong)] bg-[var(--rk-surface-1)] font-mono-num text-[10px]">↑↓</kbd>
+                  <kbd className="px-1.5 py-0.5 rounded border border-[var(--rk-border-strong)] bg-[var(--rk-surface-1)] font-mono-num text-[var(--rk-type-xs)]">↑↓</kbd>
                   <span>Navigate</span>
                 </span>
                 <span className="flex items-center gap-1">
-                  <kbd className="px-1.5 py-0.5 rounded border border-[var(--rk-border-strong)] bg-[var(--rk-surface-1)] font-mono-num text-[10px] inline-flex items-center"><CornerDownLeft size={10} /></kbd>
+                  <kbd className="px-1.5 py-0.5 rounded border border-[var(--rk-border-strong)] bg-[var(--rk-surface-1)] font-mono-num text-[var(--rk-type-xs)] inline-flex items-center"><CornerDownLeft size={10} /></kbd>
                   <span>Open</span>
                 </span>
                 <span className="flex items-center gap-1">
-                  <kbd className="px-1.5 py-0.5 rounded border border-[var(--rk-border-strong)] bg-[var(--rk-surface-1)] font-mono-num text-[10px]">Esc</kbd>
+                  <kbd className="px-1.5 py-0.5 rounded border border-[var(--rk-border-strong)] bg-[var(--rk-surface-1)] font-mono-num text-[var(--rk-type-xs)]">Esc</kbd>
                   <span>Close</span>
                 </span>
               </div>
-              <span className="font-mono-num text-[10px] font-bold">RANKVOLT SPOTLIGHT</span>
+              <span className="font-mono-num text-[var(--rk-type-xs)] font-bold">RANKVOLT SPOTLIGHT</span>
             </div>
           </m.div>
         </m.div>

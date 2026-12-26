@@ -93,7 +93,7 @@ export function DeckStudio({ showToast, validExamIds = [] }) {
     <div className="space-y-5">
       <div className="rk-surface p-5 space-y-4">
         <label className="block text-xs font-extrabold">Target Exam<select aria-label="Target Exam" value={examId} onChange={(e) => setExamId(e.target.value)} className="rk-input mt-1 w-full rounded-xl px-3 py-2">{EXAMS.map((exam) => <option key={exam.id} value={exam.id}>{exam.name}</option>)}</select></label>
-        <p className="text-[10px] font-bold text-[var(--rk-muted)]">{(SYLLABUS_SUMMARY[examId]?.subjects || []).map((subject) => subject.name).join(' · ')}</p>
+        <p className="text-xs font-bold text-[var(--rk-muted)]">{(SYLLABUS_SUMMARY[examId]?.subjects || []).map((subject) => subject.name).join(' · ')}</p>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-base font-extrabold flex items-center gap-2">
             <Layers size={17} aria-hidden="true" /> Flashcard Deck Deployer
@@ -101,7 +101,7 @@ export function DeckStudio({ showToast, validExamIds = [] }) {
           <button
             type="button"
             onClick={async () => { playTick(); const sample = JSON.parse(templateToString('deck')); const subject = SYLLABUS_SUMMARY[examId]?.subjects?.[0]?.name || 'General'; sample.exam_id = examId; sample.subject = subject; sample.chapter = `${examId}-${subject.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-1`; const ok = await copySafe(JSON.stringify(sample, null, 2)); showToast?.(ok ? 'Exam-specific sample deck JSON copied' : 'Copy failed — select manually', ok ? 'success' : 'error'); }}
-            className="rk-btn-secondary rk-press rk-focus-ring min-h-[40px] px-3.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5"
+            className="rk-btn-secondary rk-press rk-focus-ring min-h-[44px] px-3.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5"
           >
             <Copy size={13} aria-hidden="true" /> Copy Sample JSON Template
           </button>
@@ -124,7 +124,7 @@ export function DeckStudio({ showToast, validExamIds = [] }) {
           />
           <span className="flex flex-col items-center gap-1 text-xs font-bold">
             <span className="flex items-center gap-2"><Upload size={15} aria-hidden="true" /> Drop deck JSON here or click to browse</span>
-            <span className="text-[11px] font-semibold text-[var(--rk-muted)]">flashcard_decks · formula / vocab / gk categories</span>
+            <span className="text-xs font-semibold text-[var(--rk-muted)]">flashcard_decks · formula / vocab / gk categories</span>
           </span>
         </label>
 
@@ -151,10 +151,10 @@ export function DeckStudio({ showToast, validExamIds = [] }) {
               <div key={`${d.exam_id}-${d.slug}`} className="rk-inset rounded-2xl p-3.5 space-y-1.5">
                 <p className="text-xs font-extrabold flex items-center gap-2 flex-wrap">
                   {d.title}
-                  <span className="rk-chip-soft" style={{ minHeight: 24, fontSize: 10 }}>{d.exam_id}</span>
-                  <span className="rk-chip-soft" data-active={d.is_free === true ? 'true' : undefined} style={{ minHeight: 24, fontSize: 10 }}>{d.is_free ? 'FREE' : 'PRO'}</span>
+                  <span className="rk-chip-soft" style={{ minHeight: 24, fontSize: 12 }}>{d.exam_id}</span>
+                  <span className="rk-chip-soft" data-active={d.is_free === true ? 'true' : undefined} style={{ minHeight: 24, fontSize: 12 }}>{d.is_free ? 'FREE' : 'PRO'}</span>
                 </p>
-                <p className="text-[11px] font-semibold text-[var(--rk-muted)]">{d.cards.length} cards · {d.category || 'formula'} · first: {typeof d.cards[0].front === 'string' ? d.cards[0].front : d.cards[0].front?.en}</p>
+                <p className="text-xs font-semibold text-[var(--rk-muted)]">{d.cards.length} cards · {d.category || 'formula'} · first: {typeof d.cards[0].front === 'string' ? d.cards[0].front : d.cards[0].front?.en}</p>
               </div>
             ))}
           </div>
@@ -185,7 +185,7 @@ export function DeckStudio({ showToast, validExamIds = [] }) {
               <div key={deck.id} className="rk-inset rounded-2xl p-3.5 flex flex-wrap items-center gap-2.5">
                 <div className="flex-1 min-w-[160px]">
                   <p className="text-sm font-extrabold break-words">{deck.title}</p>
-                  <p className="text-[11px] font-bold text-[var(--rk-muted)]">
+                  <p className="text-xs font-bold text-[var(--rk-muted)]">
                     {deck.exam_id} · {deck.cards?.length || 0} cards · v{deck.version || 1}{deck.is_free ? ' · FREE' : ' · PRO'}
                   </p>
                 </div>
@@ -193,7 +193,7 @@ export function DeckStudio({ showToast, validExamIds = [] }) {
                   type="button"
                   onClick={() => { void toggle(deck, 'published', deck.is_published === false); }}
                   aria-pressed={deck.is_published !== false}
-                  className={`rk-focus-ring min-h-[40px] px-3 rounded-full text-[11px] font-extrabold inline-flex items-center gap-1.5 ${deck.is_published !== false ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
+                  className={`rk-focus-ring min-h-[44px] px-3 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 ${deck.is_published !== false ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
                 >
                   {deck.is_published !== false ? <Eye size={13} /> : <EyeOff size={13} />} {deck.is_published !== false ? 'Published' : 'Draft'}
                 </button>
@@ -201,7 +201,7 @@ export function DeckStudio({ showToast, validExamIds = [] }) {
                   type="button"
                   onClick={() => { void toggle(deck, 'free', deck.is_free !== true); }}
                   aria-pressed={deck.is_free === true}
-                  className="rk-btn-secondary rk-focus-ring min-h-[40px] px-3 rounded-full text-[11px] font-extrabold inline-flex items-center gap-1.5"
+                  className="rk-btn-secondary rk-focus-ring min-h-[44px] px-3 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5"
                 >
                   <Lock size={12} aria-hidden="true" /> {deck.is_free ? 'Free' : 'Pro'}
                 </button>
@@ -209,7 +209,7 @@ export function DeckStudio({ showToast, validExamIds = [] }) {
                   <button
                     type="button"
                     onClick={() => { void confirmDelete(deck); }}
-                    className="rk-focus-ring min-h-[40px] px-3.5 rounded-full text-[11px] font-extrabold text-white"
+                    className="rk-focus-ring min-h-[44px] px-3.5 rounded-full text-xs font-extrabold text-white"
                     style={{ background: 'var(--rk-danger)' }}
                   >
                     Confirm delete
@@ -219,7 +219,7 @@ export function DeckStudio({ showToast, validExamIds = [] }) {
                     type="button"
                     onClick={() => { playTick(); setConfirmDeleteId(deck.id); }}
                     aria-label={`Delete deck ${deck.title}`}
-                    className="rk-btn-secondary rk-focus-ring min-h-[40px] w-10 rounded-full flex items-center justify-center text-[var(--rk-danger)]"
+                    className="rk-btn-secondary rk-focus-ring min-h-[44px] w-11 rounded-full flex items-center justify-center text-[var(--rk-danger)]"
                   >
                     <Trash2 size={15} />
                   </button>

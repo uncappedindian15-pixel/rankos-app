@@ -96,7 +96,7 @@ export function LegalPage({ initialDoc = 'privacy', isDark = false, onBackHome }
           <button
             type="button"
             onClick={() => { playTick(); onBackHome?.(); }}
-            className="rk-btn-secondary min-h-[40px] px-3.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0"
+            className="rk-btn-secondary min-h-[44px] px-3.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0"
           >
             <ArrowLeft size={14} /> <span>RankVolt Home</span>
           </button>
@@ -112,7 +112,7 @@ export function LegalPage({ initialDoc = 'privacy', isDark = false, onBackHome }
 
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6 pb-16">
         <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="space-y-3">
-          <span className="rk-pill-gold inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-[0.16em]">
+          <span className="rk-pill-gold inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-extrabold uppercase tracking-[0.16em]">
             <ShieldCheck size={12} /> Legal · RankVolt
           </span>
           <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--rk-ink)] leading-[1.08]">
@@ -160,7 +160,7 @@ export function LegalPage({ initialDoc = 'privacy', isDark = false, onBackHome }
 
         <footer className="pt-2">
           <PublicFooterLinks />
-          <p className="text-center text-[11px] text-[var(--rk-muted)] mt-3">© {new Date().getFullYear()} RankVolt · rankvolt.in</p>
+          <p className="text-center text-[12px] text-[var(--rk-muted)] mt-3">© {new Date().getFullYear()} RankVolt · rankvolt.in</p>
         </footer>
       </main>
     </div>

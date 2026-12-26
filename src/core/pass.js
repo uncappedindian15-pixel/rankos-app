@@ -43,6 +43,11 @@ function chapterNumberOf(item, context = {}) {
 }
 
 /** Content-specific starter access; an explicit Admin is_free boolean wins. */
+/** Only write an access flag when the caller actually supplied one. */
+export function optionalFreeFlag(value) {
+  return typeof value === 'boolean' ? { is_free: value } : {};
+}
+
 export function isContentFree(item, context = {}) {
   if (!item || typeof item !== 'object') return false;
   if (typeof item.is_free === 'boolean') return item.is_free;
@@ -109,13 +114,40 @@ export function subscriptionState(subscription, nowMs = Date.now()) {
 }
 
 /**
+ * Pick the subscription that actually grants a Pass out of a user's rows.
+ *
+ * The old client read `.order('created_at', desc).limit(1)` — the NEWEST row.
+ * A newer revoked/expired row (revoke → re-grant, refund, admin action) then
+ * shadowed an older still-valid row, so a paid student lost the Pass on the
+ * next refresh. Prefer the longest still-valid active row, then the newest row
+ * (so the UI can honestly say "expired").
+ */
+export function pickBestSubscription(rows, nowMs = Date.now()) {
+  const list = Array.isArray(rows) ? rows.filter((row) => row && typeof row === 'object') : [];
+  if (list.length === 0) return null;
+  const endMs = (row) => {
+    const parsed = Date.parse(row.ends_at || row.endsAt || '');
+    return Number.isFinite(parsed) ? parsed : -Infinity;
+  };
+  const createdMs = (row) => {
+    const parsed = Date.parse(row.created_at || row.createdAt || '');
+    return Number.isFinite(parsed) ? parsed : -Infinity;
+  };
+  const valid = list
+    .filter((row) => row.status === 'active' && endMs(row) > nowMs)
+    .sort((a, b) => endMs(b) - endMs(a));
+  if (valid.length > 0) return valid[0];
+  return [...list].sort((a, b) => createdMs(b) - createdMs(a))[0];
+}
+
+/**
  * Resolve whether a piece of content opens for a user.
  * → { unlocked, reason: 'owner'|'beta'|'free'|'pass'|'locked' }
  */
-export function resolveAccess({ mode = 'free_beta', isOwner = false, test = null, subscription = null, nowMs = Date.now() } = {}) {
+export function resolveAccess({ mode = 'free_beta', isOwner = false, test = null, subscription = null, context = {}, nowMs = Date.now() } = {}) {
   if (isOwner) return { unlocked: true, reason: 'owner' };
   if (normalizeMode(mode) === 'free_beta') return { unlocked: true, reason: 'beta' };
-  if (isContentFree(test)) return { unlocked: true, reason: 'free' };
+  if (isContentFree(test, context)) return { unlocked: true, reason: 'free' };
   if (subscriptionState(subscription, nowMs).status === 'active') return { unlocked: true, reason: 'pass' };
   return { unlocked: false, reason: 'locked' };
 }

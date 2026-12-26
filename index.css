@@ -9,7 +9,8 @@
    Zero muddy orange. Pure Swiss/Apple Titanium engineering.
    ================================================================ */
 
-:root {
+:root,
+[data-theme="light"] {
   /* Typography */
   --rk-font-sans: 'Plus Jakarta Sans', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
   --rk-font-display: 'Space Grotesk', 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
@@ -25,7 +26,8 @@
   --rk-sp-6: 24px;
   --rk-sp-8: 32px;
 
-  /* Three Radii */
+  /* Three Radii + inline badge radius */
+  --rk-r-xs: 4px;
   --rk-r-sm: 12px;
   --rk-r-md: 20px;
   --rk-r-lg: 28px;
@@ -49,13 +51,13 @@
   --rk-ink-2: #1E2B45;
   --rk-muted: #5A657A;
 
-  /* Primary Action: Obsidian Sapphire (#0B1221) */
-  --rk-action: #0B1221;
-  --rk-action-hover: #182745;
-  --rk-action-text: #FFFFFF;
-  --rk-action-ink: #0B1221;
-  --rk-action-soft: rgba(37, 87, 245, 0.09);
-  --rk-action-border: rgba(37, 87, 245, 0.28);
+  /* Primary Action: rich gold with deep ink (AA in both rest and hover). */
+  --rk-action: #A6792A;
+  --rk-action-hover: #D6A84E;
+  --rk-action-text: #06070B;
+  --rk-action-ink: #7A5612;
+  --rk-action-soft: rgba(167, 121, 42, 0.12);
+  --rk-action-border: rgba(167, 121, 42, 0.34);
 
   /* Signature Electric Accent: Royal Cobalt Sapphire (#2557F5) */
   --rk-accent: #2557F5;
@@ -63,12 +65,13 @@
   --rk-accent-soft: rgba(37, 87, 245, 0.10);
   --rk-accent-border: rgba(37, 87, 245, 0.28);
 
-  /* Achievement Accent: Brushed Champagne Gold (#B88830) */
-  --rk-gold: #B88830;
+  /* Achievement Accent: rich gold; use gold-ink for small text. */
+  --rk-gold: #A6792A;
   --rk-gold-bright: #D6A84E;
   --rk-gold-ink: #7A5612;
+  --rk-gold-cta-ink: #06070B;
   --rk-gold-soft: #FBF4E2;
-  --rk-gold-border: rgba(184, 136, 48, 0.34);
+  --rk-gold-border: rgba(167, 121, 42, 0.38);
 
   /* Semantic Status (WCAG AA) */
   --rk-success: #0C9468;
@@ -138,6 +141,7 @@
   --rk-gold: #E6BE73;
   --rk-gold-bright: #FAEAAC;
   --rk-gold-ink: #F8E2A8;
+  --rk-gold-cta-ink: #06070B;
   --rk-gold-soft: rgba(230, 190, 115, 0.13);
   --rk-gold-border: rgba(230, 190, 115, 0.34);
 
@@ -178,7 +182,9 @@
 /* ================================================================
    SIGNATURE ACCENT SKIN (Zero Orange · Locked Royal Sapphire & Champagne Gold)
    ================================================================ */
-:root {
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
   --rk-terracotta: var(--rk-accent);
   --rk-terracotta-deep: var(--rk-accent-deep);
   --rk-terracotta-soft: var(--rk-accent-soft);
@@ -196,6 +202,10 @@ html, body {
   font-family: var(--rk-font-sans);
   font-size: 16px;
   line-height: 1.55;
+  /* Mobile browsers must not inflate our audited type ramp (Android text
+     autosizing / iOS text-size adjust both ignore the design system). */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
@@ -318,6 +328,18 @@ html, body {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* Dense uppercase micro-label (1.6 density pass).
+   Perceived size on a 360px phone comes from case + tracking + weight, not the
+   pixel value alone: 12px extrabold uppercase with 0.10em tracking read as a
+   headline. 11px / 600 / tight tracking reads like a label again. */
+.rk-micro {
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
@@ -898,7 +920,7 @@ html, body {
 }
 
 /* ================================================================
-   BUTTONS & INPUTS (OBSIDIAN SAPPHIRE IN LIGHT | CHAMPAGNE GOLD IN DARK)
+   BUTTONS & INPUTS (RICH GOLD IN LIGHT | CHAMPAGNE GOLD IN DARK)
    ================================================================ */
 .rk-btn-primary,
 .btn-liquid-blue {
@@ -1329,4 +1351,144 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
   .rankvolt-root[data-theme="dark"]::before {
     display: none;
   }
+}
+
+/* ================================================================
+   ADMIN + GROWTH CONTROL GEOMETRY
+   Dense admin tables and growth cards still need the same 44px touch
+   target as every other surface. Keep these rules scoped so compact
+   badges, decorative icons, and non-interactive content are untouched.
+   ================================================================ */
+.rv-admin-studio button,
+.rv-admin-studio select,
+.rv-admin-studio textarea,
+.rv-admin-studio input:not([type="checkbox"]):not([type="file"]),
+.rv-admin-studio label.rk-btn-secondary,
+.rk-growth-screen button,
+.rk-growth-screen a,
+.rk-growth-screen input,
+.rk-growth-screen select,
+.rk-growth-screen textarea {
+  min-height: 44px;
+}
+
+.rv-admin-studio button,
+.rk-growth-screen button,
+.rk-growth-screen a {
+  min-width: 44px;
+}
+
+/* ================================================================
+   CRAFT PASS 1 — 2026-12-26
+   Small, global, token-only refinements that make every screen feel
+   calmer and faster without touching individual components:
+   1. Modern text wrapping (headings balance, paragraphs avoid orphans).
+   2. Native-app feel: no 300ms tap delay, no sticky hover on touch,
+      no accidental text selection while tapping controls.
+   3. Scrollbars and selection coloured from theme tokens.
+   4. Accessible focus that survives any background (and never shows
+      on mouse click).
+   5. Reduced-transparency and higher-contrast user settings honoured.
+   6. iOS never zooms the page when a field is focused (>=16px fields).
+   ================================================================ */
+
+/* 1. Typography wrapping */
+.rankvolt-root h1,
+.rankvolt-root h2,
+.rankvolt-root h3,
+.rk-display-lg,
+.rk-display-md,
+.rk-display-sm { text-wrap: balance; }
+
+.rankvolt-root p,
+.rankvolt-root li,
+.rk-body,
+.rk-body-lg,
+.rk-caption { text-wrap: pretty; }
+
+/* 2. Native-app interaction feel */
+.rankvolt-root button,
+.rankvolt-root a,
+.rankvolt-root [role="button"],
+.rankvolt-root [role="tab"] {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.rankvolt-root input,
+.rankvolt-root textarea { -webkit-user-select: text; user-select: text; }
+
+@media (hover: none) {
+  /* Touch devices: hover styles stick after a tap. Keep geometry still. */
+  .rankvolt-root .rk-surface:hover,
+  .rankvolt-root .rk-bento-card:hover,
+  .rankvolt-root .rk-acrylic-block:hover { transform: none; }
+}
+
+/* 3. Theme-aware scrollbar + selection */
+.rankvolt-root ::selection {
+  background: var(--rk-accent-soft);
+  color: var(--rk-ink);
+}
+.rankvolt-root * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--rk-border-strong) transparent;
+}
+.rankvolt-root *::-webkit-scrollbar { width: 8px; height: 8px; }
+.rankvolt-root *::-webkit-scrollbar-thumb {
+  background: var(--rk-border-strong);
+  border-radius: 9999px;
+}
+.rankvolt-root *::-webkit-scrollbar-thumb:hover { background: var(--rk-muted); }
+.rankvolt-root *::-webkit-scrollbar-track { background: transparent; }
+
+/* 4. One focus ring everywhere (keyboard only) */
+.rankvolt-root :where(button, a, [role="button"], [role="tab"], [tabindex], input, select, textarea):focus-visible {
+  outline: 2px solid var(--rk-accent);
+  outline-offset: 2px;
+  border-radius: max(var(--rk-r-xs), inherit);
+}
+.rankvolt-root :where(button, a, [role="button"], [role="tab"]):focus:not(:focus-visible) { outline: none; }
+
+/* 5. Respect the OS "reduce transparency" and "increase contrast" settings */
+@media (prefers-reduced-transparency: reduce) {
+  .rankvolt-root .rk-glass-dock,
+  .rankvolt-root .rk-glass-hero,
+  .rankvolt-root .rk-glass-modal,
+  .rankvolt-root .login-glass-card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background-color: var(--rk-surface-1) !important;
+  }
+}
+@media (prefers-contrast: more) {
+  .rankvolt-root {
+    --rk-border: rgba(11, 18, 33, 0.28);
+    --rk-border-strong: rgba(11, 18, 33, 0.55);
+  }
+  .rankvolt-root[data-theme="dark"] {
+    --rk-border: rgba(230, 190, 115, 0.38);
+    --rk-border-strong: rgba(230, 190, 115, 0.62);
+  }
+}
+
+/* 6. iOS focus-zoom guard: 16px fields, geometry untouched.
+   Scoped to iOS on purpose — only Safari zooms the page on focus. Applying the
+   16px floor on Android forced every search field, select and target input to
+   render at 16px inside 11–13px rows, which is what made whole screens look
+   "bada bada" on the owner's phone. */
+@supports (-webkit-touch-callout: none) {
+  @media (pointer: coarse) {
+    .rankvolt-root input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    .rankvolt-root textarea,
+    .rankvolt-root select {
+      font-size: max(16px, 1em);
+    }
+  }
+}
+
+/* Admin tab pills: keep the 44px touch rule for controls, but the horizontal
+   tab strip is a chip row — 40px keeps it dense on a 360px phone. */
+.rv-admin-tabs button {
+  min-height: 40px;
 }

@@ -157,7 +157,7 @@ function TestCard({
             type="button"
             whileTap={{ scale: 0.97 }}
             onClick={() => { playChime(); onStart?.(test, 'timed'); }}
-            className="flex-1 min-h-[42px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 px-4 shadow-md"
+            className="flex-1 min-h-[44px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 px-4 shadow-md"
             style={{
               background: 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)',
               color: '#07090F',
@@ -173,7 +173,7 @@ function TestCard({
                 type="button"
                 whileTap={{ scale: 0.97 }}
                 onClick={() => { playTick(); onStart?.(test, 'practice'); }}
-                className="rk-btn-secondary flex-1 min-h-[42px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 px-3"
+                className="rk-btn-secondary flex-1 min-h-[44px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 px-3"
               >
                 <BookOpen size={14} aria-hidden="true" /> Practice
               </m.button>
@@ -183,7 +183,7 @@ function TestCard({
                 type="button"
                 whileTap={{ scale: 0.97 }}
                 onClick={() => { playTick(); onStart?.(test, 'timed'); }}
-                className="rk-btn-primary flex-1 min-h-[42px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 px-3"
+                className="rk-btn-primary flex-1 min-h-[44px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 px-3"
               >
                 <Play size={14} aria-hidden="true" /> Timed CBT
               </m.button>
@@ -220,6 +220,7 @@ export function ExamWorkspace({
   catalogEmpty = false,
   isOwner = false,
   hasPass = false,
+  cacheAccountKey = '',
   passSettings,
   contentLang = 'en',
   onOpenPass,
@@ -277,18 +278,20 @@ export function ExamWorkspace({
     else if (p === 'blocks') setSelectedChapter(null);
   }, [externalJump, exam?.id, papers]);
 
+  const deckAccessKey = hasPass ? 'pass' : 'free';
+
   useEffect(() => {
     if (!exam?.id) return;
     let alive = true;
     setDecksLoading(true);
     Promise.race([
-      fetchDecks(exam.id),
+      fetchDecks(exam.id, deckAccessKey, cacheAccountKey),
       new Promise((resolve) => { window.setTimeout(() => resolve([]), 8000); }),
     ])
       .then((list) => { if (alive) { setDecks(Array.isArray(list) ? list : []); setDecksLoading(false); } })
       .catch(() => { if (alive) { setDecks([]); setDecksLoading(false); } });
     return () => { alive = false; };
-  }, [exam?.id]);
+  }, [exam?.id, deckAccessKey, cacheAccountKey]);
 
   const activePaper = useMemo(
     () => papers.find((p) => p.id === paperId) || papers[0] || null,
@@ -388,7 +391,7 @@ export function ExamWorkspace({
             type="button"
             onClick={() => { playTick(); onBack?.(); }}
             aria-label="Back to Home"
-            className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-white/10 text-white border border-white/15 hover:bg-white/15 transition-colors"
+            className="w-11 h-11 rounded-full flex items-center justify-center shrink-0 bg-white/10 text-white border border-white/15 hover:bg-white/15 transition-colors"
           >
             <ChevronLeft size={19} aria-hidden="true" />
           </button>
@@ -426,6 +429,7 @@ export function ExamWorkspace({
             percentage={masteryPct}
             size={62}
             strokeWidth={5}
+            isDark
             label=""
           />
         </div>
@@ -439,7 +443,7 @@ export function ExamWorkspace({
             <button
               type="button"
               onClick={() => { playChime(); onOpenPass(); }}
-              className="min-h-[34px] px-3.5 rounded-full text-[11px] font-extrabold inline-flex items-center gap-1.5 shrink-0 shadow-md"
+              className="min-h-[44px] px-3.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 shadow-md"
               style={{
                 background: 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)',
                 color: '#07090F',
@@ -469,7 +473,7 @@ export function ExamWorkspace({
                 role="tab"
                 aria-selected={active}
                 onClick={() => { playTick(); setPaperId(p.id); setSelectedSubject(null); setSelectedChapter(null); }}
-                className={`min-h-[40px] px-4 rounded-full text-xs font-extrabold transition-all border ${
+                className={`min-h-[44px] px-4 rounded-full text-xs font-extrabold transition-all border ${
                   active
                     ? 'rk-btn-primary border-transparent'
                     : 'bg-[var(--rk-surface-1)] text-[var(--rk-ink-2)] border-[var(--rk-border-strong)] hover:border-[var(--rk-accent)]'
@@ -711,7 +715,7 @@ function BlocksPillar({
             type="button"
             onClick={() => { playTick(); setSelectedChapter(null); }}
             aria-label="Back to chapters"
-            className="w-10 h-10 rounded-full rk-btn-secondary flex items-center justify-center shrink-0"
+            className="w-11 h-11 rounded-full rk-btn-secondary flex items-center justify-center shrink-0"
           >
             <ChevronLeft size={18} aria-hidden="true" />
           </button>
@@ -887,7 +891,7 @@ function BlocksPillar({
                 role="tab"
                 aria-selected={active}
                 onClick={() => { playTick(); setSelectedSubject(sub); setSearchQuery(''); }}
-                className={`min-h-[38px] px-4 rounded-full text-xs font-extrabold border transition-all ${
+                className={`min-h-[44px] px-4 rounded-full text-xs font-extrabold border transition-all ${
                   contentLang === 'hi' ? 'font-hi' : ''
                 } ${
                   active
@@ -911,7 +915,7 @@ function BlocksPillar({
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder={`Search ${chapters.length} chapters in ${localizeSubject(activeSubject, contentLang) || exam.name}…`}
           aria-label="Search chapters"
-          className="w-full bg-transparent text-xs sm:text-sm font-semibold outline-none text-[var(--rk-ink)] placeholder:text-[var(--rk-muted)]"
+          className="w-full min-h-[44px] bg-transparent text-xs sm:text-sm font-semibold outline-none text-[var(--rk-ink)] placeholder:text-[var(--rk-muted)]"
         />
       </label>
 
@@ -1063,7 +1067,7 @@ function PyqVault({
             role="tab"
             aria-selected={subTab === 'full'}
             onClick={() => { playTick(); setSubTab('full'); }}
-            className={`min-h-[38px] px-4 rounded-full text-xs font-extrabold border transition-all ${
+            className={`min-h-[44px] px-4 rounded-full text-xs font-extrabold border transition-all ${
               subTab === 'full'
                 ? 'rk-btn-primary border-transparent'
                 : 'bg-[var(--rk-surface-1)] text-[var(--rk-ink-2)] border-[var(--rk-border-strong)]'
@@ -1076,7 +1080,7 @@ function PyqVault({
             role="tab"
             aria-selected={subTab === 'subject'}
             onClick={() => { playTick(); setSubTab('subject'); }}
-            className={`min-h-[38px] px-4 rounded-full text-xs font-extrabold border transition-all ${
+            className={`min-h-[44px] px-4 rounded-full text-xs font-extrabold border transition-all ${
               subTab === 'subject'
                 ? 'rk-btn-primary border-transparent'
                 : 'bg-[var(--rk-surface-1)] text-[var(--rk-ink-2)] border-[var(--rk-border-strong)]'
@@ -1237,7 +1241,7 @@ function NotesPillar({
             type="button"
             onClick={() => { playTick(); setActiveNoteId?.(null); }}
             aria-label="Back to notes list"
-            className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-white/10 text-white border border-white/15 hover:bg-white/15"
+            className="w-11 h-11 rounded-full flex items-center justify-center shrink-0 bg-white/10 text-white border border-white/15 hover:bg-white/15"
           >
             <ChevronLeft size={18} aria-hidden="true" />
           </button>
@@ -1256,7 +1260,7 @@ function NotesPillar({
               type="button"
               onClick={() => { playTick(); setReaderLang((l) => (l === 'hi' ? 'en' : 'hi')); }}
               aria-label="Toggle note language"
-              className="h-9 px-3 rounded-full text-[11px] font-extrabold bg-white/10 text-[#FAEAAC] border border-[#E6BE73]/35 hover:bg-white/15"
+              className="h-11 min-w-[44px] px-3 rounded-full text-xs font-extrabold bg-white/10 text-[#FAEAAC] border border-[#E6BE73]/35 hover:bg-white/15"
             >
               {readerLang === 'hi' ? 'EN' : 'हिंदी'}
             </button>
@@ -1264,7 +1268,7 @@ function NotesPillar({
               type="button"
               onClick={() => { playTick(); setHideTricks((v) => !v); }}
               aria-label={hideTricks ? 'Show memory tricks' : 'Hide memory tricks for active recall'}
-              className="w-9 h-9 rounded-full flex items-center justify-center bg-white/10 text-white border border-white/15 hover:bg-white/15"
+              className="w-11 h-11 rounded-full flex items-center justify-center bg-white/10 text-white border border-white/15 hover:bg-white/15"
             >
               {hideTricks ? <Eye size={16} /> : <EyeOff size={16} />}
             </button>
@@ -1272,7 +1276,7 @@ function NotesPillar({
               type="button"
               onClick={() => { playTick(); onToggleBookmark?.(activeNote.id); }}
               aria-label={bookmarked ? 'Remove bookmark' : 'Bookmark note'}
-              className={`w-9 h-9 rounded-full flex items-center justify-center border ${
+              className={`w-11 h-11 rounded-full flex items-center justify-center border ${
                 bookmarked ? 'bg-[#E6BE73] text-[#07090F] border-[#E6BE73]' : 'bg-white/10 text-white border-white/15'
               }`}
             >
@@ -1326,7 +1330,7 @@ function NotesPillar({
                 key={s}
                 type="button"
                 onClick={() => { playTick(); setSubject(s); }}
-                className={`min-h-[38px] px-4 rounded-full text-xs font-extrabold border transition-all ${
+                className={`min-h-[44px] px-4 rounded-full text-xs font-extrabold border transition-all ${
                   contentLang === 'hi' ? 'font-hi' : ''
                 } ${
                   active
@@ -1473,7 +1477,7 @@ function FlashcardsPillar({
             type="button"
             onClick={() => { playTick(); setActiveDeckId(null); setIndex(0); setFlipped(false); }}
             aria-label="Back to flashcard decks"
-            className="w-10 h-10 rounded-full rk-btn-secondary flex items-center justify-center shrink-0"
+            className="w-11 h-11 rounded-full rk-btn-secondary flex items-center justify-center shrink-0"
           >
             <ChevronLeft size={18} aria-hidden="true" />
           </button>
@@ -1488,7 +1492,7 @@ function FlashcardsPillar({
           <button
             type="button"
             onClick={() => { playTick(); setCardLang((l) => (l === 'hi' ? 'en' : 'hi')); }}
-            className="h-9 px-3 rounded-full rk-pill-gold text-[11px] font-extrabold"
+            className="h-11 min-w-[44px] px-3 rounded-full rk-pill-gold text-xs font-extrabold"
           >
             {cardLang === 'hi' ? 'EN' : 'हिंदी'}
           </button>
@@ -1496,7 +1500,7 @@ function FlashcardsPillar({
             type="button"
             onClick={() => { playTick(); setIndex(0); setFlipped(false); }}
             aria-label="Restart deck"
-            className="w-9 h-9 rounded-full rk-btn-secondary flex items-center justify-center"
+            className="w-11 h-11 rounded-full rk-btn-secondary flex items-center justify-center"
           >
             <RotateCcw size={15} />
           </button>
@@ -1603,14 +1607,14 @@ function FlashcardsPillar({
         </div>
       )}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {decks.map((d, idx) => {
+        {decks.map((d) => {
           const cards = Array.isArray(d.cards) ? d.cards : [];
           const done = cards.filter((c) => progress[cardKey(d.id, c.id)] === 'got_it').length;
+          const deckNumber = d.deck_number || d.deckNumber || null;
           const accessCtx = {
             contentType: 'deck',
             content_type: 'deck',
-            itemNumber: idx + 1,
-            deck_number: idx + 1,
+            ...(deckNumber ? { itemNumber: deckNumber, deck_number: deckNumber } : {}),
           };
           const free = isContentFree(d, accessCtx);
           const locked = !hasPass && !free;

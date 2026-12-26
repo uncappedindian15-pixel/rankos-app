@@ -13,6 +13,7 @@ import { ProfileScreen } from '../src/features/profile/ProfileScreen.jsx';
 import { ExamPicker } from '../src/features/auth/ExamPicker.jsx';
 import { TopBar, MobileDock, InstallSheet } from '../src/app/Shell.jsx';
 import { ExamWorkspace } from '../src/features/study/ExamWorkspace.jsx';
+import { StudyConsistencyHeatmap } from '../src/ultra/StudyHeatmap.jsx';
 import { localizeSubject, localizeChapter } from '../src/core/chapterHindi.js';
 
 afterEach(cleanup);
@@ -298,6 +299,7 @@ describe('Pass 10 Ultra Pro Max Design & Arcade Suite on RankVolt', () => {
 
   it('ProfileScreen locks Sapphire & Gold (no Emerald/Amethyst) and shows Collector Foil Slab, Pass & Roadmap', () => {
     const onOpenPass = vi.fn();
+    const onLaunchWeakDrill = vi.fn();
     render(
       wrap(
         <ProfileScreen
@@ -330,6 +332,7 @@ describe('Pass 10 Ultra Pro Max Design & Arcade Suite on RankVolt', () => {
           onDeleteAccount={vi.fn()}
           onSignOut={vi.fn()}
           onResetProgress={vi.fn()}
+          onLaunchWeakDrill={onLaunchWeakDrill}
         />
       )
     );
@@ -343,6 +346,9 @@ describe('Pass 10 Ultra Pro Max Design & Arcade Suite on RankVolt', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /View Pass poster/i }));
     expect(onOpenPass).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getAllByRole('button', { name: /Practice this subject/ })[0]);
+    expect(onLaunchWeakDrill).toHaveBeenCalledWith(expect.any(String));
   });
 
   it('TopBar shows the 3D CharacterAvatar in the upper-right header and opens full profile on click', () => {
@@ -373,6 +379,30 @@ describe('Pass 10 Ultra Pro Max Design & Arcade Suite on RankVolt', () => {
     expect(onOpenProfile).toHaveBeenCalledTimes(1);
   });
 
+  it('TopBar delegates sound state to the shared app control', () => {
+    const onToggleSound = vi.fn();
+    render(wrap(
+      <TopBar
+        appState={{ user: { displayName: 'Aarav Singh' }, xp: 10 }}
+        targetExam={EXAMS[0]}
+        soundMuted
+        onToggleSound={onToggleSound}
+      />
+    ));
+    fireEvent.click(screen.getByRole('button', { name: 'Unmute tactile sound' }));
+    expect(onToggleSound).toHaveBeenCalledTimes(1);
+  });
+
+  it('Study heatmap day controls expose touch sizing and selection state', () => {
+    render(wrap(<StudyConsistencyHeatmap attempts={[]} streakDays={0} />));
+    const day = screen.getAllByRole('button', { name: /mocks$/ })[0];
+    expect(day.className).toContain('min-w-[44px]');
+    expect(day.className).toContain('min-h-[44px]');
+    expect(day.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(day);
+    expect(day.getAttribute('aria-pressed')).toBe('true');
+  });
+
   it('TopBar avatar is a single perfect circle — no double ring, no oval glow frame (deep-fix)', () => {
     render(
       wrap(
@@ -388,8 +418,8 @@ describe('Pass 10 Ultra Pro Max Design & Arcade Suite on RankVolt', () => {
       )
     );
     const btn = screen.getByRole('button', { name: /Open full profile/i });
-    // Fixed square box + clipped circle — mathematically cannot render oval.
-    expect(btn.className).toMatch(/w-10 h-10/);
+    // Fixed 44px square box + clipped circle — touch-friendly and cannot render oval.
+    expect(btn.className).toMatch(/w-11 h-11/);
     expect(btn.className).toMatch(/aspect-square/);
     expect(btn.className).toMatch(/overflow-hidden/);
     expect(btn.className).toMatch(/rounded-full/);

@@ -7,11 +7,11 @@
  * and drops the student back into the unlocked experience.
  */
 import { m, AnimatePresence } from 'framer-motion';
-import { Crown, ShieldCheck, CalendarDays, ArrowRight, Sparkles, Check } from 'lucide-react';
+import { Crown, ShieldCheck, CalendarDays, ArrowRight, Sparkles, Check, X } from 'lucide-react';
 import { passExpirySummary, passPlanDetails } from '../../core/passDisplay.js';
 import { playTick } from '../../shared/sound.js';
 
-export function PassActivatedModal({ activation, onStartStudying }) {
+export function PassActivatedModal({ activation, onStartStudying, onClose }) {
   const open = Boolean(activation);
   const plan = passPlanDetails(activation?.planId);
   const summary = passExpirySummary(activation?.endsAt);
@@ -53,8 +53,19 @@ export function PassActivatedModal({ activation, onStartStudying }) {
               style={{ background: 'radial-gradient(circle, rgba(230,190,115,0.22) 0%, transparent 70%)' }}
             />
 
+            {onClose ? (
+              <button
+                type="button"
+                onClick={() => { playTick(); onClose(); }}
+                aria-label="Close Pass activation"
+                className="absolute right-4 top-4 z-20 w-11 h-11 rounded-full flex items-center justify-center bg-white/10 text-white border border-white/15 hover:bg-white/15"
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            ) : null}
+
             {/* Status */}
-            <div className="relative flex items-center gap-3">
+            <div className="relative flex items-center gap-3 pr-10">
               <span
                 className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border"
                 style={{

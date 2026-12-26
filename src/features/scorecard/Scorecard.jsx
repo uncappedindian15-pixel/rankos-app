@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { m, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Bookmark, BookmarkCheck, CheckCircle2, ChevronLeft, LayoutGrid, List, RotateCcw, Share2, Target, XCircle } from 'lucide-react';
+import { Bookmark, BookmarkCheck, CheckCircle2, ChevronLeft, Download, LayoutGrid, List, RotateCcw, Smartphone, Target, XCircle } from 'lucide-react';
 import { AnimatedProgressRing } from '../../design-system/primitives.jsx';
 import { playChime, playSoftTap, playTick } from '../../shared/sound.js';
 import { dbService } from '../../services/backend';
@@ -9,6 +9,7 @@ import { extractQuestionSubject, getEffectiveMarking, formatCount } from '../../
 import { timeBuckets as computeTimeBuckets, chapterRadar as computeRadar, cutoffVerdict, overtimeThresholdSec, TIME_BUCKET_META } from '../../core/rank.js';
 import { fetchTestRankStats } from '../../data/rankService.js';
 import { questionKey } from '../../core/progress.js';
+import { getExamById } from '../../core/exams.js';
 
 function ordinalSuffix(n) {
   const v = Math.abs(Math.round(Number(n) || 0)) % 100;
@@ -29,7 +30,7 @@ const RK_SPRINGS = {
 
 const EMPTY_RECORD = Object.freeze({});
 
-export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mistakes, onToggleMistake, onBack, onRetake, RankConduitComponent, userId = null, onJumpToChapterBlocks }) {
+export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mistakes, onToggleMistake, onBack, onRetake, RankConduitComponent, userId = null, onJumpToChapterBlocks, cacheScope = null }) {
   const RankConduit = RankConduitComponent;
   const [filter, setFilter] = useState('All');
   const [lang, setLang] = useState(contentLang === 'hi' ? 'hi' : 'en');
@@ -321,17 +322,25 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
       return;
     }
     if (!attempt?.testId) return;
+    // A scorecard without source metadata cannot prove that its solution
+    // payload is free/Pass-accessible. Keep the honest failure state instead
+    // of making an unscoped student request.
+    if (!test) {
+      setSolutionsFailed(true);
+      setLoadingSolutions(false);
+      return;
+    }
     let active = true;
     setLoadingSolutions(true);
-    const payloadVersion = test?.version ?? 'latest';
-    dbService.fetchTestQuestions(attempt.testId, payloadVersion).then((qs) => {
+    const payloadVersion = test.version ?? 'latest';
+    dbService.fetchTestQuestions(attempt.testId, payloadVersion, null, cacheScope, test).then((qs) => {
       if (!active) return;
       if (Array.isArray(qs) && qs.length > 0) setLoadedQuestions(qs);
       else setSolutionsFailed(true);
       setLoadingSolutions(false);
     });
     return () => { active = false; };
-  }, [attempt?.testId, attemptQuestions, test, testHasAnswerKeys, testQuestions, solutionsRetry]);
+  }, [attempt?.testId, attemptQuestions, test, testHasAnswerKeys, testQuestions, solutionsRetry, cacheScope]);
 
   const questions = loadedQuestions;
   // Filters must not renumber questions: Q7 stays Q7 in the Wrong tab.
@@ -434,6 +443,15 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
 
   const totalQs = Math.max(0, correct + wrong + skipped);
   const totalQsForBar = Math.max(1, totalQs);
+  // Exam context belongs on a result card: a student preparing for two exams
+  // must not have to guess which paper (and which marking) this is.
+  const examMeta = getExamById(test?.exam_id || test?.examId || attempt?.examId) || null;
+  const examLabel = examMeta?.name || '';
+  const marking = test ? getEffectiveMarking(test) : null;
+  const totalQuestions = Number(attempt?.questionCount || test?.total_questions || questions.length || totalQs) || totalQs;
+  const markingLabel = marking
+    ? `+${Math.round(marking.positive * 100) / 100} / −${Math.round(marking.negative * 100) / 100}`
+    : 'marking not recorded';
   const correctPctBar = Math.round((correct / totalQsForBar) * 100);
   const wrongPctBar = Math.round((wrong / totalQsForBar) * 100);
   const skippedPctBar = Math.max(0, 100 - correctPctBar - wrongPctBar);
@@ -500,7 +518,7 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                 setDisplayScore(score);
                 setRevealPhase(3);
               }}
-              className="rk-caption font-bold text-[var(--rk-muted)] hover:text-[var(--rk-ink)] px-2 min-h-[40px]"
+              className="rk-caption font-bold text-[var(--rk-muted)] hover:text-[var(--rk-ink)] px-2 min-h-[44px]"
             >
               Skip reveal
             </button>
@@ -516,19 +534,21 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
           <button
             type="button"
             onClick={handleShareScorecard}
-            aria-label="Download Scorecard PNG"
-            className="rk-btn-secondary min-h-[44px] px-3.5 rounded-full rk-caption font-bold flex items-center gap-1.5"
+            aria-label="Download scorecard PNG"
+            className="rk-btn-secondary min-h-[44px] px-3 rounded-full rk-caption font-bold flex items-center gap-1.5"
           >
-            <Share2 size={14} />
-            <span className="hidden sm:inline">Share PNG</span>
+            <Download size={14} aria-hidden="true" />
+            <span className="sm:hidden">PNG</span>
+            <span className="hidden sm:inline">Scorecard PNG</span>
           </button>
           <button
             type="button"
             onClick={handleShareStatus}
-            aria-label="Download vertical WhatsApp Status trophy"
-            className="rk-btn-primary min-h-[44px] px-3.5 rounded-full rk-caption font-bold flex items-center gap-1.5"
+            aria-label="Download 9:16 WhatsApp status card"
+            className="rk-btn-secondary min-h-[44px] px-3 rounded-full rk-caption font-bold flex items-center gap-1.5"
           >
-            <Share2 size={14} />
+            <Smartphone size={14} aria-hidden="true" />
+            <span className="sm:hidden">9:16</span>
             <span className="hidden sm:inline">Status 9:16</span>
           </button>
           {test && (
@@ -550,8 +570,13 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
         />
         <div className="relative z-10 flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1 min-w-0">
-            <p className="rk-caption font-semibold text-white/65">Test Result</p>
+            <p className="rk-caption font-semibold text-white/65">
+              {examLabel ? `${examLabel} · ` : ''}Test Result
+            </p>
             <h1 className="rk-display-sm text-white leading-snug line-clamp-2 break-words" title={attempt.testTitle}>{attempt.testTitle}</h1>
+            <p className="rk-caption font-semibold text-white/55">
+              {`${totalQuestions} ${totalQuestions === 1 ? 'question' : 'questions'} · ${markingLabel}`}
+            </p>
           </div>
           {attempt.earnedXp > 0 && (
             <m.span
@@ -772,7 +797,7 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                       <button
                         type="button"
                         onClick={() => { playTick(); onJumpToChapterBlocks?.(test?.exam_id || attempt?.examId, r.subject); }}
-                        className="rk-btn-secondary rk-press rk-focus-ring min-h-[40px] px-3.5 rounded-full rk-caption font-bold inline-flex items-center gap-1.5"
+                        className="rk-btn-secondary rk-press rk-focus-ring min-h-[44px] px-3.5 rounded-full rk-caption font-bold inline-flex items-center gap-1.5"
                       >
                         <Target size={13} aria-hidden="true" /> Practice {r.subject} blocks
                       </button>
@@ -857,7 +882,7 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                       onClick={() => { playTick(); setViewMode('list'); }}
                       aria-pressed={viewMode === 'list'}
                       aria-label="List view"
-                      className={`rk-focus-ring min-h-[38px] px-3 rounded-full rk-caption font-bold flex items-center gap-1.5 ${viewMode === 'list' ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
+                      className={`rk-focus-ring min-h-[44px] px-3 rounded-full rk-caption font-bold flex items-center gap-1.5 ${viewMode === 'list' ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
                     >
                       <List size={14} aria-hidden="true" /> List
                     </button>
@@ -866,7 +891,7 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                       onClick={() => { playTick(); setViewMode('grid'); }}
                       aria-pressed={viewMode === 'grid'}
                       aria-label="Grid view"
-                      className={`rk-focus-ring min-h-[38px] px-3 rounded-full rk-caption font-bold flex items-center gap-1.5 ${viewMode === 'grid' ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
+                      className={`rk-focus-ring min-h-[44px] px-3 rounded-full rk-caption font-bold flex items-center gap-1.5 ${viewMode === 'grid' ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
                     >
                       <LayoutGrid size={14} aria-hidden="true" /> Grid
                     </button>
@@ -879,7 +904,7 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                           key={f}
                           type="button"
                           onClick={() => { playTick(); setFilter(f); }}
-                          className={`relative min-h-[38px] px-3.5 rounded-full rk-caption font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
+                          className={`relative min-h-[44px] px-3.5 rounded-full rk-caption font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
                             active ? 'text-[var(--rk-action-text)]' : 'text-[var(--rk-muted)] hover:text-[var(--rk-ink)]'
                           }`}
                         >
