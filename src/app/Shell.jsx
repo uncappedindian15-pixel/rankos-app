@@ -90,6 +90,49 @@ export function NetworkStatus() {
 }
 
 // =========================================================================
+// 0b. NEW-BUILD NOTICE (installed PWA picked up a fresh service worker)
+// =========================================================================
+/**
+ * An installed RankVolt keeps the page it opened with, even after a new
+ * deployment lands (the service worker only takes over the *next* load). That
+ * is why a shipped redesign can look "unchanged" on a phone. This pill tells
+ * the student a newer build exists and refreshes in one tap. The build stamp
+ * makes "did I get it?" answerable.
+ */
+export function UpdateReadyPill({ visible, buildStamp }) {
+  if (!visible) return null;
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed left-1/2 -translate-x-1/2 z-[60] w-[min(94vw,420px)]"
+      style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 92px)' }}
+    >
+      <div className="rk-surface flex items-center gap-2.5 rounded-[16px] px-3 py-2 shadow-lg">
+        <RefreshCw size={14} className="text-[var(--rk-accent)] shrink-0" aria-hidden="true" />
+        <div className="min-w-0 flex-1">
+          <p className="text-[var(--rk-type-xs)] font-extrabold text-[var(--rk-ink)] leading-tight">
+            New version ready
+          </p>
+          {buildStamp ? (
+            <p className="text-[var(--rk-type-xs)] text-[var(--rk-muted)] font-mono-num truncate leading-tight">
+              {buildStamp}
+            </p>
+          ) : null}
+        </div>
+        <button
+          type="button"
+          onClick={() => { try { window.location.reload(); } catch { /* noop */ } }}
+          className="rk-btn-primary min-h-[36px] px-3 rounded-full text-[var(--rk-type-xs)] font-extrabold shrink-0"
+        >
+          Refresh
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// =========================================================================
 // 1. VISIONOS LIQUID GLASS FLOATING LEFT OS RAIL (Desktop lg+)
 // =========================================================================
 export function LeftRail({

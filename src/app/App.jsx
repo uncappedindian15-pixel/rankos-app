@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { m, AnimatePresence, MotionConfig, useReducedMotion } from 'framer-motion';
-import { LeftRail, TopBar, MobileDock, ResumeSheet, BrowserEnvBanner, NetworkStatus, TargetExamModal, AvatarBadgePicker, ConfirmModal, InstallSheet } from './Shell.jsx';
+import { LeftRail, TopBar, MobileDock, ResumeSheet, BrowserEnvBanner, NetworkStatus, UpdateReadyPill, TargetExamModal, AvatarBadgePicker, ConfirmModal, InstallSheet } from './Shell.jsx';
 import { LoginScreen } from '../features/auth/LoginScreen.jsx';
 import { LegalPage, LegalDocContent } from '../features/legal/LegalPage.jsx';
 import { PublicInfoPage } from '../features/legal/PublicPages.jsx';
@@ -12,6 +12,7 @@ import { ScrollToTopPill, SculptedEmptyState } from '../design-system/primitives
 import { isSoundMuted, playChime, playTick, toggleSoundMuted } from '../shared/sound.js';
 import { UltraBootSplash } from '../ultra/BootSplash.jsx';
 import { signalAppReady } from './bootSurface.js';
+import { BUILD_STAMP } from '../lib/buildInfo.js';
 import { RankVoltLogo } from '../ultra/motion.jsx';
 import { DynamicIslandToast } from '../ultra/CollectorOverlays.jsx';
 import { UltraCommandPalette } from '../ultra/CommandPalette.jsx';
@@ -773,6 +774,15 @@ export default function App() {
   const [showQuickSearch, setShowQuickSearch] = useState(false);
   const [cloudLeaderboard, setCloudLeaderboard] = useState([]);
   const [globalAnnouncement, setGlobalAnnouncement] = useState(null);
+  // A fresh service worker took over while this page is still open (typical for
+  // the installed PWA): offer an instant refresh instead of silently serving
+  // yesterday's bundle.
+  const [updateReady, setUpdateReady] = useState(false);
+  useEffect(() => {
+    const onUpdate = () => setUpdateReady(true);
+    window.addEventListener('rankvolt:update-ready', onUpdate);
+    return () => window.removeEventListener('rankvolt:update-ready', onUpdate);
+  }, []);
   const [dismissedAnnouncementId, setDismissedAnnouncementId] = useState(null);
 
   // Active Test / Practice Engine State
@@ -2644,6 +2654,7 @@ export default function App() {
 
       <ConfettiBurst active={showConfetti && !appState.liteMode} />
       <NetworkStatus />
+      <UpdateReadyPill visible={updateReady} buildStamp={BUILD_STAMP} />
       <BrowserEnvBanner env={browserEnv} isDark={isDark} />
 
       {/* Public pages first — no login, no boot splash, instant paint. */}

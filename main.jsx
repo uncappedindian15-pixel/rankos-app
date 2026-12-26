@@ -118,8 +118,22 @@ try {
 } catch { /* storage/events unavailable — App-level listener still applies */ }
 
 if ('serviceWorker' in navigator && window.location.protocol === 'https:' && !(import.meta.env.DEV && !import.meta.env.VITE_SUPABASE_URL)) {
+  // A page that was loaded under an older worker keeps running that bundle even
+  // after a new deployment. `controllerchange` is the moment the new worker
+  // takes over, so we surface a one-tap "New version ready" pill from App.
+  const hadController = Boolean(navigator.serviceWorker.controller);
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
+    navigator.serviceWorker.register('/sw.js').then((registration) => {
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadController) return; // first install: nothing to replace
+        try { window.dispatchEvent(new Event('rankvolt:update-ready')); } catch { /* noop */ }
+      });
+      // Browsers only re-check sw.js on navigation; nudge it on launch so an
+      // installed app notices a release the same day.
+      if (registration && typeof registration.update === 'function') {
+        registration.update().catch(() => {});
+      }
+    }).catch(() => {});
   });
 }
 

@@ -15,6 +15,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { MissionCockpit } from '../src/features/home/MissionCockpit.jsx';
+import { UpdateReadyPill } from '../src/app/Shell.jsx';
 import { getExamById } from '../src/core/exams.js';
 
 const afcat = getExamById('afcat');
@@ -99,5 +100,31 @@ describe('dashboard type ramp', () => {
     const markup = card.innerHTML;
     // Nothing below the design-system floor (9.5px / 10px / 8.5px were used here).
     expect(markup).not.toMatch(/text-\[(8|9|10|11)(\.\d+)?px\]/);
+  });
+});
+
+describe('home action bar stays slim', () => {
+  it('answers "how many / how long" in one short line', () => {
+    renderHome({
+      hasPass: true,
+      appState: { tests: [{ id: 't1', exam_id: 'afcat', content_type: 'block', block_number: 1, is_free: true, title: 'AFCAT Full Mock 1', question_count: 100 }] },
+    });
+    const meta = screen.getByText(/questions · timed/);
+    expect(meta.textContent.length).toBeLessThan(40);
+    expect(meta.textContent).not.toMatch(/timed test$/);
+  });
+});
+
+describe('installed-PWA update notice', () => {
+  it('stays hidden until a new worker takes over', () => {
+    const { container } = render(<UpdateReadyPill visible={false} buildStamp="2026-12-26 12:40 UTC" />);
+    expect(container.firstChild).toBeNull();
+  });
+
+  it('shows the build stamp with a one-tap refresh', () => {
+    render(<UpdateReadyPill visible buildStamp="2026-12-26 12:40 UTC" />);
+    expect(screen.getByText('New version ready')).toBeTruthy();
+    expect(screen.getByText('2026-12-26 12:40 UTC')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Refresh' })).toBeTruthy();
   });
 });
