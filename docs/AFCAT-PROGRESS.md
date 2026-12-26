@@ -38,7 +38,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 22 | Spelling & Common Errors | spelling-common-errors | - | - | - | - | draft | - |
 | 23 | Narration & Voice | narration-voice | - | - | - | - | draft | - |
 | 24 | Sentence Completion | sentence-completion | live | live | live | live | live | - |
-| 25 | Verbal Analogy | verbal-analogy | live | live | draft | - | live | - |
+| 25 | Verbal Analogy | verbal-analogy | live | live | draft | draft | live | - |
 | 26 | Sentence Improvement & Transformation | sentence-improvement-and-transformation | live | live | - | - | live | - |
 | 27 | Homonyms & Confused Words | homonyms-and-confused-words | live | live | - | - | live | - |
 
