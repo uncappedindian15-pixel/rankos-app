@@ -20,7 +20,9 @@
 // floor, text-size-adjust locked; purge so no phone keeps 16px inputs.
 // v20-chip-admin-compact: full exam name in the top chip + admin studio one
 // notch down; purge so no phone keeps the truncated chip.
-const CACHE_NAME = 'rankvolt-v20-chip-admin-compact';
+// v21-landing-polish: cleaner logged-out landing, theme-aware artwork and
+// compact mobile hierarchy; purge the previous public shell immediately.
+const CACHE_NAME = 'rankvolt-v21-landing-polish';
 const RUNTIME_CACHE_MAX_ITEMS = 250;
 const RUNTIME_CACHE_MAX_BYTES = 5 * 1024 * 1024;
 
