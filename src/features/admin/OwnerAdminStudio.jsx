@@ -566,8 +566,8 @@ export function OwnerAdminStudio({
       <div>
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-2xl font-extrabold tracking-tight">Admin Studio</h1>
-          <span className="pill-ice text-[11px] font-bold px-2.5 py-0.5 rounded-full">Owner</span>
-          <span className={`${cloudStatus === 'live' ? 'pill-mint' : 'pill-butter'} text-[11px] font-extrabold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1`}>
+          <span className="pill-ice text-xs font-bold px-2.5 py-0.5 rounded-full">Owner</span>
+          <span className={`${cloudStatus === 'live' ? 'pill-mint' : 'pill-butter'} text-xs font-extrabold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1`}>
             {cloudStatus === 'live' ? <Cloud size={12} /> : <CloudOff size={12} />}
             <span>{cloudStatus === 'live' ? 'Supabase Live' : 'Offline Cache'}</span>
           </span>
@@ -611,7 +611,7 @@ export function OwnerAdminStudio({
           {/* Top Action Bar */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="pill-mint text-[11px] font-extrabold px-3 py-1 rounded-full inline-flex items-center gap-1.5">
+              <span className="pill-mint text-xs font-extrabold px-3 py-1 rounded-full inline-flex items-center gap-1.5">
                 <Activity size={12} />
                 <span>Live User Monitor</span>
               </span>
@@ -691,7 +691,7 @@ export function OwnerAdminStudio({
                           <CharacterAvatar avatarId={u.avatarId} size={32} fallbackInitial={(u.name || 'A').charAt(0)} />
                           <div className="min-w-0">
                             <p className="text-xs font-extrabold truncate">{u.name}</p>
-                            <p className="text-[10px] opacity-70 truncate">{u.targetExamId && EXAMS.some((exam) => exam.id === u.targetExamId) ? u.targetExamName : 'Unselected / Legacy'}</p>
+                            <p className="text-xs opacity-70 truncate">{u.targetExamId && EXAMS.some((exam) => exam.id === u.targetExamId) ? u.targetExamName : 'Unselected / Legacy'}</p>
                           </div>
                         </div>
                         <span className="text-xs font-extrabold text-blue-600 dark:text-sky-400 shrink-0">{(u.xp || 0).toLocaleString()} XP</span>
@@ -723,24 +723,24 @@ export function OwnerAdminStudio({
               {/* 4 Founder KPI Cards */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="navy-card p-4 space-y-1">
-                  <p className="text-[10px] font-extrabold text-sky-300 uppercase tracking-wider">Total Users</p>
+                  <p className="text-xs font-extrabold text-sky-300 uppercase tracking-wider">Total Users</p>
                   <p className="text-2xl sm:text-3xl font-extrabold text-white tabular-nums">{userStats.totalUsers}</p>
-                  <p className="text-[10px] text-slate-300">Signed in accounts</p>
+                  <p className="text-xs text-slate-300">Signed in accounts</p>
                 </div>
                 <div className="rk-surface p-4 space-y-1">
-                  <p className="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Active Today</p>
+                  <p className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Active Today</p>
                   <p className="text-2xl sm:text-3xl font-extrabold tabular-nums">{userStats.activeToday}</p>
-                  <p className={`text-[10px] font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Last 24 hours</p>
+                  <p className={`text-xs font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Last 24 hours</p>
                 </div>
                 <div className="rk-surface p-4 space-y-1">
-                  <p className="text-[10px] font-extrabold text-violet-600 dark:text-violet-400 uppercase tracking-wider">Active 7d</p>
+                  <p className="text-xs font-extrabold text-violet-600 dark:text-violet-400 uppercase tracking-wider">Active 7d</p>
                   <p className="text-2xl sm:text-3xl font-extrabold tabular-nums">{userStats.activeWeek}</p>
-                  <p className={`text-[10px] font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Weekly active</p>
+                  <p className={`text-xs font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Weekly active</p>
                 </div>
                 <div className="rk-surface p-4 space-y-1">
-                  <p className="text-[10px] font-extrabold text-blue-600 dark:text-sky-400 uppercase tracking-wider">Total Tests</p>
+                  <p className="text-xs font-extrabold text-blue-600 dark:text-sky-400 uppercase tracking-wider">Total Tests</p>
                   <p className="text-2xl sm:text-3xl font-extrabold tabular-nums">{userStats.totalAttemptsAll}</p>
-                  <p className={`text-[10px] font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{userStats.totalSolvedAll.toLocaleString()} Qs solved</p>
+                  <p className={`text-xs font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{userStats.totalSolvedAll.toLocaleString()} Qs solved</p>
                 </div>
               </div>
 
@@ -795,7 +795,7 @@ export function OwnerAdminStudio({
                       key={f.id}
                       type="button"
                       onClick={() => setUserFilter(f.id)}
-                      className={`px-3 py-1.5 rounded-full text-[11px] font-extrabold whitespace-nowrap shrink-0 ${
+                      className={`px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap shrink-0 ${
                         userFilter === f.id ? 'rk-btn-primary' : 'rk-btn-secondary'
                       }`}
                     >
@@ -823,12 +823,12 @@ export function OwnerAdminStudio({
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-[11px] font-extrabold opacity-50">#{idx + 1}</span>
+                            <span className="text-xs font-extrabold opacity-50">#{idx + 1}</span>
                             <p className="text-sm font-extrabold truncate">{u.displayName}</p>
-                            <span className="pill-violet text-[10px] font-bold px-2 py-0.5 rounded-full">{u.targetExamName}</span>
+                            <span className="pill-violet text-xs font-bold px-2 py-0.5 rounded-full">{u.targetExamName}</span>
                           </div>
                           <p className={`text-xs truncate ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{u.email}</p>
-                          <div className={`flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] font-semibold mt-1 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                          <div className={`flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs font-semibold mt-1 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                             <span>Last active: <strong>{formatRelativeTime(u.lastSeenMs)}</strong></span>
                             <span>•</span>
                             <span>{u.deviceType}</span>
@@ -840,14 +840,14 @@ export function OwnerAdminStudio({
 
                       <div className="flex items-center gap-2 sm:flex-col sm:items-end justify-between border-t sm:border-t-0 pt-2.5 sm:pt-0 border-slate-200/60 dark:border-slate-700/60 shrink-0">
                         <div className="flex items-center gap-1.5">
-                          <span className="pill-mint text-[11px] font-extrabold px-2.5 py-0.5 rounded-full tabular-nums">
+                          <span className="pill-mint text-xs font-extrabold px-2.5 py-0.5 rounded-full tabular-nums">
                             {u.xp.toLocaleString()} XP
                           </span>
-                          <span className="pill-butter text-[11px] font-extrabold px-2 py-0.5 rounded-full inline-flex items-center gap-0.5">
+                          <span className="pill-butter text-xs font-extrabold px-2 py-0.5 rounded-full inline-flex items-center gap-0.5">
                             <Flame size={10} /> {u.streak}d
                           </span>
                         </div>
-                        <p className={`text-[11px] font-bold ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                        <p className={`text-xs font-bold ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
                           Lvl {tier.level} • {u.attemptsCount} Tests • {u.solvedCount} Qs
                         </p>
                       </div>
@@ -876,17 +876,17 @@ export function OwnerAdminStudio({
               return (
                 <div className="p-3.5 rounded-2xl pill-ice space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider">1-JSON 5-Set Chapter Generator (100 Qs)</span>
+                    <span className="text-xs font-extrabold uppercase tracking-wider">1-JSON 5-Set Chapter Generator (100 Qs)</span>
                     <button
                       type="button"
                       onClick={() => copyTextSafe(chObj.slug).then(() => showToast(`Copied slug: ${chObj.slug}`, 'success'))}
-                      className="text-[10px] font-extrabold bg-white/70 dark:bg-slate-900/60 px-2 py-0.5 rounded-full"
+                      className="text-xs font-extrabold bg-white/70 dark:bg-slate-900/60 px-2 py-0.5 rounded-full"
                     >
                       slug: {chObj.slug}
                     </button>
                   </div>
                   <select aria-label="Target Exam" value={helperExamId} onChange={(e) => { const next = getAdminExamOptions(e.target.value, EXAM_CHAPTER_REGISTRY); setHelperExamId(e.target.value); setHelperSubj(next.subjects[0].name); setHelperChSlug(next.subjects[0].chapters[0].slug); }} className="rk-input w-full rounded-xl px-3 py-2 text-xs font-bold">{EXAMS.map((exam) => <option key={exam.id} value={exam.id}>{exam.name}</option>)}</select>
-                  <div className="text-[10px] font-bold text-[var(--rk-muted)]">{atcReg.exam.tagline} · +{atcReg.marking.positive} / −{atcReg.marking.negative}{atcReg.tracks.length ? ` · Tracks: ${atcReg.tracks.join('/')}` : ''}</div>
+                  <div className="text-xs font-bold text-[var(--rk-muted)]">{atcReg.exam.tagline} · +{atcReg.marking.positive} / −{atcReg.marking.negative}{atcReg.tracks.length ? ` · Tracks: ${atcReg.tracks.join('/')}` : ''}</div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <select
                       value={subjObj.name}
@@ -917,7 +917,7 @@ export function OwnerAdminStudio({
                     <button
                       type="button"
                       onClick={() => copyTextSafe(buildChapter5SetPrompt(helperExamId, subjObj.name, chObj)).then(() => showToast(`5-Set AI Prompt copied for ${chObj.name}!`, 'success'))}
-                      className="rk-btn-primary px-3.5 py-1.5 text-[11px] flex items-center gap-1.5"
+                      className="rk-btn-primary px-3.5 py-1.5 text-xs flex items-center gap-1.5"
                     >
                       <Sparkles size={13} />
                       <span>Copy 5-Set AI Prompt</span>
@@ -928,13 +928,13 @@ export function OwnerAdminStudio({
             })()}
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--rk-muted)]">Sample templates:</span>
+              <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--rk-muted)]">Sample templates:</span>
               {[['block', '20-Q Block'], ['pyq', 'PYQ'], ['mock', 'Full Mock']].map(([type, label]) => (
                 <button
                   key={type}
                   type="button"
                   onClick={() => { playTick(); const sample = JSON.parse(templateToString(type)); const meta = getAdminExamOptions(helperExamId, EXAM_CHAPTER_REGISTRY); sample.exam_id = helperExamId; sample.subject = meta.subjects[0].name; sample.topic = `${helperExamId}-${meta.subjects[0].name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-1`; sample.paper = meta.papers[0]?.id; sample.positive_marks = meta.marking.positive; sample.negative_marks = meta.marking.negative; copyTextSafe(JSON.stringify(sample, null, 2)).then(() => showToast(`${label} exam-specific sample JSON copied.`, 'success')); }}
-                  className="rk-btn-secondary px-3 py-1.5 rounded-full text-[11px] font-extrabold"
+                  className="rk-btn-secondary px-3 py-1.5 rounded-full text-xs font-extrabold"
                 >
                   Copy {label} Template
                 </button>
@@ -961,7 +961,7 @@ export function OwnerAdminStudio({
                   <Upload size={15} />
                   <span>Drop single test or multi-test bundle (.json) here or click to browse</span>
                 </div>
-                <span className={`text-[11px] font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                <span className={`text-xs font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                   Supports both single test objects and 1-click multi-set arrays (e.g., 22-set Subject-wise PYQ bundles)
                 </span>
               </div>
@@ -975,7 +975,7 @@ export function OwnerAdminStudio({
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs sm:text-sm font-extrabold truncate">{loadedTestFile.name}</p>
-                    <p className={`text-[11px] font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                    <p className={`text-xs font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                       {loadedTestFile.sizeKb.toLocaleString()} KB loaded in fast memory mode (lag-free)
                     </p>
                   </div>
@@ -1063,7 +1063,7 @@ export function OwnerAdminStudio({
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {bulkSummary.subjectEntries.map(([subj, cnt]) => (
-                        <span key={subj} className="bg-white/70 dark:bg-slate-900/50 text-[10px] font-extrabold px-2 py-0.5 rounded-full">
+                        <span key={subj} className="bg-white/70 dark:bg-slate-900/50 text-xs font-extrabold px-2 py-0.5 rounded-full">
                           {subj} ({cnt})
                         </span>
                       ))}
@@ -1071,7 +1071,7 @@ export function OwnerAdminStudio({
                     <select
                       value={previewTestIdx}
                       onChange={(e) => setPreviewTestIdx(Number(e.target.value))}
-                      className="rk-input w-full rounded-xl px-3 py-1.5 text-[11px] font-bold"
+                      className="rk-input w-full rounded-xl px-3 py-1.5 text-xs font-bold"
                     >
                       {bulkSummary.list.map((item, idx) => (
                         <option key={item.id} value={idx}>
@@ -1088,7 +1088,7 @@ export function OwnerAdminStudio({
                     <>
                       <div className="p-3 rounded-2xl pill-ice">
                         <p className="text-xs font-extrabold">{previewTest.title}</p>
-                        <p className="text-[11px] font-semibold opacity-80">
+                        <p className="text-xs font-semibold opacity-80">
                           {previewTest.exam_id} • {previewTest.category}{previewTest.pyq_type === 'subject_wise' ? ' (Subject-wise)' : ''} • {previewTest.duration_minutes} mins
                         </p>
                       </div>
@@ -1098,14 +1098,14 @@ export function OwnerAdminStudio({
                           <QuestionFigure src={q.image_url} />
                           <div className="grid grid-cols-2 gap-1.5">
                             {q.options[previewLang].map((o, oi) => (
-                              <div key={oi} className={`text-[11px] px-2.5 py-1.5 rounded-xl font-semibold ${oi === q.correct_index ? 'pill-mint' : isDark ? 'bg-slate-800' : 'bg-slate-100'}`}>
+                              <div key={oi} className={`text-xs px-2.5 py-1.5 rounded-xl font-semibold ${oi === q.correct_index ? 'pill-mint' : isDark ? 'bg-slate-800' : 'bg-slate-100'}`}>
                                 {String.fromCharCode(65 + oi)}. <RichMathText text={o} />
                               </div>
                             ))}
                           </div>
-                          <div className="pill-mint rounded-xl p-2 text-[11px] font-semibold"><strong>{previewLang === 'hi' ? 'ट्रिक:' : 'Trick:'}</strong> <RichMathText text={getBilingualText(q.solution.short_trick, previewLang)} /></div>
-                          <div className="rk-sol-blue rounded-xl p-2 text-[11px] font-semibold whitespace-pre-line"><strong>{previewLang === 'hi' ? 'विस्तृत हल:' : 'Explanation:'}</strong> <RichMathText text={getBilingualText(q.solution.detailed, previewLang)} /></div>
-                          <div className="pill-coral rounded-xl p-2 text-[11px] font-semibold"><strong>{previewLang === 'hi' ? 'जाल (Trap):' : 'Trap:'}</strong> <RichMathText text={getBilingualText(q.solution.exam_trap, previewLang)} /></div>
+                          <div className="pill-mint rounded-xl p-2 text-xs font-semibold"><strong>{previewLang === 'hi' ? 'ट्रिक:' : 'Trick:'}</strong> <RichMathText text={getBilingualText(q.solution.short_trick, previewLang)} /></div>
+                          <div className="rk-sol-blue rounded-xl p-2 text-xs font-semibold whitespace-pre-line"><strong>{previewLang === 'hi' ? 'विस्तृत हल:' : 'Explanation:'}</strong> <RichMathText text={getBilingualText(q.solution.detailed, previewLang)} /></div>
+                          <div className="pill-coral rounded-xl p-2 text-xs font-semibold"><strong>{previewLang === 'hi' ? 'जाल (Trap):' : 'Trap:'}</strong> <RichMathText text={getBilingualText(q.solution.exam_trap, previewLang)} /></div>
                         </div>
                       ))}
                     </>
@@ -1131,18 +1131,18 @@ export function OwnerAdminStudio({
             <div className="lg:col-span-7 rk-surface p-5 space-y-4">
               <div className="p-3.5 rounded-2xl pill-ice space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-extrabold uppercase tracking-wider">Bulk Chapter Notes JSON Studio</span>
+                  <span className="text-xs font-extrabold uppercase tracking-wider">Bulk Chapter Notes JSON Studio</span>
                   <button
                     type="button"
                     onClick={() => { playTick(); const sample = { examId: helperExamId, subject: subjObj.name, chapters: subjObj.chapters.map((chapter, index) => ({ chapterNumber: index + 1, chapterTitle: chapter.name, summary: 'Add the concise concept summary here.', formulas: [], tricks: 'Add a quick recall trick.', pyqTraps: 'Add an exam-specific PYQ trap.' })) }; copyTextSafe(JSON.stringify(sample, null, 2)).then(() => showToast('Multi-chapter Notes JSON template copied.', 'success')); }}
-                    className="text-[10px] font-extrabold bg-white/70 dark:bg-slate-900/60 px-2 py-0.5 rounded-full"
+                    className="text-xs font-extrabold bg-white/70 dark:bg-slate-900/60 px-2 py-0.5 rounded-full"
                   >
                     Copy Note Template
                   </button>
-                  <span className="text-[10px] font-extrabold bg-white/70 dark:bg-slate-900/60 px-2 py-0.5 rounded-full">{chObj.slug}</span>
+                  <span className="text-xs font-extrabold bg-white/70 dark:bg-slate-900/60 px-2 py-0.5 rounded-full">{chObj.slug}</span>
                 </div>
                 <select aria-label="Target Exam" value={helperExamId} onChange={(e) => { const next = getAdminExamOptions(e.target.value, EXAM_CHAPTER_REGISTRY); setHelperExamId(e.target.value); setHelperSubj(next.subjects[0].name); setHelperChSlug(next.subjects[0].chapters[0].slug); }} className="rk-input w-full rounded-xl px-3 py-2 text-xs font-bold">{EXAMS.map((exam) => <option key={exam.id} value={exam.id}>{exam.name}</option>)}</select>
-                <div className="text-[10px] font-bold text-[var(--rk-muted)]">{atcReg.exam.tagline} · +{atcReg.marking.positive} / −{atcReg.marking.negative}{atcReg.tracks.length ? ` · Tracks: ${atcReg.tracks.join('/')}` : ''}</div>
+                <div className="text-xs font-bold text-[var(--rk-muted)]">{atcReg.exam.tagline} · +{atcReg.marking.positive} / −{atcReg.marking.negative}{atcReg.tracks.length ? ` · Tracks: ${atcReg.tracks.join('/')}` : ''}</div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <select
                     value={subjObj.name}
@@ -1173,7 +1173,7 @@ export function OwnerAdminStudio({
                   <button
                     type="button"
                     onClick={() => copyTextSafe(buildChapterNotePrompt(helperExamId, subjObj.name, chObj)).then(() => showToast(`Chapter Note AI Prompt copied for ${chObj.name}!`, 'success'))}
-                    className="rk-btn-primary px-3.5 py-1.5 text-[11px] flex items-center gap-1.5"
+                    className="rk-btn-primary px-3.5 py-1.5 text-xs flex items-center gap-1.5"
                   >
                     <Sparkles size={13} /><span>Copy Chapter Note Prompt</span>
                   </button>
@@ -1210,20 +1210,24 @@ export function OwnerAdminStudio({
               )}
               {noteList.length > 0 || noteValidation.errors?.length ? (
                 <div className="rk-inset rounded-2xl p-3 space-y-2.5">
-                  <div className="flex flex-wrap justify-between gap-2 text-[11px] font-extrabold">
+                  <div className="flex flex-wrap justify-between gap-2 text-xs font-extrabold">
                     <span>{noteList.length + (noteValidation.errors?.length || 0)} chapters detected</span>
                     <span className="text-emerald-700">{noteList.filter((note) => note.is_free).length} FREE</span>
                     <span className="text-amber-700">{noteList.filter((note) => !note.is_free).length} PRO</span>
                   </div>
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-[11px]">
+                    <table className="w-full text-left text-xs">
                       <thead><tr><th className="p-2">Chapter</th><th className="p-2">Default Access</th><th className="p-2">Override FREE</th></tr></thead>
                       <tbody>
                         {noteList.map((note) => (
                           <tr key={note._overrideKey} className="border-t border-[var(--rk-border)]">
                             <td className="p-2">{note.chapter_number}. {note.chapter}</td>
                             <td className="p-2 font-extrabold">{note.is_free ? 'FREE' : 'PRO 🔒'}</td>
-                            <td className="p-2"><input type="checkbox" checked={note.is_free} aria-label={`Mark ${note.chapter} free`} onChange={(event) => setNoteFreeOverrides((previous) => ({ ...previous, [note._overrideKey]: event.target.checked }))} /></td>
+                            <td className="p-2">
+                              <label className="flex min-w-[44px] min-h-[44px] items-center justify-center">
+                                <input type="checkbox" checked={note.is_free} aria-label={`Mark ${note.chapter} free`} onChange={(event) => setNoteFreeOverrides((previous) => ({ ...previous, [note._overrideKey]: event.target.checked }))} className="w-5 h-5 rounded accent-[var(--rk-accent)]" />
+                              </label>
+                            </td>
                           </tr>
                         ))}
                         {(noteValidation.errors || []).map((error) => (
@@ -1257,16 +1261,16 @@ export function OwnerAdminStudio({
                   )}
                   <div className="pill-ice rounded-2xl p-3">
                     <p className="text-xs font-extrabold">{noteList[0].chapter}</p>
-                    <p className="text-[11px] font-semibold opacity-80">{noteList[0].exam_id} • {noteList[0].subject} • {noteList[0].estimated_read_mins} min read</p>
+                    <p className="text-xs font-semibold opacity-80">{noteList[0].exam_id} • {noteList[0].subject} • {noteList[0].estimated_read_mins} min read</p>
                   </div>
                   {noteList[0].sections.map((s, idx) => (
                     <div key={idx} className="space-y-2 p-3 rounded-2xl bg-white/60 dark:bg-slate-900/50 border border-white/60 dark:border-slate-700">
                       {(typeof s.heading === 'object' ? ['en', 'hi'] : ['en']).map((lang) => (
                         <div key={lang} className="space-y-2">
                           <p className="text-xs font-extrabold">{getBilingualText(s.heading, lang)}</p>
-                          <p className="text-[11px] whitespace-pre-line"><RichMathText text={getBilingualText(s.core_concept, lang)} /></p>
-                          <div className="pill-mint rounded-xl p-2 text-[11px] font-semibold"><RichMathText text={getBilingualText(s.short_trick, lang)} /></div>
-                          <div className="pill-coral rounded-xl p-2 text-[11px] font-semibold"><RichMathText text={getBilingualText(s.exam_trap, lang)} /></div>
+                          <p className="text-xs whitespace-pre-line"><RichMathText text={getBilingualText(s.core_concept, lang)} /></p>
+                          <div className="pill-mint rounded-xl p-2 text-xs font-semibold"><RichMathText text={getBilingualText(s.short_trick, lang)} /></div>
+                          <div className="pill-coral rounded-xl p-2 text-xs font-semibold"><RichMathText text={getBilingualText(s.exam_trap, lang)} /></div>
                         </div>
                       ))}
                     </div>
@@ -1319,7 +1323,7 @@ export function OwnerAdminStudio({
               <option value="published">Published</option>
               <option value="unpublished">Unpublished</option>
             </select>
-            <span className="text-[11px] font-bold text-[var(--rk-muted)] ml-auto">{filteredTests.length} tests · {filteredNotes.length} notes</span>
+            <span className="text-xs font-bold text-[var(--rk-muted)] ml-auto">{filteredTests.length} tests · {filteredNotes.length} notes</span>
           </div>
 
           {/* Bulk actions bar */}
@@ -1370,23 +1374,25 @@ export function OwnerAdminStudio({
             {filteredTests.map((t) => (
               <div key={t.id} className={`rk-surface p-4 flex flex-wrap items-center justify-between gap-3 ${isSelected('test', t.id) ? 'border border-[var(--rk-gold-border)]' : ''}`}>
                 <div className="flex items-center gap-3 min-w-0">
-                  <input
-                    type="checkbox"
-                    checked={isSelected('test', t.id)}
-                    onChange={() => toggleManageSelection('test', t.id)}
-                    aria-label={`Select ${t.title}`}
-                    className="w-5 h-5 rounded accent-[var(--rk-accent)] shrink-0"
-                  />
+                  <label className="flex min-w-[44px] min-h-[44px] items-center justify-center shrink-0">
+                    <input
+                      type="checkbox"
+                      checked={isSelected('test', t.id)}
+                      onChange={() => toggleManageSelection('test', t.id)}
+                      aria-label={`Select ${t.title}`}
+                      className="w-5 h-5 rounded accent-[var(--rk-accent)]"
+                    />
+                  </label>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
-                      <span className="pill-ice text-[10px] font-bold px-2 py-0.5 rounded-full">{t.exam_id}</span>
-                      <span className="pill-butter text-[10px] font-bold px-2 py-0.5 rounded-full">{t.category}</span>
-                      {t.subject && <span className="pill-mint text-[10px] font-bold px-2 py-0.5 rounded-full">{t.subject}</span>}
+                      <span className="pill-ice text-xs font-bold px-2 py-0.5 rounded-full">{t.exam_id}</span>
+                      <span className="pill-butter text-xs font-bold px-2 py-0.5 rounded-full">{t.category}</span>
+                      {t.subject && <span className="pill-mint text-xs font-bold px-2 py-0.5 rounded-full">{t.subject}</span>}
                       <span className="text-xs font-semibold opacity-70">{getTestQuestionCount(t)} Qs</span>
-                      <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${t.is_published === false ? 'pill-coral' : 'pill-mint'}`}>
+                      <span className={`text-xs font-extrabold px-2 py-0.5 rounded-full ${t.is_published === false ? 'pill-coral' : 'pill-mint'}`}>
                         {t.is_published === false ? 'Draft' : 'Published'}
                       </span>
-                      <span className="text-[10px] font-mono opacity-60">v{t.version || 1}</span>
+                      <span className="text-xs font-mono opacity-60">v{t.version || 1}</span>
                     </div>
                     <h4 className="text-sm font-extrabold truncate">{t.title}</h4>
                   </div>
@@ -1469,23 +1475,25 @@ export function OwnerAdminStudio({
             {filteredNotes.map((n) => (
               <div key={n.id} className={`rk-surface p-4 flex flex-wrap items-center justify-between gap-3 ${isSelected('note', n.id) ? 'border border-[var(--rk-gold-border)]' : ''}`}>
                 <div className="flex items-center gap-3 min-w-0">
-                  <input
-                    type="checkbox"
-                    checked={isSelected('note', n.id)}
-                    onChange={() => toggleManageSelection('note', n.id)}
-                    aria-label={`Select note ${n.chapter}`}
-                    className="w-5 h-5 rounded accent-[var(--rk-accent)] shrink-0"
-                  />
+                  <label className="flex min-w-[44px] min-h-[44px] items-center justify-center shrink-0">
+                    <input
+                      type="checkbox"
+                      checked={isSelected('note', n.id)}
+                      onChange={() => toggleManageSelection('note', n.id)}
+                      aria-label={`Select note ${n.chapter}`}
+                      className="w-5 h-5 rounded accent-[var(--rk-accent)]"
+                    />
+                  </label>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
-                      <span className="pill-ice text-[10px] font-bold px-2 py-0.5 rounded-full">{n.exam_id}</span>
-                      <span className="pill-mint text-[10px] font-bold px-2 py-0.5 rounded-full">Short Note</span>
-                      {n.subject && <span className="text-[10px] font-bold opacity-70">{n.subject}</span>}
+                      <span className="pill-ice text-xs font-bold px-2 py-0.5 rounded-full">{n.exam_id}</span>
+                      <span className="pill-mint text-xs font-bold px-2 py-0.5 rounded-full">Short Note</span>
+                      {n.subject && <span className="text-xs font-bold opacity-70">{n.subject}</span>}
                       <span className="text-xs font-semibold opacity-70">{Array.isArray(n.sections) ? n.sections.length : 0} sections</span>
-                      <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${n.is_published === false ? 'pill-coral' : 'pill-mint'}`}>
+                      <span className={`text-xs font-extrabold px-2 py-0.5 rounded-full ${n.is_published === false ? 'pill-coral' : 'pill-mint'}`}>
                         {n.is_published === false ? 'Draft' : 'Published'}
                       </span>
-                      <span className="text-[10px] font-mono opacity-60">v{n.version || 1}</span>
+                      <span className="text-xs font-mono opacity-60">v{n.version || 1}</span>
                     </div>
                     <h4 className="text-sm font-extrabold truncate">{n.chapter}</h4>
                   </div>
@@ -1667,23 +1675,23 @@ export function QuickEditModal({ editingItem, setEditingItem, onSave, saving = f
           </div>
           <div className="overflow-y-auto space-y-3 pr-1 flex-1">
             <div>
-              <label htmlFor="quick-question-en" className="text-[11px] font-bold uppercase opacity-75">Question (English)</label>
+              <label htmlFor="quick-question-en" className="text-xs font-bold uppercase opacity-75">Question (English)</label>
               <textarea id="quick-question-en" value={q.question.en} onChange={(e) => updateQ((x) => { x.question.en = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
             </div>
             <div>
-              <label htmlFor="quick-question-hi" className="text-[11px] font-bold uppercase opacity-75">Question (Hindi)</label>
+              <label htmlFor="quick-question-hi" className="text-xs font-bold uppercase opacity-75">Question (Hindi)</label>
               <textarea id="quick-question-hi" value={q.question.hi} onChange={(e) => updateQ((x) => { x.question.hi = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {q.options.en.map((opt, oi) => (
                 <div key={oi}>
-                  <label htmlFor={`quick-option-${oi}`} className="text-[11px] font-bold opacity-75">Option {String.fromCharCode(65 + oi)} (EN)</label>
+                  <label htmlFor={`quick-option-${oi}`} className="text-xs font-bold opacity-75">Option {String.fromCharCode(65 + oi)} (EN)</label>
                   <input id={`quick-option-${oi}`} type="text" value={opt} onChange={(e) => updateQ((x) => { x.options.en[oi] = e.target.value; })} className="rk-input w-full rounded-xl px-3 py-2 text-xs mt-1" />
                 </div>
               ))}
             </div>
             <div>
-              <label htmlFor="quick-correct-option" className="text-[11px] font-bold uppercase opacity-75">Correct Option</label>
+              <label htmlFor="quick-correct-option" className="text-xs font-bold uppercase opacity-75">Correct Option</label>
               <select id="quick-correct-option" value={q.correct_index} onChange={(e) => updateQ((x) => { x.correct_index = Number(e.target.value); })} className="rk-input rounded-full px-3.5 py-2 text-xs font-bold ml-3">
                 {[0, 1, 2, 3].map((i) => <option key={i} value={i}>Option {String.fromCharCode(65 + i)}</option>)}
               </select>
@@ -1695,11 +1703,11 @@ export function QuickEditModal({ editingItem, setEditingItem, onSave, saving = f
                 return (
                   <div key={solKey} className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div>
-                      <label htmlFor={`quick-solution-${solKey}-en`} className="text-[11px] font-bold uppercase opacity-75">{labelMap[solKey]} (EN)</label>
+                      <label htmlFor={`quick-solution-${solKey}-en`} className="text-xs font-bold uppercase opacity-75">{labelMap[solKey]} (EN)</label>
                       <textarea id={`quick-solution-${solKey}-en`} value={val.en || ''} onChange={(e) => updateQ((x) => { x.solution[solKey].en = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
                     </div>
                     <div>
-                      <label htmlFor={`quick-solution-${solKey}-hi`} className="text-[11px] font-bold uppercase opacity-75">{labelMap[solKey]} (HI)</label>
+                      <label htmlFor={`quick-solution-${solKey}-hi`} className="text-xs font-bold uppercase opacity-75">{labelMap[solKey]} (HI)</label>
                       <textarea id={`quick-solution-${solKey}-hi`} value={val.hi || ''} onChange={(e) => updateQ((x) => { x.solution[solKey].hi = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
                     </div>
                   </div>
@@ -1707,7 +1715,7 @@ export function QuickEditModal({ editingItem, setEditingItem, onSave, saving = f
               }
               return (
                 <div key={solKey}>
-                  <label htmlFor={`quick-solution-${solKey}`} className="text-[11px] font-bold uppercase opacity-75">{labelMap[solKey]}</label>
+                  <label htmlFor={`quick-solution-${solKey}`} className="text-xs font-bold uppercase opacity-75">{labelMap[solKey]}</label>
                   <textarea id={`quick-solution-${solKey}`} value={val || ''} onChange={(e) => updateQ((x) => { x.solution[solKey] = e.target.value; })} rows={2} className="rk-input w-full rounded-2xl p-3 text-xs mt-1" />
                 </div>
               );
@@ -1749,7 +1757,7 @@ export function QuickEditModal({ editingItem, setEditingItem, onSave, saving = f
             ['exam_trap', 'exam-trap', 'Common Exam Trap', 2],
           ].flatMap(([key, id, label, rows]) => (typeof sec[key] === 'object' && sec[key] ? ['en', 'hi'] : [null]).map((lang) => (
             <div key={`${key}-${lang}`}>
-              <label htmlFor={`quick-section-${id}${lang === 'hi' ? '-hi' : ''}`} className="text-[11px] font-bold uppercase opacity-75">{label}{lang ? ` (${lang === 'hi' ? 'हिंदी' : 'English'})` : ''}</label>
+              <label htmlFor={`quick-section-${id}${lang === 'hi' ? '-hi' : ''}`} className="text-xs font-bold uppercase opacity-75">{label}{lang ? ` (${lang === 'hi' ? 'हिंदी' : 'English'})` : ''}</label>
               <textarea
                 id={`quick-section-${id}${lang === 'hi' ? '-hi' : ''}`}
                 value={(lang ? sec[key][lang] : sec[key]) || ''}

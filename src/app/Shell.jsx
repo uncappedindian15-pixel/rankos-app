@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { m, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence, useReducedMotionConfig } from 'framer-motion';
 import {
   Home, BookOpen, RefreshCw, BarChart3, Menu, Search, Sun, Moon,
   Download, ChevronDown, X, ShieldCheck, Check, WifiOff, ExternalLink,
@@ -889,6 +889,7 @@ export function ResumeSheet({
 export function InstallSheet({ open, isIOS, isIos, hasPrompt, isDark = false, onInstall, onClose, onDismiss }) {
   const closeFn = onDismiss || onClose;
   const ios = Boolean(isIOS || isIos);
+  const reducedMotion = useReducedMotionConfig();
   const [showSteps, setShowSteps] = useState(false);
 
   useEffect(() => {
@@ -908,12 +909,21 @@ export function InstallSheet({ open, isIOS, isIos, hasPrompt, isDark = false, on
     <AnimatePresence>
       {open && (
         <m.div
-          role="region"
+          role="dialog"
+          aria-modal="false"
           aria-label="Install RankVolt App"
-          initial={{ opacity: 0, y: 64, scale: 0.96 }}
+          tabIndex={-1}
+          initial={reducedMotion ? false : { opacity: 0, y: 64, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 56, scale: 0.96 }}
-          transition={ULTRA_SPRINGS.fluid}
+          exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 56, scale: 0.96 }}
+          transition={reducedMotion ? { duration: 0 } : ULTRA_SPRINGS.fluid}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              event.preventDefault();
+              event.stopPropagation();
+              closeFn?.();
+            }
+          }}
           className="fixed left-3 right-3 bottom-[86px] lg:bottom-6 lg:left-auto lg:right-6 z-40 pointer-events-none flex justify-center lg:justify-end"
           style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
         >

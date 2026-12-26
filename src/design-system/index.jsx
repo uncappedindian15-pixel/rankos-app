@@ -3,6 +3,7 @@
  * RankVolt primitives. Presentation only: no data access, no side effects.
  * Colours come from --rk-* tokens so light/dark themes stay consistent.
  */
+import { useReducedMotionConfig } from 'framer-motion';
 
 const cx = (...parts) => parts.filter(Boolean).join(' ');
 
@@ -101,6 +102,7 @@ export function Skeleton({ className = '', 'aria-label': label = 'Loading' }) {
 /* ---------- ProgressRing ----------
    Accessible: role=img with a text value; stroke animates via CSS transition (no layout). */
 export function ProgressRing({ value = 0, size = 64, stroke = 6, label, color = 'var(--rk-action)', trackColor = 'var(--rk-surface-3)', children }) {
+  const reducedMotion = useReducedMotionConfig();
   const pct = Math.max(0, Math.min(100, Number(value) || 0));
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
@@ -118,7 +120,7 @@ export function ProgressRing({ value = 0, size = 64, stroke = 6, label, color = 
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - pct / 100)}
-          style={{ transition: 'stroke-dashoffset 600ms cubic-bezier(0.22,1,0.36,1)' }}
+          style={{ transition: reducedMotion ? 'none' : 'stroke-dashoffset 600ms cubic-bezier(0.22,1,0.36,1)' }}
         />
       </svg>
       {children ? <div className="absolute inset-0 flex items-center justify-center">{children}</div> : null}

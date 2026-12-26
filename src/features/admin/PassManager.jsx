@@ -172,13 +172,13 @@ export function PassManager({ showToast, onPreviewAsFreeStudent }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-display text-base font-extrabold flex items-center gap-2">
           <Crown size={17} aria-hidden="true" /> Monetization Mode & Pricing
-          <span className="rk-chip-soft" style={{ minHeight: 24, fontSize: 10 }}>source: {settingsSource}</span>
+          <span className="rk-chip-soft" style={{ minHeight: 24, fontSize: 12 }}>source: {settingsSource}</span>
         </h2>
-        <button type="button" onClick={onPreviewAsFreeStudent} className="rk-btn-secondary rounded-full min-h-[44px] px-3 text-[11px] font-extrabold">Preview as Free Student</button>
+        <button type="button" onClick={onPreviewAsFreeStudent} className="rk-btn-secondary rounded-full min-h-[44px] px-3 text-xs font-extrabold">Preview as Free Student</button>
         </div>
         <div className="grid sm:grid-cols-3 gap-3">
           <label className="space-y-1 block">
-            <span className="text-[11px] font-extrabold text-[var(--rk-muted)]">GLOBAL MODE</span>
+            <span className="text-xs font-extrabold text-[var(--rk-muted)]">GLOBAL MODE</span>
             <select
               value={settings.mode}
               onChange={(e) => setSettings((s) => ({ ...s, mode: e.target.value }))}
@@ -191,7 +191,7 @@ export function PassManager({ showToast, onPreviewAsFreeStudent }) {
             </select>
           </label>
           <label className="space-y-1 block">
-            <span className="text-[11px] font-extrabold text-[var(--rk-muted)]">3-MONTH PRICE (₹)</span>
+            <span className="text-xs font-extrabold text-[var(--rk-muted)]">3-MONTH PRICE (₹)</span>
             <input
               type="number" min="1" inputMode="numeric"
               value={settings.price3m}
@@ -200,7 +200,7 @@ export function PassManager({ showToast, onPreviewAsFreeStudent }) {
             />
           </label>
           <label className="space-y-1 block">
-            <span className="text-[11px] font-extrabold text-[var(--rk-muted)]">1-YEAR PRICE (₹)</span>
+            <span className="text-xs font-extrabold text-[var(--rk-muted)]">1-YEAR PRICE (₹)</span>
             <input
               type="number" min="1" inputMode="numeric"
               value={settings.price1y}
@@ -211,7 +211,7 @@ export function PassManager({ showToast, onPreviewAsFreeStudent }) {
         </div>
         <div className="grid sm:grid-cols-2 gap-3">
           <label className="space-y-1 block">
-            <span className="text-[11px] font-extrabold text-[var(--rk-muted)]">UPI ID (manual_upi mode)</span>
+            <span className="text-xs font-extrabold text-[var(--rk-muted)]">UPI ID (manual_upi mode)</span>
             <input
               type="text"
               value={settings.upiId}
@@ -221,7 +221,7 @@ export function PassManager({ showToast, onPreviewAsFreeStudent }) {
             />
           </label>
           <label className="space-y-1 block">
-            <span className="text-[11px] font-extrabold text-[var(--rk-muted)]">RAZORPAY KEY ID (razorpay mode)</span>
+            <span className="text-xs font-extrabold text-[var(--rk-muted)]">RAZORPAY KEY ID (razorpay mode)</span>
             <input
               type="text"
               value={settings.razorpayKeyId}
@@ -231,7 +231,7 @@ export function PassManager({ showToast, onPreviewAsFreeStudent }) {
             />
           </label>
         </div>
-        <p className="text-[11px] font-bold text-[var(--rk-muted)] flex items-center gap-1.5">
+        <p className="text-xs font-bold text-[var(--rk-muted)] flex items-center gap-1.5">
           <ShieldCheck size={13} aria-hidden="true" /> One-Time Payment · Zero AutoPay — students are never auto-charged.
         </p>
         <button
@@ -249,7 +249,7 @@ export function PassManager({ showToast, onPreviewAsFreeStudent }) {
       <section className="rk-surface p-5 space-y-3" aria-label="Students and passes">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-base font-extrabold">Students & Passes</h2>
-          <span className="text-[11px] font-bold text-[var(--rk-muted)]">
+          <span className="text-xs font-bold text-[var(--rk-muted)]">
             {subsSynced ? `${subs.length} subscription row(s)` : 'subscriptions table pending §8.6'}
           </span>
         </div>
@@ -286,22 +286,22 @@ export function PassManager({ showToast, onPreviewAsFreeStudent }) {
                       <div className="flex flex-wrap items-center gap-1.5">
                         <p className="text-sm font-extrabold break-words">{user.name}</p>
                         {user.role === 'partner' ? (
-                          <span className="rk-pill-gold px-2 py-0.5 rounded-full text-[9.5px] font-mono-num font-black uppercase">Partner</span>
+                          <span className="rk-pill-gold px-2 py-0.5 rounded-full text-xs font-mono-num font-black uppercase">Partner</span>
                         ) : null}
                         {user.referredByCode ? (
-                          <span className="px-2 py-0.5 rounded-full text-[9.5px] font-mono-num font-bold bg-[var(--rk-surface-2)] text-[var(--rk-muted)] border border-[var(--rk-border)]">
+                          <span className="px-2 py-0.5 rounded-full text-xs font-mono-num font-bold bg-[var(--rk-surface-2)] text-[var(--rk-muted)] border border-[var(--rk-border)]">
                             Ref: {user.referredByCode}
                           </span>
                         ) : null}
                       </div>
-                      <p className="text-[11px] font-bold text-[var(--rk-muted)] break-all">{user.email || '—'} · {user.xp.toLocaleString('en-IN')} XP</p>
+                      <p className="text-xs font-bold text-[var(--rk-muted)] break-words">{user.email || '—'} · {user.xp.toLocaleString('en-IN')} XP</p>
                     </div>
                     {state.status === 'active' ? (
                       <span className="pill-mint rk-caption font-bold px-2.5 py-1 rounded-full inline-flex items-center gap-1">
                         <CheckCircle2 size={12} aria-hidden="true" /> Pass till {fmtDate(state.endsAt)} ({state.daysLeft}d)
                       </span>
                     ) : (
-                      <span className="rk-chip-soft" style={{ minHeight: 28, fontSize: 11 }}>
+                      <span className="rk-chip-soft" style={{ minHeight: 28, fontSize: 12 }}>
                         {state.status === 'expired' ? `Expired ${fmtDate(state.endsAt)}` : 'No Pass'}
                       </span>
                     )}
@@ -315,20 +315,20 @@ export function PassManager({ showToast, onPreviewAsFreeStudent }) {
                         onChange={(e) => setCodeByUser((prev) => ({ ...prev, [user.id]: e.target.value.toUpperCase() }))}
                         placeholder="Attribution code (opt)"
                         aria-label={`Attribution code for ${user.name}`}
-                        className="w-36 bg-transparent outline-none text-[11px] font-mono-num font-bold uppercase"
+                        className="w-36 bg-transparent outline-none text-xs font-mono-num font-bold uppercase"
                       />
                     </div>
                     <button
                       type="button" disabled={busy}
                       onClick={() => { playTick(); void handleGrant(user, 'pass_3m'); }}
-                      className="rk-btn-primary rk-press rk-focus-ring min-h-[44px] px-3.5 rounded-full text-[11px] font-extrabold disabled:opacity-50"
+                      className="rk-btn-primary rk-press rk-focus-ring min-h-[44px] px-3.5 rounded-full text-xs font-extrabold disabled:opacity-50"
                     >
                       {busy ? 'Working…' : 'Grant 3M Pass'}
                     </button>
                     <button
                       type="button" disabled={busy}
                       onClick={() => { playTick(); void handleGrant(user, 'pass_1y'); }}
-                      className="rk-btn-secondary rk-press rk-focus-ring min-h-[44px] px-3.5 rounded-full text-[11px] font-extrabold disabled:opacity-50"
+                      className="rk-btn-secondary rk-press rk-focus-ring min-h-[44px] px-3.5 rounded-full text-xs font-extrabold disabled:opacity-50"
                     >
                       Grant 1Y Pass
                     </button>
@@ -336,7 +336,7 @@ export function PassManager({ showToast, onPreviewAsFreeStudent }) {
                       <button
                         type="button" disabled={busy}
                         onClick={() => { playTick(); void handleRevoke(user); }}
-                        className="rk-btn-secondary rk-focus-ring min-h-[44px] px-3.5 rounded-full text-[11px] font-extrabold inline-flex items-center gap-1.5 disabled:opacity-50"
+                        className="rk-btn-secondary rk-focus-ring min-h-[44px] px-3.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 disabled:opacity-50"
                         style={{ color: 'var(--rk-danger)', borderColor: 'var(--rk-danger)' }}
                       >
                         <XCircle size={13} aria-hidden="true" /> Revoke

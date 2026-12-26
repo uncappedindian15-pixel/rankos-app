@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { m, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence, useReducedMotionConfig } from 'framer-motion';
 import { ArrowRight, ArrowUp, Calendar, FileText, Flame, Sparkles, Check, Compass } from 'lucide-react';
 import { playTick } from './sound.js';
 
@@ -72,11 +72,13 @@ export function computeRoadmapState(xp = 0) {
 export function AnimatedNumber({ value = 0, duration = 700, decimals = 0, prefix = '', suffix = '', className = '' }) {
   const [display, setDisplay] = useState(0);
   const prevRef = useRef(0);
+  const reducedMotion = useReducedMotionConfig();
 
   useEffect(() => {
     const startVal = prevRef.current;
     const endVal = Number(value) || 0;
-    if (Math.abs(endVal - startVal) < 0.001) {
+    if (reducedMotion || Math.abs(endVal - startVal) < 0.001) {
+      prevRef.current = endVal;
       setDisplay(endVal);
       return;
     }
@@ -97,7 +99,7 @@ export function AnimatedNumber({ value = 0, duration = 700, decimals = 0, prefix
     };
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [value, duration]);
+  }, [value, duration, reducedMotion]);
 
   const formatted = decimals > 0
     ? display.toFixed(decimals)
@@ -227,6 +229,8 @@ export function RankVoltLogo({ size = 36, className = '', alt = 'RankVolt' }) {
 // ANIMATED SOLAR ECLIPSE HALO (Image 1 Signature Profile & Hero Ring)
 // ================================================================
 export function EclipseHalo({ size = 112, isDark = false, children, className = '' }) {
+  const reducedMotion = useReducedMotionConfig();
+
   return (
     <div
       className={`relative inline-flex items-center justify-center shrink-0 ${className}`}
@@ -235,8 +239,8 @@ export function EclipseHalo({ size = 112, isDark = false, children, className = 
       {/* Ambient outer corona breathing pulse */}
       <m.div
         aria-hidden="true"
-        animate={{ scale: [1, 1.07, 1], opacity: [0.55, 0.92, 0.55] }}
-        transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+        animate={reducedMotion ? { opacity: 0.55 } : { scale: [1, 1.07, 1], opacity: [0.55, 0.92, 0.55] }}
+        transition={reducedMotion ? { duration: 0 } : { duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
         className="absolute inset-[-6px] rounded-full pointer-events-none"
         style={{
           background: isDark
@@ -247,8 +251,8 @@ export function EclipseHalo({ size = 112, isDark = false, children, className = 
       {/* Rotating orbital shimmer ring */}
       <m.div
         aria-hidden="true"
-        animate={{ rotate: 360 }}
-        transition={{ duration: 14, repeat: Infinity, ease: 'linear' }}
+        animate={reducedMotion ? { rotate: 0 } : { rotate: 360 }}
+        transition={reducedMotion ? { duration: 0 } : { duration: 14, repeat: Infinity, ease: 'linear' }}
         className="absolute inset-0 rounded-full pointer-events-none"
         style={{
           padding: 2,
@@ -277,71 +281,6 @@ export function EclipseHalo({ size = 112, isDark = false, children, className = 
 // ================================================================
 // ANIMATED OVERALL PROGRESS RING (Image 1 Top-Right "78% COMPLETE")
 // ================================================================
-export function AnimatedProgressRing({
-  percentage = 0,
-  size = 116,
-  strokeWidth = 9,
-  isDark = false,
-  label = 'COMPLETE'
-}) {
-  const safe = Math.max(0, Math.min(100, Number(percentage) || 0));
-  const r = (size - strokeWidth) / 2;
-  const circ = 2 * Math.PI * r;
-  const uid = `ring_${size}_${isDark ? 'd' : 'l'}`;
-
-  return (
-    <div className="relative inline-flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
-        <defs>
-          <linearGradient id={uid} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor={isDark ? '#FAEAAC' : '#2557F5'} />
-            <stop offset="100%" stopColor={isDark ? '#C69842' : '#0B1221'} />
-          </linearGradient>
-        </defs>
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke={isDark ? 'rgba(229,186,105,0.14)' : 'rgba(14,27,43,0.10)'}
-          strokeWidth={strokeWidth}
-        />
-        <m.circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke={`url(#${uid})`}
-          strokeWidth={strokeWidth}
-          strokeLinecap="round"
-          strokeDasharray={circ}
-          initial={{ strokeDashoffset: circ }}
-          animate={{ strokeDashoffset: circ * (1 - safe / 100) }}
-          transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-        <AnimatedNumber
-          value={safe}
-          suffix="%"
-          className={`${
-            size <= 64
-              ? 'text-[13px]'
-              : size <= 92
-              ? 'text-[18px]'
-              : 'text-[22px]'
-          } font-extrabold leading-none text-[var(--rk-ink)]`}
-        />
-        {label && size > 68 && (
-          <span className="text-[9px] font-bold tracking-[0.14em] uppercase mt-1 text-[var(--rk-muted)]">
-            {label}
-          </span>
-        )}
-      </div>
-    </div>
-  );
-}
-
 // ================================================================
 // WEEKLY PROGRESS GOLD DOTTED CLIMBING SPARKLINE (Image 1 Center Bottom)
 // ================================================================
@@ -563,6 +502,7 @@ export function InteractiveTrendChart({ data = [], isDark = false, height = 74 }
 // ================================================================
 export function ScrollToTopPill() {
   const [visible, setVisible] = useState(false);
+  const reducedMotion = useReducedMotionConfig();
 
   useEffect(() => {
     const onScroll = () => {
@@ -578,14 +518,14 @@ export function ScrollToTopPill() {
       {visible && (
         <m.button
           type="button"
-          initial={{ opacity: 0, y: 18, scale: 0.88 }}
+          initial={reducedMotion ? false : { opacity: 0, y: 18, scale: 0.88 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 14, scale: 0.9 }}
-          whileTap={{ scale: 0.92 }}
-          transition={ULTRA_SPRINGS.tap}
+          exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.9 }}
+          whileTap={reducedMotion ? undefined : { scale: 0.92 }}
+          transition={reducedMotion ? { duration: 0 } : ULTRA_SPRINGS.tap}
           onClick={() => {
             playTick();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
           }}
           aria-label="Scroll back to top"
           className="fixed bottom-24 right-4 lg:bottom-7 lg:right-7 z-30 rk-glass-dock h-11 px-3.5 rounded-full border border-[var(--rk-border-strong)] flex items-center gap-1.5 text-xs font-extrabold text-[var(--rk-ink)] shadow-lg"
@@ -882,6 +822,6 @@ export function ExamAdmitPass({
   );
 }
 
-// The canonical empty state lives with the design-system primitives.
-// Re-export it here for backwards-compatible Ultra imports.
-export { SculptedEmptyState } from '../design-system/primitives.jsx';
+// Canonical design-system primitives keep Ultra import paths backwards-compatible
+// without maintaining divergent accessibility or motion implementations.
+export { AnimatedProgressRing, SculptedEmptyState } from '../design-system/primitives.jsx';
