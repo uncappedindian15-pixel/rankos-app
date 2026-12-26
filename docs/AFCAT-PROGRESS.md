@@ -10,7 +10,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
 | 1 | Indian Polity & Constitution | indian-polity-constitution | live | live | - | - | live | - |
-| 2 | Indian Geography | indian-geography | live | live | draft | - | live | - |
+| 2 | Indian Geography | indian-geography | live | live | draft | draft | live | - |
 | 3 | Indian History | indian-history | live | live | draft | draft | live | - |
 | 4 | Indian Economy | indian-economy | live | live | - | - | live | - |
 | 5 | Physics in Everyday Life | physics-in-everyday-life | live | live | - | - | live | - |
