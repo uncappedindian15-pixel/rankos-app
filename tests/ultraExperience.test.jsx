@@ -347,7 +347,7 @@ describe('Pass 10 Ultra Pro Max Design & Arcade Suite on RankVolt', () => {
     fireEvent.click(screen.getByRole('button', { name: /View Pass poster/i }));
     expect(onOpenPass).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'Practice Now →' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: /Practice this subject/ })[0]);
     expect(onLaunchWeakDrill).toHaveBeenCalledWith(expect.any(String));
   });
 

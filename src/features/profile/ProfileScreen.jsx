@@ -36,7 +36,7 @@ function SettingRow({ icon: Icon, title, sub, children }) {
       </span>
       <span className="flex-1 min-w-0">
         <span className="block text-sm font-extrabold truncate text-[var(--rk-ink)]">{title}</span>
-        {sub ? <span className="block text-[11px] truncate text-[var(--rk-muted)]">{sub}</span> : null}
+        {sub ? <span className="block text-[var(--rk-type-xs)] truncate text-[var(--rk-muted)]">{sub}</span> : null}
       </span>
       {children}
     </div>
@@ -235,7 +235,7 @@ export function ProfileScreen({
                 <CharacterAvatar avatarId={avatarId} name={displayName} size={94} shape="rounded" />
               </div>
               <span
-                className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-[0.14em] whitespace-nowrap shadow-md"
+                className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.14em] whitespace-nowrap shadow-md"
                 style={{
                   background: 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)',
                   color: '#07090F',
@@ -247,10 +247,10 @@ export function ProfileScreen({
 
             <div className="flex-1 min-w-0 space-y-2.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold uppercase tracking-[0.18em] bg-[#E6BE73]/15 border border-[#E6BE73]/40 text-[#FAEAAC]">
+                <span className="px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold uppercase tracking-[0.18em] bg-[#E6BE73]/15 border border-[#E6BE73]/40 text-[#FAEAAC]">
                   {collectorSerial}
                 </span>
-                <span className="text-[11px] font-bold text-[#9BA5BA]">
+                <span className="text-[var(--rk-type-xs)] font-bold text-[#9BA5BA]">
                   {avatarMeta.name} · {levelStats.currentTier?.name || 'Cadet'}
                 </span>
               </div>
@@ -267,7 +267,7 @@ export function ProfileScreen({
 
               {/* XP-to-next-level Holographic Beam */}
               <div className="space-y-1 max-w-md">
-                <div className="flex items-center justify-between text-[11px] font-mono-num font-bold text-[#C3CBE0]">
+                <div className="flex items-center justify-between text-[var(--rk-type-xs)] font-mono-num font-bold text-[#C3CBE0]">
                   <span>Level {levelStats.level || 1} · {xp.toLocaleString('en-IN')} XP</span>
                   <span className="text-[#FAEAAC]">{levelStats.progressPct || 0}% to next tier</span>
                 </div>
@@ -286,19 +286,19 @@ export function ProfileScreen({
             {/* Right 3 Sculpted KPIs */}
             <div className="grid grid-cols-3 sm:grid-cols-1 gap-2 sm:w-36 shrink-0">
               <div className="rounded-[16px] px-3 py-2 bg-white/[0.06] border border-white/10">
-                <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#9BA5BA]">Total XP</p>
+                <p className="text-[var(--rk-type-xs)] font-bold uppercase tracking-[0.14em] text-[#9BA5BA]">Total XP</p>
                 <p className="font-mono-num text-base font-extrabold text-[#FAEAAC]">
                   <AnimatedNumber value={xp} />
                 </p>
               </div>
               <div className="rounded-[16px] px-3 py-2 bg-white/[0.06] border border-white/10">
-                <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#9BA5BA]">Streak</p>
+                <p className="text-[var(--rk-type-xs)] font-bold uppercase tracking-[0.14em] text-[#9BA5BA]">Streak</p>
                 <p className="font-mono-num text-base font-extrabold text-[#6EE7B7]">
                   {streakDays}d
                 </p>
               </div>
               <div className="rounded-[16px] px-3 py-2 bg-white/[0.06] border border-white/10">
-                <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#9BA5BA]">Papers</p>
+                <p className="text-[var(--rk-type-xs)] font-bold uppercase tracking-[0.14em] text-[#9BA5BA]">Papers</p>
                 <p className="font-mono-num text-base font-extrabold text-white">
                   {attempts.length}
                 </p>
@@ -354,7 +354,7 @@ export function ProfileScreen({
               <Crown size={18} />
             </span>
             <div>
-              <p className="text-[10px] font-mono-num font-extrabold uppercase tracking-[0.18em] text-[#FAEAAC]">
+              <p className="text-[var(--rk-type-xs)] font-mono-num font-extrabold uppercase tracking-[0.18em] text-[#FAEAAC]">
                 RankVolt Officer Pass
               </p>
               <h2 className="font-display text-lg font-extrabold text-white">
@@ -365,10 +365,10 @@ export function ProfileScreen({
 
           {passActive ? (
             <span
-              className="pill-mint px-3 py-1 rounded-full text-[11px] font-extrabold inline-flex items-center gap-1.5"
+              className="pill-mint px-3 py-1 rounded-full text-[var(--rk-type-xs)] font-extrabold inline-flex items-center gap-1.5"
               title={passSummary.daysLeftLabel ? `${passSummary.headerLabel} · ${passSummary.daysLeftLabel}` : passSummary.headerLabel}
             >
-              <span className="font-mono-num text-[10px] uppercase tracking-[0.12em]">PRO</span>
+              <span className="font-mono-num text-[var(--rk-type-xs)] uppercase tracking-[0.12em]">PRO</span>
               <span aria-hidden="true">·</span>
               <span>{passSummary.headerLabel}</span>
               {passSummary.daysLeft ? (
@@ -554,7 +554,7 @@ export function ProfileScreen({
                 </span>
                 <div className="min-w-0">
                   <p className="text-xs font-extrabold text-[var(--rk-ink)] truncate">{b.name}</p>
-                  <p className="text-[10px] text-[var(--rk-muted)] truncate">{b.desc}</p>
+                  <p className="text-[var(--rk-type-xs)] text-[var(--rk-muted)] truncate">{b.desc}</p>
                 </div>
               </div>
             );

@@ -228,7 +228,7 @@ export function PassScreen({
         >
           <ArrowLeft size={14} /> Back
         </button>
-        <span className="rk-pill-gold px-3 py-1 rounded-full text-[10px] font-mono-num font-extrabold uppercase tracking-[0.16em] inline-flex items-center gap-1.5">
+        <span className="rk-pill-gold px-3 py-1 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold uppercase tracking-[0.16em] inline-flex items-center gap-1.5">
           <Crown size={11} /> 5 Exams · 1 Pass
         </span>
       </m.div>
@@ -264,7 +264,7 @@ export function PassScreen({
             {/* Editorial Headline */}
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-2">
-                <span className="inline-flex items-center gap-1.5 text-[10px] font-mono-num font-extrabold uppercase tracking-[0.2em] text-[#FAEAAC]">
+                <span className="inline-flex items-center gap-1.5 text-[var(--rk-type-xs)] font-mono-num font-extrabold uppercase tracking-[0.2em] text-[#FAEAAC]">
                   <UltraRankEmblem size={14} isDark /> RANKVOLT OFFICER PASS
                 </span>
                 <h1 className="font-display text-3xl sm:text-4xl font-extrabold leading-[1.06] tracking-tight text-white">
@@ -278,7 +278,7 @@ export function PassScreen({
                 </p>
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {['All 5 Exams Included', 'No AutoPay · One-Time', '7-Day Money-Back'].map((perk) => (
-                    <span key={perk} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-white/10 border border-white/15 text-white">
+                    <span key={perk} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[var(--rk-type-xs)] font-extrabold bg-white/10 border border-white/15 text-white">
                       <Check size={11} className="text-[#FAEAAC]" /> {perk}
                     </span>
                   ))}
@@ -303,7 +303,7 @@ export function PassScreen({
                     .filter(Boolean)
                     .join(' • ')}
                 </span>
-                <span className="text-[10px] font-mono-num font-bold tracking-wider">ALL 5 EXAMS UNLOCKED</span>
+                <span className="text-[var(--rk-type-xs)] font-mono-num font-bold tracking-wider">ALL 5 EXAMS UNLOCKED</span>
               </div>
             ) : isOwnerBypass ? (
               <div
@@ -323,7 +323,7 @@ export function PassScreen({
             {/* Promo / Creator / Referral Code Input */}
             <div className="rounded-2xl p-3 sm:p-3.5 border border-white/14 bg-white/[0.04] space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <label htmlFor="rk-pass-promo-input" className="text-[11px] font-extrabold text-[#E8EEF9] inline-flex items-center gap-1.5">
+                <label htmlFor="rk-pass-promo-input" className="text-[var(--rk-type-xs)] font-extrabold text-[#E8EEF9] inline-flex items-center gap-1.5">
                   <Tag size={12} className="text-[#FAEAAC]" />
                   <span>Have a Referral or Creator Code?</span>
                 </label>
@@ -369,9 +369,9 @@ export function PassScreen({
               </div>
 
               {promoError ? (
-                <p role="alert" className="text-[11px] font-bold text-rose-300">{promoError}</p>
+                <p role="alert" className="text-[var(--rk-type-xs)] font-bold text-rose-300">{promoError}</p>
               ) : appliedPromo ? (
-                <p role="status" className="text-[11px] font-bold text-emerald-300 flex items-center gap-1.5">
+                <p role="status" className="text-[var(--rk-type-xs)] font-bold text-emerald-300 flex items-center gap-1.5">
                   <Check size={12} className="shrink-0" />
                   <span>
                     {appliedPromo.type === 'student'
@@ -406,7 +406,7 @@ export function PassScreen({
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-mono-num font-extrabold uppercase tracking-[0.16em] text-[#93C5FD]">
+                    <span className="text-[var(--rk-type-xs)] font-mono-num font-extrabold uppercase tracking-[0.16em] text-[#93C5FD]">
                       3 Months{pricing3m.discount > 0 ? <> · <s>₹{basePrice3m}</s></> : null}
                     </span>
                     {pricing3m.discount > 0 ? (
@@ -421,7 +421,7 @@ export function PassScreen({
                   </div>
                   <div className="flex items-baseline gap-2">
                     <span className="font-mono-num text-3xl sm:text-4xl font-black text-white">₹{price3m}</span>
-                    <span className="text-[11px] font-semibold text-[#9BA8C2]">~₹{perMonth3m}/mo</span>
+                    <span className="text-[var(--rk-type-xs)] font-semibold text-[#9BA8C2]">~₹{perMonth3m}/mo</span>
                   </div>
                 </div>
                 <span className="inline-flex items-center justify-between w-full pt-2.5 border-t border-white/10 text-xs font-extrabold text-[#93C5FD]">
@@ -457,7 +457,7 @@ export function PassScreen({
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-mono-num font-extrabold uppercase tracking-[0.16em] text-[#FAEAAC]">
+                    <span className="text-[var(--rk-type-xs)] font-mono-num font-extrabold uppercase tracking-[0.16em] text-[#FAEAAC]">
                       1 Year{pricing1y.discount > 0 ? <> · <s>₹{basePrice1y}</s></> : null}
                     </span>
                     {pricing1y.discount > 0 ? (
@@ -478,7 +478,7 @@ export function PassScreen({
                   </div>
                   <div className="flex items-baseline gap-2">
                     <span className="font-mono-num text-3xl sm:text-4xl font-black text-[#FAEAAC]">₹{price1y}</span>
-                    <span className="text-[11px] font-semibold text-[#D7DFEE]">~₹{perMonth1y}/mo</span>
+                    <span className="text-[var(--rk-type-xs)] font-semibold text-[#D7DFEE]">~₹{perMonth1y}/mo</span>
                   </div>
                 </div>
                 <span className="inline-flex items-center justify-between w-full pt-2.5 border-t border-[#E6BE73]/28 text-xs font-extrabold text-[#FAEAAC]">
@@ -518,7 +518,7 @@ export function PassScreen({
                       setCheckoutStage(null);
                       setShowCancelEscape(false);
                     }}
-                    className="text-[11px] font-extrabold text-white/80 underline underline-offset-2 hover:text-white shrink-0"
+                    className="text-[var(--rk-type-xs)] font-extrabold text-white/80 underline underline-offset-2 hover:text-white shrink-0"
                   >
                     Cancel
                   </button>
@@ -533,7 +533,7 @@ export function PassScreen({
                 <button
                   type="button"
                   onClick={() => { void offerAction(selectedPlan); }}
-                  className="text-[11px] font-extrabold text-white bg-rose-500/40 hover:bg-rose-500/60 px-3 py-1 rounded-full shrink-0"
+                  className="text-[var(--rk-type-xs)] font-extrabold text-white bg-rose-500/40 hover:bg-rose-500/60 px-3 py-1 rounded-full shrink-0"
                 >
                   Retry
                 </button>
@@ -554,12 +554,12 @@ export function PassScreen({
                   <h2 className="text-xs sm:text-sm font-extrabold text-white">
                     Pay ₹{manualPrice} once via UPI
                   </h2>
-                  <span className="text-[10px] font-mono-num font-bold text-[#FAEAAC]">
+                  <span className="text-[var(--rk-type-xs)] font-mono-num font-bold text-[#FAEAAC]">
                     {appliedPromo?.code ? `CODE: ${appliedPromo.code}` : 'ZERO AUTOPAY'}
                   </span>
                 </div>
                 {appliedPromo?.code ? (
-                  <p className="text-[11px] text-emerald-300 font-semibold">
+                  <p className="text-[var(--rk-type-xs)] text-emerald-300 font-semibold">
                     Mention code <strong className="font-mono-num text-white">{appliedPromo.code}</strong> in your UPI remark / activation message so your discount &amp; attribution are credited.
                   </p>
                 ) : null}
@@ -598,7 +598,7 @@ export function PassScreen({
                 <button
                   type="button"
                   onClick={() => { playTick(); onOpenLegal('refund'); }}
-                  className="text-[11px] font-bold text-[#93C5FD] underline underline-offset-4 hover:text-white"
+                  className="text-[var(--rk-type-xs)] font-bold text-[#93C5FD] underline underline-offset-4 hover:text-white"
                 >
                   See the Refund Policy — full refund within 7 days, no questions asked
                 </button>
@@ -621,7 +621,7 @@ export function PassScreen({
               </span>
               <div className="min-w-0">
                 <p className="font-display text-xs font-extrabold text-[var(--rk-ink)] leading-snug">{item.title}</p>
-                <p className="text-[11px] text-[var(--rk-muted)] leading-snug">{item.sub}</p>
+                <p className="text-[var(--rk-type-xs)] text-[var(--rk-muted)] leading-snug">{item.sub}</p>
               </div>
             </div>
           );
@@ -639,7 +639,7 @@ export function PassScreen({
         <article className="rk-surface p-4 rounded-[20px] space-y-2">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-sm font-extrabold text-[var(--rk-ink)]">Free Starter</h2>
-            <span className="text-[10px] font-mono-num font-bold text-[var(--rk-muted)]">₹0</span>
+            <span className="text-[var(--rk-type-xs)] font-mono-num font-bold text-[var(--rk-muted)]">₹0</span>
           </div>
           {FREE_ROWS.map((row) => (
             <p key={row} className="text-xs text-[var(--rk-muted)] flex items-center gap-2">
@@ -664,7 +664,7 @@ export function PassScreen({
             <h2 className="font-display text-sm font-extrabold text-[var(--rk-ink)] inline-flex items-center gap-1.5">
               <Crown size={14} className="text-[var(--rk-gold-ink)]" /> Officer Pass
             </h2>
-            <span className="rk-pill-gold text-[10px] font-mono-num font-extrabold px-2 py-0.5 rounded-full">
+            <span className="rk-pill-gold text-[var(--rk-type-xs)] font-mono-num font-extrabold px-2 py-0.5 rounded-full">
               ALL 5 EXAMS
             </span>
           </div>
@@ -705,13 +705,13 @@ export function PassScreen({
           INCLUDED 5 EXAMS + SINGLE PRIMARY CTA
          ============================================================ */}
       <m.section variants={BENTO_ITEM} className="rk-surface p-4 rounded-[20px] flex flex-wrap items-center gap-2" aria-label="Included exams">
-        <span className="text-[10px] font-mono-num font-extrabold uppercase tracking-[0.14em] text-[var(--rk-muted)] mr-1">
+        <span className="text-[var(--rk-type-xs)] font-mono-num font-extrabold uppercase tracking-[0.14em] text-[var(--rk-muted)] mr-1">
           Included:
         </span>
         {EXAMS.map((exam) => (
           <span
             key={exam.id}
-            className="px-3 py-1 rounded-full text-[11px] font-extrabold bg-[var(--rk-surface-2)] border border-[var(--rk-border)] text-[var(--rk-ink)]"
+            className="px-3 py-1 rounded-full text-[var(--rk-type-xs)] font-extrabold bg-[var(--rk-surface-2)] border border-[var(--rk-border)] text-[var(--rk-ink)]"
           >
             {exam.name}
           </span>

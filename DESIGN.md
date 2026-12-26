@@ -1,7 +1,10 @@
 # RankVolt — Design System
 
 Strict, token-driven design language for the RankVolt React + Vite + Tailwind app.
-This document is the single source of truth. All UI should consume the `--rk-*`
+This document is the single source of truth for tokens, type, spacing and buttons.
+For *what to steal* from the wider ecosystem (open-source repos, edtech
+benchmarks, audit numbers and the prioritised craft roadmap), read
+`docs/UI-UX-NORTH-STAR.md`. All UI should consume the `--rk-*`
 CSS tokens defined in `index.css`; never invent a new theme color inline in a
 component. Official Google glyph colors and the RankVolt brand mark are the
 only intentional exceptions.

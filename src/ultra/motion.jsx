@@ -408,7 +408,7 @@ export function InteractiveTrendChart({ data = [], isDark = false, height = 74 }
   return (
     <div className="relative select-none touch-pan-y">
       {/* Crisp Active Point Floating Telemetry Chip */}
-      <div className="flex items-center justify-between text-[10px] font-mono-num font-bold mb-1">
+      <div className="flex items-center justify-between text-[var(--rk-type-xs)] font-mono-num font-bold mb-1">
         <span className="text-[var(--rk-muted)]">
           {activeIdx !== null ? `Scrubbing · ${activePt.name}` : `Latest · ${activePt.name}`}
         </span>
@@ -548,7 +548,7 @@ export function MissionRoadmap({ xp = 0, isDark = false, compact = false, title,
     <div className={`rk-surface ${compact ? 'p-4' : 'p-5 sm:p-6'} relative overflow-hidden`}>
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)]">
+          <p className="text-[var(--rk-type-xs)] font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)]">
             Current Mission
           </p>
           <h3 className="font-display text-lg sm:text-xl font-bold tracking-tight text-[var(--rk-ink)] mt-0.5">
@@ -557,7 +557,7 @@ export function MissionRoadmap({ xp = 0, isDark = false, compact = false, title,
         </div>
         <div className="text-right">
           <AnimatedNumber value={pct} suffix="%" className="text-base font-extrabold text-[var(--rk-gold-ink)]" />
-          <p className="text-[11px] font-mono-num text-[var(--rk-muted)]">
+          <p className="text-[var(--rk-type-xs)] font-mono-num text-[var(--rk-muted)]">
             {next ? `${toNext.toLocaleString()} XP left` : 'Max Rank'}
           </p>
         </div>
@@ -607,7 +607,7 @@ export function MissionRoadmap({ xp = 0, isDark = false, compact = false, title,
                 initial={{ scale: 0.7, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ delay: 0.08 * i, ...ULTRA_SPRINGS.bounce }}
-                className="relative w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-mono-num font-extrabold border transition-colors"
+                className="relative w-7 h-7 rounded-full flex items-center justify-center text-[var(--rk-type-xs)] font-mono-num font-extrabold border transition-colors"
                 style={
                   active
                     ? {
@@ -640,11 +640,11 @@ export function MissionRoadmap({ xp = 0, isDark = false, compact = false, title,
                 )}
                 {done ? <Check size={12} strokeWidth={3} /> : tier.step}
               </m.div>
-              <span className={`text-[10px] font-bold mt-2 leading-tight truncate max-w-full ${active ? 'text-[var(--rk-ink)]' : 'text-[var(--rk-muted)]'}`}>
+              <span className={`text-[var(--rk-type-xs)] font-bold mt-2 leading-tight truncate max-w-full ${active ? 'text-[var(--rk-ink)]' : 'text-[var(--rk-muted)]'}`}>
                 {tier.name}
               </span>
               {!compact && (
-                <span className="text-[9px] text-[var(--rk-muted)] hidden sm:block mt-0.5">
+                <span className="text-[var(--rk-type-xs)] text-[var(--rk-muted)] hidden sm:block mt-0.5">
                   {tier.short}
                 </span>
               )}
@@ -655,14 +655,14 @@ export function MissionRoadmap({ xp = 0, isDark = false, compact = false, title,
 
       {onAction && (
         <div className="mt-4 pt-3 border-t border-[var(--rk-border)] flex items-center justify-between gap-2">
-          <span className="text-[11px] text-[var(--rk-muted)]">
+          <span className="text-[var(--rk-type-xs)] text-[var(--rk-muted)]">
             Active Tier: <strong className="text-[var(--rk-ink)]">{current.name}</strong> ({Math.round(xp).toLocaleString()} XP)
           </span>
           <m.button
             type="button"
             whileTap={{ scale: 0.96 }}
             onClick={onAction}
-            className="text-[11px] font-bold uppercase tracking-wider text-[var(--rk-gold-ink)] flex items-center gap-1 hover:underline"
+            className="text-[var(--rk-type-xs)] font-bold uppercase tracking-wider text-[var(--rk-gold-ink)] flex items-center gap-1 hover:underline"
           >
             <span>Leaderboard</span>
             <ArrowRight size={12} />
@@ -702,7 +702,7 @@ export function ExamAdmitPass({
       {/* Left Main Boarding Ticket Info */}
       <div className="sm:col-span-8 p-5 sm:p-6 flex flex-col justify-between gap-4 relative">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-accent)] flex items-center gap-1.5">
+          <span className="text-[var(--rk-type-xs)] font-bold uppercase tracking-[0.18em] text-[var(--rk-accent)] flex items-center gap-1.5">
             <Compass size={12} />
             <span>RANKVOLT EXAM PASS</span>
           </span>
@@ -710,7 +710,7 @@ export function ExamAdmitPass({
             <button
               type="button"
               onClick={onSwitchExam}
-              className="text-[11px] font-bold text-[var(--rk-muted)] hover:text-[var(--rk-ink)] underline underline-offset-4"
+              className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-muted)] hover:text-[var(--rk-ink)] underline underline-offset-4"
             >
               Switch Target
             </button>
@@ -729,7 +729,7 @@ export function ExamAdmitPass({
         {/* Ticket Metadata Trio */}
         <div className="grid grid-cols-3 gap-2 pt-3 border-t border-dashed border-[var(--rk-border-strong)]">
           <div>
-            <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)]">
+            <div className="flex items-center gap-1 text-[var(--rk-type-xs)] font-bold uppercase tracking-wider text-[var(--rk-muted)]">
               <Calendar size={11} className="text-[var(--rk-accent)]" />
               <span>Countdown</span>
             </div>
@@ -738,7 +738,7 @@ export function ExamAdmitPass({
             </p>
           </div>
           <div>
-            <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)]">
+            <div className="flex items-center gap-1 text-[var(--rk-type-xs)] font-bold uppercase tracking-wider text-[var(--rk-muted)]">
               <FileText size={11} className="text-[var(--rk-accent)]" />
               <span>Papers</span>
             </div>
@@ -747,7 +747,7 @@ export function ExamAdmitPass({
             </p>
           </div>
           <div>
-            <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)]">
+            <div className="flex items-center gap-1 text-[var(--rk-type-xs)] font-bold uppercase tracking-wider text-[var(--rk-muted)]">
               <Sparkles size={11} className="text-[var(--rk-accent)]" />
               <span>Notes</span>
             </div>
@@ -796,7 +796,7 @@ export function ExamAdmitPass({
         />
 
         <div className="relative z-10 flex items-center justify-between">
-          <span className="px-2 py-0.5 rounded-md text-[10px] font-mono-num font-bold tracking-widest text-white bg-black/35 backdrop-blur-sm">
+          <span className="px-2 py-0.5 rounded-md text-[var(--rk-type-xs)] font-mono-num font-bold tracking-widest text-white bg-black/35 backdrop-blur-sm">
             {code}
           </span>
           <Flame size={14} className="text-[#F8E1A6]" />
@@ -813,7 +813,7 @@ export function ExamAdmitPass({
               />
             ))}
           </div>
-          <p className="text-[9px] font-mono-num tracking-[0.22em] text-white/90 mt-1.5 uppercase">
+          <p className="text-[var(--rk-type-xs)] font-mono-num tracking-[0.22em] text-white/90 mt-1.5 uppercase">
             RK-2026-{code.slice(0, 4)}
           </p>
         </div>

@@ -1361,3 +1361,106 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
 .rk-growth-screen a {
   min-width: 44px;
 }
+
+/* ================================================================
+   CRAFT PASS 1 — 2026-12-26
+   Small, global, token-only refinements that make every screen feel
+   calmer and faster without touching individual components:
+   1. Modern text wrapping (headings balance, paragraphs avoid orphans).
+   2. Native-app feel: no 300ms tap delay, no sticky hover on touch,
+      no accidental text selection while tapping controls.
+   3. Scrollbars and selection coloured from theme tokens.
+   4. Accessible focus that survives any background (and never shows
+      on mouse click).
+   5. Reduced-transparency and higher-contrast user settings honoured.
+   6. iOS never zooms the page when a field is focused (>=16px fields).
+   ================================================================ */
+
+/* 1. Typography wrapping */
+.rankvolt-root h1,
+.rankvolt-root h2,
+.rankvolt-root h3,
+.rk-display-lg,
+.rk-display-md,
+.rk-display-sm { text-wrap: balance; }
+
+.rankvolt-root p,
+.rankvolt-root li,
+.rk-body,
+.rk-body-lg,
+.rk-caption { text-wrap: pretty; }
+
+/* 2. Native-app interaction feel */
+.rankvolt-root button,
+.rankvolt-root a,
+.rankvolt-root [role="button"],
+.rankvolt-root [role="tab"] {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.rankvolt-root input,
+.rankvolt-root textarea { -webkit-user-select: text; user-select: text; }
+
+@media (hover: none) {
+  /* Touch devices: hover styles stick after a tap. Keep geometry still. */
+  .rankvolt-root .rk-surface:hover,
+  .rankvolt-root .rk-bento-card:hover,
+  .rankvolt-root .rk-acrylic-block:hover { transform: none; }
+}
+
+/* 3. Theme-aware scrollbar + selection */
+.rankvolt-root ::selection {
+  background: var(--rk-accent-soft);
+  color: var(--rk-ink);
+}
+.rankvolt-root * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--rk-border-strong) transparent;
+}
+.rankvolt-root *::-webkit-scrollbar { width: 8px; height: 8px; }
+.rankvolt-root *::-webkit-scrollbar-thumb {
+  background: var(--rk-border-strong);
+  border-radius: 9999px;
+}
+.rankvolt-root *::-webkit-scrollbar-thumb:hover { background: var(--rk-muted); }
+.rankvolt-root *::-webkit-scrollbar-track { background: transparent; }
+
+/* 4. One focus ring everywhere (keyboard only) */
+.rankvolt-root :where(button, a, [role="button"], [role="tab"], [tabindex], input, select, textarea):focus-visible {
+  outline: 2px solid var(--rk-accent);
+  outline-offset: 2px;
+  border-radius: max(var(--rk-r-xs), inherit);
+}
+.rankvolt-root :where(button, a, [role="button"], [role="tab"]):focus:not(:focus-visible) { outline: none; }
+
+/* 5. Respect the OS "reduce transparency" and "increase contrast" settings */
+@media (prefers-reduced-transparency: reduce) {
+  .rankvolt-root .rk-glass-dock,
+  .rankvolt-root .rk-glass-hero,
+  .rankvolt-root .rk-glass-modal,
+  .rankvolt-root .login-glass-card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background-color: var(--rk-surface-1) !important;
+  }
+}
+@media (prefers-contrast: more) {
+  .rankvolt-root {
+    --rk-border: rgba(11, 18, 33, 0.28);
+    --rk-border-strong: rgba(11, 18, 33, 0.55);
+  }
+  .rankvolt-root[data-theme="dark"] {
+    --rk-border: rgba(230, 190, 115, 0.38);
+    --rk-border-strong: rgba(230, 190, 115, 0.62);
+  }
+}
+
+/* 6. iOS focus zoom guard: 16px fields, geometry untouched */
+@media (pointer: coarse) {
+  .rankvolt-root input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  .rankvolt-root textarea,
+  .rankvolt-root select {
+    font-size: max(16px, 1em);
+  }
+}

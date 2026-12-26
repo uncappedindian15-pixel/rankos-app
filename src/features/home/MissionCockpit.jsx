@@ -357,7 +357,7 @@ export function MissionCockpit({
               <button
                 type="button"
                 onClick={onDismissAnnouncement}
-                className="text-[11px] font-bold text-[var(--rk-muted)] hover:text-[var(--rk-ink)] shrink-0"
+                className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-muted)] hover:text-[var(--rk-ink)] shrink-0"
               >
                 Dismiss
               </button>
@@ -380,7 +380,7 @@ export function MissionCockpit({
               <p className="text-xs font-extrabold text-[var(--rk-ink)] truncate">
                 Resume: {unfinishedTest.title || 'In-progress test'}
               </p>
-              <p className="text-[11px] text-[var(--rk-muted)]">Saved automatically · continue where you paused</p>
+              <p className="text-[var(--rk-type-xs)] text-[var(--rk-muted)]">Saved automatically · continue where you paused</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -429,7 +429,7 @@ export function MissionCockpit({
                 onClick={() => { playTick(); onOpenPass?.(); }}
                 aria-label={`RankVolt Pass active, ${passBadge.headerLabel}`}
                 title={`RankVolt Pass · ${passBadge.headerLabel} · ${passBadge.daysLeftLabel}`}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono-num font-black uppercase tracking-[0.10em] border shrink-0"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-black uppercase tracking-[0.10em] border shrink-0"
                 style={{
                   backgroundColor: 'rgba(12,148,104,0.12)',
                   borderColor: 'rgba(12,148,104,0.34)',
@@ -547,10 +547,10 @@ export function MissionCockpit({
                 <span className="font-display text-[26px] sm:text-3xl font-black text-[var(--rk-ink)] leading-none">
                   {metrics.attemptsCount > 0 ? metrics.readinessScore : 0}
                 </span>
-                <span className="text-[10px] font-bold text-[var(--rk-muted)] mt-0.5">/ 100</span>
+                <span className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-muted)] mt-0.5">/ 100</span>
               </div>
             </div>
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[var(--rk-accent)] mt-1.5">Readiness</p>
+            <p className="text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.12em] text-[var(--rk-accent)] mt-1.5">Readiness</p>
           </div>
 
           {/* Colour-coded stat rows — everything wraps inside its row */}
@@ -577,7 +577,7 @@ export function MissionCockpit({
                 style={{ backgroundColor: `${row.color}14` }}
               >
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-[11px] font-extrabold uppercase tracking-[0.12em] flex items-center gap-1.5 min-w-0" style={{ color: row.color }}>
+                  <span className="text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.12em] flex items-center gap-1.5 min-w-0" style={{ color: row.color }}>
                     <span aria-hidden="true" className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: row.color }} />
                     <span className="truncate">{row.label}</span>
                   </span>
@@ -592,13 +592,13 @@ export function MissionCockpit({
                     style={{ backgroundColor: row.color }}
                   />
                 </div>
-                <p className="text-[11px] font-semibold text-[var(--rk-muted)] mt-1 leading-snug">{row.sub}</p>
+                <p className="text-[var(--rk-type-xs)] font-semibold text-[var(--rk-muted)] mt-1 leading-snug">{row.sub}</p>
               </div>
             ))}
 
             <div className="rounded-[14px] px-3 py-2.5 min-w-0" style={{ backgroundColor: '#B8862814' }}>
               <div className="flex items-baseline justify-between gap-2 min-w-0">
-                <span className="text-[11px] font-extrabold uppercase tracking-[0.12em] flex items-center gap-1.5 min-w-0" style={{ color: '#B88628' }}>
+                <span className="text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.12em] flex items-center gap-1.5 min-w-0" style={{ color: '#B88628' }}>
                   <span aria-hidden="true" className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: '#B88628' }} />
                   <span className="truncate">Questions Solved</span>
                 </span>
@@ -606,7 +606,7 @@ export function MissionCockpit({
                   <AnimatedNumber value={metrics.totalSolved} />
                 </span>
               </div>
-              <p className="text-[11px] font-semibold text-[var(--rk-muted)] leading-snug mt-1">
+              <p className="text-[var(--rk-type-xs)] font-semibold text-[var(--rk-muted)] leading-snug mt-1">
                 {metrics.totalCorrect > 0 ? `${metrics.totalCorrect} correct so far` : metrics.attemptsCount > 0 ? 'Keep going — every question counts' : 'Take your first mock to begin'}
               </p>
             </div>
@@ -616,8 +616,8 @@ export function MissionCockpit({
         {/* Last 7 days activity — dots when a day is empty, bars when active */}
         <div className="pt-3 border-t border-[var(--rk-border)]">
           <div className="flex items-center justify-between gap-2 mb-2">
-            <span className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[var(--rk-muted)]">Last 7 days</span>
-            <span className="text-[11px] font-bold text-[var(--rk-muted)]">
+            <span className="text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.12em] text-[var(--rk-muted)]">Last 7 days</span>
+            <span className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-muted)]">
               {weeklyActivity.reduce((sum, d) => sum + d.count, 0) > 0
                 ? `${weeklyActivity.reduce((sum, d) => sum + d.count, 0)} test${weeklyActivity.reduce((sum, d) => sum + d.count, 0) === 1 ? '' : 's'} this week`
                 : 'No tests in the last 7 days'}
@@ -651,7 +651,7 @@ export function MissionCockpit({
             {weeklyActivity.map((day) => (
               <span
                 key={day.key}
-                className={`text-[10px] font-mono-num font-bold leading-none ${
+                className={`text-[var(--rk-type-xs)] font-mono-num font-bold leading-none ${
                   day.isToday ? 'text-[var(--rk-ink)]' : 'text-[var(--rk-muted)]'
                 }`}
               >
@@ -721,7 +721,7 @@ export function MissionCockpit({
             <button
               type="button"
               onClick={onOpenOwnerStudio}
-              className="text-[11px] font-bold text-[var(--rk-accent)] hover:underline"
+              className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-accent)] hover:underline"
             >
               Open Admin Studio to publish {examDisplayName} tests →
             </button>
@@ -850,7 +850,7 @@ export function MissionCockpit({
                 </span>
                 <span className="text-xs font-extrabold text-[var(--rk-ink)] leading-tight">{tool.label}</span>
                 {tool.badge ? (
-                  <span className="absolute top-2 right-2 min-w-[20px] h-5 px-1 rounded-full bg-[#C4364B] text-white text-[10px] font-black flex items-center justify-center">
+                  <span className="absolute top-2 right-2 min-w-[20px] h-5 px-1 rounded-full bg-[#C4364B] text-white text-[var(--rk-type-xs)] font-black flex items-center justify-center">
                     {tool.badge > 99 ? '99+' : tool.badge}
                   </span>
                 ) : null}
@@ -905,7 +905,7 @@ export function MissionCockpit({
                 <h3 className="font-display text-base font-extrabold text-[var(--rk-ink)]">Today’s Targets</h3>
               </div>
               <span
-                className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono-num font-extrabold ${
+                className={`px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold ${
                   allTargetsDone ? 'pill-mint' : 'rk-pill-accent'
                 }`}
               >
@@ -1107,7 +1107,7 @@ export function MissionCockpit({
                   <p className="text-xs font-extrabold text-[var(--rk-ink)] truncate">
                     {att.testTitle || att.title || 'Chapter-Wise Mock'}
                   </p>
-                  <p className="text-[11px] text-[var(--rk-muted)] mt-0.5">
+                  <p className="text-[var(--rk-type-xs)] text-[var(--rk-muted)] mt-0.5">
                     {att.correct ?? 0} correct · {att.wrong ?? 0} wrong
                   </p>
                 </div>
@@ -1134,7 +1134,7 @@ export function MissionCockpit({
       )}
 
       {!hydrated && (
-        <p className="text-center text-[11px] font-semibold text-[var(--rk-muted)] inline-flex items-center justify-center gap-1.5 w-full">
+        <p className="text-center text-[var(--rk-type-xs)] font-semibold text-[var(--rk-muted)] inline-flex items-center justify-center gap-1.5 w-full">
           <ShieldCheck size={13} /> Syncing telemetry…
         </p>
       )}
