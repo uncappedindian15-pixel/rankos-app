@@ -155,7 +155,7 @@ describe('PartnerStudioScreen — full creator telemetry', () => {
     });
   });
 
-  it('offers a next step instead of a dead end when access is not approved yet', async () => {
+  it('stays locked (no self-serve access) when the account is not an approved partner', async () => {
     fetchPartnerDashboard.mockResolvedValue({ ok: false, error: 'not_partner', data: null });
     const refresh = vi.fn().mockResolvedValue({ ok: true, status: { is_partner: false, reason: 'not_partner' } });
 
@@ -169,14 +169,11 @@ describe('PartnerStudioScreen — full creator telemetry', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('Partner Studio access pending')).toBeTruthy();
+      expect(screen.getByText('Partner Studio locked')).toBeTruthy();
     });
-    expect(screen.getByText(/koi creator code assign nahi hua/)).toBeTruthy();
-    expect(refresh).toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole('button', { name: /Check access again/i }));
-    await waitFor(() => {
-      expect(refresh.mock.calls.length).toBeGreaterThanOrEqual(2);
-    });
+    expect(screen.getByText(/owner-approved creators/)).toBeTruthy();
+    // Invite-only: no "check access" loop for a student who was never approved.
+    expect(screen.queryByRole('button', { name: /Check access again/i })).toBeNull();
+    expect(screen.getByRole('button', { name: /Return to Dashboard/i })).toBeTruthy();
   });
 });

@@ -344,6 +344,9 @@ export function PartnerDetailDrawer({
                   <p className="text-xs text-[var(--rk-muted)]">
                     Joined {fmtDate(partner.joined_at || partner.created_at)} · access: {partner.access_role === 'admin' ? 'Owner' : partner.access_role === 'partner' ? 'Studio on' : 'No access'}
                   </p>
+                  <p className="text-xs text-[var(--rk-muted)]">
+                    Partner Studio sirf isi email se login par dikhta hai{partner.is_active ? '' : ' — row paused hai, isliye studio abhi band hai'}.
+                  </p>
                   <div className="flex flex-wrap items-center gap-2 pt-1">
                     {partner.channel_link ? (
                       <a

@@ -220,6 +220,28 @@ export function buildPartnerUpiPayLink({
 }
 
 /**
+ * Partner Studio is invite-only. The server probe decides; a cached role only
+ * counts while the probe has not answered yet (offline / first paint), so a
+ * demoted or paused partner loses the door and nobody else ever sees it.
+ */
+export function resolvePartnerAccess(status, cachedRole = null) {
+  if (status && typeof status === 'object') {
+    if (status.is_partner === true) {
+      return { isPartner: true, reason: status.reason || 'ok', paused: false };
+    }
+    return {
+      isPartner: false,
+      reason: status.reason || 'not_partner',
+      paused: status.reason === 'paused' || status.is_active === false,
+    };
+  }
+  if (cachedRole === 'partner') {
+    return { isPartner: true, reason: 'cached_role', paused: false };
+  }
+  return { isPartner: false, reason: 'unknown', paused: false };
+}
+
+/**
  * Owner payout readiness. The ₹200 floor is a scheduling rule, not a hard
  * block — the drawer shows the gap and still allows a manual settlement.
  */
