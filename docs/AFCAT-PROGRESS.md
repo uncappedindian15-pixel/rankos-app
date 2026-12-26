@@ -22,7 +22,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 11 | Static GK | static-gk | live | live | - | - | live | - |
 | 12 | Science & Technology | science-technology | live | live | - | - | live | - |
 | 13 | Art & Culture | art-and-culture | live | live | - | - | live | - |
-| 14 | National & International Organisations | national-and-international-organisations | live | live | draft | - | live | - |
+| 14 | National & International Organisations | national-and-international-organisations | live | live | draft | draft | live | - |
 
 ## Verbal Ability in English
 
