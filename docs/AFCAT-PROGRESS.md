@@ -16,7 +16,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 5 | Physics in Everyday Life | physics-in-everyday-life | live | live | - | - | live | - |
 | 6 | Chemistry in Daily Life | chemistry-in-daily-life | - | - | - | - | live | - |
 | 7 | Biology & Environment | biology-environment | live | live | - | - | live | - |
-| 8 | Current Affairs | current-affairs | live | live | - | - | live | - |
+| 8 | Current Affairs | current-affairs | live | live | draft | draft | live | - |
 | 9 | Defence Knowledge | defence-knowledge | live | live | live | live | live | - |
 | 10 | Sports, Awards & Books | sports-awards-books | live | live | live | live | live | - |
 | 11 | Static GK | static-gk | live | live | - | - | live | - |
