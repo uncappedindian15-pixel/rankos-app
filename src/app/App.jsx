@@ -23,8 +23,11 @@ import {
 import { EXAMS, EXAM_IDS, getExamById } from '../core/exams.js';
 import { classifyCompletion } from '../core/rank.js';
 import { questionKey, mergeAttempts, isStreakAlive } from '../core/progress.js';
-import { isContentFree, resolveAccess, subscriptionState } from '../core/pass.js';
+import { subscriptionState } from '../core/pass.js';
+import { getContentAccessContext } from '../core/contentAccess.js';
+import { canStartTest, isFreeTest, isSyntheticTest } from '../core/testAccess.js';
 import { buildWeakDrill } from '../core/weakDrill.js';
+import { buildMistakePracticeTest, getMistakeSourceTestIds, getSyntheticQuestionSources } from '../core/syntheticAttempts.js';
 import { isEligibleReferralQualificationTest, mergeEffectiveSubscription, resolvePartnerAccess } from '../core/growth.js';
 import { idbKeys, idbDel, TEST_PAYLOAD_PREFIX, NOTES_CACHE_KEY, CATALOG_MANIFEST_KEY } from '../lib/idbCache.ts';
 import { getPassSettings, fetchMySubscription, openRazorpayCheckout } from '../data/passService.js';
@@ -38,7 +41,7 @@ import {
   readStoredReferral,
   clearStoredReferral,
 } from '../services/attribution.js';
-import { BOOTED_FROM_OAUTH, isOwnerEmail } from '../lib/supabase.ts';
+import { BOOTED_FROM_OAUTH } from '../lib/supabase.ts';
 import { repairPostLoginViewport } from '../utils/viewportGuard.js';
 import { lazyWithRetry } from '../utils/lazyWithRetry.js';
 import { SectionErrorBoundary } from './SectionErrorBoundary.jsx';
@@ -56,7 +59,8 @@ import {
   STORAGE_KEY,
   ACTIVE_TEST_KEY,
   authService,
-  dbService
+  dbService,
+  isUuid
 } from '../services/backend';
 import { offlineCache } from '../services/offlineCache';
 import { getCacheWriteGeneration, invalidateCacheWrites } from '../services/cacheGeneration.js';
@@ -288,24 +292,23 @@ function createDefaultState() {
   };
 }
 
-// Catalog listings are metadata-only. If an older cache contains question
-// bodies, keep the metadata but never resurrect those payloads in app state.
-function stripQuestionPayload(test) {
-  if (!test || typeof test !== 'object' || (!test.questions && !test.questions_json)) return test;
-  const metadata = { ...test };
-  delete metadata.questions;
-  delete metadata.questions_json;
+// Catalog listings and locked-content state are metadata-only. If an older
+// cache contains a body, keep the metadata but never resurrect that payload in
+// app state or hand it to the paywall. Notes and decks use different body keys.
+function stripContentPayload(content) {
+  if (!content || typeof content !== 'object') return content;
+  const metadata = { ...content };
+  [
+    'questions', 'questions_json', 'question_json',
+    'cards', 'cards_json', 'content_json', 'sections', 'body',
+  ].forEach((key) => { delete metadata[key]; });
   return metadata;
 }
 
 function filterNotesForCatalog(notes, allowPaid) {
   const list = Array.isArray(notes) ? notes : [];
   if (allowPaid) return list;
-  return list.filter((note) => isContentFree(note, {
-    contentType: 'note',
-    chapterNumber: note?.chapter_number ?? note?.chapterNo ?? note?.chapter_no
-      ?? (Number.isInteger(note?.chapter_index) ? note.chapter_index + 1 : null),
-  }));
+  return list.filter(isFreeTest);
 }
 
 const CACHE_OWNER_KEY = 'rankvolt_cache_owner_v1';
@@ -330,8 +333,16 @@ async function clearLegacyAccountStorage(expectedGeneration = null, isCurrent = 
   if (!valid()) return false;
   let localCleared = true;
   try {
+    const previousOwner = readCacheOwner();
     window.localStorage.removeItem(STORAGE_KEY);
     window.localStorage.removeItem(ACTIVE_TEST_KEY);
+    // Flashcard mastery used to be one global key. Remove that legacy value
+    // and the previous identity's scoped mirror before another account boots.
+    window.localStorage.removeItem('rankvolt_flash_progress_v1');
+    if (previousOwner) {
+      const account = String(previousOwner).replace(/[^a-zA-Z0-9_-]/g, '_');
+      window.localStorage.removeItem(`rankvolt_flash_progress_v1:${account}`);
+    }
   } catch {
     localCleared = false;
   }
@@ -633,7 +644,7 @@ export default function App() {
     // and question payloads must wait for an authenticated, access-scoped read.
     // Unscoped catalog/manifest caches are deliberately not hydrated here.
     baseState.notes = [];
-    baseState.tests = (Array.isArray(baseState.tests) ? baseState.tests : []).map(stripQuestionPayload);
+    baseState.tests = (Array.isArray(baseState.tests) ? baseState.tests : []).map(stripContentPayload);
     return baseState;
   });
 
@@ -756,7 +767,9 @@ export default function App() {
       const raw = window.localStorage.getItem(ACTIVE_TEST_KEY);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.testId && (!parsed.endTimeMs || parsed.endTimeMs > Date.now())) return parsed;
+      // An expired timed draft is still recoverable: resuming it lets the
+      // engine submit the preserved answers instead of silently losing them.
+      if (parsed && parsed.testId) return parsed;
       return null;
     } catch { return null; }
   });
@@ -1077,8 +1090,8 @@ export default function App() {
       && getCacheWriteGeneration() === cacheGeneration;
     let mounted = true;
     offlineCache.getActiveTest(cacheGeneration, isCurrentRead).then((snapshot) => {
-      if (!mounted || !isCurrentRead() || !snapshot?.testId
-        || (snapshot.endTimeMs && snapshot.endTimeMs <= Date.now())) return;
+      if (!mounted || !isCurrentRead() || !snapshot?.testId) return;
+      // Keep expired drafts too; TestEngine handles their deadline on resume.
       setUnfinishedTest(snapshot);
     });
     return () => { mounted = false; };
@@ -1217,8 +1230,11 @@ export default function App() {
 
   const hasPaidPass = !previewAsFreeStudent && passState.status === 'active';
   const isOwnerBypass = !previewAsFreeStudent && isOwner;
-  const hasActivePass = hasPaidPass || isOwnerBypass || (!previewAsFreeStudent && passSettings.mode === 'free_beta');
-  const catalogAccessKey = `${passReady ? 'ready' : 'pending'}:${hasActivePass ? 'unlocked' : 'restricted'}:${passSettings.mode}`;
+  // A legacy beta mode must never become a substitute for a real Pass when
+  // reading protected question payloads or unlocking paid mock content.
+  const hasPassForContent = hasPaidPass || isOwnerBypass;
+  const hasActivePass = hasPassForContent;
+  const catalogAccessKey = `${passReady ? 'ready' : 'pending'}:${hasPassForContent ? 'unlocked' : 'restricted'}:${passSettings.mode}`;
   const catalogUserId = appState.user?.uid || null;
   const subscriptionSettled = passReady && (
     mySubscriptionOwnerUid === catalogUserId || passSettings.mode === 'free_beta' || isOwnerBypass
@@ -1227,7 +1243,7 @@ export default function App() {
     ? `${catalogUserId}:${catalogAccessKey}`
     : null;
   catalogScopeRef.current = catalogCleanupBlockRef.current ? null : catalogScope;
-  catalogAccessRef.current.allowPaid = !catalogCleanupBlockRef.current && hasActivePass;
+  catalogAccessRef.current.allowPaid = !catalogCleanupBlockRef.current && hasPassForContent;
   // Live Supabase project with zero deployed content → clean empty states only.
   const catalogEmpty = Boolean(APP_CONFIG.SUPABASE_ENABLED) && (appState.tests?.length === 0);
   // Full-screen gate: while OAuth exchanges or a first-time user's profile
@@ -1309,7 +1325,7 @@ export default function App() {
       if (!isCurrentRequest()) return prev;
       // An empty database is a valid answer: accept [] so empty stays empty
       // (null/undefined keeps the previous local list).
-      const nextTests = Array.isArray(res.tests) ? res.tests.map(stripQuestionPayload) : prev.tests;
+      const nextTests = Array.isArray(res.tests) ? res.tests.map(stripContentPayload) : prev.tests;
       const nextNotes = Array.isArray(res.notes)
         ? filterNotesForCatalog(res.notes, requestAllowPaid)
         : prev.notes;
@@ -1366,7 +1382,7 @@ export default function App() {
   // offline access cannot bypass the server-side RLS gate. Refetch of free
   // content afterwards is automatic and cheap.
   useEffect(() => {
-    if (!passReady || !appState.user?.uid || hasActivePass) return undefined;
+    if (!passReady || !appState.user?.uid || hasPassForContent) return undefined;
     // Fail closed before awaiting IndexedDB: paid note/question bodies must not
     // remain renderable while the asynchronous purge is in progress.
     invalidateCacheWrites();
@@ -1380,7 +1396,7 @@ export default function App() {
     setAppState((prev) => ({
       ...prev,
       notes: [],
-      tests: (Array.isArray(prev.tests) ? prev.tests : []).map(stripQuestionPayload),
+      tests: (Array.isArray(prev.tests) ? prev.tests : []).map(stripContentPayload),
     }));
     (async () => {
       try {
@@ -1402,7 +1418,7 @@ export default function App() {
       }
     })();
     return undefined;
-  }, [passReady, hasActivePass, passState.status, passSettings.mode, appState.user?.uid, refreshCloudCatalog]);
+  }, [passReady, hasPassForContent, passState.status, passSettings.mode, appState.user?.uid, refreshCloudCatalog]);
 
   // Await Supabase callback processing before resolving the first auth state.
   // Profile/catalog reads remain background work after the shell is visible.
@@ -1518,7 +1534,7 @@ export default function App() {
         ...(shouldClear ? createFreshUserProgress() : {}),
         user: fbUser || null,
         notes: [],
-        tests: (Array.isArray(prev.tests) ? prev.tests : []).map(stripQuestionPayload),
+        tests: (Array.isArray(prev.tests) ? prev.tests : []).map(stripContentPayload),
       }));
       setActiveSession(null);
       setScorecardAttempt(null);
@@ -1860,9 +1876,9 @@ export default function App() {
     // A new account may have signed in while the remote sign-out was pending.
     // In that case its auth callback owns cleanup and this handler must not
     // clear the new session's state or owner marker.
-    if (authGenerationRef.current !== signOutGeneration || authUidRef.current !== null) return;
+    if (authGenerationRef.current !== signOutGeneration || authUidRef.current !== null) return false;
     const cacheCleared = await clearAccountCaches();
-    if (authGenerationRef.current !== signOutGeneration || authUidRef.current !== null) return;
+    if (authGenerationRef.current !== signOutGeneration || authUidRef.current !== null) return false;
     if (cacheCleared) writeCacheOwner(null);
     setProfileReadyUid(null);
     setAppState((prev) => ({ ...prev, ...createFreshUserProgress(), user: null, notes: [], tests: [] }));
@@ -1874,6 +1890,7 @@ export default function App() {
     setActiveTab('home');
     if (cacheCleared && !signOutFailed) showToast('Signed out cleanly', 'info');
     else showToast('Signed out, but local cache cleanup needs attention', 'error');
+    return true;
   };
 
   const handleRequestSignOut = () => {
@@ -1978,6 +1995,12 @@ export default function App() {
 
   const handleCompleteTest = async (attemptObj) => {
     const isFirstCompletedTest = (appState.attempts || []).length === 0;
+    const completionUid = activeSession?.authUid || appState.user?.uid || authUidRef.current || null;
+    const completionAuthGeneration = activeSession?.authGeneration ?? authGenerationRef.current;
+    const completionCacheGeneration = getCacheWriteGeneration();
+    const isCompletionIdentityCurrent = () => isAuthWorkCurrent(completionUid, completionAuthGeneration);
+    const isCompletionCacheCurrent = () => isCompletionIdentityCurrent()
+      && completionCacheGeneration === getCacheWriteGeneration();
     const earnedXp = typeof attemptObj.earnedXp === 'number' ? attemptObj.earnedXp : 50 + (attemptObj.correct || 0) * 10;
     const sessionAttemptDbId = activeSession?.attemptDbId ?? null;
     const curWeek = getISOWeekKey();
@@ -1989,12 +2012,36 @@ export default function App() {
       : verifiedQuestions.length > 0
         ? { ...(catalogTest || {}), questions: verifiedQuestions }
         : catalogTest;
+    const completionTest = matchedTest || activeSession?.test || attemptObj;
+    const syntheticCompletion = isSyntheticTest(completionTest);
+    const starterBankPractice = syntheticCompletion
+      && completionTest?.starterBank === true
+      && completionTest?.localOnly === true;
+    const cloudPracticeRequired = Boolean(completionUid) && APP_CONFIG.SUPABASE_ENABLED && !starterBankPractice;
+    const syntheticQuestionSources = syntheticCompletion && cloudPracticeRequired
+      ? getSyntheticQuestionSources(completionTest)
+      : null;
+    if (syntheticCompletion && cloudPracticeRequired && !syntheticQuestionSources) {
+      showToast('This drill has no verifiable source questions. Your progress was not cleared; try rebuilding it.', 'error');
+      return false;
+    }
+    // The bundled starter bank is explicitly practice-only in a signed-in
+    // cloud session: it has no original database payload to verify and must
+    // not create either a cloud attempt or an XP reward.
+    const practiceOnlySynthetic = starterBankPractice
+      && Boolean(completionUid) && APP_CONFIG.SUPABASE_ENABLED;
     const completionKind = classifyCompletion({
       mode: activeSession?.mode || attemptObj.mode || 'timed',
       priorAttempts: appState.attempts || [],
       testId: attemptObj.testId
     });
-    const historyAttempt = { ...attemptObj, attemptKind: completionKind.attemptKind, isFirstAttempt: completionKind.isFirstAttempt };
+    const historyAttempt = {
+      ...attemptObj,
+      attemptKind: completionKind.attemptKind,
+      isFirstAttempt: completionKind.isFirstAttempt,
+      ...(practiceOnlySynthetic ? { practiceOnly: true } : {}),
+    };
+    if (syntheticQuestionSources) historyAttempt.questionSources = syntheticQuestionSources;
     delete historyAttempt.questions;
     delete historyAttempt.subjectBreakdown;
     delete historyAttempt.slowestQuestions;
@@ -2021,8 +2068,78 @@ export default function App() {
     });
     const autoSavedWrong = addedMistakes.length;
 
-    try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
-    offlineCache.clearActiveTest();
+    // Do not show a completed scorecard or clear recovery data until the
+    // attempt write has been confirmed. With cloud sync disabled, completing
+    // locally is the explicit fallback; with cloud sync enabled, failure keeps
+    // the active session and its last snapshot available for retry.
+    // Only the explicitly marked bundled starter bank is practice-only. Every
+    // database-backed synthetic drill requires the verified-source transaction.
+    const cloudSaveRequired = cloudPracticeRequired;
+    let confirmedXp = practiceOnlySynthetic ? 0 : earnedXp;
+    let confirmedTotalXp = null;
+    if (cloudSaveRequired) {
+      if (!isCompletionIdentityCurrent()) return false;
+      let saveResult = false;
+      try {
+        saveResult = await dbService.completeAttempt({
+          attemptDbId: sessionAttemptDbId,
+          testId: attemptObj.testId,
+          attempt: historyAttempt,
+          earnedXp,
+          synthetic: syntheticCompletion,
+          expectedUid: completionUid,
+        });
+      } catch {
+        saveResult = false;
+      }
+      const saved = saveResult === true || saveResult?.ok === true;
+      if (!isCompletionIdentityCurrent()) return false;
+      if (!saved) {
+        showToast('Cloud sync failed — your paper was not cleared. Retry Submit & Score.', 'error');
+        return false;
+      }
+      // The cloud transaction may have confirmed just as the identity changed.
+      // Defer the stale-identity return until before any cache/state updates.
+      if (saveResult && typeof saveResult === 'object') {
+        const rpcXp = saveResult.xp_granted == null ? NaN : Number(saveResult.xp_granted);
+        const rpcTotalXp = saveResult.total_xp == null ? NaN : Number(saveResult.total_xp);
+        if (Number.isFinite(rpcXp) && rpcXp >= 0) confirmedXp = rpcXp;
+        if (Number.isFinite(rpcTotalXp) && rpcTotalXp >= 0) confirmedTotalXp = rpcTotalXp;
+        if (isUuid(saveResult.attempt_id)) historyAttempt.attemptDbId = saveResult.attempt_id;
+        if (saveResult.verified === true) {
+          historyAttempt.syntheticVerified = true;
+          const gradeFields = {
+            correct: 'correct_count',
+            wrong: 'wrong_count',
+            skipped: 'unattempted_count',
+            score: 'score',
+            maxScore: 'max_score',
+            accuracy: 'accuracy',
+          };
+          Object.entries(gradeFields).forEach(([target, source]) => {
+            if (saveResult[source] == null) return;
+            const value = Number(saveResult[source]);
+            if (Number.isFinite(value)) historyAttempt[target] = value;
+          });
+          if (Number.isFinite(Number(historyAttempt.maxScore)) && Number(historyAttempt.maxScore) > 0) {
+            historyAttempt.scorePct = Math.max(0, Math.round((Number(historyAttempt.score) / Number(historyAttempt.maxScore)) * 100));
+          }
+        }
+      }
+      if (isCompletionIdentityCurrent()
+        && isEligibleReferralQualificationTest(matchedTest || activeSession?.test)) {
+        void qualifyStudentReferralOnTestSubmit();
+      }
+    }
+
+    // A confirmed old-account submission must not modify the next account's
+    // progress, recovery entry, or scorecard after the auth generation changes.
+    if (!isCompletionIdentityCurrent()) return true;
+    historyAttempt.earnedXp = confirmedXp;
+    if (isCompletionCacheCurrent()) {
+      try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
+    }
+    void offlineCache.clearActiveTest(completionCacheGeneration, isCompletionCacheCurrent);
     setUnfinishedTest(null);
 
     setAppState((prev) => {
@@ -2032,53 +2149,87 @@ export default function App() {
       return {
         ...prev,
         ...nextStreak,
-        xp: (prev.xp || 0) + earnedXp,
-        weeklyXp: baseWeekly + earnedXp,
+        xp: confirmedTotalXp ?? ((prev.xp || 0) + confirmedXp),
+        weeklyXp: Math.max(baseWeekly + confirmedXp, prev.weekKey === curWeek ? (prev.weeklyXp || 0) : 0),
         weekKey: curWeek,
-        attempts: [historyAttempt, ...prev.attempts],
+        attempts: mergeAttempts([historyAttempt], prev.attempts),
         mistakes: [...addedMistakes.filter((m) => !known.has(m.key)), ...prev.mistakes],
         dailyGoals: prev.dailyGoals.map((g) => (g.id === 'g1' ? { ...g, done: true } : g))
       };
     });
     setActiveSession(null);
-    // Resume-safe cloud write: close the in_progress attempt row and add XP to
-    // the profile (RLS scopes both to this user). Best-effort — local state is
-    // already updated above, so a flaky network never blocks the scorecard.
-    if (appState.user) {
-      void dbService.completeAttempt({
-        attemptDbId: sessionAttemptDbId,
-        testId: attemptObj.testId,
-        attempt: historyAttempt,
-        earnedXp
-      }).then((saved) => {
-        if (saved === false) {
-          showToast('Cloud sync failed — result is saved on this device only.', 'error');
-        } else if (isEligibleReferralQualificationTest(matchedTest || activeSession?.test)) {
-          // The server only qualifies a referral once it can see this graded attempt.
-          void qualifyStudentReferralOnTestSubmit();
-        }
-      });
+    // The attempt and XP write completed above. Mirror any newly derived
+    // Mistake Vault entries independently; a vault failure must not undo a
+    // confirmed attempt or erase its recovery snapshot.
+    if (appState.user && !practiceOnlySynthetic) {
       addedMistakes.forEach((m) => {
         void dbService.syncMistake({ add: true, key: m.key, testId: m.testId, examId: m.examId, subject: m.subject, topic: m.topic, question: m.question });
       });
     }
     setLastCompletedTest(matchedTest || activeSession?.test || null);
-    setScorecardAttempt({ ...historyAttempt, earnedXp });
-    const scorePct = Math.round((attemptObj.score / Math.max(1, attemptObj.maxScore)) * 100);
+    setScorecardAttempt({ ...historyAttempt, earnedXp: confirmedXp });
+    const scorePct = Number.isFinite(Number(historyAttempt.scorePct))
+      ? Number(historyAttempt.scorePct)
+      : Math.round((Number(historyAttempt.score) / Math.max(1, Number(historyAttempt.maxScore))) * 100);
     const wrongSuffix = autoSavedWrong > 0 ? ` • ${autoSavedWrong} wrong auto-saved to Vault` : '';
-    if (scorePct >= 75) {
+    if (practiceOnlySynthetic) {
+      showToast(`Submitted • Practice only · no XP${wrongSuffix}`, 'info');
+    } else if (scorePct >= 75) {
       triggerConfetti();
-      showToast(`Awesome ${scorePct}%! +${earnedXp} XP${wrongSuffix}`, 'success');
+      showToast(`Awesome ${scorePct}%! +${confirmedXp} XP${wrongSuffix}`, 'success');
     } else {
-      showToast(`Submitted • +${earnedXp} XP${wrongSuffix}`, 'success');
+      showToast(`Submitted • +${confirmedXp} XP${wrongSuffix}`, 'success');
     }
     if (isFirstCompletedTest) requestInstallSheet();
+    return true;
   };
 
   const canPersistActiveTest = useCallback(() => {
     const uid = appState.user?.uid || null;
     return Boolean(uid) && !catalogCleanupBlockRef.current && authUidRef.current === uid;
   }, [appState.user?.uid]);
+
+  const recoveryAuthSnapshot = useMemo(() => ({
+    uid: appState.user?.uid || authUidRef.current || null,
+    generation: authGenerationRef.current,
+    // Including the revision makes the snapshot change on every identity
+    // transition, including sign-out and sign-in of the same UID.
+    revision: catalogAuthRevision,
+  }), [appState.user?.uid, catalogAuthRevision]);
+
+  const discardActiveRecovery = useCallback(() => {
+    // Capture identity and generation at render time. Reading only the refs at
+    // click time would let a stale callback discard the next account's recovery.
+    const { uid, generation: authGeneration } = recoveryAuthSnapshot;
+    const isCurrent = () => isAuthWorkCurrent(uid, authGeneration);
+    if (!isCurrent()) return;
+    const cacheGeneration = getCacheWriteGeneration();
+    const isCacheCurrent = () => isCurrent() && cacheGeneration === getCacheWriteGeneration();
+    if (!isCacheCurrent()) return;
+    try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
+    void offlineCache.clearActiveTest(cacheGeneration, isCacheCurrent);
+    setUnfinishedTest(null);
+  }, [recoveryAuthSnapshot, isAuthWorkCurrent]);
+
+  const activeSessionAccess = useMemo(() => {
+    if (!activeSession) return true;
+    return canStartTest(activeSession.test, {
+      hasPass: hasPassForContent,
+      isOwner: isOwnerBypass,
+      publishedTests: Array.isArray(appState.tests) ? appState.tests : [],
+    });
+  }, [activeSession, appState.tests, hasPassForContent, isOwnerBypass]);
+
+  useEffect(() => {
+    if (!activeSession || !passReady || activeSessionAccess) return;
+    // The render guard above removes the engine immediately. Keep the
+    // question-free recovery snapshot, but do not leave paid questions in an
+    // active session after a Pass expires or row metadata changes.
+    const lockedMetadata = activeSession.test ? stripContentPayload(activeSession.test) : null;
+    setActiveSession(null);
+    setPaywallTest(lockedMetadata);
+    showToast('Pass required to continue this paper. Your saved progress is still here.', 'info');
+  }, [activeSession, activeSessionAccess, passReady, showToast]);
 
   const startTestSession = useCallback(async (test, mode = 'timed', returnTo = 'exam', resumeData = null) => {
     const requestUid = appState.user?.uid || null;
@@ -2097,27 +2248,99 @@ export default function App() {
       showToast(`This paper belongs to ${examName}. Switch exam to attempt it — your current exam is ${getExamById(targetExamId)?.name || targetExamId.toUpperCase()}.`, 'info');
       return;
     }
-    // Phase 4 paywall gate: PRO content locks cleanly in manual_upi/razorpay
-    // modes; free_beta (default) and the owner always pass through.
-    const access = resolveAccess({
-      mode: passSettings.mode,
-      isOwner: isOwnerEmail(appState.user?.email) && !previewAsFreeStudent,
-      test,
-      subscription: effectiveSubscription
-    });
-    if (!access.unlocked) {
-      setPaywallTest(test);
+    // Revalidate a database row before trusting even an already-embedded
+    // question array. Otherwise a stale free row could reopen a payload after
+    // an owner makes that paper paid or unpublishes it.
+    let accessTest = test;
+    const needsCurrentRow = !isSyntheticTest(test) && APP_CONFIG.SUPABASE_ENABLED && isUuid(test?.id);
+    if (needsCurrentRow) {
+      const currentMetadata = await dbService.fetchCurrentTestMetadata(test.id, isCurrentRequest);
+      if (!isCurrentRequest()) return;
+      if (!currentMetadata) {
+        setPaywallTest(stripContentPayload(test));
+        showToast('This paper is unavailable or its access could not be verified.', 'info');
+        return;
+      }
+      accessTest = { ...test, ...currentMetadata };
+    }
+    const syntheticSession = isSyntheticTest(test);
+    const starterBankSession = syntheticSession
+      && test?.starterBank === true && test?.localOnly === true;
+    const sourceEntries = syntheticSession && Array.isArray(test?.source_tests)
+      ? test.source_tests
+      : [];
+    const sourceIds = [...new Set(sourceEntries.map((source) => source?.id).filter(isUuid))];
+    const incompleteSyntheticSources = syntheticSession && !starterBankSession
+      && APP_CONFIG.SUPABASE_ENABLED
+      && (sourceEntries.length === 0 || sourceEntries.length > 1000
+        || sourceIds.length !== sourceEntries.length);
+    if (incompleteSyntheticSources) {
+      showToast('This drill has incomplete source metadata. Rebuild it before continuing.', 'error');
       return;
     }
-    let readyTest = test;
+
+    let publishedTests = needsCurrentRow
+      ? [accessTest]
+      : (Array.isArray(appState.tests) ? appState.tests : [accessTest]);
+    if (sourceIds.length > 0 && APP_CONFIG.SUPABASE_ENABLED) {
+      // A drill is not a permanent entitlement. Re-read every contributing
+      // source row before opening or resuming it, so a paid/unpublished source
+      // cannot remain usable through an old in-memory drill.
+      const currentSources = await Promise.all(sourceIds.map((sourceId) => (
+        dbService.fetchCurrentTestMetadata(sourceId, isCurrentRequest)
+      )));
+      if (!isCurrentRequest()) return;
+      if (currentSources.some((source) => !source)) {
+        setPaywallTest(stripContentPayload(accessTest));
+        showToast('A source paper is unavailable or its access could not be verified.', 'info');
+        return;
+      }
+      const currentById = new Map(currentSources.map((source) => [source.id, source]));
+      accessTest = {
+        ...accessTest,
+        source_tests: sourceEntries.map((source) => ({
+          ...source,
+          ...currentById.get(source.id),
+        })),
+      };
+      publishedTests = [
+        ...(Array.isArray(appState.tests) ? appState.tests : []).filter((row) => !sourceIds.includes(row?.id)),
+        ...currentSources,
+      ];
+    }
+
+    // Test access is deliberately separate from legacy content modes: only an
+    // active Pass (or the owner) opens a locked paper. Free papers and synthetic
+    // free drills remain available to every authenticated student.
+    const allowed = canStartTest(accessTest, {
+      hasPass: hasPassForContent,
+      isOwner: isOwnerBypass,
+      publishedTests,
+    });
+    if (!allowed) {
+      setPaywallTest(stripContentPayload(accessTest));
+      return;
+    }
+    if (needsCurrentRow) {
+      setAppState((prev) => {
+        if (!isCurrentRequest()) return prev;
+        const tests = Array.isArray(prev.tests) ? prev.tests : [];
+        const exists = tests.some((row) => row?.id === accessTest.id);
+        const nextTests = exists
+          ? tests.map((row) => (row?.id === accessTest.id ? { ...row, ...stripContentPayload(accessTest) } : row))
+          : [...tests, stripContentPayload(accessTest)];
+        return { ...prev, tests: nextTests };
+      });
+    }
+    let readyTest = accessTest;
 
     // Load questions on demand: idbCache `test_payload_${id}` (version-checked)
     // first, then `public.test_payloads`. Listings never carry questions.
     if (!Array.isArray(readyTest.questions) || readyTest.questions.length === 0) {
       showToast('Loading test questions...', 'info');
-      const payloadVersion = test.version ?? 'latest';
+      const payloadVersion = accessTest.version ?? 'latest';
       const loadedQs = await Promise.race([
-        dbService.fetchTestQuestions(test.id, payloadVersion, null, requestScope, test, isCurrentRequest),
+        dbService.fetchTestQuestions(accessTest.id, payloadVersion, null, requestScope, accessTest, isCurrentRequest),
         new Promise((resolve) => { window.setTimeout(() => resolve(null), 12000); }),
       ]);
       if (!isCurrentRequest()) return;
@@ -2147,8 +2370,17 @@ export default function App() {
       attemptDbId = await dbService.beginAttempt(test.id);
     }
     if (!isCurrentRequest()) return;
-    setActiveSession({ test: readyTest, mode, returnTo, resumeData, serverBacked: false, attemptDbId });
-  }, [appState.user?.uid, appState.user?.email, appState.targetExamId, effectiveSubscription, passSettings.mode, previewAsFreeStudent, showToast, isAuthWorkCurrent]);
+    setActiveSession({
+      test: readyTest,
+      mode,
+      returnTo,
+      resumeData,
+      serverBacked: false,
+      attemptDbId,
+      authUid: appState.user?.uid || authUidRef.current || null,
+      authGeneration: authGenerationRef.current,
+    });
+  }, [appState.user?.uid, appState.targetExamId, appState.tests, hasPassForContent, isOwnerBypass, showToast, isAuthWorkCurrent]);
 
 
   const resumeUnfinishedTest = () => {
@@ -2164,12 +2396,10 @@ export default function App() {
       startTestSession(t, unfinishedTest.mode || 'timed', 'home', unfinishedTest);
       return;
     }
-    // Custom tests and drills exist only in memory, so they cannot be rebuilt.
+    // Do not delete a draft merely because its in-memory source is unavailable.
+    // The explicit Discard action remains the only non-completion cleanup path.
     if (/^(custom-|weak-drill-|mistakes-practice)/.test(String(unfinishedTest.testId))) {
-      try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
-      offlineCache.clearActiveTest();
-      setUnfinishedTest(null);
-      showToast('That custom test cannot be resumed. Please start a new one.', 'info');
+      showToast('That custom or drill draft cannot be rebuilt right now. Its saved progress has been kept; use Discard if you want to remove it.', 'info');
       return;
     }
     showToast('This test is not available right now.', 'info');
@@ -2792,7 +3022,7 @@ export default function App() {
           onOpenAdmin={() => setIsAdminMode(true)}
           onSignOut={handleRequestSignOut}
         />
-      ) : activeSession ? (
+      ) : activeSession && activeSessionAccess ? (
         /* CBT TEST / PRACTICE ENGINE */
         <TestEngineScreen
           session={activeSession}
@@ -2826,7 +3056,6 @@ export default function App() {
           onBack={() => setScorecardAttempt(null)}
           RankConduitComponent={RankConduit}
           userId={appState.user?.uid || null}
-          cacheScope={catalogScope}
           onRetake={() => {
             const t = appState.tests.find((x) => x.id === scorecardAttempt.testId)
               || (lastCompletedTest?.id === scorecardAttempt.testId ? lastCompletedTest : null);
@@ -3043,9 +3272,18 @@ export default function App() {
                 onViewAttempt={(attempt) => setScorecardAttempt(attempt)}
                 onRequestContentAccess={(content, context) => {
                   const contentType = context?.contentType || content.content_type || content.contentType;
-                  const access = resolveAccess({ mode: passSettings.mode, isOwner: isOwnerEmail(appState.user?.email) && !previewAsFreeStudent, test: content, context, subscription: effectiveSubscription });
-                  if (!access.unlocked) {
-                    setPaywallTest({ ...content, ...context, category: contentType === 'note' ? 'Notes' : content.category, content_type: contentType, title: content.chapter || content.title || 'Premium study content' });
+                  const allowed = canStartTest(content, {
+                    hasPass: hasPassForContent,
+                    isOwner: isOwnerBypass,
+                  });
+                  if (!allowed) {
+                    setPaywallTest(stripContentPayload({
+                      ...content,
+                      ...context,
+                      category: contentType === 'note' ? 'Notes' : content.category,
+                      content_type: contentType,
+                      title: content.chapter || content.title || 'Premium study content',
+                    }));
                     return false;
                   }
                   return true;
@@ -3062,8 +3300,9 @@ export default function App() {
                     xp: (prev.xp || 0) + 20,
                     dailyGoals: prev.dailyGoals.map((g) => (g.id === 'g2' ? { ...g, done: true } : g))
                   }));
-                  if (appState.user) void dbService.awardXp(20);
-                  showToast('Chapter revised! +20 XP', 'success');
+                  // Note-read rewards are not server-verified attempt rewards.
+                  // Keep them on this device instead of uploading a local total.
+                  showToast('Chapter revised! +20 XP · saved on this device', 'success');
                 }}
               />
             ) : activeTab === 'home' ? (
@@ -3098,11 +3337,7 @@ export default function App() {
                 onDismissAnnouncement={() => globalAnnouncement?.id && setDismissedAnnouncementId(globalAnnouncement.id)}
                 unfinishedTest={resumeCandidate}
                 onResumeUnfinished={resumeUnfinishedTest}
-                onDiscardUnfinished={() => {
-                  try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
-    offlineCache.clearActiveTest();
-                  setUnfinishedTest(null);
-                }}
+                onDiscardUnfinished={discardActiveRecovery}
                 showInstallBanner={hasNativeInstallPrompt && !isInstalledPwa && !installBannerDismissed}
                 onInstallApp={handleInstallApp}
                 onDismissInstallBanner={dismissInstallSheet}
@@ -3149,9 +3384,9 @@ export default function App() {
                   const curWeek = getISOWeekKey();
                   const prevEntry = (appState.mistakes || []).find((m) => m.key === itemKey) || null;
                   if (appState.user) {
-                    // Optimistic with rollback: XP is awarded only after the
-                    // Vault delete lands; a failed write restores the entry.
-                    void dbService.syncMistake({ add: false, key: itemKey }).then(async (ok) => {
+                    // Optimistic with rollback: a failed Vault delete restores
+                    // the entry. The local mastery reward is never uploaded.
+                    void dbService.syncMistake({ add: false, key: itemKey }).then((ok) => {
                       if (ok === false) {
                         setAppState((prev) => ({
                           ...prev,
@@ -3162,10 +3397,6 @@ export default function App() {
                         }));
                         showToast('Could not sync — mistake restored to your Vault. Check your connection and try again.', 'error');
                         return;
-                      }
-                      if (!alreadyRewarded) {
-                        const awarded = await dbService.awardXp(15);
-                        if (!awarded) showToast('Mistake mastered! XP sync hiccup — it will reconcile on your next profile update.', 'info');
                       }
                     });
                   }
@@ -3185,30 +3416,71 @@ export default function App() {
                       dailyGoals: prev.dailyGoals.map((g) => (g.id === 'g3' ? { ...g, done: nextCleared >= 2 } : g))
                     };
                   });
-                  showToast(alreadyRewarded ? 'Mistake cleared!' : '+15 XP • Mistake Mastered (1-time reward)', 'success');
+                  showToast(alreadyRewarded ? 'Mistake cleared!' : '+15 XP • Mistake Mastered · saved on this device', 'success');
                 }}
                 onOpenNote={(examId, noteId) => {
                   openExamSurface(examId, 'notes');
                   setActiveNoteId(noteId);
                 }}
                 onExploreShortNotes={() => openExamSurface(targetExam.id, 'notes')}
-                onPracticeMistakes={(filteredMistakes) => {
-                  if (filteredMistakes.length === 0) return;
-                  const virtualTest = {
-                    id: 'mistakes-practice',
-                    exam_id: filteredMistakes[0].examId,
-                    category: 'PYQ',
-                    title: 'Mistake Vault Drill',
-                    subject: 'Revision',
-                    topic: 'Mistake Vault',
-                    year: 2025,
-                    is_free: true,
-                    duration_minutes: Math.max(5, filteredMistakes.length * 2),
-                    marks_positive: 2,
-                    marks_negative: 0,
-                    questions: filteredMistakes.map((m) => ({ ...m.question, id: m.key, sourceKey: m.key }))
-                  };
-                  startTestSession(virtualTest, 'practice', 'revise');
+                onPracticeMistakes={async (filteredMistakes) => {
+                  if (!Array.isArray(filteredMistakes) || filteredMistakes.length === 0) return;
+                  const requestUid = appState.user?.uid || null;
+                  const requestGeneration = authGenerationRef.current;
+                  const requestScope = catalogScopeRef.current;
+                  const isCurrentRequest = () => isAuthWorkCurrent(requestUid, requestGeneration)
+                    && (!requestScope || catalogScopeRef.current === requestScope);
+                  if (!isCurrentRequest()) return;
+                  const catalog = Array.isArray(appState.tests) ? appState.tests : [];
+                  const sourceRows = new Map(catalog.map((row) => [row?.id, row]));
+                  const sourceIds = getMistakeSourceTestIds(filteredMistakes);
+                  try {
+                    await Promise.all(sourceIds.map(async (sourceId) => {
+                      const source = sourceRows.get(sourceId);
+                      if (!source) return;
+                      try {
+                        // Cloud drills always load the current original payload;
+                        // embedded catalog data is only an offline fallback.
+                        const questions = APP_CONFIG.SUPABASE_ENABLED
+                          ? await dbService.fetchTestQuestions(
+                            sourceId,
+                            source.version ?? 'latest',
+                            null,
+                            requestScope,
+                            source,
+                            isCurrentRequest,
+                            { admin: isOwnerBypass === true },
+                          )
+                          : (Array.isArray(source.questions) ? source.questions : null);
+                        if (!isCurrentRequest()) return;
+                        if (Array.isArray(questions)) {
+                          sourceRows.set(sourceId, { ...source, questions });
+                        } else {
+                          sourceRows.set(sourceId, { ...source, questions: [] });
+                        }
+                      } catch {
+                        if (isCurrentRequest()) sourceRows.set(sourceId, { ...source, questions: [] });
+                      }
+                    }));
+                    if (!isCurrentRequest()) return;
+                    const { test: virtualTest, skipped } = buildMistakePracticeTest(
+                      filteredMistakes,
+                      [...sourceRows.values()],
+                      { hasPass: hasPassForContent, isOwner: isOwnerBypass },
+                    );
+                    if (!virtualTest) {
+                      showToast('No vault questions have an accessible original source payload. The vault entries were kept.', 'info');
+                      return;
+                    }
+                    if (skipped > 0) {
+                      showToast(`${skipped} vault ${skipped === 1 ? 'entry was' : 'entries were'} skipped because its source is unavailable or locked.`, 'info');
+                    }
+                    await startTestSession(virtualTest, 'practice', 'revise');
+                  } catch {
+                    if (isCurrentRequest()) {
+                      showToast('Could not build this vault drill from original sources. Please try again.', 'error');
+                    }
+                  }
                 }}
               />
             ) : activeTab === 'insights' ? (
@@ -3246,15 +3518,17 @@ export default function App() {
                       examId: targetExam.id,
                       // Use stable row metadata, never the filtered array position.
                       // The same context is reused for the drill's is_free decision.
-                      contextForTest: (test) => test.accessContext || {},
-                      isUnlocked: (test, context) => resolveAccess({
-                        mode: passSettings.mode,
-                        isOwner: isOwnerEmail(appState.user?.email) && !previewAsFreeStudent,
-                        test,
-                        context,
-                        subscription: effectiveSubscription,
-                      }).unlocked,
-                      isFree: (test, context) => isContentFree(test, context),
+                      contextForTest: (test) => test.accessContext || getContentAccessContext(test),
+                      isUnlocked: (test) => canStartTest(test, {
+                        hasPass: hasPassForContent,
+                        isOwner: isOwnerBypass,
+                        publishedTests: Array.isArray(appState.tests) ? appState.tests : [test],
+                      }),
+                      isFree: (test) => canStartTest(test, {
+                        hasPass: false,
+                        isOwner: false,
+                        publishedTests: Array.isArray(appState.tests) ? appState.tests : [test],
+                      }),
                       loadQuestions: async (test) => {
                         if (test.questions?.length) return test.questions;
                         return Promise.race([
@@ -3281,17 +3555,20 @@ export default function App() {
                     confirmLabel: 'Delete Permanently',
                     danger: true,
                     onConfirm: async () => {
+                      const deleteUid = appState.user?.uid || authUidRef.current || null;
+                      const deleteAuthGeneration = authGenerationRef.current;
+                      const isDeleteCurrent = () => isAuthWorkCurrent(deleteUid, deleteAuthGeneration);
                       try {
-                        const cloudDeleted = appState.user?.uid
-                          ? await dbService.deleteUserAccountData(appState.user.uid)
+                        const cloudDeleted = deleteUid
+                          ? await dbService.deleteUserAccountData(deleteUid)
                           : false;
-                        try {
-                          window.localStorage.removeItem(STORAGE_KEY);
-                          window.localStorage.removeItem(ACTIVE_TEST_KEY);
-                          offlineCache.clearActiveTest();
-                        } catch {}
+                        // Do not sign out or clear a different account if identity
+                        // changed while the cloud deletion was pending. The normal
+                        // sign-out path performs the guarded recovery/cache cleanup.
+                        if (!isDeleteCurrent()) return;
                         setConfirmDialog(null);
-                        await handleSignOut();
+                        const signedOut = await handleSignOut();
+                        if (!signedOut) return;
                         showToast(
                           cloudDeleted
                             ? 'Account data deleted cleanly'
@@ -3299,7 +3576,9 @@ export default function App() {
                           'info'
                         );
                       } catch (err) {
-                        showToast(`Could not delete cloud data: ${err?.message || 'Error'}`, 'error');
+                        if (isDeleteCurrent()) {
+                          showToast(`Could not delete cloud data: ${err?.message || 'Error'}`, 'error');
+                        }
                       }
                     }
                   });
@@ -3355,11 +3634,7 @@ export default function App() {
                 unfinishedTest={resumeCandidate}
                 mistakesCount={appState.mistakes.length}
                 onResumeUnfinished={resumeUnfinishedTest}
-                onDiscard={() => {
-                  try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
-                  offlineCache.clearActiveTest();
-                  setUnfinishedTest(null);
-                }}
+                onDiscard={discardActiveRecovery}
                 onOpenExam={openExamSurface}
                 onOpenTool={openPowerTool}
                 onGoRevise={() => selectPrimaryTab('revise')}

@@ -134,14 +134,12 @@ export function validateDeckJson(rawStr, validExamIds) {
     seen.add(key);
     const deckNumber = res.data.deck_number || (deckCounts.get(res.data.exam_id) || 0) + 1;
     deckCounts.set(res.data.exam_id, Math.max(deckCounts.get(res.data.exam_id) || 0, deckNumber));
-    // deck_number is not a live flashcard_decks column. This admin import rule
-    // intentionally preserves the studio's documented starter-deck behavior;
-    // student filtering never derives a number from a filtered array position.
-    // An explicit boolean always wins over the legacy 1–2 starter default.
+    // deck_number is retained only for studio display/routing. It is not a
+    // live access column and never implies that the first two decks are free.
     validated.push({
       ...res.data,
       deck_number: deckNumber,
-      is_free: typeof res.data.is_free === 'boolean' ? res.data.is_free : deckNumber <= 2,
+      is_free: typeof res.data.is_free === 'boolean' ? res.data.is_free : false,
     });
   }
   return { valid: true, error: null, data: validated };
@@ -175,7 +173,13 @@ export function validateByType(type, rawStr, validExamIds) {
     const id = res.data.id || res.data.slug;
     if (id && seen.has(id)) return { valid: false, error: `Duplicate id "${id}".`, data: null };
     if (id) seen.add(id);
-    validated.push(res.data);
+    validated.push({
+      ...res.data,
+      // Validation is not an entitlement or a publish action. Missing free
+      // metadata stays paid; publication remains undefined so an explicit
+      // deploy action can opt in without silently publishing ordinary input.
+      is_free: typeof res.data.is_free === 'boolean' ? res.data.is_free : false,
+    });
   }
   return { valid: true, error: null, data: validated };
 }
@@ -202,6 +206,7 @@ export const SAMPLE_TEMPLATES = {
   block: {
     label: '20-Q Block',
     json: {
+      is_published: true,
       id: 'aai-phy-emwaves-b1',
       exam_id: 'aai-je-atc',
       category: 'Mock',
@@ -225,6 +230,7 @@ export const SAMPLE_TEMPLATES = {
   pyq: {
     label: 'PYQ Paper',
     json: {
+      is_published: true,
       id: 'nda-gat-2024-s1',
       exam_id: 'upsc-nda',
       category: 'PYQ',
@@ -248,6 +254,7 @@ export const SAMPLE_TEMPLATES = {
   mock: {
     label: 'Full Mock',
     json: {
+      is_published: true,
       id: 'afcat-mock-01',
       exam_id: 'afcat',
       category: 'Mock',
@@ -270,6 +277,7 @@ export const SAMPLE_TEMPLATES = {
   note: {
     label: 'Short Note',
     json: {
+      is_published: true,
       id: 'afcat-eng-error-spotting',
       exam_id: 'afcat',
       subject: 'English',
@@ -290,6 +298,7 @@ export const SAMPLE_TEMPLATES = {
   deck: {
     label: 'Flashcard Deck',
     json: {
+      is_published: true,
       slug: 'afcat-formula-sprint',
       exam_id: 'afcat',
       title: 'AFCAT Formula Sprint',

@@ -177,6 +177,9 @@ export function ReviseSuperHub({
                 <p className="rk-caption text-[var(--rk-muted)]">
                   Clear each mistake to lock in <span className="font-mono-num font-bold text-[var(--rk-gold-ink)]">+15 XP</span> and close gaps before exam day.
                 </p>
+                <span className="rk-pill-mint inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">
+                  Mistake Vault · Free for all
+                </span>
               </div>
               <div className="flex items-center gap-2 flex-wrap justify-end">
                 {filteredMistakes.length > 0 && (

@@ -1,11 +1,11 @@
 /**
  * RankVolt Pass — gating semantics (Phase 4). Pure functions, node-tested.
  *
- * Modes (global, DB-configurable via `app_settings`, see REDESIGN §8.8):
- *  - free_beta   : everything open ("Early Access Free" launch beta)
- *  - manual_upi  : is_free content open; PRO content needs an active Pass
- *                  (student pays by UPI → owner grants in 1 click; no AutoPay)
- *  - razorpay    : same gating as manual_upi; checkout via Razorpay hook
+ * Modes remain configurable via `app_settings` for the existing payment UI.
+ * They never grant content access by themselves:
+ *  - free_beta   : legacy settings value; only explicitly Free rows stay open
+ *  - manual_upi  : explicitly Free rows open; paid rows need an active Pass
+ *  - razorpay    : same content rule; checkout remains unchanged
  * Owner (pushpendrasinghnitharwal@gmail.com) always bypasses.
  */
 
@@ -19,60 +19,18 @@ export function normalizeMode(mode) {
   return 'free_beta';
 }
 
-function positiveInt(value) {
-  const parsed = Number(value);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
-}
-
-function sequenceNumber(item, context, fields, pattern) {
-  for (const field of fields) {
-    const number = positiveInt(context[field] ?? item[field]);
-    if (number) return number;
-  }
-  const source = `${item.id || ''} ${item.slug || ''} ${item.title || ''}`;
-  const match = source.match(pattern);
-  return match ? positiveInt(match[1]) : null;
-}
-
-function chapterNumberOf(item, context = {}) {
-  const exact = positiveInt(context.chapterNumber ?? item.chapter_number ?? item.chapterNumber ?? item.chapter_no ?? item.chapterNo);
-  if (exact) return exact;
-  if (Number.isInteger(item.chapter_index) && item.chapter_index >= 0) return item.chapter_index + 1;
-  if (Number.isInteger(item.chapterIndex) && item.chapterIndex >= 0) return item.chapterIndex + 1;
-  return null;
-}
-
-/** Content-specific starter access; an explicit Admin is_free boolean wins. */
 /** Only write an access flag when the caller actually supplied one. */
 export function optionalFreeFlag(value) {
   return typeof value === 'boolean' ? { is_free: value } : {};
 }
 
-export function isContentFree(item, context = {}) {
-  if (!item || typeof item !== 'object') return false;
+export function isContentFree(item) {
+  if (!item || typeof item !== 'object' || item.is_published !== true) return false;
+  // Never infer free access from a chapter, paper number, title, or array
+  // position. `isFree` is only a frontend alias for an already normalized row;
+  // an explicit database false always wins over a conflicting alias.
   if (typeof item.is_free === 'boolean') return item.is_free;
-  if (typeof item.isFree === 'boolean') return item.isFree;
-
-  const type = String(context.contentType || item.content_type || item.contentType || item.type || '').toLowerCase();
-  const category = String(item.category || '').toLowerCase();
-  const chapter = chapterNumberOf(item, context);
-  const block = positiveInt(item.block_number ?? item.blockNumber ?? item.set_number ?? item.setNumber ?? context.blockNumber);
-  if (type === 'note' || type === 'notes' || item.sections) return chapter !== null && chapter <= 5;
-  if (type === 'deck' || type === 'flashcard' || item.cards) {
-    const index = sequenceNumber(item, context, ['itemNumber', 'deck_number', 'deckNumber', 'deck_index', 'deckIndex'], /(?:deck|set)[-_ #]*(\d+)/i);
-    return item.starter_deck === true || item.starterDeck === true || Boolean(index && index <= 2);
-  }
-  if (type.startsWith('pyq') || category === 'pyq') {
-    const index = sequenceNumber(item, context, ['itemNumber', 'pyq_number', 'paper_number'], /(?:paper|pyq|shift)[-_ #]*(\d+)/i);
-    return item.starter_paper === true || item.starterPaper === true || index === 1;
-  }
-  if (type === 'mock_full' || item.mock_type === 'full' || (category === 'mock' && (item.full_length === true || item.is_full_mock === true))) {
-    const index = sequenceNumber(item, context, ['itemNumber', 'mock_number', 'mockNumber', 'paper_number'], /(?:mock|paper)[-_ #]*(\d+)/i);
-    return index === 1;
-  }
-  if (type === 'block' || category === 'mock' || block) {
-    return chapter !== null && chapter <= 5 && block === 1;
-  }
+  if (item.is_free === undefined && typeof item.isFree === 'boolean') return item.isFree;
   return false;
 }
 
@@ -104,6 +62,11 @@ export function subscriptionState(subscription, nowMs = Date.now()) {
   if (!Number.isFinite(endMs)) return { status: 'none', daysLeft: 0, endsAt: null, plan };
   if (subscription.status === 'expired' || endMs <= nowMs) {
     return { status: 'expired', daysLeft: 0, endsAt: new Date(endMs).toISOString(), plan };
+  }
+  // A future date on a pending/none/malformed row is not an entitlement.
+  // Only an explicit active subscription can unlock paid content.
+  if (subscription.status !== 'active') {
+    return { status: 'none', daysLeft: 0, endsAt: new Date(endMs).toISOString(), plan };
   }
   return {
     status: 'active',
@@ -141,14 +104,16 @@ export function pickBestSubscription(rows, nowMs = Date.now()) {
 }
 
 /**
- * Resolve whether a piece of content opens for a user.
- * → { unlocked, reason: 'owner'|'beta'|'free'|'pass'|'locked' }
+ * Resolve whether a piece of content opens for a user. Payment mode is
+ * deliberately not an entitlement: free_beta cannot unlock a paid row.
+ * → { unlocked, reason: 'owner'|'free'|'pass'|'locked' }
  */
-export function resolveAccess({ mode = 'free_beta', isOwner = false, test = null, subscription = null, context = {}, nowMs = Date.now() } = {}) {
-  if (isOwner) return { unlocked: true, reason: 'owner' };
-  if (normalizeMode(mode) === 'free_beta') return { unlocked: true, reason: 'beta' };
-  if (isContentFree(test, context)) return { unlocked: true, reason: 'free' };
-  if (subscriptionState(subscription, nowMs).status === 'active') return { unlocked: true, reason: 'pass' };
+export function resolveAccess({ isOwner = false, test = null, subscription = null, nowMs = Date.now() } = {}) {
+  if (isOwner && test?.is_published === true) return { unlocked: true, reason: 'owner' };
+  if (isContentFree(test)) return { unlocked: true, reason: 'free' };
+  if (subscriptionState(subscription, nowMs).status === 'active' && test?.is_published === true) {
+    return { unlocked: true, reason: 'pass' };
+  }
   return { unlocked: false, reason: 'locked' };
 }
 

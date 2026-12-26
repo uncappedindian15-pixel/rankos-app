@@ -11,7 +11,7 @@
  *  - Attempts/mistakes/profile writes are scoped to `auth.uid()` by RLS.
  *  - Leaderboard goes through the privacy-safe `get_leaderboard` RPC (no emails).
  */
-import { getSupabase, initializeAuth as initializeSupabaseAuth, signInWithGoogle as supabaseSignInWithGoogle, signInWithGoogleIdToken as supabaseSignInWithGoogleIdToken, getAuthSession, getAccessToken, onAuthStateChange as supabaseOnAuthStateChange, signOut as supabaseSignOut, fetchProfile, saveProfilePatch, setProfileXp, addProfileXp, isOwnerEmail, OWNER_EMAIL } from '../lib/supabase';
+import { getSupabase, initializeAuth as initializeSupabaseAuth, signInWithGoogle as supabaseSignInWithGoogle, signInWithGoogleIdToken as supabaseSignInWithGoogleIdToken, getAuthSession, getAccessToken, onAuthStateChange as supabaseOnAuthStateChange, signOut as supabaseSignOut, fetchProfile, saveProfilePatch, isOwnerEmail, OWNER_EMAIL } from '../lib/supabase';
 import { logger } from '../lib/logger.js';
 import {
   getCachedTestPayload,
@@ -23,7 +23,7 @@ import {
   clearOfflineCache
 } from '../lib/idbCache';
 import { getISOWeekKey, getLocalDateKey } from '../shared/testUtils';
-import { isContentFree, optionalFreeFlag } from '../core/pass.js';
+import { optionalFreeFlag } from '../core/pass.js';
 import { getCacheWriteGeneration } from './cacheGeneration.js';
 
 export const APP_CONFIG = {
@@ -45,17 +45,42 @@ function catalogCacheKey(scope) {
 }
 
 function scopeAllowsPaid(scope) {
-  return /(^|:)(unlocked|owner|beta|pass)(:|$)/.test(String(scope || ''));
+  // This is only a client-side hint. The payload query below is always
+  // revalidated by RLS; legacy beta/owner labels are not entitlement evidence.
+  return /(^|:)(unlocked|pass)(:|$)/.test(String(scope || ''));
+}
+
+function explicitlyFreeRow(item) {
+  if (!item || item.is_published !== true) return false;
+  if (typeof item.is_free === 'boolean') return item.is_free;
+  // This alias is only for an already normalized frontend row. A conflicting
+  // explicit database false (or a null database value) must never be
+  // overridden by stale derived state.
+  return item.is_free === undefined && item.isFree === true;
+}
+
+function explicitlyFreeOfflineRow(item) {
+  // Cached payloads are not allowed to rely on a missing publication flag or
+  // a derived alias: both must be present and explicitly free.
+  return item?.is_published === true && item?.is_free === true;
 }
 
 function notesForCache(notes, scope) {
   const list = Array.isArray(notes) ? notes : [];
   if (scopeAllowsPaid(scope)) return list;
-  return list.filter((note) => isContentFree(note, {
-    contentType: 'note',
-    chapterNumber: note?.chapter_number ?? note?.chapterNo ?? note?.chapter_no
-      ?? (Number.isInteger(note?.chapter_index) ? note.chapter_index + 1 : null),
-  }));
+  return list.filter(explicitlyFreeRow);
+}
+
+function notesForOfflineCache(notes) {
+  return (Array.isArray(notes) ? notes : []).filter(explicitlyFreeOfflineRow);
+}
+
+function metadataOnlyTest(test) {
+  if (!test || typeof test !== 'object') return test;
+  const copy = { ...test };
+  delete copy.questions;
+  delete copy.questions_json;
+  return copy;
 }
 
 export const IS_LOCAL_DEV = typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname);
@@ -70,7 +95,7 @@ const TEST_LIST_COLUMNS = 'id,slug,title,exam_id,category,subject,chapter,shift_
 const NOTE_COLUMNS = 'id,slug,exam_id,subject,chapter,title,version,is_free,is_published,created_at,updated_at,content_json';
 const NOTE_META_COLUMNS = 'id,slug,exam_id,subject,chapter,title,version,is_free,is_published,created_at,updated_at';
 
-function isUuid(value) {
+export function isUuid(value) {
   return UUID_RE.test(String(value || ''));
 }
 
@@ -156,12 +181,12 @@ export function mapTestRow(row) {
     block_number: typeof row.block_number === 'number' ? row.block_number : null,
     paper: row.paper || null,
     track: row.track || null,
-    // Keep an absent flag absent so legacy rows can still use the starter
-    // inference in isContentFree; an explicit database false must win.
+    // Missing metadata fails closed in the access classifier; never infer a
+    // free paper from its number, title, or position in a filtered catalog.
     is_free: typeof row.is_free === 'boolean' ? row.is_free : undefined,
     cutoff_benchmark: typeof row.cutoff_benchmark === 'number' ? row.cutoff_benchmark : null,
     version: row.version ?? 1,
-    is_published: row.is_published !== false,
+    is_published: row.is_published === true,
     created_at: row.created_at,
     updated_at: row.updated_at
   };
@@ -169,10 +194,15 @@ export function mapTestRow(row) {
 
 export function mapNoteRow(row = {}) {
   const { content_json, ...top } = row;
-  const body = content_json && typeof content_json === 'object' && !Array.isArray(content_json) ? content_json : {};
+  const body = content_json && typeof content_json === 'object' && !Array.isArray(content_json)
+    ? { ...content_json }
+    : {};
   // The relational columns are the access/routing source of truth. Older note
   // JSON can contain stale copies of these fields; never let content_json
   // override them or the UI can disagree with the server-side RLS policy.
+  delete body.is_free;
+  delete body.isFree;
+  delete body.is_published;
   return {
     ...body,
     id: top.id,
@@ -182,15 +212,24 @@ export function mapNoteRow(row = {}) {
     chapter: top.chapter,
     title: top.title,
     version: top.version ?? body.version ?? 1,
-    ...(top.is_free !== undefined ? { is_free: top.is_free === true } : {}),
-    is_published: top.is_published === undefined ? body.is_published !== false : top.is_published !== false,
+    // A missing relational flag is not proof of free access. Normalize it to
+    // false so stale JSON or an alias cannot reopen the note body.
+    is_free: typeof top.is_free === 'boolean' ? top.is_free : false,
+    is_published: top.is_published === true,
     created_at: top.created_at,
     updated_at: top.updated_at,
   };
 }
 
+function noteHasDocument(note) {
+  return note?.sections !== undefined || note?.content_json !== undefined;
+}
+
 function noteToRow(note) {
-  const { id, slug, exam_id, subject, chapter, title, version, is_published, is_free, created_at: _createdAt, updated_at: _updatedAt, ...body } = note || {};
+  const { id, slug, exam_id, subject, chapter, title, version, is_published, is_free, isFree: _isFreeAlias, accessFree: _accessFree, created_at: _createdAt, updated_at: _updatedAt, content_json: rawContent, ...body } = note || {};
+  const content = rawContent && typeof rawContent === 'object' && !Array.isArray(rawContent)
+    ? { ...rawContent, ...body }
+    : body;
   return {
     slug: String(slug || id || '').trim(),
     exam_id: String(exam_id || '').trim(),
@@ -200,8 +239,8 @@ function noteToRow(note) {
     version: Number(version) || 1,
     // is_free column arrives with the §8.2 migration; only send when set.
     ...(is_free !== undefined ? { is_free: is_free === true } : {}),
-    is_published: is_published !== false,
-    content_json: body
+    is_published: is_published === true,
+    content_json: content
   };
 }
 
@@ -210,6 +249,8 @@ function mapAttemptRow(row) {
   return {
     ...extra,
     id: row.id,
+    clientId: row.client_attempt_id || extra.clientId || null,
+    client_attempt_id: row.client_attempt_id || extra.clientId || null,
     testId: row.test_id,
     date: row.completed_at || row.created_at,
     score: Number(row.score) || 0,
@@ -486,6 +527,7 @@ const dbService = {
     // Note bodies still use the version/access signature cache below.
     if (!client) return { tests: null, notes: null, examConfig: {}, voteCounts: {}, votedByUid: {}, globalSettings: null, cloudLive: false };
     const cachedFallback = !forceRefresh && cacheScope ? this.readCatalogCache(cacheScope) : null;
+    const paidScope = scopeAllowsPaid(cacheScope);
     try {
       // Wave 2: range-paged catalog reads — no silent 1000-row truncation
       // as the catalog grows. A tests failure throws into the stale-manifest
@@ -506,6 +548,8 @@ const dbService = {
         if (yearDiff !== 0) return yearDiff;
         return String(a.title || '').localeCompare(String(b.title || ''));
       });
+      // Metadata stays visible for locked cards. Only question bodies are
+      // restricted; the server RLS policy remains the final authority.
 
       // Notes: metadata query first. Never request a paid note body just to
       // filter it out in the browser; RLS remains the final server-side gate.
@@ -516,7 +560,7 @@ const dbService = {
       const accessibleNoteMetadata = notesForCache(noteMetadata, cacheScope);
       const accessibleNoteIds = new Set(accessibleNoteMetadata.map((note) => note.id).filter(Boolean));
       const signature = meta.map((n) => (
-        `${n.id}@${n.version}@${n.is_free === true ? 'free' : n.is_free === false ? 'paid' : 'legacy'}@${n.is_published !== false ? 'published' : 'draft'}`
+        `${n.id}@${n.version}@${n.is_free === true ? 'free' : n.is_free === false ? 'paid' : 'legacy'}@${n.is_published === true ? 'published' : 'draft'}`
       )).sort().join('|');
       const cachedNotes = cacheScope && canCommit()
         ? await getCachedNotes(signature, cacheScope, writeGeneration, canCommit)
@@ -525,7 +569,8 @@ const dbService = {
       const cachedNoteList = Array.isArray(cachedNotes) ? cachedNotes : null;
       const cachedNoteIds = new Set((cachedNoteList || []).map((note) => note?.id).filter(Boolean));
       const cacheCoversAccessibleNotes = accessibleNoteMetadata.every((note) => cachedNoteIds.has(note.id));
-      if (meta.length > 0 && cachedNoteList && cacheCoversAccessibleNotes) {
+      const cachedNotesAreSafe = !paidScope || (cachedNoteList || []).every(explicitlyFreeRow);
+      if (meta.length > 0 && cachedNoteList && cacheCoversAccessibleNotes && cachedNotesAreSafe) {
         notes = notesForCache(cachedNoteList, cacheScope)
           .filter((note) => accessibleNoteIds.has(note.id));
       } else if (accessibleNoteMetadata.length > 0) {
@@ -568,7 +613,15 @@ const dbService = {
         : null) || cachedFallback;
       if (!canCommit()) return null;
       if (stale && Array.isArray(stale.tests) && stale.tests.length > 0) {
-        return { ...stale, notes: notesForCache(stale.notes, cacheScope), fromCache: true, cloudLive: true };
+        // A stale unlocked manifest may predate Pass expiry. Never return its
+        // paid note bodies or any embedded question payload offline.
+        return {
+          ...stale,
+          tests: stale.tests.map(metadataOnlyTest),
+          notes: notesForOfflineCache(stale.notes),
+          fromCache: true,
+          cloudLive: true,
+        };
       }
       return { tests: null, notes: null, examConfig: {}, voteCounts: {}, votedByUid: {}, globalSettings: null, cloudLive: false };
     }
@@ -591,24 +644,18 @@ const dbService = {
 
       const profile = profileRes.data;
 
-      // One-time legacy XP migration: if the cloud total is still 0 but this
-      // device earned XP locally, carry it up once so leaderboard & UI agree.
-      let xp = Number(profile.total_xp) || 0;
-      if (xp === 0) {
-        const local = this.loadLocal();
-        const localXp = Number(local?.xp) || 0;
-        if (localXp > 0) {
-          const pushed = await setProfileXp(uid, localXp);
-          if (pushed) xp = localXp;
-        }
-      }
+      // Cloud XP is authoritative during hydration. In particular, never push
+      // the device's whole local total here: it can include unverified synthetic
+      // or starter-bank rewards. Those rewards must use their verified completion
+      // path (or remain device-local) instead of bypassing source grading.
+      const xp = Number(profile.total_xp) || 0;
 
       // Wave 2: range-paged reads (was silent .limit(500/1000) truncation).
       // A failed list degrades to [] just like the old `.data || []` path,
       // so profile hydration still succeeds with partial data.
       const pageOrEmpty = (promise) => promise.catch(() => []);
       const [attemptRows, mistakeRows, noteProgressRows] = await Promise.all([
-        pageOrEmpty(fetchAllPages('attempts', 'id,test_id,status,score,max_score,accuracy,correct_count,wrong_count,unattempted_count,time_taken_sec,answers_json,completed_at,created_at,is_first_attempt,attempt_kind', {
+        pageOrEmpty(fetchAllPages('attempts', 'id,test_id,status,score,max_score,accuracy,correct_count,wrong_count,unattempted_count,time_taken_sec,answers_json,completed_at,created_at,is_first_attempt,attempt_kind,client_attempt_id', {
           maxRows: 5000,
           applyQuery: (q) => q.eq('user_id', uid).eq('status', 'completed').order('completed_at', { ascending: false }).order('id', { ascending: false })
         })),
@@ -664,25 +711,19 @@ const dbService = {
   },
 
   async deleteUserAccountData(uid) {
-    // DPDP-style erasure of student data the client can reach under RLS:
-    // attempts + mistake vault rows are deleted, profile fields are blanked.
-    // (Deleting auth.users itself requires a server workflow.)
+    // Erasure is one own-user security-definer transaction. In particular, do
+    // not use the cosmetic profile patch path to reset total_xp: direct profile
+    // updates are not an XP reward path.
     const client = sb();
     if (!client || !uid) return false;
     try {
-      const mistakes = await client.from('mistake_vault').delete().eq('user_id', uid);
-      if (mistakes.error) throw mistakes.error;
-      const attempts = await client.from('attempts').delete().eq('user_id', uid);
-      if (attempts.error) throw attempts.error;
-      const blanked = await saveProfilePatch(uid, {
-        full_name: '',
-        selected_exam: null,
-        whatsapp_number: null,
-        total_xp: 0,
-        badges: [],
-        avatar_id: 'avatar_1'
-      });
-      if (!blanked) return false;
+      const { data: sessionData } = await client.auth.getSession();
+      if (sessionData?.session?.user?.id !== uid) return false;
+      const { data, error } = await client.rpc('delete_my_account_data');
+      if (error || data !== true) {
+        if (error) logger.error('deleteUserAccountData failed', error.message);
+        return false;
+      }
       this.clearCatalogCache();
       return true;
     } catch (err) {
@@ -692,18 +733,13 @@ const dbService = {
   },
 
   // -------------------------------------------------- attempts & XP
-  /** Add XP earned outside a test (note revision, mistake mastered) to the own profile. */
-  async awardXp(delta) {
-    const client = sb();
-    if (!client) return false;
-    try {
-      const { data: sessionData } = await client.auth.getSession();
-      const uid = sessionData?.session?.user?.id;
-      if (!uid) return false;
-      return (await addProfileXp(uid, delta)) !== null;
-    } catch {
-      return false;
-    }
+  /**
+   * Non-attempt rewards (note reads and mistake mastery) stay device-local.
+   * Keep this legacy method as a no-op for older callers; cloud XP is changed
+   * only by the verified attempt/reward transactions.
+   */
+  async awardXp(_delta) {
+    return false;
   },
 
   /** Create (or reuse) an `in_progress` attempt row at test start — resume-safe. */
@@ -744,22 +780,37 @@ const dbService = {
    * bump `profiles.total_xp`. Reuses the open in_progress row when present so
    * a crash-resumed session completes the same attempt.
    */
-  async completeAttempt({ attemptDbId = null, testId = null, attempt = null, earnedXp = 0 } = {}) {
+  async completeAttempt({
+    attemptDbId = null,
+    testId = null,
+    attempt = null,
+    earnedXp = 0,
+    synthetic = false,
+    expectedUid = null,
+  } = {}) {
     const client = sb();
     if (!client || !attempt) return false;
     try {
       const { data: sessionData } = await client.auth.getSession();
       const uid = sessionData?.session?.user?.id;
-      if (!uid) return false;
-      const targetTestId = isUuid(testId || attempt.testId) ? (testId || attempt.testId) : null;
-      if (!targetTestId && !attemptDbId) {
-        // Synthetic tests (Custom Test / Mistake Drill) still award cloud XP safely.
-        const xpDelta = Number(earnedXp) || 0;
-        if (xpDelta > 0) await addProfileXp(uid, xpDelta);
-        return true;
-      }
+      if (!uid || (expectedUid && uid !== expectedUid)) return false;
 
-      const clientAttemptId = attempt.id || null;
+      const clientAttemptId = String(attempt.id || '').trim();
+      if (!clientAttemptId || clientAttemptId.length > 200) return false;
+      const xpDelta = Number(earnedXp);
+      if (!Number.isFinite(xpDelta) || xpDelta < 0 || xpDelta > 10000) return false;
+      const targetTestId = isUuid(testId || attempt.testId) ? (testId || attempt.testId) : null;
+      const syntheticAttempt = synthetic === true || (
+        !targetTestId && !attemptDbId
+        && /^(custom-|weak-drill-|mistakes-practice)/.test(String(testId || attempt.testId || ''))
+      );
+      if (!syntheticAttempt && !targetTestId && !attemptDbId) return false;
+
+      const attemptKind = ['official', 'reattempt', 'practice', 'sprint', 'mistake_drill'].includes(attempt.attemptKind)
+        ? attempt.attemptKind : 'official';
+      const timeTakenSec = Number(attempt.timeTakenSec) || Number(
+        attempt.avgTimeSec ? attempt.avgTimeSec * (Number(attempt.correct || 0) + Number(attempt.wrong || 0) + Number(attempt.skipped || 0)) : 0
+      ) || 0;
       const answersJson = {
         clientId: clientAttemptId,
         answers: attempt.answers || {},
@@ -772,142 +823,46 @@ const dbService = {
         marksNegative: attempt.marksNegative ?? null,
         scorePct: attempt.scorePct ?? null,
         avgTimeSec: attempt.avgTimeSec ?? null,
-        tabSwitchCount: attempt.tabSwitchCount ?? 0,
-        attemptKind: attempt.attemptKind || 'official',
+        tabSwitchCount: attempt.tabSwitchCount || 0,
+        attemptKind,
         isFirstAttempt: attempt.isFirstAttempt === true,
         bookmarkedQuestions: Array.isArray(attempt.bookmarkedQuestions) ? attempt.bookmarkedQuestions : [],
         markedQuestions: Array.isArray(attempt.markedQuestions) ? attempt.markedQuestions : []
       };
-      const row = {
-        status: 'completed',
-        score: Number(attempt.score) || 0,
-        max_score: Number(attempt.maxScore) || 0,
-        accuracy: Number(attempt.accuracy) || 0,
-        correct_count: Number(attempt.correct) || 0,
-        wrong_count: Number(attempt.wrong) || 0,
-        unattempted_count: Number(attempt.skipped) || 0,
-        time_taken_sec: Number(attempt.timeTakenSec) || Number(attempt.avgTimeSec ? attempt.avgTimeSec * (Number(attempt.correct || 0) + Number(attempt.wrong || 0) + Number(attempt.skipped || 0)) : 0) || 0,
-        remaining_sec: null,
-        answers_json: answersJson,
-        completed_at: new Date().toISOString(),
-        // Phase 4: §8.4 columns are live — write them natively too
-        is_first_attempt: attempt.isFirstAttempt === true,
-        attempt_kind: ['official', 'reattempt', 'practice', 'sprint', 'mistake_drill'].includes(attempt.attemptKind)
-          ? attempt.attemptKind : 'official'
-      };
-      // Idempotency key (Wave 1 migration column). If the column does not
-      // exist yet (migration not applied), the save below retries without it.
-      if (clientAttemptId) row.client_attempt_id = clientAttemptId;
 
-      // --- Idempotent save (Wave 1) ---------------------------------------
-      // The in_progress -> completed transition is the dedupe point: updates
-      // are status-guarded, so a duplicate submit/retry transitions 0 rows
-      // and must NOT award XP twice. Inserts upsert on
-      // (user_id, client_attempt_id) with ignoreDuplicates, so a re-submit
-      // of the same client attempt inserts nothing and grants nothing.
-      // A failed attempt write must not drop the XP either (legacy rule):
-      // genuine save errors still grant XP and report failure to the caller.
-      const xpDelta = Number(earnedXp) || 0;
-      const grantXpOnce = async () => {
-        if (xpDelta > 0) await addProfileXp(uid, xpDelta);
-      };
-      const isMissingColumn = (err) => !!err && /client_attempt_id/.test(err.message || '');
-
-      let targetId = attemptDbId;
-      if (!targetId && targetTestId) {
-        const open = await client
-          .from('attempts')
-          .select('id')
-          .eq('user_id', uid)
-          .eq('test_id', targetTestId)
-          .eq('status', 'in_progress')
-          .order('created_at', { ascending: false })
-          .limit(1);
-        targetId = open.data?.[0]?.id || null;
+      // The database transaction is the confirmation boundary. In particular,
+      // do not fall back to separate attempt and XP writes after an RPC error:
+      // a retry could otherwise award XP twice or acknowledge a partial save.
+      // Synthetic rewards use a separate verified-source RPC; the browser's XP
+      // amount is never accepted as proof for those drills.
+      const syntheticSources = Array.isArray(attempt.questionSources) ? attempt.questionSources : null;
+      if (syntheticAttempt && (!syntheticSources || syntheticSources.length === 0)) return false;
+      const result = syntheticAttempt
+        ? await client.rpc('complete_synthetic_attempt_verified', {
+            p_client_attempt_id: clientAttemptId,
+            p_attempt_json: {
+              testId: String(testId || attempt.testId || ''),
+              answers: attempt.answers || {},
+              questionSources: syntheticSources,
+            },
+          })
+        : await client.rpc('complete_test_attempt', {
+            p_test_id: targetTestId,
+            p_attempt_db_id: isUuid(attemptDbId) ? attemptDbId : null,
+            p_client_attempt_id: clientAttemptId,
+            p_answers_json: answersJson,
+            // Deprecated compatibility argument. The server derives XP from
+            // the graded attempt and never trusts a browser amount.
+            p_earned_xp: 0,
+            p_attempt_kind: attemptKind,
+            p_time_taken_sec: Math.max(0, Math.round(timeTakenSec)),
+          });
+      if (result.error) {
+        logger.error('completeAttempt save failed', result.error.message);
+        return false;
       }
-
-      if (targetId) {
-        const updated = await client
-          .from('attempts')
-          .update(row)
-          .eq('id', targetId)
-          .eq('user_id', uid)
-          .eq('status', 'in_progress')
-          .select('id');
-        if (!updated.error && updated.data && updated.data.length) {
-          await grantXpOnce();
-          return true;
-        }
-        if (updated.error && isMissingColumn(updated.error)) {
-          // Pre-migration database: retry the legacy shape (no new column).
-          const legacyRow = { ...row };
-          delete legacyRow.client_attempt_id;
-          const retry = await client
-            .from('attempts')
-            .update(legacyRow)
-            .eq('id', targetId)
-            .eq('user_id', uid)
-            .eq('status', 'in_progress')
-            .select('id');
-          if (!retry.error && retry.data && retry.data.length) {
-            await grantXpOnce();
-            return true;
-          }
-          if (!retry.error) return true; // already completed by an earlier submit
-          logger.error('completeAttempt save failed', retry.error.message);
-          await grantXpOnce();
-          return false;
-        }
-        if (updated.error) {
-          logger.error('completeAttempt save failed', updated.error.message);
-          await grantXpOnce();
-          return false;
-        }
-        // 0 rows transitioned: an earlier submit already completed this row
-        // (XP was granted then), so succeed without granting again. If the
-        // row vanished entirely, fall through to the insert path below.
-        const existing = await client
-          .from('attempts')
-          .select('id, status')
-          .eq('id', targetId)
-          .eq('user_id', uid)
-          .maybeSingle();
-        if (existing.data) return true;
-      }
-
-      if (targetTestId) {
-        const payloadRow = { user_id: uid, test_id: targetTestId, ...row };
-        let inserted;
-        if (clientAttemptId) {
-          inserted = await client
-            .from('attempts')
-            .upsert(payloadRow, { onConflict: 'user_id,client_attempt_id', ignoreDuplicates: true })
-            .select('id');
-        } else {
-          inserted = await client.from('attempts').insert(payloadRow).select('id');
-        }
-        if (inserted.error && isMissingColumn(inserted.error)) {
-          // Pre-migration database: plain insert without the new column.
-          const legacyPayload = { ...payloadRow };
-          delete legacyPayload.client_attempt_id;
-          inserted = await client.from('attempts').insert(legacyPayload).select('id');
-        }
-        if (inserted.error) {
-          logger.error('completeAttempt save failed', inserted.error.message);
-          await grantXpOnce();
-          return false;
-        }
-        // ignoreDuplicates returns no row when this client_attempt_id was
-        // already saved — that earlier submit already granted the XP.
-        if (clientAttemptId && !(inserted.data && inserted.data.length)) {
-          return true;
-        }
-        await grantXpOnce();
-        return true;
-      }
-
-      await grantXpOnce();
-      return true;
+      if (!result.data || result.data.ok !== true) return false;
+      return result.data;
     } catch (err) {
       logger.error('completeAttempt fallback', err);
       return false;
@@ -1003,6 +958,65 @@ const dbService = {
     }
   },
 
+  // -------------------------------------------------- attempted-test solutions
+  /**
+   * Solutions are available to the owner of a completed attempt even when the
+   * original paper now requires a Pass. The RPC checks auth.uid(), attempt
+   * ownership and completion server-side; it never exposes another user's work.
+   */
+  async fetchAttemptSolutions(testId, attemptDbId = null, clientAttemptId = null) {
+    const client = sb();
+    if (!client || !isUuid(testId)) return null;
+    try {
+      const useExactAttempt = isUuid(attemptDbId);
+      const cleanClientId = String(clientAttemptId || '').trim();
+      const useExactClientAttempt = !useExactAttempt && cleanClientId.length > 0;
+      const rpcName = useExactAttempt
+        ? 'get_attempt_solutions_for_attempt'
+        : useExactClientAttempt
+          ? 'get_attempt_solutions_for_client_attempt'
+          : 'get_attempt_solutions';
+      const params = useExactAttempt
+        ? { p_attempt_id: attemptDbId }
+        : useExactClientAttempt
+          ? { p_client_attempt_id: cleanClientId }
+          : { p_test_id: testId };
+      const { data, error } = await client.rpc(rpcName, params);
+      if (error) {
+        logger.warn('fetchAttemptSolutions unavailable', error.message);
+        return null;
+      }
+      if (Array.isArray(data)) return data;
+      if (Array.isArray(data?.questions)) return data.questions;
+      return null;
+    } catch (err) {
+      logger.warn('fetchAttemptSolutions fallback', err?.message || err);
+      return null;
+    }
+  },
+
+  // -------------------------------------------------- current test metadata
+  /** Re-read only the access/publication columns before using embedded questions. */
+  async fetchCurrentTestMetadata(testId, isCurrent = null) {
+    const client = sb();
+    if (!client || !isUuid(testId)) return null;
+    const writeGeneration = getCacheWriteGeneration();
+    const canCommit = () => writeGeneration === getCacheWriteGeneration()
+      && (typeof isCurrent !== 'function' || isCurrent());
+    try {
+      const { data, error } = await client
+        .from('tests')
+        .select('id,is_free,is_published')
+        .eq('id', testId)
+        .maybeSingle();
+      if (!canCommit() || error || !data) return null;
+      if (data.is_published !== true || typeof data.is_free !== 'boolean') return null;
+      return { id: data.id, is_free: data.is_free, is_published: data.is_published };
+    } catch {
+      return null;
+    }
+  },
+
   // -------------------------------------------------- test payloads (on demand)
   /**
    * Versioned payload load: check `test_payload_${id}` in IndexedDB first;
@@ -1015,6 +1029,7 @@ const dbService = {
     cacheScope = null,
     test = null,
     isCurrent = null,
+    options = {},
   ) {
     const writeGeneration = getCacheWriteGeneration();
     const canCommit = () => writeGeneration === getCacheWriteGeneration()
@@ -1022,23 +1037,38 @@ const dbService = {
     if (!canCommit()) return null;
     const client = sb();
     if (!client || !testId) return null;
+    const adminDraft = options?.admin === true;
+    // Student callers must provide both a settled scope and the source row.
+    // An unscoped call is reserved for the explicit Owner Studio admin path;
+    // RLS, not a browser-supplied admin boolean, remains the final authority.
+    if (!adminDraft && (!test || !cacheScope)) return null;
+    if (!adminDraft && typeof test.is_free !== 'boolean') return null;
+    if (!adminDraft && test.is_published !== true) return null;
     const versionKey = String(version || 'latest');
     const paidScope = scopeAllowsPaid(cacheScope);
-    const freeTest = test ? isContentFree(test) : null;
-    // Student callers provide source metadata; never reopen an explicitly
-    // unpublished paper from a stale catalog or cached payload. Unscoped calls
-    // remain available to Owner Studio's intentional admin draft-editing path,
-    // where RLS is the authority.
-    if (test?.is_published === false) return null;
-    // A scoped restricted caller must prove the paper is free before using a
-    // payload cache or making a network request. An unscoped student call that
-    // supplies paid metadata is also blocked while access is pending.
-    if ((cacheScope && !paidScope && !freeTest) || (!cacheScope && test && !freeTest)) return null;
+    if (!adminDraft && test.is_free === false && !paidScope) return null;
+
     try {
-      // Only an explicitly access-scoped caller may use persistent payload
-      // caching. Legacy/unscoped callers go straight to RLS instead of risking
-      // a paid payload left by another account or tier.
-      const cached = cacheScope && canCommit()
+      let currentTest = test;
+      if (!adminDraft) {
+        // Re-read the row before using even a free cached payload. A flag flip
+        // from free to paid must invalidate an old cache immediately.
+        const metadata = await client
+          .from('tests')
+          .select('id,is_free,is_published')
+          .eq('id', testId)
+          .maybeSingle();
+        if (!canCommit()) return null;
+        if (metadata.error || !metadata.data) return null;
+        currentTest = { ...test, ...metadata.data };
+        if (currentTest.is_published !== true || typeof currentTest.is_free !== 'boolean') return null;
+      }
+      const freeTest = currentTest?.is_free === true;
+      if (!adminDraft && !freeTest && !paidScope) return null;
+      // Paid payloads are never read from persistent cache. The payload query
+      // below is the current Pass/free authorization check, including expiry.
+      const cacheAllowed = !adminDraft && freeTest && Boolean(cacheScope);
+      const cached = cacheAllowed && canCommit()
         ? await getCachedTestPayload(testId, versionKey, cacheScope, writeGeneration, canCommit)
         : null;
       if (!canCommit()) return null;
@@ -1048,15 +1078,15 @@ const dbService = {
         .select('questions_json')
         .eq('test_id', testId)
         .maybeSingle();
+      if (!canCommit()) return null;
       if (error) {
         logger.error('fetchTestQuestions failed', error.message);
         return null;
       }
       const raw = data?.questions_json;
       const questions = Array.isArray(raw) ? raw : Array.isArray(raw?.questions) ? raw.questions : [];
-      if (!canCommit()) return null;
       if (questions.length > 0) {
-        if (cacheScope && canCommit()) {
+        if (cacheAllowed && canCommit()) {
           await setCachedTestPayload(testId, versionKey, questions, cacheScope, writeGeneration, canCommit);
         }
         return canCommit() ? questions : null;
@@ -1131,7 +1161,7 @@ const dbService = {
 
     const { data: existingRes, error: lookupError } = await client
       .from('tests')
-      .select('id,version')
+      .select('id,version,is_published')
       .eq('slug', slug)
       .maybeSingle();
     if (lookupError) throw new Error(lookupError.message);
@@ -1153,7 +1183,9 @@ const dbService = {
       negative_marks: Number(testObj.negative_marks ?? testObj.marks_negative ?? 0),
       sections_meta: Array.isArray(testObj.sections_meta) ? testObj.sections_meta : [],
       version: nextVersion,
-      is_published: testObj.is_published !== false,
+      is_published: typeof testObj.is_published === 'boolean'
+        ? testObj.is_published
+        : (existingRes ? existingRes.is_published === true : false),
       // Phase 4: block ladder + freemium + benchmark (columns live since §8.1)
       content_type: testObj.content_type || (String(testObj.category || '') === 'PYQ'
         ? (testObj.pyq_type === 'subject_wise' ? 'pyq_subject' : 'pyq_full')
@@ -1224,10 +1256,24 @@ const dbService = {
 
     const { data: existingRes, error: lookupError } = await client
       .from('notes')
-      .select('id,version')
+      .select('id,version,is_published,content_json')
       .eq('slug', row.slug)
       .maybeSingle();
     if (lookupError) throw new Error(lookupError.message);
+
+    // A metadata-only edit must not silently publish a draft or unpublish a
+    // live row when the caller omitted the publication flag.
+    if (typeof noteObj.is_published !== 'boolean' && existingRes) {
+      row.is_published = existingRes.is_published === true;
+    }
+    if (existingRes && !noteHasDocument(noteObj)) {
+      // Metadata-only edits (for example Publish/Unpublish) must not erase the
+      // stored document. Partial metadata fields are merged over that document.
+      const priorContent = existingRes.content_json && typeof existingRes.content_json === 'object' && !Array.isArray(existingRes.content_json)
+        ? existingRes.content_json
+        : {};
+      row.content_json = { ...priorContent, ...(row.content_json || {}) };
+    }
 
     let rowId;
     if (existingRes) {
@@ -1254,15 +1300,26 @@ const dbService = {
     if (rows.some((row) => !row.slug || !row.exam_id || !row.subject || !row.chapter)) throw new Error('Every note needs an exam, subject, chapter and slug.');
     const slugs = rows.map((row) => row.slug);
     if (new Set(slugs).size !== slugs.length) throw new Error('Duplicate chapter slugs are not allowed in a bulk upload.');
-    const { data: existing, error: lookupError } = await client.from('notes').select('slug,version').in('slug', slugs);
+    const { data: existing, error: lookupError } = await client.from('notes').select('slug,version,is_published,content_json').in('slug', slugs);
     if (lookupError) throw new Error(lookupError.message);
     const versions = new Map((existing || []).map((row) => [row.slug, Number(row.version) || 1]));
+    const existingBySlug = new Map((existing || []).map((row) => [row.slug, row]));
     const timestamp = new Date().toISOString();
-    const payload = rows.map((row) => ({
-      ...row,
-      version: versions.has(row.slug) ? versions.get(row.slug) + 1 : Number(row.version) || 1,
-      updated_at: timestamp,
-    }));
+    const payload = rows.map((row, index) => {
+      const prior = existingBySlug.get(row.slug);
+      const preservePublished = typeof notes[index]?.is_published !== 'boolean' && prior;
+      const preserveDocument = prior && !noteHasDocument(notes[index]);
+      const priorContent = preserveDocument && prior.content_json && typeof prior.content_json === 'object' && !Array.isArray(prior.content_json)
+        ? prior.content_json
+        : {};
+      return {
+        ...row,
+        ...(preservePublished ? { is_published: prior.is_published === true } : {}),
+        ...(preserveDocument ? { content_json: { ...priorContent, ...(row.content_json || {}) } } : {}),
+        version: versions.has(row.slug) ? versions.get(row.slug) + 1 : Number(row.version) || 1,
+        updated_at: timestamp,
+      };
+    });
     const { data, error } = await client.from('notes').upsert(payload, { onConflict: 'slug' }).select(NOTE_COLUMNS);
     if (error) throw new Error(error.message);
     this.clearCatalogCache();
@@ -1283,14 +1340,22 @@ const dbService = {
     const failed = [];
     for (const t of tests || []) {
       try {
-        await this.saveTest(t);
+        // Starter-pack upload is also an explicit deploy action. Preserve an
+        // explicit draft flag, but opt in when older seed JSON omitted it.
+        await this.saveTest({
+          ...t,
+          is_published: t?.is_published === undefined ? true : t?.is_published === true,
+        });
       } catch (err) {
         failed.push(`${t?.title || t?.id}: ${err?.message}`);
       }
     }
     for (const n of notes || []) {
       try {
-        await this.saveNote(n);
+        await this.saveNote({
+          ...n,
+          is_published: n?.is_published === undefined ? true : n?.is_published === true,
+        });
       } catch (err) {
         failed.push(`${n?.title || n?.id}: ${err?.message}`);
       }

@@ -132,7 +132,7 @@ const terms = {
   subtitle: 'Rules for using RankVolt accounts, tests, notes and RankVolt Pass',
   summary: [
     'RankVolt is an independent practice platform — not affiliated with any government exam body.',
-    'Start free: Set 1 of Chapters 1–5, 1 Full Mock, 1 PYQ, plus starter notes and flashcards. Everything else unlocks with RankVolt Pass.',
+    'Start free with content explicitly marked Free, including attempted-test solutions and analytics and the Mistake Vault. RankVolt Pass unlocks the remaining paid content.',
     'Pass is a one-time payment — no AutoPay, no auto-renewal. Refund rules are in the Refund Policy (7-day money-back).',
   ],
   sections: [
@@ -150,9 +150,9 @@ const terms = {
       ],
     },
     {
-      heading: '3. Free Starter vs RankVolt Pass',
+      heading: '3. Free access vs RankVolt Pass',
       paragraphs: [
-        'Free Starter (no payment): Chapter 1–5 Set 1 chapter-wise mocks, 1 Full Mock, 1 PYQ paper, starter short notes and starter flashcards — exactly as marked "Free" in the app.',
+        'Free access (no payment): papers, chapter drills, notes and flashcards explicitly marked "Free" in the app, plus solutions and analytics for every completed attempt and the complete Mistake Vault.',
         'RankVolt Pass (paid, one-time): unlocks all 5 exams and all chapter-wise mock sets, full mocks, PYQ vaults, short notes, flashcards and custom tests. Pass is sold as a 3-month plan and a 1-year plan at the prices shown in INR (inclusive of applicable taxes unless stated otherwise) at checkout.',
         'Pass is a ONE-TIME payment. There is no AutoPay, no auto-renewal and no recurring charge. Your Pass activates after payment confirmation and remains valid for the plan duration (90 days for 3 months; 365 days for 1 year) counted from activation.',
         'Founding-offer prices may change for future purchases. Price changes do not affect a Pass you have already bought during its validity.',

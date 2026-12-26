@@ -15,6 +15,9 @@ const h = vi.hoisted(() => ({
   manifests: new Map(),
   rangeGate: null,
   rangeStarted: null,
+  profileResult: { status: 'not_found', data: null },
+  saveProfilePatch: vi.fn(async () => true),
+  rpc: vi.fn(),
 }));
 
 vi.mock('../src/lib/supabase', () => {
@@ -53,6 +56,14 @@ vi.mock('../src/lib/supabase', () => {
       },
       maybeSingle: async () => {
         h.queries.push({ ...state, filters: [...state.filters], ids: state.ids ? [...state.ids] : null });
+        if (table === 'tests') {
+          const testId = state.filters.find(([field]) => field === 'id')?.[1];
+          const row = h.testsRows.find((item) => item.id === testId);
+          return {
+            data: row ? { id: row.id, is_free: row.is_free, is_published: row.is_published !== false } : null,
+            error: null,
+          };
+        }
         const testId = state.filters.find(([field]) => field === 'test_id')?.[1];
         const row = h.payloadRows.find((item) => item.test_id === testId);
         return { data: row ? { questions_json: row.questions_json } : null, error: null };
@@ -60,7 +71,11 @@ vi.mock('../src/lib/supabase', () => {
     };
     return query;
   };
-  const client = { from: (table) => makeQuery(table) };
+  const client = {
+    from: (table) => makeQuery(table),
+    auth: { getSession: vi.fn(async () => ({ data: { session: { user: { id: 'user-a' } } } })) },
+    rpc: (...args) => h.rpc(...args),
+  };
   return {
     getSupabase: () => client,
     initializeAuth: vi.fn(async () => ({ session: null, error: null })),
@@ -70,8 +85,8 @@ vi.mock('../src/lib/supabase', () => {
     getAccessToken: vi.fn(async () => null),
     onAuthStateChange: vi.fn(() => () => {}),
     signOut: vi.fn(async () => {}),
-    fetchProfile: vi.fn(async () => ({ status: 'not_found', data: null })),
-    saveProfilePatch: vi.fn(async () => true),
+    fetchProfile: vi.fn(async () => h.profileResult),
+    saveProfilePatch: (...args) => h.saveProfilePatch(...args),
     setProfileXp: vi.fn(async () => true),
     addProfileXp: vi.fn(async () => 0),
     isOwnerEmail: () => false,
@@ -109,6 +124,7 @@ vi.mock('../src/lib/idbCache', () => ({
 }));
 
 import { dbService } from '../src/services/backend.js';
+import { addProfileXp } from '../src/lib/supabase';
 import { invalidateCacheWrites } from '../src/services/cacheGeneration.js';
 
 const restrictedScope = 'user-a:ready:restricted:manual_upi';
@@ -119,7 +135,12 @@ const freeNote = { ...freeNoteMeta, content_json: { body: 'free body' } };
 const paidNote = { ...paidNoteMeta, content_json: { body: 'paid body' } };
 
 beforeEach(() => {
-  h.testsRows = [{ id: 'test-1', is_free: true, is_published: true }];
+  h.testsRows = [
+    { id: 'test-1', is_free: true, is_published: true },
+    { id: 'free-test', is_free: true, is_published: true },
+    { id: 'paid-test', is_free: false, is_published: true },
+    { id: 'draft-test', is_free: true, is_published: false },
+  ];
   h.noteMetaRows = [freeNoteMeta, paidNoteMeta];
   h.noteRows = [freeNote, paidNote];
   h.payloadRows = [];
@@ -133,6 +154,12 @@ beforeEach(() => {
   h.manifests = new Map();
   h.rangeGate = null;
   h.rangeStarted = null;
+  h.profileResult = { status: 'not_found', data: null };
+  h.saveProfilePatch.mockReset();
+  h.saveProfilePatch.mockResolvedValue(true);
+  h.rpc.mockReset();
+  vi.mocked(addProfileXp).mockClear();
+  h.rpc.mockResolvedValue({ data: { ok: true, xp_granted: 50, total_xp: 100, already_completed: false }, error: null });
   window.localStorage.clear();
 });
 
@@ -168,7 +195,7 @@ describe('access-aware catalog and payload reads', () => {
   it('fails closed for paid questions in a restricted scope even with a cached payload', async () => {
     h.payloadCache.set(`paid-test:${restrictedScope}`, { version: '1', data: [{ id: 'paid-q' }] });
 
-    const result = await dbService.fetchTestQuestions('paid-test', '1', null, restrictedScope, { id: 'paid-test', is_free: false });
+    const result = await dbService.fetchTestQuestions('paid-test', '1', null, restrictedScope, { id: 'paid-test', is_free: false, is_published: true });
     expect(result).toBeNull();
     expect(h.payloadCacheReads).toHaveLength(0);
     expect(h.queries.some((query) => query.table === 'test_payloads')).toBe(false);
@@ -177,19 +204,22 @@ describe('access-aware catalog and payload reads', () => {
   it('reuses free questions only in their matching account/access scope', async () => {
     h.payloadCache.set(`free-test:${restrictedScope}`, { version: '1', data: [{ id: 'free-q' }] });
 
-    const result = await dbService.fetchTestQuestions('free-test', '1', null, restrictedScope, { id: 'free-test', is_free: true });
+    const result = await dbService.fetchTestQuestions('free-test', '1', null, restrictedScope, { id: 'free-test', is_free: true, is_published: true });
     expect(result).toEqual([{ id: 'free-q' }]);
     expect(h.queries.some((query) => query.table === 'test_payloads')).toBe(false);
   });
 
-  it('blocks an unscoped paid-payload request while allowing the same paper with Pass scope', async () => {
-    const paidTest = { id: 'paid-test', is_free: false };
+  it('blocks unscoped paid reads and revalidates Pass payloads instead of using cache', async () => {
+    const paidTest = { id: 'paid-test', is_free: false, is_published: true };
     expect(await dbService.fetchTestQuestions('paid-test', '1', null, null, paidTest)).toBeNull();
     expect(h.queries.some((query) => query.table === 'test_payloads')).toBe(false);
 
-    h.payloadCache.set(`paid-test:${passScope}`, { version: '1', data: [{ id: 'paid-q' }] });
+    h.payloadCache.set(`paid-test:${passScope}`, { version: '1', data: [{ id: 'stale-paid-q' }] });
+    h.payloadRows = [{ test_id: 'paid-test', questions_json: [{ id: 'paid-q' }] }];
     const result = await dbService.fetchTestQuestions('paid-test', '1', null, passScope, paidTest);
     expect(result).toEqual([{ id: 'paid-q' }]);
+    expect(h.payloadCacheReads).toHaveLength(0);
+    expect(h.queries.some((query) => query.table === 'test_payloads')).toBe(true);
   });
 
   it('blocks explicit student drafts while preserving unscoped admin draft reads', async () => {
@@ -201,9 +231,35 @@ describe('access-aware catalog and payload reads', () => {
     expect(h.payloadCacheReads).toHaveLength(0);
     expect(h.queries.some((query) => query.table === 'test_payloads')).toBe(false);
 
-    // Owner Studio intentionally uses this unscoped path for draft editing;
-    // the server RLS policy remains the admin authorization boundary.
-    expect(await dbService.fetchTestQuestions('draft-test', '1')).toEqual([{ id: 'draft-q' }]);
+    // Owner Studio uses an explicit admin path for draft editing; the server
+    // RLS policy remains the admin authorization boundary.
+    expect(await dbService.fetchTestQuestions('draft-test', '1', null, null, draft, null, { admin: true })).toEqual([{ id: 'draft-q' }]);
+  });
+
+  it('fails closed when current row metadata is missing or a free flag flips to paid', async () => {
+    const paidTest = { id: 'paid-test', is_free: false, is_published: true };
+    h.payloadCache.set(`paid-test:${passScope}`, { version: '1', data: [{ id: 'stale-paid-q' }] });
+    h.testsRows = h.testsRows.filter((row) => row.id !== 'paid-test');
+
+    expect(await dbService.fetchTestQuestions('paid-test', '1', null, passScope, paidTest)).toBeNull();
+    expect(h.payloadCacheReads).toHaveLength(0);
+    expect(h.queries.some((query) => query.table === 'test_payloads')).toBe(false);
+
+    h.testsRows = [{ id: 'free-test', is_free: false, is_published: true }];
+    h.payloadCache.set(`free-test:${restrictedScope}`, { version: '1', data: [{ id: 'stale-free-q' }] });
+    expect(await dbService.fetchTestQuestions('free-test', '1', null, restrictedScope, { id: 'free-test', is_free: true, is_published: true })).toBeNull();
+    expect(h.payloadCacheReads).toHaveLength(0);
+  });
+
+  it('does not let a stale note alias override an explicit paid flag', async () => {
+    h.noteMetaRows = [freeNoteMeta, { ...paidNoteMeta, isFree: true }];
+    h.noteRows = [freeNote, { ...paidNote, isFree: true }];
+
+    const result = await dbService.fetchCatalog({ cacheScope: restrictedScope });
+
+    expect(result.notes.map((note) => note.id)).toEqual(['free-note']);
+    const bodyQuery = h.queries.find((query) => query.table === 'notes' && query.columns.includes('content_json'));
+    expect(bodyQuery.ids).toEqual(['free-note']);
   });
 
   it('drops a late catalog response without committing notes or manifests', async () => {
@@ -221,5 +277,146 @@ describe('access-aware catalog and payload reads', () => {
     expect(await request).toBeNull();
     expect(h.noteCacheWrites).toHaveLength(0);
     expect(h.manifests.size).toBe(0);
+  });
+});
+
+describe('atomic attempt completion', () => {
+  const testId = 'f12416d9-ad76-4ab2-875a-5d5b38393c12';
+  const attemptDbId = '329ef141-9f8d-42e9-a3a6-aab4b77138e4';
+  const makeAttempt = (id = 'att_1') => ({
+    id,
+    testId,
+    answers: { q1: 0 },
+    questionTimes: { q1: 4 },
+    attemptKind: 'practice',
+    timeTakenSec: 12,
+  });
+
+  it('uses the transactional RPC and returns its confirmed XP result', async () => {
+    const result = await dbService.completeAttempt({
+      testId,
+      attemptDbId,
+      attempt: makeAttempt(),
+      earnedXp: 50,
+    });
+
+    expect(result).toMatchObject({ ok: true, xp_granted: 50, total_xp: 100 });
+    expect(h.rpc).toHaveBeenCalledWith('complete_test_attempt', expect.objectContaining({
+      p_test_id: testId,
+      p_attempt_db_id: attemptDbId,
+      p_client_attempt_id: 'att_1',
+      p_earned_xp: 0,
+      p_attempt_kind: 'practice',
+      p_time_taken_sec: 12,
+    }));
+    expect(addProfileXp).not.toHaveBeenCalled();
+  });
+
+  it('rejects a completion when the authenticated identity changed', async () => {
+    expect(await dbService.completeAttempt({
+      testId,
+      attemptDbId,
+      attempt: makeAttempt(),
+      earnedXp: 50,
+      expectedUid: 'user-b',
+    })).toBe(false);
+    expect(h.rpc).not.toHaveBeenCalled();
+    expect(addProfileXp).not.toHaveBeenCalled();
+  });
+
+  it('returns a duplicate confirmation without granting XP again', async () => {
+    h.rpc.mockResolvedValue({
+      data: { ok: true, attempt_id: attemptDbId, xp_granted: 50, total_xp: 100, already_completed: true },
+      error: null,
+    });
+
+    const result = await dbService.completeAttempt({ testId, attempt: makeAttempt(), earnedXp: 50 });
+
+    expect(result.already_completed).toBe(true);
+    expect(result.xp_granted).toBe(50);
+    expect(addProfileXp).not.toHaveBeenCalled();
+  });
+
+  it('keeps submission unconfirmed when the transactional RPC fails', async () => {
+    h.rpc.mockResolvedValue({ data: null, error: { message: 'XP write failed' } });
+
+    expect(await dbService.completeAttempt({ testId, attempt: makeAttempt(), earnedXp: 50 })).toBe(false);
+    expect(addProfileXp).not.toHaveBeenCalled();
+  });
+
+  it('uses verified source payloads for synthetic drill rewards', async () => {
+    const drillQuestionId = 'weak-drill-1__q1';
+    await dbService.completeAttempt({
+      testId: 'weak-drill-1',
+      attempt: {
+        ...makeAttempt('att_synthetic'),
+        testId: 'weak-drill-1',
+        answers: { [drillQuestionId]: 0 },
+        questionSources: [{ id: drillQuestionId, sourceTestId: testId, sourceQuestionId: 'q1' }],
+      },
+      earnedXp: 20,
+      synthetic: true,
+    });
+
+    expect(h.rpc).toHaveBeenCalledWith('complete_synthetic_attempt_verified', {
+      p_client_attempt_id: 'att_synthetic',
+      p_attempt_json: {
+        testId: 'weak-drill-1',
+        answers: { [drillQuestionId]: 0 },
+        questionSources: [{ id: drillQuestionId, sourceTestId: testId, sourceQuestionId: 'q1' }],
+      },
+    });
+    expect(addProfileXp).not.toHaveBeenCalled();
+  });
+
+  it('fails closed when a synthetic attempt has no source manifest', async () => {
+    expect(await dbService.completeAttempt({
+      testId: 'weak-drill-1',
+      attempt: { ...makeAttempt('att_synthetic'), testId: 'weak-drill-1' },
+      earnedXp: 20,
+      synthetic: true,
+    })).toBe(false);
+    expect(h.rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe('profile and review boundaries', () => {
+  it('hydrates cloud XP without uploading the device total', async () => {
+    h.profileResult = {
+      status: 'found',
+      data: { id: 'user-a', email: 'student@example.com', total_xp: 125, badges: [] },
+    };
+
+    const result = await dbService.fetchUserProfile('user-a');
+
+    expect(result.status).toBe('found');
+    expect(result.data.xp).toBe(125);
+    expect(h.saveProfilePatch).not.toHaveBeenCalled();
+    expect(addProfileXp).not.toHaveBeenCalled();
+  });
+
+  it('uses atomic own-user erasure instead of direct XP/profile writes', async () => {
+    h.rpc.mockResolvedValue({ data: true, error: null });
+
+    expect(await dbService.deleteUserAccountData('user-a')).toBe(true);
+    expect(h.rpc).toHaveBeenCalledWith('delete_my_account_data');
+    expect(h.saveProfilePatch).not.toHaveBeenCalled();
+  });
+
+  it('uses exact client-attempt review for a local attempt id', async () => {
+    h.rpc.mockResolvedValue({ data: [], error: null });
+    const testId = 'f12416d9-ad76-4ab2-875a-5d5b38393c12';
+
+    await dbService.fetchAttemptSolutions(testId, null, 'att_local_1');
+
+    expect(h.rpc).toHaveBeenCalledWith('get_attempt_solutions_for_client_attempt', {
+      p_client_attempt_id: 'att_local_1',
+    });
+  });
+
+  it('keeps legacy non-attempt rewards off the cloud writer', async () => {
+    expect(await dbService.awardXp(20)).toBe(false);
+    expect(h.rpc).not.toHaveBeenCalled();
+    expect(addProfileXp).not.toHaveBeenCalled();
   });
 });

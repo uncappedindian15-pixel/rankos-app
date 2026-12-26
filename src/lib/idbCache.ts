@@ -121,6 +121,29 @@ function lsRemoveIfWrite(key: string, writeToken: string): void {
   if (current?.writeToken === writeToken) lsDel(key);
 }
 
+function sameCacheEntry(left: VersionedEntry | null, right: VersionedEntry | null): boolean {
+  if (left == null || right == null) return left === right;
+  if (left.writeToken || right.writeToken) return left.writeToken === right.writeToken;
+  try {
+    return JSON.stringify(left) === JSON.stringify(right);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Delete the fallback entry only if it is still the entry observed when this
+ * delete started. A null expected entry must not delete a value written while
+ * this operation was awaiting IndexedDB or its clear barrier.
+ */
+function lsRemoveIfUnchanged(key: string, expected: VersionedEntry | null): boolean {
+  const current = lsGet(key) as VersionedEntry | null;
+  if (current == null) return true;
+  if (!sameCacheEntry(current, expected)) return false;
+  lsDel(key);
+  return true;
+}
+
 /**
  * Remove a write that lost an invalidation race, but only if it is still the
  * entry that transaction committed. A newer write may already have replaced it;
@@ -294,11 +317,14 @@ export async function idbDel(
     }
   };
   if (!canDelete()) return false;
+  // Capture the fallback value before any await. The subsequent compare prevents
+  // an old cleanup from deleting a newer account's localStorage recovery entry.
+  const fallbackBefore = lsGet(key) as VersionedEntry | null;
   if (!await waitForCacheClear() || !canDelete()) return false;
-  lsDel(key);
   const db = await openDb();
   if (!canDelete()) return false;
-  if (!db) return true;
+  const fallbackRemoved = lsRemoveIfUnchanged(key, fallbackBefore);
+  if (!db) return fallbackRemoved;
   return new Promise((resolve) => {
     let settled = false;
     const finish = (value: boolean) => {
@@ -309,7 +335,7 @@ export async function idbDel(
     try {
       const tx = db.transaction(STORE_NAME, 'readwrite');
       const store = tx.objectStore(STORE_NAME);
-      tx.oncomplete = () => finish(canDelete());
+      tx.oncomplete = () => finish(canDelete() && fallbackRemoved);
       tx.onerror = () => finish(false);
       tx.onabort = () => finish(false);
       const req = store.get(key);

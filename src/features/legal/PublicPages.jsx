@@ -82,18 +82,16 @@ function PublicShell({ isDark = false, onBackHome, pill, title, subtitle, childr
 }
 
 const FREE_FEATURES = [
-  'First 5 chapters of every subject (Set 1)',
-  '1 full-length mock test',
-  '1 official previous-year paper (PYQ)',
-  'Starter notes & flashcards',
+  'Papers and drills explicitly marked Free',
+  'Solutions and analytics for every completed attempt',
+  'Complete Mistake Vault',
+  'Notes and flashcards explicitly marked Free',
 ];
 
 const PASS_FEATURES = [
-  'All chapter-wise mocks — every set, all 5 exams',
-  'Full PYQ vaults for every exam',
-  'Bilingual (English–हिंदी) short notes',
-  'Flashcards for every chapter',
-  'Mistake Vault & custom test builder',
+  'Remaining paid chapter-wise mocks and full papers',
+  'Paid notes and flashcards',
+  'Custom tests built from paid source papers',
 ];
 
 function FeatureList({ items }) {

@@ -90,6 +90,7 @@ describe('Pass 10 Ultra Pro Max Design & Arcade Suite on RankVolt', () => {
         category: 'Mock',
         block_number: 1,
         is_free: true,
+        is_published: true,
         total_questions: 3,
         questions: [
           { id: 'p1', question: { en: 'Optics Q1' }, options: { en: ['A', 'B', 'C', 'D'] }, correct_index: 0 },
@@ -105,6 +106,7 @@ describe('Pass 10 Ultra Pro Max Design & Arcade Suite on RankVolt', () => {
         category: 'Mock',
         block_number: 1,
         is_free: true,
+        is_published: true,
         total_questions: 2,
         questions: [
           { id: 'm1', question: { en: 'Matrix Q1' }, options: { en: ['A', 'B', 'C', 'D'] }, correct_index: 0 },
@@ -445,7 +447,7 @@ describe('Pass 10 Ultra Pro Max Design & Arcade Suite on RankVolt', () => {
     expect(localizeChapter('Electromagnetic Waves', 'hi')).toBe('विद्युत चुम्बकीय तरंगें');
   });
 
-  it('ExamWorkspace renders Hindi chapter names in hi contentLang and marks Chapters 1-5 Set 1 free vs Chapters 6+ Pass', () => {
+  it('ExamWorkspace renders Hindi chapters without granting free content when no explicit free rows exist', () => {
     render(
       wrap(
         <ExamWorkspace
@@ -463,7 +465,10 @@ describe('Pass 10 Ultra Pro Max Design & Arcade Suite on RankVolt', () => {
     );
     expect(screen.getByText('हिंदी Content Mode')).toBeTruthy();
     expect(screen.getByText('विद्युत चुम्बकीय तरंगें')).toBeTruthy();
-    expect(screen.getAllByText('Set 1 Free').length).toBeGreaterThanOrEqual(5);
-    expect(screen.getAllByText('RankVolt Pass').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Set 1 Free')).toBeNull();
+    expect(screen.queryByText('FREE STARTER')).toBeNull();
+    expect(screen.getByText('NO FREE TEST ROWS')).toBeTruthy();
+    expect(screen.getAllByText('No published sets').length).toBeGreaterThan(0);
+    expect(screen.queryAllByRole('button', { name: 'Unlock with Pass' })).toHaveLength(0);
   });
 });

@@ -1,20 +1,18 @@
 /**
  * RankVolt Pass — High-Converting Paywall Lock Modal (Sapphire & Gold / NOVA Obsidian).
- * Shown when PRO content is tapped without an active Pass. Preserves 1-click
- * "Taste this content first" preview, Zero-AutoPay badge, UPI / Razorpay CTA,
- * and deep link to the full RankVolt Pass subscription poster.
+ * Shown when paid content is tapped without an active Pass. Locked payloads
+ * stay out of the dialog; Zero-AutoPay badge, UPI / Razorpay CTA, and the Pass
+ * poster remain unchanged.
  */
 import { useEffect, useState } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
-import { Lock, ShieldCheck, X, Copy, Check, Eye, ArrowRight, Crown, Sparkles, Loader2 } from 'lucide-react';
+import { Lock, ShieldCheck, X, Copy, Check, ArrowRight, Crown, Sparkles, Loader2 } from 'lucide-react';
 import { playTick, playSuccess, playChime } from '../../shared/sound.js';
-import { getBilingualText } from '../../shared/content.jsx';
 import { loadRazorpayCheckout } from '../../data/razorpayClient.js';
 import { passExpirySummary } from '../../core/passDisplay.js';
 
 export function PaywallModal({
   testTitle,
-  test,
   settings,
   onClose,
   onPayOnline,
@@ -24,7 +22,6 @@ export function PaywallModal({
   passEndsAt = null,
 }) {
   const [copied, setCopied] = useState(false);
-  const [showTaste, setShowTaste] = useState(false);
   const [paying, setPaying] = useState(false);
   const mode = settings?.mode || 'manual_upi';
   const price3m = settings?.price3m || 99;
@@ -46,17 +43,6 @@ export function PaywallModal({
   // Paid students who somehow land on the paywall still see exactly how long
   // their access has left, instead of a misleading "unlock" promise.
   const passSummary = hasPass ? passExpirySummary(passEndsAt) : null;
-  const contentType = String(test?.content_type || '').toLowerCase();
-  const tasteLabel = contentType === 'note' ? 'CHAPTER NOTES PREVIEW'
-    : contentType === 'deck' ? 'FLASHCARD TASTE'
-      : test?.category === 'PYQ' ? 'PYQ PAPER PREVIEW'
-        : test?.mock_type === 'full' ? 'FULL MOCK PREVIEW' : 'CHAPTER-WISE MOCK PREVIEW';
-  const tasteText = contentType === 'note'
-    ? (getBilingualText(test?.sections?.[0]?.core_concept) || 'Preview the first concise concept, then unlock all 94+ chapter formula notes with RankVolt Pass.')
-    : contentType === 'deck'
-      ? (test?.cards?.[0]?.front?.en || test?.cards?.[0]?.front || 'Preview a starter flashcard, then unlock every spaced-repetition deck with RankVolt Pass.')
-      : (test?.questions?.[0]?.question?.en || test?.questions?.[0]?.question || 'Free starter includes Set 1 of Chapters 1–5, 1 Full Mock, 1 PYQ Paper, first 5 chapter notes, and starter flashcards.');
-
   const copyUpi = async () => {
     try {
       await navigator.clipboard.writeText(upiId);
@@ -146,42 +132,28 @@ export function PaywallModal({
               </div>
             ) : null}
 
-            {/* 1-Tap Content Taste Preview */}
-            <button
-              type="button"
-              onClick={() => { playTick(); setShowTaste((shown) => !shown); }}
-              className="w-full min-h-[44px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-2 bg-white/10 text-white border border-white/15 hover:bg-white/15 transition-colors"
-            >
-              <Eye size={15} /> {showTaste ? 'Hide free preview' : 'Taste this content first'}
-            </button>
-            {showTaste ? (
-              <div
-                className="rounded-2xl p-4 space-y-2 border"
-                aria-label="Free content preview"
-                style={{ backgroundColor: 'rgba(255,255,255,0.05)', borderColor: 'rgba(230,190,115,0.32)' }}
-              >
-                <p className="text-[var(--rk-type-xs)] font-mono-num font-extrabold uppercase tracking-[0.16em] text-[#FAEAAC]">{tasteLabel}</p>
-                <p className="text-xs font-bold text-white leading-relaxed">{tasteText}</p>
-                {test?.questions?.[0]?.options?.en?.[0] || test?.questions?.[0]?.options?.[0] ? (
-                  <p className="text-[var(--rk-type-xs)] text-[#B8C2D8]">
-                    Sample option: {test.questions[0].options.en?.[0] || test.questions[0].options[0]}
-                  </p>
-                ) : null}
-                {contentType === 'deck' && test?.cards?.[0]?.back ? (
-                  <p className="text-[var(--rk-type-xs)] text-[#B8C2D8]">
-                    Answer: {test.cards[0].back.en || test.cards[0].back}
-                  </p>
-                ) : null}
-                <p className="text-[var(--rk-type-xs)] text-[#8E9BB5]">
-                  Free starter covers Chapters 1–5 Set 1, 1 Full Mock, 1 PYQ Paper, first 5 chapter notes &amp; starter decks.
-                </p>
+            {/* A locked row may have stale note/deck/question bodies in memory.
+                Never render any of those bodies in this dialog. */}
+            <p className="rounded-2xl px-3.5 py-3 text-xs text-[#C3CBE0] border border-white/15 bg-white/[0.04]">
+              Locked content metadata is visible, but its question, note, or flashcard payload stays protected until Pass activation.
+            </p>
+
+            {/* Always Free versus With Pass */}
+            <div className="grid grid-cols-2 gap-2.5 text-left">
+              <div className="rounded-2xl p-3.5 border border-emerald-400/35 bg-emerald-500/10">
+                <p className="text-[11px] font-extrabold text-emerald-200">ALWAYS FREE</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-[#D1FAE5]">Free papers and drills marked Free, attempted-test solutions and analytics, and the complete Mistake Vault.</p>
               </div>
-            ) : null}
+              <div className="rounded-2xl p-3.5 border border-[#E6BE73]/45 bg-[#E6BE73]/10">
+                <p className="text-[11px] font-extrabold text-[#FAEAAC]">WITH PASS</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-[#F7E7B2]">Remaining paid mocks, PYQs, notes, flashcards, and paid-source custom tests.</p>
+              </div>
+            </div>
 
             {/* Founding Plan Strip */}
             <div className="grid grid-cols-2 gap-2.5">
               <div className="rounded-2xl p-3.5 text-center space-y-0.5 bg-white/[0.05] border border-white/15">
-                <p className="text-[var(--rk-type-xs)] font-mono-num font-bold text-[#93C5FD]">90 DAYS</p>
+                <p className="text-[var(--rk-type-xs)] font-mono-num font-bold text-[#93C5FD]">3 MONTHS</p>
                 <p className="font-mono-num text-2xl font-black text-white">₹{price3m}</p>
                 <p className="text-[var(--rk-type-xs)] font-bold text-[#C3CBE0]">3 Months · All Exams</p>
               </div>
@@ -266,7 +238,7 @@ export function PaywallModal({
             ) : null}
 
             <p className="text-[var(--rk-type-xs)] font-semibold text-center text-[#8E9BB5]">
-              Free forever: First 5 chapters ke Set 1 chapter-wise mocks (20 Qs), 1 Full Mock, 1 PYQ Paper, 5 Chapter Notes &amp; Starter Flashcards.
+              Free for every student: content explicitly marked Free, attempted-test solutions and analytics, and Mistake Vault. Pass only unlocks remaining paid content.
             </p>
           </m.div>
         </m.div>

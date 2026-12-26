@@ -10,7 +10,7 @@ const base = { tests: [], attempts: [], mistakes: [], streakDays: 0, targetExamI
 describe('real Home screen', () => {
   it('has ONE solid main action and it starts the free Chapter-Wise Mock Set 1 when one exists', () => {
     const onStartTest = vi.fn();
-    const free = { id: 't1', exam_id: exam.id, content_type: 'block', block_number: 1, is_free: true };
+    const free = { id: 't1', exam_id: exam.id, content_type: 'block', block_number: 1, is_free: true, is_published: true };
     render(<MissionCockpit appState={{ ...base, tests: [free] }} targetExam={exam} onStartTest={onStartTest} onOpenExam={() => {}} />);
     const ctas = document.querySelectorAll('.hm-cta');
     expect(ctas.length).toBe(1);
@@ -21,7 +21,7 @@ describe('real Home screen', () => {
 
   it('starts a set that is really free, not the first locked Set 1', () => {
     const onStartTest = vi.fn();
-    const set = (id, is_free) => ({ id, exam_id: exam.id, content_type: 'block', block_number: 1, is_free });
+    const set = (id, is_free) => ({ id, exam_id: exam.id, content_type: 'block', block_number: 1, is_free, is_published: true });
     render(<MissionCockpit appState={{ ...base, tests: [set('locked', false), set('free', true)] }} targetExam={exam} onStartTest={onStartTest} onOpenExam={() => {}} />);
     fireEvent.click(document.querySelector('.hm-cta'));
     expect(onStartTest.mock.calls[0][0].id).toBe('free');
@@ -30,7 +30,7 @@ describe('real Home screen', () => {
   it('does not launch a paid paper when no free starter exists without a Pass', () => {
     const onStartTest = vi.fn();
     const onOpenExam = vi.fn();
-    const paid = { id: 'paid-set', exam_id: exam.id, content_type: 'block', block_number: 1, is_free: false };
+    const paid = { id: 'paid-set', exam_id: exam.id, content_type: 'block', block_number: 1, is_free: false, is_published: true };
     render(<MissionCockpit appState={{ ...base, tests: [paid] }} targetExam={exam} onStartTest={onStartTest} onOpenExam={onOpenExam} />);
     const cta = document.querySelector('.hm-cta');
     expect(cta.textContent).toMatch(/Browse Chapter-Wise Mocks/);
@@ -41,7 +41,7 @@ describe('real Home screen', () => {
 
   it('lets a Pass holder start the first available paper when no free starter exists', () => {
     const onStartTest = vi.fn();
-    const paid = { id: 'paid-set', exam_id: exam.id, content_type: 'block', block_number: 1, is_free: false };
+    const paid = { id: 'paid-set', exam_id: exam.id, content_type: 'block', block_number: 1, is_free: false, is_published: true };
     render(<MissionCockpit appState={{ ...base, tests: [paid] }} targetExam={exam} hasPass onStartTest={onStartTest} onOpenExam={() => {}} />);
     fireEvent.click(document.querySelector('.hm-cta'));
     expect(onStartTest).toHaveBeenCalledWith(paid, 'timed');
@@ -76,7 +76,7 @@ describe('real Home screen', () => {
 });
 
 describe('home colour system (owner request: more colour, zero mess)', () => {
-  const free = { id: 't1', exam_id: exam.id, content_type: 'block', block_number: 1, is_free: true };
+  const free = { id: 't1', exam_id: exam.id, content_type: 'block', block_number: 1, is_free: true, is_published: true };
   const tintOf = (el) => el?.style?.backgroundColor || '';
 
   it('gives every study tile its own soft brand tint, all five distinct', () => {

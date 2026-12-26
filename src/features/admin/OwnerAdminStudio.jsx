@@ -346,23 +346,15 @@ export function OwnerAdminStudio({
 
   const publishTest = async () => {
     if (!testValidation.valid || !testValidation.data) return;
-    const items = (Array.isArray(testValidation.data) ? testValidation.data : [testValidation.data]).map((item) => ({ ...item }));
-    const hasFreeStarter = new Set((appState.tests || []).filter((test) => test.is_free === true).map((test) => `${test.exam_id}:${test.category === 'PYQ' ? 'pyq' : test.content_type === 'mock_full' ? 'mock' : ''}`));
-    const assignedInBatch = new Set();
-    items.forEach((item) => {
-      if (item.is_free_override) return;
-      const starterType = item.category === 'PYQ' && item.pyq_type !== 'subject_wise'
-        ? 'pyq'
-        : item.content_type === 'mock_full' || item.mock_type === 'full' ? 'mock' : null;
-      if (!starterType) return;
-      const key = `${item.exam_id}:${starterType}`;
-      if (!hasFreeStarter.has(key) && !assignedInBatch.has(key)) {
-        item.is_free = true;
-        assignedInBatch.add(key);
-      } else {
-        item.is_free = false;
-      }
-    });
+    const items = (Array.isArray(testValidation.data) ? testValidation.data : [testValidation.data]).map((item) => ({
+      ...item,
+      // This button is an explicit publish action. An omitted flag opts in;
+      // an explicit false or malformed value remains a draft.
+      is_published: item.is_published === undefined ? true : item.is_published === true,
+    }));
+    // Do not auto-designate the first mock/PYQ as free during upload. Free
+    // access is an explicit owner choice through the content's is_free flag;
+    // missing flags remain paid and fail closed in every student path.
     if (cloudStatus !== 'live') {
       showToast('Supabase offline — cannot publish live. Check your connection.', 'error');
       return;
@@ -410,7 +402,10 @@ export function OwnerAdminStudio({
       showToast('Supabase offline — cannot publish live. Check your connection.', 'error');
       return;
     }
-    const items = notePreviewRows.map(({ _overrideKey, ...note }) => note);
+    const items = notePreviewRows.map(({ _overrideKey, ...note }) => ({
+      ...note,
+      is_published: note.is_published === undefined ? true : note.is_published === true,
+    }));
     setCloudBusy('publish-note');
     const published = [];
     try {
@@ -494,8 +489,8 @@ export function OwnerAdminStudio({
     if (manageCategory && item.category !== manageCategory) return false;
     if (manageSubject && !String(item.subject || '').toLowerCase().includes(manageSubject.trim().toLowerCase())) return false;
     if (manageChapter && !String(item.chapter || '').toLowerCase().includes(manageChapter.trim().toLowerCase())) return false;
-    if (manageStatus === 'published' && item.is_published === false) return false;
-    if (manageStatus === 'unpublished' && item.is_published !== false) return false;
+    if (manageStatus === 'published' && item.is_published !== true) return false;
+    if (manageStatus === 'unpublished' && item.is_published === true) return false;
     return true;
   };
 
@@ -509,7 +504,7 @@ export function OwnerAdminStudio({
   const togglePublish = async (type, item) => {
     setCloudBusy(`pub-${item.id}`);
     try {
-      const nextPublished = item.is_published === false;
+      const nextPublished = item.is_published !== true;
       if (type === 'test') {
         const canonical = await dbService.saveTest({ ...item, is_published: nextPublished });
         setAppState((prev) => ({ ...prev, tests: prev.tests.map((t) => (t.id === item.id ? { ...t, ...canonical } : t)) }));
@@ -1222,10 +1217,10 @@ export function OwnerAdminStudio({
                         {noteList.map((note) => (
                           <tr key={note._overrideKey} className="border-t border-[var(--rk-border)]">
                             <td className="p-2">{note.chapter_number}. {note.chapter}</td>
-                            <td className="p-2 font-extrabold">{note.is_free ? 'FREE' : 'PRO 🔒'}</td>
+                            <td className="p-2 font-extrabold">{note.is_free === true ? 'FREE' : 'PRO 🔒'}</td>
                             <td className="p-2">
                               <label className="flex min-w-[44px] min-h-[44px] items-center justify-center">
-                                <input type="checkbox" checked={note.is_free} aria-label={`Mark ${note.chapter} free`} onChange={(event) => setNoteFreeOverrides((previous) => ({ ...previous, [note._overrideKey]: event.target.checked }))} className="w-5 h-5 rounded accent-[var(--rk-accent)]" />
+                                <input type="checkbox" checked={note.is_free === true} aria-label={`Mark ${note.chapter} free`} onChange={(event) => setNoteFreeOverrides((previous) => ({ ...previous, [note._overrideKey]: event.target.checked }))} className="w-5 h-5 rounded accent-[var(--rk-accent)]" />
                               </label>
                             </td>
                           </tr>
@@ -1389,8 +1384,8 @@ export function OwnerAdminStudio({
                       <span className="pill-butter text-xs font-bold px-2 py-0.5 rounded-full">{t.category}</span>
                       {t.subject && <span className="pill-mint text-xs font-bold px-2 py-0.5 rounded-full">{t.subject}</span>}
                       <span className="text-xs font-semibold opacity-70">{getTestQuestionCount(t)} Qs</span>
-                      <span className={`text-xs font-extrabold px-2 py-0.5 rounded-full ${t.is_published === false ? 'pill-coral' : 'pill-mint'}`}>
-                        {t.is_published === false ? 'Draft' : 'Published'}
+                      <span className={`text-xs font-extrabold px-2 py-0.5 rounded-full ${t.is_published === true ? 'pill-mint' : 'pill-coral'}`}>
+                        {t.is_published === true ? 'Published' : 'Draft'}
                       </span>
                       <span className="text-xs font-mono opacity-60">v{t.version || 1}</span>
                     </div>
@@ -1403,9 +1398,9 @@ export function OwnerAdminStudio({
                     disabled={cloudBusy === `pub-${t.id}`}
                     onClick={() => togglePublish('test', t)}
                     className="rk-btn-secondary px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 disabled:opacity-50"
-                    title={t.is_published === false ? 'Publish' : 'Unpublish'}
+                    title={t.is_published !== true ? 'Publish' : 'Unpublish'}
                   >
-                    {t.is_published === false ? <><Eye size={13} /> Publish</> : <><Eye size={13} /> Unpublish</>}
+                    {t.is_published !== true ? <><Eye size={13} /> Publish</> : <><Eye size={13} /> Unpublish</>}
                   </button>
                   <button
                     type="button"
@@ -1413,7 +1408,7 @@ export function OwnerAdminStudio({
                       let ready = t;
                       if (!Array.isArray(t.questions) || t.questions.length === 0) {
                         showToast('Loading questions for editor...', 'info');
-                        const qs = await dbService.fetchTestQuestions(t.id, t.version ?? 'latest');
+                        const qs = await dbService.fetchTestQuestions(t.id, t.version ?? 'latest', null, null, t, null, { admin: true });
                         if (!qs || qs.length === 0) {
                           showToast('Could not load questions from Supabase', 'error');
                           return;
@@ -1433,7 +1428,7 @@ export function OwnerAdminStudio({
                       let ready = t;
                       if (!Array.isArray(t.questions) || t.questions.length === 0) {
                         showToast('Fetching full questions for export...', 'info');
-                        const qs = await dbService.fetchTestQuestions(t.id, t.version ?? 'latest');
+                        const qs = await dbService.fetchTestQuestions(t.id, t.version ?? 'latest', null, null, t, null, { admin: true });
                         if (qs && qs.length > 0) ready = { ...t, questions: qs, questionCount: qs.length };
                       }
                       downloadJsonFile(`${ready.slug || ready.id}.json`, ready);
@@ -1490,8 +1485,8 @@ export function OwnerAdminStudio({
                       <span className="pill-mint text-xs font-bold px-2 py-0.5 rounded-full">Short Note</span>
                       {n.subject && <span className="text-xs font-bold opacity-70">{n.subject}</span>}
                       <span className="text-xs font-semibold opacity-70">{Array.isArray(n.sections) ? n.sections.length : 0} sections</span>
-                      <span className={`text-xs font-extrabold px-2 py-0.5 rounded-full ${n.is_published === false ? 'pill-coral' : 'pill-mint'}`}>
-                        {n.is_published === false ? 'Draft' : 'Published'}
+                      <span className={`text-xs font-extrabold px-2 py-0.5 rounded-full ${n.is_published === true ? 'pill-mint' : 'pill-coral'}`}>
+                        {n.is_published === true ? 'Published' : 'Draft'}
                       </span>
                       <span className="text-xs font-mono opacity-60">v{n.version || 1}</span>
                     </div>
@@ -1505,7 +1500,7 @@ export function OwnerAdminStudio({
                     onClick={() => togglePublish('note', n)}
                     className="rk-btn-secondary px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 disabled:opacity-50"
                   >
-                    {n.is_published === false ? <><Eye size={13} /> Publish</> : <><Eye size={13} /> Unpublish</>}
+                    {n.is_published !== true ? <><Eye size={13} /> Publish</> : <><Eye size={13} /> Unpublish</>}
                   </button>
                   <button type="button" onClick={() => setEditingItem({ type: 'note', data: JSON.parse(JSON.stringify(n)), qIndex: 0 })} className="rk-btn-secondary px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1"><Edit3 size={13} /><span>Quick Edit</span></button>
                   <button type="button" onClick={() => downloadJsonFile(`${n.slug || n.id}.json`, n)} className="rk-btn-secondary w-11 h-11 rounded-full flex items-center justify-center" title="Export JSON"><Download size={13} /></button>

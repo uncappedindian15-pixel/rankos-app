@@ -13,13 +13,13 @@ const chapters = Array.from({ length: 6 }, (_, index) => ({
 }));
 
 describe('bulk chapter Notes uploader validation and access tagging', () => {
-  it('normalizes parent exam, chapters, sections and Free/Pro defaults', () => {
+  it('normalizes parent exam, chapters and sections without inferring Free access', () => {
     const result = validateNoteJson(JSON.stringify({ examId: 'afcat', subject: 'English', chapters }), exams);
     expect(result.valid).toBe(true);
     expect(result.data).toHaveLength(6);
     expect(result.data[0].chapter_number).toBe(1);
-    expect(result.data[0].is_free).toBe(true);
-    expect(result.data[4].is_free).toBe(true);
+    expect(result.data[0].is_free).toBe(false);
+    expect(result.data[4].is_free).toBe(false);
     expect(result.data[5].is_free).toBe(false);
     expect(result.data[0].sections[0].core_concept).toBe('Core concept');
     expect(result.data[0].slug).toBeTruthy();

@@ -2,16 +2,16 @@
  * RankVolt — Exam Workspace (Pass 10 Luxury Edition): the 5 study pillars in
  * Platinum Sapphire (Light) & NOVA Obsidian (Dark) + Champagne Gold.
  *
- *   1. Chapter-Wise 20-Q Blocks — First 5 chapters · Set 1 free; rest RankVolt Pass
- *   2. PYQ Vault — 1st official PYQ paper free; full shift vault via RankVolt Pass
- *   3. Full-Length Mocks — 1st Full Mock free; unlimited CBT mocks via RankVolt Pass
- *   4. Short Notes — First 5 chapters' notes free; bilingual KaTeX + PYQ traps
- *   5. Flashcards — Starter decks free; 3D bilingual spaced-repetition flip cards
+ *   1. Chapter-Wise drills — rows explicitly marked Free; remaining rows need Pass
+ *   2. PYQ Vault — only rows explicitly marked Free; no positional starter inference
+ *   3. Full-Length Mocks — only rows explicitly marked Free; remaining rows need Pass
+ *   4. Short Notes — rows explicitly marked Free; bilingual KaTeX reader
+ *   5. Flashcards — rows explicitly marked Free; 3D bilingual flip cards
  *
  * Scoped Hindi content (`contentLang === 'hi'`): translates chapter names,
  * subjects, short notes, and flashcards while keeping app navigation UI crisp in English.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { m } from 'framer-motion';
 import {
   Layers, BookOpen, FileText, ScrollText, Sparkles, Play, Clock3,
@@ -29,7 +29,8 @@ import {
   isSubjectWisePyq, compareSubjectWisePyqs, compareFullPyqs, formatCleanTestTitle,
   getMockType, parseShiftMeta,
 } from '../../core/examHelpers.js';
-import { isContentFree } from '../../core/pass.js';
+import { getContentAccessContext } from '../../core/contentAccess.js';
+import { getFreeMockSummary, isFreeTest } from '../../core/testAccess.js';
 import { getEffectiveMarking, getTestQuestionCount } from '../../core/marking.js';
 import { AnimatedProgressRing, CatalogEmptyState, SculptedEmptyState } from '../../design-system/primitives.jsx';
 import { RichMathText } from '../../shared/content.jsx';
@@ -70,6 +71,13 @@ function attemptPct(attempt) {
 }
 
 function AccessPill({ free, hasPass }) {
+  if (free === true) {
+    return (
+      <span className="pill-mint inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold shrink-0">
+        <Check size={10} aria-hidden="true" /> FREE
+      </span>
+    );
+  }
   if (hasPass) {
     return (
       <span className="pill-mint inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold shrink-0">
@@ -77,13 +85,9 @@ function AccessPill({ free, hasPass }) {
       </span>
     );
   }
-  return free ? (
-    <span className="pill-mint inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold shrink-0">
-      FREE
-    </span>
-  ) : (
+  return (
     <span className="rk-pill-gold inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold shrink-0">
-      <Lock size={10} aria-hidden="true" /> PASS
+      <Lock size={10} aria-hidden="true" /> PASS · LOCKED
     </span>
   );
 }
@@ -100,7 +104,7 @@ function TestCard({
   const pct = attemptPct(best);
   const qCount = getTestQuestionCount(test);
   const modes = modeOptions || ['practice', 'timed'];
-  const locked = !hasPass && isFree === false;
+  const locked = !hasPass && isFree !== true;
   const subjectLabel = test.subject ? localizeSubject(test.subject, contentLang) : null;
   const chapterLabel = test.chapter ? localizeChapter(test.chapter, contentLang) : null;
 
@@ -117,8 +121,9 @@ function TestCard({
           </h3>
           <p className={`text-[11px] font-semibold mt-1 text-[var(--rk-muted)] ${contentLang === 'hi' ? 'font-hi' : ''}`}>
             {[
+              examName,
               qCount ? `${qCount} Qs` : null,
-              test.duration_minutes ? `${test.duration_minutes} min` : null,
+              (test.duration_minutes || test.duration_mins) ? `${test.duration_minutes || test.duration_mins} min` : null,
               subjectLabel,
               chapterLabel,
             ].filter(Boolean).join(' · ')}
@@ -139,6 +144,11 @@ function TestCard({
             {tag}
           </span>
         ))}
+        {locked ? (
+          <span className="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-[var(--rk-surface-2)] text-[var(--rk-muted)] border border-[var(--rk-border)] inline-flex items-center gap-1">
+            <Lock size={10} aria-hidden="true" /> Locked · Pass required
+          </span>
+        ) : null}
         {best && pct !== null ? (
           <button
             type="button"
@@ -164,7 +174,7 @@ function TestCard({
             }}
           >
             <Crown size={14} aria-hidden="true" />
-            <span>Unlock with RankVolt Pass</span>
+            <span>Unlock with Pass</span>
           </m.button>
         ) : (
           <>
@@ -185,7 +195,7 @@ function TestCard({
                 onClick={() => { playTick(); onStart?.(test, 'timed'); }}
                 className="rk-btn-primary flex-1 min-h-[44px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 px-3"
               >
-                <Play size={14} aria-hidden="true" /> Timed CBT
+                <Play size={14} aria-hidden="true" /> Start Test
               </m.button>
             )}
           </>
@@ -315,6 +325,11 @@ export function ExamWorkspace({
     [paperTests]
   );
   const pyqTests = useMemo(() => paperTests.filter((t) => t.category === 'PYQ'), [paperTests]);
+  const freeMockSummary = useMemo(
+    () => getFreeMockSummary(tests, exam?.id),
+    [tests, exam?.id],
+  );
+  const hasFreeTestContent = freeMockSummary.freeMocks + freeMockSummary.freePyqs + freeMockSummary.freeDrills > 0;
 
   const registry = useMemo(() => {
     const raw = exam?.id ? getChapterRegistryForExam(exam.id) : null;
@@ -410,9 +425,13 @@ export function ExamWorkspace({
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35">
                   PASS UNLOCKED
                 </span>
-              ) : (
+              ) : hasFreeTestContent ? (
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold bg-white/10 text-[#C3CBE0] border border-white/15">
                   FREE STARTER
+                </span>
+              ) : (
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold bg-white/10 text-[#C3CBE0] border border-white/15">
+                  NO FREE TEST ROWS
                 </span>
               )}
             </div>
@@ -434,12 +453,23 @@ export function ExamWorkspace({
           />
         </div>
 
-        {/* Non-Pass Motivation Strip right inside Study Workspace */}
+        {/* Compact, data-driven access summary; hidden for active Pass holders. */}
         {!hasPass && onOpenPass && (
-          <div className="relative z-10 mt-4 pt-3.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-[11px] sm:text-xs text-[#C8D1E6]">
-              <strong className="text-[#FAEAAC]">Free starter:</strong> Set 1 of Chapters 1–5, 1 Full Mock, 1 PYQ and starter notes are free. Everything else is in Pass.
-            </p>
+          <div className="relative z-10 mt-4 pt-3.5 border-t border-white/10 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[11px] sm:text-xs text-[#C8D1E6]">
+                <strong className="text-[#FAEAAC]">Free for all:</strong>{' '}
+                {freeMockSummary.freeMocks} free full mock{freeMockSummary.freeMocks === 1 ? '' : 's'} · {freeMockSummary.freePyqs} free PYQ · {freeMockSummary.freeDrills} free chapter drill{freeMockSummary.freeDrills === 1 ? '' : 's'}
+              </p>
+              <span className="text-[11px] font-bold text-[#FAEAAC]">
+                {freeMockSummary.remainingMocks + freeMockSummary.remainingPyqs + freeMockSummary.lockedDrills} paid row{(freeMockSummary.remainingMocks + freeMockSummary.remainingPyqs + freeMockSummary.lockedDrills) === 1 ? '' : 's'} with Pass
+              </span>
+            </div>
+            {freeMockSummary.missingFreePyq ? (
+              <p className="text-[11px] text-[#C8D1E6]">
+                {freeMockSummary.hasFullPyq ? 'No free full PYQ is designated for this exam.' : 'No full PYQ rows are published for this exam yet.'}
+              </p>
+            ) : null}
             <button
               type="button"
               onClick={() => { playChime(); onOpenPass(); }}
@@ -449,7 +479,7 @@ export function ExamWorkspace({
                 color: '#07090F',
               }}
             >
-              <Crown size={12} /> Unlock All · ₹{passSettings?.price3m || 99}
+              <Crown size={12} /> Unlock with Pass · ₹{passSettings?.price3m || 99}
             </button>
           </div>
         )}
@@ -623,6 +653,7 @@ export function ExamWorkspace({
           loading={decksLoading}
           hasPass={hasPass}
           contentLang={contentLang}
+          accountKey={cacheAccountKey}
           onRequestContentAccess={onRequestContentAccess}
           showToast={showToast}
         />
@@ -642,6 +673,7 @@ function BlocksPillar({
   onStartTest, onViewAttempt,
 }) {
   const setsPerChapter = SYLLABUS_SUMMARY[exam?.id]?.setsPerChapter || 5;
+  const freeDrillCount = tests.filter((test) => isFreeTest(test)).length;
   const subjectEntries = useMemo(
     () => (Array.isArray(registry?.subjects) ? registry.subjects : []),
     [registry]
@@ -748,7 +780,7 @@ function BlocksPillar({
                       Set {step.num} · {step.meta.name}
                     </p>
                     <p className="text-[11px] font-medium text-[var(--rk-muted)]">
-                      20-question mock · {step.meta.level} · coming soon
+                      No published set yet · {step.meta.level}
                     </p>
                   </div>
                   <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[var(--rk-surface-1)] text-[var(--rk-muted)] border border-[var(--rk-border)]">
@@ -766,7 +798,7 @@ function BlocksPillar({
               blockNumber: step.num,
               block_number: step.num,
             };
-            const free = isContentFree(step.test, accessCtx);
+            const free = isFreeTest(step.test, chTests);
             const locked = !hasPass && !free;
             const best = bestAttemptFor(step.test.id, attempts);
             const pct = attemptPct(best);
@@ -875,7 +907,7 @@ function BlocksPillar({
         </div>
         {!hasPass && (
           <span className="rk-pill-gold px-3 py-1 rounded-full text-[10.5px] font-mono-num font-extrabold">
-            Ch 1–5 · Set 1 FREE
+            {freeDrillCount} free drill{freeDrillCount === 1 ? '' : 's'} · Pass for the rest
           </span>
         )}
       </div>
@@ -934,9 +966,10 @@ function BlocksPillar({
             const chapterNum = idx + 1;
             const list = byChapter.get(key) || [];
             const done = list.filter((t) => attempts.some((a) => a.testId === t.id)).length;
-            const totalSlots = Math.max(setsPerChapter, list.length);
-            // The planned rule (Chapters 1-5) only shows while a chapter has no sets; after that the sets decide.
-            const hasFreeStarter = list.length ? list.some((t) => isContentFree(t)) : chapterNum <= 5;
+            const totalSlots = list.length > 0 ? Math.max(setsPerChapter, list.length) : 0;
+            const freeTests = list.filter((t) => isFreeTest(t, list));
+            const freeBlockNumbers = new Set(freeTests.map(derivedBlockNumber));
+            const hasFreeStarter = freeTests.length > 0;
             const displayTitle = localizeChapter(ch, contentLang);
 
             return (
@@ -985,17 +1018,21 @@ function BlocksPillar({
                           {chObj.priority}
                         </span>
                       )}
-                      {hasPass ? (
+                      {list.length === 0 ? (
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold rk-pill-neutral">
+                          No published sets
+                        </span>
+                      ) : hasPass ? (
                         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold rk-pill-success">
                           All {setsPerChapter} Sets Unlocked
                         </span>
                       ) : hasFreeStarter ? (
                         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold rk-pill-success">
-                          Set 1 Free
+                          {`${freeTests.length} free set${freeTests.length === 1 ? '' : 's'}`}
                         </span>
                       ) : (
                         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold rk-pill-gold inline-flex items-center gap-1">
-                          <Lock size={9} /> RankVolt Pass
+                          <Lock size={9} /> Pass required
                         </span>
                       )}
                     </span>
@@ -1011,7 +1048,7 @@ function BlocksPillar({
                   <span className="grid grid-flow-col auto-cols-fr gap-1.5 flex-1">
                     {Array.from({ length: totalSlots }, (_, i) => i + 1).map((slot) => {
                       const completed = slot <= done;
-                      const unlockedSlot = hasPass || (hasFreeStarter && slot === 1);
+                      const unlockedSlot = hasPass || freeBlockNumbers.has(slot);
                       return (
                         <span
                           key={slot}
@@ -1033,7 +1070,7 @@ function BlocksPillar({
                     })}
                   </span>
                   <span className="font-mono-num text-[11px] font-extrabold text-[var(--rk-muted)] shrink-0">
-                    {list.length > 0 ? `${done}/${totalSlots} sets` : `${setsPerChapter} sets · ${setsPerChapter * 20} Qs`}
+                    {list.length > 0 ? `${done}/${totalSlots} sets` : 'No published sets'}
                   </span>
                 </span>
               </m.button>
@@ -1046,7 +1083,7 @@ function BlocksPillar({
 }
 
 // ---------------------------------------------------------------------------
-// Pillar 2: PYQ Vault (1st Official PYQ Free · Full Shift Vault via Pass)
+// Pillar 2: PYQ Vault (only explicitly Free rows are unlocked)
 // ---------------------------------------------------------------------------
 
 function PyqVault({
@@ -1057,6 +1094,7 @@ function PyqVault({
   const fullPapers = useMemo(() => tests.filter((t) => !isSubjectWisePyq(t)).sort(compareFullPyqs), [tests]);
   const subjectPapers = useMemo(() => tests.filter((t) => isSubjectWisePyq(t)).sort(compareSubjectWisePyqs), [tests]);
   const list = subTab === 'full' ? fullPapers : subjectPapers;
+  const freePaperCount = list.filter((test) => isFreeTest(test, tests)).length;
 
   return (
     <section className="space-y-4">
@@ -1091,7 +1129,7 @@ function PyqVault({
         </div>
         {!hasPass && (
           <span className="text-[11px] font-bold text-[var(--rk-muted)]">
-            Paper #1 FREE · Full archive via RankVolt Pass
+            {freePaperCount} free {subTab === 'full' ? 'full PYQ' : 'subject-wise PYQ'}{freePaperCount === 1 ? '' : 's'} · Remaining papers with Pass
           </span>
         )}
       </div>
@@ -1104,16 +1142,11 @@ function PyqVault({
         />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          {list.map((t, idx) => {
+          {list.map((t) => {
             const { shiftNum } = parseShiftMeta(t);
             const type = subTab === 'full' ? 'pyq_full' : 'pyq_subject';
-            const accessCtx = {
-              contentType: type,
-              content_type: type,
-              itemNumber: idx + 1,
-              pyq_number: idx + 1,
-            };
-            const free = isContentFree(t, accessCtx);
+            const accessCtx = getContentAccessContext(t, { contentType: type });
+            const free = isFreeTest(t, tests);
             return (
               <TestCard
                 key={t.id}
@@ -1136,7 +1169,7 @@ function PyqVault({
 }
 
 // ---------------------------------------------------------------------------
-// Pillar 3: Full-Length Mocks (1st Full Mock Free · Rest RankVolt Pass)
+// Pillar 3: Full-Length Mocks (explicit Free flags, not row position)
 // ---------------------------------------------------------------------------
 
 function MockList({
@@ -1152,25 +1185,21 @@ function MockList({
       />
     );
   }
+  const freeMockCount = tests.filter((test) => isFreeTest(test, tests)).length;
   return (
     <section className="space-y-3.5">
       {!hasPass && (
         <div className="rk-surface-sunken px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
-          <span className="font-bold text-[var(--rk-ink)]">Full Mock #1 is FREE to experience the live CBT exam hall.</span>
+          <span className="font-bold text-[var(--rk-ink)]">{freeMockCount} free full mock{freeMockCount === 1 ? '' : 's'} · Start Test anytime</span>
           <span className="rk-pill-gold px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold shrink-0">
-            Mock #2+ PASS
+            {tests.length - freeMockCount} with Pass
           </span>
         </div>
       )}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         {tests.map((t, idx) => {
-          const accessCtx = {
-            contentType: 'mock_full',
-            content_type: 'mock_full',
-            itemNumber: idx + 1,
-            mock_number: idx + 1,
-          };
-          const free = isContentFree(t, accessCtx);
+          const accessCtx = getContentAccessContext(t, { contentType: 'mock_full' });
+          const free = isFreeTest(t, tests);
           return (
             <TestCard
               key={t.id}
@@ -1192,7 +1221,7 @@ function MockList({
 }
 
 // ---------------------------------------------------------------------------
-// Pillar 4: Short Notes (First 5 Chapters Free · Luxury Bilingual KaTeX Reader)
+// Pillar 4: Short Notes (explicit Free flags · Luxury Bilingual KaTeX Reader)
 // ---------------------------------------------------------------------------
 
 function NotesPillar({
@@ -1209,13 +1238,15 @@ function NotesPillar({
   // Notes in syllabus order, each with its chapter number (1-based) inside the subject.
   const ordered = useMemo(() => {
     const regSubjects = registry?.subjects || [];
-    return notes.map((note, idx) => {
+    return notes.map((note) => {
       const si = regSubjects.findIndex((s) => normalizeChapterKey(s.name) === normalizeChapterKey(note.subject));
       const chapters = Array.isArray(regSubjects[si]?.chapters) ? regSubjects[si].chapters : [];
       const pos = note.chapter ? chapters.findIndex((c) => matchItemToChapter(note, c, regSubjects[si].name)) : -1;
       const own = Number.isInteger(note.chapter_number) && note.chapter_number > 0 ? note.chapter_number : null;
-      return { note, chapterNum: pos >= 0 ? pos + 1 : own || idx + 1, rank: si < 0 ? regSubjects.length : si };
-    }).sort((a, b) => a.rank - b.rank || a.chapterNum - b.chapterNum);
+      // Never turn an unmatched row's filtered position into a chapter number:
+      // that could accidentally make paid legacy content look free.
+      return { note, chapterNum: pos >= 0 ? pos + 1 : own, rank: si < 0 ? regSubjects.length : si };
+    }).sort((a, b) => a.rank - b.rank || (a.chapterNum || 9999) - (b.chapterNum || 9999));
   }, [notes, registry]);
 
   const subjects = useMemo(() => ['All', ...new Set(ordered.map(({ note }) => note.subject).filter(Boolean))], [ordered]);
@@ -1317,7 +1348,7 @@ function NotesPillar({
         </div>
         {!hasPass && (
           <span className="text-[11px] font-bold text-[var(--rk-muted)]">
-            First 5 chapters FREE · Complete notes via RankVolt Pass
+            Free notes are marked individually · Pass unlocks remaining paid notes
           </span>
         )}
       </div>
@@ -1358,8 +1389,11 @@ function NotesPillar({
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {filtered.map(({ note, chapterNum }) => {
-            const accessCtx = { contentType: 'note', content_type: 'note', chapterNumber: chapterNum, chapter_number: chapterNum };
-            const free = isContentFree(note, accessCtx);
+            const accessCtx = getContentAccessContext(note, {
+              contentType: 'note',
+              ...(chapterNum ? { chapterNumber: chapterNum, chapter_number: chapterNum } : {}),
+            });
+            const free = isFreeTest(note);
             const locked = !hasPass && !free;
             const revised = (revisedNotes || []).includes(note.id);
             const displayChapter = localizeChapter(note.chapter || note.title, contentLang);
@@ -1385,7 +1419,7 @@ function NotesPillar({
                     revised ? 'pill-mint' : locked ? 'rk-pill-gold' : 'rk-pill-accent'
                   }`}
                 >
-                  {revised ? <Check size={16} /> : String(chapterNum).padStart(2, '0')}
+                  {revised ? <Check size={16} /> : chapterNum ? String(chapterNum).padStart(2, '0') : '—'}
                 </span>
 
                 <span className="flex-1 min-w-0">
@@ -1418,17 +1452,33 @@ function cardText(side, lang = 'en') {
 }
 
 function FlashcardsPillar({
-  exam, decks, loading, hasPass, contentLang = 'en', onRequestContentAccess, showToast,
+  exam, decks, loading, hasPass, contentLang = 'en', accountKey = '', onRequestContentAccess, showToast,
 }) {
   const [activeDeckId, setActiveDeckId] = useState(null);
   const [cardLang, setCardLang] = useState(contentLang);
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
-  const [progress, setProgress] = useState(() => loadFlashProgress());
+  const [progress, setProgress] = useState(() => loadFlashProgress(accountKey));
+  const progressAccountRef = useRef(accountKey);
+  const progressRef = useRef(progress);
+  progressAccountRef.current = accountKey;
+  progressRef.current = progress;
 
   useEffect(() => { setCardLang(contentLang); }, [contentLang]);
+  useEffect(() => {
+    // A different signed-in identity must never inherit the previous user's
+    // mastery, deck position, or a pending optimistic rollback.
+    setProgress(loadFlashProgress(accountKey));
+    setActiveDeckId(null);
+    setIndex(0);
+    setFlipped(false);
+  }, [accountKey]);
 
   const activeDeck = useMemo(() => decks.find((d) => d.id === activeDeckId) || null, [decks, activeDeckId]);
+  // A paid deck already open when Pass expires must not keep rendering its
+  // cached cards while the free-only network refresh is still in flight.
+  const activeDeckAccessible = activeDeck && (hasPass || isFreeTest(activeDeck));
+  const freeDeckCount = decks.filter((deck) => isFreeTest(deck)).length;
 
   if (loading) {
     return (
@@ -1439,7 +1489,7 @@ function FlashcardsPillar({
     );
   }
 
-  if (activeDeck) {
+  if (activeDeckAccessible) {
     const cards = Array.isArray(activeDeck.cards) ? activeDeck.cards : [];
     const card = cards[index];
     const masteredCount = cards.filter((c) => progress[cardKey(activeDeck.id, c.id)] === 'got_it').length;
@@ -1447,24 +1497,31 @@ function FlashcardsPillar({
     const mark = (status) => {
       if (!card) return;
       if (status === 'got_it') playSuccess(); else playTick();
-      const prevProgress = progress;
-      const next = { ...progress, [cardKey(activeDeck.id, card.id)]: status };
+      const localKey = cardKey(activeDeck.id, card.id);
+      const previousValue = progress[localKey];
+      const next = { ...progress, [localKey]: status };
+      progressRef.current = next;
       setProgress(next);
-      saveFlashProgress(next);
+      saveFlashProgress(next, accountKey);
       // Optimistic with rollback: syncDeckProgress is tri-state — false means
       // the cloud write failed (restore prior progress), null means skipped
-      // for guests/offline (local progress stands).
-      void syncDeckProgress({ deckId: activeDeck.id, cardId: card.id, status }).then((ok) => {
-        if (ok === false) {
-          setProgress(prevProgress);
-          saveFlashProgress(prevProgress);
-          showToast?.('Could not sync this flashcard — progress reverted. Check your connection and try again.', 'error');
-        }
-      }).catch(() => {
-        setProgress(prevProgress);
-        saveFlashProgress(prevProgress);
+      // for guests/offline (local progress stands). Never let a late response
+      // from another account (or a newer card tap) overwrite this user's state.
+      const rollback = () => {
+        if (progressAccountRef.current !== accountKey) return;
+        const current = progressRef.current;
+        if (current[localKey] !== status) return;
+        const restored = { ...current };
+        if (previousValue === undefined) delete restored[localKey];
+        else restored[localKey] = previousValue;
+        progressRef.current = restored;
+        setProgress(restored);
+        saveFlashProgress(restored, accountKey);
         showToast?.('Could not sync this flashcard — progress reverted. Check your connection and try again.', 'error');
-      });
+      };
+      void syncDeckProgress({ deckId: activeDeck.id, cardId: card.id, status, accountKey }).then((ok) => {
+        if (ok === false) rollback();
+      }).catch(rollback);
       setFlipped(false);
       if (index + 1 < cards.length) setIndex(index + 1);
       else showToast?.(`Deck finished! ${masteredCount + (status === 'got_it' ? 1 : 0)}/${cards.length} mastered.`, 'success');
@@ -1600,9 +1657,9 @@ function FlashcardsPillar({
     <section className="space-y-3.5">
       {!hasPass && (
         <div className="rk-surface-sunken px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
-          <span className="font-bold text-[var(--rk-ink)]">Starter Flashcard Decks are FREE forever.</span>
+          <span className="font-bold text-[var(--rk-ink)]">{freeDeckCount} free deck{freeDeckCount === 1 ? '' : 's'} · marked individually</span>
           <span className="rk-pill-gold px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold shrink-0">
-            Deck #3+ PASS
+            {decks.length - freeDeckCount} with Pass
           </span>
         </div>
       )}
@@ -1610,13 +1667,8 @@ function FlashcardsPillar({
         {decks.map((d) => {
           const cards = Array.isArray(d.cards) ? d.cards : [];
           const done = cards.filter((c) => progress[cardKey(d.id, c.id)] === 'got_it').length;
-          const deckNumber = d.deck_number || d.deckNumber || null;
-          const accessCtx = {
-            contentType: 'deck',
-            content_type: 'deck',
-            ...(deckNumber ? { itemNumber: deckNumber, deck_number: deckNumber } : {}),
-          };
-          const free = isContentFree(d, accessCtx);
+          const accessCtx = getContentAccessContext(d, { contentType: 'deck' });
+          const free = isFreeTest(d);
           const locked = !hasPass && !free;
 
           return (

@@ -52,7 +52,7 @@ test('validators reject wrong-category and broken payloads', () => {
   assert.equal(validateByType('nonsense', '{}', EXAM_IDS).valid, false);
 });
 
-test('deck imports keep legacy starter numbering and explicit access overrides', () => {
+test('deck imports keep numbering for display but never infer free access', () => {
   const base = SAMPLE_TEMPLATES.deck.json;
   const unnumbered = (slug) => {
     const deck = { ...base, slug, deck_number: undefined, is_free: undefined };
@@ -65,7 +65,7 @@ test('deck imports keep legacy starter numbering and explicit access overrides',
   ]), EXAM_IDS);
   assert.equal(starters.valid, true);
   assert.deepEqual(starters.data.map((deck) => deck.deck_number), [1, 2, 3]);
-  assert.deepEqual(starters.data.map((deck) => deck.is_free), [true, true, false]);
+  assert.deepEqual(starters.data.map((deck) => deck.is_free), [false, false, false]);
 
   const overrides = validateDeckJson(JSON.stringify([
     { ...base, slug: 'explicit-paid', deck_number: 1, is_free: false },
@@ -73,6 +73,25 @@ test('deck imports keep legacy starter numbering and explicit access overrides',
   ]), EXAM_IDS);
   assert.equal(overrides.valid, true);
   assert.deepEqual(overrides.data.map((deck) => deck.is_free), [false, true]);
+});
+
+test('test and note validation fails closed when free flags are omitted', () => {
+  for (const type of ['block', 'note']) {
+    const input = JSON.parse(templateToString(type));
+    delete input.is_free;
+    delete input.is_published;
+    const result = validateByType(type, JSON.stringify(input), EXAM_IDS);
+    assert.equal(result.valid, true, `${type}: ${result.error}`);
+    assert.equal(result.data[0].is_free, false);
+    assert.notEqual(result.data[0].is_published, true);
+  }
+
+  const explicit = JSON.parse(templateToString('mock'));
+  explicit.is_free = true;
+  explicit.is_published = true;
+  const result = validateByType('mock', JSON.stringify(explicit), EXAM_IDS);
+  assert.equal(result.data[0].is_free, true);
+  assert.equal(result.data[0].is_published, true);
 });
 
 test('bulk arrays validate and duplicates are rejected', () => {

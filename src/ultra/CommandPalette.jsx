@@ -84,8 +84,9 @@ export function UltraCommandPalette({
       }
     });
 
-    const reg = examChapterRegistry[targetExam?.id]
-      || getChapterRegistryForExam(targetExam?.id || 'aai-je-atc');
+    const reg = targetExam?.id
+      ? (examChapterRegistry[targetExam.id] || getChapterRegistryForExam(targetExam.id))
+      : null;
     if (reg && Array.isArray(reg.subjects)) {
       reg.subjects.forEach((s) => {
         s.chapters.forEach((ch) => {
@@ -100,7 +101,7 @@ export function UltraCommandPalette({
               icon: BookOpen,
               title: ch.name,
               sub: ch.priority ? `${ch.priority} Priority` : 'Chapter',
-              action: () => onJumpChapter(targetExam?.id || 'aai-je-atc', s.name, ch.slug)
+              action: () => onJumpChapter(targetExam.id, s.name, ch.slug)
             });
           }
         });

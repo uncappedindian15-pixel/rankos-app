@@ -47,7 +47,7 @@ describe('short note reader', () => {
 });
 
 describe('short notes list', () => {
-  const note = (id, subject, chapter, slug, is_free) => ({ ...sampleNote, id, exam_id: 'icg-cgcat', subject, chapter, title: chapter, chapter_slug: slug, is_free });
+  const note = (id, subject, chapter, slug, is_free) => ({ ...sampleNote, id, exam_id: 'icg-cgcat', subject, chapter, title: chapter, chapter_slug: slug, is_free, is_published: true });
   const open = (props) => render(
     <LazyMotion features={domMax}>
       <ExamWorkspace

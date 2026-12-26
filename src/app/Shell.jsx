@@ -735,6 +735,11 @@ export function ResumeSheet({
   const activeRun = unfinishedTest || inProgress;
   const resumeFn = onResumeUnfinished || onResume;
 
+  const openTargetExam = (tab, folder = null) => {
+    if (targetExam?.id && onOpenExam) onOpenExam(targetExam.id, tab, folder);
+    else onOpenTargetPicker?.();
+  };
+
   const quickActions = [
     {
       id: 'blocks',
@@ -742,7 +747,7 @@ export function ResumeSheet({
       sub: `${targetExam?.name || 'Active Exam'} · 20 questions per chapter`,
       icon: BookOpen,
       tone: 'rk-pill-accent',
-      run: () => (onOpenExam ? onOpenExam(targetExam?.id || 'aai-je-atc', 'mock', 'chapter') : onOpenTargetPicker?.()),
+      run: () => openTargetExam('mock', 'chapter'),
     },
     {
       id: 'custom-test',
@@ -758,7 +763,7 @@ export function ResumeSheet({
       sub: 'Formulas & PYQ traps',
       icon: FileText,
       tone: 'pill-mint',
-      run: () => (onOpenExam ? onOpenExam(targetExam?.id || 'aai-je-atc', 'notes') : onOpenTargetPicker?.()),
+      run: () => openTargetExam('notes'),
     },
     {
       id: 'leaderboard',
@@ -774,7 +779,7 @@ export function ResumeSheet({
       sub: 'Previous year papers',
       icon: Flame,
       tone: 'rk-pill-accent',
-      run: () => (onOpenExam ? onOpenExam(targetExam?.id || 'aai-je-atc', 'pyq') : onOpenTargetPicker?.()),
+      run: () => openTargetExam('pyq'),
     },
     {
       id: 'revise',

@@ -205,7 +205,7 @@ export function PassManager({ showToast, onPreviewAsFreeStudent }) {
               className={fieldCls}
               aria-label="Monetization mode"
             >
-              <option value="free_beta">Free Beta (all open)</option>
+              <option value="free_beta">Free Beta (explicit Free rows open)</option>
               <option value="manual_upi">Manual UPI (PRO gated)</option>
               <option value="razorpay">Razorpay (online checkout)</option>
             </select>
