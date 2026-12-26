@@ -265,7 +265,9 @@ function createFreshUserProgress() {
 
 function createDefaultState() {
   return {
-    theme: 'light',
+    // Brand foundation = Deep Dark Navy. The First Page (and whole entry
+    // experience) opens in dark navy; light is an opt-in toggle.
+    theme: 'dark',
     uiLang: 'en',
     liteMode: false,
     user: null,

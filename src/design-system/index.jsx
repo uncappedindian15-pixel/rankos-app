@@ -27,6 +27,8 @@ export function Card({ as: Tag = 'div', interactive = false, className = '', chi
    variant: primary | secondary | ghost. Min 44px tap target. */
 const BUTTON_VARIANTS = {
   primary: 'bg-[var(--rk-action)] text-[var(--rk-action-text)] hover:bg-[var(--rk-action-hover)]',
+  // Gold CTA: the single focal action per screen (CTA / active / focal accent).
+  gold: 'bg-[var(--rk-gold)] text-[#06070B] border border-[var(--rk-gold-border)] hover:bg-[var(--rk-gold-bright)]',
   secondary: 'bg-[var(--rk-surface-2)] text-[var(--rk-ink)] border border-[var(--rk-border-strong)]',
   ghost: 'bg-transparent text-[var(--rk-ink)]'
 };
@@ -44,6 +46,25 @@ export function Button({ variant = 'primary', className = '', type = 'button', c
     >
       {children}
     </button>
+  );
+}
+
+/* ---------- SectionHeader ----------
+   Scannable block heading: mono kicker + display title + muted description.
+   Used to give landing/section content crisp hierarchy without text walls. */
+export function SectionHeader({ kicker, title, description, className = '' }) {
+  return (
+    <div className={cx('space-y-2', className)}>
+      {kicker ? (
+        <p className="text-[11px] font-mono-num font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)]">{kicker}</p>
+      ) : null}
+      {title ? (
+        <h2 className="font-display text-[24px] sm:text-[28px] font-extrabold text-[var(--rk-ink)] leading-[1.1] tracking-[-0.02em]">{title}</h2>
+      ) : null}
+      {description ? (
+        <p className="text-[15px] text-[var(--rk-muted)] leading-relaxed max-w-[48ch]">{description}</p>
+      ) : null}
+    </div>
   );
 }
 
