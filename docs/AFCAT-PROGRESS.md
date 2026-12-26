@@ -38,7 +38,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 20 | Cloze Test | cloze-test | live | live | live | live | live | - |
 | 21 | One-Word Substitution | one-word-substitution | live | live | live | live | live | - |
 | 22 | Spelling & Common Errors | spelling-common-errors | draft | draft | - | - | - | - |
-| 23 | Narration & Voice | narration-voice | - | - | - | - | - | - |
+| 23 | Narration & Voice | narration-voice | - | draft | - | - | - | - |
 | 24 | Sentence Completion | sentence-completion | live | live | live | live | live | - |
 | 25 | Verbal Analogy | verbal-analogy | live | live | - | - | live | - |
 | 26 | Sentence Improvement & Transformation | sentence-improvement-and-transformation | live | live | - | - | live | - |
