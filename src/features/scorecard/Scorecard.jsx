@@ -3,7 +3,8 @@ import { m, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Bookmark, BookmarkCheck, CheckCircle2, ChevronLeft, Download, LayoutGrid, List, RotateCcw, Smartphone, Target, XCircle } from 'lucide-react';
 import { AnimatedProgressRing } from '../../design-system/primitives.jsx';
 import { playChime, playSoftTap, playTick } from '../../shared/sound.js';
-import { dbService } from '../../services/backend';
+import { dbService, APP_CONFIG, isUuid } from '../../services/backend';
+import { isFreeTest } from '../../core/testAccess.js';
 import { QuestionFigure, RichMathText, getBilingualText } from '../../shared/content.jsx';
 import { extractQuestionSubject, getEffectiveMarking, formatCount } from '../../shared/testUtils';
 import { timeBuckets as computeTimeBuckets, chapterRadar as computeRadar, cutoffVerdict, overtimeThresholdSec, TIME_BUCKET_META } from '../../core/rank.js';
@@ -30,8 +31,31 @@ const RK_SPRINGS = {
 
 const EMPTY_RECORD = Object.freeze({});
 
-export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mistakes, onToggleMistake, onBack, onRetake, RankConduitComponent, userId = null, onJumpToChapterBlocks, cacheScope = null }) {
+function reviewOptions(question, lang) {
+  const options = question?.options;
+  if (Array.isArray(options)) return options;
+  return options?.[lang] || options?.en || [];
+}
+
+export function ScorecardScreen({ attempt = {}, test: testProp = null, isDark, contentLang = 'en', mistakes = [], onToggleMistake, onBack, onRetake, RankConduitComponent, userId = null, onJumpToChapterBlocks }) {
   const RankConduit = RankConduitComponent;
+  const attemptTestId = attempt?.testId || attempt?.test_id || '';
+  const attemptDbId = attempt?.attemptDbId || (isUuid(attempt?.id) ? attempt.id : null);
+  const attemptClientId = attempt?.clientId || attempt?.client_attempt_id
+    || (typeof attempt?.id === 'string' && attempt.id.startsWith('att_') ? attempt.id : null);
+  const hasTestMetadata = Boolean(testProp && typeof testProp === 'object');
+  // A historical attempt remains reviewable through the ownership RPC after its
+  // paper becomes paid. Derive display metadata without inventing access flags.
+  const test = useMemo(() => ({
+    ...(hasTestMetadata ? testProp : {}),
+    id: testProp?.id || attemptTestId,
+    exam_id: testProp?.exam_id || testProp?.examId || attempt?.examId || '',
+    title: testProp?.title || attempt?.testTitle || 'Attempt review',
+    subject: testProp?.subject || attempt?.subject || 'General',
+    total_questions: testProp?.total_questions || attempt?.questionCount || null,
+    positive_marks: testProp?.positive_marks ?? attempt?.marksPositive ?? null,
+    negative_marks: testProp?.negative_marks ?? attempt?.marksNegative ?? null,
+  }), [testProp, hasTestMetadata, attemptTestId, attempt]);
   const [filter, setFilter] = useState('All');
   const [lang, setLang] = useState(contentLang === 'hi' ? 'hi' : 'en');
   const [viewMode, setViewMode] = useState('list'); // 'list' | 'grid'
@@ -302,54 +326,87 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
   const testQuestions = useMemo(() => (Array.isArray(test?.questions) ? test.questions : []), [test?.questions]);
   const attemptQuestions = useMemo(() => (Array.isArray(attempt?.questions) ? attempt.questions : []), [attempt?.questions]);
   const testHasAnswerKeys = testQuestions.some((question) => Number.isInteger(question?.correct_index));
-  const [loadedQuestions, setLoadedQuestions] = useState(() => (
-    testHasAnswerKeys ? testQuestions : attemptQuestions.length > 0 ? attemptQuestions : testQuestions
-  ));
+  // Start empty so a previous attempt or an embedded paid payload can never
+  // paint before the access-aware loader has run.
+  const [loadedQuestions, setLoadedQuestions] = useState([]);
+  const [loadedQuestionsAttemptId, setLoadedQuestionsAttemptId] = useState(attemptTestId);
   const [loadingSolutions, setLoadingSolutions] = useState(false);
   const [solutionsFailed, setSolutionsFailed] = useState(false);
   const [solutionsRetry, setSolutionsRetry] = useState(0);
 
   useEffect(() => {
     // A cancelled fetch never clears its own flags, so reset them on every run.
+    setLoadedQuestionsAttemptId(attemptTestId);
+    setLoadedQuestions([]);
     setLoadingSolutions(false);
     setSolutionsFailed(false);
-    if (testHasAnswerKeys && testQuestions.length > 0) {
-      setLoadedQuestions(testQuestions);
-      return;
-    }
-    if (attemptQuestions.length > 0) {
+
+    // Cloud-backed attempts use ownership RPCs only. Embedded current-catalog
+    // questions are not an authorization substitute for a historical attempt.
+    const localAttemptQuestions = !APP_CONFIG.SUPABASE_ENABLED && attemptQuestions.length > 0;
+    const verifiedSyntheticQuestions = testProp?.isSynthetic === true
+      && testProp?.id === attemptTestId
+      && testHasAnswerKeys
+      && testQuestions.length > 0
+      && (!APP_CONFIG.SUPABASE_ENABLED || attempt?.syntheticVerified === true
+        || (testProp?.localOnly === true && testProp?.starterBank === true));
+    const localTestQuestions = !APP_CONFIG.SUPABASE_ENABLED
+      && !testProp?.isSynthetic
+      && testProp?.id === attemptTestId
+      && isFreeTest(testProp)
+      && testHasAnswerKeys
+      && testQuestions.length > 0;
+    if (localAttemptQuestions) {
       setLoadedQuestions(attemptQuestions);
       return;
     }
-    if (!attempt?.testId) return;
-    // A scorecard without source metadata cannot prove that its solution
-    // payload is free/Pass-accessible. Keep the honest failure state instead
-    // of making an unscoped student request.
-    if (!test) {
+    if (verifiedSyntheticQuestions || localTestQuestions) {
+      setLoadedQuestions(testQuestions);
+      return;
+    }
+    if (!attemptTestId) return;
+    if (!APP_CONFIG.SUPABASE_ENABLED) {
       setSolutionsFailed(true);
       setLoadingSolutions(false);
       return;
     }
+
     let active = true;
     setLoadingSolutions(true);
-    const payloadVersion = test.version ?? 'latest';
-    dbService.fetchTestQuestions(attempt.testId, payloadVersion, null, cacheScope, test).then((qs) => {
-      if (!active) return;
-      if (Array.isArray(qs) && qs.length > 0) setLoadedQuestions(qs);
-      else setSolutionsFailed(true);
-      setLoadingSolutions(false);
-    });
+    const loadSolutions = async () => {
+      try {
+        // The exact-attempt RPC checks ownership and completion server-side.
+        // There is deliberately no current-catalog fallback: a deleted or
+        // inaccessible source must produce an honest unavailable state.
+        const qs = attemptClientId
+          ? await dbService.fetchAttemptSolutions(attemptTestId, attemptDbId, attemptClientId)
+          : await dbService.fetchAttemptSolutions(attemptTestId, attemptDbId);
+        if (!active) return;
+        if (Array.isArray(qs) && qs.length > 0) setLoadedQuestions(qs);
+        else setSolutionsFailed(true);
+      } catch {
+        if (active) setSolutionsFailed(true);
+      } finally {
+        if (active) setLoadingSolutions(false);
+      }
+    };
+    void loadSolutions();
     return () => { active = false; };
-  }, [attempt?.testId, attemptQuestions, test, testHasAnswerKeys, testQuestions, solutionsRetry, cacheScope]);
+  }, [attemptTestId, attemptDbId, attemptClientId, attemptQuestions, attempt?.syntheticVerified, testProp, testHasAnswerKeys, testQuestions, solutionsRetry]);
 
-  const questions = loadedQuestions;
+  const questions = useMemo(
+    () => (loadedQuestionsAttemptId === attemptTestId && Array.isArray(loadedQuestions)
+      ? loadedQuestions.filter((q) => q && typeof q === 'object')
+      : []),
+    [loadedQuestions, loadedQuestionsAttemptId, attemptTestId],
+  );
   // Filters must not renumber questions: Q7 stays Q7 in the Wrong tab.
   const questionNumbers = useMemo(() => new Map(questions.map((q, i) => [q.id, i + 1])), [questions]);
   const subjectBreakdown = useMemo(() => {
     if (!questions || questions.length === 0) return [];
     const mk = {
-      positive: typeof attempt.marksPositive === 'number' ? attempt.marksPositive : getEffectiveMarking(test).positive,
-      negative: typeof attempt.marksNegative === 'number' ? attempt.marksNegative : getEffectiveMarking(test).negative
+      positive: typeof attempt?.marksPositive === 'number' ? attempt.marksPositive : getEffectiveMarking(test).positive,
+      negative: typeof attempt?.marksNegative === 'number' ? attempt.marksNegative : getEffectiveMarking(test).negative
     };
     const order = [];
     const map = {};
@@ -447,7 +504,8 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
   // must not have to guess which paper (and which marking) this is.
   const examMeta = getExamById(test?.exam_id || test?.examId || attempt?.examId) || null;
   const examLabel = examMeta?.name || '';
-  const marking = test ? getEffectiveMarking(test) : null;
+  const hasAttemptMarking = typeof attempt?.marksPositive === 'number' || typeof attempt?.marksNegative === 'number';
+  const marking = hasTestMetadata || hasAttemptMarking ? getEffectiveMarking(test) : null;
   const totalQuestions = Number(attempt?.questionCount || test?.total_questions || questions.length || totalQs) || totalQs;
   const markingLabel = marking
     ? `+${Math.round(marking.positive * 100) / 100} / −${Math.round(marking.negative * 100) / 100}`
@@ -492,8 +550,8 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
   const radarRows = useMemo(() => computeRadar(attempt, questions, {
     subjectOf: (q) => extractQuestionSubject(q, test?.subject || 'General'),
     fallbackSubject: test?.subject || 'General',
-    marks: test ? getEffectiveMarking(test) : { positive: 1, negative: 0 }
-  }), [attempt, questions, test]);
+    marks: marking || { positive: 1, negative: 0 }
+  }), [attempt, questions, marking, test?.subject]);
   const cutoff = cutoffVerdict(score, test?.cutoff_benchmark);
   const myTimeSec = Number(attempt?.timeTakenSec) > 0 ? Number(attempt.timeTakenSec) : avgTimeSec * Math.max(1, totalQs);
 
@@ -551,7 +609,7 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
             <span className="sm:hidden">9:16</span>
             <span className="hidden sm:inline">Status 9:16</span>
           </button>
-          {test && (
+          {hasTestMetadata && (
             <button type="button" onClick={() => { playTick(); onRetake(); }} className="rk-btn-primary min-h-[44px] px-4 rounded-full rk-caption font-bold">
               Retake
             </button>
@@ -578,6 +636,11 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
               {`${totalQuestions} ${totalQuestions === 1 ? 'question' : 'questions'} · ${markingLabel}`}
             </p>
           </div>
+          {attempt.practiceOnly && (
+            <span className="rk-pill-neutral font-mono-num rk-caption font-bold px-3 py-1.5 rounded-rk-sm shrink-0">
+              Practice only · no XP
+            </span>
+          )}
           {attempt.earnedXp > 0 && (
             <m.span
               initial={reducedMotion ? false : { opacity: 0, scale: 0.88 }}
@@ -872,10 +935,15 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
             )}
 
             {/* Fast Scannable Question-by-Question Review & One-Tap Mistake Vault */}
-            {test && (
+            {attempt?.testId && (
               <section className={`space-y-4 ${lang === 'hi' ? 'rk-lang-hi' : ''}`}>
                 <div className="flex flex-wrap items-center justify-between gap-2.5">
-                  <h2 className="font-display text-[18px] font-bold">Question Review</h2>
+                  <div className="space-y-1">
+                    <h2 className="font-display text-[18px] font-bold">Question Review</h2>
+                    <span className="rk-pill-mint inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">
+                      Solutions &amp; Detailed Analysis · Free for all
+                    </span>
+                  </div>
                   <div className="rk-surface-sunken p-1 rounded-full flex items-center gap-1 border border-[var(--rk-border)] shrink-0" role="group" aria-label="Solution layout">
                     <button
                       type="button"
@@ -928,7 +996,7 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                     const sel = answers[q.id];
                     const isCorrect = sel === q.correct_index;
                     const isSkipped = sel === undefined || sel === null;
-                    const key = questionKey(test.id, q);
+                    const key = questionKey(test.id || attemptTestId, q);
                     const isSaved = mistakes.some((m) => m.key === key);
                     const qTime = questionTimes?.[q.id];
                     const reattemptPick = reattemptPicks[q.id];
@@ -962,7 +1030,7 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                           {/* Prominent One-Tap Add to Mistake Vault */}
                           <button
                             type="button"
-                            onClick={() => { isSaved ? playSoftTap() : playChime(); onToggleMistake(test.id, test.exam_id, extractQuestionSubject(q, test.subject || 'General'), q); }}
+                            onClick={() => { isSaved ? playSoftTap() : playChime(); onToggleMistake?.(test.id || attemptTestId, test.exam_id || attempt?.examId || '', extractQuestionSubject(q, test.subject || 'General'), q); }}
                             className={`min-h-[44px] px-3.5 rounded-full rk-caption font-bold flex items-center gap-1.5 ${
                               isSaved ? 'pill-coral' : 'rk-btn-secondary'
                             }`}
@@ -975,14 +1043,14 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                         <div className="rk-body-lg font-bold min-w-0 overflow-x-auto space-y-3">
                           <p className="whitespace-pre-line">
                             <span className="font-mono-num text-[var(--rk-muted)] mr-1.5">{questionNumbers.get(q.id)}.</span>
-                            <RichMathText text={q.question[lang] || q.question.en} />
+                            <RichMathText text={getBilingualText(q?.question, lang)} />
                           </p>
                           <QuestionFigure src={q.image_url} />
                         </div>
 
                         {!reattempting && (
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            {(q.options[lang] || q.options.en).map((opt, oIdx) => {
+                            {reviewOptions(q, lang).map((opt, oIdx) => {
                               const right = oIdx === q.correct_index;
                               const picked = oIdx === sel;
                               return (
@@ -1014,7 +1082,7 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                               <>
                                 <p className="rk-caption font-bold text-[var(--rk-muted)]">Reattempt — pick again. This never changes your official 1st-attempt score.</p>
                                 <div className="grid grid-cols-2 gap-2" role="group" aria-label="Reattempt options">
-                                  {(q.options[lang] || q.options.en).map((opt, oIdx) => {
+                                  {reviewOptions(q, lang).map((opt, oIdx) => {
                                     const picked = reattemptPick === oIdx;
                                     const right = oIdx === q.correct_index;
                                     return (
@@ -1066,21 +1134,21 @@ export function ScorecardScreen({ attempt, test, isDark, contentLang = 'en', mis
                             <div className="pill-mint rounded-rk-sm p-3.5 space-y-1">
                               <p className="rk-caption font-bold">{lang === 'hi' ? 'ट्रिक और सीधा उत्तर' : 'Quick Trick & Answer'}</p>
                               <p className="rk-body font-medium min-w-0 overflow-x-auto">
-                                <RichMathText text={getBilingualText(q.solution.short_trick, lang)} />
+                                <RichMathText text={getBilingualText(q?.solution?.short_trick, lang)} />
                               </p>
                             </div>
 
                             <div className="rk-sol-blue rounded-rk-sm p-3.5 space-y-1">
                               <p className="rk-caption font-bold">{lang === 'hi' ? 'विस्तृत हल' : 'Detailed Solution'}</p>
                               <p className="rk-body min-w-0 overflow-x-auto whitespace-pre-line">
-                                <RichMathText text={getBilingualText(q.solution.detailed, lang)} />
+                                <RichMathText text={getBilingualText(q?.solution?.detailed, lang)} />
                               </p>
                             </div>
 
                             <div className="pill-coral rounded-rk-sm p-3.5 space-y-1">
                               <p className="rk-caption font-bold">{lang === 'hi' ? 'सामान्य परीक्षा जाल' : 'Common Exam Trap'}</p>
                               <p className="rk-body font-medium min-w-0 overflow-x-auto">
-                                <RichMathText text={getBilingualText(q.solution.exam_trap, lang)} />
+                                <RichMathText text={getBilingualText(q?.solution?.exam_trap, lang)} />
                               </p>
                             </div>
                           </>

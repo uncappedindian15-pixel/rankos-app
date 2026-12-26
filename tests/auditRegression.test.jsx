@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { mapNoteRow, mapTestRow } from '../src/services/backend.js';
 import { filterDecksForAccess, mapDeckRow } from '../src/data/decks.js';
-import { isContentFree } from '../src/core/pass.js';
+import { isFreeTest } from '../src/core/testAccess.js';
 import { SculptedEmptyState } from '../src/design-system/primitives.jsx';
 import { SculptedEmptyState as UltraSculptedEmptyState } from '../src/ultra/motion.jsx';
 import { PassActivatedModal } from '../src/features/pass/PassActivatedModal.jsx';
@@ -35,15 +35,16 @@ describe('catalog row mapping keeps access metadata authoritative', () => {
     expect(note.sections).toEqual([{ title: 'Current section' }]);
   });
 
-  it('preserves an explicit legacy note flag when the relational flag is absent', () => {
+  it('fails closed when a relational note flag is absent instead of trusting JSON', () => {
     const note = mapNoteRow({
       id: 'note-legacy',
-      content_json: { is_free: true, chapter_number: 6 },
+      content_json: { is_free: true, isFree: true, is_published: true, chapter_number: 6 },
     });
-    expect(note.is_free).toBe(true);
+    expect(note.is_free).toBe(false);
+    expect(note.isFree).toBeUndefined();
   });
 
-  it('leaves an absent test flag available for starter inference', () => {
+  it('fails closed when a test flag is absent instead of using starter inference', () => {
     const test = mapTestRow({
       id: 'mock-1',
       category: 'Mock',
@@ -51,7 +52,7 @@ describe('catalog row mapping keeps access metadata authoritative', () => {
       title: 'Mock 1',
     });
     expect(test.is_free).toBeUndefined();
-    expect(isContentFree(test, { contentType: 'mock_full', mock_number: 1 })).toBe(true);
+    expect(isFreeTest(test)).toBe(false);
   });
 
   it('keeps an explicit false test flag authoritative over starter inference', () => {
@@ -62,19 +63,19 @@ describe('catalog row mapping keeps access metadata authoritative', () => {
       title: 'Mock 1',
       is_free: false,
     });
-    expect(isContentFree(test, { contentType: 'mock_full', mock_number: 1 })).toBe(false);
+    expect(isFreeTest(test)).toBe(false);
   });
 
-  it('leaves an absent deck flag available for deck-number starter inference', () => {
+  it('does not turn an absent deck flag into free starter access', () => {
     const deck = mapDeckRow({ id: 'deck-1', cards_json: [] });
-    expect(deck.is_free).toBeUndefined();
-    expect(isContentFree(deck, { contentType: 'deck', itemNumber: 1 })).toBe(true);
+    expect(deck.is_free).toBe(false);
+    expect(isFreeTest(deck)).toBe(false);
   });
 
   it('filters cached paid decks for free users but keeps them for Pass holders', () => {
     const decks = [
-      { id: 'free-deck', is_free: true, cards: [{ id: 'c1' }] },
-      { id: 'paid-deck', is_free: false, cards: [{ id: 'c2' }] },
+      { id: 'free-deck', is_free: true, is_published: true, cards: [{ id: 'c1' }] },
+      { id: 'paid-deck', is_free: false, isFree: true, is_published: true, cards: [{ id: 'c2' }] },
     ];
     expect(filterDecksForAccess(decks, 'free').map((deck) => deck.id)).toEqual(['free-deck']);
     expect(filterDecksForAccess(decks, 'pass').map((deck) => deck.id)).toEqual(['free-deck', 'paid-deck']);
@@ -82,19 +83,19 @@ describe('catalog row mapping keeps access metadata authoritative', () => {
 
   it('does not synthesize deck numbers or free access from row positions', () => {
     const decks = [
-      mapDeckRow({ id: 'deck-a', cards_json: [] }),
-      mapDeckRow({ id: 'deck-b', is_free: false, cards_json: [] }, 1),
-      mapDeckRow({ id: 'deck-c', cards_json: [] }, 2),
+      mapDeckRow({ id: 'deck-a', is_published: true, cards_json: [] }),
+      mapDeckRow({ id: 'deck-b', is_free: false, is_published: true, cards_json: [] }, 1),
+      mapDeckRow({ id: 'deck-c', is_published: true, cards_json: [] }, 2),
     ];
     expect(decks.every((deck) => deck.deck_number === undefined)).toBe(true);
     expect(filterDecksForAccess(decks, 'free')).toEqual([]);
   });
 
-  it('uses stable deck metadata instead of filtered positions', () => {
+  it('uses explicit deck flags instead of slugs or filtered positions', () => {
     const decks = [
-      mapDeckRow({ id: 'third', slug: 'deck-3', cards_json: [] }),
-      mapDeckRow({ id: 'first', slug: 'deck-1', cards_json: [] }),
-      mapDeckRow({ id: 'explicit-paid', slug: 'deck-1-paid', is_free: false, cards_json: [] }),
+      mapDeckRow({ id: 'third', slug: 'deck-3', is_free: false, is_published: true, cards_json: [] }),
+      mapDeckRow({ id: 'first', slug: 'deck-1', is_free: true, is_published: true, cards_json: [] }),
+      mapDeckRow({ id: 'unknown', slug: 'deck-2', is_published: true, cards_json: [] }),
     ];
     expect(filterDecksForAccess(decks, 'free').map((deck) => deck.id)).toEqual(['first']);
   });

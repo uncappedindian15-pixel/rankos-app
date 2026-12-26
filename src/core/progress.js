@@ -12,11 +12,38 @@ export function questionKey(testId, question) {
  */
 export function mergeAttempts(remote = [], local = []) {
   const remoteList = Array.isArray(remote) ? remote : [];
-  const ids = new Set(remoteList.flatMap((a) => [a?.id, a?.clientId]).filter(Boolean));
-  const sameSitting = (a, b) => a.testId === b.testId && Math.abs(Date.parse(a.date) - Date.parse(b.date)) < 60000;
-  const extra = (Array.isArray(local) ? local : []).filter(
-    (item) => item?.id && !ids.has(item.id) && !remoteList.some((r) => sameSitting(r, item))
+  const localList = Array.isArray(local) ? local : [];
+  const identities = (attempt) => [
+    attempt?.id,
+    attempt?.clientId,
+    attempt?.client_attempt_id,
+  ].filter(Boolean);
+  const hasClientIdentity = (attempt, isLocal = false) => Boolean(
+    attempt?.clientId || attempt?.client_attempt_id
+    || (isLocal && typeof attempt?.id === 'string' && attempt.id.startsWith('att_'))
   );
+  const sameSitting = (a, b) => {
+    const aTime = Date.parse(a?.date);
+    const bTime = Date.parse(b?.date);
+    return a?.testId === b?.testId
+      && Number.isFinite(aTime) && Number.isFinite(bTime)
+      && Math.abs(aTime - bTime) < 60000;
+  };
+  const extra = localList.filter((item) => {
+    if (!item?.id) return false;
+    const itemIds = new Set(identities(item));
+    const matchedIdentity = remoteList.some((remoteAttempt) => (
+      identities(remoteAttempt).some((key) => itemIds.has(key))
+    ));
+    if (matchedIdentity) return false;
+    // The timestamp fallback is only for legacy rows. Two attempts that both
+    // have distinct client ids are different sittings even when submitted in
+    // the same minute; a changed clock must not create a duplicate either.
+    return !remoteList.some((remoteAttempt) => {
+      if (hasClientIdentity(remoteAttempt) && hasClientIdentity(item, true)) return false;
+      return sameSitting(remoteAttempt, item);
+    });
+  });
   return [...remoteList, ...extra];
 }
 

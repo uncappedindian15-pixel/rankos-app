@@ -52,7 +52,11 @@ export function DeckStudio({ showToast, validExamIds = [] }) {
     try {
       let saved = 0;
       for (const deck of validation.data) {
-        const res = await saveDeck(deck);
+        const res = await saveDeck({
+          ...deck,
+          // Deploy is an explicit publish action; malformed/false flags stay draft.
+          is_published: deck.is_published === undefined ? true : deck.is_published === true,
+        });
         if (!res.ok) throw new Error(res.error || 'Save failed');
         saved += 1;
       }
@@ -107,7 +111,7 @@ export function DeckStudio({ showToast, validExamIds = [] }) {
           </button>
         </div>
         <p className="text-xs font-bold text-[var(--rk-muted)]">
-          One deck or a bulk array. Each card: front/back (string or {'{en, hi}'}). Starter decks 1–2 default to FREE; use <strong>is_free</strong> to override chapter access.
+          One deck or a bulk array. Each card: front/back (string or {'{en, hi}'}). Set <strong>is_free</strong> explicitly to make a deck free; missing flags stay paid.
         </p>
 
         <label
@@ -152,7 +156,7 @@ export function DeckStudio({ showToast, validExamIds = [] }) {
                 <p className="text-xs font-extrabold flex items-center gap-2 flex-wrap">
                   {d.title}
                   <span className="rk-chip-soft" style={{ minHeight: 24, fontSize: 12 }}>{d.exam_id}</span>
-                  <span className="rk-chip-soft" data-active={d.is_free === true ? 'true' : undefined} style={{ minHeight: 24, fontSize: 12 }}>{d.is_free ? 'FREE' : 'PRO'}</span>
+                  <span className="rk-chip-soft" data-active={d.is_free === true ? 'true' : undefined} style={{ minHeight: 24, fontSize: 12 }}>{d.is_free === true ? 'FREE' : 'PRO'}</span>
                 </p>
                 <p className="text-xs font-semibold text-[var(--rk-muted)]">{d.cards.length} cards · {d.category || 'formula'} · first: {typeof d.cards[0].front === 'string' ? d.cards[0].front : d.cards[0].front?.en}</p>
               </div>
@@ -186,16 +190,16 @@ export function DeckStudio({ showToast, validExamIds = [] }) {
                 <div className="flex-1 min-w-[160px]">
                   <p className="text-sm font-extrabold break-words">{deck.title}</p>
                   <p className="text-xs font-bold text-[var(--rk-muted)]">
-                    {deck.exam_id} · {deck.cards?.length || 0} cards · v{deck.version || 1}{deck.is_free ? ' · FREE' : ' · PRO'}
+                    {deck.exam_id} · {deck.cards?.length || 0} cards · v{deck.version || 1}{deck.is_free === true ? ' · FREE' : ' · PRO'}
                   </p>
                 </div>
                 <button
                   type="button"
-                  onClick={() => { void toggle(deck, 'published', deck.is_published === false); }}
-                  aria-pressed={deck.is_published !== false}
-                  className={`rk-focus-ring min-h-[44px] px-3 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 ${deck.is_published !== false ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
+                  onClick={() => { void toggle(deck, 'published', deck.is_published !== true); }}
+                  aria-pressed={deck.is_published === true}
+                  className={`rk-focus-ring min-h-[44px] px-3 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 ${deck.is_published === true ? 'rk-btn-primary' : 'rk-btn-secondary'}`}
                 >
-                  {deck.is_published !== false ? <Eye size={13} /> : <EyeOff size={13} />} {deck.is_published !== false ? 'Published' : 'Draft'}
+                  {deck.is_published === true ? <Eye size={13} /> : <EyeOff size={13} />} {deck.is_published === true ? 'Published' : 'Draft'}
                 </button>
                 <button
                   type="button"
@@ -203,7 +207,7 @@ export function DeckStudio({ showToast, validExamIds = [] }) {
                   aria-pressed={deck.is_free === true}
                   className="rk-btn-secondary rk-focus-ring min-h-[44px] px-3 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5"
                 >
-                  <Lock size={12} aria-hidden="true" /> {deck.is_free ? 'Free' : 'Pro'}
+                  <Lock size={12} aria-hidden="true" /> {deck.is_free === true ? 'Free' : 'Pro'}
                 </button>
                 {confirmDeleteId === deck.id ? (
                   <button

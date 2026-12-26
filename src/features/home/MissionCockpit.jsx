@@ -6,7 +6,7 @@ import {
   Award, ShieldCheck, Clock, SlidersHorizontal, Plus, X
 } from 'lucide-react';
 import { getExamById } from '../../core/exams.js';
-import { isContentFree } from '../../core/pass.js';
+import { isFreeTest } from '../../core/testAccess.js';
 import { getTestQuestionCount } from '../../core/marking.js';
 import { getChapterRegistryForExam, getRegistryChaptersTotal, matchItemToChapter } from '../../core/syllabi.js';
 import { RankosPrimeMetalCard } from '../../ultra/WarPrimitives.jsx';
@@ -27,7 +27,7 @@ const QUICK_TARGET_PRESETS = [
 ];
 
 function normalizeExamId(id) {
-  return String(id || 'aai-je-atc').trim().toLowerCase();
+  return String(id || '').trim().toLowerCase();
 }
 
 function getExamDisplayName(examId, targetExam) {
@@ -68,7 +68,7 @@ function getExamDateInfo(targetExam) {
 function findPrimaryStarterTest(examTests, { hasPass = false } = {}) {
   if (!Array.isArray(examTests)) return null;
   // Free sets first: a Set 1 is not free just because it is Set 1.
-  const free = examTests.filter((t) => isContentFree(t));
+  const free = examTests.filter((t) => isFreeTest(t));
   const primaryFree = free.find((t) => t.block_number === 1) || free[0];
   if (primaryFree) return primaryFree;
   // Without a Pass there is no honest free test to launch. Keep the CTA as

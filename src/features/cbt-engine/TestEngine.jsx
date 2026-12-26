@@ -28,6 +28,7 @@ import { StopwatchPill } from './StopwatchPill.jsx';
 import { localizeSubject } from '../../core/chapterHindi.js';
 import { questionKey } from '../../core/progress.js';
 import { getCacheWriteGeneration } from '../../services/cacheGeneration.js';
+import { clampResumeIndex, createAttemptId, recordOrEmpty, testDurationMinutes, timestampOr } from './sessionSafety.js';
 
 const RK_SPRINGS = {
   tap: { type: 'spring', stiffness: 520, damping: 32, mass: 0.6 },
@@ -98,7 +99,7 @@ export function TestEngineScreen({
   canPersist = null,
 }) {
   const { test, mode, resumeData, serverBacked = false } = session;
-  const questions = useMemo(() => test.questions || [], [test.questions]);
+  const questions = useMemo(() => (Array.isArray(test.questions) ? test.questions : []), [test.questions]);
   const marking = useMemo(() => getEffectiveMarking(test), [test]);
   const marksPositive = marking.positive;
   const marksNegative = marking.negative;
@@ -124,11 +125,15 @@ export function TestEngineScreen({
   const hasMultipleSections = subjectSections.length > 1;
   const [showStartBrief, setShowStartBrief] = useState(!resumeData);
   const [activeSection, setActiveSection] = useState('All');
-  const [currentIndex, setCurrentIndex] = useState(resumeData?.currentIndex || 0);
-  const [answers, setAnswers] = useState(resumeData?.answers || {});
-  const [visited, setVisited] = useState(resumeData?.visited || { [questions[0]?.id]: true });
-  const [marked, setMarked] = useState(resumeData?.marked || {});
-  const [questionTimes, setQuestionTimes] = useState(resumeData?.questionTimes || {});
+  const [currentIndex, setCurrentIndex] = useState(() => clampResumeIndex(resumeData?.currentIndex, questions.length));
+  const [answers, setAnswers] = useState(() => recordOrEmpty(resumeData?.answers));
+  const [visited, setVisited] = useState(() => (
+    Object.keys(recordOrEmpty(resumeData?.visited)).length > 0
+      ? recordOrEmpty(resumeData?.visited)
+      : { [questions[0]?.id]: true }
+  ));
+  const [marked, setMarked] = useState(() => recordOrEmpty(resumeData?.marked));
+  const [questionTimes, setQuestionTimes] = useState(() => recordOrEmpty(resumeData?.questionTimes));
   const [lang, setLang] = useState(contentLang === 'hi' ? 'hi' : 'en');
   const [fontScale, setFontScale] = useState(1);
 
@@ -137,7 +142,11 @@ export function TestEngineScreen({
   }, [contentLang]);
 
   // A resumed paper keeps its original deadline; if that has passed it submits at once.
-  const endTimeRef = useRef(resumeData?.endTimeMs || Date.now() + test.duration_minutes * 60 * 1000);
+  // Corrupt/old snapshots must not produce NaN timers or a paper that never expires.
+  const endTimeRef = useRef(timestampOr(
+    resumeData?.endTimeMs,
+    Date.now() + testDurationMinutes(test) * 60 * 1000,
+  ));
   const [showPaletteMobile, setShowPaletteMobile] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [showExitModal, setShowExitModal] = useState(false);
@@ -147,10 +156,13 @@ export function TestEngineScreen({
   const [slideDir, setSlideDir] = useState(1);
 
   const swipeStartRef = useRef(null);
-  const startTimeRef = useRef(resumeData?.startedAt || Date.now());
+  const startTimeRef = useRef(timestampOr(resumeData?.startedAt, Date.now()));
   const qEnteredAtRef = useRef(Date.now());
-  const lastQIdRef = useRef(questions[resumeData?.currentIndex || 0]?.id);
+  const lastQIdRef = useRef(questions[clampResumeIndex(resumeData?.currentIndex, questions.length)]?.id);
   const submittedRef = useRef(false);
+  const submitInFlightRef = useRef(false);
+  const submitBlockedRef = useRef(false);
+  const attemptIdRef = useRef(resumeData?.attemptId || null);
   const persistenceGenerationRef = useRef(getCacheWriteGeneration());
   const canPersistRef = useRef(canPersist);
   canPersistRef.current = canPersist;
@@ -184,7 +196,7 @@ export function TestEngineScreen({
     startTimeRef.current = now;
     qEnteredAtRef.current = now;
     if (mode === 'timed') {
-      endTimeRef.current = now + test.duration_minutes * 60 * 1000; // ExamClock re-syncs from this ref
+      endTimeRef.current = now + testDurationMinutes(test) * 60 * 1000; // ExamClock re-syncs from this ref
     }
     setShowStartBrief(false);
   };
@@ -288,9 +300,12 @@ export function TestEngineScreen({
       const liveSeconds = Math.max(0, Math.round((Date.now() - qEnteredAtRef.current) / 1000));
       nextQuestionTimes[currentQ.id] = (nextQuestionTimes[currentQ.id] || 0) + liveSeconds;
     }
+    if (!attemptIdRef.current) attemptIdRef.current = createAttemptId(test);
     return {
+      attemptId: attemptIdRef.current,
       testId: test.id,
       testTitle: test.title,
+      examId: test.exam_id || test.examId || null,
       mode,
       currentIndex,
       answers,
@@ -300,20 +315,23 @@ export function TestEngineScreen({
       endTimeMs: mode === 'timed' ? endTimeRef.current : null,
       startedAt: startTimeRef.current
     };
-  }, [answers, currentIndex, currentQ, marked, mode, questionTimes, showStartBrief, test.id, test.title, visited]);
+  }, [answers, currentIndex, currentQ, marked, mode, questionTimes, showStartBrief, test, visited]);
 
   const persistActiveSnapshotNow = useCallback(() => {
     if (!persistenceAllowed()) return null;
     const snapshot = buildActiveSnapshot();
     if (!persistenceAllowed()) return null;
+    let localSaved = false;
     try {
       window.localStorage.setItem(ACTIVE_TEST_KEY, JSON.stringify(snapshot));
+      localSaved = true;
     } catch {
       // IndexedDB remains the recovery path when localStorage is unavailable.
     }
-    activeSaveRef.current = Promise.resolve(
-      offlineCache.saveActiveTest(snapshot, persistenceGenerationRef.current),
-    ).catch(() => false);
+    activeSaveRef.current = Promise.resolve()
+      .then(() => offlineCache.saveActiveTest(snapshot, persistenceGenerationRef.current))
+      .then((saved) => Boolean(saved || localSaved))
+      .catch(() => localSaved);
     return snapshot;
   }, [buildActiveSnapshot, persistenceAllowed]);
 
@@ -324,11 +342,11 @@ export function TestEngineScreen({
     }
     const snapshot = persistActiveSnapshotNow();
     if (!snapshot) {
-      onExit();
+      showToast?.('Could not save this paper. Stay here and try again.', 'error');
       return;
     }
     setShowExitModal(true);
-  }, [onExit, persistActiveSnapshotNow, showStartBrief]);
+  }, [onExit, persistActiveSnapshotNow, showStartBrief, showToast]);
 
   const requestSubmit = useCallback(() => {
     setShowSubmitModal(true);
@@ -383,31 +401,19 @@ export function TestEngineScreen({
     persistActiveSnapshotNow();
   }, [persistActiveSnapshotNow, showStartBrief]);
 
-  const finalizeSubmit = useCallback(() => {
-    if (submittedRef.current) return;
-    submittedRef.current = true;
+  const finalizeSubmit = useCallback(async (force = false) => {
+    if (submittedRef.current || submitInFlightRef.current) return false;
+    if (submitBlockedRef.current && !force) return false;
+    submitInFlightRef.current = true;
+    submitBlockedRef.current = false;
     const now = Date.now();
     const finalQTimes = { ...questionTimes };
     if (currentQ) {
       finalQTimes[currentQ.id] = (finalQTimes[currentQ.id] || 0) + Math.max(1, Math.round((now - qEnteredAtRef.current) / 1000));
     }
-    if (serverBacked) {
-      // Keep the recovery snapshot until the server confirms grading. A transient
-      // network failure must not erase a timed paper that can still be retried after reload.
-      onSubmit({
-        __serverSubmit: true,
-        attemptId: `att_${Date.now()}`,
-        testId: test.id,
-        responses: answers,
-        perQuestionSeconds: finalQTimes,
-        tabSwitchCount: tabSwitchCountRef.current
-      });
-      return;
-    }
-    offlineCache.clearActiveTest();
-    try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
+    if (!attemptIdRef.current) attemptIdRef.current = createAttemptId(test);
     const wallSec = Math.max(1, Math.round((now - startTimeRef.current) / 1000));
-    const elapsedSec = mode === 'timed' ? Math.min(wallSec, test.duration_minutes * 60) : wallSec;
+    const elapsedSec = mode === 'timed' ? Math.min(wallSec, testDurationMinutes(test) * 60) : wallSec;
     let correct = 0;
     let wrong = 0;
     let skipped = 0;
@@ -427,7 +433,7 @@ export function TestEngineScreen({
     const scorePct = maxScore > 0 ? Math.max(0, Math.round((rawScore / maxScore) * 100)) : 0;
 
     const fallbackAttempt = {
-      id: `att_${Date.now()}`,
+      id: attemptIdRef.current,
       testId: test.id,
       examId: test.exam_id,
       subject: test.subject || 'General',
@@ -454,8 +460,41 @@ export function TestEngineScreen({
         .filter(Boolean))],
       markedQuestions: Object.keys(marked).filter((id) => marked[id])
     };
-    onSubmit(fallbackAttempt);
-  }, [answers, currentQ, marked, marksNegative, marksPositive, mistakes, mode, onSubmit, questionTimes, questions, serverBacked, test]);
+    const snapshot = persistActiveSnapshotNow();
+    try {
+      const result = await onSubmit(serverBacked ? {
+        ...fallbackAttempt,
+        __serverSubmit: true,
+        responses: answers,
+        perQuestionSeconds: finalQTimes,
+        tabSwitchCount: tabSwitchCountRef.current,
+      } : fallbackAttempt);
+      // Undefined is not confirmation: the app must explicitly report a
+      // successful local/cloud transaction before recovery data is cleared.
+      if (result !== true && result?.ok !== true) throw new Error('Submission not confirmed');
+      submittedRef.current = true;
+      if (persistenceAllowed()) {
+        const clearGeneration = persistenceGenerationRef.current;
+        await Promise.resolve()
+          .then(() => offlineCache.clearActiveTest(clearGeneration, persistenceAllowed))
+          .catch(() => false);
+        if (persistenceAllowed()) {
+          try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
+        }
+      }
+      return true;
+    } catch {
+      // Keep both the in-memory session and the last recoverable snapshot.
+      // A manual retry uses the same attempt id for idempotent cloud writes.
+      submittedRef.current = false;
+      submitBlockedRef.current = true;
+      if (snapshot) persistActiveSnapshotNow();
+      showToast?.('Could not confirm your result. Your progress was not cleared — retry Submit & Score.', 'error');
+      return false;
+    } finally {
+      submitInFlightRef.current = false;
+    }
+  }, [answers, currentQ, marked, marksNegative, marksPositive, mistakes, mode, onSubmit, persistActiveSnapshotNow, persistenceAllowed, questionTimes, questions, serverBacked, showToast, test]);
 
 
   useEffect(() => {
@@ -1126,7 +1165,7 @@ export function TestEngineScreen({
                 </div>
                 <div className="rk-surface-sunken p-3.5">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)]">Duration</p>
-                  <p className="font-mono-num text-sm font-extrabold text-[var(--rk-ink)] mt-1">{mode === 'timed' ? `${test.duration_minutes} mins` : 'Untimed'}</p>
+                  <p className="font-mono-num text-sm font-extrabold text-[var(--rk-ink)] mt-1">{mode === 'timed' ? `${testDurationMinutes(test)} mins` : 'Untimed'}</p>
                 </div>
               </div>
 
@@ -1323,7 +1362,7 @@ export function TestEngineScreen({
 
             <div className="flex justify-end gap-2.5 pt-1">
               <button type="button" onClick={() => setShowSubmitModal(false)} className="rk-btn-secondary min-h-[46px] px-4 rk-caption font-bold">Resume Paper</button>
-              <button type="button" onClick={() => { playSuccess(); finalizeSubmit(); }} className="rk-btn-primary min-h-[46px] px-5 rk-body font-bold">Submit &amp; Score</button>
+              <button type="button" onClick={() => { playSuccess(); void finalizeSubmit(true); }} className="rk-btn-primary min-h-[46px] px-5 rk-body font-bold">Submit &amp; Score</button>
             </div>
           </div>
         </div>
@@ -1345,12 +1384,14 @@ export function TestEngineScreen({
                 onClick={async () => {
                   const snapshot = persistActiveSnapshotNow();
                   if (!snapshot) {
-                    setShowExitModal(false);
-                    onExit();
+                    showToast?.('Could not save this paper. Stay here and try again.', 'error');
                     return;
                   }
-                  await activeSaveRef.current;
-                  if (!persistenceAllowed()) return;
+                  const saved = await activeSaveRef.current;
+                  if (!saved || !persistenceAllowed()) {
+                    showToast?.('Could not save this paper. Your progress was not cleared.', 'error');
+                    return;
+                  }
                   setShowExitModal(false);
                   onSaveExit?.(snapshot);
                   if (!onSaveExit) onExit(snapshot);

@@ -4,7 +4,7 @@ import { isContentFree } from './pass.js';
 export function findWeakDrillTests(
   tests,
   subject,
-  isUnlocked = () => true,
+  isUnlocked = () => false,
   examId = null,
   contextForTest = () => ({}),
 ) {
@@ -40,7 +40,7 @@ export async function buildWeakDrill({
   tests = [],
   subject,
   examId,
-  isUnlocked = () => true,
+  isUnlocked = () => false,
   isFree = (test, context) => isContentFree(test, context),
   contextForTest = () => ({}),
   loadQuestions = async (test) => (Array.isArray(test.questions) ? test.questions : []),
@@ -54,8 +54,11 @@ export async function buildWeakDrill({
   const matches = findWeakDrillTests(tests, subject, isUnlocked, examId, contextFor);
   const questions = [];
   const contributingTests = new Set();
+  const sourceKeys = new Set();
 
   for (const test of matches) {
+    // A source row without a stable id cannot produce a verifiable manifest.
+    if (!test || String(test.id ?? '').trim() === '') continue;
     let loaded;
     try {
       loaded = await loadQuestions(test);
@@ -70,8 +73,18 @@ export async function buildWeakDrill({
     for (const question of loaded) {
       if (questions.length >= 10) break;
       if (!question || typeof question !== 'object') continue;
-      const sourceKey = `${test.id || 'test'}__${question.id ?? questions.length}`;
-      questions.push({ ...question, id: sourceKey, sourceKey });
+      const sourceQuestionId = String(question.id ?? '').trim();
+      if (!sourceQuestionId) continue;
+      const sourceKey = `${test.id}__${sourceQuestionId}`;
+      if (sourceKeys.has(sourceKey)) continue;
+      sourceKeys.add(sourceKey);
+      questions.push({
+        ...question,
+        id: sourceKey,
+        sourceKey,
+        sourceTestId: test.id,
+        sourceQuestionId,
+      });
       contributingTests.add(test);
     }
     if (questions.length >= 10) break;
@@ -80,6 +93,8 @@ export async function buildWeakDrill({
   if (questions.length === 0) return null;
   return {
     id: `weak-drill-${now}`,
+    isSynthetic: true,
+    is_published: true,
     exam_id: examId || matches[0]?.exam_id || null,
     category: 'PYQ',
     title: `Weak Focus Drill: ${subject}`,
@@ -97,6 +112,15 @@ export async function buildWeakDrill({
         return false;
       }
     }),
+    // Metadata lets start/resume revalidate every contributing source row.
+    // The question payload itself remains namespaced inside this drill.
+    source_tests: Array.from(contributingTests).map((test) => ({
+      id: test.id,
+      exam_id: test.exam_id,
+      is_free: test.is_free,
+      is_published: test.is_published === true,
+      version: test.version ?? 1,
+    })),
     duration_minutes: Math.max(5, questions.length * 2),
     marks_positive: 2,
     marks_negative: 0,

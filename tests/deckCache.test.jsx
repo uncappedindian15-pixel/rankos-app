@@ -93,7 +93,7 @@ describe('deck payload cache access boundaries', () => {
     h.cache.set(key, {
       version: 'v3',
       cachedAt: Date.now(),
-      data: [{ ...paidDeck, cards: paidDeck.cards_json, deck_number: 2 }],
+      data: [{ ...paidDeck, isFree: true, cards: paidDeck.cards_json, deck_number: 2 }],
     });
     h.rows = [freeDeck];
 

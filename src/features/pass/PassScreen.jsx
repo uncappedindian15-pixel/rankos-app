@@ -25,9 +25,10 @@ const HIGHLIGHTS = [
 ];
 
 const FREE_ROWS = [
-  'Chapter-Wise Mocks · Ch 1–5 Set 1 free',
-  '1 Full Mock & 1 PYQ paper',
-  'Starter Notes & Flashcards',
+  'Papers & chapter drills marked Free',
+  'Solutions & analytics for every completed attempt',
+  'Complete Mistake Vault',
+  'Notes & flashcards marked Free',
 ];
 
 const PRO_ROWS = [
@@ -655,7 +656,7 @@ export function PassScreen({
           ))}
           <p className="text-xs text-[var(--rk-muted)] flex items-center gap-2 opacity-70">
             <Lock size={12} className="shrink-0" />
-            <span>Chapters 6+ &amp; Sets 2–5 locked</span>
+            <span>Remaining paid content requires Pass</span>
           </p>
         </article>
 

@@ -196,14 +196,9 @@ export function validateSingleTestObject(obj, validExamIds) {
     if (chapter) normalized.chapter_number = subject.chapters.findIndex((entry) => entry.slug === chapter.slug) + 1;
   }
   normalized.is_free_override = hasAccessOverride;
-  if (normalized.is_free === undefined) {
-    const itemNumber = Number(normalized.mock_number || normalized.paper_number || normalized.pyq_number) || Number(String(normalized.title || normalized.id || '').match(/(?:mock|paper|pyq)[-_ #]*(\d+)/i)?.[1]) || null;
-    normalized.is_free = derivedType === 'block'
-      ? Number(normalized.block_number) === 1 && Number(normalized.chapter_number || normalized.chapter_index + 1) <= 5
-      : derivedType.startsWith('pyq')
-        ? normalized.starter_paper === true || itemNumber === 1
-        : derivedType === 'mock_full' ? itemNumber === 1 : false;
-  }
+  // Access is an explicit owner designation. Numbers, titles, starter flags,
+  // and chapter positions are routing metadata only and never grant free access.
+  if (normalized.is_free === undefined) normalized.is_free = false;
   const defaultScheme = getMarkingScheme(normalized.exam_id, normalized.paper, normalized.subject) || { positive: 1, negative: 0 };
   if (normalized.marks_positive === undefined || normalized.marks_positive === null) normalized.marks_positive = defaultScheme.positive;
   if (normalized.marks_negative === undefined || normalized.marks_negative === null) normalized.marks_negative = defaultScheme.negative;
@@ -328,7 +323,7 @@ export function expandChapterBundleToTests(bundleObj, validExamIds) {
       block_number: s.setNum,
       chapter_number: chapterNumber,
       content_type: category === 'PYQ' ? (bundleObj.pyq_type === 'subject_wise' ? 'pyq_subject' : 'pyq_full') : (mockType === 'full' ? 'mock_full' : 'block'),
-      is_free: typeof s.is_free === 'boolean' ? s.is_free : (typeof bundleObj.is_free === 'boolean' ? bundleObj.is_free : (category === 'Mock' && mockType !== 'full' ? chapterNumber !== null && chapterNumber <= 5 && s.setNum === 1 : false)),
+      is_free: typeof s.is_free === 'boolean' ? s.is_free : (typeof bundleObj.is_free === 'boolean' ? bundleObj.is_free : false),
       is_free_override: typeof s.is_free === 'boolean' || typeof bundleObj.is_free === 'boolean',
       year,
       duration_minutes: s.duration_minutes,
@@ -454,7 +449,7 @@ function normalizeBulkNoteRecord(record, parent, index) {
     chapter_number: chapterNumber,
     content_type: 'note',
     estimated_read_mins: Number(record.estimated_read_mins || record.estimatedReadMins) || 5,
-    is_free: typeof record.is_free === 'boolean' ? record.is_free : chapterNumber <= 5,
+    is_free: typeof record.is_free === 'boolean' ? record.is_free : false,
     sections,
   };
 }

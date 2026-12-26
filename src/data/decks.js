@@ -11,10 +11,17 @@
  */
 import { getSupabase } from '../lib/supabase.ts';
 import { idbGet, idbSet, idbDel } from '../lib/idbCache.ts';
-import { isContentFree, optionalFreeFlag } from '../core/pass.js';
+import { optionalFreeFlag } from '../core/pass.js';
 import { getCacheWriteGeneration } from '../services/cacheGeneration.js';
 
 const PROGRESS_KEY = 'rankvolt_flash_progress_v1';
+
+function progressStorageKey(accountKey = '') {
+  const account = String(accountKey || '').replace(/[^a-zA-Z0-9_-]/g, '_');
+  // Authenticated progress is namespaced by identity. The unscoped key remains
+  // only for a genuinely logged-out local session and is cleared on auth changes.
+  return account ? `${PROGRESS_KEY}:${account}` : PROGRESS_KEY;
+}
 // v3: empty lists are never cached, stale lists are refetched, and cache keys
 // are separated by free/Pass access so one student's tier cannot populate another's.
 const DECK_CACHE_VERSION = 'v3';
@@ -38,11 +45,9 @@ function usableDeckCache(cached) {
 }
 
 function normalizeDeckAccessKey(accessKey) {
-  // Only an explicit elevated tier may receive paid card bodies. Unknown or
-  // malformed values must fail closed to the free tier.
-  return ['pass', 'owner', 'beta', 'free_beta'].includes(String(accessKey || '').toLowerCase())
-    ? 'pass'
-    : 'free';
+  // This is only a cache/network hint, never proof of entitlement. Legacy beta
+  // and owner labels are deliberately not accepted as paid-access evidence.
+  return String(accessKey || '').toLowerCase() === 'pass' ? 'pass' : 'free';
 }
 
 function deckCacheKey(examId, accessKey = 'free', accountKey = '') {
@@ -52,19 +57,34 @@ function deckCacheKey(examId, accessKey = 'free', accountKey = '') {
 }
 
 /** Apply the student-facing access rule to both network and cached decks. */
+function explicitlyFreeDeck(deck) {
+  if (!deck || deck.is_published !== true) return false;
+  if (typeof deck.is_free === 'boolean') return deck.is_free;
+  // A normalized frontend alias is valid only when the canonical flag is
+  // absent. Null/unknown database metadata must fail closed, not inherit it.
+  return deck.is_free === undefined && deck.isFree === true;
+}
+
+function explicitlyFreeOfflineDeck(deck) {
+  // Never reuse a stale paid body because an old cache contains only a derived
+  // alias or lacks an explicit publication flag.
+  return deck?.is_published === true && deck?.is_free === true;
+}
+
 export function filterDecksForAccess(decks, accessKey = 'free') {
-  const list = (Array.isArray(decks) ? decks : []).filter((deck) => deck?.is_published !== false);
+  const list = (Array.isArray(decks) ? decks : []).filter((deck) => deck?.is_published === true);
   if (normalizeDeckAccessKey(accessKey) === 'pass') return list;
-  return list.filter((deck) => {
-    // Never invent a deck number from a filtered array position. Legacy rows
-    // use an explicit number or their slug/title; unknown numbering fails closed.
-    const deckNumber = deck.deck_number || deck.deckNumber || null;
-    const accessCtx = {
-      contentType: 'deck', content_type: 'deck',
-      ...(deckNumber ? { itemNumber: deckNumber, deck_number: deckNumber } : {}),
-    };
-    return isContentFree(deck, accessCtx);
-  });
+  // A missing flag is not proof of free access; in particular, legacy deck
+  // numbering or the filtered array position must never unlock a card body.
+  return list.filter(explicitlyFreeDeck);
+}
+
+// Only explicit free rows may persist card bodies. Paid rows can have fresh
+// network payloads for the current render, but never become offline entitlement.
+function offlineDecks(decks) {
+  return (Array.isArray(decks) ? decks : [])
+    .filter(explicitlyFreeOfflineDeck)
+    .map((deck) => ({ ...deck, cards: Array.isArray(deck.cards) ? deck.cards : [] }));
 }
 
 export function mapDeckRow(row) {
@@ -82,9 +102,9 @@ export function mapDeckRow(row) {
     // The live table has no deck_number column. Preserve it only when a caller
     // supplies it; never derive access from a post-RLS array index.
     ...(deckNumber ? { deck_number: deckNumber } : {}),
-    // Absent metadata must not disable slug/title starter inference.
-    is_free: typeof row.is_free === 'boolean' ? row.is_free : undefined,
-    is_published: row.is_published !== false,
+    // Missing metadata must fail closed; do not infer free access from a slug.
+    is_free: typeof row.is_free === 'boolean' ? row.is_free : false,
+    is_published: row.is_published === true,
     version: row.version ?? 1,
   };
 }
@@ -99,7 +119,7 @@ export async function fetchDecks(examId, accessKey = 'free', accountKey = '') {
   try {
     cachedDecks = usableDeckCache(await idbGet(key, writeGeneration, canCommit));
     if (!canCommit()) return [];
-    if (cachedDecks && filterDecksForAccess(cachedDecks, accessKey).length === 0) {
+    if (cachedDecks && !cachedDecks.some(explicitlyFreeOfflineDeck)) {
       await idbDel(key, writeGeneration);
       if (!canCommit()) return [];
       cachedDecks = null;
@@ -109,7 +129,9 @@ export async function fetchDecks(examId, accessKey = 'free', accountKey = '') {
   }
   const client = getSupabase();
   if (!client) {
-    return cachedDecks ? filterDecksForAccess(cachedDecks, accessKey) : [];
+    // Offline cache can expose explicitly free card bodies only. Paid and
+    // unknown-flag rows are omitted rather than rendered with a stale cache.
+    return offlineDecks(cachedDecks);
   }
 
   try {
@@ -127,19 +149,24 @@ export async function fetchDecks(examId, accessKey = 'free', accountKey = '') {
       if (examId) query = query.eq('exam_id', examId);
       const { data, error } = await query.range(from, from + DECK_PAGE_SIZE - 1);
       if (!canCommit()) return [];
-      if (error) return cachedDecks ? filterDecksForAccess(cachedDecks, accessKey) : [];
+      if (error) return offlineDecks(cachedDecks);
       rowsAll.push(...(data || []));
       if (!data || data.length < DECK_PAGE_SIZE || rowsAll.length >= DECK_MAX_ROWS) break;
     }
 
     const metadataDecks = rowsAll.map(mapDeckRow);
     const accessibleDecks = filterDecksForAccess(metadataDecks, accessKey);
-    const cachedById = new Map((cachedDecks || []).map((deck) => [deck.id, deck]));
+    const cachedById = new Map((cachedDecks || [])
+      .filter(explicitlyFreeOfflineDeck)
+      .map((deck) => [deck.id, deck]));
     const cardsById = new Map();
+    const elevated = normalizeDeckAccessKey(accessKey) === 'pass';
     const payloadIds = accessibleDecks.filter((deck) => {
       const cached = cachedById.get(deck.id);
-      return !cached
-        || String(cached.version ?? 1) !== String(deck.version ?? 1)
+      // An elevated cache was written under an earlier Pass state. It can only
+      // be reused for explicitly free rows; otherwise require the server.
+      if (!cached || elevated && !explicitlyFreeDeck(deck)) return true;
+      return String(cached.version ?? 1) !== String(deck.version ?? 1)
         || cached.is_free !== deck.is_free
         || cached.is_published !== deck.is_published
         || !Array.isArray(cached.cards);
@@ -170,7 +197,7 @@ export async function fetchDecks(examId, accessKey = 'free', accountKey = '') {
     const payloadIdSet = new Set(payloadIds);
     const decks = accessibleDecks.map((deck) => {
       const cached = cachedById.get(deck.id);
-      const reuseCached = cached && !payloadIdSet.has(deck.id);
+      const reuseCached = cached && explicitlyFreeOfflineDeck(deck) && !payloadIdSet.has(deck.id);
       return {
         ...deck,
         cards: reuseCached ? cached.cards : (cardsById.get(deck.id) || []),
@@ -178,8 +205,9 @@ export async function fetchDecks(examId, accessKey = 'free', accountKey = '') {
     });
     if (!canCommit()) return [];
     try {
-      if (decks.length > 0) {
-        await idbSet(key, DECK_CACHE_VERSION, decks, writeGeneration);
+      const cacheableDecks = decks.filter(explicitlyFreeOfflineDeck);
+      if (cacheableDecks.length > 0) {
+        await idbSet(key, DECK_CACHE_VERSION, cacheableDecks, writeGeneration);
       } else {
         // Do not leave an older non-empty cache behind after a successful
         // empty response (including a free user with only paid decks).
@@ -190,7 +218,7 @@ export async function fetchDecks(examId, accessKey = 'free', accountKey = '') {
     }
     return canCommit() ? decks : [];
   } catch {
-    return canCommit() && cachedDecks ? filterDecksForAccess(cachedDecks, accessKey) : [];
+    return canCommit() ? offlineDecks(cachedDecks) : [];
   }
 }
 
@@ -198,21 +226,30 @@ export async function fetchDecks(examId, accessKey = 'free', accountKey = '') {
 // Local mastery progress (server table sync arrives Phase 3)
 // ---------------------------------------------------------------------------
 
-export function loadFlashProgress() {
+export function loadFlashProgress(accountKey = '') {
   try {
-    const raw = window.localStorage.getItem(PROGRESS_KEY);
+    const raw = window.localStorage.getItem(progressStorageKey(accountKey));
     const parsed = raw ? JSON.parse(raw) : {};
-    return parsed && typeof parsed === 'object' ? parsed : {};
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
   } catch {
     return {};
   }
 }
 
-export function saveFlashProgress(progress) {
+export function saveFlashProgress(progress, accountKey = '') {
   try {
-    window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress || {}));
+    window.localStorage.setItem(progressStorageKey(accountKey), JSON.stringify(progress || {}));
   } catch {
     // storage blocked — progress stays in-memory for the session
+  }
+}
+
+/** Remove only the current identity's local mirror (used during account cleanup). */
+export function clearFlashProgress(accountKey = '') {
+  try {
+    window.localStorage.removeItem(progressStorageKey(accountKey));
+  } catch {
+    // storage may be unavailable
   }
 }
 
@@ -235,9 +272,11 @@ function deckToRow(deck, { bumpVersion = false } = {}) {
     title: deck.title,
     subject: deck.subject || null,
     category: ['formula', 'vocab', 'gk'].includes(deck.category) ? deck.category : 'formula',
-    cards_json: Array.isArray(deck.cards) ? deck.cards : [],
+    cards_json: Array.isArray(deck.cards)
+      ? deck.cards
+      : (Array.isArray(deck.cards_json) ? deck.cards_json : []),
     ...optionalFreeFlag(deck.is_free),
-    is_published: deck.is_published !== false,
+    is_published: deck.is_published === true,
     ...(bumpVersion ? { version: (Number(deck.version) || 1) + 1 } : {}),
   };
 }
@@ -249,11 +288,19 @@ export async function saveDeck(deck) {
   try {
     const { data: existing } = await client
       .from('flashcard_decks')
-      .select('id,version')
+      .select('id,version,is_published,cards_json')
       .eq('exam_id', deck.exam_id)
       .eq('slug', deck.slug)
       .maybeSingle();
     const row = deckToRow({ ...deck, version: existing?.version }, { bumpVersion: Boolean(existing) });
+    if (typeof deck.is_published !== 'boolean' && existing) {
+      row.is_published = existing.is_published === true;
+    }
+    // A publish/free toggle often has metadata only. Keep the stored card
+    // payload instead of replacing it with deckToRow's empty default.
+    if (existing && !Array.isArray(deck.cards) && !Array.isArray(deck.cards_json)) {
+      row.cards_json = Array.isArray(existing.cards_json) ? existing.cards_json : [];
+    }
     const { error } = existing
       ? await client.from('flashcard_decks').update(row).eq('id', existing.id)
       : await client.from('flashcard_decks').insert(row);
@@ -319,7 +366,10 @@ export async function syncDeckProgress(input, index, status) {
   let state = status;
   if (input && typeof input === 'object' && ('deckId' in input || 'cardId' in input)) {
     deckId = input.deckId;
-    key = input.cardId;
+    // The cloud primary key is (user_id, deck_id, card_key), so card ids such
+    // as c05 are already unique within a deck. Keep the existing cloud format;
+    // the browser-only map uses cardKey(deckId, cardId) to separate decks.
+    key = input.cardKey || input.cardId;
     state = input.status;
   } else {
     deckId = input?.id;
@@ -328,15 +378,25 @@ export async function syncDeckProgress(input, index, status) {
   // Tri-state: true = synced, false = write FAILED (caller rolls back
   // optimistic local progress), null = skipped (guest / no client —
   // local progress stands, no rollback).
-  if (!deckId || !key || !state) return null;
+  if (!deckId || !key || !['got_it', 'again', 'known'].includes(state)) return null;
   const client = getSupabase();
   if (!client) return null;
   try {
     const { data: sessionData } = await client.auth.getSession();
     const uid = sessionData?.session?.user?.id;
     if (!uid) return null;
+    // If the identity changed while this write was in flight, do not let the
+    // old screen write into the new account's progress table.
+    if (input?.accountKey && uid !== input.accountKey) return null;
     const { error } = await client.from('flashcard_progress').upsert(
-      { user_id: uid, deck_id: deckId, card_key: String(key), status: state },
+      {
+        user_id: uid,
+        deck_id: deckId,
+        card_key: String(key),
+        // The live CHECK constraint allows known/again, not the browser's
+        // got_it label. Keep got_it locally and persist its cloud equivalent.
+        status: state === 'got_it' ? 'known' : state,
+      },
       { onConflict: 'user_id,deck_id,card_key' }
     );
     return !error;

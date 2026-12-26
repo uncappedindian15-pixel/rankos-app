@@ -21,8 +21,8 @@ import {
 } from 'lucide-react';
 import { logger } from '../../lib/logger.js';
 import { EXAMS } from '../../core/exams.js';
-import { getChapterRegistryForExam, matchItemToChapter } from '../../core/syllabi.js';
-import { isContentFree } from '../../core/pass.js';
+import { getChapterRegistryForExam } from '../../core/syllabi.js';
+import { canStartTest, isFreeTest } from '../../core/testAccess.js';
 import { getMockType, isSubjectWisePyq } from '../../core/examHelpers.js';
 import { getTestQuestionCount, getMarkingScheme } from '../../core/marking.js';
 import { localizeSubject, localizeChapter } from '../../core/chapterHindi.js';
@@ -409,20 +409,8 @@ function normalizeSubjectKey(name) {
   return String(name || 'General').trim().toLowerCase();
 }
 
-function isTestUnlockedForStudent(test, { hasPass, passSettings, registry }) {
-  if (hasPass || passSettings?.mode === 'free_beta') return true;
-  if (test?.is_free === true || test?.isFree === true) return true;
-  let chapterNumber = null;
-  if (registry && Array.isArray(registry.subjects)) {
-    const subj = registry.subjects.find(
-      (s) => normalizeSubjectKey(s.name) === normalizeSubjectKey(test.subject || test.topic)
-    );
-    if (subj && Array.isArray(subj.chapters)) {
-      const idx = subj.chapters.findIndex((ch) => matchItemToChapter(test, ch));
-      if (idx >= 0) chapterNumber = idx + 1;
-    }
-  }
-  return isContentFree(test, { chapterNumber });
+function isTestUnlockedForStudent(test, { hasPass }) {
+  return canStartTest(test, { hasPass, publishedTests: [test] });
 }
 
 const TIME_PRESETS = [10, 15, 20, 30, 45, 60];
@@ -528,7 +516,7 @@ export function CustomTestBuilder({
         const matchedReg = regSubjects.find((s) => normalizeSubjectKey(s.name) === normalizeSubjectKey(rawSubj));
         const subjectName = matchedReg ? matchedReg.name : rawSubj;
         const entry = ensureEntry(subjectName);
-        const unlocked = isTestUnlockedForStudent(test, { hasPass, passSettings, registry });
+        const unlocked = isTestUnlockedForStudent(test, { hasPass });
         if (unlocked) {
           entry.unlockedTests.push(test);
           const chName = test.chapter || test.topic || 'General Blocks';
@@ -578,7 +566,7 @@ export function CustomTestBuilder({
         lockedCount,
       };
     });
-  }, [registry, hasLiveBlocks, examTests, hasPass, passSettings, starterModeActive, selectedChaptersBySubject]);
+  }, [registry, hasLiveBlocks, examTests, hasPass, starterModeActive, selectedChaptersBySubject]);
 
   // Reset selections cleanly when switching exam or toggling starter bank
   useEffect(() => {
@@ -684,6 +672,8 @@ export function CustomTestBuilder({
     try {
       const assembled = [];
       const pickedSubjectNames = [];
+      const sourceByQuestionKey = new Map();
+      const sourceTests = new Map();
 
       if (starterModeActive) {
         subjectCatalog.forEach((subj) => {
@@ -743,15 +733,25 @@ export function CustomTestBuilder({
               ? t.questions
               : (fetchedMap.get(t.id) || []);
             rawQs.forEach((q, idx) => {
+              const sourceTestId = String(t.id ?? '').trim();
+              const sourceQuestionId = String(q?.id ?? '').trim();
+              // Database-backed drills need the original row/question identity;
+              // never invent an id that the verified completion RPC cannot find.
+              if (!sourceTestId || !sourceQuestionId) return;
               const promptKey = typeof q?.question === 'string'
                 ? q.question.trim().toLowerCase()
                 : String(q?.question?.en || q?.text?.en || q?.id || `${t.id}-${idx}`).trim().toLowerCase();
               if (seenPromptKeys.has(promptKey)) return;
               seenPromptKeys.add(promptKey);
+              const sourceKey = `${sourceTestId}__${sourceQuestionId}`;
+              if (sourceByQuestionKey.has(sourceKey)) return;
+              sourceByQuestionKey.set(sourceKey, t);
               subjectPool.push({
                 ...q,
-                id: `${t.id}__${q.id || `q${idx + 1}`}`,
-                sourceKey: `${t.id}__${q.id || `q${idx + 1}`}`,
+                id: sourceKey,
+                sourceKey,
+                sourceTestId,
+                sourceQuestionId,
                 subject: subj.name,
                 chapter: t.chapter || t.topic || q.chapter || '',
               });
@@ -760,6 +760,10 @@ export function CustomTestBuilder({
 
           const chosen = shuffleArray(subjectPool).slice(0, want);
           if (chosen.length > 0) {
+            chosen.forEach((question) => {
+              const source = sourceByQuestionKey.get(question.sourceKey);
+              if (source) sourceTests.set(source.id, source);
+            });
             pickedSubjectNames.push(subj.name);
             assembled.push(...chosen);
           }
@@ -772,6 +776,12 @@ export function CustomTestBuilder({
       }
 
       const finalQuestions = shuffleAll ? shuffleArray(assembled) : assembled;
+      // The local starter bank is explicitly free. A database-backed custom
+      // test is free only when every selected source row is explicitly free;
+      // a Pass-only source must re-lock this synthetic session on expiry.
+      const allSourcesFree = starterModeActive || (
+        sourceTests.size > 0 && [...sourceTests.values()].every((source) => isFreeTest(source))
+      );
       const examShort = activeExam?.shortName || activeExam?.name || 'Custom';
       const subjectTag = pickedSubjectNames.length <= 2
         ? pickedSubjectNames.join(' + ')
@@ -780,7 +790,23 @@ export function CustomTestBuilder({
       const syntheticTest = {
         id: `custom-${selectedExamId}-${Date.now()}`,
         isCustomTest: true,
-        is_free: true,
+        isSynthetic: true,
+        // The bundled starter bank has no database source payload. Mark it
+        // explicitly so only this local practice drill can bypass source
+        // verification; database-backed drills always require the verified RPC.
+        starterBank: starterModeActive === true,
+        localOnly: starterModeActive === true,
+        is_published: true,
+        is_free: allSourcesFree,
+        // Keep only metadata, never duplicate paid question bodies. Start/resume
+        // revalidates these source rows so a later flag flip re-locks the drill.
+        source_tests: starterModeActive ? [] : [...sourceTests.values()].map((source) => ({
+          id: source.id,
+          exam_id: source.exam_id,
+          is_free: source.is_free,
+          is_published: source.is_published === true,
+          version: source.version ?? 1,
+        })),
         exam_id: selectedExamId,
         category: 'Custom',
         title: `Custom Test · ${examShort} (${subjectTag})`,

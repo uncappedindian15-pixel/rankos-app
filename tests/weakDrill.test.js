@@ -4,9 +4,9 @@ import { buildWeakDrill, findWeakDrillTests } from '../src/core/weakDrill.js';
 import { resolveAccess } from '../src/core/pass.js';
 
 const tests = [
-  { id: 'physics-1', subject: 'Physics', topic: 'Magnetism', is_free: true, questions: [{ id: 'q1' }] },
-  { id: 'physics-paid', subject: 'Physics', topic: 'Optics', is_free: false, questions: [{ id: 'q2' }] },
-  { id: 'maths-1', subject: 'Maths', topic: 'Algebra', is_free: true, questions: [{ id: 'q3' }] },
+  { id: 'physics-1', subject: 'Physics', topic: 'Magnetism', is_free: true, is_published: true, questions: [{ id: 'q1' }] },
+  { id: 'physics-paid', subject: 'Physics', topic: 'Optics', is_free: false, is_published: true, questions: [{ id: 'q2' }] },
+  { id: 'maths-1', subject: 'Maths', topic: 'Algebra', is_free: true, is_published: true, questions: [{ id: 'q3' }] },
 ];
 
 test('Practice Now selects only the requested subject and unlocked papers', () => {
@@ -39,10 +39,11 @@ test('weak drill excludes explicit cross-exam papers and survives a failed paper
     tests: [
       { id: 'other-exam', exam_id: 'afcat', subject: 'Physics', is_free: true },
       { id: 'broken-paper', exam_id: 'aai-je-atc', subject: 'Physics', is_free: true },
-      { id: 'working-paper', exam_id: 'aai-je-atc', subject: 'Physics', is_free: true, questions: [{ id: 'ok' }] },
+      { id: 'working-paper', exam_id: 'aai-je-atc', subject: 'Physics', is_free: true, is_published: true, questions: [{ id: 'ok' }] },
     ],
     subject: 'Physics',
     examId: 'aai-je-atc',
+    isUnlocked: (test) => test.is_free,
     loadQuestions: async (paper) => {
       if (paper.id === 'broken-paper') throw new Error('offline');
       return paper.questions || [];
@@ -77,7 +78,7 @@ test('weak drill returns null instead of starting an empty test', async () => {
 test('weak drill reuses starter context for unlock and final free status', async () => {
   const now = Date.parse('2026-12-26T00:00:00Z');
   const context = { contentType: 'pyq_full', pyq_number: 2 };
-  const source = { id: 'context-paper', subject: 'Physics', content_type: 'pyq_full', title: 'Paper 1' };
+  const source = { id: 'context-paper', subject: 'Physics', content_type: 'pyq_full', title: 'Paper 1', is_published: true };
   const drill = await buildWeakDrill({
     tests: [source],
     subject: 'Physics',
@@ -99,8 +100,8 @@ test('weak drill reuses starter context for unlock and final free status', async
 test('weak drill ignores unused paid papers when calculating free status', async () => {
   const drill = await buildWeakDrill({
     tests: [
-      { id: 'free-paper', subject: 'Physics', is_free: true, questions: [{ id: 'free-q' }] },
-      { id: 'unused-paid-paper', subject: 'Physics', is_free: false, questions: [] },
+      { id: 'free-paper', subject: 'Physics', is_free: true, is_published: true, questions: [{ id: 'free-q' }] },
+      { id: 'unused-paid-paper', subject: 'Physics', is_free: false, is_published: true, questions: [] },
     ],
     subject: 'Physics',
     isUnlocked: () => true,
@@ -108,4 +109,40 @@ test('weak drill ignores unused paid papers when calculating free status', async
   assert.ok(drill);
   assert.equal(drill.is_free, true);
   assert.deepEqual(drill.questions.map((question) => question.sourceKey), ['free-paper__free-q']);
+});
+
+test('weak drill skips missing and duplicate source identities', async () => {
+  const drill = await buildWeakDrill({
+    tests: [{ id: 'paper-1', subject: 'Physics', is_free: true, is_published: true }],
+    subject: 'Physics',
+    isUnlocked: () => true,
+    loadQuestions: async () => [
+      { id: 'q1' },
+      { id: 'q1' },
+      { question: 'missing id' },
+      { id: 'q2' },
+    ],
+  });
+  assert.deepEqual(drill.questions.map((question) => question.sourceKey), ['paper-1__q1', 'paper-1__q2']);
+});
+
+test('weak drill does not invent a source row id', async () => {
+  const drill = await buildWeakDrill({
+    tests: [{ subject: 'Physics', is_free: true, is_published: true }],
+    subject: 'Physics',
+    isUnlocked: () => true,
+    loadQuestions: async () => [{ id: 'q1' }],
+  });
+  assert.equal(drill, null);
+});
+
+test('weak drill fails closed when no unlock callback is supplied', async () => {
+  let loaded = false;
+  const drill = await buildWeakDrill({
+    tests: [{ id: 'paid-paper', subject: 'Physics', is_free: false }],
+    subject: 'Physics',
+    loadQuestions: async () => { loaded = true; return [{ id: 'paid-q' }]; },
+  });
+  assert.equal(drill, null);
+  assert.equal(loaded, false);
 });

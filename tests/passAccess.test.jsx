@@ -24,7 +24,7 @@ describe('RankVolt Pass presentation and content-specific paywall', () => {
     expect(screen.getByRole('link', { name: /Continue in UPI app/ }).getAttribute('href')).toContain('am=109');
   });
 
-  it('offers a specific content taste and a full Pass comparison from the lock dialog', () => {
+  it('keeps locked paper questions out of the upgrade dialog and shows free/paid benefits', () => {
     const { container } = render(<PaywallModal
       testTitle="AFCAT Full Mock 02"
       test={{ title: 'AFCAT Full Mock 02', mock_type: 'full', questions: [{ question: { en: 'A sample question?' }, options: { en: ['Choice A'] } }] }}
@@ -32,9 +32,34 @@ describe('RankVolt Pass presentation and content-specific paywall', () => {
       onViewPass={() => {}}
       onClose={() => {}}
     />);
-    fireEvent.click(screen.getByRole('button', { name: /Taste this content first/ }));
-    expect(screen.getByText('A sample question?')).toBeTruthy();
-    expect(screen.getByText(/MOCK PREVIEW/)).toBeTruthy();
+    expect(screen.queryByText('A sample question?')).toBeNull();
+    expect(screen.getByText('ALWAYS FREE')).toBeTruthy();
+    expect(screen.getByText('WITH PASS')).toBeTruthy();
+    expect(container.textContent).toMatch(/₹99/);
+    expect(container.textContent).toMatch(/₹249/);
     expect(container.textContent).toMatch(/See RankVolt Pass to unlock/);
+  });
+
+  it('never renders locked note or flashcard payloads in the paywall', () => {
+    const settings = { mode: 'manual_upi', price3m: 99, price1y: 249 };
+    const { rerender } = render(<PaywallModal
+      testTitle="Paid chapter notes"
+      test={{ content_type: 'note', sections: [{ core_concept: { en: 'Paid note body' } }] }}
+      settings={settings}
+      onViewPass={() => {}}
+      onClose={() => {}}
+    />);
+    expect(screen.queryByText('Paid note body')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Taste this content first/ })).toBeNull();
+
+    rerender(<PaywallModal
+      testTitle="Paid flashcard deck"
+      test={{ content_type: 'deck', cards: [{ front: { en: 'Paid card front' }, back: { en: 'Paid card answer' } }] }}
+      settings={settings}
+      onViewPass={() => {}}
+      onClose={() => {}}
+    />);
+    expect(screen.queryByText('Paid card front')).toBeNull();
+    expect(screen.queryByText('Paid card answer')).toBeNull();
   });
 });

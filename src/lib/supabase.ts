@@ -262,12 +262,27 @@ export async function fetchProfile(uid: string): Promise<ProfileResult> {
   }
 }
 
-/** Patch only the provided columns on the caller's own profile (RLS: profiles_update_own). */
+// Only cosmetic/profile-preference columns are writable through the browser's
+// own-row table policy. XP, Pass, referral and role fields belong to server
+// transactions (or never belong in a client patch).
+const PROFILE_PATCH_COLUMNS = new Set([
+  'full_name',
+  'avatar_id',
+  'selected_exam',
+  'whatsapp_number',
+]);
+
+/** Patch only the provided cosmetic columns on the caller's own profile. */
 export async function saveProfilePatch(uid: string, patch: Partial<ProfileRow>): Promise<boolean> {
   if (!client || !uid) return false;
   try {
+    const entries = Object.entries(patch || {});
+    if (entries.some(([key]) => !PROFILE_PATCH_COLUMNS.has(key))) {
+      logger.error('saveProfilePatch rejected a non-cosmetic column');
+      return false;
+    }
     const clean: Record<string, unknown> = {};
-    Object.entries(patch).forEach(([key, value]) => {
+    entries.forEach(([key, value]) => {
       if (value !== undefined) clean[key] = value;
     });
     if (Object.keys(clean).length === 0) return true;
@@ -283,39 +298,17 @@ export async function saveProfilePatch(uid: string, patch: Partial<ProfileRow>):
   }
 }
 
-/** Set absolute total XP (own row only). */
-export async function setProfileXp(uid: string, totalXp: number): Promise<boolean> {
-  return saveProfilePatch(uid, { total_xp: Math.max(0, Math.round(Number(totalXp) || 0)) });
+/**
+ * Legacy absolute-XP writer, intentionally disabled. Cloud XP has no direct
+ * browser write path; attempt/reward RPCs are the only cloud mutation route.
+ */
+export async function setProfileXp(_uid: string, _totalXp: number): Promise<boolean> {
+  return false;
 }
 
-/**
- * XP increment. Preferred path is the atomic `increment_profile_xp` RPC
- * (single UPDATE ... total_xp = total_xp + delta, so concurrent tabs can
- * never lose an increment; the DB cap trigger still enforces daily limits).
- * Falls back to the legacy read-modify-write while the Wave 1 migration is
- * not yet applied, and for negative deltas (removals) the RPC does not handle.
- */
-export async function addProfileXp(uid: string, delta: number): Promise<number | null> {
-  if (!client || !uid || !Number.isFinite(delta) || delta === 0) return null;
-  try {
-    if (delta > 0 && typeof client.rpc === 'function') {
-      try {
-        const { data, error } = await client.rpc('increment_profile_xp', { p_delta: Math.round(delta) });
-        if (!error && typeof data === 'number') return data;
-        if (!error && data === null) return null; // profile row not hydrated yet
-        // RPC missing (pre-migration) or errored -> legacy fallback below.
-      } catch {
-        // fall through to legacy path
-      }
-    }
-    const current = await fetchProfile(uid);
-    const base = current.status === 'found' ? Number(current.data?.total_xp) || 0 : 0;
-    const next = Math.max(0, base + Math.round(delta));
-    const ok = await setProfileXp(uid, next);
-    return ok ? next : null;
-  } catch {
-    return null;
-  }
+/** Legacy non-attempt XP increment, intentionally device-local only. */
+export async function addProfileXp(_uid: string, _delta: number): Promise<number | null> {
+  return null;
 }
 
 // ---------------------------------------------------------------------------
