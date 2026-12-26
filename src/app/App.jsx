@@ -3303,8 +3303,8 @@ export default function App() {
                     <div className="flex items-center gap-2 min-w-0">
                       <RankVoltLogo size={26} className="rounded-[7px]" alt="RankVolt" />
                       <div className="min-w-0">
-                        <p className="font-display text-xs font-extrabold tracking-[0.14em] text-[var(--rk-ink)] leading-none">
-                          RANKVOLT
+                        <p className="font-display rk-micro font-bold text-[var(--rk-ink)] leading-none">
+                          RankVolt
                         </p>
                         <p className="rk-micro text-[var(--rk-muted)] mt-0.5 truncate">
                           Officer CBT Command
@@ -3381,7 +3381,7 @@ export default function App() {
                 </div>
 
                 {/* Scrollable Drawer Sections (100% Unified Platinum Sapphire / NOVA Obsidian Tokens) */}
-                <div className="rv-menu-drawer-scroll flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-5">
+                <div className="rv-menu-drawer-scroll flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 space-y-3.5">
                   {/* Section 1: Study Hub */}
                   <div className="space-y-1">
                     <p className="px-3 rk-micro text-[var(--rk-muted)]">Study Hub</p>
@@ -3400,14 +3400,14 @@ export default function App() {
                           key={row.label}
                           type="button"
                           onClick={row.onClick}
-                          className={`w-full min-h-[44px] px-3 py-2 rounded-rk-sm flex items-center justify-between gap-2 text-xs font-bold transition-colors border ${
+                          className={`w-full min-h-[40px] px-2.5 py-1.5 rounded-[10px] flex items-center justify-between gap-2 text-[12px] font-semibold transition-colors border ${
                             row.active
                               ? 'bg-[var(--rk-surface-2)] border-[var(--rk-border-strong)] text-[var(--rk-ink)]'
                               : 'border-transparent text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'
                           }`}
                         >
                           <span className="flex items-center gap-3 min-w-0">
-                            <Icon size={16} className="text-[var(--rk-accent)] shrink-0" />
+                            <Icon size={15} className="text-[var(--rk-accent)] shrink-0" />
                             <span className="truncate">{row.label}</span>
                           </span>
                           {row.active && <span className="w-1.5 h-1.5 rounded-full bg-[var(--rk-gold)] shrink-0" />}
@@ -3432,18 +3432,18 @@ export default function App() {
                           key={row.label}
                           type="button"
                           onClick={row.onClick}
-                          className={`w-full min-h-[44px] px-3 py-2 rounded-rk-sm flex items-center justify-between gap-2 text-xs font-bold transition-colors border ${
+                          className={`w-full min-h-[40px] px-2.5 py-1.5 rounded-[10px] flex items-center justify-between gap-2 text-[12px] font-semibold transition-colors border ${
                             row.active
                               ? 'bg-[var(--rk-surface-2)] border-[var(--rk-border-strong)] text-[var(--rk-ink)]'
                               : 'border-transparent text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'
                           }`}
                         >
                           <span className="flex items-center gap-3 min-w-0">
-                            <Icon size={16} className="text-[var(--rk-gold-ink)] shrink-0" />
+                            <Icon size={15} className="text-[var(--rk-gold-ink)] shrink-0" />
                             <span className="truncate">{row.label}</span>
                           </span>
                           {row.badge && (
-                            <span className="rk-pill-gold text-[var(--rk-type-xs)] font-mono-num font-extrabold px-2 py-0.5 rounded-full shrink-0">{row.badge}</span>
+                            <span className="rk-pill-gold rk-micro font-mono-num px-1.5 py-0.5 rounded-full shrink-0">{row.badge}</span>
                           )}
                         </button>
                       );
@@ -3452,18 +3452,18 @@ export default function App() {
 
                   {/* Section 3: Progress & Community */}
                   <div className="space-y-1">
-                    <p className="px-3 text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.18em] text-[var(--rk-muted)]">Progress &amp; Community</p>
+                    <p className="px-3 rk-micro text-[var(--rk-muted)]">Progress &amp; Community</p>
                     <button
                       type="button"
                       onClick={() => { playTick(); selectPrimaryTab('insights'); }}
-                      className={`w-full min-h-[44px] px-3 py-2 rounded-rk-sm flex items-center justify-between gap-2 text-xs font-bold transition-colors border ${
+                      className={`w-full min-h-[40px] px-2.5 py-1.5 rounded-[10px] flex items-center justify-between gap-2 text-[12px] font-semibold transition-colors border ${
                         activeTab === 'insights' && !specialView
                           ? 'bg-[var(--rk-surface-2)] border-[var(--rk-border-strong)] text-[var(--rk-ink)]'
                           : 'border-transparent text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'
                       }`}
                     >
                       <span className="flex items-center gap-3 min-w-0">
-                        <BarChart3 size={16} className="text-[var(--rk-accent)] shrink-0" />
+                        <BarChart3 size={15} className="text-[var(--rk-accent)] shrink-0" />
                         <span>Stats</span>
                       </span>
                       {activeTab === 'insights' && !specialView && <span className="w-1.5 h-1.5 rounded-full bg-[var(--rk-gold)] shrink-0" />}
@@ -3475,9 +3475,9 @@ export default function App() {
                       type="button"
                       onClick={() => { playTick(); resetSubviewState(); setSpecialView('pass'); setIsDrawerOpen(false); }}
                       aria-current={specialView === 'pass' ? 'page' : undefined}
-                      className={`rv-menu-item w-full min-h-[44px] px-3 py-2 rounded-rk-sm flex items-center justify-between gap-2 text-xs font-bold transition-colors border ${specialView === 'pass' ? 'bg-[var(--rk-surface-2)] border-[var(--rk-border-strong)] text-[var(--rk-ink)]' : 'border-transparent text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'}`}
+                      className={`rv-menu-item w-full min-h-[40px] px-2.5 py-1.5 rounded-[10px] flex items-center justify-between gap-2 text-[12px] font-semibold transition-colors border ${specialView === 'pass' ? 'bg-[var(--rk-surface-2)] border-[var(--rk-border-strong)] text-[var(--rk-ink)]' : 'border-transparent text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'}`}
                     >
-                      <span className="flex items-center gap-3 min-w-0"><ShieldCheck size={16} className="text-[var(--rk-gold-ink)] shrink-0" /><span>RankVolt Pass</span></span>
+                      <span className="flex items-center gap-3 min-w-0"><ShieldCheck size={15} className="text-[var(--rk-gold-ink)] shrink-0" /><span>RankVolt Pass</span></span>
                       <span className="rv-menu-pass-badge">PRO</span>
                     </button>
                   </div>
@@ -3485,7 +3485,7 @@ export default function App() {
                   {/* Section 4: STRICTLY OWNER ONLY */}
                   {isOwner && (
                     <div className="space-y-1.5 pt-1">
-                      <p className="px-3 text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.18em] text-[var(--rk-muted)]">Owner Controls</p>
+                      <p className="px-3 rk-micro text-[var(--rk-muted)]">Owner Controls</p>
                       <button
                         type="button"
                         onClick={() => {
@@ -3493,7 +3493,7 @@ export default function App() {
                           clearOverlayViews();
                           setIsAdminMode(true);
                         }}
-                        className="rk-btn-primary w-full min-h-[44px] py-2 px-4 rounded-full text-xs flex items-center justify-center gap-2"
+                        className="rk-btn-primary w-full min-h-[40px] py-1.5 px-3 rounded-full text-[12px] font-bold flex items-center justify-center gap-2"
                       >
                         <Shield size={15} />
                         <span>Open Admin Studio</span>
@@ -3503,12 +3503,12 @@ export default function App() {
                 </div>
 
                 {/* Drawer Bottom Footer */}
-                <div className="rv-menu-drawer-footer p-3.5 border-t border-[var(--rk-border)] space-y-2 shrink-0">
+                <div className="rv-menu-drawer-footer p-3 border-t border-[var(--rk-border)] space-y-2 shrink-0">
                   {!isInstalledPwa && !browserEnv.isInAppBrowser && (
                     <button
                       type="button"
                       onClick={() => { setIsDrawerOpen(false); handleInstallApp(); }}
-                      className="rk-btn-primary w-full min-h-[44px] py-2 px-4 text-xs flex items-center justify-center gap-2"
+                      className="rk-btn-primary w-full min-h-[42px] py-1.5 px-3 text-[12px] font-bold flex items-center justify-center gap-2"
                     >
                       <Smartphone size={14} />
                       <span>Install RankVolt App</span>
@@ -3518,7 +3518,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => { playTick(); toggleTheme(); }}
-                      className="rk-btn-secondary min-h-[44px] py-2 px-2 rounded-full text-[var(--rk-type-xs)] font-bold flex items-center justify-center gap-1.5"
+                      className="rk-btn-secondary min-h-[40px] py-1.5 px-1.5 rounded-full text-[12px] font-semibold flex items-center justify-center gap-1"
                     >
                       {isDark ? <Sun size={13} className="text-[#E6BE73]" /> : <Moon size={13} className="text-[#2557F5]" />}
                       <span>{isDark ? 'Light' : 'Dark'}</span>
@@ -3526,7 +3526,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => { playTick(); toggleUiLang(); }}
-                      className="rk-btn-secondary min-h-[44px] py-2 px-2 rounded-full text-[var(--rk-type-xs)] font-bold flex items-center justify-center gap-1.5"
+                      className="rk-btn-secondary min-h-[40px] py-1.5 px-1.5 rounded-full text-[12px] font-semibold flex items-center justify-center gap-1"
                     >
                       <Globe size={13} className="text-[var(--rk-accent)]" />
                       <span>{uiLang === 'en' ? 'EN / हिं' : 'हिं / EN'}</span>
@@ -3535,7 +3535,7 @@ export default function App() {
                       type="button"
                       onClick={handleToggleSound}
                       aria-label={soundMuted ? 'Unmute tactile sound from drawer' : 'Mute tactile sound from drawer'}
-                      className="rk-btn-secondary min-h-[44px] py-2 px-2 rounded-full text-[var(--rk-type-xs)] font-bold flex items-center justify-center gap-1.5"
+                      className="rk-btn-secondary min-h-[40px] py-1.5 px-1.5 rounded-full text-[12px] font-semibold flex items-center justify-center gap-1"
                     >
                       {soundMuted
                         ? <VolumeX size={13} className="text-[var(--rk-muted)]" />
@@ -3546,7 +3546,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={handleRequestSignOut}
-                    className="rk-btn-secondary w-full min-h-[44px] py-2 rounded-full text-xs font-extrabold flex items-center justify-center gap-1.5"
+                    className="rk-btn-secondary w-full min-h-[40px] py-1.5 rounded-full text-[12px] font-bold flex items-center justify-center gap-1.5"
                   >
                     <LogOut size={14} />
                     <span>Sign Out</span>

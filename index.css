@@ -202,6 +202,10 @@ html, body {
   font-family: var(--rk-font-sans);
   font-size: 16px;
   line-height: 1.55;
+  /* Mobile browsers must not inflate our audited type ramp (Android text
+     autosizing / iOS text-size adjust both ignore the design system). */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
@@ -1468,11 +1472,23 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
   }
 }
 
-/* 6. iOS focus zoom guard: 16px fields, geometry untouched */
-@media (pointer: coarse) {
-  .rankvolt-root input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-  .rankvolt-root textarea,
-  .rankvolt-root select {
-    font-size: max(16px, 1em);
+/* 6. iOS focus-zoom guard: 16px fields, geometry untouched.
+   Scoped to iOS on purpose — only Safari zooms the page on focus. Applying the
+   16px floor on Android forced every search field, select and target input to
+   render at 16px inside 11–13px rows, which is what made whole screens look
+   "bada bada" on the owner's phone. */
+@supports (-webkit-touch-callout: none) {
+  @media (pointer: coarse) {
+    .rankvolt-root input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    .rankvolt-root textarea,
+    .rankvolt-root select {
+      font-size: max(16px, 1em);
+    }
   }
+}
+
+/* Admin tab pills: keep the 44px touch rule for controls, but the horizontal
+   tab strip is a chip row — 40px keeps it dense on a 360px phone. */
+.rv-admin-tabs button {
+  min-height: 40px;
 }

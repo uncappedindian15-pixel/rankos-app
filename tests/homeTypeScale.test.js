@@ -50,3 +50,17 @@ test('home eyebrows all go through the one micro-label class', async () => {
   assert.doesNotMatch(source, /rk-kicker/, 'Home must use .rk-micro, not .rk-kicker');
   assert.doesNotMatch(source, /uppercase tracking-\[0\.(?:0[89]|1[0-9]|2[0-9])em\]/, 'no wide-tracked uppercase labels');
 });
+
+test('app shell (drawer + top bar) has no wide-tracked uppercase labels left', async () => {
+  const source = await read('src/app/App.jsx');
+  assert.doesNotMatch(source, /uppercase tracking-\[0\.(?:1[2-9]|2[0-9])em\]/, 'use .rk-micro for labels');
+});
+
+test('mobile text scaling cannot inflate the audited ramp', async () => {
+  const css = await read('index.css');
+  assert.match(css, /-webkit-text-size-adjust:\s*100%/);
+  // The 16px iOS focus-zoom floor must stay scoped to iOS; on Android it forced
+  // inputs/selects to 16px inside 11-13px rows.
+  const guard = css.match(/@supports \(-webkit-touch-callout: none\) \{[\s\S]{0,400}?font-size: max\(16px, 1em\)/);
+  assert.ok(guard, 'iOS-only focus-zoom guard expected');
+});
