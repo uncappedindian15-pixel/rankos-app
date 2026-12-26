@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertCircle, Sun, Moon, Download, Check, X } from 'lucide-react';
+import { AlertCircle, Sun, Moon, Download, Zap, Languages, FileText, ListChecks } from 'lucide-react';
 import { EXAMS } from '../../core/exams.js';
 import { RankVoltLogo } from '../../ultra/motion.jsx';
 import { playTick } from '../../shared/sound.js';
@@ -9,7 +9,7 @@ import {
   getConfiguredGoogleClientId,
   loadGoogleGsiScript,
 } from './googleGis.js';
-import { Card, Button, SegmentedControl } from '../../design-system/index.jsx';
+import { Card } from '../../design-system/index.jsx';
 
 function GoogleGlyph() {
   return (
@@ -22,26 +22,48 @@ function GoogleGlyph() {
   );
 }
 
-const SAMPLE_PREVIEW = {
-  markLabel: {
-    'aai-je-atc': '+1 / 0',
-    afcat: '+3 / −1',
-    'icg-ac': '+4 / −1',
-    cds: '+1 / −0.33',
-    nda: '+2.5 / −0.83',
-  },
-  question: {
-    en: 'The SI unit of electric flux is:',
-    hi: 'विद्युत फ्लक्स की SI इकाई है:',
-  },
-  options: [
-    { id: 'A', en: 'N·m²/C', hi: 'N·m²/C' },
-    { id: 'B', en: 'V/m', hi: 'V/m' },
-    { id: 'C', en: 'N/C', hi: 'N/C' },
-    { id: 'D', en: 'J/m', hi: 'J/m' },
-  ],
-  correctId: 'A',
-};
+// Keep the launch coverage in sync with the exam registry without creating an
+// interactive exam switcher on the First Page.
+const EXAM_COVERAGE = EXAMS.map((exam) => ({
+  id: exam.id,
+  label: exam.id === 'aai-je-atc' ? exam.name : exam.short || exam.name,
+}));
+
+const PUBLIC_LINKS = [
+  ['/pricing', 'Pricing'],
+  ['/about', 'About'],
+  ['/contact', 'Contact'],
+  ['/terms', 'Terms'],
+  ['/privacy', 'Privacy Policy'],
+  ['/refund', 'Refund Policy'],
+];
+
+const VALUE_ITEMS = [
+  { icon: Languages, label: 'Bilingual CBT Interface', detail: '(English & हिंदी)' },
+  { icon: FileText, label: 'Real PYQs & Full-Length Mocks' },
+  { icon: ListChecks, label: 'Automatic Mistake Vault' },
+];
+
+const LEGAL_LINK_CLASS = 'rk-focus-ring inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[var(--rk-r-xs)] px-1 text-[12px] font-semibold text-[var(--rk-muted)] underline decoration-[var(--rk-border-strong)] underline-offset-4 transition-colors hover:text-[var(--rk-ink)]';
+const FOOTER_LINK_CLASS = 'rk-press rk-focus-ring inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[var(--rk-r-xs)] px-2.5 text-[12px] font-semibold text-[var(--rk-muted)] transition-colors hover:bg-[var(--rk-surface-2)] hover:text-[var(--rk-ink)]';
+
+function LegalLink({ doc, href, onOpenLegal, children }) {
+  if (typeof onOpenLegal === 'function') {
+    return (
+      <button
+        type="button"
+        className={LEGAL_LINK_CLASS}
+        onClick={() => { playTick(); onOpenLegal(doc); }}
+      >
+        {children}
+      </button>
+    );
+  }
+
+  // Without an in-app modal handler, retain real public destinations so the
+  // legal links also work from an installed standalone PWA.
+  return <a href={href} className={LEGAL_LINK_CLASS}>{children}</a>;
+}
 
 export function LoginScreen({
   theme = 'light',
@@ -74,14 +96,6 @@ export function LoginScreen({
   const [localError, setLocalError] = useState('');
   const [nonceEpoch, setNonceEpoch] = useState(0);
 
-  // Real interactive preview state — zero fake data
-  const [activeExamId, setActiveExamId] = useState(EXAMS[0]?.id || 'aai-je-atc');
-  const [previewLang, setPreviewLang] = useState('en');
-  const [pickedOption, setPickedOption] = useState(null);
-
-  const activeExam = EXAMS.find((e) => e.id === activeExamId) || EXAMS[0];
-  const markingBadge = SAMPLE_PREVIEW.markLabel[activeExamId] || '+1 / 0';
-
   const gisButtonHostRef = useRef(null);
   const nonceRef = useRef(null);
   const promptedRef = useRef(false);
@@ -109,7 +123,8 @@ export function LoginScreen({
         theme: isDark ? 'filled_black' : 'outline',
         size: 'large',
         text: 'continue_with',
-        shape: 'pill',
+        // A native rectangular button needs no competing outer pill frame.
+        shape: 'rectangular',
         logo_alignment: 'left',
         width,
       });
@@ -212,35 +227,37 @@ export function LoginScreen({
   const displayedError = authError || localError;
   const showGisFlow = gisEnabled && (gisStatus === 'loading' || gisStatus === 'ready');
 
-  const resultFeedback = pickedOption === null
-    ? 'Tap an option to try the marking scheme.'
-    : pickedOption === SAMPLE_PREVIEW.correctId
-      ? 'Correct — saved to your progress.'
-      : 'Wrong — real exams log this straight to your Mistake Vault.';
-
   return (
     <div
       className="rankvolt-root login-canvas min-h-[100dvh] w-full flex flex-col px-5 py-4 sm:px-8 sm:py-6 overflow-x-hidden"
       data-theme={resolvedTheme}
     >
-      {/* Minimal header — 44px theme toggle */}
-      <header className="max-w-5xl w-full mx-auto flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className="w-9 h-9 aspect-square rounded-[10px] flex items-center justify-center overflow-hidden shrink-0 border border-[var(--rk-gold-border)] bg-[var(--rk-hero-dark-bg)]">
-            <RankVoltLogo size={32} alt="RankVolt logo" />
-          </span>
-          <span className="font-display text-[15px] font-extrabold tracking-[0.18em] text-[var(--rk-ink)] truncate">
+      <header className="mx-auto flex min-h-[44px] w-full max-w-5xl items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <RankVoltLogo size={36} className="rounded-[10px]" alt="RankVolt logo" />
+          <span className="truncate font-display text-[14px] font-extrabold tracking-[0.14em] text-[var(--rk-ink)]">
             RANKVOLT
           </span>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex shrink-0 items-center gap-1.5">
+          {canInstall && onInstallApp && !isInstalledPwa && (
+            <button
+              type="button"
+              onClick={() => { playTick(); onInstallApp(); }}
+              aria-label="Install RankVolt App on your phone home screen"
+              className="rk-press rk-focus-ring inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-3 text-[12px] font-semibold text-[var(--rk-muted)] transition-colors hover:bg-[var(--rk-surface-2)] hover:text-[var(--rk-ink)]"
+            >
+              <Download size={15} aria-hidden="true" />
+              <span>Install</span>
+            </button>
+          )}
           {onToggleTheme && (
             <button
               type="button"
               onClick={() => { playTick(); onToggleTheme(); }}
               aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-              className="w-11 h-11 aspect-square rounded-full rk-btn-secondary rk-press rk-focus-ring flex items-center justify-center"
+              className="rk-btn-secondary rk-press rk-focus-ring flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
             >
               {isDark ? <Sun size={16} className="text-[var(--rk-gold-bright)]" /> : <Moon size={16} className="text-[var(--rk-ink)]" />}
             </button>
@@ -248,42 +265,61 @@ export function LoginScreen({
         </div>
       </header>
 
-      {/* Product-first hero + direct sign-in */}
-      <main className="max-w-5xl w-full mx-auto flex-1 flex flex-col justify-center py-8 lg:py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left: stark headline + direct sign-in */}
-          <div className="lg:col-span-6 space-y-7">
-            <div className="space-y-4">
-              <p className="text-[12px] font-mono-num font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)]">
-                Bilingual CBT mocks · Previous-year papers
-              </p>
-              <h1 className="font-display text-[38px] sm:text-[50px] font-extrabold text-[var(--rk-ink)] leading-[1.03] tracking-[-0.03em]">
-                <span className="block">Built for officers.</span>
-                <span className="block mt-1">Trained on the real exam screen.</span>
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col py-8 sm:py-10 lg:py-12">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:gap-x-16 lg:gap-y-8">
+          <section
+            aria-labelledby="login-hero-title"
+            className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-1"
+          >
+            <ul aria-label="Supported exams" className="grid max-w-full grid-cols-3 gap-2 sm:flex sm:flex-wrap">
+              {EXAM_COVERAGE.map((exam) => (
+                <li key={exam.id} className="min-w-0 max-w-full">
+                  <span className="inline-flex min-h-[44px] w-full items-center justify-center whitespace-nowrap rounded-full border border-[var(--rk-border)] bg-[var(--rk-surface-2)] px-3 text-[12px] font-semibold text-[var(--rk-muted)] sm:w-auto">
+                    {exam.label}
+                  </span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="space-y-3">
+              <h1
+                id="login-hero-title"
+                className="font-display text-[34px] font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--rk-ink)] sm:text-[44px] lg:text-[48px]"
+              >
+                <span className="block">Prepare with focus.</span>
+                <span className="block">Practice with purpose.</span>
               </h1>
-              <p className="text-[15px] text-[var(--rk-muted)] leading-relaxed max-w-[42ch]">
-                Bilingual CBT mocks, previous-year papers, and an automatic Mistake Vault for India&apos;s defence and aviation exams.
+              <p className="max-w-[42ch] text-[15px] leading-relaxed text-[var(--rk-muted)]">
+                A calm, focused workspace for defence and aviation aspirants.
               </p>
             </div>
+          </section>
 
-            {/* Direct sign-in action — single gold CTA, no competing loud buttons */}
-            <div className="space-y-3 max-w-[380px]">
-              <p className="text-[12px] font-mono-num font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)]">
-                Sign in to RankVolt
-              </p>
+          <Card
+            as="section"
+            aria-labelledby="auth-card-title"
+            className="!p-0 mx-auto w-full max-w-[440px] overflow-hidden lg:col-start-2 lg:row-span-2 lg:row-start-1"
+          >
+            <div className="p-5 sm:p-6">
+              <div className="flex items-center gap-2">
+                <Zap size={17} className="shrink-0 text-[var(--rk-gold-ink)]" aria-hidden="true" />
+                <h2 id="auth-card-title" className="font-display text-[20px] font-extrabold tracking-[-0.02em] text-[var(--rk-ink)]">
+                  Sign in to RankVolt
+                </h2>
+              </div>
 
               {displayedError && (
                 <div
                   role="alert"
-                  className="rounded-[12px] p-3 border flex items-start gap-2 text-xs"
+                  className="mt-5 flex items-start gap-2 rounded-[var(--rk-r-sm)] border p-3 text-xs"
                   style={{
                     backgroundColor: 'var(--rk-danger-soft)',
                     borderColor: 'var(--rk-danger-border)',
                     color: 'var(--rk-danger-ink)',
                   }}
                 >
-                  <AlertCircle size={15} className="shrink-0 mt-0.5" />
-                  <div className="flex-1 min-w-0 space-y-1">
+                  <AlertCircle size={15} className="mt-0.5 shrink-0" />
+                  <div className="min-w-0 flex-1 space-y-1">
                     <p className="font-bold leading-snug">{displayedError}</p>
                     {(onClearError || localError) && (
                       <button
@@ -292,7 +328,7 @@ export function LoginScreen({
                           setLocalError('');
                           onClearError?.();
                         }}
-                        className="underline font-extrabold text-[12px] min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-1 -ml-1"
+                        className="rk-focus-ring inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-1 text-[12px] font-extrabold underline"
                       >
                         Dismiss
                       </button>
@@ -301,209 +337,114 @@ export function LoginScreen({
                 </div>
               )}
 
-              {showGisFlow ? (
-                <div className="space-y-2.5">
-                  {/* Gold-framed primary slot holds the official Google button (no layout shift) */}
-                  <div
-                    className="relative w-full max-w-[360px] min-h-[52px] flex items-center justify-center overflow-hidden rounded-full border border-[var(--rk-gold-border)] bg-[var(--rk-gold-soft)]"
-                    aria-busy={busy || gisStatus === 'loading'}
-                  >
+              <div className="mt-6">
+                {showGisFlow ? (
+                  <div className="space-y-2.5">
                     <div
-                      ref={gisButtonHostRef}
-                      data-testid="google-gis-button-host"
-                      className="w-full flex items-center justify-start"
-                      style={{
-                        opacity: busy ? 0.55 : 1,
-                        pointerEvents: busy ? 'none' : 'auto',
-                      }}
-                    />
-                    {gisStatus === 'loading' && (
-                      <div className="absolute inset-0 flex items-center justify-center gap-2.5 rounded-full text-[13px] font-bold bg-[var(--rk-glass-bg)] text-[var(--rk-ink)]">
-                        <span className="inline-block w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" />
-                        <span>Loading Google Sign-In…</span>
-                      </div>
+                      className="relative flex min-h-[52px] w-full items-center justify-center"
+                      aria-busy={busy || gisStatus === 'loading'}
+                    >
+                      <div
+                        ref={gisButtonHostRef}
+                        data-testid="google-gis-button-host"
+                        className="flex min-h-[44px] w-full items-center justify-center"
+                        style={{
+                          opacity: busy ? 0.55 : 1,
+                          pointerEvents: busy ? 'none' : 'auto',
+                        }}
+                      />
+                      {gisStatus === 'loading' && (
+                        <div className="absolute inset-0 flex items-center justify-center gap-2.5 bg-[var(--rk-surface-1)] text-[13px] font-bold text-[var(--rk-ink)]">
+                          <span className="inline-block h-4 w-4 rounded-full border-2 border-current border-t-transparent animate-spin" />
+                          <span>Loading Google Sign-In…</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => { playTick(); triggerGoogleRedirect?.(); }}
+                      className="rk-focus-ring inline-flex min-h-[44px] w-full items-center justify-center border-0 bg-transparent px-2 text-center text-[12px] font-semibold leading-snug text-[var(--rk-muted)] underline underline-offset-4 transition-colors hover:text-[var(--rk-ink)] disabled:opacity-50"
+                    >
+                      Trouble signing in? Continue via browser redirect
+                    </button>
+
+                    {busy && (
+                      <p className="text-center text-[12px] font-bold text-[var(--rk-muted)]">
+                        Signing you in securely…
+                      </p>
                     )}
                   </div>
+                ) : (
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => { playTick(); triggerGoogleRedirect?.(); }}
+                      disabled={busy}
+                      className="rk-press rk-focus-ring inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[var(--rk-r-sm)] border border-[var(--rk-ink)] bg-[var(--rk-ink)] px-5 text-[15px] font-extrabold text-[var(--rk-bg-0)] transition-colors hover:bg-[var(--rk-ink-2)] disabled:opacity-50 disabled:pointer-events-none"
+                    >
+                      <span className="inline-flex shrink-0" aria-hidden="true"><GoogleIcon /></span>
+                      <span>{busy ? 'Connecting to Google…' : 'Continue with Google'}</span>
+                    </button>
+                    {gisEnabled && gisStatus === 'unavailable' && (
+                      <p className="text-center text-[12px] text-[var(--rk-muted)]">
+                        Using secure browser redirect for this device.
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
 
-                  {busy && (
-                    <p className="text-[12px] font-bold text-[var(--rk-muted)]">
-                      Signing you in securely…
-                    </p>
-                  )}
-
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => { playTick(); triggerGoogleRedirect?.(); }}
-                    className="inline-flex w-full min-h-[44px] items-center justify-center px-2 text-center text-[12px] font-semibold underline underline-offset-4 text-[var(--rk-muted)] hover:text-[var(--rk-ink)] bg-transparent border-0 cursor-pointer disabled:opacity-50"
-                  >
-                    Trouble signing in? Continue via browser redirect
-                  </button>
+              <div className="mt-6 border-t border-[var(--rk-border)] pt-4">
+                <p className="text-[12px] leading-relaxed text-[var(--rk-muted)]">
+                  Free starter pack (5 chapters, 1 mock, 1 PYQ) · Full Pass{' '}
+                  <span className="font-mono-num text-[var(--rk-ink)]">₹99/3M</span> or{' '}
+                  <span className="font-mono-num text-[var(--rk-ink)]">₹249/1Y</span> · 7-day refund
+                </p>
+                <div className="mt-1 flex flex-wrap items-center gap-x-1 text-[12px] leading-relaxed text-[var(--rk-muted)]">
+                  <span className="w-full sm:w-auto">By continuing you agree to our</span>
+                  <LegalLink doc="terms" href="/terms" onOpenLegal={onOpenLegal}>Terms</LegalLink>
+                  <span aria-hidden="true">·</span>
+                  <LegalLink doc="privacy" href="/privacy" onOpenLegal={onOpenLegal}>Privacy</LegalLink>
+                  <span aria-hidden="true">·</span>
+                  <LegalLink doc="refund" href="/refund" onOpenLegal={onOpenLegal}>Refund Policy</LegalLink>
                 </div>
-              ) : (
-                <div className="space-y-2">
-                  <Button
-                    variant="gold"
-                    className="w-full min-h-[52px] px-5 rounded-full text-[15px] font-extrabold"
-                    onClick={() => { playTick(); triggerGoogleRedirect?.(); }}
-                    disabled={busy}
-                  >
-                    <span className="w-7 h-7 rounded-full bg-white flex items-center justify-center shrink-0">
-                      <GoogleIcon />
-                    </span>
-                    <span>{busy ? 'Connecting to Google…' : 'Continue with Google'}</span>
-                  </Button>
-                  {gisEnabled && gisStatus === 'unavailable' && (
-                    <p className="text-[12px] text-[var(--rk-muted)]">
-                      Using secure browser redirect for this device.
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {!isInstalledPwa && onInstallApp && (
-                <button
-                  type="button"
-                  onClick={() => { playTick(); onInstallApp(); }}
-                  aria-label="Install RankVolt App on your phone home screen"
-                  className="w-full min-h-[44px] px-4 rounded-full rk-press rk-focus-ring flex items-center justify-center gap-2 text-[13px] font-semibold text-[var(--rk-muted)] hover:text-[var(--rk-ink)] bg-transparent border border-[var(--rk-border)]"
-                >
-                  <Download size={14} aria-hidden="true" />
-                  <span>Install RankVolt App</span>
-                </button>
-              )}
-
-              <p className="text-[12px] text-[var(--rk-muted)] leading-relaxed pt-1">
-                Free first 5 chapters, 1 full mock &amp; 1 PYQ. Full Pass{' '}
-                <strong className="font-mono-num text-[var(--rk-ink)]">₹99</strong>/3M or{' '}
-                <strong className="font-mono-num text-[var(--rk-ink)]">₹249</strong>/1Y · One-time · 7-day refund.
-              </p>
-
-              <p className="text-[12px] text-[var(--rk-muted)] leading-relaxed">
-                By continuing you agree to our Terms, Privacy &amp; Refund Policy.
-              </p>
+              </div>
             </div>
-          </div>
+          </Card>
 
-          {/* Right: live interactive CBT terminal preview (real sample, zero fake data) */}
-          <div className="lg:col-span-6 w-full">
-            <Card className="!p-0 overflow-hidden">
-              {/* Exam switcher bar — accessible segmented control, 44px targets */}
-              <div className="px-3 py-2.5 border-b border-[var(--rk-border)] bg-[var(--rk-surface-2)]">
-                <SegmentedControl
-                  label="Supported exams"
-                  value={activeExamId}
-                  onChange={(id) => {
-                    playTick();
-                    setActiveExamId(id);
-                    setPickedOption(null);
-                  }}
-                  options={EXAMS.map((exam) => ({
-                    value: exam.id,
-                    label: exam.short || exam.name,
-                  }))}
-                />
-              </div>
-
-              {/* Sample CBT question header */}
-              <div className="px-5 py-3 flex items-center justify-between gap-2 border-b border-[var(--rk-border)] text-[12px] font-mono-num">
-                <span className="font-bold text-[var(--rk-ink)] truncate min-w-0">
-                  {activeExam?.short || activeExam?.name} · SAMPLE Q1
-                </span>
-                <div className="flex items-center gap-2 shrink-0">
-                  {/* Accessible gold-tinted chip: ink text on gold-soft fill (clears AA) */}
-                  <span className="px-2 py-0.5 rounded-[var(--rk-r-xs)] font-bold text-[var(--rk-ink)] bg-[var(--rk-gold-soft)] border border-[var(--rk-gold-border)]">
-                    {markingBadge}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playTick();
-                      setPreviewLang((l) => (l === 'en' ? 'hi' : 'en'));
-                    }}
-                    aria-label="Toggle English and Hindi"
-                    className="min-h-[44px] px-3 rounded-full rk-press rk-focus-ring border border-[var(--rk-border-strong)] text-[var(--rk-ink)] hover:border-[var(--rk-gold-border)] font-bold text-[12px] flex items-center justify-center"
-                  >
-                    {previewLang === 'en' ? 'EN / हिंदी' : 'हिंदी / EN'}
-                  </button>
-                </div>
-              </div>
-
-              {/* Question body */}
-              <div className="p-5 space-y-4">
-                <p className="text-[15.5px] font-bold text-[var(--rk-ink)] leading-snug">
-                  {SAMPLE_PREVIEW.question[previewLang]}
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {SAMPLE_PREVIEW.options.map((opt) => {
-                    const isPicked = pickedOption === opt.id;
-                    const isCorrect = opt.id === SAMPLE_PREVIEW.correctId;
-                    const showResult = pickedOption !== null;
-                    let borderColor = 'var(--rk-border)';
-                    let bgColor = 'transparent';
-                    if (showResult && isCorrect) {
-                      borderColor = 'var(--rk-success)';
-                      bgColor = 'var(--rk-success-soft)';
-                    } else if (showResult && isPicked && !isCorrect) {
-                      borderColor = 'var(--rk-danger)';
-                      bgColor = 'var(--rk-danger-soft)';
-                    }
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => {
-                          playTick();
-                          setPickedOption(opt.id);
-                        }}
-                        className="flex items-center justify-between gap-2 px-3.5 py-3 min-h-[48px] rounded-[var(--rk-r-sm)] border text-left text-[13.5px] font-semibold text-[var(--rk-ink)] rk-press rk-focus-ring transition-colors"
-                        style={{ borderColor, backgroundColor: bgColor }}
-                      >
-                        <span className="inline-flex items-center gap-2.5 min-w-0">
-                          <span className="font-mono-num text-[12px] font-bold opacity-60 shrink-0">{opt.id}</span>
-                          <span className="truncate">{opt[previewLang]}</span>
-                        </span>
-                        {showResult && isCorrect ? <Check size={14} className="text-[var(--rk-success-ink)] shrink-0" /> : null}
-                        {showResult && isPicked && !isCorrect ? <X size={14} className="text-[var(--rk-danger-ink)] shrink-0" /> : null}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <p className="text-[12px] font-mono-num text-[var(--rk-muted)]">
-                  {resultFeedback}
-                </p>
-              </div>
-            </Card>
-          </div>
+          <section aria-label="RankVolt features" className="min-w-0 lg:col-start-1 lg:row-start-2">
+            <ul className="grid gap-3">
+              {VALUE_ITEMS.map((item) => {
+                const FeatureIcon = item.icon;
+                return (
+                  <li key={item.label} className="flex items-start gap-3">
+                    <FeatureIcon size={17} strokeWidth={1.8} className="mt-0.5 shrink-0 text-[var(--rk-ink)]" aria-hidden="true" />
+                    <p className="text-[13px] font-semibold leading-snug text-[var(--rk-ink)]">
+                      {item.label}{item.detail ? <span className="font-hi"> {item.detail}</span> : null}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
         </div>
       </main>
 
-      {/* Compliant public footer — 44px tappable links */}
-      <footer className="max-w-5xl w-full mx-auto pt-4 pb-1 border-t border-[var(--rk-border)] flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-[12px] text-[var(--rk-muted)]">
-          <RankVoltLogo size={14} className="rounded-[4px] shrink-0" alt="" />
-          <span>RankVolt · AAI JE (ATC), AFCAT, ICG AC, CDS &amp; NDA</span>
+      <footer className="mx-auto mt-8 w-full max-w-5xl border-t border-[var(--rk-border)] pt-4 pb-1">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="whitespace-nowrap text-[12px] text-[var(--rk-muted)]">
+            RankVolt · Defence &amp; Aviation prep
+          </p>
+          <nav aria-label="RankVolt public pages" className="flex flex-wrap items-center justify-center gap-x-1 gap-y-1 sm:justify-end">
+            {PUBLIC_LINKS.map(([href, label]) => (
+              <a key={href} href={href} className={FOOTER_LINK_CLASS}>
+                {label}
+              </a>
+            ))}
+          </nav>
         </div>
-        <nav aria-label="RankVolt public pages" className="flex flex-wrap items-center justify-center gap-x-1 gap-y-1 text-[12px] font-bold">
-          {[
-            ['/pricing', 'Pricing'],
-            ['/about', 'About'],
-            ['/contact', 'Contact'],
-            ['/terms', 'Terms'],
-            ['/privacy', 'Privacy Policy'],
-            ['/refund', 'Refund Policy'],
-          ].map(([href, label]) => (
-            <a
-              key={href}
-              href={href}
-              className="inline-flex items-center min-h-[44px] px-3 rounded-[var(--rk-r-xs)] text-[var(--rk-muted)] hover:text-[var(--rk-ink)] transition-colors"
-            >
-              {label}
-            </a>
-          ))}
-        </nav>
       </footer>
     </div>
   );

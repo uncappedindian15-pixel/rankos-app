@@ -21,8 +21,8 @@ special-cased to one theme.
 ## 0. Zero-Fake-Data Rule (non-negotiable)
 
 Never fabricate placeholder user counts, ratings, topper stats, streaks, or
-"students enrolled" numbers. Real interactive samples only (see `SAMPLE_PREVIEW`
-in `LoginScreen.jsx`). Empty states say "No data yet" — never invent a figure.
+"students enrolled" numbers. The First Page uses only the supported-exam registry
+and honest product copy. Empty states say "No data yet" — never invent a figure.
 
 ---
 
@@ -65,10 +65,11 @@ screen cannot inherit the wrong palette from `<html>`.
   secondary copy ≥12px only. Use `--rk-gold-ink` for small gold text on a light
   tint; do not use bare gold as small text on the off-white canvas.
 - Gold is a focal accent only — **max 10% of any screen's visual weight** (one
-  CTA, one active state, one accent line). Gold CTA fills use
-  `--rk-gold-cta-ink` / `--rk-action-text`, never white text on light gold.
-- Accent discipline: one gold CTA per screen, gold for the single active state
-  (for example, the selected exam pill), and at most one focal accent.
+  CTA, one active state, one accent line). Where a gold CTA is used, its ink uses
+  `--rk-gold-cta-ink` / `--rk-action-text`, never white text on light gold. The
+  First Page reserves refined gold for tiny accents such as the lightning mark.
+- Accent discipline: use at most one focal accent per screen. Shared screens may
+  use one gold CTA or active state; the First Page uses only a tiny gold micro-accent.
 
 ### Reference AA contrast pairs
 
@@ -84,8 +85,8 @@ requires 4.5:1; the values below are the measured ratios):
 | Action text / hover fill | 9.18:1 | 13.83:1 |
 | Gold-ink / gold-soft | 6.04:1 | — |
 
-The official Google button keeps Google's own brand colors. The surrounding
-slot and the fallback gold CTA use the theme tokens above.
+The official Google button keeps Google's own brand colors. Surrounding auth and
+fallback controls use the theme tokens above; the First Page uses no gold frame.
 
 ---
 
@@ -156,13 +157,13 @@ fourth visual language.
 | **Ghost** | text link | transparent | `--rk-ink` / `--rk-muted` | none, underline-on-hover | Low-emphasis redirect and legal links. |
 
 **Rules**
-- Gold is the primary CTA fill in both modes. In Light Mode the rich gold fill
-  uses deep ink (`#06070B`); in Dark Mode the champagne fill uses the same deep
-  ink. The official GIS button may render inside a gold-framed slot, while the
-  fallback CTA uses the accessible gold variant.
+- Shared gold buttons use deep ink (`#06070B`) on their gold fill in both modes.
+  The First Page is the deliberate exception: it renders the native Google button
+  directly without an outer frame and uses a theme-aware ink/off-white redirect
+  CTA. Refined gold stays limited to micro accents on that screen.
 - One primary per screen. If two actions seem equal, demote one to secondary or
   ghost.
-- Min height 44px (52px for the dominant sign-in pill). Full-width on mobile.
+- Min height 44px (52px for the dominant sign-in pill on shared screens). Full-width on mobile.
 - Active state: `scale(0.97)` micro-press, 150ms (`--rk-dur-tap`). No glow or
   neon.
 - Icons: crisp inline SVG only (lucide-react). No emoji or raster icons.
@@ -184,12 +185,12 @@ fourth visual language.
 - ❌ Hardcode theme hex/rgba in components. Token-drift is the #1 defect.
 - ❌ Glowing neon gradients, radial spotlight backgrounds, or heavy drop shadows
   for ordinary elevation.
-- ❌ Nest a card inside a card (the CBT preview must not sit in another bordered
-  box).
+- ❌ Nest a card inside a card. The First Page must not reintroduce a sample CBT
+  widget or an exam-switcher strip.
 - ❌ Inconsistent radii/padding within one surface.
 - ❌ Generic SaaS filler, fake topper quotes, stars, or invented social proof.
 - ❌ Sub-12px text, sub-44px touch targets, or text that clips/overflows at 360px.
-- ❌ Spend gold on more than ~10% of the screen or on more than one active accent.
+- ❌ Spend gold on more than ~10% of the screen (outside the First Page's tiny accents) or on more than one focal accent.
 - ❌ Install a third-party component framework — compose from these primitives.
 
 ---
@@ -225,3 +226,21 @@ correct by construction. `Card`, `Button`, `Chip`, and `SegmentedControl` in
 - Verification requires lint, production build, programmatic contrast checks,
   and 360px / 1440px layout checks. Google Sign-In must remain clickable and
   initialize GIS without an overlay intercepting the button.
+
+---
+
+## 8. First Page composition
+
+- Mobile uses a minimal logo/theme/install top bar, a wrapped exam-coverage row,
+  a tight two-to-three-line hero, one elevated auth card, a lightweight value
+  list, and a grounded footer. There is no sample CBT preview or horizontal exam
+  switcher.
+- Desktop (1024px+) uses a centered two-column grid: hero, exam tags and value
+  list on the left; the elevated auth card on the right.
+- The auth card owns the native, rectangular Google button without a competing
+  outer pill frame. Its fallback redirect CTA uses `--rk-ink` / `--rk-bg-0`;
+  refined gold is limited to tiny accents.
+- Exam tags and value items are non-interactive, quietly wrapped content. Every
+  actual button or link, including legal and footer actions, has a minimum 44px
+  touch target. Legal links retain public URLs when no in-app `onOpenLegal`
+  handler is supplied.
