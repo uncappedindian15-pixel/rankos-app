@@ -11,6 +11,7 @@ import { getBrowserEnv } from '../utils/browserEnv';
 import { ScrollToTopPill, SculptedEmptyState } from '../design-system/primitives.jsx';
 import { isSoundMuted, playChime, playTick, toggleSoundMuted } from '../shared/sound.js';
 import { UltraBootSplash } from '../ultra/BootSplash.jsx';
+import { signalAppReady } from './bootSurface.js';
 import { RankVoltLogo } from '../ultra/motion.jsx';
 import { DynamicIslandToast } from '../ultra/CollectorOverlays.jsx';
 import { UltraCommandPalette } from '../ultra/CommandPalette.jsx';
@@ -18,7 +19,7 @@ import { applyDocumentSeo, resolveRouteSeo } from '../utils/seoMeta.js';
 import {
   UltraLeaderboardScreen,
 } from '../ultra/ArcadeAndFocus.jsx';
-import { EXAMS, EXAM_IDS } from '../core/exams.js';
+import { EXAMS, EXAM_IDS, getExamById } from '../core/exams.js';
 import { classifyCompletion } from '../core/rank.js';
 import { questionKey, mergeAttempts, isStreakAlive } from '../core/progress.js';
 import { isContentFree, resolveAccess, subscriptionState } from '../core/pass.js';
@@ -63,6 +64,7 @@ import { AppStateProvider } from './AppStateContext.jsx';
 // Lazy route/overlay boundaries (see src/app/lazyScreens.jsx). Same names and props as before.
 import {
   MissionCockpit,
+  preloadHomeScreen,
   ExamDirectory,
   ExamWorkspace,
   CustomTestBuilder,
@@ -545,7 +547,7 @@ function RankConduit({
                 className={`flex flex-col ${idx === 0 ? 'items-start' : idx === 4 ? 'items-end' : 'items-center'}`}
               >
                 <span
-                  className={`text-[11px] font-semibold leading-tight ${
+                  className={`text-[var(--rk-type-xs)] font-semibold leading-tight ${
                     isCurrent
                       ? 'font-bold'
                       : passed
@@ -557,7 +559,7 @@ function RankConduit({
                   {t.short}
                 </span>
                 {variant === 'profile' && (
-                  <span className={`font-mono-num text-[10px] ${onDark ? 'text-white/45' : 'text-[var(--rk-muted)]'}`}>
+                  <span className={`font-mono-num text-[var(--rk-type-xs)] ${onDark ? 'text-white/45' : 'text-[var(--rk-muted)]'}`}>
                     {t.xp >= 1000 ? `${t.xp / 1000}k` : t.xp}
                   </span>
                 )}
@@ -810,6 +812,20 @@ export default function App() {
     const ownedSubscription = uid && mySubscriptionOwnerUid === uid ? mySubscription : null;
     return mergeEffectiveSubscription(ownedSubscription, appState.user?.proExpiresAt);
   }, [mySubscription, mySubscriptionOwnerUid, appState.user?.uid, appState.user?.proExpiresAt]);
+
+  // A draft from another exam must not surface on this dashboard: the student
+  // would resume ICG content while the header says AFCAT (and its +4/-1
+  // marking). The draft is kept, not deleted — switching back re-offers it.
+  const resumeCandidate = useMemo(() => {
+    if (!unfinishedTest) return null;
+    const testId = String(unfinishedTest.testId || '');
+    if (/^(custom-|weak-drill-|mistakes-practice)/.test(testId)) return unfinishedTest;
+    const test = (appState.tests || []).find((t) => String(t.id) === testId);
+    const paperExamId = String(test?.examId || test?.exam_id || unfinishedTest.examId || '').trim().toLowerCase();
+    const targetExamId = String(appState.targetExamId || '').trim().toLowerCase();
+    if (paperExamId && targetExamId && paperExamId !== targetExamId) return null;
+    return unfinishedTest;
+  }, [unfinishedTest, appState.tests, appState.targetExamId]);
 
   const initialRoute = useMemo(() => {
     if (typeof window === 'undefined') return { name: 'home' };
@@ -1159,6 +1175,27 @@ export default function App() {
   const identityLoading = oauthPending
     ? (authChecking || profileGate)
     : (Boolean(appState.user) ? profileGate : false);
+
+  // Hand the screen over: index.html owns the only boot surface (#rk-boot) and
+  // fades it out when this fires. We wait until the identity gate is resolved so
+  // the user never sees splash → splash → login/Home. main.jsx has a 6s
+  // fail-safe, so a missed signal can't trap anyone behind the splash.
+  const bootHasUser = Boolean(appState.user);
+  useEffect(() => {
+    if (identityLoading || typeof window === 'undefined') return undefined;
+    let cancelled = false;
+    // Hold the boot surface until the default tab's chunk is parsed, capped so
+    // a slow network can never delay the reveal. Two tasks of slack on top:
+    // React commits, then the browser paints that frame, then we fade.
+    const cap = new Promise((resolve) => { window.setTimeout(resolve, 1200); });
+    // Guests never see the cockpit, so don't spend their bandwidth warming it.
+    const homeReady = bootHasUser ? preloadHomeScreen() : Promise.resolve();
+    Promise.race([homeReady, cap]).then(() => {
+      if (cancelled) return;
+      window.setTimeout(() => { if (!cancelled) signalAppReady(); }, 32);
+    });
+    return () => { cancelled = true; };
+  }, [identityLoading, bootHasUser]);
 
   // Warm all high-traffic screen chunks right after boot so tab switches are instant.
   useEffect(() => {
@@ -1982,6 +2019,16 @@ export default function App() {
     const isCurrentRequest = () => isAuthWorkCurrent(requestUid, requestGeneration)
       && (!requestScope || catalogScopeRef.current === requestScope);
     if (!isCurrentRequest()) return;
+    // Exam fence: a paper from another exam must never open under the current
+    // target exam (it showed ICG +4/-1 content on an AFCAT dashboard). Custom
+    // and drill sessions have no exam id and are intentionally unfenced.
+    const paperExamId = String(test?.examId || test?.exam_id || '').trim().toLowerCase();
+    const targetExamId = String(appState.targetExamId || '').trim().toLowerCase();
+    if (paperExamId && targetExamId && paperExamId !== targetExamId) {
+      const examName = getExamById(paperExamId)?.name || paperExamId.toUpperCase();
+      showToast(`This paper belongs to ${examName}. Switch exam to attempt it — your current exam is ${getExamById(targetExamId)?.name || targetExamId.toUpperCase()}.`, 'info');
+      return;
+    }
     // Phase 4 paywall gate: PRO content locks cleanly in manual_upi/razorpay
     // modes; free_beta (default) and the owner always pass through.
     const access = resolveAccess({
@@ -2033,13 +2080,19 @@ export default function App() {
     }
     if (!isCurrentRequest()) return;
     setActiveSession({ test: readyTest, mode, returnTo, resumeData, serverBacked: false, attemptDbId });
-  }, [appState.user?.uid, appState.user?.email, effectiveSubscription, passSettings.mode, previewAsFreeStudent, showToast, isAuthWorkCurrent]);
+  }, [appState.user?.uid, appState.user?.email, appState.targetExamId, effectiveSubscription, passSettings.mode, previewAsFreeStudent, showToast, isAuthWorkCurrent]);
 
 
   const resumeUnfinishedTest = () => {
     if (!unfinishedTest) return;
     const t = appState.tests.find((x) => x.id === unfinishedTest.testId);
     if (t) {
+      const paperExamId = String(t.examId || t.exam_id || '').trim().toLowerCase();
+      const targetExamId = String(appState.targetExamId || '').trim().toLowerCase();
+      if (paperExamId && targetExamId && paperExamId !== targetExamId) {
+        showToast(`That draft is from ${getExamById(paperExamId)?.name || paperExamId.toUpperCase()}. Switch back to that exam to resume it.`, 'info');
+        return;
+      }
       startTestSession(t, unfinishedTest.mode || 'timed', 'home', unfinishedTest);
       return;
     }
@@ -2923,6 +2976,7 @@ export default function App() {
                 uiLang="en"
                 contentLang={uiLang}
                 hasPass={hasActivePass}
+                passPending={Boolean(appState.user) && !subscriptionSettled}
                 passDaysLeft={passState.daysLeft || 0}
                 passEndsAt={passState.endsAt || null}
                 onOpenExam={openExamSurface}
@@ -2938,7 +2992,7 @@ export default function App() {
                 onOpenTargetPicker={() => setShowTargetPicker(true)}
                 globalAnnouncement={globalAnnouncement && globalAnnouncement.active && globalAnnouncement.id !== dismissedAnnouncementId ? globalAnnouncement : null}
                 onDismissAnnouncement={() => globalAnnouncement?.id && setDismissedAnnouncementId(globalAnnouncement.id)}
-                unfinishedTest={unfinishedTest}
+                unfinishedTest={resumeCandidate}
                 onResumeUnfinished={resumeUnfinishedTest}
                 onDiscardUnfinished={() => {
                   try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
@@ -3179,6 +3233,7 @@ export default function App() {
                 mistakesCount={appState.mistakes.length}
                 isDark={isDark}
                 hasPass={hasActivePass}
+                passPending={Boolean(appState.user) && !subscriptionSettled}
                 tUi={tUi}
                 quickMenuOpen={quickLaunchOpen}
                 onToggleQuickMenu={() => setQuickLaunchOpen((v) => !v)}
@@ -3190,7 +3245,7 @@ export default function App() {
                 onClose={() => setQuickLaunchOpen(false)}
                 isDark={isDark}
                 targetExam={targetExam}
-                unfinishedTest={unfinishedTest}
+                unfinishedTest={resumeCandidate}
                 mistakesCount={appState.mistakes.length}
                 onResumeUnfinished={resumeUnfinishedTest}
                 onDiscard={() => {
@@ -3240,7 +3295,7 @@ export default function App() {
                         <p className="font-display text-xs font-extrabold tracking-[0.14em] text-[var(--rk-ink)] leading-none">
                           RANKVOLT
                         </p>
-                        <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)] mt-0.5">
+                        <p className="text-[var(--rk-type-xs)] font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)] mt-0.5">
                           Officer CBT Command
                         </p>
                       </div>
@@ -3274,8 +3329,8 @@ export default function App() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-extrabold text-[var(--rk-ink)] truncate group-hover:text-[var(--rk-accent)] transition-colors">{appState.user.displayName}</p>
-                        <p className="text-[11px] text-[var(--rk-muted)] truncate leading-snug" title={appState.user.email || undefined}>{appState.user.email || 'Aspirant'}</p>
-                        <p className="text-[10px] font-bold text-[var(--rk-gold-ink)] mt-0.5">Tap to change 3D character</p>
+                        <p className="text-[var(--rk-type-xs)] text-[var(--rk-muted)] truncate leading-snug" title={appState.user.email || undefined}>{appState.user.email || 'Aspirant'}</p>
+                        <p className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-gold-ink)] mt-0.5">Tap to change 3D character</p>
                       </div>
                     </button>
                   </div>
@@ -3285,17 +3340,17 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => { playTick(); setIsDrawerOpen(false); setShowTargetPicker(true); }}
-                      className="w-full min-h-[44px] px-3 py-1.5 rounded-rk-sm bg-[var(--rk-surface-2)] hover:bg-[var(--rk-surface-3)] border border-[var(--rk-border)] flex items-center justify-between gap-2 text-[11px] transition-colors"
+                      className="w-full min-h-[44px] px-3 py-1.5 rounded-rk-sm bg-[var(--rk-surface-2)] hover:bg-[var(--rk-surface-3)] border border-[var(--rk-border)] flex items-center justify-between gap-2 text-[var(--rk-type-xs)] transition-colors"
                     >
                       <span className="flex items-center gap-1.5 font-bold text-[var(--rk-ink)]">
                         <Target size={12} className="text-[var(--rk-bento-accent)] shrink-0" />
                         <span className="break-words text-left">{targetExam.name}</span>
                       </span>
-                      <span className="text-[10px] font-bold text-[var(--rk-bento-accent)] shrink-0">Switch ›</span>
+                      <span className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-bento-accent)] shrink-0">Switch ›</span>
                     </button>
                   )}
 
-                  <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
+                  <div className="flex items-center justify-between gap-2 text-[var(--rk-type-xs)] font-bold">
                     <span className="text-[var(--rk-ink-2)] font-mono-num">
                       LVL {rankTier.level} • {rankTier.name} • {(appState.xp || 0).toLocaleString()} XP
                     </span>
@@ -3318,7 +3373,7 @@ export default function App() {
                 <div className="rv-menu-drawer-scroll flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-5">
                   {/* Section 1: Study Hub */}
                   <div className="space-y-1">
-                    <p className="px-3 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--rk-muted)]">Study Hub</p>
+                    <p className="px-3 text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.18em] text-[var(--rk-muted)]">Study Hub</p>
                     {[
                       { label: 'Home Dashboard', icon: Home, active: activeTab === 'home' && !selectedExamId && !specialView, onClick: () => { playTick(); selectPrimaryTab('home'); } },
                       { label: 'Practice', icon: BookOpen, active: activeTab === 'practice' && !selectedExamId && !specialView, onClick: () => { playTick(); selectPrimaryTab('practice'); } },
@@ -3352,7 +3407,7 @@ export default function App() {
 
                   {/* Section 2: Power Tools & Revision */}
                   <div className="space-y-1">
-                    <p className="px-3 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--rk-muted)]">Power Tools &amp; Revision</p>
+                    <p className="px-3 text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.18em] text-[var(--rk-muted)]">Power Tools &amp; Revision</p>
                     {[
                       { label: 'Refer & Earn Free Pro', icon: Gift, active: specialView === 'refer', badge: 'FREE PRO', onClick: () => { playTick(); openPowerTool('refer'); } },
                       ...(isPartner ? [{ label: 'Partner Studio', icon: Briefcase, active: specialView === 'partner', badge: 'CREATOR', onClick: () => { playTick(); openPowerTool('partner'); } }] : []),
@@ -3377,7 +3432,7 @@ export default function App() {
                             <span className="truncate">{row.label}</span>
                           </span>
                           {row.badge && (
-                            <span className="rk-pill-gold text-[9px] font-mono-num font-extrabold px-2 py-0.5 rounded-full shrink-0">{row.badge}</span>
+                            <span className="rk-pill-gold text-[var(--rk-type-xs)] font-mono-num font-extrabold px-2 py-0.5 rounded-full shrink-0">{row.badge}</span>
                           )}
                         </button>
                       );
@@ -3386,7 +3441,7 @@ export default function App() {
 
                   {/* Section 3: Progress & Community */}
                   <div className="space-y-1">
-                    <p className="px-3 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--rk-muted)]">Progress &amp; Community</p>
+                    <p className="px-3 text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.18em] text-[var(--rk-muted)]">Progress &amp; Community</p>
                     <button
                       type="button"
                       onClick={() => { playTick(); selectPrimaryTab('insights'); }}
@@ -3419,7 +3474,7 @@ export default function App() {
                   {/* Section 4: STRICTLY OWNER ONLY */}
                   {isOwner && (
                     <div className="space-y-1.5 pt-1">
-                      <p className="px-3 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--rk-muted)]">Owner Controls</p>
+                      <p className="px-3 text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.18em] text-[var(--rk-muted)]">Owner Controls</p>
                       <button
                         type="button"
                         onClick={() => {
@@ -3452,7 +3507,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => { playTick(); toggleTheme(); }}
-                      className="rk-btn-secondary min-h-[44px] py-2 px-2 rounded-full text-[11px] font-bold flex items-center justify-center gap-1.5"
+                      className="rk-btn-secondary min-h-[44px] py-2 px-2 rounded-full text-[var(--rk-type-xs)] font-bold flex items-center justify-center gap-1.5"
                     >
                       {isDark ? <Sun size={13} className="text-[#E6BE73]" /> : <Moon size={13} className="text-[#2557F5]" />}
                       <span>{isDark ? 'Light' : 'Dark'}</span>
@@ -3460,7 +3515,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => { playTick(); toggleUiLang(); }}
-                      className="rk-btn-secondary min-h-[44px] py-2 px-2 rounded-full text-[11px] font-bold flex items-center justify-center gap-1.5"
+                      className="rk-btn-secondary min-h-[44px] py-2 px-2 rounded-full text-[var(--rk-type-xs)] font-bold flex items-center justify-center gap-1.5"
                     >
                       <Globe size={13} className="text-[var(--rk-accent)]" />
                       <span>{uiLang === 'en' ? 'EN / हिं' : 'हिं / EN'}</span>
@@ -3469,7 +3524,7 @@ export default function App() {
                       type="button"
                       onClick={handleToggleSound}
                       aria-label={soundMuted ? 'Unmute tactile sound from drawer' : 'Mute tactile sound from drawer'}
-                      className="rk-btn-secondary min-h-[44px] py-2 px-2 rounded-full text-[11px] font-bold flex items-center justify-center gap-1.5"
+                      className="rk-btn-secondary min-h-[44px] py-2 px-2 rounded-full text-[var(--rk-type-xs)] font-bold flex items-center justify-center gap-1.5"
                     >
                       {soundMuted
                         ? <VolumeX size={13} className="text-[var(--rk-muted)]" />
@@ -3551,7 +3606,7 @@ export default function App() {
               <LegalDocContent docId={legalModal} />
             </div>
             <div className="pt-4 mt-3 border-t border-[var(--rk-border)] flex items-center justify-between gap-2 shrink-0">
-              <p className="text-[11px] font-semibold text-[var(--rk-muted)] leading-snug">Questions? Email: {LEGAL_CONFIG.supportEmail}</p>
+              <p className="text-[var(--rk-type-xs)] font-semibold text-[var(--rk-muted)] leading-snug">Questions? Email: {LEGAL_CONFIG.supportEmail}</p>
               <button type="button" onClick={() => setLegalModal(null)} className="rk-btn-primary px-5 min-h-[44px] rounded-full text-sm shrink-0">Got it</button>
             </div>
           </div>

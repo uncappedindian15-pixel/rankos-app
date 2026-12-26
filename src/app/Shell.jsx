@@ -100,6 +100,7 @@ export function LeftRail({
   mistakesCount = 0,
   isDark = false,
   hasPass = false,
+  passPending = false,
   isPartner = false,
   tUi,
   onSelectTab,
@@ -173,7 +174,7 @@ export function LeftRail({
               />
             )}
             <Icon size={17} strokeWidth={active ? 2.4 : 2} className="relative z-10" />
-            <span className="relative z-10 text-[11px] font-bold tracking-tight">{t.label}</span>
+            <span className="relative z-10 text-[var(--rk-type-xs)] font-bold tracking-tight">{t.label}</span>
             {t.id === 'revise' && mistakesCount > 0 && !active && (
               <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[var(--rk-accent)]" />
             )}
@@ -206,7 +207,7 @@ export function LeftRail({
               </m.button>
             );
           })}
-          {!hasPass && onOpenPass && (
+          {!hasPass && !passPending && onOpenPass && (
             <m.button
               type="button"
               whileHover={{ scale: 1.08 }}
@@ -339,7 +340,7 @@ export function TopBar({
             >
               <RankVoltLogo size={26} className="rounded-[6px]" alt="RankVolt" />
             </span>
-            <span className="hidden sm:inline font-display font-extrabold text-[11px] tracking-[0.12em] text-[var(--rk-muted)]">
+            <span className="hidden sm:inline font-display font-extrabold text-[var(--rk-type-xs)] tracking-[0.12em] text-[var(--rk-muted)]">
               RANKVOLT
             </span>
             <span className="hidden sm:inline w-px h-3.5 bg-[var(--rk-border-strong)]" />
@@ -362,7 +363,7 @@ export function TopBar({
               onClick={() => { playTick(); onOpenPass?.(); }}
               title={`RankVolt Pass · ${passBadge.headerLabel} · ${passBadge.daysLeftLabel}`}
               aria-label={`RankVolt Pass active, ${passBadge.headerLabel}`}
-              className="hidden sm:inline-flex min-h-[44px] items-center gap-1 px-2.5 rounded-full border text-[10px] font-mono-num font-black uppercase tracking-[0.12em] shrink-0"
+              className="hidden sm:inline-flex min-h-[44px] items-center gap-1 px-2.5 rounded-full border text-[var(--rk-type-xs)] font-mono-num font-black uppercase tracking-[0.12em] shrink-0"
               style={{
                 backgroundColor: isDark ? 'rgba(16,185,129,0.16)' : 'rgba(12,148,104,0.10)',
                 borderColor: isDark ? 'rgba(52,211,153,0.42)' : 'rgba(12,148,104,0.32)',
@@ -400,7 +401,7 @@ export function TopBar({
               className="h-11 min-w-[44px] px-2.5 sm:px-3 rounded-full rk-btn-secondary flex items-center justify-center gap-1.5 text-xs font-bold"
             >
               <Search size={14} />
-              <span className="hidden lg:inline text-[11px] text-[var(--rk-muted)]">⌘K</span>
+              <span className="hidden lg:inline text-[var(--rk-type-xs)] text-[var(--rk-muted)]">⌘K</span>
             </m.button>
           )}
 
@@ -421,7 +422,7 @@ export function TopBar({
             onClick={() => { playTick(); onToggleUiLang?.(); }}
             aria-label={uiLang === 'hi' ? 'Study content in Hindi — switch to English' : 'Study content in English — switch to Hindi'}
             title="Study content language (Chapters, Questions, Solutions, Notes & Flashcards)"
-            className={`hidden lg:inline-flex h-11 min-w-[44px] px-2.5 rounded-full text-[11px] font-extrabold tracking-wide items-center justify-center gap-1 border transition-all ${
+            className={`hidden lg:inline-flex h-11 min-w-[44px] px-2.5 rounded-full text-[var(--rk-type-xs)] font-extrabold tracking-wide items-center justify-center gap-1 border transition-all ${
               uiLang === 'hi' ? 'rk-pill-gold' : 'rk-btn-secondary'
             }`}
           >
@@ -450,7 +451,7 @@ export function TopBar({
               className="hidden lg:flex min-w-[44px] h-11 px-2.5 rounded-full rk-pill-gold items-center justify-center gap-1.5 border"
             >
               <Download size={14} />
-              <span className="hidden xl:inline text-[11px] font-extrabold">Install</span>
+              <span className="hidden xl:inline text-[var(--rk-type-xs)] font-extrabold">Install</span>
             </m.button>
           )}
 
@@ -501,6 +502,7 @@ export function MobileDock({
   mistakesCount = 0,
   isDark = false,
   hasPass = false,
+  passPending = false,
   tUi,
   quickMenuOpen = false,
   onToggleQuickMenu,
@@ -510,7 +512,7 @@ export function MobileDock({
   const tabs = resolveNavTabs(navTabs, tUi);
   const leftTabs = tabs.slice(0, 2);
   const rightTabs = tabs.slice(2, 4);
-  const showPassOrb = !hasPass && Boolean(onOpenPass);
+  const showPassOrb = !hasPass && !passPending && Boolean(onOpenPass);
   const passActive = specialView === 'pass';
 
   const renderSlot = (t) => {
@@ -588,7 +590,7 @@ export function MobileDock({
                 className="absolute inset-[-3px] rounded-full border-2 border-[#E6BE73] pointer-events-none"
               />
               <Crown size={20} strokeWidth={2.5} className="relative z-10 -mb-0.5" />
-              <span className="relative z-10 text-[10px] font-mono-num font-black tracking-[0.12em] uppercase leading-none mt-0.5">
+              <span className="relative z-10 text-[var(--rk-type-xs)] font-mono-num font-black tracking-[0.12em] uppercase leading-none mt-0.5">
                 PASS
               </span>
             </m.button>
@@ -791,7 +793,7 @@ export function ResumeSheet({
                 </span>
                 <div>
                   <h3 className="font-display text-base font-extrabold text-[var(--rk-ink)]">Quick Launch</h3>
-                  <p className="text-[11px] text-[var(--rk-muted)]">{targetExam?.name || 'Officer Command'}</p>
+                  <p className="text-[var(--rk-type-xs)] text-[var(--rk-muted)]">{targetExam?.name || 'Officer Command'}</p>
                 </div>
               </div>
               <button
@@ -817,10 +819,10 @@ export function ResumeSheet({
                   }}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#E6BE73]">
+                    <span className="text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.18em] text-[#E6BE73]">
                       In-Progress CBT Session
                     </span>
-                    <span className="text-[11px] font-mono-num font-bold text-[#9BA5BA]">
+                    <span className="text-[var(--rk-type-xs)] font-mono-num font-bold text-[#9BA5BA]">
                       Q{(activeRun.currentIndex || 0) + 1}
                     </span>
                   </div>
@@ -869,7 +871,7 @@ export function ResumeSheet({
                       </span>
                       <div className="min-w-0">
                         <p className="text-xs font-extrabold text-[var(--rk-ink)] truncate">{act.title}</p>
-                        <p className="text-[10px] font-semibold text-[var(--rk-muted)] truncate">{act.sub}</p>
+                        <p className="text-[var(--rk-type-xs)] font-semibold text-[var(--rk-muted)] truncate">{act.sub}</p>
                       </div>
                     </m.button>
                   );
@@ -960,7 +962,7 @@ export function InstallSheet({ open, isIOS, isIos, hasPrompt, isDark = false, on
                   </span>
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono-num font-extrabold uppercase tracking-[0.16em] bg-[#E6BE73]/18 text-[#FAEAAC] border border-[#E6BE73]/40">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold uppercase tracking-[0.16em] bg-[#E6BE73]/18 text-[#FAEAAC] border border-[#E6BE73]/40">
                         <Smartphone size={9} /> Official App
                       </span>
                     </div>
@@ -988,7 +990,7 @@ export function InstallSheet({ open, isIOS, isIos, hasPrompt, isDark = false, on
                 {['Full-Screen CBT', 'Offline Ready', 'Zero Bloat'].map((tag) => (
                   <span
                     key={tag}
-                    className="py-2 px-2 rounded-[12px] text-[11px] font-bold bg-white/[0.07] border border-white/12 text-[#E5ECFA]"
+                    className="py-2 px-2 rounded-[12px] text-[var(--rk-type-xs)] font-bold bg-white/[0.07] border border-white/12 text-[#E5ECFA]"
                   >
                     {tag}
                   </span>

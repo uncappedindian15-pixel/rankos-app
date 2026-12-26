@@ -103,7 +103,7 @@ export function PaywallModal({
                   <Crown size={20} aria-hidden="true" />
                 </span>
                 <div>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-mono-num font-extrabold uppercase tracking-[0.18em] text-[#FAEAAC]">
+                  <span className="inline-flex items-center gap-1 text-[var(--rk-type-xs)] font-mono-num font-extrabold uppercase tracking-[0.18em] text-[#FAEAAC]">
                     <Lock size={10} /> RANKVOLT OFFICER PASS
                   </span>
                   <h2 className="font-display text-lg font-extrabold text-white leading-tight">
@@ -160,19 +160,19 @@ export function PaywallModal({
                 aria-label="Free content preview"
                 style={{ backgroundColor: 'rgba(255,255,255,0.05)', borderColor: 'rgba(230,190,115,0.32)' }}
               >
-                <p className="text-[10px] font-mono-num font-extrabold uppercase tracking-[0.16em] text-[#FAEAAC]">{tasteLabel}</p>
+                <p className="text-[var(--rk-type-xs)] font-mono-num font-extrabold uppercase tracking-[0.16em] text-[#FAEAAC]">{tasteLabel}</p>
                 <p className="text-xs font-bold text-white leading-relaxed">{tasteText}</p>
                 {test?.questions?.[0]?.options?.en?.[0] || test?.questions?.[0]?.options?.[0] ? (
-                  <p className="text-[11px] text-[#B8C2D8]">
+                  <p className="text-[var(--rk-type-xs)] text-[#B8C2D8]">
                     Sample option: {test.questions[0].options.en?.[0] || test.questions[0].options[0]}
                   </p>
                 ) : null}
                 {contentType === 'deck' && test?.cards?.[0]?.back ? (
-                  <p className="text-[11px] text-[#B8C2D8]">
+                  <p className="text-[var(--rk-type-xs)] text-[#B8C2D8]">
                     Answer: {test.cards[0].back.en || test.cards[0].back}
                   </p>
                 ) : null}
-                <p className="text-[10px] text-[#8E9BB5]">
+                <p className="text-[var(--rk-type-xs)] text-[#8E9BB5]">
                   Free starter covers Chapters 1–5 Set 1, 1 Full Mock, 1 PYQ Paper, first 5 chapter notes &amp; starter decks.
                 </p>
               </div>
@@ -181,9 +181,9 @@ export function PaywallModal({
             {/* Founding Plan Strip */}
             <div className="grid grid-cols-2 gap-2.5">
               <div className="rounded-2xl p-3.5 text-center space-y-0.5 bg-white/[0.05] border border-white/15">
-                <p className="text-[10px] font-mono-num font-bold text-[#93C5FD]">90 DAYS</p>
+                <p className="text-[var(--rk-type-xs)] font-mono-num font-bold text-[#93C5FD]">90 DAYS</p>
                 <p className="font-mono-num text-2xl font-black text-white">₹{price3m}</p>
-                <p className="text-[11px] font-bold text-[#C3CBE0]">3 Months · All Exams</p>
+                <p className="text-[var(--rk-type-xs)] font-bold text-[#C3CBE0]">3 Months · All Exams</p>
               </div>
               <div
                 className="rounded-2xl p-3.5 text-center space-y-0.5 border-2"
@@ -192,16 +192,16 @@ export function PaywallModal({
                   borderColor: '#E6BE73',
                 }}
               >
-                <p className="text-[10px] font-mono-num font-extrabold text-[#FAEAAC] inline-flex items-center gap-1">
+                <p className="text-[var(--rk-type-xs)] font-mono-num font-extrabold text-[#FAEAAC] inline-flex items-center gap-1">
                   <Sparkles size={10} /> BEST VALUE
                 </p>
                 <p className="font-mono-num text-2xl font-black text-[#FAEAAC]">₹{price1y}</p>
-                <p className="text-[11px] font-bold text-white">1 Year · ~₹{Math.round(price1y / 12)}/mo</p>
+                <p className="text-[var(--rk-type-xs)] font-bold text-white">1 Year · ~₹{Math.round(price1y / 12)}/mo</p>
               </div>
             </div>
 
             <p
-              className="rounded-full px-4 py-2 text-center text-[11px] font-extrabold flex items-center justify-center gap-1.5 border"
+              className="rounded-full px-4 py-2 text-center text-[var(--rk-type-xs)] font-extrabold flex items-center justify-center gap-1.5 border"
               style={{
                 backgroundColor: 'rgba(16,185,129,0.14)',
                 borderColor: 'rgba(52,211,153,0.36)',
@@ -247,7 +247,7 @@ export function PaywallModal({
               <div className="space-y-2">
                 <div className="rounded-full flex items-center gap-2 pl-4 pr-1.5 py-1.5 min-h-[50px] bg-white/[0.06] border border-white/15">
                   <span className="flex-1 min-w-0">
-                    <span className="block text-[9px] font-extrabold uppercase tracking-[0.14em] text-[#9BA5BA]">Pay via UPI</span>
+                    <span className="block text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.14em] text-[#9BA5BA]">Pay via UPI</span>
                     <span className="block text-sm font-mono-num font-extrabold truncate text-[#FAEAAC]">{upiId}</span>
                   </span>
                   <button
@@ -259,13 +259,13 @@ export function PaywallModal({
                     {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />} {copied ? 'Copied' : 'Copy'}
                   </button>
                 </div>
-                <p className="text-[11px] font-semibold text-center text-[#9BA5BA]">
+                <p className="text-[var(--rk-type-xs)] font-semibold text-center text-[#9BA5BA]">
                   After payment, share your UTR number — your Pass activates quickly.
                 </p>
               </div>
             ) : null}
 
-            <p className="text-[10px] font-semibold text-center text-[#8E9BB5]">
+            <p className="text-[var(--rk-type-xs)] font-semibold text-center text-[#8E9BB5]">
               Free forever: First 5 chapters ke Set 1 chapter-wise mocks (20 Qs), 1 Full Mock, 1 PYQ Paper, 5 Chapter Notes &amp; Starter Flashcards.
             </p>
           </m.div>

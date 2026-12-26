@@ -34,3 +34,17 @@ try {
   // Storage can be unavailable; boot with the light default.
   rankVoltApplyTheme('light');
 }
+
+// Boot surface fail-safe (CSP-safe: 'self' script, no inline JS).
+// main.jsx cross-fades #rk-boot out as soon as the first real screen paints.
+// If a stale cached bundle (or a fatal script error) never signals readiness,
+// this clears the splash anyway so nobody is stuck on it.
+try {
+  window.setTimeout(() => {
+    const boot = document.getElementById('rk-boot');
+    if (!boot || boot.getAttribute('data-done') === '1') return;
+    boot.setAttribute('data-done', '1');
+    boot.classList.add('rk-boot--out');
+    window.setTimeout(() => { try { boot.remove(); } catch { /* detached */ } }, 420);
+  }, 5000);
+} catch { /* storage/timers unavailable */ }

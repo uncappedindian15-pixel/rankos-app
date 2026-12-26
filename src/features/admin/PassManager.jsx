@@ -5,9 +5,9 @@
  * device-local until that migration is approved — never fakes a sync).
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Search, Crown, ShieldCheck, XCircle, CheckCircle2, Loader2, Tag } from 'lucide-react';
+import { Search, Crown, ShieldCheck, XCircle, CheckCircle2, Loader2, Tag, RotateCcw } from 'lucide-react';
 import { dbService } from '../../services/backend';
-import { getPassSettings, savePassSettings, fetchAllSubscriptions, grantPass, revokePass } from '../../data/passService.js';
+import { getPassSettings, savePassSettings, fetchAllSubscriptions, grantPass, revokePass, restorePassFromPayments } from '../../data/passService.js';
 import { adminActivatePassWithAttribution, adminRevokePass } from '../../data/growthService.js';
 import { mergeEffectiveSubscription, normalizeGrowthCode } from '../../core/growth.js';
 import { subscriptionState } from '../../core/pass.js';
@@ -156,6 +156,26 @@ export function PassManager({ showToast, onPreviewAsFreeStudent }) {
         const res = await revokePass(user.id);
         if (res.synced) showToast?.(`Pass revoked for ${user.name}.`, 'success');
         else showToast?.(rpcRes.error || `Revoke failed (${res.reason || 'not synced'}).`, 'error');
+      }
+      await Promise.all([loadSubs(), reloadDirectory()]);
+    } finally {
+      setBusyUser(null);
+    }
+  };
+
+  // Repair path for "paid but no Pass" (see migration 20261226_020):
+  // reactivates the entitlement that belongs to the latest PAID payment.
+  const handleRestore = async (user) => {
+    setBusyUser(user.id);
+    try {
+      const res = await restorePassFromPayments(user.id);
+      if (res.synced && res.data?.ok) {
+        playSuccess();
+        showToast?.(`Pass restored for ${user.name} from their paid payment (till ${fmtDate(res.data.pro_expires_at)}).`, 'success');
+      } else if (res.synced && res.data?.reason === 'no_paid_payment') {
+        showToast?.(`No paid payment on record for ${user.name} — nothing to restore.`, 'info');
+      } else {
+        showToast?.(res.reason || res.data?.reason || 'Restore failed.', 'error');
       }
       await Promise.all([loadSubs(), reloadDirectory()]);
     } finally {
@@ -341,7 +361,16 @@ export function PassManager({ showToast, onPreviewAsFreeStudent }) {
                       >
                         <XCircle size={13} aria-hidden="true" /> Revoke
                       </button>
-                    ) : null}
+                    ) : (
+                      <button
+                        type="button" disabled={busy}
+                        onClick={() => { playTick(); void handleRestore(user); }}
+                        title="Reactivate the Pass that belongs to this student's latest paid payment"
+                        className="rk-btn-secondary rk-focus-ring min-h-[44px] px-3.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 disabled:opacity-50"
+                      >
+                        <RotateCcw size={13} aria-hidden="true" /> Restore from payment
+                      </button>
+                    )}
                   </div>
                 </div>
               );

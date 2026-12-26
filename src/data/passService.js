@@ -12,7 +12,7 @@
  */
 import { getSupabase } from '../lib/supabase.ts';
 import { PASS_CONFIG } from '../core/config.js';
-import { mergePassSettings, planEndDate } from '../core/pass.js';
+import { mergePassSettings, planEndDate, pickBestSubscription } from '../core/pass.js';
 import { buyPassWithRazorpay } from './razorpayClient.js';
 
 const LOCAL_SETTINGS_KEY = 'rankvolt_pass_settings_v1';
@@ -95,7 +95,11 @@ export async function savePassSettings(next) {
   return { settings: merged, synced: false };
 }
 
-/** My latest subscription row (any status), or null. */
+/**
+ * The subscription that actually grants this student's Pass, or null.
+ * Reads the recent rows and picks the still-valid active one (longest first),
+ * so a newer revoked row can never hide a paid Pass after a refresh.
+ */
 export async function fetchMySubscription(userId) {
   const c = client();
   if (!c || typeof c.from !== 'function' || !userId) return null;
@@ -105,10 +109,9 @@ export async function fetchMySubscription(userId) {
       .select('plan,status,source,starts_at,ends_at,created_at')
       .eq('user_id', userId)
       .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
+      .limit(20);
     if (error) return null;
-    return data || null;
+    return pickBestSubscription(data);
   } catch {
     return null;
   }
@@ -129,6 +132,23 @@ export async function fetchMyPayments(userId) {
     return data;
   } catch {
     return [];
+  }
+}
+
+/**
+ * Owner-only repair: reactivate the entitlement that belongs to the latest
+ * PAID payment (see migration 20261226_020). Never called automatically.
+ * → { synced:true, data } | { synced:false, reason }
+ */
+export async function restorePassFromPayments(userId) {
+  const c = client();
+  if (!c || typeof c.rpc !== 'function' || !userId) return { synced: false, reason: 'unavailable' };
+  try {
+    const { data, error } = await c.rpc('admin_restore_pass_from_payments', { p_target_user_id: userId });
+    if (error) return { synced: false, reason: error.message };
+    return { synced: true, data };
+  } catch (err) {
+    return { synced: false, reason: err?.message || 'error' };
   }
 }
 

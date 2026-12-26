@@ -86,6 +86,10 @@ export function RankosPrimeMetalCard({
   mistakesCount = 0,
   daysLeft,
   hasPass = false,
+  // Subscription read still in flight → show a neutral "checking" shell instead
+  // of the ₹ price invitation that later collapses into an active Pass (the
+  // biggest layout/claim flip a paying student could see on refresh).
+  passPending = false,
   isOwnerBypass = false,
   passDaysLeft = 0,
   price3m = 99,
@@ -108,6 +112,7 @@ export function RankosPrimeMetalCard({
   const uidHash = uidSeed.split('').reduce((a, c) => ((a * 31 + c.charCodeAt(0)) % 9000) + 1000, 4582);
   const serial = `4582 · 2026 · ${String(uidHash).padStart(4, '0')} · ${String(Math.min(9999, Math.max(1001, (xp % 8998) + 1001)))}`;
   const customTestFn = onLaunchCustomTest || onLaunchBlitz || (() => onAction?.('custom-test'));
+  const passSettled = !passPending;
 
   return (
     <div className="space-y-3.5">
@@ -173,9 +178,11 @@ export function RankosPrimeMetalCard({
                 </span>
               </div>
               <span className="block text-[9.5px] font-semibold tracking-[0.14em] uppercase text-[#9AA9C5] truncate mt-0.5">
-                {hasPass
-                  ? (isOwnerBypass ? 'COMMAND EDITION · ALL 5 EXAMS' : `ACTIVE${passDaysLeft ? ` · ${passDaysLeft}D LEFT` : ''} · ALL 5 EXAMS`)
-                  : '5 OFFICER EXAMS · 1 KEY'}
+                {!passSettled
+                  ? 'VERIFYING PASS · ALL 5 EXAMS'
+                  : hasPass
+                    ? (isOwnerBypass ? 'COMMAND EDITION · ALL 5 EXAMS' : `ACTIVE${passDaysLeft ? ` · ${passDaysLeft}D LEFT` : ''} · ALL 5 EXAMS`)
+                    : '5 OFFICER EXAMS · 1 KEY'}
               </span>
             </div>
           </div>
@@ -184,19 +191,36 @@ export function RankosPrimeMetalCard({
             type="button"
             onClick={() => { playChime(); onOpenPass ? onOpenPass() : onAction?.('pass'); }}
             className="min-h-[44px] min-w-[44px] px-3 py-2 rounded-full text-[10px] font-mono-num font-extrabold uppercase tracking-[0.14em] border shrink-0 transition-transform active:scale-95"
+            aria-label={
+              !passSettled ? 'Checking your RankVolt Pass'
+                : hasPass ? (isOwnerBypass ? 'Owner access, open Pass details' : 'RankVolt Pass active, open details')
+                  : `RankVolt Pass from ₹${price3m}, open details`
+            }
             style={
-              hasPass
-                ? { backgroundColor: 'rgba(16,185,129,0.14)', borderColor: 'rgba(52,211,153,0.42)', color: '#A7F3D0' }
-                : { backgroundColor: 'rgba(230,190,115,0.14)', borderColor: 'rgba(230,190,115,0.46)', color: '#FAEAAC' }
+              !passSettled
+                ? { backgroundColor: 'rgba(255,255,255,0.06)', borderColor: 'rgba(255,255,255,0.16)', color: '#9AA9C5' }
+                : hasPass
+                  ? { backgroundColor: 'rgba(16,185,129,0.14)', borderColor: 'rgba(52,211,153,0.42)', color: '#A7F3D0' }
+                  : { backgroundColor: 'rgba(230,190,115,0.14)', borderColor: 'rgba(230,190,115,0.46)', color: '#FAEAAC' }
             }
           >
-            {hasPass ? (isOwnerBypass ? 'OWNER' : 'PRO') : `₹${price3m}`}
+            {!passSettled
+              ? <span className="motion-safe:animate-pulse tracking-[0.3em]">•••</span>
+              : hasPass ? (isOwnerBypass ? 'OWNER' : 'PRO') : `₹${price3m}`}
           </button>
         </div>
 
-        {/* Center Stage: Clean Embossed Serial (Pass Holder) OR Minimal Invitation (Starter) */}
-        {hasPass ? (
-          <div className="relative z-10 my-5">
+        {/* Center Stage: Checking shell → Embossed Serial (Pass) OR Invitation (Starter).
+            The wrapper keeps the height constant so resolving the subscription
+            never shoves the card's lower half around. */}
+        <div className="relative z-10 my-4 min-h-[78px] flex flex-col justify-center">
+        {!passSettled ? (
+          <div aria-hidden="true" className="space-y-2">
+            <div className="h-[17px] w-2/3 rounded-md motion-safe:animate-pulse" style={{ background: 'rgba(250,234,172,0.16)' }} />
+            <div className="h-[9px] w-2/5 rounded motion-safe:animate-pulse" style={{ background: 'rgba(255,255,255,0.12)' }} />
+          </div>
+        ) : hasPass ? (
+          <div>
             <p
               className="font-mono-num text-[15px] sm:text-[17px] font-bold tracking-[0.16em]"
               style={{ color: '#F1E3BC' }}
@@ -208,7 +232,7 @@ export function RankosPrimeMetalCard({
             </p>
           </div>
         ) : (
-          <div className="relative z-10 my-4 flex items-end justify-between gap-3">
+          <div className="flex items-end justify-between gap-3">
             <div className="space-y-1 min-w-0">
               <p className="font-display text-lg sm:text-[21px] font-extrabold text-white tracking-tight leading-tight">
                 All 5 Exams. <span className="text-[#FAEAAC]">Zero Limits.</span>
@@ -235,6 +259,7 @@ export function RankosPrimeMetalCard({
             </m.button>
           </div>
         )}
+        </div>
 
         {/* Bottom Identity Strip */}
         <div className="relative z-10 flex items-end justify-between gap-3 pt-3 border-t border-white/[0.09]">
@@ -245,9 +270,9 @@ export function RankosPrimeMetalCard({
             </p>
           </div>
           <div className="text-right shrink-0">
-            <p className="text-[8.5px] font-mono-num uppercase tracking-[0.22em] text-[#7E8DA8]">Cycle</p>
+            <p className="text-[8.5px] font-mono-num uppercase tracking-[0.22em] text-[#7E8DA8]">Exam window</p>
             <p className="font-mono-num text-xs font-bold text-[#EEF2F9] mt-0.5">
-              {daysLeft !== null && daysLeft !== undefined ? `${daysLeft}D LEFT` : '2026 / 27'}
+              {daysLeft !== null && daysLeft !== undefined ? `${daysLeft}D LEFT` : '—'}
             </p>
           </div>
         </div>

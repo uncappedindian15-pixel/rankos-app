@@ -24,7 +24,9 @@ describe('exam-driven admin selectors and session routing', () => {
       const { unmount } = render(<><MissionCockpit appState={{ tests: [], attempts: [], mistakes: [], dailyGoals: [], streakDays: 0, targetExamId: exam.id }} targetExam={exam} setAppState={() => {}} onOpenExam={() => {}} /><ProgressHub attempts={[]} streakDays={0} xp={0} targetExam={exam} /></>);
       // New clean Home: one main action, simple progress, honest empty states.
       expect(screen.getByRole('button', { name: /Browse Chapter-Wise Mocks/ })).toBeTruthy();
-      expect(screen.getByLabelText('Target exam date')).toBeTruthy();
+      // No registry date yet → Home must show the real paper pattern instead of
+      // a made-up cycle label (was "Live 2026 Cycle" for a Jan-2027 paper).
+      expect(screen.getByLabelText('Exam pattern')).toBeTruthy();
       expect(screen.getByLabelText('Your progress')).toBeTruthy();
       expect(screen.getAllByText(/Not started/).length).toBeGreaterThan(0);
       // ("Strong" with zero attempts lives in ProgressHub — a known separate bug, not asserted here.)
@@ -52,8 +54,9 @@ describe('exam-driven admin selectors and session routing', () => {
         expect(screen.getByLabelText('Your progress')).toBeTruthy();
         expect(screen.getByRole('button', { name: 'Chapter-Wise Mocks' })).toBeTruthy();
         expect(screen.getByRole('button', { name: 'Flashcards' })).toBeTruthy();
-        // Beta is live, so Home must not push a Pass sale.
-        expect(screen.queryByRole('button', { name: /RankVolt Pass/ })).toBeNull();
+        // Beta is live, so Home must not push a Pass *sale* row. (The metal
+        // Pass card is an identity card; the sale nudge is the promo block.)
+        expect(screen.queryByRole('button', { name: /Unlock all 5 exams with RankVolt Pass/i })).toBeNull();
         fireEvent.click(screen.getByRole('button', { name: 'Flashcards' }));
         expect(opened.at(-1)).toEqual([exam.id, 'cards']);
         expect(document.body.textContent).not.toMatch(/NaN|Infinity/);

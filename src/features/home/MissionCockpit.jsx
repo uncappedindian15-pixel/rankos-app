@@ -6,7 +6,7 @@ import {
   Award, ShieldCheck, Clock, SlidersHorizontal, Plus, X
 } from 'lucide-react';
 import { getExamById } from '../../core/exams.js';
-import { isContentFree, formatPassExpiry } from '../../core/pass.js';
+import { isContentFree } from '../../core/pass.js';
 import { getTestQuestionCount } from '../../core/marking.js';
 import { getChapterRegistryForExam, getRegistryChaptersTotal, matchItemToChapter } from '../../core/syllabi.js';
 import { RankosPrimeMetalCard } from '../../ultra/WarPrimitives.jsx';
@@ -31,7 +31,7 @@ function normalizeExamId(id) {
 }
 
 function getExamDisplayName(examId, targetExam) {
-  return targetExam?.name || getExamById(examId)?.name || 'AAI JE (ATC)';
+  return targetExam?.name || getExamById(examId)?.name || String(examId || '').toUpperCase() || 'Your exam';
 }
 
 function isItemForExam(item, examId) {
@@ -54,8 +54,10 @@ function getGreeting(uiLang, firstName) {
 }
 
 function getExamDateInfo(targetExam) {
+  // No date is not a place for a made-up cycle label ("Live 2026 Cycle" was
+  // shown for a Jan-2027 paper). Callers fall back to the registry pattern.
   const dateStr = targetExam?.examDate || targetExam?.nextDate || '';
-  if (!dateStr) return { label: 'Live 2026 Cycle', daysLeft: null };
+  if (!dateStr) return { label: '', daysLeft: null };
   const target = new Date(dateStr);
   if (Number.isNaN(target.getTime())) return { label: dateStr, daysLeft: null };
   const diff = Math.ceil((target.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
@@ -136,6 +138,10 @@ export function MissionCockpit({
   isDark = false,
   uiLang = 'en',
   hasPass = false,
+  // True while the subscription read is still in flight. Prevents the very
+  // visible "Free Plan · Get Pass ₹99 → PRO" flip for paying students on
+  // refresh (a false negative that reads like the purchase was lost).
+  passPending = false,
   passDaysLeft = 0,
   passEndsAt = null,
   passSettings,
@@ -157,6 +163,7 @@ export function MissionCockpit({
   const [newTargetText, setNewTargetText] = useState('');
   // Paid students see their live Pass + exact expiry right on the Home header.
   const passBadge = hasPass ? passExpirySummary(passEndsAt) : null;
+  const passSettled = !passPending;
 
   const user = appState?.user || {};
   const firstName = useMemo(() => {
@@ -164,9 +171,18 @@ export function MissionCockpit({
     return String(raw).trim().split(/\s+/)[0] || 'Aspirant';
   }, [user.firstName, user.displayName, user.name]);
 
-  const examId = normalizeExamId(targetExam?.id || appState?.targetExamId || 'aai-je-atc');
+  const examId = normalizeExamId(targetExam?.id || appState?.targetExamId || '');
   const examDisplayName = getExamDisplayName(examId, targetExam);
   const examDateInfo = useMemo(() => getExamDateInfo(targetExam), [targetExam]);
+  // Show a real countdown only when the registry carries a real exam date;
+  // otherwise show the real paper pattern. Never a made-up "cycle" label.
+  const examMeta = useMemo(() => {
+    if (Number.isFinite(examDateInfo.daysLeft)) {
+      return { label: examDateInfo.label, a11yLabel: 'Target exam date' };
+    }
+    const pattern = getExamById(examId)?.tagline || '';
+    return { label: pattern, a11yLabel: 'Exam pattern' };
+  }, [examDateInfo, examId]);
 
   const allTests = useMemo(() => (Array.isArray(appState?.tests) ? appState.tests : []), [appState?.tests]);
   const allAttempts = useMemo(() => (Array.isArray(appState?.attempts) ? appState.attempts : []), [appState?.attempts]);
@@ -344,24 +360,29 @@ export function MissionCockpit({
       <AnimatePresence>
         {globalAnnouncement && (
           <m.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            className="rk-surface px-4 py-2.5 flex items-center justify-between gap-3 border-[var(--rk-accent-border)]"
+            /* Height-animated so a late-arriving announcement slides the page
+               open instead of snapping every card down after first paint. */
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            className="rk-surface overflow-hidden border-[var(--rk-accent-border)]"
           >
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="w-2 h-2 rounded-full bg-[var(--rk-accent)] shrink-0 animate-pulse" />
-              <p className="text-xs font-bold text-[var(--rk-ink)] truncate">{globalAnnouncement.message || globalAnnouncement.title}</p>
+            <div className="px-4 py-2.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="w-2 h-2 rounded-full bg-[var(--rk-accent)] shrink-0 motion-safe:animate-pulse" />
+                <p className="text-xs font-bold text-[var(--rk-ink)] truncate">{globalAnnouncement.message || globalAnnouncement.title}</p>
+              </div>
+              {onDismissAnnouncement && (
+                <button
+                  type="button"
+                  onClick={onDismissAnnouncement}
+                  className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-muted)] hover:text-[var(--rk-ink)] shrink-0"
+                >
+                  Dismiss
+                </button>
+              )}
             </div>
-            {onDismissAnnouncement && (
-              <button
-                type="button"
-                onClick={onDismissAnnouncement}
-                className="text-[11px] font-bold text-[var(--rk-muted)] hover:text-[var(--rk-ink)] shrink-0"
-              >
-                Dismiss
-              </button>
-            )}
           </m.div>
         )}
       </AnimatePresence>
@@ -380,7 +401,7 @@ export function MissionCockpit({
               <p className="text-xs font-extrabold text-[var(--rk-ink)] truncate">
                 Resume: {unfinishedTest.title || 'In-progress test'}
               </p>
-              <p className="text-[11px] text-[var(--rk-muted)]">Saved automatically · continue where you paused</p>
+              <p className="text-[var(--rk-type-xs)] text-[var(--rk-muted)]">Saved automatically · continue where you paused</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -416,20 +437,24 @@ export function MissionCockpit({
           <p className="text-xs sm:text-sm font-semibold text-[var(--rk-muted)] flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5">
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--rk-accent)] shrink-0" />
             <span className="break-words">{examDisplayName}</span>
-            <span aria-hidden="true">·</span>
-            <span
-              aria-label="Target exam date"
-              className="font-mono-num text-[var(--rk-accent-ink)] font-bold shrink-0"
-            >
-              {examDateInfo.label}
-            </span>
+            {examMeta.label ? (
+              <>
+                <span aria-hidden="true">·</span>
+                <span
+                  aria-label={examMeta.a11yLabel}
+                  className="font-mono-num text-[var(--rk-accent-ink)] font-bold shrink-0"
+                >
+                  {examMeta.label}
+                </span>
+              </>
+            ) : null}
             {passBadge && (
               <button
                 type="button"
                 onClick={() => { playTick(); onOpenPass?.(); }}
                 aria-label={`RankVolt Pass active, ${passBadge.headerLabel}`}
                 title={`RankVolt Pass · ${passBadge.headerLabel} · ${passBadge.daysLeftLabel}`}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono-num font-black uppercase tracking-[0.10em] border shrink-0"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-black uppercase tracking-[0.10em] border shrink-0"
                 style={{
                   backgroundColor: 'rgba(12,148,104,0.12)',
                   borderColor: 'rgba(12,148,104,0.34)',
@@ -442,23 +467,21 @@ export function MissionCockpit({
               </button>
             )}
           </p>
-          {hasPass ? (
-            <button
-              type="button"
-              onClick={() => { playTick(); onOpenPass?.(); }}
-              className="mt-1.5 min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border transition-colors"
+          {!passSettled ? (
+            <span
+              role="status"
+              aria-label="Checking your RankVolt Pass"
+              className="mt-1.5 min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border motion-safe:animate-pulse"
               style={{
-                backgroundColor: 'rgba(230,190,115,0.16)',
-                borderColor: 'rgba(230,190,115,0.48)',
-                color: '#B88628',
+                backgroundColor: 'var(--rk-surface-2)',
+                borderColor: 'var(--rk-border)',
+                color: 'var(--rk-muted)',
               }}
             >
-              <ShieldCheck size={12} className="shrink-0" aria-hidden="true" />
-              <span>PRO</span>
-              <span aria-hidden="true">·</span>
-              <span>{formatPassExpiry(passEndsAt) ? `Active till ${formatPassExpiry(passEndsAt)}` : 'Pass Active'}</span>
-            </button>
-          ) : (
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--rk-muted)]" aria-hidden="true" />
+              <span>Checking Pass…</span>
+            </span>
+          ) : hasPass ? null : (
             <button
               type="button"
               onClick={() => { playTick(); onOpenPass?.(); }}
@@ -547,10 +570,10 @@ export function MissionCockpit({
                 <span className="font-display text-[26px] sm:text-3xl font-black text-[var(--rk-ink)] leading-none">
                   {metrics.attemptsCount > 0 ? metrics.readinessScore : 0}
                 </span>
-                <span className="text-[10px] font-bold text-[var(--rk-muted)] mt-0.5">/ 100</span>
+                <span className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-muted)] mt-0.5">/ 100</span>
               </div>
             </div>
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[var(--rk-accent)] mt-1.5">Readiness</p>
+            <p className="text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.12em] text-[var(--rk-accent)] mt-1.5">Readiness</p>
           </div>
 
           {/* Colour-coded stat rows — everything wraps inside its row */}
@@ -577,7 +600,7 @@ export function MissionCockpit({
                 style={{ backgroundColor: `${row.color}14` }}
               >
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-[11px] font-extrabold uppercase tracking-[0.12em] flex items-center gap-1.5 min-w-0" style={{ color: row.color }}>
+                  <span className="text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.12em] flex items-center gap-1.5 min-w-0" style={{ color: row.color }}>
                     <span aria-hidden="true" className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: row.color }} />
                     <span className="truncate">{row.label}</span>
                   </span>
@@ -592,13 +615,13 @@ export function MissionCockpit({
                     style={{ backgroundColor: row.color }}
                   />
                 </div>
-                <p className="text-[11px] font-semibold text-[var(--rk-muted)] mt-1 leading-snug">{row.sub}</p>
+                <p className="text-[var(--rk-type-xs)] font-semibold text-[var(--rk-muted)] mt-1 leading-snug">{row.sub}</p>
               </div>
             ))}
 
             <div className="rounded-[14px] px-3 py-2.5 min-w-0" style={{ backgroundColor: '#B8862814' }}>
               <div className="flex items-baseline justify-between gap-2 min-w-0">
-                <span className="text-[11px] font-extrabold uppercase tracking-[0.12em] flex items-center gap-1.5 min-w-0" style={{ color: '#B88628' }}>
+                <span className="text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.12em] flex items-center gap-1.5 min-w-0" style={{ color: '#B88628' }}>
                   <span aria-hidden="true" className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: '#B88628' }} />
                   <span className="truncate">Questions Solved</span>
                 </span>
@@ -606,7 +629,7 @@ export function MissionCockpit({
                   <AnimatedNumber value={metrics.totalSolved} />
                 </span>
               </div>
-              <p className="text-[11px] font-semibold text-[var(--rk-muted)] leading-snug mt-1">
+              <p className="text-[var(--rk-type-xs)] font-semibold text-[var(--rk-muted)] leading-snug mt-1">
                 {metrics.totalCorrect > 0 ? `${metrics.totalCorrect} correct so far` : metrics.attemptsCount > 0 ? 'Keep going — every question counts' : 'Take your first mock to begin'}
               </p>
             </div>
@@ -616,8 +639,8 @@ export function MissionCockpit({
         {/* Last 7 days activity — dots when a day is empty, bars when active */}
         <div className="pt-3 border-t border-[var(--rk-border)]">
           <div className="flex items-center justify-between gap-2 mb-2">
-            <span className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[var(--rk-muted)]">Last 7 days</span>
-            <span className="text-[11px] font-bold text-[var(--rk-muted)]">
+            <span className="text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.12em] text-[var(--rk-muted)]">Last 7 days</span>
+            <span className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-muted)]">
               {weeklyActivity.reduce((sum, d) => sum + d.count, 0) > 0
                 ? `${weeklyActivity.reduce((sum, d) => sum + d.count, 0)} test${weeklyActivity.reduce((sum, d) => sum + d.count, 0) === 1 ? '' : 's'} this week`
                 : 'No tests in the last 7 days'}
@@ -651,7 +674,7 @@ export function MissionCockpit({
             {weeklyActivity.map((day) => (
               <span
                 key={day.key}
-                className={`text-[10px] font-mono-num font-bold leading-none ${
+                className={`text-[var(--rk-type-xs)] font-mono-num font-bold leading-none ${
                   day.isToday ? 'text-[var(--rk-ink)]' : 'text-[var(--rk-muted)]'
                 }`}
               >
@@ -721,7 +744,7 @@ export function MissionCockpit({
             <button
               type="button"
               onClick={onOpenOwnerStudio}
-              className="text-[11px] font-bold text-[var(--rk-accent)] hover:underline"
+              className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-accent)] hover:underline"
             >
               Open Admin Studio to publish {examDisplayName} tests →
             </button>
@@ -850,7 +873,7 @@ export function MissionCockpit({
                 </span>
                 <span className="text-xs font-extrabold text-[var(--rk-ink)] leading-tight">{tool.label}</span>
                 {tool.badge ? (
-                  <span className="absolute top-2 right-2 min-w-[20px] h-5 px-1 rounded-full bg-[#C4364B] text-white text-[10px] font-black flex items-center justify-center">
+                  <span className="absolute top-2 right-2 min-w-[20px] h-5 px-1 rounded-full bg-[#C4364B] text-white text-[var(--rk-type-xs)] font-black flex items-center justify-center">
                     {tool.badge > 99 ? '99+' : tool.badge}
                   </span>
                 ) : null}
@@ -877,6 +900,7 @@ export function MissionCockpit({
             mistakesCount={allMistakes.length}
             daysLeft={examDateInfo.daysLeft}
             hasPass={hasPass}
+            passPending={passPending}
             isOwnerBypass={isOwnerBypass}
             passDaysLeft={passDaysLeft}
             price3m={passSettings?.price3m || 99}
@@ -905,7 +929,7 @@ export function MissionCockpit({
                 <h3 className="font-display text-base font-extrabold text-[var(--rk-ink)]">Today’s Targets</h3>
               </div>
               <span
-                className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono-num font-extrabold ${
+                className={`px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold ${
                   allTargetsDone ? 'pill-mint' : 'rk-pill-accent'
                 }`}
               >
@@ -1034,7 +1058,7 @@ export function MissionCockpit({
             ) : null}
           </div>
 
-          {showPassPromo && onOpenPass && (
+          {showPassPromo && passSettled && onOpenPass && (
             <button
               type="button"
               onClick={() => { playChime(); onOpenPass(); }}
@@ -1107,7 +1131,7 @@ export function MissionCockpit({
                   <p className="text-xs font-extrabold text-[var(--rk-ink)] truncate">
                     {att.testTitle || att.title || 'Chapter-Wise Mock'}
                   </p>
-                  <p className="text-[11px] text-[var(--rk-muted)] mt-0.5">
+                  <p className="text-[var(--rk-type-xs)] text-[var(--rk-muted)] mt-0.5">
                     {att.correct ?? 0} correct · {att.wrong ?? 0} wrong
                   </p>
                 </div>
@@ -1134,7 +1158,7 @@ export function MissionCockpit({
       )}
 
       {!hydrated && (
-        <p className="text-center text-[11px] font-semibold text-[var(--rk-muted)] inline-flex items-center justify-center gap-1.5 w-full">
+        <p className="text-center text-[var(--rk-type-xs)] font-semibold text-[var(--rk-muted)] inline-flex items-center justify-center gap-1.5 w-full">
           <ShieldCheck size={13} /> Syncing telemetry…
         </p>
       )}
