@@ -63,7 +63,7 @@ describe('login-first install entry', () => {
     expect(screen.getByText('Continue with Google')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Install RankVolt App on your phone home screen/i }));
     expect(onInstallApp).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('button', { name: /Refund Policy/i })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Refund Policy/i }).getAttribute('href')).toBe('/refund');
   });
 
   it('hides the install button when already installed as a PWA', () => {
@@ -171,7 +171,7 @@ describe('brand first screen (link-open landing)', () => {
 });
 
 describe('headline visibility regression (owner phone screenshots)', () => {
-  it('renders the gold accent line in a solid colour — never clipped-gradient transparent text', () => {
+  it('renders the headline as solid token-driven text — never clipped-gradient transparent text', () => {
     render(
       <LoginScreen
         isDark
@@ -183,8 +183,9 @@ describe('headline visibility regression (owner phone screenshots)', () => {
       />
     );
     const accent = screen.getByText(/real exam screen\./i);
-    // Solid brand gold (#EBCB8B) — visible on every browser, no boxes, no invisible glyphs.
-    expect(accent.style.color).toBe('rgb(235, 203, 139)');
+    // The headline uses the shared ink token, with no inline gradient or invisible glyphs.
+    expect(accent.closest('h1').className).toContain('text-[var(--rk-ink)]');
+    expect(accent.style.color).not.toBe('transparent');
     expect(accent.style.webkitTextFillColor || accent.style.getPropertyValue('-webkit-text-fill-color')).not.toBe('transparent');
     expect(accent.style.backgroundClip || accent.style.webkitBackgroundClip).not.toBe('text');
     // The noisy dot-grid backdrop from the messy screenshots must stay gone.
