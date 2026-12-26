@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { m } from 'framer-motion';
 import {
   ArrowLeft, Check, Copy, ShieldCheck, Crown, Tag, X, Loader2,
@@ -153,8 +153,12 @@ export function PassScreen({
   const perMonth1y = Math.max(1, Math.round(price1y / 12));
   const validTillLabel = formatPassExpiry(endsAt);
 
+  // State updates are async, so a fast double-tap used to open several Razorpay
+  // orders (the ledger showed 8 `created` rows in 400ms for one purchase).
+  // The ref is a synchronous in-flight lock, released in the finally block.
+  const checkoutInFlightRef = useRef(false);
   const offerAction = async (plan) => {
-    if (checkingOutPlan) return;
+    if (checkoutInFlightRef.current || checkingOutPlan) return;
     // Set synchronous 0ms feedback BEFORE any async work
     setSelectedPlan(plan);
     setCheckoutError('');
@@ -163,6 +167,7 @@ export function PassScreen({
       setManualPlan(plan);
       return;
     }
+    checkoutInFlightRef.current = true;
     setCheckingOutPlan(plan);
     setCheckoutStage('creating_order');
     playChime();
@@ -185,6 +190,7 @@ export function PassScreen({
     } catch {
       setCheckoutError('Could not open secure checkout. Tap retry to try again.');
     } finally {
+      checkoutInFlightRef.current = false;
       setCheckingOutPlan(null);
       setCheckoutStage(null);
     }

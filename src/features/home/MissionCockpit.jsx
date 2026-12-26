@@ -6,7 +6,7 @@ import {
   Award, ShieldCheck, Clock, SlidersHorizontal, Plus, X
 } from 'lucide-react';
 import { getExamById } from '../../core/exams.js';
-import { isContentFree, formatPassExpiry } from '../../core/pass.js';
+import { isContentFree } from '../../core/pass.js';
 import { getTestQuestionCount } from '../../core/marking.js';
 import { getChapterRegistryForExam, getRegistryChaptersTotal, matchItemToChapter } from '../../core/syllabi.js';
 import { RankosPrimeMetalCard } from '../../ultra/WarPrimitives.jsx';
@@ -31,7 +31,7 @@ function normalizeExamId(id) {
 }
 
 function getExamDisplayName(examId, targetExam) {
-  return targetExam?.name || getExamById(examId)?.name || 'AAI JE (ATC)';
+  return targetExam?.name || getExamById(examId)?.name || String(examId || '').toUpperCase() || 'Your exam';
 }
 
 function isItemForExam(item, examId) {
@@ -54,8 +54,10 @@ function getGreeting(uiLang, firstName) {
 }
 
 function getExamDateInfo(targetExam) {
+  // No date is not a place for a made-up cycle label ("Live 2026 Cycle" was
+  // shown for a Jan-2027 paper). Callers fall back to the registry pattern.
   const dateStr = targetExam?.examDate || targetExam?.nextDate || '';
-  if (!dateStr) return { label: 'Live 2026 Cycle', daysLeft: null };
+  if (!dateStr) return { label: '', daysLeft: null };
   const target = new Date(dateStr);
   if (Number.isNaN(target.getTime())) return { label: dateStr, daysLeft: null };
   const diff = Math.ceil((target.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
@@ -164,9 +166,18 @@ export function MissionCockpit({
     return String(raw).trim().split(/\s+/)[0] || 'Aspirant';
   }, [user.firstName, user.displayName, user.name]);
 
-  const examId = normalizeExamId(targetExam?.id || appState?.targetExamId || 'aai-je-atc');
+  const examId = normalizeExamId(targetExam?.id || appState?.targetExamId || '');
   const examDisplayName = getExamDisplayName(examId, targetExam);
   const examDateInfo = useMemo(() => getExamDateInfo(targetExam), [targetExam]);
+  // Show a real countdown only when the registry carries a real exam date;
+  // otherwise show the real paper pattern. Never a made-up "cycle" label.
+  const examMeta = useMemo(() => {
+    if (Number.isFinite(examDateInfo.daysLeft)) {
+      return { label: examDateInfo.label, a11yLabel: 'Target exam date' };
+    }
+    const pattern = getExamById(examId)?.tagline || '';
+    return { label: pattern, a11yLabel: 'Exam pattern' };
+  }, [examDateInfo, examId]);
 
   const allTests = useMemo(() => (Array.isArray(appState?.tests) ? appState.tests : []), [appState?.tests]);
   const allAttempts = useMemo(() => (Array.isArray(appState?.attempts) ? appState.attempts : []), [appState?.attempts]);
@@ -416,13 +427,17 @@ export function MissionCockpit({
           <p className="text-xs sm:text-sm font-semibold text-[var(--rk-muted)] flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5">
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--rk-accent)] shrink-0" />
             <span className="break-words">{examDisplayName}</span>
-            <span aria-hidden="true">·</span>
-            <span
-              aria-label="Target exam date"
-              className="font-mono-num text-[var(--rk-accent-ink)] font-bold shrink-0"
-            >
-              {examDateInfo.label}
-            </span>
+            {examMeta.label ? (
+              <>
+                <span aria-hidden="true">·</span>
+                <span
+                  aria-label={examMeta.a11yLabel}
+                  className="font-mono-num text-[var(--rk-accent-ink)] font-bold shrink-0"
+                >
+                  {examMeta.label}
+                </span>
+              </>
+            ) : null}
             {passBadge && (
               <button
                 type="button"
@@ -442,23 +457,7 @@ export function MissionCockpit({
               </button>
             )}
           </p>
-          {hasPass ? (
-            <button
-              type="button"
-              onClick={() => { playTick(); onOpenPass?.(); }}
-              className="mt-1.5 min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border transition-colors"
-              style={{
-                backgroundColor: 'rgba(230,190,115,0.16)',
-                borderColor: 'rgba(230,190,115,0.48)',
-                color: '#B88628',
-              }}
-            >
-              <ShieldCheck size={12} className="shrink-0" aria-hidden="true" />
-              <span>PRO</span>
-              <span aria-hidden="true">·</span>
-              <span>{formatPassExpiry(passEndsAt) ? `Active till ${formatPassExpiry(passEndsAt)}` : 'Pass Active'}</span>
-            </button>
-          ) : (
+          {hasPass ? null : (
             <button
               type="button"
               onClick={() => { playTick(); onOpenPass?.(); }}

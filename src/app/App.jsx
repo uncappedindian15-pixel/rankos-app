@@ -18,7 +18,7 @@ import { applyDocumentSeo, resolveRouteSeo } from '../utils/seoMeta.js';
 import {
   UltraLeaderboardScreen,
 } from '../ultra/ArcadeAndFocus.jsx';
-import { EXAMS, EXAM_IDS } from '../core/exams.js';
+import { EXAMS, EXAM_IDS, getExamById } from '../core/exams.js';
 import { classifyCompletion } from '../core/rank.js';
 import { questionKey, mergeAttempts, isStreakAlive } from '../core/progress.js';
 import { isContentFree, resolveAccess, subscriptionState } from '../core/pass.js';
@@ -810,6 +810,20 @@ export default function App() {
     const ownedSubscription = uid && mySubscriptionOwnerUid === uid ? mySubscription : null;
     return mergeEffectiveSubscription(ownedSubscription, appState.user?.proExpiresAt);
   }, [mySubscription, mySubscriptionOwnerUid, appState.user?.uid, appState.user?.proExpiresAt]);
+
+  // A draft from another exam must not surface on this dashboard: the student
+  // would resume ICG content while the header says AFCAT (and its +4/-1
+  // marking). The draft is kept, not deleted — switching back re-offers it.
+  const resumeCandidate = useMemo(() => {
+    if (!unfinishedTest) return null;
+    const testId = String(unfinishedTest.testId || '');
+    if (/^(custom-|weak-drill-|mistakes-practice)/.test(testId)) return unfinishedTest;
+    const test = (appState.tests || []).find((t) => String(t.id) === testId);
+    const paperExamId = String(test?.examId || test?.exam_id || unfinishedTest.examId || '').trim().toLowerCase();
+    const targetExamId = String(appState.targetExamId || '').trim().toLowerCase();
+    if (paperExamId && targetExamId && paperExamId !== targetExamId) return null;
+    return unfinishedTest;
+  }, [unfinishedTest, appState.tests, appState.targetExamId]);
 
   const initialRoute = useMemo(() => {
     if (typeof window === 'undefined') return { name: 'home' };
@@ -1982,6 +1996,16 @@ export default function App() {
     const isCurrentRequest = () => isAuthWorkCurrent(requestUid, requestGeneration)
       && (!requestScope || catalogScopeRef.current === requestScope);
     if (!isCurrentRequest()) return;
+    // Exam fence: a paper from another exam must never open under the current
+    // target exam (it showed ICG +4/-1 content on an AFCAT dashboard). Custom
+    // and drill sessions have no exam id and are intentionally unfenced.
+    const paperExamId = String(test?.examId || test?.exam_id || '').trim().toLowerCase();
+    const targetExamId = String(appState.targetExamId || '').trim().toLowerCase();
+    if (paperExamId && targetExamId && paperExamId !== targetExamId) {
+      const examName = getExamById(paperExamId)?.name || paperExamId.toUpperCase();
+      showToast(`This paper belongs to ${examName}. Switch exam to attempt it — your current exam is ${getExamById(targetExamId)?.name || targetExamId.toUpperCase()}.`, 'info');
+      return;
+    }
     // Phase 4 paywall gate: PRO content locks cleanly in manual_upi/razorpay
     // modes; free_beta (default) and the owner always pass through.
     const access = resolveAccess({
@@ -2033,13 +2057,19 @@ export default function App() {
     }
     if (!isCurrentRequest()) return;
     setActiveSession({ test: readyTest, mode, returnTo, resumeData, serverBacked: false, attemptDbId });
-  }, [appState.user?.uid, appState.user?.email, effectiveSubscription, passSettings.mode, previewAsFreeStudent, showToast, isAuthWorkCurrent]);
+  }, [appState.user?.uid, appState.user?.email, appState.targetExamId, effectiveSubscription, passSettings.mode, previewAsFreeStudent, showToast, isAuthWorkCurrent]);
 
 
   const resumeUnfinishedTest = () => {
     if (!unfinishedTest) return;
     const t = appState.tests.find((x) => x.id === unfinishedTest.testId);
     if (t) {
+      const paperExamId = String(t.examId || t.exam_id || '').trim().toLowerCase();
+      const targetExamId = String(appState.targetExamId || '').trim().toLowerCase();
+      if (paperExamId && targetExamId && paperExamId !== targetExamId) {
+        showToast(`That draft is from ${getExamById(paperExamId)?.name || paperExamId.toUpperCase()}. Switch back to that exam to resume it.`, 'info');
+        return;
+      }
       startTestSession(t, unfinishedTest.mode || 'timed', 'home', unfinishedTest);
       return;
     }
@@ -2938,7 +2968,7 @@ export default function App() {
                 onOpenTargetPicker={() => setShowTargetPicker(true)}
                 globalAnnouncement={globalAnnouncement && globalAnnouncement.active && globalAnnouncement.id !== dismissedAnnouncementId ? globalAnnouncement : null}
                 onDismissAnnouncement={() => globalAnnouncement?.id && setDismissedAnnouncementId(globalAnnouncement.id)}
-                unfinishedTest={unfinishedTest}
+                unfinishedTest={resumeCandidate}
                 onResumeUnfinished={resumeUnfinishedTest}
                 onDiscardUnfinished={() => {
                   try { window.localStorage.removeItem(ACTIVE_TEST_KEY); } catch {}
@@ -3190,7 +3220,7 @@ export default function App() {
                 onClose={() => setQuickLaunchOpen(false)}
                 isDark={isDark}
                 targetExam={targetExam}
-                unfinishedTest={unfinishedTest}
+                unfinishedTest={resumeCandidate}
                 mistakesCount={appState.mistakes.length}
                 onResumeUnfinished={resumeUnfinishedTest}
                 onDiscard={() => {

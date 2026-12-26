@@ -114,6 +114,33 @@ export function subscriptionState(subscription, nowMs = Date.now()) {
 }
 
 /**
+ * Pick the subscription that actually grants a Pass out of a user's rows.
+ *
+ * The old client read `.order('created_at', desc).limit(1)` — the NEWEST row.
+ * A newer revoked/expired row (revoke → re-grant, refund, admin action) then
+ * shadowed an older still-valid row, so a paid student lost the Pass on the
+ * next refresh. Prefer the longest still-valid active row, then the newest row
+ * (so the UI can honestly say "expired").
+ */
+export function pickBestSubscription(rows, nowMs = Date.now()) {
+  const list = Array.isArray(rows) ? rows.filter((row) => row && typeof row === 'object') : [];
+  if (list.length === 0) return null;
+  const endMs = (row) => {
+    const parsed = Date.parse(row.ends_at || row.endsAt || '');
+    return Number.isFinite(parsed) ? parsed : -Infinity;
+  };
+  const createdMs = (row) => {
+    const parsed = Date.parse(row.created_at || row.createdAt || '');
+    return Number.isFinite(parsed) ? parsed : -Infinity;
+  };
+  const valid = list
+    .filter((row) => row.status === 'active' && endMs(row) > nowMs)
+    .sort((a, b) => endMs(b) - endMs(a));
+  if (valid.length > 0) return valid[0];
+  return [...list].sort((a, b) => createdMs(b) - createdMs(a))[0];
+}
+
+/**
  * Resolve whether a piece of content opens for a user.
  * → { unlocked, reason: 'owner'|'beta'|'free'|'pass'|'locked' }
  */
