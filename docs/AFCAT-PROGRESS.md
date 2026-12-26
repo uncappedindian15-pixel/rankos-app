@@ -52,7 +52,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 29 | Percentage, Profit & Loss | percentage-profit-loss | live | live | live | live | live | - |
 | 30 | Ratio, Age & Averages | ratio-age-averages | live | live | - | - | live | - |
 | 31 | Time, Speed, Distance & Work | time-speed-distance-work | live | live | live | live | live | - |
-| 32 | Algebra & Equations | algebra-equations | - | - | - | - | live | - |
+| 32 | Algebra & Equations | algebra-equations | live | live | - | - | live | - |
 | 33 | Simple & Compound Interest | simple-compound-interest | live | live | - | - | live | - |
 | 34 | Mensuration | mensuration | live | live | - | - | live | - |
 | 35 | Data Interpretation | data-interpretation | - | - | - | - | - | - |
