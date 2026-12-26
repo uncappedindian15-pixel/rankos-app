@@ -24,13 +24,14 @@ test('captures OAuth boot state before Supabase client initialization and declar
   assert.match(css, /#root\s*\{[^}]*width:\s*100%;[^}]*max-width:\s*100%;[^}]*overflow-x:\s*clip;/s);
 });
 
-test('service worker precaches no legacy artwork or avatars (v14-landing-cbt)', async () => {
+test('service worker precaches no legacy artwork or avatars (v15-boot-handoff)', async () => {
   const worker = await readFile(new URL('sw.js', root), 'utf8');
   assert.doesNotMatch(worker, /\/art\//);
   assert.doesNotMatch(worker, /\/avatars\//);
   assert.doesNotMatch(worker, /doctor-in-making/);
   assert.doesNotMatch(worker, /\/icon-(192|512|maskable)/);
-  assert.match(worker, /rankvolt-v14-landing-cbt/);
+  // Cache name must match the release; activation purges every older shell.
+  assert.match(worker, /const CACHE_NAME = 'rankvolt-v15-boot-handoff'/);
   assert.match(worker, /RUNTIME_CACHE_MAX_ITEMS/);
   assert.match(worker, /trimCache/);
   assert.match(worker, /'\/manifest\.json'/);

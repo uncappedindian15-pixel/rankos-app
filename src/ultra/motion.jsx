@@ -15,23 +15,26 @@ export const ULTRA_SPRINGS = {
   reward: { type: 'spring', stiffness: 180, damping: 20, mass: 1.0 }
 };
 
+// Calm, fast choreography: the whole Home grid should settle in well under a
+// third of a second. A long stagger (0.06s × 10 cards ≈ 0.6s) plus a scale pop
+// read as "the screen is still loading" on cold start — the opposite of smooth.
 export const BENTO_CONTAINER = {
   hidden: { opacity: 0 },
   show: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.06,
-      delayChildren: 0.04
+      staggerChildren: 0.035,
+      delayChildren: 0
     }
   }
 };
 
 export const BENTO_ITEM = {
-  hidden: { opacity: 0, y: 18, scale: 0.985 },
+  // Transform-only travel (no scale): avoids sub-pixel re-blur of card text.
+  hidden: { opacity: 0, y: 12 },
   show: {
     opacity: 1,
     y: 0,
-    scale: 1,
     transition: ULTRA_SPRINGS.fluid
   }
 };

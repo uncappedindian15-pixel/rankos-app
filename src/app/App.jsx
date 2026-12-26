@@ -11,6 +11,7 @@ import { getBrowserEnv } from '../utils/browserEnv';
 import { ScrollToTopPill, SculptedEmptyState } from '../design-system/primitives.jsx';
 import { isSoundMuted, playChime, playTick, toggleSoundMuted } from '../shared/sound.js';
 import { UltraBootSplash } from '../ultra/BootSplash.jsx';
+import { signalAppReady } from './bootSurface.js';
 import { RankVoltLogo } from '../ultra/motion.jsx';
 import { DynamicIslandToast } from '../ultra/CollectorOverlays.jsx';
 import { UltraCommandPalette } from '../ultra/CommandPalette.jsx';
@@ -63,6 +64,7 @@ import { AppStateProvider } from './AppStateContext.jsx';
 // Lazy route/overlay boundaries (see src/app/lazyScreens.jsx). Same names and props as before.
 import {
   MissionCockpit,
+  preloadHomeScreen,
   ExamDirectory,
   ExamWorkspace,
   CustomTestBuilder,
@@ -1173,6 +1175,27 @@ export default function App() {
   const identityLoading = oauthPending
     ? (authChecking || profileGate)
     : (Boolean(appState.user) ? profileGate : false);
+
+  // Hand the screen over: index.html owns the only boot surface (#rk-boot) and
+  // fades it out when this fires. We wait until the identity gate is resolved so
+  // the user never sees splash → splash → login/Home. main.jsx has a 6s
+  // fail-safe, so a missed signal can't trap anyone behind the splash.
+  const bootHasUser = Boolean(appState.user);
+  useEffect(() => {
+    if (identityLoading || typeof window === 'undefined') return undefined;
+    let cancelled = false;
+    // Hold the boot surface until the default tab's chunk is parsed, capped so
+    // a slow network can never delay the reveal. Two tasks of slack on top:
+    // React commits, then the browser paints that frame, then we fade.
+    const cap = new Promise((resolve) => { window.setTimeout(resolve, 1200); });
+    // Guests never see the cockpit, so don't spend their bandwidth warming it.
+    const homeReady = bootHasUser ? preloadHomeScreen() : Promise.resolve();
+    Promise.race([homeReady, cap]).then(() => {
+      if (cancelled) return;
+      window.setTimeout(() => { if (!cancelled) signalAppReady(); }, 32);
+    });
+    return () => { cancelled = true; };
+  }, [identityLoading, bootHasUser]);
 
   // Warm all high-traffic screen chunks right after boot so tab switches are instant.
   useEffect(() => {
@@ -2953,6 +2976,7 @@ export default function App() {
                 uiLang="en"
                 contentLang={uiLang}
                 hasPass={hasActivePass}
+                passPending={Boolean(appState.user) && !subscriptionSettled}
                 passDaysLeft={passState.daysLeft || 0}
                 passEndsAt={passState.endsAt || null}
                 onOpenExam={openExamSurface}
@@ -3209,6 +3233,7 @@ export default function App() {
                 mistakesCount={appState.mistakes.length}
                 isDark={isDark}
                 hasPass={hasActivePass}
+                passPending={Boolean(appState.user) && !subscriptionSettled}
                 tUi={tUi}
                 quickMenuOpen={quickLaunchOpen}
                 onToggleQuickMenu={() => setQuickLaunchOpen((v) => !v)}

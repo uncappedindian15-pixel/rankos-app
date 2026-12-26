@@ -54,8 +54,9 @@ describe('exam-driven admin selectors and session routing', () => {
         expect(screen.getByLabelText('Your progress')).toBeTruthy();
         expect(screen.getByRole('button', { name: 'Chapter-Wise Mocks' })).toBeTruthy();
         expect(screen.getByRole('button', { name: 'Flashcards' })).toBeTruthy();
-        // Beta is live, so Home must not push a Pass sale.
-        expect(screen.queryByRole('button', { name: /RankVolt Pass/ })).toBeNull();
+        // Beta is live, so Home must not push a Pass *sale* row. (The metal
+        // Pass card is an identity card; the sale nudge is the promo block.)
+        expect(screen.queryByRole('button', { name: /Unlock all 5 exams with RankVolt Pass/i })).toBeNull();
         fireEvent.click(screen.getByRole('button', { name: 'Flashcards' }));
         expect(opened.at(-1)).toEqual([exam.id, 'cards']);
         expect(document.body.textContent).not.toMatch(/NaN|Infinity/);

@@ -138,6 +138,10 @@ export function MissionCockpit({
   isDark = false,
   uiLang = 'en',
   hasPass = false,
+  // True while the subscription read is still in flight. Prevents the very
+  // visible "Free Plan · Get Pass ₹99 → PRO" flip for paying students on
+  // refresh (a false negative that reads like the purchase was lost).
+  passPending = false,
   passDaysLeft = 0,
   passEndsAt = null,
   passSettings,
@@ -159,6 +163,7 @@ export function MissionCockpit({
   const [newTargetText, setNewTargetText] = useState('');
   // Paid students see their live Pass + exact expiry right on the Home header.
   const passBadge = hasPass ? passExpirySummary(passEndsAt) : null;
+  const passSettled = !passPending;
 
   const user = appState?.user || {};
   const firstName = useMemo(() => {
@@ -355,24 +360,29 @@ export function MissionCockpit({
       <AnimatePresence>
         {globalAnnouncement && (
           <m.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            className="rk-surface px-4 py-2.5 flex items-center justify-between gap-3 border-[var(--rk-accent-border)]"
+            /* Height-animated so a late-arriving announcement slides the page
+               open instead of snapping every card down after first paint. */
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            className="rk-surface overflow-hidden border-[var(--rk-accent-border)]"
           >
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="w-2 h-2 rounded-full bg-[var(--rk-accent)] shrink-0 animate-pulse" />
-              <p className="text-xs font-bold text-[var(--rk-ink)] truncate">{globalAnnouncement.message || globalAnnouncement.title}</p>
+            <div className="px-4 py-2.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="w-2 h-2 rounded-full bg-[var(--rk-accent)] shrink-0 motion-safe:animate-pulse" />
+                <p className="text-xs font-bold text-[var(--rk-ink)] truncate">{globalAnnouncement.message || globalAnnouncement.title}</p>
+              </div>
+              {onDismissAnnouncement && (
+                <button
+                  type="button"
+                  onClick={onDismissAnnouncement}
+                  className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-muted)] hover:text-[var(--rk-ink)] shrink-0"
+                >
+                  Dismiss
+                </button>
+              )}
             </div>
-            {onDismissAnnouncement && (
-              <button
-                type="button"
-                onClick={onDismissAnnouncement}
-                className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-muted)] hover:text-[var(--rk-ink)] shrink-0"
-              >
-                Dismiss
-              </button>
-            )}
           </m.div>
         )}
       </AnimatePresence>
@@ -457,7 +467,21 @@ export function MissionCockpit({
               </button>
             )}
           </p>
-          {hasPass ? null : (
+          {!passSettled ? (
+            <span
+              role="status"
+              aria-label="Checking your RankVolt Pass"
+              className="mt-1.5 min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border motion-safe:animate-pulse"
+              style={{
+                backgroundColor: 'var(--rk-surface-2)',
+                borderColor: 'var(--rk-border)',
+                color: 'var(--rk-muted)',
+              }}
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--rk-muted)]" aria-hidden="true" />
+              <span>Checking Pass…</span>
+            </span>
+          ) : hasPass ? null : (
             <button
               type="button"
               onClick={() => { playTick(); onOpenPass?.(); }}
@@ -876,6 +900,7 @@ export function MissionCockpit({
             mistakesCount={allMistakes.length}
             daysLeft={examDateInfo.daysLeft}
             hasPass={hasPass}
+            passPending={passPending}
             isOwnerBypass={isOwnerBypass}
             passDaysLeft={passDaysLeft}
             price3m={passSettings?.price3m || 99}
@@ -1033,7 +1058,7 @@ export function MissionCockpit({
             ) : null}
           </div>
 
-          {showPassPromo && onOpenPass && (
+          {showPassPromo && passSettled && onOpenPass && (
             <button
               type="button"
               onClick={() => { playChime(); onOpenPass(); }}

@@ -53,6 +53,25 @@ export const ReferEarnScreen = withSuspense(named(LOADERS.ReferEarnScreen, 'Refe
 export const PartnerStudioScreen = withSuspense(named(LOADERS.PartnerStudioScreen, 'PartnerStudioScreen', 'partner-studio'));
 
 let prefetched = false;
+let homeScreenPromise = null;
+
+/**
+ * Warm the Home cockpit chunk (the default tab) and return a promise that
+ * settles when it is available. The boot surface waits on this briefly, so the
+ * first screen the student sees is the finished dashboard — never a skeleton
+ * that turns into cards a beat later.
+ */
+export function preloadHomeScreen() {
+  if (typeof window === 'undefined') return Promise.resolve();
+  if (!homeScreenPromise) {
+    try {
+      homeScreenPromise = LOADERS.MissionCockpit().then(() => true).catch(() => false);
+    } catch {
+      homeScreenPromise = Promise.resolve(false);
+    }
+  }
+  return homeScreenPromise;
+}
 
 /**
  * Warms all high-traffic lazy route chunks during browser idle time right after

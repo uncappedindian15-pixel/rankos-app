@@ -100,6 +100,7 @@ export function LeftRail({
   mistakesCount = 0,
   isDark = false,
   hasPass = false,
+  passPending = false,
   isPartner = false,
   tUi,
   onSelectTab,
@@ -206,7 +207,7 @@ export function LeftRail({
               </m.button>
             );
           })}
-          {!hasPass && onOpenPass && (
+          {!hasPass && !passPending && onOpenPass && (
             <m.button
               type="button"
               whileHover={{ scale: 1.08 }}
@@ -501,6 +502,7 @@ export function MobileDock({
   mistakesCount = 0,
   isDark = false,
   hasPass = false,
+  passPending = false,
   tUi,
   quickMenuOpen = false,
   onToggleQuickMenu,
@@ -510,7 +512,7 @@ export function MobileDock({
   const tabs = resolveNavTabs(navTabs, tUi);
   const leftTabs = tabs.slice(0, 2);
   const rightTabs = tabs.slice(2, 4);
-  const showPassOrb = !hasPass && Boolean(onOpenPass);
+  const showPassOrb = !hasPass && !passPending && Boolean(onOpenPass);
   const passActive = specialView === 'pass';
 
   const renderSlot = (t) => {

@@ -7,7 +7,10 @@
 // headers (Razorpay frame-src) apply on next launch for installed PWAs.
 // v14-landing-cbt: purge old shell so the redesigned CBT landing screen
 // and Razorpay checkout updates load immediately for returning visitors.
-const CACHE_NAME = 'rankvolt-v14-landing-cbt';
+// v15-boot-handoff: single pre-paint boot surface outside #root (index.html)
+// cross-faded after first paint; purge shells that still ship the old HTML so
+// returning PWAs get the flicker-free boot immediately.
+const CACHE_NAME = 'rankvolt-v15-boot-handoff';
 const RUNTIME_CACHE_MAX_ITEMS = 250;
 const RUNTIME_CACHE_MAX_BYTES = 5 * 1024 * 1024;
 
