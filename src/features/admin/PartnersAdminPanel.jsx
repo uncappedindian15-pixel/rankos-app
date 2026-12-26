@@ -9,13 +9,15 @@ import {
   Check,
   Search,
   ExternalLink,
+  Wallet,
 } from 'lucide-react';
 import {
   fetchAdminPartners,
   adminUpsertPartner,
   adminTogglePartnerActive,
 } from '../../data/growthService.js';
-import { normalizeGrowthCode, getPartnerTierInfo } from '../../core/growth.js';
+import { normalizeGrowthCode, getPartnerTierInfo, PARTNER_MIN_PAYOUT_INR } from '../../core/growth.js';
+import { PartnerDetailDrawer } from './PartnerDetailDrawer.jsx';
 import { playTick, playSuccess } from '../../shared/sound.js';
 
 export function PartnersAdminPanel({ showToast }) {
@@ -25,6 +27,7 @@ export function PartnersAdminPanel({ showToast }) {
   const [submitting, setSubmitting] = useState(false);
   const [togglingId, setTogglingId] = useState(null);
   const [copiedId, setCopiedId] = useState(null);
+  const [detailPartner, setDetailPartner] = useState(null);
 
   const [form, setForm] = useState({
     email: '',
@@ -362,6 +365,18 @@ export function PartnersAdminPanel({ showToast }) {
                         <div className="inline-flex items-center gap-1.5">
                           <button
                             type="button"
+                            onClick={() => { playTick(); setDetailPartner({ id: p.id, name: p.partner_name }); }}
+                            aria-label={`Open full detail and payout for ${p.partner_name}`}
+                            className={`min-h-[44px] px-3 rounded-full text-xs font-extrabold inline-flex items-center gap-1 border ${
+                              (p.pending_payout || 0) >= PARTNER_MIN_PAYOUT_INR
+                                ? 'rk-pill-gold border-amber-500/40'
+                                : 'rk-btn-secondary'
+                            }`}
+                          >
+                            <Wallet size={11} /> Details
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => { void copyPartnerLink(p); }}
                             className="rk-btn-secondary min-h-[44px] px-2.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1"
                           >
@@ -390,6 +405,16 @@ export function PartnersAdminPanel({ showToast }) {
           </div>
         )}
       </section>
+
+      {detailPartner ? (
+        <PartnerDetailDrawer
+          partnerId={detailPartner.id}
+          fallbackName={detailPartner.name}
+          onClose={() => setDetailPartner(null)}
+          onSettled={() => { void loadPartners(); }}
+          showToast={showToast}
+        />
+      ) : null}
     </div>
   );
 }

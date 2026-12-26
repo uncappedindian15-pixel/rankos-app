@@ -663,6 +663,13 @@ html, body {
   border-radius: var(--rk-r-sm);
 }
 
+/* Nested panel inside a .rk-surface card (payout rows, stat tiles, ledgers) */
+.rk-inset {
+  background-color: var(--rk-surface-2);
+  border: 1px solid var(--rk-border);
+  border-radius: var(--rk-r-sm);
+}
+
 /* Physical Notched Exam Admit-Pass Ticket */
 .rk-pass-ticket {
   position: relative;
