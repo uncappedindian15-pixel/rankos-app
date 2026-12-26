@@ -76,7 +76,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 50 | Visual Reasoning | visual-reasoning | live | live | - | - | live | - |
 | 51 | Statement & Assumption | statement-assumption | - | - | - | - | draft | - |
 | 52 | Embedded & Hidden Figures | embedded-and-hidden-figures | - | - | - | - | live | - |
-| 53 | Figure Series & Pattern Completion | figure-series-and-pattern-completion | live | live | - | - | live | - |
+| 53 | Figure Series & Pattern Completion | figure-series-and-pattern-completion | live | live | draft | - | live | - |
 | 54 | Mirror & Water Images | mirror-and-water-images | - | - | - | - | draft | - |
 | 55 | Paper Folding & Cutting | paper-folding-and-cutting | - | - | - | - | draft | - |
 | 56 | Rotated Figures, Cubes & Dice | rotated-figures-cubes-and-dice | live | live | - | - | live | - |
