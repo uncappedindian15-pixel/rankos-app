@@ -415,7 +415,7 @@ export function TopBar({
             >
               <ShieldCheck size={12} aria-hidden="true" />
               <span>PRO</span>
-              <span className="hidden md:inline normal-case font-bold tracking-normal text-[10.5px]">
+              <span className="hidden md:inline normal-case font-bold tracking-normal text-[var(--rk-type-xs)]">
                 · {passBadge.headerLabel}
               </span>
             </m.button>

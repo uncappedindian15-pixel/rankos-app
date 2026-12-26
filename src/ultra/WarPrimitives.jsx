@@ -112,7 +112,7 @@ export function RankosPrimeMetalCard({
       <TiltSpotlightCard
         maxTilt={6}
         spotlightColor="rgba(250, 234, 172, 0.22)"
-        className="rk-titanium-card p-5 min-h-[186px] flex flex-col justify-between relative overflow-hidden"
+        className="rk-titanium-card p-4 sm:p-5 min-h-[172px] flex flex-col justify-between relative overflow-hidden"
         style={{
           background:
             'radial-gradient(ellipse 80% 70% at 88% 12%, rgba(230, 190, 115, 0.20) 0%, transparent 56%), radial-gradient(ellipse 65% 60% at 8% 92%, rgba(59, 123, 255, 0.14) 0%, transparent 54%), linear-gradient(142deg, #0D1220 0%, #070A12 52%, #111829 100%)',
@@ -152,7 +152,7 @@ export function RankosPrimeMetalCard({
         <div className="relative z-10 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
             {/* Tactile Engraved Gold EMV Chip */}
-            <svg width="36" height="26" viewBox="0 0 42 32" fill="none" aria-hidden="true" className="shrink-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
+            <svg width="30" height="22" viewBox="0 0 42 32" fill="none" aria-hidden="true" className="shrink-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
               <defs>
                 <linearGradient id="rkGoldChip" x1="0" y1="0" x2="42" y2="32" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stopColor="#FFF6D6" />
@@ -208,7 +208,7 @@ export function RankosPrimeMetalCard({
         {/* Center Stage: Checking shell → Embossed Serial (Pass) OR Invitation (Starter).
             The wrapper keeps the height constant so resolving the subscription
             never shoves the card's lower half around. */}
-        <div className="relative z-10 my-4 min-h-[78px] flex flex-col justify-center">
+        <div className="relative z-10 my-3 min-h-[70px] flex flex-col justify-center">
         {!passSettled ? (
           <div aria-hidden="true" className="space-y-2">
             <div className="h-[17px] w-2/3 rounded-md motion-safe:animate-pulse" style={{ background: 'rgba(250,234,172,0.16)' }} />
@@ -217,12 +217,12 @@ export function RankosPrimeMetalCard({
         ) : hasPass ? (
           <div>
             <p
-              className="font-mono-num text-[15px] sm:text-[17px] font-bold tracking-[0.16em]"
+              className="font-mono-num text-[14px] sm:text-[15px] font-bold tracking-[0.14em]"
               style={{ color: '#F1E3BC' }}
             >
               {serial}
             </p>
-            <p className="text-[9.5px] font-mono-num font-semibold uppercase tracking-[0.2em] text-[#8E9DB9] mt-1.5 truncate">
+            <p className="text-[var(--rk-type-xs)] font-mono-num font-semibold uppercase tracking-[0.16em] text-[#8E9DB9] mt-1 truncate">
               {resolvedExam} · {resolvedRank}
             </p>
           </div>
@@ -257,7 +257,7 @@ export function RankosPrimeMetalCard({
         </div>
 
         {/* Bottom Identity Strip */}
-        <div className="relative z-10 flex items-end justify-between gap-3 pt-3 border-t border-white/[0.09]">
+        <div className="relative z-10 flex items-end justify-between gap-3 pt-2.5 border-t border-white/[0.09]">
           <div className="min-w-0">
             <p className="text-[var(--rk-type-xs)] font-mono-num uppercase tracking-[0.14em] text-[#7E8DA8]">Cardholder</p>
             <p className="font-display text-xs font-extrabold tracking-[0.14em] text-[#F8E4B0] truncate mt-0.5">
@@ -275,13 +275,13 @@ export function RankosPrimeMetalCard({
 
       {/* Rank strip — XP appears once here; the study tiles and tool row above
           already own the shortcuts this panel used to repeat. */}
-      <div className="rk-surface px-4 py-3 flex items-center justify-between gap-3">
+      <div className="rk-surface px-3.5 py-2.5 flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[var(--rk-type-xs)] font-mono-num font-bold uppercase tracking-[0.14em] text-[var(--rk-muted)]">
             Rank capital
           </p>
           <p className="flex items-baseline gap-1.5 mt-0.5">
-            <AnimatedNumber value={xp} className="font-display text-xl font-black text-[var(--rk-ink)] leading-none" />
+            <AnimatedNumber value={xp} className="font-display text-lg font-black text-[var(--rk-ink)] leading-none" />
             <span className="text-[var(--rk-type-xs)] font-mono-num font-extrabold text-[var(--rk-gold-ink)]">XP</span>
           </p>
         </div>
