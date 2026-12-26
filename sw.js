@@ -10,7 +10,9 @@
 // v15-boot-handoff: single pre-paint boot surface outside #root (index.html)
 // cross-faded after first paint; purge shells that still ship the old HTML so
 // returning PWAs get the flicker-free boot immediately.
-const CACHE_NAME = 'rankvolt-v15-boot-handoff';
+// v16-home-density: Home typography/density + one Pass surface; purge shells so
+// an installed app cannot keep rendering the taller pre-polish Home.
+const CACHE_NAME = 'rankvolt-v16-home-density';
 const RUNTIME_CACHE_MAX_ITEMS = 250;
 const RUNTIME_CACHE_MAX_BYTES = 5 * 1024 * 1024;
 

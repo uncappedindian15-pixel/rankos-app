@@ -22,7 +22,14 @@ function copyPwaAssets() {
   };
 }
 
+// Release stamp shown in the update banner + drawer footer, so "did I get the
+// new build?" is answerable without guesswork (Vercel previews get their own).
+const buildStamp = new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+
 export default defineConfig({
+  define: {
+    __BUILD_STAMP__: JSON.stringify(buildStamp)
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['./tests/vitest.setup.js'],

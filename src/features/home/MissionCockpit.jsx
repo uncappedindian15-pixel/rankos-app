@@ -345,8 +345,11 @@ export function MissionCockpit({
   const shortExamName = targetExam?.shortName
     || String(examDisplayName).replace(/\s*\([^)]*\)\s*/g, '').trim();
   const primaryCtaTitle = starterTest && hasTestsForExam ? (starterTest.block_number ? `Start Chapter-Wise Mock · Set ${starterTest.block_number}` : 'Start First Mock') : 'Browse Chapter-Wise Mocks';
+  // One short line: the title already names the paper, so the meta only has to
+  // answer "how long / how many". (It used to wrap to two lines and made the
+  // Home action bar ~80px tall.)
   const primaryCtaMeta = starterTest && hasTestsForExam
-    ? `${starterTest.title || 'Chapter-Wise Mock'} · ${getTestQuestionCount(starterTest) || 20} questions · timed test`
+    ? `${getTestQuestionCount(starterTest) || 20} questions · timed`
     : `No tests are available for ${shortExamName} yet`;
 
   return (
@@ -431,7 +434,7 @@ export function MissionCockpit({
         className="flex items-start justify-between gap-3 pt-0.5"
       >
         <div className="min-w-0 space-y-1">
-          <h1 className="font-display text-lg sm:text-xl font-extrabold tracking-tight text-[var(--rk-ink)] leading-tight">
+          <h1 className="font-display text-[17px] sm:text-xl font-extrabold tracking-tight text-[var(--rk-ink)] leading-tight">
             {getGreeting(uiLang, firstName)}
           </h1>
           <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] font-semibold text-[var(--rk-muted)]">
@@ -512,7 +515,7 @@ export function MissionCockpit({
       <m.section
         variants={BENTO_ITEM}
         aria-label="Your progress"
-        className="rk-surface relative overflow-hidden p-4 sm:p-5 space-y-4"
+        className="rk-surface relative overflow-hidden p-3.5 sm:p-5 space-y-3.5"
       >
         <div
           aria-hidden="true"
@@ -520,7 +523,7 @@ export function MissionCockpit({
           style={{ background: 'linear-gradient(90deg, transparent, #2557F5, #E6BE73, transparent)' }}
         />
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--rk-muted)]">
+          <span className="text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.10em] text-[var(--rk-muted)]">
             Your progress so far
           </span>
           <span className="flex items-center gap-1.5">
@@ -538,7 +541,7 @@ export function MissionCockpit({
         <div className="flex items-center gap-4 sm:gap-5">
           {/* Readiness ring */}
           <div className="shrink-0 text-center">
-            <div className="relative w-[100px] h-[100px] sm:w-[112px] sm:h-[112px] mx-auto">
+            <div className="relative w-[86px] h-[86px] sm:w-[104px] sm:h-[104px] mx-auto">
               <svg viewBox="0 0 112 112" className="w-full h-full -rotate-90" aria-hidden="true">
                 <defs>
                   <linearGradient id="rvReadinessGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -562,17 +565,17 @@ export function MissionCockpit({
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="font-display text-[24px] sm:text-[26px] font-black text-[var(--rk-ink)] leading-none">
+                <span className="font-display text-[21px] sm:text-[24px] font-black text-[var(--rk-ink)] leading-none">
                   {metrics.attemptsCount > 0 ? metrics.readinessScore : 0}
                 </span>
                 <span className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-muted)] mt-0.5">/ 100</span>
               </div>
             </div>
-            <p className="text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.12em] text-[var(--rk-accent)] mt-1.5">Readiness</p>
+            <p className="text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.08em] text-[var(--rk-accent)] mt-1">Readiness</p>
           </div>
 
           {/* Colour-coded stat rows — everything wraps inside its row */}
-          <div className="flex-1 min-w-0 space-y-2.5">
+          <div className="flex-1 min-w-0 space-y-2">
             {[
               {
                 label: 'Accuracy',
@@ -591,7 +594,7 @@ export function MissionCockpit({
             ].map((row) => (
               <div
                 key={row.label}
-                className="min-w-0 rounded-[14px] px-3 py-2.5"
+                className="min-w-0 rounded-[13px] px-3 py-2"
                 style={{ backgroundColor: `${row.color}14` }}
               >
                 <div className="flex items-baseline justify-between gap-2">
@@ -601,7 +604,7 @@ export function MissionCockpit({
                   </span>
                   <span className="font-display text-base font-black text-[var(--rk-ink)] leading-none shrink-0">{row.value}</span>
                 </div>
-                <div className="h-1.5 rounded-full overflow-hidden mt-1.5" style={{ backgroundColor: 'var(--rk-surface-3)' }} role="img" aria-label={`${row.label} ${row.sub}`}>
+                <div className="h-1 rounded-full overflow-hidden mt-1" style={{ backgroundColor: 'var(--rk-surface-3)' }} role="img" aria-label={`${row.label} ${row.sub}`}>
                   <m.div
                     initial={{ width: 0 }}
                     animate={{ width: `${Math.max(0, Math.min(100, row.barPct))}%` }}
@@ -610,11 +613,11 @@ export function MissionCockpit({
                     style={{ backgroundColor: row.color }}
                   />
                 </div>
-                <p className="text-[var(--rk-type-xs)] font-semibold text-[var(--rk-muted)] mt-1 leading-snug">{row.sub}</p>
+                <p className="text-[var(--rk-type-xs)] font-semibold text-[var(--rk-muted)] mt-0.5 leading-snug">{row.sub}</p>
               </div>
             ))}
 
-            <div className="rounded-[14px] px-3 py-2.5 min-w-0" style={{ backgroundColor: '#B8862814' }}>
+            <div className="rounded-[13px] px-3 py-2 min-w-0" style={{ backgroundColor: '#B8862814' }}>
               <div className="flex items-baseline justify-between gap-2 min-w-0">
                 <span className="text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.08em] flex items-center gap-1.5 min-w-0" style={{ color: '#B88628' }}>
                   <span aria-hidden="true" className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: '#B88628' }} />
@@ -624,7 +627,7 @@ export function MissionCockpit({
                   <AnimatedNumber value={metrics.totalSolved} />
                 </span>
               </div>
-              <p className="text-[var(--rk-type-xs)] font-semibold text-[var(--rk-muted)] leading-snug mt-1">
+              <p className="text-[var(--rk-type-xs)] font-semibold text-[var(--rk-muted)] leading-snug mt-0.5">
                 {metrics.totalCorrect > 0 ? `${metrics.totalCorrect} correct so far` : metrics.attemptsCount > 0 ? 'Keep going — every question counts' : 'Take your first mock to begin'}
               </p>
             </div>
@@ -690,7 +693,7 @@ export function MissionCockpit({
           whileTap={{ scale: 0.985 }}
           transition={ULTRA_SPRINGS.tap}
           onClick={handlePrimaryAction}
-          className="hm-cta w-full min-h-[54px] px-4 py-2.5 rounded-[18px] flex items-center justify-between gap-3 text-left border transition-all"
+          className="hm-cta w-full min-h-[52px] px-3.5 py-2 rounded-[16px] flex items-center justify-between gap-3 text-left border transition-all"
           style={{
             background: isDark
               ? 'linear-gradient(135deg, #1D3A75 0%, #101E42 55%, #0A1128 100%)'
@@ -704,7 +707,7 @@ export function MissionCockpit({
         >
           <div className="flex items-center gap-3 min-w-0">
             <span
-              className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 shadow-sm"
+              className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0"
               style={{
                 background: 'linear-gradient(135deg, #FAF0C8 0%, #E6BE73 100%)',
                 color: '#07090F',
@@ -716,7 +719,7 @@ export function MissionCockpit({
               <p className="font-display text-sm sm:text-[15px] font-extrabold text-white leading-snug line-clamp-2">
                 {primaryCtaTitle}
               </p>
-              <p className="text-[var(--rk-type-xs)] font-medium text-[#B8C4DA] line-clamp-2 mt-0.5">
+              <p className="text-[var(--rk-type-xs)] font-medium text-[#B8C4DA] line-clamp-2">
                 {primaryCtaMeta}
               </p>
             </div>
