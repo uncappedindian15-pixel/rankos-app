@@ -52,7 +52,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 31 | Time, Speed, Distance & Work | time-speed-distance-work | live | live | live | live | live | - |
 | 32 | Algebra & Equations | algebra-equations | - | - | - | - | live | - |
 | 33 | Simple & Compound Interest | simple-compound-interest | live | live | - | - | live | - |
-| 34 | Mensuration | mensuration | live | live | - | - | live | - |
+| 34 | Mensuration | mensuration | live | live | draft | - | live | - |
 | 35 | Data Interpretation | data-interpretation | - | - | - | - | draft | - |
 | 36 | Analogy & Classification | analogy-classification | live | live | live | live | live | - |
 | 37 | Coding-Decoding & Blood Relations | coding-decoding-blood-relations | live | live | live | live | live | - |
