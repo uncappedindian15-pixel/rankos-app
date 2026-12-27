@@ -38,7 +38,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 20 | Cloze Test | cloze-test | live | live | live | live | live | live |
 | 21 | One-Word Substitution | one-word-substitution | live | live | live | live | live | live |
 | 22 | Spelling & Common Errors | spelling-common-errors | live | live | draft | draft | - | live |
-| 23 | Narration & Voice | narration-voice | live | live | - | - | - | live |
+| 23 | Narration & Voice | narration-voice | live | live | draft | draft | - | live |
 | 24 | Sentence Completion | sentence-completion | live | live | live | live | live | live |
 | 25 | Verbal Analogy | verbal-analogy | live | live | live | live | live | live |
 | 26 | Sentence Improvement & Transformation | sentence-improvement-and-transformation | live | live | draft | draft | live | live |
@@ -55,7 +55,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 32 | Algebra & Equations | algebra-equations | live | live | draft | draft | live | live |
 | 33 | Simple & Compound Interest | simple-compound-interest | live | live | live | live | live | live |
 | 34 | Mensuration | mensuration | live | live | live | live | live | live |
-| 35 | Data Interpretation | data-interpretation | live | live | - | - | - | live |
+| 35 | Data Interpretation | data-interpretation | live | live | draft | draft | - | live |
 | 36 | Analogy & Classification | analogy-classification | live | live | live | live | live | live |
 | 37 | Coding-Decoding & Blood Relations | coding-decoding-blood-relations | live | live | live | live | live | live |
 | 38 | Number & Letter Series | number-letter-series | live | live | - | - | live | live |
@@ -76,7 +76,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 48 | Analogy & Discrimination | analogy-discrimination | live | live | - | - | live | live |
 | 49 | Spatial Ability | spatial-ability | live | live | - | - | - | live |
 | 50 | Visual Reasoning | visual-reasoning | live | live | live | live | live | live |
-| 51 | Statement & Assumption | statement-assumption | live | live | - | - | - | live |
+| 51 | Statement & Assumption | statement-assumption | live | live | draft | draft | - | live |
 | 52 | Embedded & Hidden Figures | embedded-and-hidden-figures | live | live | - | - | live | live |
 | 53 | Figure Series & Pattern Completion | figure-series-and-pattern-completion | live | live | live | live | live | live |
 | 54 | Mirror & Water Images | mirror-and-water-images | live | live | - | - | - | live |
@@ -415,3 +415,16 @@ Chapter `physics-in-everyday-life` (General Awareness, blueprint order 42, tier 
 - Hindi read: all solution fields checked by SQL (Devanagari present, no escape text, question and options Hindi equal English). Hindi and English explanations were read item by item.
 - Two wrong explanations were fixed by guarded updates: Set 4 q03 ("succesful" drops one s, not a c and an s, EN and HI) and Set 3 q14 ("dedicaton" misses an i, EN and HI short trick).
 - Process deviation (stated for the owner): Set 3 and Set 4 were inserted before the overlap check, blind solve and Hindi read, and Set 4 was inserted from the pre-fix payload. The fixes above and this check are the catch-up.
+
+## Narration, Statement and Data Interpretation Sets 3-4 (2026-12-27, catch-up)
+
+- All six sets are hidden drafts (is_published = false). Owner-only publish; nothing was published.
+- Process deviation: all six sets were inserted before their checks. Narration S3-4, Statement S3-4 and DI S3-4 were inserted before the blind solve and Hindi read. DI S3-4 were inserted before the fixes. Do not repeat for later sets.
+- Narration S3 `8a439ce9-…` (md5 `247039c9…`) and S4 `3b62988d-…` (md5 `3a43a68a…`): guarded fixes to S3 ord 14 (option D and exam trap) and S4 ord 6-7 (exam traps). Validator clean (7/10/3, problems null). Blind solve matches all 40 stored keys. Hindi read done for ord 1-20 of each set. Token-overlap check against Narration S1-S4: no S3 or S4 pair at or above 0.45.
+- Narration overlap flags for the owner (published S1-S2, not changed here): S1 ord 12 vs S2 ord 12 (token Jaccard 0.92), S1 ord 18 vs S2 ord 18 (0.91), S1 ord 11 vs S2 ord 11 (0.88). Narration S4 ord 1 and ord 4 share the frame "which cannot be changed into the passive voice" (stems and options differ; kept, noted).
+- Statement S3 `716767cd-…` (md5 `79a4db89…`) and S4 `4042d036-…` (md5 `8bc7a3fb…`): blind solve matches all 40 stored keys. Hindi read done for ord 1-20 of each set. Max stem overlap across Statement S1-S4 is 0.42 (below 0.45). Subtype mix (`military-aptitude.md` line 30) is NOT met: S3 has no course-of-action or strong-argument items; S4 has no cause-and-effect items. Owner decision needed (accept or rewrite).
+- Data Interpretation S3 `88f35cdb-…` (md5 `e695dc84…`) and S4 `e0e045a7-…` (md5 `7b76f333…`). Guarded fixes: S3 q04 (ratio to missing value), q08 explanation now includes 2022 (X higher), q09 (ratio to average), q14 (ratio to share, level Moderate); S4 q13 (ratio to missing value) and q20 (duplicate 125% answer replaced by Utilities ÷ Staff = 80%). Validator clean (both 7/10/3, problems null, no backslash in solution fields). Blind solve matches all 40 stored keys. Hindi read done for ord 1-20 of each set. Types match blueprint row 37 (S3: change, share, comparison, missing value, average; S4: degrees, wrong base, per cent change, missing value, total). Max stem overlap against non-DI AFCAT sets 0.29.
+- Row 22 Spelling Set 3 (`478e2ad2-…`): validator clean after the q14 fix (7/10/3, problems null, Hindi equals English). Hindi ord 1-10 read done.
+- Number System Set 3 (`682b2855-…`, live in DB): whole-payload md5 `d46c9ddb…` matches the recorded value. Per-item md5 not repeated; no per-item reference file in the workspace.
+- Tracker: Narration S3-4, Statement S3-4 and DI S3-4 marked draft. Deferred Sets 3-4 now: live 76, draft 22, remaining 18 of 116.
+- Not started: figure-based rows (Analogy & Discrimination and other figure rows in the 49-57 range). No figure generator is committed.
