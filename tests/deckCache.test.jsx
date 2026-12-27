@@ -5,13 +5,15 @@ const h = vi.hoisted(() => ({
   cache: new Map(),
   deleted: [],
   payloadRequests: [],
+  supabaseAvailable: true,
+  metadataError: false,
   rangeGate: null,
   rangeStarted: null,
 }));
 
 vi.mock('../src/lib/supabase.ts', () => ({
-  getSupabase: () => ({
-    from: () => ({
+  getSupabase: () => (h.supabaseAvailable ? ({
+    from: (table) => ({
       select: (columns) => {
         const query = {
           ids: null,
@@ -22,6 +24,9 @@ vi.mock('../src/lib/supabase.ts', () => ({
             return query;
           },
           range: async () => {
+            if (table === 'flashcard_decks_catalog' && h.metadataError) {
+              return { data: null, error: { message: 'deck metadata offline' } };
+            }
             h.rangeStarted?.();
             if (h.rangeGate) await h.rangeGate;
             const rows = query.ids ? h.rows.filter((row) => query.ids.includes(row.id)) : h.rows;
@@ -41,7 +46,7 @@ vi.mock('../src/lib/supabase.ts', () => ({
         return query;
       },
     }),
-  }),
+  }) : null),
 }));
 
 vi.mock('../src/lib/idbCache.ts', () => ({
@@ -68,6 +73,8 @@ describe('deck payload cache access boundaries', () => {
     h.cache = new Map();
     h.deleted = [];
     h.payloadRequests = [];
+    h.supabaseAvailable = true;
+    h.metadataError = false;
     h.rangeGate = null;
     h.rangeStarted = null;
   });
@@ -76,8 +83,9 @@ describe('deck payload cache access boundaries', () => {
     const free = await fetchDecks('exam', 'free', 'user-a');
     const pass = await fetchDecks('exam', 'pass', 'user-a');
 
-    expect(free.map((deck) => deck.id)).toEqual(['free']);
+    expect(free.map((deck) => deck.id)).toEqual(['free', 'paid']);
     expect(free[0].cards).toEqual(freeDeck.cards_json);
+    expect(free[1].cards).toEqual([]);
     expect(pass.map((deck) => deck.id)).toEqual(['free', 'paid']);
     expect(pass[1].cards).toEqual(paidDeck.cards_json);
     expect(h.payloadRequests).toEqual([['free'], ['free', 'paid']]);
@@ -85,10 +93,12 @@ describe('deck payload cache access boundaries', () => {
     expect(keys).toHaveLength(2);
     expect(keys.some((key) => key.endsWith('_free_user-a'))).toBe(true);
     expect(keys.some((key) => key.endsWith('_pass_user-a'))).toBe(true);
-    expect(h.cache.get(keys.find((key) => key.endsWith('_free_user-a'))).data).toHaveLength(1);
+    const freeCache = h.cache.get(keys.find((key) => key.endsWith('_free_user-a'))).data;
+    expect(freeCache).toHaveLength(2);
+    expect(freeCache.find((deck) => deck.id === 'paid').cards).toEqual([]);
   });
 
-  it('rejects a stale filtered-empty cache and reads the network instead', async () => {
+  it('replaces a stale filtered cache after revalidating metadata', async () => {
     const key = 'flashcard_decks_exam_free_user-a';
     h.cache.set(key, {
       version: 'v3',
@@ -99,7 +109,7 @@ describe('deck payload cache access boundaries', () => {
 
     const decks = await fetchDecks('exam', 'free', 'user-a');
     expect(decks.map((deck) => deck.id)).toEqual(['free']);
-    expect(h.deleted).toContain(key);
+    expect(h.cache.get(key).data.map((deck) => deck.id)).toEqual(['free']);
     expect(h.payloadRequests).toEqual([['free']]);
   });
 
@@ -109,9 +119,30 @@ describe('deck payload cache access boundaries', () => {
     h.rows = [{ ...freeDeck, is_free: false }, replacement];
 
     const decks = await fetchDecks('exam', 'free', 'user-a');
-    expect(decks.map((deck) => deck.id)).toEqual(['new-free']);
-    expect(decks[0].cards).toEqual(replacement.cards_json);
+    expect(decks.map((deck) => deck.id)).toEqual(['free', 'new-free']);
+    expect(decks.find((deck) => deck.id === 'free').cards).toEqual([]);
+    expect(decks.find((deck) => deck.id === 'new-free').cards).toEqual(replacement.cards_json);
     expect(h.payloadRequests.at(-1)).toEqual(['new-free']);
+  });
+
+  it('does not turn an unverified offline cache into card-body access', async () => {
+    await fetchDecks('exam', 'free', 'user-a');
+    h.supabaseAvailable = false;
+
+    const decks = await fetchDecks('exam', 'free', 'user-a');
+    expect(decks.map((deck) => deck.id)).toEqual(['free', 'paid']);
+    expect(decks.find((deck) => deck.id === 'free').cards).toEqual([]);
+    expect(decks.find((deck) => deck.id === 'free').is_free).toBe(false);
+    expect(decks.find((deck) => deck.id === 'paid').cards).toEqual([]);
+  });
+
+  it('locks cached card bodies when metadata revalidation fails', async () => {
+    await fetchDecks('exam', 'free', 'user-a');
+    h.metadataError = true;
+
+    const decks = await fetchDecks('exam', 'free', 'user-a');
+    expect(decks.find((deck) => deck.id === 'free').cards).toEqual([]);
+    expect(decks.find((deck) => deck.id === 'free').is_free).toBe(false);
   });
 
   it('deletes an old cache after a successful empty response', async () => {

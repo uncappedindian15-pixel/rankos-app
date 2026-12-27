@@ -20,6 +20,7 @@ import { QuestionFigure, RichMathText, getBilingualText } from '../../shared/con
 import { formatCount, formatDayCount } from '../../shared/testUtils';
 import { CatalogEmptyState } from '../../design-system/primitives.jsx';
 import { localizeSubject, localizeChapter } from '../../core/chapterHindi.js';
+import { isFreeTest } from '../../core/testAccess.js';
 
 const RK_SPRINGS = {
   tap: { type: 'spring', stiffness: 520, damping: 32, mass: 0.6 },
@@ -38,7 +39,8 @@ export function ReviseSuperHub({
   onOpenNote,
   onExploreShortNotes,
   onPracticeMistakes,
-  catalogEmpty = false
+  catalogEmpty = false,
+  hasPass = false,
 }) {
   const { mistakes, exams, notes, bookmarkedNotes } = appState;
   const [examFilter, setExamFilter] = useState('All');
@@ -47,9 +49,18 @@ export function ReviseSuperHub({
   const [masteredCountSession, setMasteredCountSession] = useState(0);
   const reducedMotion = useReducedMotion();
 
+  // Note sections are protected documents, not catalog metadata. Revise must
+  // apply the same explicit Free/Pass rule as the Notes pillar, including when
+  // a Pass expires before the next cloud refresh.
+  const accessibleNotes = useMemo(() => {
+    const list = Array.isArray(notes) ? notes : [];
+    return list.filter((note) => note?.is_published === true
+      && (hasPass || isFreeTest(note)));
+  }, [notes, hasPass]);
+
   const allCards = useMemo(() => {
     const cards = [];
-    (Array.isArray(notes) ? notes : []).forEach((n) => {
+    accessibleNotes.forEach((n) => {
       const ex = (Array.isArray(exams) ? exams : []).find((e) => e.id === n.exam_id);
       (Array.isArray(n.sections) ? n.sections : []).forEach((sec, idx) => {
         cards.push({
@@ -66,7 +77,7 @@ export function ReviseSuperHub({
       });
     });
     return cards;
-  }, [notes, exams]);
+  }, [accessibleNotes, exams]);
 
   const [vaultLang, setVaultLang] = useState(appState.uiLang === 'hi' ? 'hi' : 'en');
   const [deckIds, setDeckIds] = useState(() => allCards.map((c) => c.id));
@@ -100,7 +111,7 @@ export function ReviseSuperHub({
     return true;
   });
 
-  const savedNotesList = notes.filter((n) => bookmarkedNotes.includes(n.id));
+  const savedNotesList = accessibleNotes.filter((n) => bookmarkedNotes.includes(n.id));
   const totalVault = mistakes.length + masteredCountSession;
   // Empty vault (nothing ever cleared) reads 0%, not a misleading 100%.
   const masteryPct = totalVault > 0 ? Math.round((masteredCountSession / totalVault) * 100) : 0;
@@ -596,7 +607,7 @@ export function ReviseSuperHub({
                     {localizeChapter(note.chapter, vaultLang)}
                   </h3>
                   <p className="rk-caption text-[var(--rk-muted)]">
-                    {formatCount(note.sections.length, 'revision card')}
+                    {formatCount(Array.isArray(note.sections) ? note.sections.length : 0, 'revision card')}
                   </p>
                 </div>
                 <button

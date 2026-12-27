@@ -79,12 +79,34 @@ export function filterDecksForAccess(decks, accessKey = 'free') {
   return list.filter(explicitlyFreeDeck);
 }
 
-// Only explicit free rows may persist card bodies. Paid rows can have fresh
-// network payloads for the current render, but never become offline entitlement.
+// Paid listings remain visible, but their card bodies are never copied into
+// an offline cache or returned by the offline fallback.
+function metadataOnlyDeck(deck) {
+  return {
+    id: deck?.id,
+    slug: deck?.slug,
+    exam_id: deck?.exam_id,
+    title: deck?.title,
+    subject: deck?.subject || null,
+    category: deck?.category || 'formula',
+    ...(Number.isInteger(deck?.deck_number) ? { deck_number: deck.deck_number } : {}),
+    is_free: deck?.is_free === true,
+    is_published: deck?.is_published === true,
+    version: deck?.version ?? 1,
+    created_at: deck?.created_at,
+    updated_at: deck?.updated_at,
+    cards: [],
+  };
+}
+
 function offlineDecks(decks) {
+  // A network failure cannot revalidate a cached free flag. In particular, an
+  // admin may have changed free -> paid while the device was offline. Never
+  // turn that unverified cache into card-body access or a Free label; keep only
+  // safe, locked metadata.
   return (Array.isArray(decks) ? decks : [])
-    .filter(explicitlyFreeOfflineDeck)
-    .map((deck) => ({ ...deck, cards: Array.isArray(deck.cards) ? deck.cards : [] }));
+    .filter((deck) => deck?.is_published === true)
+    .map((deck) => ({ ...metadataOnlyDeck(deck), is_free: false }));
 }
 
 export function mapDeckRow(row) {
@@ -106,6 +128,8 @@ export function mapDeckRow(row) {
     is_free: typeof row.is_free === 'boolean' ? row.is_free : false,
     is_published: row.is_published === true,
     version: row.version ?? 1,
+    created_at: row.created_at,
+    updated_at: row.updated_at,
   };
 }
 
@@ -119,29 +143,23 @@ export async function fetchDecks(examId, accessKey = 'free', accountKey = '') {
   try {
     cachedDecks = usableDeckCache(await idbGet(key, writeGeneration, canCommit));
     if (!canCommit()) return [];
-    if (cachedDecks && !cachedDecks.some(explicitlyFreeOfflineDeck)) {
-      await idbDel(key, writeGeneration);
-      if (!canCommit()) return [];
-      cachedDecks = null;
-    }
   } catch {
     // cache unavailable — use the network path below
   }
   const client = getSupabase();
   if (!client) {
-    // Offline cache can expose explicitly free card bodies only. Paid and
-    // unknown-flag rows are omitted rather than rendered with a stale cache.
+    // Without a server revalidation, even a cached explicit-free row is only
+    // metadata. Online reads may still reuse a validated free body below.
     return offlineDecks(cachedDecks);
   }
 
   try {
-    // Revalidate metadata on every online read. A cached free deck must not
-    // remain readable after an admin changes it to paid within the cache TTL.
-    // cards_json is deliberately absent from this query.
+    // Revalidate metadata on every online read. The catalog view has no
+    // cards_json column; base-table RLS remains the payload authority.
     const rowsAll = [];
     for (let from = 0; ; from += DECK_PAGE_SIZE) {
       let query = client
-        .from('flashcard_decks')
+        .from('flashcard_decks_catalog')
         .select(DECK_META_COLUMNS)
         .eq('is_published', true)
         .order('created_at', { ascending: true })
@@ -155,13 +173,16 @@ export async function fetchDecks(examId, accessKey = 'free', accountKey = '') {
     }
 
     const metadataDecks = rowsAll.map(mapDeckRow);
-    const accessibleDecks = filterDecksForAccess(metadataDecks, accessKey);
+    // This list is for payload authorization only. The returned listing keeps
+    // every published deck, including locked rows with an empty card array.
+    const payloadDecks = filterDecksForAccess(metadataDecks, accessKey);
+    const payloadDeckIds = new Set(payloadDecks.map((deck) => deck.id).filter(Boolean));
     const cachedById = new Map((cachedDecks || [])
       .filter(explicitlyFreeOfflineDeck)
       .map((deck) => [deck.id, deck]));
     const cardsById = new Map();
     const elevated = normalizeDeckAccessKey(accessKey) === 'pass';
-    const payloadIds = accessibleDecks.filter((deck) => {
+    const payloadIds = payloadDecks.filter((deck) => {
       const cached = cachedById.get(deck.id);
       // An elevated cache was written under an earlier Pass state. It can only
       // be reused for explicitly free rows; otherwise require the server.
@@ -185,7 +206,7 @@ export async function fetchDecks(examId, accessKey = 'free', accountKey = '') {
           .eq('is_published', true)
           .range(from, from + DECK_PAGE_SIZE - 1);
         if (!canCommit()) return [];
-        if (error) return [];
+        if (error) return metadataDecks.map(metadataOnlyDeck);
         payloadRows.push(...(data || []));
         if (!data || data.length < DECK_PAGE_SIZE || payloadRows.length >= DECK_MAX_ROWS) break;
       }
@@ -194,23 +215,29 @@ export async function fetchDecks(examId, accessKey = 'free', accountKey = '') {
       });
     }
 
-    const payloadIdSet = new Set(payloadIds);
-    const decks = accessibleDecks.map((deck) => {
+    const requestedPayloadIds = new Set(payloadIds);
+    const decks = metadataDecks.map((deck) => {
       const cached = cachedById.get(deck.id);
-      const reuseCached = cached && explicitlyFreeOfflineDeck(deck) && !payloadIdSet.has(deck.id);
+      const allowed = payloadDeckIds.has(deck.id);
+      const reuseCached = allowed && cached && explicitlyFreeOfflineDeck(deck)
+        && !requestedPayloadIds.has(deck.id);
       return {
         ...deck,
-        cards: reuseCached ? cached.cards : (cardsById.get(deck.id) || []),
+        cards: reuseCached ? cached.cards : allowed ? (cardsById.get(deck.id) || []) : [],
       };
     });
     if (!canCommit()) return [];
     try {
-      const cacheableDecks = decks.filter(explicitlyFreeOfflineDeck);
+      // Paid card bodies are never persisted, even in a Pass-scoped cache.
+      // Paid metadata remains useful for the locked listing and offline shell.
+      const cacheableDecks = decks.map((deck) => (
+        explicitlyFreeOfflineDeck(deck) ? deck : metadataOnlyDeck(deck)
+      ));
       if (cacheableDecks.length > 0) {
         await idbSet(key, DECK_CACHE_VERSION, cacheableDecks, writeGeneration);
       } else {
         // Do not leave an older non-empty cache behind after a successful
-        // empty response (including a free user with only paid decks).
+        // empty response.
         await idbDel(key, writeGeneration);
       }
     } catch {

@@ -2,9 +2,10 @@
 -- STEP 1, once per mock: hidden, empty test.
 WITH ins AS (INSERT INTO public.tests (slug,title,exam_id,category,duration_mins,total_questions,positive_marks,negative_marks,
   content_type,is_free,is_published,sections_meta)
-  VALUES ('icg-cgcat-full-mock-<n>','ICG CGCAT Full Mock <n>','icg-cgcat','Mock',120,0,4,1,'mock_full',<true only for mock 1>,false,
+  VALUES ('icg-cgcat-full-mock-<n>','ICG CGCAT Full Mock <n>','icg-cgcat','Mock',120,0,4,1,'mock_full',false,false,
   '[{"name":"English","count":25},{"name":"Reasoning & Numerical Ability","count":25},{"name":"General Science & Mathematical Aptitude","count":25},{"name":"General Knowledge","count":25}]')
   RETURNING id)
+-- New mocks start paid. Apply only a reviewed, explicit free designation separately.
 INSERT INTO public.test_payloads (test_id,questions_json) SELECT id,'[]'::jsonb FROM ins;
 
 -- STEP 2, once per section (sec = 1..4). Row format as in insert.sql. Does nothing if the earlier sections are not there or this one already is.

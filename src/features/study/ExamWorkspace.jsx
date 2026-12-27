@@ -522,7 +522,9 @@ export function ExamWorkspace({
       <div
         role="tablist"
         aria-label="Study pillars"
-        className="rk-surface p-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:grid sm:grid-cols-5"
+        // Keep the rail scrollable until all five long labels have room. The
+        // old sm:grid layout made adjacent labels overlap on narrow screens.
+        className="rk-surface p-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar lg:grid lg:grid-cols-5"
       >
         {[
           { id: 'blocks', label: `Chapter Mocks (${chapterTests.length})`, icon: Layers, ariaLabel: `Chapter-Wise Mocks (${chapterTests.length})` },
@@ -541,7 +543,7 @@ export function ExamWorkspace({
               aria-selected={active}
               aria-label={p.ariaLabel || p.label}
               onClick={() => selectPillar(p.id)}
-              className={`min-h-[44px] rounded-[15px] flex items-center justify-center gap-1.5 px-3.5 sm:px-2.5 text-xs font-extrabold transition-all shrink-0 whitespace-nowrap ${
+              className={`min-h-[44px] rounded-[15px] flex items-center justify-center gap-1.5 px-3.5 lg:px-2.5 text-xs font-extrabold transition-all shrink-0 whitespace-nowrap ${
                 active
                   ? 'rk-btn-primary shadow-md'
                   : 'text-[var(--rk-muted)] hover:text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'
@@ -1235,9 +1237,15 @@ function NotesPillar({
 
   useEffect(() => { setReaderLang(contentLang); }, [contentLang]);
 
-  // Notes in syllabus order, each with its chapter number (1-based) inside the subject.
+  // Subjects retain registry order. Within each subject, rows use the same
+  // stable created_at/id order as the free-row designation; chapter numbers
+  // are display/routing context only, never access evidence.
   const ordered = useMemo(() => {
     const regSubjects = registry?.subjects || [];
+    const rowTime = (note) => {
+      const parsed = Date.parse(note?.created_at || '');
+      return Number.isFinite(parsed) ? parsed : Number.MAX_SAFE_INTEGER;
+    };
     return notes.map((note) => {
       const si = regSubjects.findIndex((s) => normalizeChapterKey(s.name) === normalizeChapterKey(note.subject));
       const chapters = Array.isArray(regSubjects[si]?.chapters) ? regSubjects[si].chapters : [];
@@ -1246,7 +1254,9 @@ function NotesPillar({
       // Never turn an unmatched row's filtered position into a chapter number:
       // that could accidentally make paid legacy content look free.
       return { note, chapterNum: pos >= 0 ? pos + 1 : own, rank: si < 0 ? regSubjects.length : si };
-    }).sort((a, b) => a.rank - b.rank || (a.chapterNum || 9999) - (b.chapterNum || 9999));
+    }).sort((a, b) => a.rank - b.rank
+      || rowTime(a.note) - rowTime(b.note)
+      || String(a.note.id || '').localeCompare(String(b.note.id || '')));
   }, [notes, registry]);
 
   const subjects = useMemo(() => ['All', ...new Set(ordered.map(({ note }) => note.subject).filter(Boolean))], [ordered]);
@@ -1256,7 +1266,12 @@ function NotesPillar({
     [ordered, subject]
   );
 
-  const activeNote = useMemo(() => notes.find((n) => n.id === activeNoteId) || null, [notes, activeNoteId]);
+  // A locked deep link must not open the reader even if a stale client still
+  // has the note id. Paid listings remain visible below with their Pass gate.
+  const activeNote = useMemo(() => {
+    const note = notes.find((n) => n.id === activeNoteId) || null;
+    return note && (hasPass || isFreeTest(note)) ? note : null;
+  }, [notes, activeNoteId, hasPass]);
 
   // ---- Luxury Short Note Reader ----
   if (activeNote) {
@@ -1348,7 +1363,7 @@ function NotesPillar({
         </div>
         {!hasPass && (
           <span className="text-[11px] font-bold text-[var(--rk-muted)]">
-            Free notes are marked individually · Pass unlocks remaining paid notes
+            First 5 published rows per subject are free · Pass unlocks the rest
           </span>
         )}
       </div>
@@ -1657,7 +1672,7 @@ function FlashcardsPillar({
     <section className="space-y-3.5">
       {!hasPass && (
         <div className="rk-surface-sunken px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
-          <span className="font-bold text-[var(--rk-ink)]">{freeDeckCount} free deck{freeDeckCount === 1 ? '' : 's'} · marked individually</span>
+          <span className="font-bold text-[var(--rk-ink)]">{freeDeckCount} free deck{freeDeckCount === 1 ? '' : 's'} · first 5 rows per subject</span>
           <span className="rk-pill-gold px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold shrink-0">
             {decks.length - freeDeckCount} with Pass
           </span>

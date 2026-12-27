@@ -92,6 +92,15 @@ describe('metadata-only content writes preserve stored bodies', () => {
     expect(h.writes[0].row.is_published).toBe(false);
   });
 
+  it('keeps studio-only deck numbering out of the live row', async () => {
+    const result = await saveDeck({
+      exam_id: 'afcat', slug: 'deck-slug', title: 'Deck', deck_number: 7, cards,
+    });
+    expect(result.ok).toBe(true);
+    expect(h.writes[0].row).not.toHaveProperty('deck_number');
+    expect(h.writes[0].row).not.toHaveProperty('deckNumber');
+  });
+
   it('keeps a note document for single and batch metadata updates', async () => {
     const metadata = {
       slug: 'note-slug', exam_id: 'afcat', subject: 'English', chapter: 'Grammar',

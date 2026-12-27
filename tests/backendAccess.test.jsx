@@ -15,6 +15,8 @@ const h = vi.hoisted(() => ({
   manifests: new Map(),
   rangeGate: null,
   rangeStarted: null,
+  testsError: false,
+  noteBodyError: false,
   profileResult: { status: 'not_found', data: null },
   saveProfilePatch: vi.fn(async () => true),
   rpc: vi.fn(),
@@ -41,11 +43,15 @@ vi.mock('../src/lib/supabase', () => {
       },
       range: async (from, to) => {
         h.queries.push({ ...state, filters: [...state.filters], ids: state.ids ? [...state.ids] : null });
+        if (table === 'tests' && h.testsError) return { data: null, error: { message: 'tests offline' } };
+        if (table === 'notes' && state.columns.includes('content_json') && h.noteBodyError) {
+          return { data: null, error: { message: 'note bodies offline' } };
+        }
         h.rangeStarted?.();
         if (h.rangeGate) await h.rangeGate;
         let rows = table === 'tests'
           ? h.testsRows
-          : table === 'notes'
+          : table === 'notes' || table === 'notes_catalog'
             ? (state.columns.includes('content_json') ? h.noteRows : h.noteMetaRows)
             : [];
         if (state.ids) rows = rows.filter((row) => state.ids.includes(row.id));
@@ -154,6 +160,8 @@ beforeEach(() => {
   h.manifests = new Map();
   h.rangeGate = null;
   h.rangeStarted = null;
+  h.testsError = false;
+  h.noteBodyError = false;
   h.profileResult = { status: 'not_found', data: null };
   h.saveProfilePatch.mockReset();
   h.saveProfilePatch.mockResolvedValue(true);
@@ -167,10 +175,43 @@ describe('access-aware catalog and payload reads', () => {
   it('requests note bodies only for notes allowed by the restricted scope', async () => {
     const result = await dbService.fetchCatalog({ cacheScope: restrictedScope });
 
-    expect(result.notes.map((note) => note.id)).toEqual(['free-note']);
+    expect(result.notes.map((note) => note.id)).toEqual(['free-note', 'paid-note']);
+    expect(result.notes[0].body).toBe('free body');
+    expect(result.notes[1].body).toBeUndefined();
+    expect(result.notes[1].content_json).toBeUndefined();
     const bodyQuery = h.queries.find((query) => query.table === 'notes' && query.columns.includes('content_json'));
     expect(bodyQuery.ids).toEqual(['free-note']);
+    expect(h.queries.some((query) => query.table === 'notes_catalog')).toBe(true);
     expect(h.noteCacheWrites[0].scope).toBe(restrictedScope);
+  });
+
+  it('does not reuse a cached paid note body while keeping its metadata visible', async () => {
+    h.noteCache.set(restrictedScope, {
+      signature: 'free-note@1@free@published|paid-note@1@paid@published',
+      data: [freeNote, paidNote],
+    });
+
+    const result = await dbService.fetchCatalog({ cacheScope: restrictedScope });
+
+    expect(result.notes.map((note) => note.id)).toEqual(['free-note', 'paid-note']);
+    expect(result.notes[1].body).toBeUndefined();
+    const bodyQuery = h.queries.find((query) => query.table === 'notes' && query.columns.includes('content_json'));
+    expect(bodyQuery.ids).toEqual(['free-note']);
+  });
+
+  it('fails closed to metadata when a note body read fails', async () => {
+    h.noteCache.set(restrictedScope, {
+      signature: 'free-note@1@free@published|paid-note@1@paid@published',
+      data: [freeNote, paidNote],
+    });
+    h.noteBodyError = true;
+
+    const result = await dbService.fetchCatalog({ cacheScope: restrictedScope });
+
+    expect(result.notes.map((note) => note.id)).toEqual(['free-note', 'paid-note']);
+    expect(result.notes.every((note) => note.body === undefined)).toBe(true);
+    const bodyQuery = h.queries.find((query) => query.table === 'notes' && query.columns.includes('content_json'));
+    expect(bodyQuery.ids).toEqual(['free-note']);
   });
 
   it('reuses a complete scoped note cache without another body query', async () => {
@@ -178,7 +219,8 @@ describe('access-aware catalog and payload reads', () => {
     h.queries = [];
 
     const result = await dbService.fetchCatalog({ cacheScope: restrictedScope });
-    expect(result.notes.map((note) => note.id)).toEqual(['free-note']);
+    expect(result.notes.map((note) => note.id)).toEqual(['free-note', 'paid-note']);
+    expect(result.notes[1].body).toBeUndefined();
     expect(h.queries.some((query) => query.table === 'notes' && query.columns.includes('content_json'))).toBe(false);
   });
 
@@ -257,9 +299,28 @@ describe('access-aware catalog and payload reads', () => {
 
     const result = await dbService.fetchCatalog({ cacheScope: restrictedScope });
 
-    expect(result.notes.map((note) => note.id)).toEqual(['free-note']);
+    expect(result.notes.map((note) => note.id)).toEqual(['free-note', 'paid-note']);
+    expect(result.notes[1].body).toBeUndefined();
     const bodyQuery = h.queries.find((query) => query.table === 'notes' && query.columns.includes('content_json'));
     expect(bodyQuery.ids).toEqual(['free-note']);
+  });
+
+  it('locks and strips document bodies from an unverified stale manifest', async () => {
+    h.noteMetaRows = [{ ...freeNoteMeta, is_free: false }];
+    h.manifests.set(restrictedScope, {
+      tests: [{ id: 'paid-test', is_free: false, is_published: true, questions_json: [{ id: 'paid-q' }], question_json: [{ id: 'legacy-paid-q' }] }],
+      notes: [{ ...freeNoteMeta, body: 'stale free body' }],
+    });
+    h.testsError = true;
+
+    const result = await dbService.fetchCatalog({ cacheScope: restrictedScope });
+
+    expect(result.fromCache).toBe(true);
+    expect(result.tests[0].questions_json).toBeUndefined();
+    expect(result.tests[0].question_json).toBeUndefined();
+    expect(result.notes).toHaveLength(1);
+    expect(result.notes[0].body).toBeUndefined();
+    expect(result.notes[0].is_free).toBe(false);
   });
 
   it('drops a late catalog response without committing notes or manifests', async () => {

@@ -25,7 +25,7 @@ import { classifyCompletion } from '../core/rank.js';
 import { questionKey, mergeAttempts, isStreakAlive } from '../core/progress.js';
 import { subscriptionState } from '../core/pass.js';
 import { getContentAccessContext } from '../core/contentAccess.js';
-import { canStartTest, isFreeTest, isSyntheticTest } from '../core/testAccess.js';
+import { canStartTest, isSyntheticTest } from '../core/testAccess.js';
 import { buildWeakDrill } from '../core/weakDrill.js';
 import { buildMistakePracticeTest, getMistakeSourceTestIds, getSyntheticQuestionSources } from '../core/syntheticAttempts.js';
 import { isEligibleReferralQualificationTest, mergeEffectiveSubscription, resolvePartnerAccess } from '../core/growth.js';
@@ -299,16 +299,38 @@ function stripContentPayload(content) {
   if (!content || typeof content !== 'object') return content;
   const metadata = { ...content };
   [
-    'questions', 'questions_json', 'question_json',
+    'questions', 'questions_json', 'question_json', 'question', 'answers', 'payload',
     'cards', 'cards_json', 'content_json', 'sections', 'body',
   ].forEach((key) => { delete metadata[key]; });
   return metadata;
 }
 
+function noteListingMetadata(note) {
+  return {
+    id: note?.id,
+    slug: note?.slug,
+    exam_id: note?.exam_id,
+    subject: note?.subject,
+    chapter: note?.chapter,
+    title: note?.title,
+    version: note?.version ?? 1,
+    is_free: note?.is_free === true,
+    is_published: note?.is_published === true,
+    created_at: note?.created_at,
+    updated_at: note?.updated_at,
+  };
+}
+
 function filterNotesForCatalog(notes, allowPaid) {
   const list = Array.isArray(notes) ? notes : [];
   if (allowPaid) return list;
-  return list.filter(isFreeTest);
+  // Paid rows stay visible as locked listings. Keep only relational metadata:
+  // note JSON can contain many body keys beyond sections/content_json.
+  return list.map((note) => (
+    note?.is_published === true && note?.is_free === true
+      ? note
+      : noteListingMetadata(note)
+  ));
 }
 
 const CACHE_OWNER_KEY = 'rankvolt_cache_owner_v1';
@@ -1382,7 +1404,16 @@ export default function App() {
   // offline access cannot bypass the server-side RLS gate. Refetch of free
   // content afterwards is automatic and cheap.
   useEffect(() => {
-    if (!passReady || !appState.user?.uid || hasPassForContent) return undefined;
+    // Account cleanup also invalidates cache writes. Let that cleanup finish
+    // before starting the Pass purge; otherwise it can cancel its own deletes
+    // and leave catalogCleanupBlockRef set forever. The auth revision reruns
+    // this effect after a successful cleanup.
+    if (
+      !passReady
+      || !appState.user?.uid
+      || hasPassForContent
+      || catalogCleanupBlockRef.current
+    ) return undefined;
     // Fail closed before awaiting IndexedDB: paid note/question bodies must not
     // remain renderable while the asynchronous purge is in progress.
     invalidateCacheWrites();
@@ -1410,15 +1441,26 @@ export default function App() {
           || k === CATALOG_MANIFEST_KEY
           || k.startsWith(`${CATALOG_MANIFEST_KEY}:`)
         ));
-        await Promise.all(doomed.map((k) => idbDel(k, purgeGeneration, isCurrentPurge)));
-        if (!isCurrentPurge()) return;
-        await refreshCloudCatalog(true);
+        // Wait for every delete before revalidating the catalog. A rejected
+        // delete must not let a new manifest be removed by a pending older delete.
+        await Promise.allSettled(doomed.map((k) => idbDel(k, purgeGeneration, isCurrentPurge)));
       } catch {
-        // cache purge is best-effort; server RLS remains the hard gate
+        // Cache purge is best-effort; server RLS remains the hard gate.
+      } finally {
+        // The scoped catalog request started before this purge was invalidated.
+        // Always revalidate metadata after the purge attempt, even when IndexedDB
+        // enumeration or deletion fails.
+        if (isCurrentPurge()) {
+          try {
+            await refreshCloudCatalog(true);
+          } catch {
+            // refreshCloudCatalog handles request errors; keep cleanup best-effort.
+          }
+        }
       }
     })();
     return undefined;
-  }, [passReady, hasPassForContent, passState.status, passSettings.mode, appState.user?.uid, refreshCloudCatalog]);
+  }, [passReady, hasPassForContent, passState.status, passSettings.mode, appState.user?.uid, refreshCloudCatalog, catalogAuthRevision]);
 
   // Await Supabase callback processing before resolving the first auth state.
   // Profile/catalog reads remain background work after the shell is visible.
@@ -3378,6 +3420,7 @@ export default function App() {
                 isDark={isDark}
                 showToast={showToast}
                 catalogEmpty={catalogEmpty}
+                hasPass={hasActivePass}
                 onMasterMistake={(itemKey) => {
                   const todayKey = getLocalDateKey();
                   const alreadyRewarded = (appState.masteredMistakeKeys || []).includes(itemKey);

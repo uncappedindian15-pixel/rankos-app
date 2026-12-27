@@ -219,7 +219,7 @@ export const SAMPLE_TEMPLATES = {
       chapter: 'Electromagnetic Waves',
       year: 2026,
       duration_minutes: 24,
-      is_free: true,
+      is_free: false,
       cutoff_benchmark: null,
       questions: [
         sampleQuestion('q1', 'The EM wave spectrum in increasing frequency order is:', 'आवृत्ति के बढ़ते क्रम में विद्युतचुंबकीय तरंग स्पेक्ट्रम है:',
@@ -242,7 +242,7 @@ export const SAMPLE_TEMPLATES = {
       year: 2024,
       shift_label: 'Shift 1',
       duration_minutes: 150,
-      is_free: true,
+      is_free: false,
       starter_paper: true,
       cutoff_benchmark: 380,
       questions: [
@@ -265,7 +265,7 @@ export const SAMPLE_TEMPLATES = {
       topic: 'Full Mock',
       year: 2026,
       duration_minutes: 120,
-      is_free: true,
+      is_free: false,
       mock_number: 1,
       cutoff_benchmark: 165,
       questions: [
@@ -283,7 +283,7 @@ export const SAMPLE_TEMPLATES = {
       subject: 'English',
       chapter: 'Error Spotting',
       estimated_read_mins: 6,
-      is_free: true,
+      is_free: false,
       sections: [
         {
           heading: 'Subject–Verb Agreement Traps',
@@ -305,7 +305,7 @@ export const SAMPLE_TEMPLATES = {
       subject: 'Numerical Ability',
       category: 'formula',
       deck_number: 1,
-      is_free: true,
+      is_free: false,
       cards: [
         { front: 'Sum of first n natural numbers?', back: 'Sₙ = n(n+1)/2' },
         { front: '(a + b)² = ?', back: 'a² + 2ab + b²' },

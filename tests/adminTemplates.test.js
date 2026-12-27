@@ -20,6 +20,14 @@ test('all 5 sample templates exist, parse, and validate under their own type', (
   }
 });
 
+test('sample templates start paid instead of inventing free access', () => {
+  for (const type of ['block', 'pyq', 'mock', 'note', 'deck']) {
+    const result = validateByType(type, templateToString(type), EXAM_IDS);
+    assert.equal(result.valid, true, `${type}: ${result.error}`);
+    assert.equal(result.data[0].is_free, false, `${type} sample must not grant free access`);
+  }
+});
+
 test('type aliases normalize (upload / 20q / flashcards)', () => {
   assert.equal(normalizeContentType('20q'), 'block');
   assert.equal(normalizeContentType('flashcards'), 'deck');

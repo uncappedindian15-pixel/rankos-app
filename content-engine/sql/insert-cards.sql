@@ -12,7 +12,9 @@ WITH src AS (SELECT regexp_replace(($j${
  ]
 }$j$::jsonb)::text, '\["((?:[^"\\]|\\.)*)", "((?:[^"\\]|\\.)*)"\]', '{"en": "\1", "hi": "\2"}', 'g')::jsonb AS body)
 INSERT INTO public.flashcard_decks AS d (slug,exam_id,title,subject,category,cards_json,is_free,is_published)
-SELECT 'icg-<slug>-cards','icg-cgcat','<chapter name>','<section of PROGRESS.md>','<formula|vocab|gk>',body->'cards',<true only for chapters 1-5>,false FROM src
+SELECT 'icg-<slug>-cards','icg-cgcat','<chapter name>','<section of PROGRESS.md>','<formula|vocab|gk>',body->'cards',false,false FROM src
+-- New rows start paid. Apply the reviewed first-five-row designation separately;
+-- never infer free access from chapter position.
 -- The unique key is (exam_id, slug), not slug alone.
 ON CONFLICT (exam_id, slug) DO UPDATE SET cards_json=excluded.cards_json, category=excluded.category, is_free=excluded.is_free, version=d.version+1 WHERE NOT d.is_published
 RETURNING slug, version, is_published, jsonb_array_length(cards_json) AS cards, md5(cards_json::text) AS md5;
