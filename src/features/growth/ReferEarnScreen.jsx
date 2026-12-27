@@ -182,7 +182,7 @@ export function ReferEarnScreen({
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           </button>
-          <span className="rk-pill-gold px-3 py-1 rounded-full text-xs font-mono-num font-extrabold uppercase tracking-[0.14em] inline-flex items-center gap-1.5">
+          <span className="rk-pill-gold px-3 py-1 rounded-full rk-micro font-mono-num uppercase inline-flex items-center gap-1.5">
             <Gift size={11} /> Free Pro Rewards
           </span>
         </div>
@@ -202,7 +202,7 @@ export function ReferEarnScreen({
         >
           <div className="relative z-10 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-mono-num font-extrabold uppercase tracking-[0.2em] text-[#FAEAAC]">
+              <span className="inline-flex items-center gap-1.5 rk-kicker text-[#FAEAAC]">
                 <UltraRankEmblem size={14} isDark /> RANKVOLT SQUAD REWARDS
               </span>
               {proDaysRemaining > 0 && (

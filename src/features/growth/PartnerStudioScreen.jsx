@@ -72,7 +72,7 @@ function KpiCard({ icon: Icon, label, value, hint, tone = 'default' }) {
       : 'text-[var(--rk-muted)]';
   return (
     <div className={`rk-surface p-4 rounded-[20px] space-y-1.5 min-w-0 ${toneCls}`}>
-      <span className={`text-xs font-mono-num font-extrabold uppercase tracking-[0.12em] inline-flex items-center gap-1 ${iconCls}`}>
+      <span className={`rk-micro font-mono-num uppercase inline-flex items-center gap-1 ${iconCls}`}>
         <Icon size={12} aria-hidden="true" /> {label}
       </span>
       <p className="font-mono-num text-xl sm:text-2xl font-black text-[var(--rk-ink)] break-words">{value}</p>
@@ -94,7 +94,7 @@ function FunnelStep({ index, icon: Icon, label, count, percent, caption, highlig
       </span>
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-          <span className="text-xs font-extrabold uppercase tracking-[0.08em] text-[var(--rk-muted)]">
+          <span className="rk-micro uppercase text-[var(--rk-muted)]">
             {index}. {label}
           </span>
           <span className="font-mono-num text-lg font-black text-[var(--rk-ink)]">{count}</span>
@@ -270,7 +270,7 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           </button>
-          <span className="rk-pill-gold px-3 py-1 rounded-full text-xs font-mono-num font-extrabold uppercase tracking-[0.14em] inline-flex items-center gap-1.5">
+          <span className="rk-pill-gold px-3 py-1 rounded-full rk-micro font-mono-num uppercase inline-flex items-center gap-1.5">
             <Crown size={11} /> Creator Partner Studio
           </span>
         </div>
@@ -346,7 +346,7 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
               <div className="relative z-10 space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="space-y-1 min-w-0">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-mono-num font-extrabold uppercase tracking-[0.2em] text-[#FAEAAC]">
+                    <span className="inline-flex items-center gap-1.5 rk-kicker text-[#FAEAAC]">
                       <UltraRankEmblem size={13} isDark /> PARTNER TOOLKIT
                     </span>
                     <h1 className="font-display text-xl sm:text-2xl font-extrabold text-white truncate">
@@ -359,7 +359,7 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
 
                   <div className="flex flex-col items-end gap-1.5 shrink-0">
                     <span
-                      className="px-3 py-1.5 rounded-full text-xs font-mono-num font-black uppercase tracking-[0.12em] inline-flex items-center gap-1.5"
+                      className="px-3 py-1.5 rounded-full rk-micro font-mono-num uppercase inline-flex items-center gap-1.5"
                       style={{
                         background: 'linear-gradient(135deg, #FFF0C2 0%, #E6BE73 100%)',
                         color: '#07090F',
@@ -407,7 +407,7 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
                     className="sm:col-span-4 rounded-2xl bg-white/[0.07] hover:bg-white/[0.11] border border-[#E6BE73]/40 p-2.5 flex items-center justify-between gap-2 transition-colors"
                   >
                     <div className="text-left min-w-0">
-                      <span className="block text-xs font-mono-num uppercase tracking-[0.16em] text-[#A8B6D2]">Coupon Code</span>
+                      <span className="block rk-micro font-mono-num uppercase text-[#A8B6D2]">Coupon Code</span>
                       <span className="font-mono-num text-sm font-black tracking-wider text-[#FAEAAC]">{partner.partner_code}</span>
                     </div>
                     <span className="w-8 h-8 rounded-full bg-white/10 inline-flex items-center justify-center text-[#FAEAAC] shrink-0">
@@ -539,7 +539,7 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div className="rk-inset rounded-2xl p-3.5 space-y-1 border border-[var(--rk-gold-border)]">
-                  <span className="text-xs font-mono-num font-extrabold uppercase tracking-[0.1em] text-[var(--rk-gold-ink)] inline-flex items-center gap-1">
+                  <span className="rk-micro font-mono-num uppercase text-[var(--rk-gold-ink)] inline-flex items-center gap-1">
                     <Clock size={11} /> Pending Payout
                   </span>
                   <p className="font-mono-num text-xl font-black text-[var(--rk-ink)]">₹{pendingPayout.toLocaleString('en-IN')}</p>
@@ -551,7 +551,7 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
                 </div>
 
                 <div className="rk-inset rounded-2xl p-3.5 space-y-1">
-                  <span className="text-xs font-mono-num font-extrabold uppercase tracking-[0.1em] text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1">
+                  <span className="rk-micro font-mono-num uppercase text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1">
                     <CheckCircle2 size={11} /> Paid Out
                   </span>
                   <p className="font-mono-num text-xl font-black text-[var(--rk-ink)]">₹{paidOut.toLocaleString('en-IN')}</p>
@@ -561,7 +561,7 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
 
               <div className="rk-inset rounded-2xl p-3.5 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-extrabold uppercase tracking-[0.08em] text-[var(--rk-muted)]">Pass-wise breakdown</span>
+                  <span className="rk-micro uppercase text-[var(--rk-muted)]">Pass-wise breakdown</span>
                   <span className="text-xs font-mono-num font-bold text-[var(--rk-muted)]">
                     Revenue ₹{grossRevenue.toLocaleString('en-IN')}
                   </span>
@@ -738,7 +738,7 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
               <div className="overflow-x-auto -mx-1 px-1">
                 <table className="w-full text-left text-xs min-w-[560px]">
                   <thead>
-                    <tr className="text-xs font-mono-num uppercase tracking-wider text-[var(--rk-muted)] border-b border-[var(--rk-border)]">
+                    <tr className="rk-micro font-mono-num uppercase text-[var(--rk-muted)] border-b border-[var(--rk-border)]">
                       <th className="py-2.5 pr-3">Student</th>
                       <th className="py-2.5 px-3">Pass</th>
                       <th className="py-2.5 px-3">Commission</th>
@@ -821,7 +821,7 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
                 </p>
               </div>
               <label className="block space-y-1.5">
-                <span className="text-xs font-mono-num font-extrabold uppercase tracking-wider text-[var(--rk-muted)]">
+                <span className="rk-micro font-mono-num uppercase text-[var(--rk-muted)]">
                   Your UPI ID
                 </span>
                 <input
@@ -859,7 +859,7 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
                 <div className="overflow-x-auto -mx-1 px-1">
                   <table className="w-full text-left text-xs min-w-[460px]">
                     <thead>
-                      <tr className="text-xs font-mono-num uppercase tracking-wider text-[var(--rk-muted)] border-b border-[var(--rk-border)]">
+                      <tr className="rk-micro font-mono-num uppercase text-[var(--rk-muted)] border-b border-[var(--rk-border)]">
                         <th className="py-2 pr-2">Date</th>
                         <th className="py-2 px-2">Amount</th>
                         <th className="py-2 px-2">UPI ID</th>

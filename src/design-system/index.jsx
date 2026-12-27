@@ -57,7 +57,7 @@ export function SectionHeader({ kicker, title, description, className = '' }) {
   return (
     <div className={cx('space-y-2', className)}>
       {kicker ? (
-        <p className="text-[12px] font-mono-num font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)]">{kicker}</p>
+        <p className="text-[12px] font-mono-num font-bold uppercase tracking-[0.16em] leading-none text-[var(--rk-muted)]">{kicker}</p>
       ) : null}
       {title ? (
         <h2 className="font-display text-[24px] sm:text-[28px] font-extrabold text-[var(--rk-ink)] leading-[1.1] tracking-[-0.02em]">{title}</h2>
@@ -141,12 +141,12 @@ export function EmptyState({ illustration, title, body, action }) {
 }
 
 /* ---------- StatTile ---------- */
-export function StatTile({ label, value, hint, icon: Icon, tone = 'neutral' }) {
+export function StatTile({ label, value, hint, icon: Icon, tone = 'neutral', hi = false }) {
   const iconTone = tone === 'warning' ? 'text-[var(--rk-gold-ink)]' : 'text-[var(--rk-action-ink)]';
   return (
     <Card className="flex flex-col gap-1.5 min-w-0">
       <div className="flex items-center justify-between gap-2">
-        <span className="rk-caption font-bold uppercase tracking-wide text-[var(--rk-muted)] truncate">{label}</span>
+        <span className={hi ? 'rk-lang-hi text-xs font-bold text-[var(--rk-muted)] truncate' : 'rk-micro text-[var(--rk-muted)] truncate'}>{label}</span>
         {Icon ? <Icon size={14} className={iconTone} aria-hidden="true" /> : null}
       </div>
       <span className="font-mono-num text-[var(--rk-type-xl)] font-extrabold text-[var(--rk-ink)] leading-none">{value}</span>

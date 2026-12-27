@@ -53,7 +53,7 @@ export function ExamPicker({
         className="max-w-2xl w-full mx-auto space-y-6 py-6"
       >
         <m.div variants={BENTO_ITEM} className="text-center space-y-2.5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full rk-pill-gold text-[11px] font-extrabold uppercase tracking-[0.18em]">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full rk-pill-gold rk-micro uppercase">
             <UltraRankEmblem size={14} isDark={isDark} />
             <span>Step 2 of 2 · Choose your exam</span>
           </div>
@@ -102,7 +102,7 @@ export function ExamPicker({
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <span
-                      className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-[0.16em]"
+                      className="inline-flex items-center gap-1 rk-micro uppercase"
                       style={{ color: active ? '#E6BE73' : 'var(--rk-accent)' }}
                     >
                       <Compass size={11} />
@@ -113,7 +113,7 @@ export function ExamPicker({
                   {active ? (
                     <CheckCircle2 size={20} className="text-[#E6BE73] shrink-0" />
                   ) : (
-                    <span className="pill-mint text-[10px] font-mono-num font-bold px-2 py-0.5 rounded-full shrink-0">
+                    <span className="pill-mint rk-micro font-mono-num uppercase px-2 py-0.5 rounded-full shrink-0">
                       LIVE
                     </span>
                   )}

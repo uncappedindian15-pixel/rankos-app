@@ -73,20 +73,20 @@ function attemptPct(attempt) {
 function AccessPill({ free, hasPass }) {
   if (free === true) {
     return (
-      <span className="pill-mint inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold shrink-0">
+      <span className="pill-mint inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full rk-micro font-mono-num uppercase shrink-0">
         <Check size={10} aria-hidden="true" /> FREE
       </span>
     );
   }
   if (hasPass) {
     return (
-      <span className="pill-mint inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold shrink-0">
+      <span className="pill-mint inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full rk-micro font-mono-num uppercase shrink-0">
         <Check size={10} aria-hidden="true" /> PASS
       </span>
     );
   }
   return (
-    <span className="rk-pill-gold inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold shrink-0">
+    <span className="rk-pill-gold inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full rk-micro font-mono-num uppercase shrink-0">
       <Lock size={10} aria-hidden="true" /> PASS · LOCKED
     </span>
   );
@@ -119,7 +119,7 @@ function TestCard({
           <h3 className={`font-display text-sm sm:text-[15px] font-extrabold leading-snug break-words text-[var(--rk-ink)] ${contentLang === 'hi' ? 'font-hi' : ''}`}>
             {formatCleanTestTitle(test.title, examName)}
           </h3>
-          <p className={`text-[11px] font-semibold mt-1 text-[var(--rk-muted)] ${contentLang === 'hi' ? 'font-hi' : ''}`}>
+          <p className={`text-[var(--rk-type-xs)] font-semibold mt-1 text-[var(--rk-muted)] ${contentLang === 'hi' ? 'font-hi' : ''}`}>
             {[
               examName,
               qCount ? `${qCount} Qs` : null,
@@ -133,19 +133,19 @@ function TestCard({
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="px-2.5 py-1 rounded-full text-[10.5px] font-mono-num font-bold bg-[var(--rk-surface-2)] text-[var(--rk-ink-2)] border border-[var(--rk-border)]">
+        <span className="px-2.5 py-1 rounded-full text-[var(--rk-type-xs)] font-mono-num font-bold bg-[var(--rk-surface-2)] text-[var(--rk-ink-2)] border border-[var(--rk-border)]">
           {markingLabel(test)}
         </span>
         {tags.filter(Boolean).map((tag) => (
           <span
             key={tag}
-            className="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-[var(--rk-surface-2)] text-[var(--rk-muted)] border border-[var(--rk-border)]"
+            className="px-2.5 py-1 rounded-full text-[var(--rk-type-xs)] font-bold bg-[var(--rk-surface-2)] text-[var(--rk-muted)] border border-[var(--rk-border)]"
           >
             {tag}
           </span>
         ))}
         {locked ? (
-          <span className="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-[var(--rk-surface-2)] text-[var(--rk-muted)] border border-[var(--rk-border)] inline-flex items-center gap-1">
+          <span className="px-2.5 py-1 rounded-full text-[var(--rk-type-xs)] font-bold bg-[var(--rk-surface-2)] text-[var(--rk-muted)] border border-[var(--rk-border)] inline-flex items-center gap-1">
             <Lock size={10} aria-hidden="true" /> Locked · Pass required
           </span>
         ) : null}
@@ -153,7 +153,7 @@ function TestCard({
           <button
             type="button"
             onClick={() => { playTick(); onViewAttempt?.(best); }}
-            className="rk-pill-accent px-2.5 py-1 rounded-full text-[10.5px] font-mono-num font-extrabold"
+            className="rk-pill-accent px-2.5 py-1 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold"
             aria-label={`View scorecard, best ${pct} percent`}
           >
             Best {pct}%
@@ -413,24 +413,24 @@ export function ExamWorkspace({
 
           <div className="flex-1 min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] font-mono-num font-extrabold uppercase tracking-[0.18em] text-[#FAEAAC]">
+              <span className="rk-micro font-mono-num uppercase text-[#FAEAAC]">
                 {exam.category || 'OFFICER EXAM'} · {exam.pattern || 'CBT'}
               </span>
               {contentLang === 'hi' && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-hi font-extrabold bg-[#E6BE73]/20 text-[#FAEAAC] border border-[#E6BE73]/40">
+                <span className="px-2 py-0.5 rounded-full text-[var(--rk-type-xs)] font-hi font-extrabold bg-[#E6BE73]/20 text-[#FAEAAC] border border-[#E6BE73]/40">
                   हिंदी Content Mode
                 </span>
               )}
               {hasPass ? (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35">
+                <span className="px-2 py-0.5 rounded-full rk-micro font-mono-num uppercase bg-emerald-500/20 text-emerald-200 border border-emerald-400/35">
                   PASS UNLOCKED
                 </span>
               ) : hasFreeTestContent ? (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold bg-white/10 text-[#C3CBE0] border border-white/15">
+                <span className="px-2 py-0.5 rounded-full rk-micro font-mono-num uppercase bg-white/10 text-[#C3CBE0] border border-white/15">
                   FREE STARTER
                 </span>
               ) : (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold bg-white/10 text-[#C3CBE0] border border-white/15">
+                <span className="px-2 py-0.5 rounded-full rk-micro font-mono-num uppercase bg-white/10 text-[#C3CBE0] border border-white/15">
                   NO FREE TEST ROWS
                 </span>
               )}
@@ -457,16 +457,16 @@ export function ExamWorkspace({
         {!hasPass && onOpenPass && (
           <div className="relative z-10 mt-4 pt-3.5 border-t border-white/10 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-[11px] sm:text-xs text-[#C8D1E6]">
+              <p className="text-[var(--rk-type-xs)] sm:text-xs text-[#C8D1E6]">
                 <strong className="text-[#FAEAAC]">Free for all:</strong>{' '}
                 {freeMockSummary.freeMocks} free full mock{freeMockSummary.freeMocks === 1 ? '' : 's'} · {freeMockSummary.freePyqs} free PYQ · {freeMockSummary.freeDrills} free chapter drill{freeMockSummary.freeDrills === 1 ? '' : 's'}
               </p>
-              <span className="text-[11px] font-bold text-[#FAEAAC]">
+              <span className="text-[var(--rk-type-xs)] font-bold text-[#FAEAAC]">
                 {freeMockSummary.remainingMocks + freeMockSummary.remainingPyqs + freeMockSummary.lockedDrills} paid row{(freeMockSummary.remainingMocks + freeMockSummary.remainingPyqs + freeMockSummary.lockedDrills) === 1 ? '' : 's'} with Pass
               </span>
             </div>
             {freeMockSummary.missingFreePyq ? (
-              <p className="text-[11px] text-[#C8D1E6]">
+              <p className="text-[var(--rk-type-xs)] text-[#C8D1E6]">
                 {freeMockSummary.hasFullPyq ? 'No free full PYQ is designated for this exam.' : 'No full PYQ rows are published for this exam yet.'}
               </p>
             ) : null}
@@ -559,7 +559,7 @@ export function ExamWorkspace({
       {/* Coming-soon exam banner */}
       {isComingSoon ? (
         <section className="rk-surface p-6 text-center space-y-3">
-          <span className="rk-pill-gold px-3 py-1 rounded-full text-[11px] font-extrabold inline-block">COMING SOON</span>
+          <span className="rk-pill-gold px-3 py-1 rounded-full rk-micro uppercase inline-block">COMING SOON</span>
           <h2 className="font-display text-lg font-extrabold text-[var(--rk-ink)]">
             {exam.name} papers are in quality review
           </h2>
@@ -761,10 +761,10 @@ function BlocksPillar({
               {localizedTitle}
             </h2>
             {contentLang === 'hi' && localizedTitle !== chapterName && (
-              <p className="text-[11px] font-medium text-[var(--rk-muted)] truncate">{chapterName}</p>
+              <p className="text-[var(--rk-type-xs)] font-medium text-[var(--rk-muted)] truncate">{chapterName}</p>
             )}
           </div>
-          <span className="rk-pill-accent px-3 py-1 rounded-full text-[11px] font-mono-num font-extrabold shrink-0">
+          <span className="rk-pill-accent px-3 py-1 rounded-full text-[var(--rk-type-xs)] font-mono-num font-bold shrink-0">
             {chTests.length} Sets
           </span>
         </div>
@@ -781,11 +781,11 @@ function BlocksPillar({
                     <p className="text-xs font-extrabold text-[var(--rk-ink)]">
                       Set {step.num} · {step.meta.name}
                     </p>
-                    <p className="text-[11px] font-medium text-[var(--rk-muted)]">
+                    <p className="text-[var(--rk-type-xs)] font-medium text-[var(--rk-muted)]">
                       No published set yet · {step.meta.level}
                     </p>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[var(--rk-surface-1)] text-[var(--rk-muted)] border border-[var(--rk-border)]">
+                  <span className="px-2.5 py-1 rounded-full text-[var(--rk-type-xs)] font-bold bg-[var(--rk-surface-1)] text-[var(--rk-muted)] border border-[var(--rk-border)]">
                     Pending
                   </span>
                 </div>
@@ -824,7 +824,7 @@ function BlocksPillar({
                     </span>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[10.5px] font-mono-num font-extrabold uppercase tracking-[0.14em] text-[var(--rk-accent)]">
+                        <span className="rk-micro font-mono-num uppercase text-[var(--rk-accent)]">
                           SET {step.num} · {step.meta.level}
                         </span>
                       </div>
@@ -845,7 +845,7 @@ function BlocksPillar({
                     <button
                       type="button"
                       onClick={() => { playTick(); onViewAttempt?.(best); }}
-                      className="pill-mint px-3 py-1 rounded-full text-[11px] font-mono-num font-extrabold inline-flex items-center gap-1"
+                      className="pill-mint px-3 py-1 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold inline-flex items-center gap-1"
                     >
                       <CheckCircle2 size={12} /> Best {pct}% · View Scorecard
                     </button>
@@ -908,7 +908,7 @@ function BlocksPillar({
           <p className="text-xs sm:text-sm font-semibold text-[var(--rk-muted)] mt-0.5">Pick a chapter, take its 20-question mock, and see your score instantly.</p>
         </div>
         {!hasPass && (
-          <span className="rk-pill-gold px-3 py-1 rounded-full text-[10.5px] font-mono-num font-extrabold">
+          <span className="rk-pill-gold px-3 py-1 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold">
             {freeDrillCount} free drill{freeDrillCount === 1 ? '' : 's'} · Pass for the rest
           </span>
         )}
@@ -993,7 +993,7 @@ function BlocksPillar({
                         : 'rk-pill-gold border-[var(--rk-gold-border)]'
                     }`}
                   >
-                    <span className="text-[8.5px] font-extrabold uppercase tracking-[0.12em] opacity-75 leading-none">
+                    <span className="rk-micro uppercase opacity-75">
                       CH
                     </span>
                     <span className="text-[16px] font-black leading-tight mt-0.5">
@@ -1003,37 +1003,37 @@ function BlocksPillar({
 
                   <span className="flex-1 min-w-0">
                     <span
-                      className={`block font-display text-[15.5px] sm:text-base font-extrabold leading-snug text-[var(--rk-ink)] group-hover:text-[var(--rk-accent)] transition-colors ${
+                      className={`block font-display text-[15px] sm:text-base font-extrabold leading-snug text-[var(--rk-ink)] group-hover:text-[var(--rk-accent)] transition-colors ${
                         contentLang === 'hi' ? 'font-hi' : ''
                       }`}
                     >
                       {displayTitle}
                     </span>
                     {contentLang === 'hi' && displayTitle !== ch && (
-                      <span className="block text-[11px] font-medium text-[var(--rk-muted)] truncate mt-0.5">
+                      <span className="block text-[var(--rk-type-xs)] font-medium text-[var(--rk-muted)] truncate mt-0.5">
                         {ch}
                       </span>
                     )}
                     <span className="flex flex-wrap items-center gap-1.5 mt-2">
                       {chObj.priority && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[var(--rk-surface-2)] text-[var(--rk-ink-2)] border border-[var(--rk-border)]">
+                        <span className="px-2 py-0.5 rounded-full text-[var(--rk-type-xs)] font-extrabold bg-[var(--rk-surface-2)] text-[var(--rk-ink-2)] border border-[var(--rk-border)]">
                           {chObj.priority}
                         </span>
                       )}
                       {list.length === 0 ? (
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold rk-pill-neutral">
+                        <span className="px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-extrabold rk-pill-neutral">
                           No published sets
                         </span>
                       ) : hasPass ? (
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold rk-pill-success">
+                        <span className="px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-extrabold rk-pill-success">
                           All {setsPerChapter} Sets Unlocked
                         </span>
                       ) : hasFreeStarter ? (
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold rk-pill-success">
+                        <span className="px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-extrabold rk-pill-success">
                           {`${freeTests.length} free set${freeTests.length === 1 ? '' : 's'}`}
                         </span>
                       ) : (
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold rk-pill-gold inline-flex items-center gap-1">
+                        <span className="px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-extrabold rk-pill-gold inline-flex items-center gap-1">
                           <Lock size={9} /> Pass required
                         </span>
                       )}
@@ -1071,7 +1071,7 @@ function BlocksPillar({
                       );
                     })}
                   </span>
-                  <span className="font-mono-num text-[11px] font-extrabold text-[var(--rk-muted)] shrink-0">
+                  <span className="font-mono-num text-[var(--rk-type-xs)] font-extrabold text-[var(--rk-muted)] shrink-0">
                     {list.length > 0 ? `${done}/${totalSlots} sets` : 'No published sets'}
                   </span>
                 </span>
@@ -1130,7 +1130,7 @@ function PyqVault({
           </button>
         </div>
         {!hasPass && (
-          <span className="text-[11px] font-bold text-[var(--rk-muted)]">
+          <span className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-muted)]">
             {freePaperCount} free {subTab === 'full' ? 'full PYQ' : 'subject-wise PYQ'}{freePaperCount === 1 ? '' : 's'} · Remaining papers with Pass
           </span>
         )}
@@ -1193,7 +1193,7 @@ function MockList({
       {!hasPass && (
         <div className="rk-surface-sunken px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
           <span className="font-bold text-[var(--rk-ink)]">{freeMockCount} free full mock{freeMockCount === 1 ? '' : 's'} · Start Test anytime</span>
-          <span className="rk-pill-gold px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold shrink-0">
+          <span className="rk-pill-gold px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-bold shrink-0">
             {tests.length - freeMockCount} with Pass
           </span>
         </div>
@@ -1293,7 +1293,7 @@ function NotesPillar({
           </button>
 
           <div className="flex-1 min-w-0">
-            <p className={`text-[10px] font-mono-num font-extrabold uppercase tracking-[0.16em] text-[#FAEAAC] ${readerLang === 'hi' ? 'font-hi' : ''}`}>
+            <p className={`font-mono-num text-[#FAEAAC] ${readerLang === 'hi' ? 'rk-lang-hi text-[var(--rk-type-xs)]' : 'rk-micro uppercase'}`}>
               {localizedSub || exam.name} · SHORT NOTES
             </p>
             <h2 className={`font-display text-lg sm:text-xl font-extrabold text-white break-words ${readerLang === 'hi' ? 'font-hi' : ''}`}>
@@ -1362,7 +1362,7 @@ function NotesPillar({
           </h2>
         </div>
         {!hasPass && (
-          <span className="text-[11px] font-bold text-[var(--rk-muted)]">
+          <span className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-muted)]">
             First 5 published rows per subject are free · Pass unlocks the rest
           </span>
         )}
@@ -1441,7 +1441,7 @@ function NotesPillar({
                   <span className={`block font-display text-sm font-extrabold truncate text-[var(--rk-ink)] group-hover:text-[var(--rk-accent)] transition-colors ${contentLang === 'hi' ? 'font-hi' : ''}`}>
                     {displayChapter}
                   </span>
-                  <span className={`block text-[11px] font-semibold mt-0.5 text-[var(--rk-muted)] ${contentLang === 'hi' ? 'font-hi' : ''}`}>
+                  <span className={`block text-[var(--rk-type-xs)] font-semibold mt-0.5 text-[var(--rk-muted)] ${contentLang === 'hi' ? 'font-hi' : ''}`}>
                     {[localizeSubject(note.subject, contentLang), `${(note.sections || []).length} concepts`, revised ? 'Revised' : null].filter(Boolean).join(' · ')}
                   </span>
                 </span>
@@ -1557,7 +1557,7 @@ function FlashcardsPillar({
             <h2 className={`font-display text-sm sm:text-base font-extrabold truncate text-[var(--rk-ink)] ${cardLang === 'hi' ? 'font-hi' : ''}`}>
               {localizeChapter(activeDeck.title, cardLang)}
             </h2>
-            <p className="text-[11px] font-mono-num font-bold text-[var(--rk-muted)]">
+            <p className="text-[var(--rk-type-xs)] font-mono-num font-bold text-[var(--rk-muted)]">
               Card {Math.min(index + 1, cards.length)} / {cards.length} · {masteredCount} mastered
             </p>
           </div>
@@ -1595,14 +1595,14 @@ function FlashcardsPillar({
                 className="rk-surface absolute inset-0 rounded-[28px] p-6 sm:p-8 flex flex-col items-center justify-center gap-3 border-2 border-[var(--rk-accent-border)]"
                 style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
               >
-                <span className="rk-pill-accent px-3 py-1 rounded-full text-[10px] font-mono-num font-extrabold uppercase tracking-[0.18em]">
+                <span className="rk-pill-accent px-3 py-1 rounded-full rk-micro font-mono-num uppercase">
                   PROMPT · TAP TO FLIP
                 </span>
                 <div className={`font-display text-lg sm:text-xl font-extrabold leading-relaxed text-[var(--rk-ink)] ${cardLang === 'hi' ? 'font-hi' : ''}`}>
                   <RichMathText text={cardText(card.front, cardLang)} />
                 </div>
                 {card.tag && (
-                  <span className="text-[10px] font-mono-num font-bold text-[var(--rk-muted)] uppercase">
+                  <span className="rk-micro font-mono-num text-[var(--rk-muted)] uppercase">
                     {card.tag}
                   </span>
                 )}
@@ -1619,7 +1619,7 @@ function FlashcardsPillar({
                   color: '#FAF8F4',
                 }}
               >
-                <span className="px-3 py-1 rounded-full text-[10px] font-mono-num font-extrabold uppercase tracking-[0.18em] bg-[#E6BE73]/20 text-[#FAEAAC] border border-[#E6BE73]/40">
+                <span className="px-3 py-1 rounded-full rk-micro font-mono-num uppercase bg-[#E6BE73]/20 text-[#FAEAAC] border border-[#E6BE73]/40">
                   ANSWER &amp; MEMORY HOOK
                 </span>
                 <div className={`font-display text-lg sm:text-xl font-extrabold leading-relaxed text-white ${cardLang === 'hi' ? 'font-hi' : ''}`}>
@@ -1673,7 +1673,7 @@ function FlashcardsPillar({
       {!hasPass && (
         <div className="rk-surface-sunken px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
           <span className="font-bold text-[var(--rk-ink)]">{freeDeckCount} free deck{freeDeckCount === 1 ? '' : 's'} · first 5 rows per subject</span>
-          <span className="rk-pill-gold px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold shrink-0">
+          <span className="rk-pill-gold px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-bold shrink-0">
             {decks.length - freeDeckCount} with Pass
           </span>
         </div>
@@ -1711,7 +1711,7 @@ function FlashcardsPillar({
                 <span className={`block font-display text-sm font-extrabold truncate text-[var(--rk-ink)] group-hover:text-[var(--rk-accent)] transition-colors ${contentLang === 'hi' ? 'font-hi' : ''}`}>
                   {localizeChapter(d.title, contentLang)}
                 </span>
-                <span className="block text-[11px] font-semibold mt-0.5 text-[var(--rk-muted)]">
+                <span className="block text-[var(--rk-type-xs)] font-semibold mt-0.5 text-[var(--rk-muted)]">
                   {localizeSubject(d.subject, contentLang)} · {done}/{cards.length} mastered
                 </span>
               </span>

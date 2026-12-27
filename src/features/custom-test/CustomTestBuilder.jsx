@@ -857,7 +857,7 @@ export function CustomTestBuilder({
           <span>Back</span>
         </m.button>
 
-        <span className="rk-pill-gold px-3 py-1.5 rounded-full text-[10px] font-mono-num font-extrabold uppercase tracking-[0.16em] inline-flex items-center gap-1.5">
+        <span className="rk-pill-gold px-3 py-1.5 rounded-full rk-micro font-mono-num uppercase inline-flex items-center gap-1.5">
           <SlidersHorizontal size={11} /> Self-Made Mock
         </span>
       </m.div>
@@ -880,7 +880,7 @@ export function CustomTestBuilder({
         />
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-mono-num font-extrabold uppercase tracking-[0.18em] text-[#FAEAAC]">
+            <span className="inline-flex items-center gap-1.5 rk-micro font-mono-num uppercase text-[#FAEAAC]">
               <Layers size={12} /> Auto-Synced From Chapter-Wise Mocks
             </span>
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight">
@@ -900,14 +900,14 @@ export function CustomTestBuilder({
             }}
           >
             <div className="text-left sm:text-right">
-              <p className="text-[9.5px] font-mono-num font-bold uppercase tracking-[0.16em] text-[#9BA8C2]">
+              <p className="rk-micro font-mono-num uppercase text-[#9BA8C2]">
                 Your Paper
               </p>
               <p className="font-mono-num text-xl sm:text-2xl font-black text-[#FAEAAC] leading-none mt-1">
                 {totalSelectedQuestions} <span className="text-xs font-bold text-white/80">Qs</span>
               </p>
             </div>
-            <p className="text-[11px] font-mono-num font-bold text-[#93C5FD]">
+            <p className="text-[var(--rk-type-xs)] font-mono-num font-bold text-[#93C5FD]">
               {durationMins} min · {activeSubjectCount} subj
             </p>
           </div>
@@ -923,7 +923,7 @@ export function CustomTestBuilder({
               Choose Exam Bank
             </h2>
           </div>
-          <span className="text-[11px] font-mono-num font-bold text-[var(--rk-muted)]">
+          <span className="text-[var(--rk-type-xs)] font-mono-num font-bold text-[var(--rk-muted)]">
             {hasLiveBlocks
               ? `${totalAvailableQuestions} live Qs ready`
               : starterModeActive
@@ -961,7 +961,7 @@ export function CustomTestBuilder({
               >
                 <span>{ex.shortName || ex.name}</span>
                 {liveCount > 0 && (
-                  <span className="text-[10px] font-mono-num opacity-80">({liveCount})</span>
+                  <span className="text-[var(--rk-type-xs)] font-mono-num opacity-80">({liveCount})</span>
                 )}
               </m.button>
             );
@@ -987,7 +987,7 @@ export function CustomTestBuilder({
                       : `No chapter-wise mocks published for ${activeExam?.name} yet`}
                   </span>
                 </p>
-                <p className="text-[11px] text-[var(--rk-muted)] leading-relaxed">
+                <p className="text-[var(--rk-type-xs)] text-[var(--rk-muted)] leading-relaxed">
                   {starterModeActive
                     ? 'As soon as chapter-wise mocks are published in Admin Studio, Custom Test pulls straight from them automatically.'
                     : 'Questions transfer automatically once chapter-wise mocks are uploaded — or try our built-in Starter Practice Bank right now.'}
@@ -1007,7 +1007,7 @@ export function CustomTestBuilder({
 
             {otherExamsWithBlocks.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[var(--rk-border)]">
-                <span className="text-[10.5px] font-bold text-[var(--rk-muted)]">Published blocks available in:</span>
+                <span className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-muted)]">Published blocks available in:</span>
                 {otherExamsWithBlocks.map((ex) => (
                   <button
                     key={ex.id}
@@ -1083,14 +1083,14 @@ export function CustomTestBuilder({
                       <p className={`font-display text-sm font-extrabold text-[var(--rk-ink)] truncate ${contentLang === 'hi' ? 'font-hi' : ''}`}>
                         {subjectLabel}
                       </p>
-                      <span className="text-[10px] font-mono-num font-bold px-2 py-0.5 rounded-full bg-[var(--rk-surface-1)] border border-[var(--rk-border)] text-[var(--rk-muted)]">
+                      <span className="text-[var(--rk-type-xs)] font-mono-num font-bold px-2 py-0.5 rounded-full bg-[var(--rk-surface-1)] border border-[var(--rk-border)] text-[var(--rk-muted)]">
                         {avail} Qs ready
                       </span>
                       {subj.lockedCount > 0 && !hasPass && (
                         <button
                           type="button"
                           onClick={() => { playChime(); onOpenPass?.(); }}
-                          className="rk-pill-gold text-[9.5px] font-mono-num font-extrabold px-2 py-0.5 rounded-full inline-flex items-center gap-1"
+                          className="rk-pill-gold text-[var(--rk-type-xs)] font-mono-num font-extrabold px-2 py-0.5 rounded-full inline-flex items-center gap-1"
                         >
                           <Lock size={9} /> +{subj.lockedCount} Pro
                         </button>
@@ -1154,7 +1154,7 @@ export function CustomTestBuilder({
                         key={preset}
                         type="button"
                         onClick={() => setSubjectCount(subj.key, avail, preset)}
-                        className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-mono-num font-extrabold border transition-colors ${
+                        className={`px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold border transition-colors ${
                           count === preset
                             ? 'rk-pill-accent border-[var(--rk-accent)]'
                             : 'bg-[var(--rk-surface-1)] border-[var(--rk-border)] text-[var(--rk-muted)] hover:text-[var(--rk-ink)]'
@@ -1167,7 +1167,7 @@ export function CustomTestBuilder({
                       <button
                         type="button"
                         onClick={() => setSubjectCount(subj.key, avail, avail)}
-                        className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-mono-num font-extrabold border transition-colors ${
+                        className={`px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold border transition-colors ${
                           count === avail
                             ? 'rk-pill-gold'
                             : 'bg-[var(--rk-surface-1)] border-[var(--rk-border)] text-[var(--rk-muted)] hover:text-[var(--rk-ink)]'
@@ -1196,7 +1196,7 @@ export function CustomTestBuilder({
                               key={ch.key}
                               type="button"
                               onClick={() => toggleChapterFilter(subj.key, ch.key)}
-                              className={`px-2.5 py-1 rounded-full text-[10.5px] font-bold border inline-flex items-center gap-1 transition-colors ${
+                              className={`px-2.5 py-1 rounded-full text-[var(--rk-type-xs)] font-bold border inline-flex items-center gap-1 transition-colors ${
                                 picked
                                   ? 'rk-pill-accent border-[var(--rk-accent)]'
                                   : 'bg-[var(--rk-surface-1)] border-[var(--rk-border)] text-[var(--rk-muted)]'
@@ -1306,14 +1306,14 @@ export function CustomTestBuilder({
             className="p-3 rounded-[14px] rk-surface-sunken flex items-center justify-between gap-2 text-left"
           >
             <div>
-              <p className="text-[11px] font-extrabold text-[var(--rk-ink)]">
+              <p className="text-[var(--rk-type-xs)] font-extrabold text-[var(--rk-ink)]">
                 {mode === 'timed' ? 'Timed CBT' : 'Practice Mode'}
               </p>
-              <p className="text-[10px] text-[var(--rk-muted)]">
+              <p className="text-[var(--rk-type-xs)] text-[var(--rk-muted)]">
                 {mode === 'timed' ? 'Real exam clock' : 'Instant answers'}
               </p>
             </div>
-            <span className="rk-pill-accent px-2 py-0.5 rounded-full text-[9.5px] font-mono-num font-extrabold uppercase">
+            <span className="rk-pill-accent px-2 py-0.5 rounded-full rk-micro font-mono-num uppercase">
               {mode}
             </span>
           </button>
@@ -1324,10 +1324,10 @@ export function CustomTestBuilder({
             className="p-3 rounded-[14px] rk-surface-sunken flex items-center justify-between gap-2 text-left"
           >
             <div>
-              <p className="text-[11px] font-extrabold text-[var(--rk-ink)]">Shuffle Order</p>
-              <p className="text-[10px] text-[var(--rk-muted)]">Mix across chapters</p>
+              <p className="text-[var(--rk-type-xs)] font-extrabold text-[var(--rk-ink)]">Shuffle Order</p>
+              <p className="text-[var(--rk-type-xs)] text-[var(--rk-muted)]">Mix across chapters</p>
             </div>
-            <span className={`px-2 py-0.5 rounded-full text-[9.5px] font-mono-num font-extrabold ${shuffleAll ? 'pill-mint' : 'rk-pill-neutral'}`}>
+            <span className={`px-2 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold ${shuffleAll ? 'pill-mint' : 'rk-pill-neutral'}`}>
               <Shuffle size={10} className="inline mr-0.5" />{shuffleAll ? 'ON' : 'OFF'}
             </span>
           </button>
@@ -1338,12 +1338,12 @@ export function CustomTestBuilder({
             className="p-3 rounded-[14px] rk-surface-sunken flex items-center justify-between gap-2 text-left"
           >
             <div>
-              <p className="text-[11px] font-extrabold text-[var(--rk-ink)]">Marking</p>
-              <p className="text-[10px] text-[var(--rk-muted)]">
+              <p className="text-[var(--rk-type-xs)] font-extrabold text-[var(--rk-ink)]">Marking</p>
+              <p className="text-[var(--rk-type-xs)] text-[var(--rk-muted)]">
                 +{examMarking.positive} / {examMarking.negative > 0 ? `−${examMarking.negative}` : 'No neg'}
               </p>
             </div>
-            <span className="rk-pill-gold px-2 py-0.5 rounded-full text-[9.5px] font-mono-num font-extrabold">
+            <span className="rk-pill-gold px-2 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold">
               <ShieldCheck size={10} className="inline mr-0.5" />{useOfficialNegative ? 'EXAM' : 'SAFE'}
             </span>
           </button>

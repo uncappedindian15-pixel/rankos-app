@@ -59,7 +59,7 @@ function PublicShell({ isDark = false, onBackHome, pill, title, subtitle, childr
 
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6 pb-16">
         <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="space-y-3">
-          <span className="rk-pill-gold inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-extrabold uppercase tracking-[0.16em]">
+          <span className="rk-pill-gold inline-flex items-center gap-1.5 px-3 py-1 rounded-full rk-kicker">
             <ShieldCheck size={12} /> {pill}
           </span>
           <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--rk-ink)] leading-[1.08]">
@@ -119,7 +119,7 @@ function PriceCard({ name, price, period, features, ctaLabel, featured = false }
         <div className="flex items-center justify-between gap-2">
           <h3 className="font-display text-base font-extrabold text-[var(--rk-ink)]">{name}</h3>
           {featured && (
-            <span className="rk-pill-gold px-2.5 py-1 rounded-full text-[12px] font-extrabold uppercase tracking-[0.12em]">
+            <span className="rk-pill-gold px-2.5 py-1 rounded-full rk-kicker">
               365 Days
             </span>
           )}
@@ -283,7 +283,7 @@ export function ContactPage({ isDark = false, onBackHome }) {
                 <Icon size={18} className="text-[var(--rk-accent)]" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <p className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-[var(--rk-muted)]">{row.label}</p>
+                <p className="rk-kicker text-[var(--rk-muted)]">{row.label}</p>
                 <p className="text-base font-bold text-[var(--rk-ink)] mt-1 break-words">{row.valueNode || row.value}</p>
               </div>
             </div>

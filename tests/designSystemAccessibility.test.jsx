@@ -6,7 +6,7 @@ import {
   ScrollToTopPill,
   SculptedEmptyState,
 } from '../src/design-system/primitives.jsx';
-import { ProgressRing } from '../src/design-system/index.jsx';
+import { ProgressRing, StatTile } from '../src/design-system/index.jsx';
 
 function wrap(ui) {
   return <LazyMotion features={domMax}>{ui}</LazyMotion>;
@@ -43,6 +43,14 @@ describe('design-system accessibility regressions', () => {
   it('keeps empty-state kickers at the design-system minimum type size', () => {
     render(<SculptedEmptyState title="Empty" kicker="STATUS" />);
     expect(screen.getByText('STATUS').className).toContain('text-[var(--rk-type-xs)]');
+  });
+
+  it('keeps bilingual stat labels at the Hindi 12px floor', () => {
+    render(<StatTile hi label="सटीकता" value="50%" />);
+    const label = screen.getByText('सटीकता');
+    expect(label.className).toContain('rk-lang-hi');
+    expect(label.className).toContain('text-xs');
+    expect(label.className).not.toContain('rk-micro');
   });
 
   it('removes the progress transition when reduced motion is requested', async () => {

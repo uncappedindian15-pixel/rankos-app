@@ -26,7 +26,7 @@ function Rich({ text }) {
 
 function BlockLabel({ icon: Icon, children, color, hi }) {
   return (
-    <p className={`flex items-center gap-1.5 font-extrabold ${hi ? 'font-hi text-xs' : 'text-[10px] font-mono-num uppercase tracking-[0.16em]'}`} style={{ color }}>
+    <p className={`flex items-center gap-1.5 ${hi ? 'rk-lang-hi text-xs font-extrabold' : 'rk-micro font-mono-num'}`} style={{ color }}>
       <Icon size={13} aria-hidden="true" /> {children}
     </p>
   );
@@ -95,12 +95,12 @@ export function NoteBody({ note, lang = 'en', hideTricks = false }) {
         return (
           <section key={idx} className={`rk-surface p-4 sm:p-5 space-y-3.5 ${font}`}>
             <div className="flex items-start gap-2.5">
-              <span className="w-7 h-7 rounded-[10px] rk-pill-accent flex items-center justify-center font-mono-num text-[11px] font-black shrink-0">
+              <span className="w-7 h-7 rounded-[10px] rk-pill-accent flex items-center justify-center font-mono-num text-[var(--rk-type-xs)] font-black shrink-0">
                 {String(idx + 1).padStart(2, '0')}
               </span>
               <div className="min-w-0">
                 <h3 className={`font-display text-sm sm:text-base font-extrabold text-[var(--rk-ink)] ${font}`}>{title || `Concept ${idx + 1}`}</h3>
-                {evidence ? <p className="text-[11px] font-bold text-[var(--rk-muted)]">{evidence[hi ? 'hi' : 'en']}</p> : null}
+                {evidence ? <p className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-muted)]">{evidence[hi ? 'hi' : 'en']}</p> : null}
               </div>
             </div>
 

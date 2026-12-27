@@ -660,7 +660,7 @@ export function ScorecardScreen({ attempt = {}, test: testProp = null, isDark, c
               <AnimatedProgressRing percentage={scorePct} size={108} strokeWidth={9} isDark={true} label="SCORE" />
             </div>
             <div className="space-y-1 min-w-0">
-              <p className="rk-caption text-white/60 uppercase tracking-[0.14em] font-bold">Final Score</p>
+              <p className="rk-kicker text-white/60">Final Score</p>
               <div className="flex items-baseline gap-2 flex-wrap">
                 <span className="font-mono-num text-[38px] sm:text-[44px] font-extrabold leading-none text-white">
                   {displayScore}
@@ -940,7 +940,7 @@ export function ScorecardScreen({ attempt = {}, test: testProp = null, isDark, c
                 <div className="flex flex-wrap items-center justify-between gap-2.5">
                   <div className="space-y-1">
                     <h2 className="font-display text-[18px] font-bold">Question Review</h2>
-                    <span className="rk-pill-mint inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">
+                    <span className="rk-pill-mint inline-flex px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-extrabold">
                       Solutions &amp; Detailed Analysis · Free for all
                     </span>
                   </div>

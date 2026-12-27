@@ -235,7 +235,7 @@ export function PassScreen({
         >
           <ArrowLeft size={14} /> Back
         </button>
-        <span className="rk-pill-gold px-3 py-1 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold uppercase tracking-[0.16em] inline-flex items-center gap-1.5">
+        <span className="rk-pill-gold px-3 py-1 rounded-full rk-micro font-mono-num uppercase inline-flex items-center gap-1.5">
           <Crown size={11} /> 5 Exams · 1 Pass
         </span>
       </m.div>
@@ -271,7 +271,7 @@ export function PassScreen({
             {/* Editorial Headline */}
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-2">
-                <span className="inline-flex items-center gap-1.5 text-[var(--rk-type-xs)] font-mono-num font-extrabold uppercase tracking-[0.2em] text-[#FAEAAC]">
+                <span className="inline-flex items-center gap-1.5 rk-kicker text-[#FAEAAC]">
                   <UltraRankEmblem size={14} isDark /> RANKVOLT OFFICER PASS
                 </span>
                 <h1 className="font-display text-3xl sm:text-4xl font-extrabold leading-[1.06] tracking-tight text-white">
@@ -310,7 +310,7 @@ export function PassScreen({
                     .filter(Boolean)
                     .join(' • ')}
                 </span>
-                <span className="text-[var(--rk-type-xs)] font-mono-num font-bold tracking-wider">ALL 5 EXAMS UNLOCKED</span>
+                <span className="rk-micro font-mono-num uppercase">ALL 5 EXAMS UNLOCKED</span>
               </div>
             ) : isOwnerBypass ? (
               <div
@@ -338,7 +338,7 @@ export function PassScreen({
                   <button
                     type="button"
                     onClick={clearPromo}
-                    className="text-[10.5px] font-bold text-[#9FB2D3] hover:text-white inline-flex items-center gap-1"
+                    className="text-[var(--rk-type-xs)] font-bold text-[#9FB2D3] hover:text-white inline-flex items-center gap-1"
                   >
                     <X size={11} /> Remove
                   </button>
@@ -413,15 +413,15 @@ export function PassScreen({
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[var(--rk-type-xs)] font-mono-num font-extrabold uppercase tracking-[0.16em] text-[#93C5FD]">
+                    <span className="rk-micro font-mono-num uppercase text-[#93C5FD]">
                       3 Months{pricing3m.discount > 0 ? <> · <s>₹{basePrice3m}</s></> : null}
                     </span>
                     {pricing3m.discount > 0 ? (
-                      <span className="px-2 py-0.5 rounded-full text-[9.5px] font-mono-num font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+                      <span className="px-2 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
                         Save ₹{pricing3m.discount}
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded-full text-[9.5px] font-mono-num font-bold bg-white/10 text-white/90">
+                      <span className="px-2 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-bold bg-white/10 text-white/90">
                         90 Days
                       </span>
                     )}
@@ -464,16 +464,16 @@ export function PassScreen({
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[var(--rk-type-xs)] font-mono-num font-extrabold uppercase tracking-[0.16em] text-[#FAEAAC]">
+                    <span className="rk-micro font-mono-num uppercase text-[#FAEAAC]">
                       1 Year{pricing1y.discount > 0 ? <> · <s>₹{basePrice1y}</s></> : null}
                     </span>
                     {pricing1y.discount > 0 ? (
-                      <span className="px-2.5 py-0.5 rounded-full text-[9.5px] font-mono-num font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+                      <span className="px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
                         Save ₹{pricing1y.discount}
                       </span>
                     ) : (
                       <span
-                        className="px-2.5 py-0.5 rounded-full text-[9.5px] font-mono-num font-black inline-flex items-center gap-1"
+                        className="px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-black inline-flex items-center gap-1"
                         style={{
                           background: 'linear-gradient(135deg, #FFF0C2 0%, #E6BE73 100%)',
                           color: '#07090F',
@@ -671,7 +671,7 @@ export function PassScreen({
             <h2 className="font-display text-sm font-extrabold text-[var(--rk-ink)] inline-flex items-center gap-1.5">
               <Crown size={14} className="text-[var(--rk-gold-ink)]" /> Officer Pass
             </h2>
-            <span className="rk-pill-gold text-[var(--rk-type-xs)] font-mono-num font-extrabold px-2 py-0.5 rounded-full">
+            <span className="rk-pill-gold rk-micro font-mono-num uppercase px-2 py-0.5 rounded-full">
               ALL 5 EXAMS
             </span>
           </div>
@@ -712,7 +712,7 @@ export function PassScreen({
           INCLUDED 5 EXAMS + SINGLE PRIMARY CTA
          ============================================================ */}
       <m.section variants={BENTO_ITEM} className="rk-surface p-4 rounded-[20px] flex flex-wrap items-center gap-2" aria-label="Included exams">
-        <span className="text-[var(--rk-type-xs)] font-mono-num font-extrabold uppercase tracking-[0.14em] text-[var(--rk-muted)] mr-1">
+        <span className="rk-micro font-mono-num uppercase text-[var(--rk-muted)] mr-1">
           Included:
         </span>
         {EXAMS.map((exam) => (

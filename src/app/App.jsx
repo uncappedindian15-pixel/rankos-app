@@ -3717,7 +3717,7 @@ export default function App() {
                     <div className="flex items-center gap-2 min-w-0">
                       <RankVoltLogo size={26} className="rounded-[7px]" alt="RankVolt" />
                       <div className="min-w-0">
-                        <p className="font-display rk-micro font-bold text-[var(--rk-ink)] leading-none">
+                        <p className="font-display rk-micro text-[var(--rk-ink)] leading-tight">
                           RankVolt
                         </p>
                         <p className="rk-micro text-[var(--rk-muted)] mt-0.5 truncate">
@@ -3754,8 +3754,8 @@ export default function App() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-[13px] font-bold text-[var(--rk-ink)] truncate group-hover:text-[var(--rk-accent)] transition-colors">{appState.user.displayName}</p>
-                        <p className="text-[11px] text-[var(--rk-muted)] truncate leading-snug" title={appState.user.email || undefined}>{appState.user.email || 'Aspirant'}</p>
-                        <p className="text-[11px] font-semibold text-[var(--rk-gold-ink)] mt-0.5">Change 3D character</p>
+                        <p className="text-[var(--rk-type-xs)] text-[var(--rk-muted)] truncate leading-snug" title={appState.user.email || undefined}>{appState.user.email || 'Aspirant'}</p>
+                        <p className="text-[var(--rk-type-xs)] font-semibold text-[var(--rk-gold-ink)] mt-0.5">Change 3D character</p>
                       </div>
                     </button>
                   </div>

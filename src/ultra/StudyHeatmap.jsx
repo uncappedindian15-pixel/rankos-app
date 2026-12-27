@@ -146,7 +146,7 @@ export function StudyConsistencyHeatmap({ attempts = [], streakDays = 0, lastAct
     <m.section variants={BENTO_ITEM} className="rk-surface p-5 sm:p-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-muted)] flex items-center gap-1.5">
+          <p className="rk-micro uppercase text-[var(--rk-muted)] flex items-center gap-1.5">
             <Calendar size={12} className="text-[var(--rk-accent)]" />
             <span>12-Week Study Consistency</span>
           </p>
@@ -156,10 +156,10 @@ export function StudyConsistencyHeatmap({ attempts = [], streakDays = 0, lastAct
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="rk-pill-terracotta px-2.5 py-1 rounded-full font-mono-num text-[11px] font-extrabold">
+          <span className="rk-pill-terracotta px-2.5 py-1 rounded-full font-mono-num text-[var(--rk-type-xs)] font-extrabold">
             {activeDaysCount} Active Days
           </span>
-          <span className="rk-pill-gold px-2.5 py-1 rounded-full font-mono-num text-[11px] font-extrabold flex items-center gap-1">
+          <span className="rk-pill-gold px-2.5 py-1 rounded-full font-mono-num text-[var(--rk-type-xs)] font-extrabold flex items-center gap-1">
             <Flame size={11} /> {streakDays}d Streak
           </span>
         </div>
@@ -169,7 +169,7 @@ export function StudyConsistencyHeatmap({ attempts = [], streakDays = 0, lastAct
       <div className="overflow-x-auto no-scrollbar pb-1">
         <div className="min-w-[600px] space-y-1.5">
           {/* Month Row */}
-          <div className="grid grid-cols-12 gap-1.5 text-[10px] font-mono-num font-bold text-[var(--rk-muted)] px-0.5">
+          <div className="grid grid-cols-12 gap-1.5 text-[var(--rk-type-xs)] font-mono-num font-bold text-[var(--rk-muted)] px-0.5">
             {monthLabels.map((m, idx) => (
               <span key={idx} className="truncate">{m}</span>
             ))}
@@ -218,7 +218,7 @@ export function StudyConsistencyHeatmap({ attempts = [], streakDays = 0, lastAct
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 text-[10px] font-bold text-[var(--rk-muted)] shrink-0">
+        <div className="flex items-center gap-1.5 text-[var(--rk-type-xs)] font-bold text-[var(--rk-muted)] shrink-0">
           <span>Less</span>
           {[0, 1, 2, 3, 4].map((lvl) => (
             <span

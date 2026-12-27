@@ -239,7 +239,7 @@ export function ProfileScreen({
                 <CharacterAvatar avatarId={avatarId} name={displayName} size={94} shape="rounded" />
               </div>
               <span
-                className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.14em] whitespace-nowrap shadow-md"
+                className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full rk-micro uppercase whitespace-nowrap shadow-md"
                 style={{
                   background: 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)',
                   color: '#07090F',
@@ -251,7 +251,7 @@ export function ProfileScreen({
 
             <div className="flex-1 min-w-0 space-y-2.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold uppercase tracking-[0.18em] bg-[#E6BE73]/15 border border-[#E6BE73]/40 text-[#FAEAAC]">
+                <span className="px-2.5 py-0.5 rounded-full rk-micro font-mono-num uppercase bg-[#E6BE73]/15 border border-[#E6BE73]/40 text-[#FAEAAC]">
                   {collectorSerial}
                 </span>
                 <span className="text-[var(--rk-type-xs)] font-bold text-[#9BA5BA]">
@@ -290,19 +290,19 @@ export function ProfileScreen({
             {/* Right 3 Sculpted KPIs */}
             <div className="grid grid-cols-3 sm:grid-cols-1 gap-2 sm:w-36 shrink-0">
               <div className="rounded-[16px] px-3 py-2 bg-white/[0.06] border border-white/10">
-                <p className="text-[var(--rk-type-xs)] font-bold uppercase tracking-[0.14em] text-[#9BA5BA]">Total XP</p>
+                <p className="rk-micro uppercase text-[#9BA5BA]">Total XP</p>
                 <p className="font-mono-num text-base font-extrabold text-[#FAEAAC]">
                   <AnimatedNumber value={xp} />
                 </p>
               </div>
               <div className="rounded-[16px] px-3 py-2 bg-white/[0.06] border border-white/10">
-                <p className="text-[var(--rk-type-xs)] font-bold uppercase tracking-[0.14em] text-[#9BA5BA]">Streak</p>
+                <p className="rk-micro uppercase text-[#9BA5BA]">Streak</p>
                 <p className="font-mono-num text-base font-extrabold text-[#6EE7B7]">
                   {streakDays}d
                 </p>
               </div>
               <div className="rounded-[16px] px-3 py-2 bg-white/[0.06] border border-white/10">
-                <p className="text-[var(--rk-type-xs)] font-bold uppercase tracking-[0.14em] text-[#9BA5BA]">Papers</p>
+                <p className="rk-micro uppercase text-[#9BA5BA]">Papers</p>
                 <p className="font-mono-num text-base font-extrabold text-white">
                   {attempts.length}
                 </p>
@@ -358,7 +358,7 @@ export function ProfileScreen({
               <Crown size={18} />
             </span>
             <div>
-              <p className="text-[var(--rk-type-xs)] font-mono-num font-extrabold uppercase tracking-[0.18em] text-[#FAEAAC]">
+              <p className="rk-kicker text-[#FAEAAC]">
                 RankVolt Officer Pass
               </p>
               <h2 className="font-display text-lg font-extrabold text-white">
@@ -369,10 +369,10 @@ export function ProfileScreen({
 
           {passActive ? (
             <span
-              className="pill-mint px-3 py-1 rounded-full text-[var(--rk-type-xs)] font-extrabold inline-flex items-center gap-1.5"
+              className="pill-mint px-3 py-1 rounded-full text-[var(--rk-type-xs)] font-bold inline-flex items-center gap-1.5"
               title={passSummary.daysLeftLabel ? `${passSummary.headerLabel} · ${passSummary.daysLeftLabel}` : passSummary.headerLabel}
             >
-              <span className="font-mono-num text-[var(--rk-type-xs)] uppercase tracking-[0.12em]">PRO</span>
+              <span className="rk-micro font-mono-num uppercase">PRO</span>
               <span aria-hidden="true">·</span>
               <span>{passSummary.headerLabel}</span>
               {passSummary.daysLeft ? (
@@ -590,7 +590,7 @@ export function ProfileScreen({
                 </h2>
               </div>
             </div>
-            <span className="px-2.5 py-1 rounded-full text-xs font-mono-num font-extrabold uppercase tracking-[0.08em] pill-mint">
+            <span className="px-2.5 py-1 rounded-full rk-micro font-mono-num uppercase pill-mint">
               Access active
             </span>
           </div>
