@@ -612,6 +612,16 @@ html, body {
   overflow: hidden;
 }
 
+/* A foil slab that explicitly opts into scrolling must not be clipped by the
+   base overflow:hidden above. Keep decorative horizontal overflow clipped,
+   while allowing long modal/flashcard content to scroll on touch devices. */
+.rk-foil-slab.overflow-y-auto {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
 .rk-foil-slab::after {
   content: '';
   position: absolute;

@@ -189,7 +189,7 @@ export function UltraCommandPalette({
             exit={{ opacity: 0, scale: 0.95, y: -8 }}
             transition={ULTRA_SPRINGS.fluid}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl rounded-[24px] overflow-hidden flex flex-col max-h-[76vh] border"
+            className="w-full max-w-xl rounded-[24px] overflow-hidden flex flex-col max-h-[90dvh] border"
             style={{
               backgroundColor: isDark ? 'rgba(11, 14, 22, 0.94)' : 'rgba(255, 255, 255, 0.96)',
               borderColor: isDark ? 'rgba(230, 190, 115, 0.28)' : 'rgba(11, 18, 33, 0.14)',
@@ -199,7 +199,7 @@ export function UltraCommandPalette({
             }}
           >
             {/* Top Search Command Bar */}
-            <div className="px-4 py-3.5 border-b border-[var(--rk-border)] flex items-center gap-3">
+            <div className="px-4 py-3.5 border-b border-[var(--rk-border)] flex items-center gap-3 shrink-0">
               <div
                 className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0"
                 style={{
@@ -237,13 +237,13 @@ export function UltraCommandPalette({
             </div>
 
             {/* Section Caption */}
-            <div className="px-4 pt-2.5 pb-1 flex items-center justify-between text-[var(--rk-type-xs)] font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)]">
+            <div className="px-4 pt-2.5 pb-1 flex items-center justify-between text-[var(--rk-type-xs)] font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)] shrink-0">
               <span>{q.trim() ? `Results (${results.length})` : 'Quick Launch & Live Exams'}</span>
               <span className="font-mono-num">{targetExam?.short || 'RANKVOLT'}</span>
             </div>
 
             {/* Results List */}
-            <div ref={listRef} className="overflow-y-auto px-2.5 pb-2.5 space-y-1">
+            <div ref={listRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-2.5 pb-2.5 space-y-1">
               {results.length === 0 ? (
                 <div className="py-12 text-center space-y-1.5">
                   <p className="text-sm font-bold text-[var(--rk-ink)]">No commands matched &ldquo;{q}&rdquo;</p>

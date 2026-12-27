@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { m, AnimatePresence, useReducedMotionConfig } from 'framer-motion';
+import { m, AnimatePresence, useReducedMotionConfig, useDragControls } from 'framer-motion';
 import {
   Home, BookOpen, RefreshCw, BarChart3, Menu, Search, Sun, Moon,
   Download, ChevronDown, X, ShieldCheck, Check, WifiOff, ExternalLink,
@@ -734,6 +734,7 @@ export function ResumeSheet({
 }) {
   const activeRun = unfinishedTest || inProgress;
   const resumeFn = onResumeUnfinished || onResume;
+  const dragControls = useDragControls();
 
   const openTargetExam = (tab, folder = null) => {
     if (targetExam?.id && onOpenExam) onOpenExam(targetExam.id, tab, folder);
@@ -810,13 +811,18 @@ export function ResumeSheet({
             exit={{ opacity: 0, y: 90, scale: 0.98 }}
             transition={ULTRA_SPRINGS.fluid}
             drag="y"
+            dragListener={false}
+            dragControls={dragControls}
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={{ top: 0.04, bottom: 0.45 }}
             onDragEnd={(_, info) => {
               if (info.offset.y > 85 || info.velocity.y > 400) onClose?.();
             }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-t-[28px] sm:rounded-[28px] border overflow-hidden"
+            onPointerDown={(event) => {
+              if (event.pointerType === 'mouse') dragControls.start(event);
+            }}
+            className="w-full max-w-md max-h-[90dvh] rounded-t-[28px] sm:rounded-[28px] border overflow-hidden flex flex-col"
             style={{
               backgroundColor: isDark ? '#0B0E15' : '#FFFFFF',
               borderColor: isDark ? 'rgba(230,190,115,0.32)' : 'rgba(11,18,33,0.14)',
@@ -824,11 +830,16 @@ export function ResumeSheet({
               paddingBottom: 'max(16px, env(safe-area-inset-bottom))',
             }}
           >
-            <div className="sm:hidden flex justify-center pt-2.5 pb-1 cursor-grab active:cursor-grabbing">
+            <div
+              className="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0 cursor-grab active:cursor-grabbing touch-none"
+              onPointerDown={(event) => {
+                if (event.pointerType !== 'mouse') dragControls.start(event);
+              }}
+            >
               <span className="w-10 h-1 rounded-full bg-[var(--rk-border-strong)]" />
             </div>
 
-            <div className="px-5 py-3.5 border-b border-[var(--rk-border)] flex items-center justify-between gap-2">
+            <div className="px-5 py-3.5 border-b border-[var(--rk-border)] flex items-center justify-between gap-2 shrink-0">
               <div className="flex items-center gap-2.5">
                 <span className="w-8 h-8 rounded-[10px] rk-pill-gold flex items-center justify-center">
                   <Sparkles size={15} />
@@ -848,7 +859,7 @@ export function ResumeSheet({
               </button>
             </div>
 
-            <div className="p-4 space-y-3.5">
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-3.5">
               {activeRun && (
                 <div
                   className="p-4 rounded-[20px] border space-y-3"
@@ -972,7 +983,7 @@ export function InstallSheet({ open, isIOS, isIos, hasPrompt, isDark = false, on
           style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
         >
           <div
-            className="pointer-events-auto w-full max-w-md rounded-[26px] border overflow-hidden relative"
+            className="pointer-events-auto w-full max-w-md max-h-[calc(100dvh-102px)] rounded-[26px] border overflow-y-auto overscroll-contain relative"
             style={{
               background: isDark
                 ? 'linear-gradient(145deg, rgba(11,16,30,0.97) 0%, rgba(7,10,18,0.98) 100%)'

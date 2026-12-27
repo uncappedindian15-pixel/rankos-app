@@ -34,7 +34,8 @@ export function PassActivatedModal({ activation, onStartStudying, onClose }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-            className="rk-foil-slab relative w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-6 space-y-4 overflow-hidden"
+            className="rk-foil-slab relative w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-6 space-y-4 max-h-[92dvh] overflow-y-auto overscroll-contain"
+            tabIndex={0}
             style={{
               backgroundColor: '#080C17',
               color: '#FAF8F4',

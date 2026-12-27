@@ -1049,7 +1049,8 @@ export function TestEngineScreen({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 8 }}
               transition={RK_SPRINGS.layout}
-              className="relative rk-surface w-full max-w-md p-5 space-y-3.5"
+              className="relative rk-surface w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain p-5 space-y-3.5"
+              tabIndex={0}
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
@@ -1103,7 +1104,8 @@ export function TestEngineScreen({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 8 }}
             transition={RK_SPRINGS.layout}
-            className="rv-cbt-brief w-full max-w-md rounded-rk-lg overflow-hidden border"
+            className="rv-cbt-brief w-full max-w-md max-h-[90dvh] rounded-rk-lg overflow-x-hidden overflow-y-auto overscroll-contain border"
+            tabIndex={0}
             style={{
               backgroundColor: isDark ? '#0B0E15' : '#FFFFFF',
               borderColor: isDark ? 'rgba(230,190,115,0.34)' : 'rgba(11,18,33,0.14)',

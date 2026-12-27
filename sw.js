@@ -24,7 +24,9 @@
 // compact mobile hierarchy; purge the previous public shell immediately.
 // v22-home-install-cta: persistent Home Download App entry; purge shells so
 // installed PWAs can use the new mobile-safe install option immediately.
-const CACHE_NAME = 'rankvolt-v22-home-install-cta';
+// v23-scroll-safety: allow long Pass/flashcard sheets to scroll instead of
+// being clipped by the foil-slab overflow rule; purge older shells immediately.
+const CACHE_NAME = 'rankvolt-v23-scroll-safety';
 const RUNTIME_CACHE_MAX_ITEMS = 250;
 const RUNTIME_CACHE_MAX_BYTES = 5 * 1024 * 1024;
 
