@@ -218,3 +218,5 @@ Sports S2 Q14/17 bilingual details refocused on award lists (PIB 2089557, 208965
 Source follow-up: CA S1 Q19 v7 actual launch pad confirmed by PTI/Hindustan Times 101788474551546. Sports S1 Q19 v5 PIB 2218640/2265094; S2 Q9 v7 ICC Oct 1 fixture release and Nov 2 ticket report. Six bilingual detail fields revised; readback 120 details length/key presence passed. Other sports items pending.
 
 Sports S1 Q1 2026 result checked (Olympics.com Durand Cup results, Aug 23). S2 Q2 host ratification (Commonwealth Sport 4408937), Q6 drawn match vs title (ESPNcricinfo 1492524). S2 v8 six EN/HI fields revised, 120/120 length and keyed option presence checks passed. S2 13/16/18/19 supporting checks remain.
+
+Sports S2 v9: Q13 Milano Cortina official medal table, Q16 Olympic Information Service Nov 12 boxing recap (removed unverified total/first claims), Q18 ICC scorecard 268129, Q19 Abel Prize 2026 laureate page and RMAF Nov 15 ceremony. Eight detail matches, 120 fields passed length and keyed option presence. Not full independent verification of all historical details.
