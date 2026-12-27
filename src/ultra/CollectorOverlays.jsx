@@ -160,10 +160,10 @@ export function UltraAvatarShowcaseModal({
 
               <div className="relative z-10 min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-mono-num font-extrabold uppercase tracking-[0.16em] bg-[#E6BE73]/20 text-[#FAEAAC] border border-[#E6BE73]/45">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full rk-micro font-mono-num uppercase bg-[#E6BE73]/20 text-[#FAEAAC] border border-[#E6BE73]/45">
                     <Sparkles size={10} /> 3D Officer Character
                   </span>
-                  <span className="font-mono-num text-[9px] font-bold tracking-[0.16em] text-[#B8C2D8]">
+                  <span className="font-mono-num text-[var(--rk-type-xs)] font-bold tracking-[0.16em] text-[#B8C2D8]">
                     {activeMeta?.code || 'RV-01'}
                   </span>
                 </div>
@@ -227,7 +227,7 @@ export function UltraAvatarShowcaseModal({
                     <CharacterAvatarComponent avatarId={av.id} size={78} shape="rounded" />
                     <div className="min-w-0 w-full">
                       <p className="text-xs font-extrabold text-[var(--rk-ink)] truncate">{av.name}</p>
-                      <p className="text-[10px] font-semibold text-[var(--rk-muted)] truncate mt-0.5">{av.title}</p>
+                      <p className="text-[var(--rk-type-xs)] font-semibold text-[var(--rk-muted)] truncate mt-0.5">{av.title}</p>
                     </div>
                   </m.button>
                 );
@@ -306,7 +306,7 @@ export function UltraTargetExamModal({ open, exams = [], targetExamId, isDark, o
                 </span>
                 <div>
                   <h3 className="font-display text-base font-extrabold text-[var(--rk-ink)]">Select Target Exam</h3>
-                  <p className="text-[11px] text-[var(--rk-muted)]">Personalizes your Dashboard, Admit Pass &amp; Queue</p>
+                  <p className="text-[var(--rk-type-xs)] text-[var(--rk-muted)]">Personalizes your Dashboard, Admit Pass &amp; Queue</p>
                 </div>
               </div>
               <button type="button" onClick={onClose} className="rk-btn-secondary w-11 h-11 rounded-full flex items-center justify-center">
@@ -348,7 +348,7 @@ export function UltraTargetExamModal({ open, exams = [], targetExamId, isDark, o
                     {selected ? (
                       <CheckCircle2 size={18} className={isDark ? 'text-[#E6BE73] shrink-0' : 'text-[#60A5FA] shrink-0'} />
                     ) : (
-                      <span className="pill-mint text-[10px] font-mono-num font-bold px-2 py-0.5 rounded-full shrink-0">{exam.status}</span>
+                      <span className="pill-mint text-[var(--rk-type-xs)] font-mono-num font-bold px-2 py-0.5 rounded-full shrink-0">{exam.status}</span>
                     )}
                   </m.button>
                 );

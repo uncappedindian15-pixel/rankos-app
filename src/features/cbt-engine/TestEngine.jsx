@@ -660,7 +660,7 @@ export function TestEngineScreen({
               className="lg:hidden rk-btn-secondary min-h-[44px] min-w-[44px] px-2 rounded-rk-sm flex items-center justify-center gap-1 shrink-0"
             >
               <Grid size={15} />
-              <span className="font-mono-num text-[11px] font-bold hidden xs:inline">{currentIndex + 1}/{questions.length}</span>
+              <span className="font-mono-num text-[var(--rk-type-xs)] font-bold hidden xs:inline">{currentIndex + 1}/{questions.length}</span>
             </button>
             {mode === 'timed' && (
               <button
@@ -695,7 +695,7 @@ export function TestEngineScreen({
                 }`}
               >
                 <span>All</span>
-                <span className="font-mono-num text-[11px] opacity-85">{attemptedCount}/{questions.length}</span>
+                <span className="font-mono-num text-[var(--rk-type-xs)] opacity-85">{attemptedCount}/{questions.length}</span>
               </button>
               {subjectSections.map((sec) => {
                 const secDone = sec.indices.filter((idx) => answers[questions[idx].id] !== undefined).length;
@@ -715,7 +715,7 @@ export function TestEngineScreen({
                     }`}
                   >
                     <span className={lang === 'hi' ? 'font-hi' : ''}>{localizeSubject(sec.name, lang)}</span>
-                    <span className="font-mono-num text-[11px] opacity-85">{secDone}/{sec.indices.length}</span>
+                    <span className="font-mono-num text-[var(--rk-type-xs)] opacity-85">{secDone}/{sec.indices.length}</span>
                   </button>
                 );
               })}
@@ -883,11 +883,11 @@ export function TestEngineScreen({
             </div>
 
             {/* Subtle Desktop Keyboard Pro Keycaps */}
-            <div className="hidden lg:flex items-center justify-between gap-2 pt-3 border-t border-[var(--rk-border)] text-[11px] text-[var(--rk-muted)]">
+            <div className="hidden lg:flex items-center justify-between gap-2 pt-3 border-t border-[var(--rk-border)] text-[var(--rk-type-xs)] text-[var(--rk-muted)]">
               <div className="flex items-center gap-3">
-                <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded border border-[var(--rk-border-strong)] bg-[var(--rk-surface-2)] font-mono-num text-[10px]">1–4</kbd> Select Option</span>
-                <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded border border-[var(--rk-border-strong)] bg-[var(--rk-surface-2)] font-mono-num text-[10px]">N / P</kbd> Next / Prev</span>
-                <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded border border-[var(--rk-border-strong)] bg-[var(--rk-surface-2)] font-mono-num text-[10px]">M</kbd> Mark Review</span>
+                <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded border border-[var(--rk-border-strong)] bg-[var(--rk-surface-2)] font-mono-num text-[var(--rk-type-xs)]">1–4</kbd> Select Option</span>
+                <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded border border-[var(--rk-border-strong)] bg-[var(--rk-surface-2)] font-mono-num text-[var(--rk-type-xs)]">N / P</kbd> Next / Prev</span>
+                <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded border border-[var(--rk-border-strong)] bg-[var(--rk-surface-2)] font-mono-num text-[var(--rk-type-xs)]">M</kbd> Mark Review</span>
               </div>
               <span className="font-mono-num font-bold">{attemptedCount}/{questions.length} Answered</span>
             </div>
@@ -1127,7 +1127,7 @@ export function TestEngineScreen({
               />
               <div className="relative z-10 flex items-start justify-between gap-3">
                 <div className="space-y-1.5 min-w-0">
-                  <span className="rv-cbt-brief-chip inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-extrabold uppercase tracking-[0.16em]">
+                  <span className="rv-cbt-brief-chip inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full rk-micro font-mono-num uppercase">
                     <Sparkles size={10} />
                     <span>{mode === 'timed' ? 'CBT Exam Hall Launchpad' : 'Guided Practice Brief'}</span>
                   </span>
@@ -1150,31 +1150,31 @@ export function TestEngineScreen({
               {/* 4 Sculpted Marking & Duration Telemetry Cards */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="pill-mint rounded-rk-md p-3.5">
-                  <p className="text-[10px] font-bold uppercase tracking-wider opacity-80">Correct Answer</p>
+                  <p className="rk-micro uppercase opacity-80">Correct Answer</p>
                   <p className="font-mono-num text-2xl font-extrabold mt-0.5">+{marksPositive}</p>
                 </div>
                 <div className={`${marksNegative > 0 ? 'pill-coral' : 'rk-pill-neutral'} rounded-rk-md p-3.5`}>
-                  <p className="text-[10px] font-bold uppercase tracking-wider opacity-80">Negative Marking</p>
+                  <p className="rk-micro uppercase opacity-80">Negative Marking</p>
                   <p className="font-mono-num text-2xl font-extrabold mt-0.5">
                     {marksNegative > 0 ? `-${marksNegative}` : '0'}
                   </p>
                 </div>
                 <div className="rk-surface-sunken p-3.5">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)]">Paper Blueprint</p>
+                  <p className="rk-micro uppercase text-[var(--rk-muted)]">Paper Blueprint</p>
                   <p className="font-mono-num text-sm font-extrabold text-[var(--rk-ink)] mt-1">{formatCount(questions.length, 'question', 'questions')} · {maxPossibleMarks}M</p>
                 </div>
                 <div className="rk-surface-sunken p-3.5">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--rk-muted)]">Duration</p>
+                  <p className="rk-micro uppercase text-[var(--rk-muted)]">Duration</p>
                   <p className="font-mono-num text-sm font-extrabold text-[var(--rk-ink)] mt-1">{mode === 'timed' ? `${testDurationMinutes(test)} mins` : 'Untimed'}</p>
                 </div>
               </div>
 
               {hasMultipleSections && (
                 <div className="space-y-2">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--rk-muted)]">Sections Included</p>
+                  <p className="rk-micro uppercase text-[var(--rk-muted)]">Sections Included</p>
                   <div className="flex flex-wrap gap-1.5">
                     {subjectSections.map((sec) => (
-                      <span key={sec.name} className="rk-pill-accent px-2.5 py-1 rounded-full text-[11px] font-bold">
+                      <span key={sec.name} className="rk-pill-accent px-2.5 py-1 rounded-full text-[var(--rk-type-xs)] font-bold">
                         {sec.name} <span className="font-mono-num opacity-80">({sec.indices.length})</span>
                       </span>
                     ))}
@@ -1183,12 +1183,12 @@ export function TestEngineScreen({
               )}
 
               {ENGLISH_ONLY_PAPER_NOTE[test.exam_id] ? (
-                <p role="note" className="rounded-rk-sm px-3.5 py-2.5 bg-[var(--rk-surface-2)] border border-[var(--rk-border)] text-[11px] font-semibold text-[var(--rk-ink)] leading-relaxed">
+                <p role="note" className="rounded-rk-sm px-3.5 py-2.5 bg-[var(--rk-surface-2)] border border-[var(--rk-border)] text-[var(--rk-type-xs)] font-semibold text-[var(--rk-ink)] leading-relaxed">
                   ⚠️ {ENGLISH_ONLY_PAPER_NOTE[test.exam_id]}
                 </p>
               ) : null}
 
-              <div className="rounded-rk-sm px-3.5 py-2.5 bg-[var(--rk-surface-2)] border border-[var(--rk-border)] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--rk-muted)]">
+              <div className="rounded-rk-sm px-3.5 py-2.5 bg-[var(--rk-surface-2)] border border-[var(--rk-border)] flex flex-wrap items-center justify-between gap-2 text-[var(--rk-type-xs)] text-[var(--rk-muted)]">
                 <span>
                   Question language: <strong className="text-[var(--rk-ink)]">{lang === 'hi' ? 'हिंदी (Hindi)' : 'English'}</strong>
                 </span>
@@ -1201,7 +1201,7 @@ export function TestEngineScreen({
                 </button>
               </div>
 
-              <div className="rounded-rk-sm px-3.5 py-2.5 bg-[var(--rk-surface-2)] border border-[var(--rk-border)] text-[11px] text-[var(--rk-muted)] leading-relaxed">
+              <div className="rounded-rk-sm px-3.5 py-2.5 bg-[var(--rk-surface-2)] border border-[var(--rk-border)] text-[var(--rk-type-xs)] text-[var(--rk-muted)] leading-relaxed">
                 Tap a selected option again to clear it. Desktop pro keys: <span className="font-mono-num font-bold text-[var(--rk-ink)]">1–4</span> options · <span className="font-mono-num font-bold text-[var(--rk-ink)]">N/P</span> navigate · <span className="font-mono-num font-bold text-[var(--rk-ink)]">M</span> mark.
               </div>
 
@@ -1331,7 +1331,7 @@ export function TestEngineScreen({
           <div className="modal-pop rk-glass-modal w-full max-w-md p-6 space-y-5">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-muted)]">Pre-Submit Check</p>
+                <p className="rk-micro uppercase text-[var(--rk-muted)]">Pre-Submit Check</p>
                 <h3 className="font-display text-xl font-extrabold text-[var(--rk-ink)] mt-0.5">Ready to Submit Test?</h3>
               </div>
               <span className="rk-pill-gold px-2.5 py-1 rounded-full font-mono-num text-xs font-extrabold">
@@ -1373,7 +1373,7 @@ export function TestEngineScreen({
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="leave-test-title">
           <div className="modal-pop rk-glass-modal w-full max-w-sm p-6 space-y-4">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--rk-muted)]">{mode === 'timed' ? 'Timed CBT' : 'Practice CBT'}</p>
+              <p className="rk-micro uppercase text-[var(--rk-muted)]">{mode === 'timed' ? 'Timed CBT' : 'Practice CBT'}</p>
               <h3 id="leave-test-title" className="rk-display-sm mt-1">Leave test?</h3>
             </div>
             <p className="rk-body text-[var(--rk-muted)]">Your progress is auto-saved</p>

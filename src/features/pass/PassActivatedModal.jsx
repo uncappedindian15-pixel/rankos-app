@@ -77,7 +77,7 @@ export function PassActivatedModal({ activation, onStartStudying, onClose }) {
                 <Crown size={22} aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <p className="text-[10px] font-mono-num font-extrabold uppercase tracking-[0.18em] text-[#A7F3D0] inline-flex items-center gap-1">
+                <p className="rk-micro font-mono-num uppercase text-[#A7F3D0] inline-flex items-center gap-1">
                   <Check size={11} aria-hidden="true" /> Payment verified
                 </p>
                 <h2
@@ -103,7 +103,7 @@ export function PassActivatedModal({ activation, onStartStudying, onClose }) {
                   {plan.label}
                 </span>
                 <span
-                  className="px-2.5 py-0.5 rounded-full text-[10px] font-mono-num font-black uppercase tracking-[0.12em]"
+                  className="px-2.5 py-0.5 rounded-full rk-micro font-mono-num uppercase"
                   style={{ background: 'linear-gradient(135deg, #FFF0C2 0%, #E6BE73 100%)', color: '#07090F' }}
                 >
                   PRO
@@ -118,7 +118,7 @@ export function PassActivatedModal({ activation, onStartStudying, onClose }) {
                   {summary.daysLeftLabel || 'Active now'}
                 </span>
               </div>
-              <p className="text-[11px] font-semibold text-[#9BA5BA] leading-relaxed">
+              <p className="text-[var(--rk-type-xs)] font-semibold text-[#9BA5BA] leading-relaxed">
                 All 5 exams unlocked — chapter-wise mocks, full mocks, PYQ vault, notes &amp; flashcards.
               </p>
             </div>
@@ -133,7 +133,7 @@ export function PassActivatedModal({ activation, onStartStudying, onClose }) {
               Start Studying <ArrowRight size={16} aria-hidden="true" />
             </button>
 
-            <p className="text-[10.5px] font-semibold text-center text-[#8E9BB5] inline-flex items-center justify-center gap-1.5 w-full">
+            <p className="text-[var(--rk-type-xs)] font-semibold text-center text-[#8E9BB5] inline-flex items-center justify-center gap-1.5 w-full">
               <Sparkles size={11} aria-hidden="true" /> One-time payment · Zero AutoPay · Extend anytime
             </p>
           </m.div>

@@ -282,7 +282,7 @@ export function RankosPrimeMetalCard({
           </p>
           <p className="flex items-baseline gap-1.5 mt-0.5">
             <AnimatedNumber value={xp} className="font-display text-[15px] font-bold text-[var(--rk-ink)] leading-none" />
-            <span className="text-[11px] font-mono-num font-bold text-[var(--rk-gold-ink)]">XP</span>
+            <span className="text-[var(--rk-type-xs)] font-mono-num font-bold text-[var(--rk-gold-ink)]">XP</span>
           </p>
         </div>
         <div className="text-right">

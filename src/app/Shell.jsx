@@ -406,7 +406,7 @@ export function TopBar({
               onClick={() => { playTick(); onOpenPass?.(); }}
               title={`RankVolt Pass · ${passBadge.headerLabel} · ${passBadge.daysLeftLabel}`}
               aria-label={`RankVolt Pass active, ${passBadge.headerLabel}`}
-              className="hidden sm:inline-flex min-h-[44px] items-center gap-1 px-2.5 rounded-full border text-[var(--rk-type-xs)] font-mono-num font-black uppercase tracking-[0.12em] shrink-0"
+              className="hidden sm:inline-flex min-h-[44px] items-center gap-1 px-2.5 rounded-full border rk-micro font-mono-num uppercase shrink-0"
               style={{
                 backgroundColor: isDark ? 'rgba(16,185,129,0.16)' : 'rgba(12,148,104,0.10)',
                 borderColor: isDark ? 'rgba(52,211,153,0.42)' : 'rgba(12,148,104,0.32)',
@@ -571,7 +571,7 @@ export function MobileDock({
         whileTap={{ scale: 0.88 }}
         onClick={() => { playTick(); onSelectTab(t.id); }}
         aria-current={active ? 'page' : undefined}
-        className="relative flex-1 min-h-[50px] rounded-[18px] flex flex-col items-center justify-center gap-0.5 transition-colors"
+        className="relative flex-1 min-w-0 min-h-[50px] rounded-[18px] flex flex-col items-center justify-center gap-0.5 transition-colors"
         style={{
           color: active ? (isDark ? '#E6BE73' : '#2557F5') : 'var(--rk-muted)',
         }}
@@ -593,7 +593,7 @@ export function MobileDock({
             <span className="absolute -top-1 -right-1.5 w-2 h-2 rounded-full bg-[var(--rk-accent)]" />
           )}
         </m.span>
-        <span className="text-[11px] font-bold tracking-tight leading-none">{t.label}</span>
+        <span className="block w-full min-w-0 max-w-full break-words text-[var(--rk-type-xs)] font-semibold leading-tight text-center">{t.label}</span>
       </m.button>
     );
   };
@@ -861,7 +861,7 @@ export function ResumeSheet({
                   }}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.18em] text-[#E6BE73]">
+                    <span className="rk-micro uppercase text-[#E6BE73]">
                       In-Progress CBT Session
                     </span>
                     <span className="text-[var(--rk-type-xs)] font-mono-num font-bold text-[#9BA5BA]">
@@ -1004,7 +1004,7 @@ export function InstallSheet({ open, isIOS, isIos, hasPrompt, isDark = false, on
                   </span>
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold uppercase tracking-[0.16em] bg-[#E6BE73]/18 text-[#FAEAAC] border border-[#E6BE73]/40">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full rk-micro font-mono-num uppercase bg-[#E6BE73]/18 text-[#FAEAAC] border border-[#E6BE73]/40">
                         <Smartphone size={9} /> Official App
                       </span>
                     </div>

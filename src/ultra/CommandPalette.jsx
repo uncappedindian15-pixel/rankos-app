@@ -326,7 +326,7 @@ export function UltraCommandPalette({
                   <span>Close</span>
                 </span>
               </div>
-              <span className="font-mono-num text-[var(--rk-type-xs)] font-bold">RANKVOLT SPOTLIGHT</span>
+              <span className="rk-kicker">RANKVOLT SPOTLIGHT</span>
             </div>
           </m.div>
         </m.div>

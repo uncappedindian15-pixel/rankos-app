@@ -71,7 +71,7 @@ export function ExamDirectory({
             </h1>
           </div>
         </div>
-        <span className="rk-pill-gold px-3 py-1.5 rounded-full text-[11px] font-mono-num font-extrabold">
+        <span className="rk-pill-gold px-3 py-1.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold">
           All 5 LIVE
         </span>
       </m.header>
@@ -104,16 +104,16 @@ export function ExamDirectory({
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       {isTarget ? (
-                        <span className="rk-pill-gold px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-[0.14em] inline-flex items-center gap-1">
+                        <span className="rk-pill-gold px-2.5 py-0.5 rounded-full rk-micro uppercase inline-flex items-center gap-1">
                           <Sparkles size={10} />
                           <span>Active Target</span>
                         </span>
                       ) : (
-                        <span className="pill-mint px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-[0.12em]">
+                        <span className="pill-mint px-2.5 py-0.5 rounded-full rk-micro uppercase">
                           {exam.category || 'LIVE'}
                         </span>
                       )}
-                      <span className="text-[11px] font-mono-num font-bold text-[var(--rk-muted)]">
+                      <span className="text-[var(--rk-type-xs)] font-mono-num font-bold text-[var(--rk-muted)]">
                         {marking}
                       </span>
                     </div>
@@ -142,7 +142,7 @@ export function ExamDirectory({
 
                 {/* Mastery Progress Beam */}
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px] font-mono-num font-bold text-[var(--rk-muted)]">
+                  <div className="flex items-center justify-between text-[var(--rk-type-xs)] font-mono-num font-bold text-[var(--rk-muted)]">
                     <span>{chapters} Syllabus Chapters · {st.totalTests} papers · {st.totalNotes} notes</span>
                     <span className="text-[var(--rk-ink)]">{st.pct}%</span>
                   </div>

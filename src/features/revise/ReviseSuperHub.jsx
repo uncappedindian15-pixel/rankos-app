@@ -157,7 +157,7 @@ export function ReviseSuperHub({
               key={seg.id}
               type="button"
               onClick={() => setSegment(seg.id)}
-              className={`rk-tab-transition relative min-h-[44px] px-2 py-1.5 rounded-rk-sm rk-caption font-bold leading-tight text-center whitespace-normal break-words ${
+              className={`rk-tab-transition relative min-h-[44px] min-w-0 px-2 py-1.5 rounded-rk-sm rk-caption font-bold leading-tight text-center whitespace-normal break-words ${
                 active ? 'text-[var(--rk-action-text)]' : 'text-[var(--rk-muted)] hover:text-[var(--rk-ink)]'
               }`}
             >
@@ -167,7 +167,7 @@ export function ReviseSuperHub({
                   className="absolute inset-0 rounded-rk-sm bg-[var(--rk-action)]"
                 />
               )}
-              <span className="relative z-10 whitespace-nowrap">{seg.label}</span>
+              <span className="relative z-10 block min-w-0 whitespace-normal break-words">{seg.label}</span>
             </button>
           );
         })}
@@ -188,7 +188,7 @@ export function ReviseSuperHub({
                 <p className="rk-caption text-[var(--rk-muted)]">
                   Clear each mistake to lock in <span className="font-mono-num font-bold text-[var(--rk-gold-ink)]">+15 XP</span> and close gaps before exam day.
                 </p>
-                <span className="rk-pill-mint inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">
+                <span className="rk-pill-mint inline-flex px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-extrabold">
                   Mistake Vault · Free for all
                 </span>
               </div>

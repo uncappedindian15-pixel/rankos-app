@@ -545,8 +545,8 @@ export function ProgressHub({
       <Card className="relative overflow-hidden">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="rk-kicker text-[var(--rk-muted)]">{t('Performance snapshot', 'प्रदर्शन सार')}</p>
-            <h2 id="progress-hub-title" className="mt-1 font-display text-[22px] font-extrabold leading-tight text-[var(--rk-ink)]">
+            <p className={`rk-kicker text-[var(--rk-muted)] ${hi ? 'rk-lang-hi' : ''}`}>{t('Performance snapshot', 'प्रदर्शन सार')}</p>
+            <h2 id="progress-hub-title" className="mt-1 font-display text-[24px] sm:text-[28px] font-extrabold leading-[1.1] tracking-[-0.02em] text-[var(--rk-ink)]">
               {t('My Progress', 'मेरी प्रगति')}
             </h2>
             <p className="rk-caption mt-0.5 truncate text-[var(--rk-muted)]">
@@ -603,10 +603,10 @@ export function ProgressHub({
 
       {/* 2. Supporting numbers */}
       <div className="grid grid-cols-2 gap-3">
-        <StatTile label={t('Accuracy', 'सटीकता')} value={overview.accuracy == null ? '—' : <CountUp value={overview.accuracy} suffix="%" liteMode={liteMode} />} icon={Target} hint={`${t('best', 'सर्वश्रेष्ठ')} ${overview.bestScore ?? '—'}%`} />
-        <StatTile label={t('Streak', 'स्ट्रीक')} value={<CountUp value={streakDays} liteMode={liteMode} />} icon={Flame} tone="warning" hint={t('days in a row', 'लगातार दिन')} />
-        <StatTile label={t('Questions', 'प्रश्न')} value={<CountUp value={overview.questions} liteMode={liteMode} />} icon={Trophy} hint={t('attempted in total', 'कुल हल किए')} />
-        <StatTile label={t('Study time', 'अध्ययन समय')} value={overview.studyTime} icon={Clock} hint={t('across all mocks', 'सभी मॉक में')} />
+        <StatTile hi={hi} label={t('Accuracy', 'सटीकता')} value={overview.accuracy == null ? '—' : <CountUp value={overview.accuracy} suffix="%" liteMode={liteMode} />} icon={Target} hint={`${t('best', 'सर्वश्रेष्ठ')} ${overview.bestScore ?? '—'}%`} />
+        <StatTile hi={hi} label={t('Streak', 'स्ट्रीक')} value={<CountUp value={streakDays} liteMode={liteMode} />} icon={Flame} tone="warning" hint={t('days in a row', 'लगातार दिन')} />
+        <StatTile hi={hi} label={t('Questions', 'प्रश्न')} value={<CountUp value={overview.questions} liteMode={liteMode} />} icon={Trophy} hint={t('attempted in total', 'कुल हल किए')} />
+        <StatTile hi={hi} label={t('Study time', 'अध्ययन समय')} value={overview.studyTime} icon={Clock} hint={t('across all mocks', 'सभी मॉक में')} />
       </div>
 
       {/* 3. Empty state sits after the honest zeros, with the next real action */}

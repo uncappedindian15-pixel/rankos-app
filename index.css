@@ -325,10 +325,19 @@ html, body {
 /* Swiss-Watch Micro-Label & Sculpted Hero Numerals */
 .rk-kicker {
   font-family: var(--rk-font-mono);
-  font-size: 11px;
+  font-size: 12px;
+  line-height: 1;
   font-weight: 700;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
+}
+
+[data-lang="hi"] .rk-kicker,
+.rk-lang-hi.rk-kicker {
+  font-family: var(--rk-font-hi);
+  line-height: 1.65;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 /* Dense uppercase micro-label (1.6 density pass).

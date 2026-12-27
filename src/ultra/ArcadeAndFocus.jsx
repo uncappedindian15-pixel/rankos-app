@@ -254,7 +254,7 @@ export function UltraSpeedBlitzScreen({
                 <Zap size={34} className="text-[#E5BA69]" fill="currentColor" />
               </EclipseHalo>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#E5BA69]">
+                <p className="rk-micro uppercase text-[#E5BA69]">
                   60-Second Rapid Fire
                 </p>
                 <h1 className="font-display text-3xl font-extrabold text-white mt-1">
@@ -356,7 +356,7 @@ export function UltraSpeedBlitzScreen({
                 }
               >
                 <div className="flex items-center justify-between text-xs text-[var(--rk-muted)]">
-                  <span className="font-bold uppercase tracking-wider">{currentQ.subject || currentQ.pyq_tag || targetExam.short || targetExam.name}</span>
+                  <span className={`${lang === 'hi' ? 'rk-lang-hi text-xs' : 'rk-micro uppercase'}`}>{currentQ.subject || currentQ.pyq_tag || targetExam.short || targetExam.name}</span>
                   {flashState === 'right' && (
                     <span className="text-[var(--rk-success)] font-bold flex items-center gap-1">
                       <CheckCircle2 size={14} /> +{10 * multiplier} XP!
@@ -429,7 +429,7 @@ export function UltraSpeedBlitzScreen({
               <Award size={30} />
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.20em] text-[var(--rk-gold-ink)]">
+              <p className="rk-micro uppercase text-[var(--rk-gold-ink)]">
                 Blitz Complete
               </p>
               <h2 className="rk-display-md text-[var(--rk-ink)] mt-1">
@@ -439,15 +439,15 @@ export function UltraSpeedBlitzScreen({
 
             <div className="grid grid-cols-3 gap-3">
               <div className="rk-surface-sunken p-3.5">
-                <p className="text-[10px] font-bold uppercase text-[var(--rk-muted)]">Hits</p>
+                <p className="rk-micro uppercase text-[var(--rk-muted)]">Hits</p>
                 <p className="font-mono-num text-xl font-extrabold text-[var(--rk-ink)] mt-0.5">{hits}/{attemptsCount}</p>
               </div>
               <div className="rk-surface-sunken p-3.5">
-                <p className="text-[10px] font-bold uppercase text-[var(--rk-muted)]">Accuracy</p>
+                <p className="rk-micro uppercase text-[var(--rk-muted)]">Accuracy</p>
                 <p className="font-mono-num text-xl font-extrabold text-[var(--rk-success)] mt-0.5">{accuracy}%</p>
               </div>
               <div className="rk-surface-sunken p-3.5">
-                <p className="text-[10px] font-bold uppercase text-[var(--rk-muted)]">Best Combo</p>
+                <p className="rk-micro uppercase text-[var(--rk-muted)]">Best Combo</p>
                 <p className="font-mono-num text-xl font-extrabold text-[var(--rk-gold-ink)] mt-0.5">{bestCombo}×</p>
               </div>
             </div>
@@ -585,7 +585,7 @@ export function UltraLeaderboardScreen({
 
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.20em] text-[#E6BE73] flex items-center gap-1.5">
+            <p className="rk-micro uppercase text-[#E6BE73] flex items-center gap-1.5">
               <Crown size={13} />
               <span>RANKVOLT League · Resets {resetCountdown}</span>
             </p>
@@ -675,7 +675,7 @@ export function UltraLeaderboardScreen({
                   style={pedestalStyle}
                 >
                   <span
-                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono-num text-[10px] font-extrabold ${
+                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono-num text-[var(--rk-type-xs)] font-extrabold ${
                       isFirst
                         ? 'bg-[#E6BE73] text-[#06070B]'
                         : isSecond
@@ -697,7 +697,7 @@ export function UltraLeaderboardScreen({
                   ) : null}
                   <div className="w-full min-w-0">
                     <p className="text-xs sm:text-sm font-extrabold text-white truncate">{p.name}</p>
-                    <p className="text-[10px] text-white/60 truncate">{p.exam}</p>
+                    <p className="text-[var(--rk-type-xs)] text-white/60 truncate">{p.exam}</p>
                   </div>
                   <span
                     className={`font-mono-num text-xs sm:text-sm font-extrabold ${
@@ -724,7 +724,7 @@ export function UltraLeaderboardScreen({
                 type="button"
                 whileTap={{ scale: 0.94 }}
                 onClick={() => { playTick(); onLaunchBlitz(); }}
-                className="px-3 py-1.5 rounded-full bg-[#E6BE73] text-[#06070B] text-[11px] font-extrabold shrink-0"
+                className="px-3 py-1.5 rounded-full bg-[#E6BE73] text-[#06070B] text-[var(--rk-type-xs)] font-extrabold shrink-0"
               >
                 Chase →
               </m.button>
@@ -766,7 +766,7 @@ export function UltraLeaderboardScreen({
                 )}
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-[var(--rk-ink)] truncate">{r.name}</p>
-                  <p className="text-[11px] text-[var(--rk-muted)]">{r.exam} · {r.accuracy}% acc</p>
+                  <p className="text-[var(--rk-type-xs)] text-[var(--rk-muted)]">{r.exam} · {r.accuracy}% acc</p>
                 </div>
               </div>
               <span className="font-mono-num text-sm font-extrabold text-[var(--rk-gold-ink)]">

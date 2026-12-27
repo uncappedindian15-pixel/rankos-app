@@ -102,7 +102,7 @@ export function SculptedEmptyState({
           <Icon size={21} />
         </span>
       ) : null}
-      <p className="text-[var(--rk-type-xs)] font-bold uppercase tracking-[0.16em]" style={{ color: 'var(--rk-muted)' }}>{kicker}</p>
+      <p className="text-[var(--rk-type-xs)] font-bold uppercase tracking-[0.16em] leading-none" style={{ color: 'var(--rk-muted)' }}>{kicker}</p>
       <h3 className="font-display text-lg font-extrabold" style={{ color: 'var(--rk-ink)' }}>{title}</h3>
       {emptyDescription ? <p className="text-sm max-w-sm" style={{ color: 'var(--rk-muted)' }}>{emptyDescription}</p> : null}
       {actionLabel && onAction ? (

@@ -25,7 +25,10 @@ describe('short note reader', () => {
 
   it('shows Hindi labels and Hindi text only in Hindi mode', () => {
     const { container } = render(<NoteBody note={sampleNote} lang="hi" />);
-    expect(screen.getByText('परीक्षा का जाल')).toBeTruthy();
+    const hindiLabel = screen.getByText('परीक्षा का जाल');
+    expect(hindiLabel.className).toContain('rk-lang-hi');
+    expect(hindiLabel.className).toContain('text-xs');
+    expect(hindiLabel.className).not.toContain('rk-micro');
     expect(screen.getByText('मायोपिया')).toBeTruthy();
     expect(container.textContent).not.toMatch(/Exam Trap|Short Trick|Must Remember|retina/);
   });

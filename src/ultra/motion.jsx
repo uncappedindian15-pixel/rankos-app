@@ -665,7 +665,7 @@ export function MissionRoadmap({ xp = 0, isDark = false, compact = false, title,
             type="button"
             whileTap={{ scale: 0.96 }}
             onClick={onAction}
-            className="text-[var(--rk-type-xs)] font-bold uppercase tracking-wider text-[var(--rk-gold-ink)] flex items-center gap-1 hover:underline"
+            className="rk-micro uppercase text-[var(--rk-gold-ink)] flex items-center gap-1 hover:underline"
           >
             <span>Leaderboard</span>
             <ArrowRight size={12} />
@@ -705,7 +705,7 @@ export function ExamAdmitPass({
       {/* Left Main Boarding Ticket Info */}
       <div className="sm:col-span-8 p-5 sm:p-6 flex flex-col justify-between gap-4 relative">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[var(--rk-type-xs)] font-bold uppercase tracking-[0.18em] text-[var(--rk-accent)] flex items-center gap-1.5">
+          <span className="rk-kicker text-[var(--rk-accent)] flex items-center gap-1.5">
             <Compass size={12} />
             <span>RANKVOLT EXAM PASS</span>
           </span>
@@ -732,7 +732,7 @@ export function ExamAdmitPass({
         {/* Ticket Metadata Trio */}
         <div className="grid grid-cols-3 gap-2 pt-3 border-t border-dashed border-[var(--rk-border-strong)]">
           <div>
-            <div className="flex items-center gap-1 text-[var(--rk-type-xs)] font-bold uppercase tracking-wider text-[var(--rk-muted)]">
+            <div className="flex items-center gap-1 rk-micro uppercase text-[var(--rk-muted)]">
               <Calendar size={11} className="text-[var(--rk-accent)]" />
               <span>Countdown</span>
             </div>
@@ -741,7 +741,7 @@ export function ExamAdmitPass({
             </p>
           </div>
           <div>
-            <div className="flex items-center gap-1 text-[var(--rk-type-xs)] font-bold uppercase tracking-wider text-[var(--rk-muted)]">
+            <div className="flex items-center gap-1 rk-micro uppercase text-[var(--rk-muted)]">
               <FileText size={11} className="text-[var(--rk-accent)]" />
               <span>Papers</span>
             </div>
@@ -750,7 +750,7 @@ export function ExamAdmitPass({
             </p>
           </div>
           <div>
-            <div className="flex items-center gap-1 text-[var(--rk-type-xs)] font-bold uppercase tracking-wider text-[var(--rk-muted)]">
+            <div className="flex items-center gap-1 rk-micro uppercase text-[var(--rk-muted)]">
               <Sparkles size={11} className="text-[var(--rk-accent)]" />
               <span>Notes</span>
             </div>
@@ -816,7 +816,7 @@ export function ExamAdmitPass({
               />
             ))}
           </div>
-          <p className="text-[var(--rk-type-xs)] font-mono-num tracking-[0.22em] text-white/90 mt-1.5 uppercase">
+          <p className="rk-kicker text-white/90 mt-1.5 uppercase">
             RK-2026-{code.slice(0, 4)}
           </p>
         </div>

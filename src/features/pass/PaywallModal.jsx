@@ -89,7 +89,7 @@ export function PaywallModal({
                   <Crown size={20} aria-hidden="true" />
                 </span>
                 <div>
-                  <span className="inline-flex items-center gap-1 text-[var(--rk-type-xs)] font-mono-num font-extrabold uppercase tracking-[0.18em] text-[#FAEAAC]">
+                  <span className="inline-flex items-center gap-1 rk-kicker text-[#FAEAAC]">
                     <Lock size={10} /> RANKVOLT OFFICER PASS
                   </span>
                   <h2 className="font-display text-lg font-extrabold text-white leading-tight">
@@ -122,11 +122,11 @@ export function PaywallModal({
                   color: '#A7F3D0',
                 }}
               >
-                <span className="text-[11.5px] font-extrabold inline-flex items-center gap-1.5">
+                <span className="text-[var(--rk-type-xs)] font-extrabold inline-flex items-center gap-1.5">
                   <ShieldCheck size={14} aria-hidden="true" />
                   {passSummary.bannerLabel}
                 </span>
-                <span className="text-[9.5px] font-mono-num font-bold uppercase tracking-[0.14em] text-[#6EE7B7]">
+                <span className="rk-micro font-mono-num uppercase text-[#6EE7B7]">
                   Buying again extends it
                 </span>
               </div>
@@ -139,21 +139,21 @@ export function PaywallModal({
             </p>
 
             {/* Always Free versus With Pass */}
-            <div className="grid grid-cols-2 gap-2.5 text-left">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left">
               <div className="rounded-2xl p-3.5 border border-emerald-400/35 bg-emerald-500/10">
-                <p className="text-[11px] font-extrabold text-emerald-200">ALWAYS FREE</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-[#D1FAE5]">Free papers and drills marked Free, attempted-test solutions and analytics, and the complete Mistake Vault.</p>
+                <p className="rk-micro text-emerald-200">ALWAYS FREE</p>
+                <p className="mt-1 text-[var(--rk-type-xs)] leading-relaxed text-[#D1FAE5]">Free papers and drills marked Free, attempted-test solutions and analytics, and the complete Mistake Vault.</p>
               </div>
               <div className="rounded-2xl p-3.5 border border-[#E6BE73]/45 bg-[#E6BE73]/10">
-                <p className="text-[11px] font-extrabold text-[#FAEAAC]">WITH PASS</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-[#F7E7B2]">Remaining paid mocks, PYQs, notes, flashcards, and paid-source custom tests.</p>
+                <p className="rk-micro text-[#FAEAAC]">WITH PASS</p>
+                <p className="mt-1 text-[var(--rk-type-xs)] leading-relaxed text-[#F7E7B2]">Remaining paid mocks, PYQs, notes, flashcards, and paid-source custom tests.</p>
               </div>
             </div>
 
             {/* Founding Plan Strip */}
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div className="rounded-2xl p-3.5 text-center space-y-0.5 bg-white/[0.05] border border-white/15">
-                <p className="text-[var(--rk-type-xs)] font-mono-num font-bold text-[#93C5FD]">3 MONTHS</p>
+                <p className="rk-micro font-mono-num uppercase text-[#93C5FD]">3 MONTHS</p>
                 <p className="font-mono-num text-2xl font-black text-white">₹{price3m}</p>
                 <p className="text-[var(--rk-type-xs)] font-bold text-[#C3CBE0]">3 Months · All Exams</p>
               </div>
@@ -164,7 +164,7 @@ export function PaywallModal({
                   borderColor: '#E6BE73',
                 }}
               >
-                <p className="text-[var(--rk-type-xs)] font-mono-num font-extrabold text-[#FAEAAC] inline-flex items-center gap-1">
+                <p className="rk-micro font-mono-num uppercase text-[#FAEAAC] inline-flex items-center gap-1">
                   <Sparkles size={10} /> BEST VALUE
                 </p>
                 <p className="font-mono-num text-2xl font-black text-[#FAEAAC]">₹{price1y}</p>
@@ -219,7 +219,7 @@ export function PaywallModal({
               <div className="space-y-2">
                 <div className="rounded-full flex items-center gap-2 pl-4 pr-1.5 py-1.5 min-h-[50px] bg-white/[0.06] border border-white/15">
                   <span className="flex-1 min-w-0">
-                    <span className="block text-[var(--rk-type-xs)] font-extrabold uppercase tracking-[0.14em] text-[#9BA5BA]">Pay via UPI</span>
+                    <span className="block rk-micro uppercase text-[#9BA5BA]">Pay via UPI</span>
                     <span className="block text-sm font-mono-num font-extrabold truncate text-[#FAEAAC]">{upiId}</span>
                   </span>
                   <button
