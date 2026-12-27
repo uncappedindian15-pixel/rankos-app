@@ -216,3 +216,5 @@ GK targeted follow-up: Science S2 5/8 PIB 2249537 and Apr 7 PFBR brief; Organisa
 Sports S2 Q14/17 bilingual details refocused on award lists (PIB 2089557, 2089654, 2300762); v6 readback 4 edits, 40 details length/key presence passed. S1 Q10 five titles corroborated (Olympics.com 2025 final), shared title detail pending. ISRO Mission_GSLVF17 confirms planned pad only. Other sports supporting checks remain.
 
 Source follow-up: CA S1 Q19 v7 actual launch pad confirmed by PTI/Hindustan Times 101788474551546. Sports S1 Q19 v5 PIB 2218640/2265094; S2 Q9 v7 ICC Oct 1 fixture release and Nov 2 ticket report. Six bilingual detail fields revised; readback 120 details length/key presence passed. Other sports items pending.
+
+Sports S1 Q1 2026 result checked (Olympics.com Durand Cup results, Aug 23). S2 Q2 host ratification (Commonwealth Sport 4408937), Q6 drawn match vs title (ESPNcricinfo 1492524). S2 v8 six EN/HI fields revised, 120/120 length and keyed option presence checks passed. S2 13/16/18/19 supporting checks remain.
