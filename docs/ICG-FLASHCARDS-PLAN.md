@@ -220,5 +220,5 @@ the row. Every other chapter keeps the open-book count.
 - No machine translation of a finished English deck: Hindi is written with the card, not after it.
 - No card invented to fill the 25th slot — a short deck of 25 is fixed by splitting a fat fact, not by padding.
 - No copy of a question stem, and no “this came in the exam” claim.
-- No `is_free` change (only chapters 1-5), no edit to a published deck without the owner's word. Publishing itself is
+- No `is_free` change outside the reviewed first-five-published-row designation, no edit to a published deck without the owner's word. Publishing itself is
   part of the loop (see §7): hidden insert, gate, publish, mark live.

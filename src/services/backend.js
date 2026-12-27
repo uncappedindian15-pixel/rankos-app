@@ -71,15 +71,61 @@ function notesForCache(notes, scope) {
   return list.filter(explicitlyFreeRow);
 }
 
+// A locked listing is useful metadata, not a protected document. Keep only
+// relational fields when a paid body is absent or an old cache is sanitized.
+function noteMetadataOnly(note) {
+  return {
+    id: note?.id,
+    slug: note?.slug,
+    exam_id: note?.exam_id,
+    subject: note?.subject,
+    chapter: note?.chapter,
+    title: note?.title,
+    version: note?.version ?? 1,
+    is_free: note?.is_free === true,
+    is_published: note?.is_published === true,
+    created_at: note?.created_at,
+    updated_at: note?.updated_at,
+  };
+}
+
 function notesForOfflineCache(notes) {
-  return (Array.isArray(notes) ? notes : []).filter(explicitlyFreeOfflineRow);
+  return (Array.isArray(notes) ? notes : [])
+    .filter((note) => note?.is_published === true)
+    .map((note) => explicitlyFreeOfflineRow(note) ? note : noteMetadataOnly(note));
+}
+
+function notesForOfflineFallback(notes) {
+  // A stale manifest is not a current entitlement check. If the network read
+  // failed, a cached free -> paid change may be invisible; return metadata only
+  // rather than risking a protected document or stale Free label.
+  return (Array.isArray(notes) ? notes : [])
+    .filter((note) => note?.is_published === true)
+    .map((note) => ({ ...noteMetadataOnly(note), is_free: false }));
+}
+
+// Locked notes remain visible as metadata, but their document is never copied
+// into the catalog. The body query below is restricted to explicitly free rows
+// for a free scope; the base-table RLS remains the final authority.
+function mergeNoteMetadata(metadata, bodies, paidScope) {
+  const bodyById = new Map((Array.isArray(bodies) ? bodies : [])
+    .filter((note) => note?.id)
+    .map((note) => [note.id, note]));
+  return (Array.isArray(metadata) ? metadata : []).map((note) => {
+    const body = bodyById.get(note.id);
+    const currentAllowsBody = paidScope || explicitlyFreeRow(note);
+    if (body && currentAllowsBody && noteHasDocument(body) && (paidScope || explicitlyFreeRow(body))) return body;
+    return note;
+  });
 }
 
 function metadataOnlyTest(test) {
   if (!test || typeof test !== 'object') return test;
   const copy = { ...test };
-  delete copy.questions;
-  delete copy.questions_json;
+  [
+    'questions', 'questions_json', 'question_json', 'question', 'answers',
+    'payload', 'content_json', 'cards', 'cards_json', 'sections', 'body',
+  ].forEach((key) => { delete copy[key]; });
   return copy;
 }
 
@@ -222,7 +268,20 @@ export function mapNoteRow(row = {}) {
 }
 
 function noteHasDocument(note) {
-  return note?.sections !== undefined || note?.content_json !== undefined;
+  if (!note || typeof note !== 'object') return false;
+  if (note.content_json !== undefined && note.content_json !== null) return true;
+  const relationalKeys = new Set([
+    'id', 'slug', 'exam_id', 'subject', 'chapter', 'title', 'version',
+    'is_free', 'is_published', 'created_at', 'updated_at',
+  ]);
+  const routingKeys = new Set([
+    'isFree', 'accessFree', 'chapter_slug', 'chapter_number', 'chapterNumber',
+    'chapter_no', 'chapterNo', 'content_type', 'contentType',
+  ]);
+  // mapNoteRow flattens JSON into the note. Recognize any non-relational body
+  // field (including legacy `body`/`summary`) as a document, not just sections.
+  return Object.keys(note).some((key) => !relationalKeys.has(key)
+    && !routingKeys.has(key) && note[key] !== undefined);
 }
 
 function noteToRow(note) {
@@ -537,8 +596,13 @@ const dbService = {
         fetchAllPages('tests', TEST_LIST_COLUMNS, {
           applyQuery: (q) => q.eq('is_published', true).order('id', { ascending: true })
         }),
-        fetchAllPages('notes', NOTE_META_COLUMNS, {
-          applyQuery: (q) => q.eq('is_published', true).order('id', { ascending: true })
+        // The metadata view deliberately has no content_json column. Base-table
+        // RLS still protects every protected document below.
+        fetchAllPages('notes_catalog', NOTE_META_COLUMNS, {
+          applyQuery: (q) => q
+            .eq('is_published', true)
+            .order('created_at', { ascending: true })
+            .order('id', { ascending: true })
         }).catch(() => [])
       ]);
 
@@ -558,7 +622,6 @@ const dbService = {
       let notes = [];
       const noteMetadata = meta.map(mapNoteRow);
       const accessibleNoteMetadata = notesForCache(noteMetadata, cacheScope);
-      const accessibleNoteIds = new Set(accessibleNoteMetadata.map((note) => note.id).filter(Boolean));
       const signature = meta.map((n) => (
         `${n.id}@${n.version}@${n.is_free === true ? 'free' : n.is_free === false ? 'paid' : 'legacy'}@${n.is_published === true ? 'published' : 'draft'}`
       )).sort().join('|');
@@ -567,28 +630,42 @@ const dbService = {
         : null;
       if (!canCommit()) return null;
       const cachedNoteList = Array.isArray(cachedNotes) ? cachedNotes : null;
-      const cachedNoteIds = new Set((cachedNoteList || []).map((note) => note?.id).filter(Boolean));
-      const cacheCoversAccessibleNotes = accessibleNoteMetadata.every((note) => cachedNoteIds.has(note.id));
-      const cachedNotesAreSafe = !paidScope || (cachedNoteList || []).every(explicitlyFreeRow);
+      const cachedById = new Map((cachedNoteList || [])
+        .filter((note) => note?.id)
+        .map((note) => [note.id, note]));
+      const cacheCoversAccessibleNotes = accessibleNoteMetadata.every((note) => {
+        const cached = cachedById.get(note.id);
+        return cached && noteHasDocument(cached) && (paidScope || explicitlyFreeRow(cached));
+      });
+      // A paid body may never be reused from a cache, even under a Pass scope.
+      // Paid metadata-only entries are safe and keep the listing available.
+      const cachedNotesAreSafe = (cachedNoteList || []).every((note) => (
+        explicitlyFreeRow(note) || !noteHasDocument(note)
+      ));
       if (meta.length > 0 && cachedNoteList && cacheCoversAccessibleNotes && cachedNotesAreSafe) {
-        notes = notesForCache(cachedNoteList, cacheScope)
-          .filter((note) => accessibleNoteIds.has(note.id));
-      } else if (accessibleNoteMetadata.length > 0) {
-        const fullNotes = await fetchAllPages('notes', NOTE_COLUMNS, {
-          applyQuery: (q) => q
-            .eq('is_published', true)
-            .in('id', accessibleNoteMetadata.map((note) => note.id))
-            .order('id', { ascending: true })
-        });
-        if (!canCommit()) return null;
-        notes = notesForCache(fullNotes.map(mapNoteRow), cacheScope)
-          .filter((note) => accessibleNoteIds.has(note.id));
+        notes = mergeNoteMetadata(noteMetadata, cachedNoteList, paidScope);
+      } else {
+        let fullNotes = [];
+        if (accessibleNoteMetadata.length > 0) {
+          fullNotes = await fetchAllPages('notes', NOTE_COLUMNS, {
+            applyQuery: (q) => q
+              .eq('is_published', true)
+              .in('id', accessibleNoteMetadata.map((note) => note.id))
+              .order('created_at', { ascending: true })
+              .order('id', { ascending: true })
+          }).catch(() => []);
+          if (!canCommit()) return null;
+        }
+        notes = mergeNoteMetadata(noteMetadata, fullNotes.map(mapNoteRow), paidScope);
         if (cacheScope && canCommit()) {
-          await setCachedNotes(signature, notes, cacheScope, writeGeneration, canCommit);
+          // Offline caches contain free documents plus paid metadata only.
+          const cacheableNotes = notes.map((note) => (
+            explicitlyFreeOfflineRow(note) ? note : noteMetadataOnly(note)
+          ));
+          await setCachedNotes(signature, cacheableNotes, cacheScope, writeGeneration, canCommit);
         }
       }
       if (!canCommit()) return null;
-      notes = notesForCache(notes, cacheScope);
 
       const payload = {
         tests,
@@ -600,8 +677,14 @@ const dbService = {
         catalogSource: 'supabase'
       };
       if (cacheScope && canCommit()) {
-        this.writeCatalogCache(payload, cacheScope);
-        await setCatalogManifest(payload, cacheScope, writeGeneration, canCommit);
+        // Never persist a Pass-only document in the offline catalog either.
+        const cachePayload = {
+          ...payload,
+          tests: tests.map(metadataOnlyTest),
+          notes: notesForOfflineCache(notes),
+        };
+        this.writeCatalogCache(cachePayload, cacheScope);
+        await setCatalogManifest(cachePayload, cacheScope, writeGeneration, canCommit);
       }
       if (!canCommit()) return null;
       return { ...payload, fromCache: false, cloudLive: true };
@@ -613,12 +696,13 @@ const dbService = {
         : null) || cachedFallback;
       if (!canCommit()) return null;
       if (stale && Array.isArray(stale.tests) && stale.tests.length > 0) {
-        // A stale unlocked manifest may predate Pass expiry. Never return its
-        // paid note bodies or any embedded question payload offline.
+        // A stale unlocked manifest may predate Pass expiry or a free -> paid
+        // row change. Never return document bodies or embedded question payloads
+        // from that unverified offline fallback.
         return {
           ...stale,
           tests: stale.tests.map(metadataOnlyTest),
-          notes: notesForOfflineCache(stale.notes),
+          notes: notesForOfflineFallback(stale.notes),
           fromCache: true,
           cloudLive: true,
         };

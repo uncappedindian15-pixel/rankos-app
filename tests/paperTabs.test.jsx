@@ -1,10 +1,29 @@
 import { afterEach, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { LazyMotion, domMax } from 'framer-motion';
 import { EXAMS } from '../src/core/exams.js';
 import { ExamWorkspace } from '../src/features/study/ExamWorkspace.jsx';
 
 afterEach(cleanup);
+
+it('Study pillar rail stays scrollable below desktop with intact tab labels', () => {
+  render(
+    <LazyMotion features={domMax}>
+      <ExamWorkspace exam={EXAMS.find((e) => e.id === 'afcat')} tests={[]} notes={[]} decks={[]} />
+    </LazyMotion>,
+  );
+  const rail = screen.getByRole('tablist', { name: 'Study pillars' });
+  expect(rail.className).toContain('overflow-x-auto');
+  expect(rail.className).toContain('lg:grid-cols-5');
+  expect(rail.className).not.toMatch(/(?:^| )sm:grid(?: |$)/);
+  expect(within(rail).getAllByRole('tab')).toHaveLength(5);
+  for (const tab of within(rail).getAllByRole('tab')) {
+    expect(tab.textContent).toMatch(/\(\d+\)$/);
+    expect(tab.className).toContain('whitespace-nowrap');
+  }
+  fireEvent.click(screen.getByRole('tab', { name: 'Notes (0)' }));
+  expect(screen.getByText(/Chapter-wise Short Notes|Coming soon/i)).toBeTruthy();
+});
 
 it('CDS paper tabs keep tests that carry a subject', () => {
   const mock = (id, subject) => ({ id, exam_id: 'upsc-cds', subject, category: 'Mock', mock_type: 'full', title: id, questions: [] });

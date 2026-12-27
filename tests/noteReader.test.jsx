@@ -48,11 +48,11 @@ describe('short note reader', () => {
 
 describe('short notes list', () => {
   const note = (id, subject, chapter, slug, is_free) => ({ ...sampleNote, id, exam_id: 'icg-cgcat', subject, chapter, title: chapter, chapter_slug: slug, is_free, is_published: true });
-  const open = (props) => render(
+  const open = ({ noteRows, ...props } = {}) => render(
     <LazyMotion features={domMax}>
       <ExamWorkspace
         exam={EXAMS.find((e) => e.id === 'icg-cgcat')} tests={[]} innerTab="notes" {...props}
-        notes={[
+        notes={noteRows || [
           note('n4', 'General Knowledge', 'Defence, Wars & Coast Guard', 'defence-wars-and-coast-guard', false),
           note('n2', 'Reasoning & Numerical Ability', 'Percentage, Profit-Loss & Expenditure', 'percentage-profit-loss-and-expenditure', false),
           note('n1', 'English', 'Idioms & Phrases', 'idioms-and-phrases', true),
@@ -61,11 +61,25 @@ describe('short notes list', () => {
     </LazyMotion>,
   );
 
-  it('follows the syllabus order and shows the chapter number', () => {
+  it('keeps subjects in registry order and shows the chapter number', () => {
     open();
     const cards = screen.getAllByRole('button').map((b) => b.textContent).filter((x) => /concepts/.test(x));
     expect(cards.map((x) => x.replace(/^\d+/, '').slice(0, 7))).toEqual(['Idioms ', 'Percent', 'Defence']);
     expect(cards[0]).toMatch(/^05.*FREE/);
+  });
+
+  it('uses created_at/id row order within a subject and gates a locked deep link', () => {
+    const noteRows = [
+      { ...note('n-b', 'English', 'Cloze Test', 'cloze-test', false), created_at: '2026-01-02T00:00:00Z' },
+      { ...note('n-a', 'English', 'Reading Comprehension', 'reading-comprehension', true), created_at: '2026-01-01T00:00:00Z' },
+      { ...note('n-c', 'English', 'Idioms & Phrases', 'idioms-phrases', false), created_at: '2026-01-03T00:00:00Z' },
+    ];
+    open({ noteRows, activeNoteId: 'n-b' });
+    const cards = screen.getAllByRole('button').map((b) => b.textContent).filter((x) => /concepts/.test(x));
+    expect(cards[0]).toMatch(/Reading Comprehension/);
+    expect(cards[1]).toMatch(/Cloze Test/);
+    expect(cards[2]).toMatch(/Idioms & Phrases/);
+    expect(screen.queryByText('What the exam asks')).toBeNull();
   });
 });
 

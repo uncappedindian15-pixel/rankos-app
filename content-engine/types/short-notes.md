@@ -105,8 +105,8 @@ Every text is `{ "en": "...", "hi": "..." }`; symbol-only text may be a plain st
   "chapter_slug": "light", "checked_on": "2026-12-24", "sources": "https://... https://..."
 }
 ```
-`slug` = `icg-cgcat-<chapter-slug>-notes`; `chapter` and `title` = registry name; `is_free` = true only for chapters 1-5
-(the app promises "First 5 chapters FREE"); `is_published` = false: the owner publishes.
+`slug` = `icg-cgcat-<chapter-slug>-notes`; `chapter` and `title` = registry name; new rows start `is_free = false`, with access assigned only by the reviewed first-five-row rule
+(the app promises "First 5 published rows per subject FREE"); `is_published` = false: the owner publishes.
 
 ## Weak and strong (the same point)
 Weak: "Refraction is a very important phenomenon. When light travels from one medium to another it bends. There are many examples."

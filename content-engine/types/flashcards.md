@@ -77,7 +77,7 @@ Deck total: 25 cards, English 1,500–5,200 characters.
 | `subject` | the chapter's section from `docs/PROGRESS.md` |
 | `category` | `formula` (maths, numerical, physics formulas) · `vocab` (English) · `gk` (everything else) |
 | `cards_json` | the 25 expanded cards |
-| `is_free` | `true` only for chapters 1-5, else `false` |
+| `is_free` | `false` on creation; assign only through the reviewed first-five-row access rule |
 | `is_published` | **`false`** — the column default is `true` |
 
 Then `sql/verify-cards.sql` until `problems` is null, then `node content-engine/next.mjs --mark-cards <slug> draft 25 <covered>/<total> <answered>/<total>`.

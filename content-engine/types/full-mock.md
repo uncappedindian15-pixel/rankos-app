@@ -56,4 +56,4 @@ Before writing a section, read what is already used: the stems of its chapters i
 Question object as in `chapter-set.md` plus `chapter` (slug); ids `icg-mock<n>-q001` … `q100`; `subject` = exact section name (the app builds the
 section tabs from it). English section: Hindi copies the English. Other sections: question and options in normal Hindi. Solutions: core section 4.
 Test row: title `ICG CGCAT Full Mock <n>`, slug `icg-cgcat-full-mock-<n>`, category `Mock`, content_type `mock_full`, 120 minutes, +4 / −1,
-`is_free` true only for Mock 1, `is_published` false. The owner confirms before anything is published.
+`is_free` false on creation; assign free access only through a separately reviewed explicit designation. `is_published` false. The owner confirms before anything is published.
