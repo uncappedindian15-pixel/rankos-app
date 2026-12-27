@@ -214,3 +214,5 @@ Targeted screening 58/58: final eight (HCF, Physics, Chemistry, Biology, Current
 GK targeted follow-up: Science S2 5/8 PIB 2249537 and Apr 7 PFBR brief; Organisations S2 18 unfccc.int/cop31/ifp. CA S2 v6: clarified 13 scope (PIB 1899042), 17 scattering (Nobel Raman facts), 20 category vs historical priority (previous UNDP check). Two stems and three bilingual solution blocks, readback 120 fields passed parity/length/key checks. Remaining sports and launch details not closed.
 
 Sports S2 Q14/17 bilingual details refocused on award lists (PIB 2089557, 2089654, 2300762); v6 readback 4 edits, 40 details length/key presence passed. S1 Q10 five titles corroborated (Olympics.com 2025 final), shared title detail pending. ISRO Mission_GSLVF17 confirms planned pad only. Other sports supporting checks remain.
+
+Source follow-up: CA S1 Q19 v7 actual launch pad confirmed by PTI/Hindustan Times 101788474551546. Sports S1 Q19 v5 PIB 2218640/2265094; S2 Q9 v7 ICC Oct 1 fixture release and Nov 2 ticket report. Six bilingual detail fields revised; readback 120 details length/key presence passed. Other sports items pending.
