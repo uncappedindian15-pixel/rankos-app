@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { m, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence, useDragControls } from 'framer-motion';
 import { X, CheckCircle2, Sparkles, Target, ShieldAlert, Check } from 'lucide-react';
 import { ULTRA_SPRINGS } from './motion.jsx';
 import { playTick, playChime } from './sound.js';
@@ -82,6 +82,7 @@ export function UltraAvatarShowcaseModal({
   CharacterAvatarComponent
 }) {
   const [previewId, setPreviewId] = useState(currentAvatarId);
+  const dragControls = useDragControls();
 
   useEffect(() => {
     if (open) setPreviewId(currentAvatarId || 'sky_fox');
@@ -106,13 +107,18 @@ export function UltraAvatarShowcaseModal({
             exit={{ opacity: 0, y: 90, scale: 0.98 }}
             transition={ULTRA_SPRINGS.fluid}
             drag="y"
+            dragListener={false}
+            dragControls={dragControls}
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={{ top: 0.04, bottom: 0.45 }}
             onDragEnd={(_, info) => {
               if (info.offset.y > 90 || info.velocity.y > 420) onClose();
             }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg max-h-[90vh] sm:max-h-[88vh] rounded-t-[28px] sm:rounded-[28px] overflow-hidden flex flex-col border"
+            onPointerDown={(event) => {
+              if (event.pointerType === 'mouse') dragControls.start(event);
+            }}
+            className="w-full max-w-lg max-h-[90dvh] sm:max-h-[88dvh] rounded-t-[28px] sm:rounded-[28px] overflow-hidden flex flex-col border"
             style={{
               backgroundColor: isDark ? '#0B0E15' : '#FFFFFF',
               borderColor: isDark ? 'rgba(230,190,115,0.32)' : 'rgba(11,18,33,0.14)',
@@ -121,7 +127,12 @@ export function UltraAvatarShowcaseModal({
             }}
           >
             {/* Mobile Native Bottom-Sheet Grab Handle */}
-            <div className="sm:hidden flex justify-center pt-2.5 pb-1 bg-[#05070D] shrink-0 cursor-grab active:cursor-grabbing">
+            <div
+              className="sm:hidden flex justify-center pt-2.5 pb-1 bg-[#05070D] shrink-0 cursor-grab active:cursor-grabbing touch-none"
+              onPointerDown={(event) => {
+                if (event.pointerType !== 'mouse') dragControls.start(event);
+              }}
+            >
               <span className="w-10 h-1 rounded-full bg-white/25" />
             </div>
 
@@ -186,7 +197,7 @@ export function UltraAvatarShowcaseModal({
             </div>
 
             {/* 10 Large Collector Portrait Cards */}
-            <div className="overflow-y-auto p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-3 gap-3">
               {avatars.map((av) => {
                 const selected = previewId === av.id;
                 const equipped = currentAvatarId === av.id;
@@ -263,6 +274,8 @@ export function UltraAvatarShowcaseModal({
 // 3. CRYSTAL TARGET EXAM PICKER MODAL
 // ================================================================
 export function UltraTargetExamModal({ open, exams = [], targetExamId, isDark, onSelect, onClose }) {
+  const dragControls = useDragControls();
+
   return (
     <AnimatePresence>
       {open && (
@@ -280,13 +293,18 @@ export function UltraTargetExamModal({ open, exams = [], targetExamId, isDark, o
             exit={{ opacity: 0, y: 80, scale: 0.98 }}
             transition={ULTRA_SPRINGS.fluid}
             drag="y"
+            dragListener={false}
+            dragControls={dragControls}
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={{ top: 0.04, bottom: 0.45 }}
             onDragEnd={(_, info) => {
               if (info.offset.y > 85 || info.velocity.y > 400) onClose();
             }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md max-h-[86vh] sm:max-h-[82vh] rounded-t-[28px] sm:rounded-[26px] border flex flex-col overflow-hidden"
+            onPointerDown={(event) => {
+              if (event.pointerType === 'mouse') dragControls.start(event);
+            }}
+            className="w-full max-w-md max-h-[90dvh] sm:max-h-[86dvh] rounded-t-[28px] sm:rounded-[26px] border flex flex-col overflow-hidden"
             style={{
               backgroundColor: isDark ? '#0B0E15' : '#FFFFFF',
               borderColor: isDark ? 'rgba(230,190,115,0.30)' : 'rgba(11,18,33,0.14)',
@@ -295,11 +313,16 @@ export function UltraTargetExamModal({ open, exams = [], targetExamId, isDark, o
             }}
           >
             {/* Mobile Native Sheet Grab Handle */}
-            <div className="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0 cursor-grab active:cursor-grabbing">
+            <div
+              className="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0 cursor-grab active:cursor-grabbing touch-none"
+              onPointerDown={(event) => {
+                if (event.pointerType !== 'mouse') dragControls.start(event);
+              }}
+            >
               <span className="w-10 h-1 rounded-full bg-[var(--rk-border-strong)]" />
             </div>
 
-            <div className="px-5 py-3.5 sm:py-4 border-b border-[var(--rk-border)] flex items-center justify-between gap-2">
+            <div className="px-5 py-3.5 sm:py-4 border-b border-[var(--rk-border)] flex items-center justify-between gap-2 shrink-0">
               <div className="flex items-center gap-2.5">
                 <span className="w-8 h-8 rounded-[10px] rk-pill-accent flex items-center justify-center">
                   <Target size={15} />
@@ -314,7 +337,7 @@ export function UltraTargetExamModal({ open, exams = [], targetExamId, isDark, o
               </button>
             </div>
 
-            <div className="overflow-y-auto p-3.5 space-y-2">
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5 space-y-2">
               {exams.filter((e) => e.status === 'LIVE' || e.status === 'BETA').map((exam) => {
                 const selected = exam.id === targetExamId;
                 return (
@@ -381,7 +404,7 @@ export function UltraConfirmModal({ dialog, isDark, onCancel }) {
             exit={{ opacity: 0, scale: 0.95, y: 8 }}
             transition={ULTRA_SPRINGS.fluid}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-[24px] border p-6 space-y-4"
+            className="w-full max-w-sm max-h-[90dvh] overflow-y-auto overscroll-contain rounded-[24px] border p-6 space-y-4"
             style={{
               backgroundColor: isDark ? '#0B0E15' : '#FFFFFF',
               borderColor: dialog.danger
