@@ -22,7 +22,9 @@
 // notch down; purge so no phone keeps the truncated chip.
 // v21-landing-polish: cleaner logged-out landing, theme-aware artwork and
 // compact mobile hierarchy; purge the previous public shell immediately.
-const CACHE_NAME = 'rankvolt-v21-landing-polish';
+// v22-home-install-cta: persistent Home Download App entry; purge shells so
+// installed PWAs can use the new mobile-safe install option immediately.
+const CACHE_NAME = 'rankvolt-v22-home-install-cta';
 const RUNTIME_CACHE_MAX_ITEMS = 250;
 const RUNTIME_CACHE_MAX_BYTES = 5 * 1024 * 1024;
 

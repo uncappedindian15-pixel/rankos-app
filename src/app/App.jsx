@@ -777,7 +777,9 @@ export default function App() {
   const installSheetShownRef = useRef(false);
   const [installBannerDismissed, setInstallBannerDismissed] = useState(() => {
     try {
-      return Number(window.localStorage.getItem('rankvolt_install_dismissed_until_v1') || 0) > Date.now();
+      // Keep this separate from the floating sheet's snooze. Dismissing the
+      // automatic sheet must not remove the persistent Home install option.
+      return Number(window.localStorage.getItem('rankvolt_install_banner_dismissed_until_v1') || 0) > Date.now();
     } catch {
       return false;
     }
@@ -1165,7 +1167,6 @@ export default function App() {
   }, [browserEnv.isInAppBrowser, showToast]);
 
   const canShowInstallSheet = !isInstalledPwa && !browserEnv.isInAppBrowser;
-  const hasNativeInstallPrompt = typeof window !== 'undefined' && Boolean(window.__rankvoltInstallPrompt);
   const isInstallDismissed = useCallback(() => {
     try {
       return Number(window.localStorage.getItem('rankvolt_install_dismissed_until_v1') || 0) > Date.now();
@@ -1181,6 +1182,19 @@ export default function App() {
       // Best effort — the in-memory guard still prevents repeat prompts this session.
     }
     installSheetShownRef.current = true;
+    setInstallSheetOpen(false);
+  }, []);
+
+  const dismissHomeInstallBanner = useCallback(() => {
+    const until = String(Date.now() + 7 * 86400000);
+    try {
+      window.localStorage.setItem('rankvolt_install_banner_dismissed_until_v1', until);
+      // Also snooze the automatic sheet after an explicit Home dismissal.
+      window.localStorage.setItem('rankvolt_install_dismissed_until_v1', until);
+    } catch {
+      // The in-memory state still dismisses the card for this session.
+    }
+    installSheetShownRef.current = true;
     setInstallBannerDismissed(true);
     setInstallSheetOpen(false);
   }, []);
@@ -1191,8 +1205,8 @@ export default function App() {
     setInstallSheetOpen(true);
   }, [canShowInstallSheet, isInstallDismissed]);
 
-  // Surface the floating App Install card automatically on a student's first logged-in session
-  // (non-blocking above the bottom dock; respects 7-day dismiss and standalone PWA mode).
+  // Keep the existing first-login nudge. The Home card is hidden while this
+  // floating sheet is open, so the student never sees two install CTAs at once.
   useEffect(() => {
     if (!appState.user || authChecking || !appState.hasSelectedExam) return undefined;
     if (!canShowInstallSheet || isInstallDismissed() || installSheetShownRef.current) return undefined;
@@ -2623,8 +2637,9 @@ export default function App() {
     }
     setActiveTab('home');
     showToast(`Target exam set to ${picked ? picked.name : examId}`, 'success');
-    // Right after first-login exam selection, surface the floating Install App prompt cleanly
-    if (canShowInstallSheet) {
+    // Right after first-login exam selection, surface the floating Install App prompt cleanly.
+    // The persistent Home card stays hidden until this sheet is closed.
+    if (canShowInstallSheet && !installBannerDismissed) {
       try { window.localStorage.removeItem('rankvolt_install_dismissed_until_v1'); } catch {}
       installSheetShownRef.current = false;
       window.setTimeout(() => requestInstallSheet(true), 550);
@@ -3380,9 +3395,9 @@ export default function App() {
                 unfinishedTest={resumeCandidate}
                 onResumeUnfinished={resumeUnfinishedTest}
                 onDiscardUnfinished={discardActiveRecovery}
-                showInstallBanner={hasNativeInstallPrompt && !isInstalledPwa && !installBannerDismissed}
+                showInstallBanner={canShowInstallSheet && !installBannerDismissed && !installSheetOpen}
                 onInstallApp={handleInstallApp}
-                onDismissInstallBanner={dismissInstallSheet}
+                onDismissInstallBanner={dismissHomeInstallBanner}
                 helpers={{
                   getLocalDateKey,
                   isSubjectWisePyq,
