@@ -3,7 +3,7 @@ import { m, AnimatePresence } from 'framer-motion';
 import {
   Play, ChevronRight, ArrowRight, Layers, FileText, BookOpen, Brain,
   Zap, Trophy, Flame, AlertTriangle, CheckCircle2, Circle, Sparkles,
-  Award, ShieldCheck, Clock, SlidersHorizontal, Plus, X
+  Award, ShieldCheck, Clock, SlidersHorizontal, Plus, X, Download
 } from 'lucide-react';
 import { getExamById } from '../../core/exams.js';
 import { isFreeTest } from '../../core/testAccess.js';
@@ -159,6 +159,9 @@ export function MissionCockpit({
   unfinishedTest,
   onResumeUnfinished,
   onDiscardUnfinished,
+  showInstallBanner = false,
+  onInstallApp,
+  onDismissInstallBanner,
 }) {
   const [newTargetText, setNewTargetText] = useState('');
   // Paid students see their live Pass + exact expiry right on the Home header.
@@ -389,6 +392,48 @@ export function MissionCockpit({
           </m.div>
         )}
       </AnimatePresence>
+
+      {/* Persistent install entry: one clear CTA on every screen size instead of
+          a second floating popup competing with the dashboard. */}
+      {showInstallBanner && onInstallApp && (
+        <m.section
+          variants={BENTO_ITEM}
+          aria-label="Install RankVolt app"
+          className="rk-surface p-3 sm:p-4 border-[var(--rk-accent-border)]"
+        >
+          <div className="flex items-start gap-2.5">
+            <span className="w-10 h-10 rounded-[12px] rk-pill-accent flex items-center justify-center shrink-0">
+              <Download size={18} aria-hidden="true" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[13px] font-extrabold text-[var(--rk-ink)]">
+                Download RankVolt App
+              </p>
+              <p className="text-[12px] font-medium text-[var(--rk-muted)] mt-0.5">
+                Install on your Home Screen for quick access to mocks and notes.
+              </p>
+              <button
+                type="button"
+                onClick={() => { playChime(); onInstallApp(); }}
+                className="rk-btn-primary mt-2.5 w-full sm:w-auto min-h-[44px] px-4 text-[12px] font-bold inline-flex items-center justify-center gap-1.5"
+              >
+                <Download size={14} aria-hidden="true" />
+                Install App
+              </button>
+            </div>
+            {onDismissInstallBanner && (
+              <button
+                type="button"
+                onClick={onDismissInstallBanner}
+                aria-label="Dismiss app install option"
+                className="w-11 h-11 -my-2 -mr-2 rounded-full flex items-center justify-center shrink-0 text-[var(--rk-muted)] hover:text-[var(--rk-ink)]"
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        </m.section>
+      )}
 
       {/* Unfinished CBT Session Resume Pill */}
       {unfinishedTest && (
