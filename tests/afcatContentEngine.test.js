@@ -47,7 +47,7 @@ test('AFCAT workflow stays inside AFCAT and holds no question content', () => {
   const script = read('content-engine/afcat-next.mjs');
   assert.deepEqual(script.match(/writeFileSync\([^,]+/g), ['writeFileSync(root + TRACKER']);
   assert.match(script, /const TRACKER = 'docs\/AFCAT-PROGRESS\.md';/);
-  for (const f of ['status', 'insert', 'verify', 'publish']) {
+  for (const f of ['status', 'insert', 'verify', 'publish', 'audit']) {
     const sql = read(`${FOLDER}/sql/${f}.sql`);
     assert.match(sql, /'afcat'/, f);
     assert.doesNotMatch(sql, /icg/i, f);
@@ -64,4 +64,12 @@ test('AFCAT shows 4 sets and the English-only notice; other exams keep their own
   assert.equal(SYLLABUS_SUMMARY['icg-cgcat'].setsPerChapter, 2);
   for (const id of ['aai-je-atc', 'upsc-cds', 'upsc-nda']) assert.equal(SYLLABUS_SUMMARY[id].setsPerChapter, undefined);
   assert.match(ENGLISH_ONLY_PAPER_NOTE.afcat, /AFCAT paper is in English only/);
+});
+
+test('AFCAT publication checks actual payload size, not just the catalog count', () => {
+  const update = read(`${FOLDER}/sql/publish.sql`).split('UPDATE public.tests')[1];
+  assert.match(update, /total_questions > 0/);
+  assert.match(update, /content_type <> 'block' OR total_questions = 20/);
+  assert.match(update, /content_type <> 'mock_full' OR total_questions = 100/);
+  assert.match(update, /p.test_id=tests.id\s+AND jsonb_array_length\(p.questions_json\)=tests.total_questions/);
 });

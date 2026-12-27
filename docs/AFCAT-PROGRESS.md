@@ -12,19 +12,19 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
 | 1 | Indian Polity & Constitution | indian-polity-constitution | live | live | - | - | live | - |
-| 2 | Indian Geography | indian-geography | live | live | - | - | live | - |
-| 3 | Indian History | indian-history | live | live | - | - | live | - |
+| 2 | Indian Geography | indian-geography | live | live | live | live | live | - |
+| 3 | Indian History | indian-history | live | live | live | live | live | - |
 | 4 | Indian Economy | indian-economy | live | live | - | - | live | - |
 | 5 | Physics in Everyday Life | physics-in-everyday-life | live | live | - | - | live | - |
-| 6 | Chemistry in Daily Life | chemistry-in-daily-life | - | - | - | - | live | - |
+| 6 | Chemistry in Daily Life | chemistry-in-daily-life | live | live | - | - | live | - |
 | 7 | Biology & Environment | biology-environment | live | live | - | - | live | - |
-| 8 | Current Affairs | current-affairs | live | live | - | - | live | - |
+| 8 | Current Affairs | current-affairs | live | live | live | live | live | - |
 | 9 | Defence Knowledge | defence-knowledge | live | live | live | live | live | - |
 | 10 | Sports, Awards & Books | sports-awards-books | live | live | live | live | live | - |
 | 11 | Static GK | static-gk | live | live | - | - | live | - |
 | 12 | Science & Technology | science-technology | live | live | - | - | live | - |
 | 13 | Art & Culture | art-and-culture | live | live | - | - | live | - |
-| 14 | National & International Organisations | national-and-international-organisations | live | live | - | - | live | - |
+| 14 | National & International Organisations | national-and-international-organisations | live | live | live | live | live | - |
 
 ## Verbal Ability in English
 
@@ -32,15 +32,15 @@ ICG has its own tracker; nothing from AFCAT goes there.
 |---|---|---|---|---|---|---|---|---|
 | 15 | Grammar & Sentence Correction | grammar-sentence-correction | live | live | live | live | live | - |
 | 16 | Vocabulary: Synonyms & Antonyms | vocabulary-synonyms-antonyms | live | live | live | live | live | - |
-| 17 | Idioms & Phrases | idioms-phrases | live | live | - | - | live | - |
-| 18 | Para Jumbles | para-jumbles | live | live | - | - | live | - |
+| 17 | Idioms & Phrases | idioms-phrases | live | live | live | live | live | - |
+| 18 | Para Jumbles | para-jumbles | live | live | live | live | live | - |
 | 19 | Reading Comprehension | reading-comprehension | live | live | live | live | live | - |
 | 20 | Cloze Test | cloze-test | live | live | live | live | live | - |
 | 21 | One-Word Substitution | one-word-substitution | live | live | live | live | live | - |
-| 22 | Spelling & Common Errors | spelling-common-errors | - | - | - | - | - | - |
-| 23 | Narration & Voice | narration-voice | - | - | - | - | - | - |
+| 22 | Spelling & Common Errors | spelling-common-errors | live | live | - | - | live | - |
+| 23 | Narration & Voice | narration-voice | live | live | - | - | live | - |
 | 24 | Sentence Completion | sentence-completion | live | live | live | live | live | - |
-| 25 | Verbal Analogy | verbal-analogy | live | live | - | - | live | - |
+| 25 | Verbal Analogy | verbal-analogy | live | live | live | live | live | - |
 | 26 | Sentence Improvement & Transformation | sentence-improvement-and-transformation | live | live | - | - | live | - |
 | 27 | Homonyms & Confused Words | homonyms-and-confused-words | live | live | - | - | live | - |
 
@@ -50,22 +50,22 @@ ICG has its own tracker; nothing from AFCAT goes there.
 |---|---|---|---|---|---|---|---|---|
 | 28 | Number System & Simplification | number-system-simplification | live | live | - | - | live | - |
 | 29 | Percentage, Profit & Loss | percentage-profit-loss | live | live | live | live | live | - |
-| 30 | Ratio, Age & Averages | ratio-age-averages | live | live | - | - | live | - |
+| 30 | Ratio, Age & Averages | ratio-age-averages | live | live | live | live | live | - |
 | 31 | Time, Speed, Distance & Work | time-speed-distance-work | live | live | live | live | live | - |
-| 32 | Algebra & Equations | algebra-equations | - | - | - | - | live | - |
+| 32 | Algebra & Equations | algebra-equations | live | live | - | - | live | - |
 | 33 | Simple & Compound Interest | simple-compound-interest | live | live | - | - | live | - |
-| 34 | Mensuration | mensuration | live | live | - | - | live | - |
-| 35 | Data Interpretation | data-interpretation | - | - | - | - | - | - |
+| 34 | Mensuration | mensuration | live | live | live | live | live | - |
+| 35 | Data Interpretation | data-interpretation | live | live | - | - | live | - |
 | 36 | Analogy & Classification | analogy-classification | live | live | live | live | live | - |
 | 37 | Coding-Decoding & Blood Relations | coding-decoding-blood-relations | live | live | live | live | live | - |
-| 38 | Number & Letter Series | number-letter-series | - | - | - | - | live | - |
-| 39 | Puzzles & Seating Arrangement | puzzles-seating-arrangement | - | - | - | - | live | - |
-| 40 | HCF, LCM, Decimals & Roots | hcf-lcm-decimals-and-roots | live | live | - | - | live | - |
-| 41 | Mixture & Alligation | mixture-and-alligation | live | live | - | - | live | - |
+| 38 | Number & Letter Series | number-letter-series | live | live | - | - | live | - |
+| 39 | Puzzles & Seating Arrangement | puzzles-seating-arrangement | live | live | - | - | live | - |
+| 40 | HCF, LCM, Decimals & Roots | hcf-lcm-decimals-and-roots | live | live | live | live | live | - |
+| 41 | Mixture & Alligation | mixture-and-alligation | live | live | live | live | live | - |
 | 42 | Probability & Statistics | probability-and-statistics | live | live | - | - | live | - |
 | 43 | Heights & Distances | heights-and-distances | live | live | - | - | live | - |
-| 44 | Direction Sense & Order-Ranking | direction-sense-and-order-ranking | live | live | live | draft | live | - |
-| 45 | Syllogism & Venn Diagrams | syllogism-and-venn-diagrams | live | live | - | - | live | - |
+| 44 | Direction Sense & Order-Ranking | direction-sense-and-order-ranking | live | live | live | live | live | - |
+| 45 | Syllogism & Venn Diagrams | syllogism-and-venn-diagrams | live | live | live | live | live | - |
 | 46 | Clocks & Calendars | clocks-and-calendars | live | live | - | - | live | - |
 
 ## Military Aptitude Test
@@ -73,17 +73,17 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
 | 47 | Odd One Out | odd-one-out | live | live | - | - | live | - |
-| 48 | Analogy & Discrimination | analogy-discrimination | - | - | - | - | live | - |
-| 49 | Spatial Ability | spatial-ability | - | - | - | - | - | - |
+| 48 | Analogy & Discrimination | analogy-discrimination | live | live | - | - | live | - |
+| 49 | Spatial Ability | spatial-ability | live | live | - | - | live | - |
 | 50 | Visual Reasoning | visual-reasoning | live | live | - | - | live | - |
-| 51 | Statement & Assumption | statement-assumption | - | - | - | - | - | - |
-| 52 | Embedded & Hidden Figures | embedded-and-hidden-figures | - | - | - | - | live | - |
-| 53 | Figure Series & Pattern Completion | figure-series-and-pattern-completion | live | live | - | - | live | - |
-| 54 | Mirror & Water Images | mirror-and-water-images | - | - | - | - | - | - |
-| 55 | Paper Folding & Cutting | paper-folding-and-cutting | - | - | - | - | - | - |
+| 51 | Statement & Assumption | statement-assumption | live | live | - | - | live | - |
+| 52 | Embedded & Hidden Figures | embedded-and-hidden-figures | live | live | - | - | live | - |
+| 53 | Figure Series & Pattern Completion | figure-series-and-pattern-completion | live | live | live | live | live | - |
+| 54 | Mirror & Water Images | mirror-and-water-images | live | live | - | - | live | - |
+| 55 | Paper Folding & Cutting | paper-folding-and-cutting | live | live | - | - | live | - |
 | 56 | Rotated Figures, Cubes & Dice | rotated-figures-cubes-and-dice | live | live | - | - | live | - |
 | 57 | Dot Situation | dot-situation | live | live | - | - | live | - |
-| 58 | Figure Counting | figure-counting | - | - | - | - | - | - |
+| 58 | Figure Counting | figure-counting | live | live | - | - | live | - |
 
 ## Mocks and pattern papers
 
