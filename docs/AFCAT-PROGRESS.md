@@ -58,7 +58,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 35 | Data Interpretation | data-interpretation | live | live | live | live | - | live |
 | 36 | Analogy & Classification | analogy-classification | live | live | live | live | live | live |
 | 37 | Coding-Decoding & Blood Relations | coding-decoding-blood-relations | live | live | live | live | live | live |
-| 38 | Number & Letter Series | number-letter-series | live | live | - | - | live | live |
+| 38 | Number & Letter Series | number-letter-series | live | live | live | live | live | live |
 | 39 | Puzzles & Seating Arrangement | puzzles-seating-arrangement | live | live | live | live | live | live |
 | 40 | HCF, LCM, Decimals & Roots | hcf-lcm-decimals-and-roots | live | live | live | live | live | live |
 | 41 | Mixture & Alligation | mixture-and-alligation | live | live | live | live | live | live |
@@ -428,4 +428,5 @@ Chapter `physics-in-everyday-life` (General Awareness, blueprint order 42, tier 
 - Number System Set 3 (`682b2855-…`, live in DB): whole-payload md5 `d46c9ddb…` matches the recorded value. Per-item md5 not repeated; no per-item reference file in the workspace.
 - Tracker: Narration S3-4, Statement S3-4 and DI S3-4 marked draft. Deferred Sets 3-4 now: live 76, draft 22, remaining 18 of 116.
 - Published by owner decision ("all text drafts"), each guarded by payload md5: Narration S3-4, Statement S3-4, Data Interpretation S3-4, Row 22 Spelling S3-4 (8 sets, `is_published = true`). Tracker marked live. Deferred Sets 3-4 now: live 82, draft 16, remaining 18 of 116.
+- Tracker sync (docs only): Number & Letter Series Sets 3-4 were already published in the DB but unmarked here; marked live to match the DB. Every non-figure AFCAT chapter now has Sets 3-4 in the DB. Only the 8 figure-based chapters (16 sets) are still missing; they are skipped by owner decision. Deferred Sets 3-4 now: live 84, draft 16, remaining 16 of 116 (all figure-based).
 - Not started: figure-based rows (Analogy & Discrimination and other figure rows in the 49-57 range). No figure generator is committed.
