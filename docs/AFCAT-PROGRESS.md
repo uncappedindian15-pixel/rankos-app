@@ -38,7 +38,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 20 | Cloze Test | cloze-test | live | live | live | live | live | live |
 | 21 | One-Word Substitution | one-word-substitution | live | live | live | live | live | live |
 | 22 | Spelling & Common Errors | spelling-common-errors | live | live | draft | draft | - | live |
-| 23 | Narration & Voice | narration-voice | live | live | draft | draft | - | live |
+| 23 | Narration & Voice | narration-voice | live | live | live | live | - | live |
 | 24 | Sentence Completion | sentence-completion | live | live | live | live | live | live |
 | 25 | Verbal Analogy | verbal-analogy | live | live | live | live | live | live |
 | 26 | Sentence Improvement & Transformation | sentence-improvement-and-transformation | live | live | draft | draft | live | live |
@@ -55,7 +55,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 32 | Algebra & Equations | algebra-equations | live | live | draft | draft | live | live |
 | 33 | Simple & Compound Interest | simple-compound-interest | live | live | live | live | live | live |
 | 34 | Mensuration | mensuration | live | live | live | live | live | live |
-| 35 | Data Interpretation | data-interpretation | live | live | draft | draft | - | live |
+| 35 | Data Interpretation | data-interpretation | live | live | live | live | - | live |
 | 36 | Analogy & Classification | analogy-classification | live | live | live | live | live | live |
 | 37 | Coding-Decoding & Blood Relations | coding-decoding-blood-relations | live | live | live | live | live | live |
 | 38 | Number & Letter Series | number-letter-series | live | live | - | - | live | live |
@@ -76,7 +76,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 48 | Analogy & Discrimination | analogy-discrimination | live | live | - | - | live | live |
 | 49 | Spatial Ability | spatial-ability | live | live | - | - | - | live |
 | 50 | Visual Reasoning | visual-reasoning | live | live | live | live | live | live |
-| 51 | Statement & Assumption | statement-assumption | live | live | draft | draft | - | live |
+| 51 | Statement & Assumption | statement-assumption | live | live | live | live | - | live |
 | 52 | Embedded & Hidden Figures | embedded-and-hidden-figures | live | live | - | - | live | live |
 | 53 | Figure Series & Pattern Completion | figure-series-and-pattern-completion | live | live | live | live | live | live |
 | 54 | Mirror & Water Images | mirror-and-water-images | live | live | - | - | - | live |
@@ -427,4 +427,5 @@ Chapter `physics-in-everyday-life` (General Awareness, blueprint order 42, tier 
 - Row 22 Spelling Set 3 (`478e2ad2-…`): validator clean after the q14 fix (7/10/3, problems null, Hindi equals English). Hindi ord 1-10 read done.
 - Number System Set 3 (`682b2855-…`, live in DB): whole-payload md5 `d46c9ddb…` matches the recorded value. Per-item md5 not repeated; no per-item reference file in the workspace.
 - Tracker: Narration S3-4, Statement S3-4 and DI S3-4 marked draft. Deferred Sets 3-4 now: live 76, draft 22, remaining 18 of 116.
+- Published by owner decision ("all text drafts"), each guarded by payload md5: Narration S3-4, Statement S3-4, Data Interpretation S3-4, Row 22 Spelling S3-4 (8 sets, `is_published = true`). Tracker marked live. Deferred Sets 3-4 now: live 82, draft 16, remaining 18 of 116.
 - Not started: figure-based rows (Analogy & Discrimination and other figure rows in the 49-57 range). No figure generator is committed.
