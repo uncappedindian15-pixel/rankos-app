@@ -81,7 +81,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 53 | Figure Series & Pattern Completion | figure-series-and-pattern-completion | live | live | live | live | live | live |
 | 54 | Mirror & Water Images | mirror-and-water-images | live | live | draft | draft | live | live |
 | 55 | Paper Folding & Cutting | paper-folding-and-cutting | live | live | draft | draft | live | live |
-| 56 | Rotated Figures, Cubes & Dice | rotated-figures-cubes-and-dice | live | live | - | - | live | live |
+| 56 | Rotated Figures, Cubes & Dice | rotated-figures-cubes-and-dice | live | live | draft | - | live | live |
 | 57 | Dot Situation | dot-situation | live | live | draft | draft | live | live |
 | 58 | Figure Counting | figure-counting | live | live | draft | draft | live | live |
 
@@ -210,3 +210,6 @@ ICG has its own tracker; nothing from AFCAT goes there.
 - 2026-12-28: Embedded & Hidden Figures Set 4 created as a hidden draft (20 questions, is_published = false,
   code-verified segment containment on the 3x3 grid, verify problems = null). Publish only after the owner
   confirms the exact list. Deferred Sets 3-4 now: 100 live, 10 draft, 6 remaining.
+- 2026-12-28: Rotated Figures, Cubes & Dice Set 3 created as a hidden draft (20 questions, is_published = false,
+  generator-verified cube folding / dice views / rotations, verify problems = null, bad_script/bad_svg 0/0).
+  Publish only after the owner confirms the exact list. Deferred Sets 3-4 now: 100 live, 11 draft, 5 remaining.
