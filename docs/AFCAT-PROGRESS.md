@@ -11,89 +11,92 @@ ICG has its own tracker; nothing from AFCAT goes there.
 
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Indian Polity & Constitution | indian-polity-constitution | live | live | - | - | live | - |
-| 2 | Indian Geography | indian-geography | live | live | live | live | live | - |
-| 3 | Indian History | indian-history | live | live | live | live | live | - |
-| 4 | Indian Economy | indian-economy | live | live | - | - | live | - |
-| 5 | Physics in Everyday Life | physics-in-everyday-life | live | live | - | - | live | - |
-| 6 | Chemistry in Daily Life | chemistry-in-daily-life | live | live | - | - | live | - |
-| 7 | Biology & Environment | biology-environment | live | live | - | - | live | - |
-| 8 | Current Affairs | current-affairs | live | live | live | live | live | - |
-| 9 | Defence Knowledge | defence-knowledge | live | live | live | live | live | - |
-| 10 | Sports, Awards & Books | sports-awards-books | live | live | live | live | live | - |
-| 11 | Static GK | static-gk | live | live | - | - | live | - |
-| 12 | Science & Technology | science-technology | live | live | - | - | live | - |
-| 13 | Art & Culture | art-and-culture | live | live | - | - | live | - |
-| 14 | National & International Organisations | national-and-international-organisations | live | live | live | live | live | - |
+| 1 | Indian Polity & Constitution | indian-polity-constitution | live | live | live | live | live | live |
+| 2 | Indian Geography | indian-geography | live | live | live | live | live | live |
+| 3 | Indian History | indian-history | live | live | live | live | live | live |
+| 4 | Indian Economy | indian-economy | live | live | live | live | live | live |
+| 5 | Physics in Everyday Life | physics-in-everyday-life | live | live | live | live | live | live |
+| 6 | Chemistry in Daily Life | chemistry-in-daily-life | live | live | live | live | live | live |
+| 7 | Biology & Environment | biology-environment | live | live | live | live | live | live |
+| 8 | Current Affairs | current-affairs | live | live | live | live | live | live |
+| 9 | Defence Knowledge | defence-knowledge | live | live | live | live | live | live |
+| 10 | Sports, Awards & Books | sports-awards-books | live | live | live | live | live | live |
+| 11 | Static GK | static-gk | live | live | live | live | live | live |
+| 12 | Science & Technology | science-technology | live | live | live | live | live | live |
+| 13 | Art & Culture | art-and-culture | live | live | live | live | live | live |
+| 14 | National & International Organisations | national-and-international-organisations | live | live | live | live | live | live |
 
 ## Verbal Ability in English
 
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
-| 15 | Grammar & Sentence Correction | grammar-sentence-correction | live | live | live | live | live | - |
-| 16 | Vocabulary: Synonyms & Antonyms | vocabulary-synonyms-antonyms | live | live | live | live | live | - |
-| 17 | Idioms & Phrases | idioms-phrases | live | live | live | live | live | - |
-| 18 | Para Jumbles | para-jumbles | live | live | live | live | live | - |
-| 19 | Reading Comprehension | reading-comprehension | live | live | live | live | live | - |
-| 20 | Cloze Test | cloze-test | live | live | live | live | live | - |
-| 21 | One-Word Substitution | one-word-substitution | live | live | live | live | live | - |
-| 22 | Spelling & Common Errors | spelling-common-errors | live | live | - | - | live | - |
-| 23 | Narration & Voice | narration-voice | live | live | - | - | live | - |
-| 24 | Sentence Completion | sentence-completion | live | live | live | live | live | - |
-| 25 | Verbal Analogy | verbal-analogy | live | live | live | live | live | - |
-| 26 | Sentence Improvement & Transformation | sentence-improvement-and-transformation | live | live | - | - | live | - |
-| 27 | Homonyms & Confused Words | homonyms-and-confused-words | live | live | - | - | live | - |
+| 15 | Grammar & Sentence Correction | grammar-sentence-correction | live | live | live | live | live | live |
+| 16 | Vocabulary: Synonyms & Antonyms | vocabulary-synonyms-antonyms | live | live | live | live | live | live |
+| 17 | Idioms & Phrases | idioms-phrases | live | live | live | live | live | live |
+| 18 | Para Jumbles | para-jumbles | live | live | live | live | live | live |
+| 19 | Reading Comprehension | reading-comprehension | live | live | live | live | live | live |
+| 20 | Cloze Test | cloze-test | live | live | live | live | live | live |
+| 21 | One-Word Substitution | one-word-substitution | live | live | live | live | live | live |
+| 22 | Spelling & Common Errors | spelling-common-errors | live | live | live | live | live | live |
+| 23 | Narration & Voice | narration-voice | live | live | live | live | live | live |
+| 24 | Sentence Completion | sentence-completion | live | live | live | live | live | live |
+| 25 | Verbal Analogy | verbal-analogy | live | live | live | live | live | live |
+| 26 | Sentence Improvement & Transformation | sentence-improvement-and-transformation | live | live | live | live | live | live |
+| 27 | Homonyms & Confused Words | homonyms-and-confused-words | live | live | live | live | live | live |
 
 ## Numerical Ability & Reasoning
 
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
-| 28 | Number System & Simplification | number-system-simplification | live | live | - | - | live | - |
-| 29 | Percentage, Profit & Loss | percentage-profit-loss | live | live | live | live | live | - |
-| 30 | Ratio, Age & Averages | ratio-age-averages | live | live | live | live | live | - |
-| 31 | Time, Speed, Distance & Work | time-speed-distance-work | live | live | live | live | live | - |
-| 32 | Algebra & Equations | algebra-equations | live | live | - | - | live | - |
-| 33 | Simple & Compound Interest | simple-compound-interest | live | live | - | - | live | - |
-| 34 | Mensuration | mensuration | live | live | live | live | live | - |
-| 35 | Data Interpretation | data-interpretation | live | live | - | - | live | - |
-| 36 | Analogy & Classification | analogy-classification | live | live | live | live | live | - |
-| 37 | Coding-Decoding & Blood Relations | coding-decoding-blood-relations | live | live | live | live | live | - |
-| 38 | Number & Letter Series | number-letter-series | live | live | - | - | live | - |
-| 39 | Puzzles & Seating Arrangement | puzzles-seating-arrangement | live | live | - | - | live | - |
-| 40 | HCF, LCM, Decimals & Roots | hcf-lcm-decimals-and-roots | live | live | live | live | live | - |
-| 41 | Mixture & Alligation | mixture-and-alligation | live | live | live | live | live | - |
-| 42 | Probability & Statistics | probability-and-statistics | live | live | - | - | live | - |
-| 43 | Heights & Distances | heights-and-distances | live | live | - | - | live | - |
-| 44 | Direction Sense & Order-Ranking | direction-sense-and-order-ranking | live | live | live | live | live | - |
-| 45 | Syllogism & Venn Diagrams | syllogism-and-venn-diagrams | live | live | live | live | live | - |
-| 46 | Clocks & Calendars | clocks-and-calendars | live | live | - | - | live | - |
+| 28 | Number System & Simplification | number-system-simplification | live | live | live | live | live | live |
+| 29 | Percentage, Profit & Loss | percentage-profit-loss | live | live | live | live | live | live |
+| 30 | Ratio, Age & Averages | ratio-age-averages | live | live | live | live | live | live |
+| 31 | Time, Speed, Distance & Work | time-speed-distance-work | live | live | live | live | live | live |
+| 32 | Algebra & Equations | algebra-equations | live | live | live | live | live | live |
+| 33 | Simple & Compound Interest | simple-compound-interest | live | live | live | live | live | live |
+| 34 | Mensuration | mensuration | live | live | live | live | live | live |
+| 35 | Data Interpretation | data-interpretation | live | live | live | live | live | live |
+| 36 | Analogy & Classification | analogy-classification | live | live | live | live | live | live |
+| 37 | Coding-Decoding & Blood Relations | coding-decoding-blood-relations | live | live | live | live | live | live |
+| 38 | Number & Letter Series | number-letter-series | live | live | live | live | live | live |
+| 39 | Puzzles & Seating Arrangement | puzzles-seating-arrangement | live | live | live | live | live | live |
+| 40 | HCF, LCM, Decimals & Roots | hcf-lcm-decimals-and-roots | live | live | live | live | live | live |
+| 41 | Mixture & Alligation | mixture-and-alligation | live | live | live | live | live | live |
+| 42 | Probability & Statistics | probability-and-statistics | live | live | live | live | live | live |
+| 43 | Heights & Distances | heights-and-distances | live | live | live | live | live | live |
+| 44 | Direction Sense & Order-Ranking | direction-sense-and-order-ranking | live | live | live | live | live | live |
+| 45 | Syllogism & Venn Diagrams | syllogism-and-venn-diagrams | live | live | live | live | live | live |
+| 46 | Clocks & Calendars | clocks-and-calendars | live | live | live | live | live | live |
 
 ## Military Aptitude Test
 
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
-| 47 | Odd One Out | odd-one-out | live | live | - | - | live | - |
-| 48 | Analogy & Discrimination | analogy-discrimination | live | live | - | - | live | - |
-| 49 | Spatial Ability | spatial-ability | live | live | - | - | live | - |
-| 50 | Visual Reasoning | visual-reasoning | live | live | - | - | live | - |
-| 51 | Statement & Assumption | statement-assumption | live | live | - | - | live | - |
-| 52 | Embedded & Hidden Figures | embedded-and-hidden-figures | live | live | - | - | live | - |
-| 53 | Figure Series & Pattern Completion | figure-series-and-pattern-completion | live | live | live | live | live | - |
-| 54 | Mirror & Water Images | mirror-and-water-images | live | live | - | - | live | - |
-| 55 | Paper Folding & Cutting | paper-folding-and-cutting | live | live | - | - | live | - |
-| 56 | Rotated Figures, Cubes & Dice | rotated-figures-cubes-and-dice | live | live | - | - | live | - |
-| 57 | Dot Situation | dot-situation | live | live | - | - | live | - |
-| 58 | Figure Counting | figure-counting | live | live | - | - | live | - |
+| 47 | Odd One Out | odd-one-out | live | live | live | live | live | live |
+| 48 | Analogy & Discrimination | analogy-discrimination | live | live | live | live | live | live |
+| 49 | Spatial Ability | spatial-ability | live | live | live | live | live | live |
+| 50 | Visual Reasoning | visual-reasoning | live | live | live | live | live | live |
+| 51 | Statement & Assumption | statement-assumption | live | live | live | live | live | live |
+| 52 | Embedded & Hidden Figures | embedded-and-hidden-figures | live | live | live | live | live | live |
+| 53 | Figure Series & Pattern Completion | figure-series-and-pattern-completion | live | live | live | live | live | live |
+| 54 | Mirror & Water Images | mirror-and-water-images | live | live | live | live | live | live |
+| 55 | Paper Folding & Cutting | paper-folding-and-cutting | live | live | live | live | live | live |
+| 56 | Rotated Figures, Cubes & Dice | rotated-figures-cubes-and-dice | live | live | live | live | live | live |
+| 57 | Dot Situation | dot-situation | live | live | live | live | live | live |
+| 58 | Figure Counting | figure-counting | live | live | live | live | live | live |
 
 ## Mocks and pattern papers
 
 | Item | Status |
 |---|---|
-| Full Mock 1 | - |
-| Full Mock 2 | - |
-| Full Mock 3 | - |
-| Full Mock 4 | - |
-| Full Mock 5 | - |
+| Full Mock 1 | live |
+| Full Mock 2 | live |
+| Full Mock 3 | live |
+| Full Mock 4 | live |
+| Full Mock 5 | live |
+| Full Mock 6 | live |
+| Full Mock 7 | live |
+| Full Mock 8 | live |
 
 ## Log
 
@@ -182,3 +185,50 @@ ICG has its own tracker; nothing from AFCAT goes there.
 - 2026-12-24: Probability & Statistics Set 1 and Set 2 uploaded (20 questions each, chapter 32, tier B, Numerical Ability). Set 1 was inserted as a hidden draft before the owner's answer, and the owner then chose to keep it. Its database state now reads published, so the tracker shows it as live; no publish step was run by the agent. Set 2 is a hidden draft. Verifier `problems = null` for both; stored payloads match the checked copies (canonical md5). The owner also chose to keep the four earlier drafts (Biology Set 1-2, Clocks Set 1-2). Total now: 57 live, 7 draft, 168 of 232 sets remaining. Next: Art & Culture Set 1 (only on the owner's `afcat next`).
 - 2026-12-24: Tracker checked against Supabase (63 published, 1 hidden). Biology & Environment Set 1-2, Science & Technology Set 1-2 and Clocks & Calendars Set 1-2 are published in the database, so they were marked live (they had shown draft). Probability & Statistics Set 2 stays draft. Total now: 63 live, 1 draft, 168 of 232 sets remaining. Next: Art & Culture Set 1 (only on the owner's `afcat next`).
 - 2026-12-25: Audit & reconciliation against Supabase (80 published, 2 hidden). Marked Indian Polity & Constitution, Indian Economy, Art & Culture, Sentence Improvement & Transformation, Homonyms & Confused Words, Heights & Distances, Probability & Statistics, Odd One Out and Physics in Everyday Life Set 1-2 as `live`; marked Number System & Simplification Set 1-2 as `draft`. Fixed 2 explanation math errors in live SI/CI sets (`afcat-simple-compound-interest-s1-q01`: ₹200 → ₹300/yr; `afcat-simple-compound-interest-s2-q18`: removed false "+20% twice = ₹2,00,000" claim, both EN/HI, bumped both sets to v3). Added `content-engine/afcat/sql/verify-mock.sql` for the 5 full mocks. Total now: 80 live, 2 draft, 150 of 232 sets remaining. Next: Rotated Figures, Cubes & Dice Set 1-2 (last Tier B figure sets, then Dot Situation Set 1-2, then Tier A Set 3-4).
+- 2026-12-28: Supabase reconciliation on the owner's "jo baacha hai wo banao" message. Database (exam_id = 'afcat'):
+  Set 1-2: 116 published. Sets 3-4: 100 published, covering every chapter except 8 figure chapters (16 sets missing).
+  Notes 58 published, cards 58 published, full mocks 8 published (1-8). Tracker rows for Sets 3-4 and cards corrected
+  to the database via --mark; mocks section updated to the 8 published mocks found in the database.
+- 2026-12-28: Figure Counting Set 3 and Set 4 created as hidden drafts (20 questions each, is_published = false,
+  code-counted answers, verify problems = null for both). Publish only after the owner confirms the exact list.
+  Deferred Sets 3-4 now: 100 live, 2 draft, 14 remaining (the other 7 figure chapters). No question text in this repo.
+- 2026-12-28: Mirror & Water Images Set 3 and Set 4 created as hidden drafts (20 questions each, is_published = false,
+  code-checked mirror/water transforms and mirror-clock times, verify problems = null for both). Publish only after
+  the owner confirms the exact list. Deferred Sets 3-4 now: 100 live, 4 draft, 12 remaining.
+- 2026-12-28: Paper Folding & Cutting Set 3 and Set 4 created as hidden drafts (20 questions each, is_published = false,
+  code-checked fold mirrors for every hole position, verify problems = null for both). Publish only after the owner
+  confirms the exact list. Deferred Sets 3-4 now: 100 live, 6 draft, 10 remaining.
+- 2026-12-28: Dot Situation Set 3 created as a hidden draft (20 questions, is_published = false,
+  code-verified dot-region uniqueness at 1px sampling, verify problems = 0). Publish only after the owner
+  confirms the exact list. Deferred Sets 3-4 now: 100 live, 7 draft, 9 remaining.
+- 2026-12-28: Dot Situation Set 4 created as a hidden draft (20 questions, is_published = false,
+  code-verified dot-region uniqueness at 1px sampling, verify problems = 0). Publish only after
+  the owner confirms the exact list. Deferred Sets 3-4 now: 100 live, 8 draft, 8 remaining.
+- 2026-12-28: Embedded & Hidden Figures Set 3 created as a hidden draft (20 questions, is_published = false,
+  code-verified segment containment on the 3x3 grid, verify problems = null). Publish only after the owner
+  confirms the exact list. Deferred Sets 3-4 now: 100 live, 9 draft, 7 remaining.
+- 2026-12-28: Embedded & Hidden Figures Set 4 created as a hidden draft (20 questions, is_published = false,
+  code-verified segment containment on the 3x3 grid, verify problems = null). Publish only after the owner
+  confirms the exact list. Deferred Sets 3-4 now: 100 live, 10 draft, 6 remaining.
+- 2026-12-28: Rotated Figures, Cubes & Dice Set 3 created as a hidden draft (20 questions, is_published = false,
+  generator-verified cube folding / dice views / rotations, verify problems = null, bad_script/bad_svg 0/0).
+  Publish only after the owner confirms the exact list. Deferred Sets 3-4 now: 100 live, 11 draft, 5 remaining.
+- 2026-12-28: Rotated Figures, Cubes & Dice Set 4 created as a hidden draft (20 questions, is_published = false,
+  generator-verified cube folding / dice views / rotations, verify problems = null, bad_script/bad_svg 0/0).
+  Publish only after the owner confirms the exact list. Deferred Sets 3-4 now: 100 live, 12 draft, 4 remaining.
+- 2026-12-28: Spatial Ability Set 3 created as a hidden draft (20 questions, is_published = false,
+  generator-verified nets / stack plans / fill pieces / painted cubes, verify problems = null, bad_script/bad_svg 0/0).
+  Publish only after the owner confirms the exact list. Deferred Sets 3-4 now: 100 live, 13 draft, 3 remaining.
+- 2026-12-28: Spatial Ability Set 4 created as a hidden draft (20 questions, is_published = false,
+  generator-verified nets / stack plans / fill pieces / painted cubes, verify problems = null, bad_script/bad_svg 0/0).
+  Publish only after the owner confirms the exact list. Deferred Sets 3-4 now: 100 live, 14 draft, 2 remaining.
+- 2026-12-28: Analogy & Discrimination Set 3 created as a hidden draft (20 questions, is_published = false,
+  generator-verified arrow rotation / shading / crossbar rules with single-mutation distractors, verify problems = null, bad_script/bad_svg 0/0).
+  Publish only after the owner confirms the exact list. Deferred Sets 3-4 now: 100 live, 15 draft, 1 remaining.
+- 2026-12-28: Analogy & Discrimination Set 4 created as a hidden draft (20 questions, is_published = false,
+  generator-verified arrow rotation / shading / crossbar rules with single-mutation distractors, verify problems = null, bad_script/bad_svg 0/0).
+  Publish only after the owner confirms the exact list. Deferred Sets 3-4 now: 100 live, 16 draft, 0 remaining —
+  all 116 chapter block sets (Sets 1-4) are now live or drafted; nothing remains to create.
+- 2026-12-28: All 16 Sets 3-4 drafts published after the owner confirmed the exact list (Figure Counting, Mirror & Water,
+  Paper Folding, Dot Situation, Embedded, Rotated/Dice, Spatial, Analogy — Sets 3 and 4 each, 20 questions each).
+  Deferred Sets 3-4 now: 116 live, 0 draft, 0 remaining. AFCAT tests in DB: 245 published, 0 drafts.
