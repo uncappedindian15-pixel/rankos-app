@@ -77,7 +77,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 49 | Spatial Ability | spatial-ability | live | live | - | - | live | live |
 | 50 | Visual Reasoning | visual-reasoning | live | live | live | live | live | live |
 | 51 | Statement & Assumption | statement-assumption | live | live | live | live | live | live |
-| 52 | Embedded & Hidden Figures | embedded-and-hidden-figures | live | live | draft | - | live | live |
+| 52 | Embedded & Hidden Figures | embedded-and-hidden-figures | live | live | draft | draft | live | live |
 | 53 | Figure Series & Pattern Completion | figure-series-and-pattern-completion | live | live | live | live | live | live |
 | 54 | Mirror & Water Images | mirror-and-water-images | live | live | draft | draft | live | live |
 | 55 | Paper Folding & Cutting | paper-folding-and-cutting | live | live | draft | draft | live | live |
@@ -207,3 +207,6 @@ ICG has its own tracker; nothing from AFCAT goes there.
 - 2026-12-28: Embedded & Hidden Figures Set 3 created as a hidden draft (20 questions, is_published = false,
   code-verified segment containment on the 3x3 grid, verify problems = null). Publish only after the owner
   confirms the exact list. Deferred Sets 3-4 now: 100 live, 9 draft, 7 remaining.
+- 2026-12-28: Embedded & Hidden Figures Set 4 created as a hidden draft (20 questions, is_published = false,
+  code-verified segment containment on the 3x3 grid, verify problems = null). Publish only after the owner
+  confirms the exact list. Deferred Sets 3-4 now: 100 live, 10 draft, 6 remaining.
