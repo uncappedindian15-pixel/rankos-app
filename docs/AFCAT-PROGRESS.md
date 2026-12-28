@@ -82,7 +82,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 54 | Mirror & Water Images | mirror-and-water-images | live | live | draft | draft | live | live |
 | 55 | Paper Folding & Cutting | paper-folding-and-cutting | live | live | draft | draft | live | live |
 | 56 | Rotated Figures, Cubes & Dice | rotated-figures-cubes-and-dice | live | live | - | - | live | live |
-| 57 | Dot Situation | dot-situation | live | live | draft | - | live | live |
+| 57 | Dot Situation | dot-situation | live | live | draft | draft | live | live |
 | 58 | Figure Counting | figure-counting | live | live | draft | draft | live | live |
 
 ## Mocks and pattern papers
@@ -201,3 +201,6 @@ ICG has its own tracker; nothing from AFCAT goes there.
 - 2026-12-28: Dot Situation Set 3 created as a hidden draft (20 questions, is_published = false,
   code-verified dot-region uniqueness at 1px sampling, verify problems = 0). Publish only after the owner
   confirms the exact list. Deferred Sets 3-4 now: 100 live, 7 draft, 9 remaining.
+- 2026-12-28: Dot Situation Set 4 created as a hidden draft (20 questions, is_published = false,
+  code-verified dot-region uniqueness at 1px sampling, verify problems = 0). Publish only after
+  the owner confirms the exact list. Deferred Sets 3-4 now: 100 live, 8 draft, 8 remaining.
