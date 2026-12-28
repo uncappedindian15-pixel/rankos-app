@@ -73,17 +73,17 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
 | 47 | Odd One Out | odd-one-out | live | live | live | live | live | live |
-| 48 | Analogy & Discrimination | analogy-discrimination | live | live | draft | draft | live | live |
-| 49 | Spatial Ability | spatial-ability | live | live | draft | draft | live | live |
+| 48 | Analogy & Discrimination | analogy-discrimination | live | live | live | live | live | live |
+| 49 | Spatial Ability | spatial-ability | live | live | live | live | live | live |
 | 50 | Visual Reasoning | visual-reasoning | live | live | live | live | live | live |
 | 51 | Statement & Assumption | statement-assumption | live | live | live | live | live | live |
-| 52 | Embedded & Hidden Figures | embedded-and-hidden-figures | live | live | draft | draft | live | live |
+| 52 | Embedded & Hidden Figures | embedded-and-hidden-figures | live | live | live | live | live | live |
 | 53 | Figure Series & Pattern Completion | figure-series-and-pattern-completion | live | live | live | live | live | live |
-| 54 | Mirror & Water Images | mirror-and-water-images | live | live | draft | draft | live | live |
-| 55 | Paper Folding & Cutting | paper-folding-and-cutting | live | live | draft | draft | live | live |
-| 56 | Rotated Figures, Cubes & Dice | rotated-figures-cubes-and-dice | live | live | draft | draft | live | live |
-| 57 | Dot Situation | dot-situation | live | live | draft | draft | live | live |
-| 58 | Figure Counting | figure-counting | live | live | draft | draft | live | live |
+| 54 | Mirror & Water Images | mirror-and-water-images | live | live | live | live | live | live |
+| 55 | Paper Folding & Cutting | paper-folding-and-cutting | live | live | live | live | live | live |
+| 56 | Rotated Figures, Cubes & Dice | rotated-figures-cubes-and-dice | live | live | live | live | live | live |
+| 57 | Dot Situation | dot-situation | live | live | live | live | live | live |
+| 58 | Figure Counting | figure-counting | live | live | live | live | live | live |
 
 ## Mocks and pattern papers
 
@@ -229,3 +229,6 @@ ICG has its own tracker; nothing from AFCAT goes there.
   generator-verified arrow rotation / shading / crossbar rules with single-mutation distractors, verify problems = null, bad_script/bad_svg 0/0).
   Publish only after the owner confirms the exact list. Deferred Sets 3-4 now: 100 live, 16 draft, 0 remaining —
   all 116 chapter block sets (Sets 1-4) are now live or drafted; nothing remains to create.
+- 2026-12-28: All 16 Sets 3-4 drafts published after the owner confirmed the exact list (Figure Counting, Mirror & Water,
+  Paper Folding, Dot Situation, Embedded, Rotated/Dice, Spatial, Analogy — Sets 3 and 4 each, 20 questions each).
+  Deferred Sets 3-4 now: 116 live, 0 draft, 0 remaining. AFCAT tests in DB: 245 published, 0 drafts.
