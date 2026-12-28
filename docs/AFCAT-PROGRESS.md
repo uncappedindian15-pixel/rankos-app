@@ -80,7 +80,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | 52 | Embedded & Hidden Figures | embedded-and-hidden-figures | live | live | - | - | live | live |
 | 53 | Figure Series & Pattern Completion | figure-series-and-pattern-completion | live | live | live | live | live | live |
 | 54 | Mirror & Water Images | mirror-and-water-images | live | live | draft | draft | live | live |
-| 55 | Paper Folding & Cutting | paper-folding-and-cutting | live | live | - | - | live | live |
+| 55 | Paper Folding & Cutting | paper-folding-and-cutting | live | live | draft | draft | live | live |
 | 56 | Rotated Figures, Cubes & Dice | rotated-figures-cubes-and-dice | live | live | - | - | live | live |
 | 57 | Dot Situation | dot-situation | live | live | - | - | live | live |
 | 58 | Figure Counting | figure-counting | live | live | draft | draft | live | live |
@@ -195,3 +195,6 @@ ICG has its own tracker; nothing from AFCAT goes there.
 - 2026-12-28: Mirror & Water Images Set 3 and Set 4 created as hidden drafts (20 questions each, is_published = false,
   code-checked mirror/water transforms and mirror-clock times, verify problems = null for both). Publish only after
   the owner confirms the exact list. Deferred Sets 3-4 now: 100 live, 4 draft, 12 remaining.
+- 2026-12-28: Paper Folding & Cutting Set 3 and Set 4 created as hidden drafts (20 questions each, is_published = false,
+  code-checked fold mirrors for every hole position, verify problems = null for both). Publish only after the owner
+  confirms the exact list. Deferred Sets 3-4 now: 100 live, 6 draft, 10 remaining.
