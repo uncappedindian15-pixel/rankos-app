@@ -73,7 +73,7 @@ ICG has its own tracker; nothing from AFCAT goes there.
 | # | Chapter | slug | Set 1 | Set 2 | Set 3 | Set 4 | Notes | Cards |
 |---|---|---|---|---|---|---|---|---|
 | 47 | Odd One Out | odd-one-out | live | live | live | live | live | live |
-| 48 | Analogy & Discrimination | analogy-discrimination | live | live | - | - | live | live |
+| 48 | Analogy & Discrimination | analogy-discrimination | live | live | draft | - | live | live |
 | 49 | Spatial Ability | spatial-ability | live | live | draft | draft | live | live |
 | 50 | Visual Reasoning | visual-reasoning | live | live | live | live | live | live |
 | 51 | Statement & Assumption | statement-assumption | live | live | live | live | live | live |
@@ -222,3 +222,6 @@ ICG has its own tracker; nothing from AFCAT goes there.
 - 2026-12-28: Spatial Ability Set 4 created as a hidden draft (20 questions, is_published = false,
   generator-verified nets / stack plans / fill pieces / painted cubes, verify problems = null, bad_script/bad_svg 0/0).
   Publish only after the owner confirms the exact list. Deferred Sets 3-4 now: 100 live, 14 draft, 2 remaining.
+- 2026-12-28: Analogy & Discrimination Set 3 created as a hidden draft (20 questions, is_published = false,
+  generator-verified arrow rotation / shading / crossbar rules with single-mutation distractors, verify problems = null, bad_script/bad_svg 0/0).
+  Publish only after the owner confirms the exact list. Deferred Sets 3-4 now: 100 live, 15 draft, 1 remaining.
