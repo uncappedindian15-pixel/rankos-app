@@ -26,13 +26,17 @@ import {
 import {
   PARTNER_MIN_PAYOUT_INR,
   formatInr,
-  getPartnerTierInfo,
+  resolvePartnerCommission,
   getPartnerPlanLabel,
   buildPartnerUpiPayLink,
   buildPartnerStatementCsv,
   summarizePartnerPayout,
 } from '../../core/growth.js';
-import { adminGetPartnerDetail, adminSettlePartnerPayout } from '../../data/growthService.js';
+import {
+  adminGetPartnerDetail,
+  adminSettlePartnerPayout,
+  adminUpdatePartnerCommission,
+} from '../../data/growthService.js';
 import { playTick, playSuccess } from '../../shared/sound.js';
 
 function fmtDate(iso) {
@@ -104,6 +108,9 @@ export function PartnerDetailDrawer({
   const [settling, setSettling] = useState(false);
   const [copiedKey, setCopiedKey] = useState(null);
   const [ledgerFilter, setLedgerFilter] = useState('all');
+  const [comm99Input, setComm99Input] = useState('');
+  const [comm249Input, setComm249Input] = useState('');
+  const [savingComm, setSavingComm] = useState(false);
   const closeRef = useRef(null);
 
   const load = useCallback(async () => {
@@ -113,6 +120,16 @@ export function PartnerDetailDrawer({
     const res = await adminGetPartnerDetail(partnerId);
     if (res.ok && res.data?.partner) {
       setData(res.data);
+      setComm99Input(
+        res.data.partner.commission_99 === null || res.data.partner.commission_99 === undefined
+          ? ''
+          : String(res.data.partner.commission_99),
+      );
+      setComm249Input(
+        res.data.partner.commission_249 === null || res.data.partner.commission_249 === undefined
+          ? ''
+          : String(res.data.partner.commission_249),
+      );
     } else {
       setError(res.error || 'Could not load this partner.');
     }
@@ -144,7 +161,38 @@ export function PartnerDetailDrawer({
     [data],
   );
   const payout = useMemo(() => summarizePartnerPayout(stats), [stats]);
-  const tierInfo = useMemo(() => getPartnerTierInfo(stats.total_sales || 0), [stats.total_sales]);
+  const tierInfo = useMemo(
+    () => resolvePartnerCommission(stats.total_sales || 0, partner),
+    [stats.total_sales, partner],
+  );
+
+  const handleSaveCommission = async ({ reset = false } = {}) => {
+    if (!partner || savingComm) return;
+    setSavingComm(true);
+    playTick();
+    try {
+      const res = await adminUpdatePartnerCommission({
+        partnerId: partner.id,
+        commission99: reset ? null : (comm99Input === '' ? null : Number(comm99Input)),
+        commission249: reset ? null : (comm249Input === '' ? null : Number(comm249Input)),
+      });
+      if (res.ok) {
+        playSuccess();
+        showToast?.(
+          reset
+            ? 'Commission reset to automatic tier ladder.'
+            : 'Per-pass commission rates saved!',
+          'success',
+        );
+        await load();
+        onSettled?.();
+      } else {
+        showToast?.(res.error || 'Could not save commission rates.', 'error');
+      }
+    } finally {
+      setSavingComm(false);
+    }
+  };
 
   const filteredConversions = useMemo(() => {
     if (ledgerFilter === 'pending') return conversions.filter((c) => c.payout_status !== 'paid');
@@ -396,9 +444,82 @@ export function PartnerDetailDrawer({
                     </p>
                   )}
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs text-[var(--rk-muted)]">
-                    <span>Rate card: ₹{tierInfo.comm99} per 3M · ₹{tierInfo.comm249} per 1Y</span>
+                    <span>
+                      Rate card: ₹{tierInfo.comm99} per 3M · ₹{tierInfo.comm249} per 1Y
+                      {tierInfo.isCustom ? (
+                        <span className="ml-1.5 text-[var(--rk-gold-ink)] font-extrabold">Custom</span>
+                      ) : (
+                        <span className="ml-1.5">({tierInfo.label})</span>
+                      )}
+                    </span>
                     <span>Discounts: -₹{partner.discount_99} / -₹{partner.discount_249}</span>
                   </div>
+                </div>
+              </section>
+
+              {/* Per-pass custom commission editor */}
+              <section className="rk-surface rounded-2xl p-4 space-y-3" aria-label="Edit commission rates">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="space-y-0.5">
+                    <h3 className="font-display text-sm font-extrabold text-[var(--rk-ink)] inline-flex items-center gap-1.5">
+                      <IndianRupee size={14} className="text-[var(--rk-gold-ink)]" /> Commission per pass
+                    </h3>
+                    <p className="text-xs text-[var(--rk-muted)]">
+                      Blank chhodne par automatic {tierInfo.label} rate lagta hai (₹{tierInfo.defaultComm99} / ₹{tierInfo.defaultComm249}).
+                    </p>
+                  </div>
+                  {tierInfo.isCustom ? (
+                    <span className="rk-pill-gold px-2.5 py-0.5 rounded-full text-xs font-extrabold">
+                      Custom active
+                    </span>
+                  ) : null}
+                </div>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <label className="space-y-1 block">
+                    <span className="text-xs font-extrabold text-[var(--rk-muted)]">3-MONTH PASS (₹99)</span>
+                    <input
+                      type="number"
+                      min="0"
+                      max="99"
+                      value={comm99Input}
+                      onChange={(e) => setComm99Input(e.target.value)}
+                      placeholder={`Auto ₹${tierInfo.defaultComm99}`}
+                      className="rk-input w-full rounded-xl px-3 py-2 text-sm font-mono-num font-bold outline-none"
+                    />
+                  </label>
+                  <label className="space-y-1 block">
+                    <span className="text-xs font-extrabold text-[var(--rk-muted)]">1-YEAR PASS (₹249)</span>
+                    <input
+                      type="number"
+                      min="0"
+                      max="249"
+                      value={comm249Input}
+                      onChange={(e) => setComm249Input(e.target.value)}
+                      placeholder={`Auto ₹${tierInfo.defaultComm249}`}
+                      className="rk-input w-full rounded-xl px-3 py-2 text-sm font-mono-num font-bold outline-none"
+                    />
+                  </label>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={savingComm}
+                    onClick={() => { void handleSaveCommission({ reset: false }); }}
+                    className="rk-btn-primary rk-press min-h-[40px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 disabled:opacity-50"
+                  >
+                    {savingComm ? <Loader2 size={13} className="animate-spin" /> : <CheckCircle2 size={13} />}
+                    <span>Save commission</span>
+                  </button>
+                  {tierInfo.isCustom || comm99Input !== '' || comm249Input !== '' ? (
+                    <button
+                      type="button"
+                      disabled={savingComm}
+                      onClick={() => { void handleSaveCommission({ reset: true }); }}
+                      className="rk-btn-secondary min-h-[40px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 disabled:opacity-50"
+                    >
+                      Reset to auto
+                    </button>
+                  ) : null}
                 </div>
               </section>
 

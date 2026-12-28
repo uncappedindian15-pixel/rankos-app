@@ -4,7 +4,7 @@
  * execute exclusively inside PostgreSQL SECURITY DEFINER RPCs.
  */
 import { getSupabase } from '../lib/supabase.ts';
-import { normalizeGrowthCode } from '../core/growth.js';
+import { normalizeGrowthCode, normalizeCustomCommission } from '../core/growth.js';
 
 function client() {
   try {
@@ -208,6 +208,8 @@ export async function adminUpsertPartner({
   channelUrl = '',
   discount99 = 10,
   discount249 = 20,
+  commission99 = undefined,
+  commission249 = undefined,
   upiId = '',
   isActive = true,
 } = {}) {
@@ -243,9 +245,42 @@ export async function adminUpsertPartner({
     if (cleanUpi && data?.partner_id) {
       await c.from('partners').update({ upi_id: cleanUpi }).eq('id', data.partner_id);
     }
+    if (data?.partner_id && (commission99 !== undefined || commission249 !== undefined)) {
+      await adminUpdatePartnerCommission({
+        partnerId: data.partner_id,
+        commission99,
+        commission249,
+      });
+    }
     return { ok: true, error: null, data };
   } catch (err) {
     return { ok: false, error: err?.message || 'Failed to save partner' };
+  }
+}
+
+/**
+ * Owner-only: set custom per-pass commission amounts for a partner.
+ * Passing null/empty resets that pass back to the automatic tier ladder.
+ */
+export async function adminUpdatePartnerCommission({
+  partnerId,
+  commission99 = null,
+  commission249 = null,
+} = {}) {
+  const c = client();
+  if (!c || !partnerId) return { ok: false, error: 'Unavailable', data: null };
+  const c99 = normalizeCustomCommission(commission99, 99);
+  const c249 = normalizeCustomCommission(commission249, 249);
+  try {
+    const { data, error } = await c.rpc('admin_update_partner_commission', {
+      p_partner_id: partnerId,
+      p_commission_99: c99,
+      p_commission_249: c249,
+    });
+    if (error) return { ok: false, error: error.message, data: null };
+    return { ok: true, error: null, data };
+  } catch (err) {
+    return { ok: false, error: err?.message || 'Could not update commission rates', data: null };
   }
 }
 

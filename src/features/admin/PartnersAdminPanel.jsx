@@ -16,7 +16,7 @@ import {
   adminUpsertPartner,
   adminTogglePartnerActive,
 } from '../../data/growthService.js';
-import { normalizeGrowthCode, getPartnerTierInfo, PARTNER_MIN_PAYOUT_INR } from '../../core/growth.js';
+import { normalizeGrowthCode, resolvePartnerCommission, PARTNER_MIN_PAYOUT_INR } from '../../core/growth.js';
 import { PartnerDetailDrawer } from './PartnerDetailDrawer.jsx';
 import { playTick, playSuccess } from '../../shared/sound.js';
 
@@ -36,6 +36,8 @@ export function PartnersAdminPanel({ showToast }) {
     channelUrl: '',
     discount99: 10,
     discount249: 20,
+    commission99: '',
+    commission249: '',
     upiId: '',
   });
 
@@ -74,6 +76,8 @@ export function PartnersAdminPanel({ showToast }) {
         channelUrl: form.channelUrl.trim(),
         discount99: Number(form.discount99) || 0,
         discount249: Number(form.discount249) || 0,
+        commission99: form.commission99 === '' ? null : Number(form.commission99),
+        commission249: form.commission249 === '' ? null : Number(form.commission249),
         upiId: form.upiId.trim(),
       });
       if (res.ok) {
@@ -89,6 +93,8 @@ export function PartnersAdminPanel({ showToast }) {
           channelUrl: '',
           discount99: 10,
           discount249: 20,
+          commission99: '',
+          commission249: '',
           upiId: '',
         });
         await loadPartners();
@@ -227,7 +233,31 @@ export function PartnersAdminPanel({ showToast }) {
           </label>
         </div>
 
-        <div className="grid sm:grid-cols-2 gap-3 items-end">
+        <div className="grid sm:grid-cols-3 gap-3 items-end">
+          <label className="space-y-1 block">
+            <span className="text-xs font-extrabold text-[var(--rk-muted)]">3M COMMISSION (₹, BLANK = AUTO)</span>
+            <input
+              type="number"
+              min="0"
+              max="99"
+              value={form.commission99}
+              onChange={(e) => setForm((f) => ({ ...f, commission99: e.target.value }))}
+              placeholder="Auto (20 / 25 / 30)"
+              className={`${fieldCls} font-mono-num`}
+            />
+          </label>
+          <label className="space-y-1 block">
+            <span className="text-xs font-extrabold text-[var(--rk-muted)]">1Y COMMISSION (₹, BLANK = AUTO)</span>
+            <input
+              type="number"
+              min="0"
+              max="249"
+              value={form.commission249}
+              onChange={(e) => setForm((f) => ({ ...f, commission249: e.target.value }))}
+              placeholder="Auto (55 / 65 / 80)"
+              className={`${fieldCls} font-mono-num`}
+            />
+          </label>
           <label className="space-y-1 block">
             <span className="text-xs font-extrabold text-[var(--rk-muted)]">INITIAL UPI ID (OPTIONAL)</span>
             <input
@@ -238,6 +268,9 @@ export function PartnersAdminPanel({ showToast }) {
               className={`${fieldCls} font-mono-num`}
             />
           </label>
+        </div>
+
+        <div className="flex justify-end">
           <button
             type="submit"
             disabled={submitting}
@@ -304,7 +337,7 @@ export function PartnersAdminPanel({ showToast }) {
               </thead>
               <tbody>
                 {filtered.map((p) => {
-                  const tier = getPartnerTierInfo(p.total_sales || 0);
+                  const tier = resolvePartnerCommission(p.total_sales || 0, p);
                   return (
                     <tr key={p.id} className="border-b border-[var(--rk-border)] last:border-b-0">
                       <td className="py-3 pr-3">
@@ -327,6 +360,12 @@ export function PartnersAdminPanel({ showToast }) {
                         </span>
                         <p className="text-xs text-[var(--rk-muted)] mt-1">
                           -₹{p.discount_99} / -₹{p.discount_249} · {tier.label.split(' ')[0]}
+                        </p>
+                        <p className="text-xs font-mono-num font-bold text-[var(--rk-ink)] mt-0.5">
+                          Comm ₹{tier.comm99}/₹{tier.comm249}
+                          {tier.isCustom ? (
+                            <span className="ml-1 text-[var(--rk-gold-ink)] font-extrabold">Custom</span>
+                          ) : null}
                         </p>
                       </td>
                       <td className="py-3 px-2 font-mono-num font-bold text-[var(--rk-ink)]">

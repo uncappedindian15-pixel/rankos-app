@@ -66,6 +66,38 @@ export function getPartnerTierInfo(totalSales = 0) {
 }
 
 /**
+ * Parse an optional custom commission override (integer >= 0).
+ * Empty string, null, undefined, or non-finite values return null (use tier default).
+ */
+export function normalizeCustomCommission(raw, max = 249) {
+  if (raw === null || raw === undefined || raw === '') return null;
+  const num = Number(raw);
+  if (!Number.isFinite(num)) return null;
+  return Math.max(0, Math.min(max, Math.round(num)));
+}
+
+/**
+ * Effective commission rates for a partner on both passes.
+ * Custom per-partner overrides (`partner.commission_99` / `partner.commission_249`)
+ * take precedence over the automatic Base / Pro / Elite tier ladder.
+ */
+export function resolvePartnerCommission(totalSales = 0, partner = null) {
+  const tierInfo = getPartnerTierInfo(totalSales);
+  const custom99 = normalizeCustomCommission(partner?.commission_99, 99);
+  const custom249 = normalizeCustomCommission(partner?.commission_249, 249);
+  return {
+    ...tierInfo,
+    defaultComm99: tierInfo.comm99,
+    defaultComm249: tierInfo.comm249,
+    comm99: custom99 !== null ? custom99 : tierInfo.comm99,
+    comm249: custom249 !== null ? custom249 : tierInfo.comm249,
+    isCustom99: custom99 !== null,
+    isCustom249: custom249 !== null,
+    isCustom: custom99 !== null || custom249 !== null,
+  };
+}
+
+/**
  * Anti-abuse referral qualification check on test submission:
  * Triggers ONLY after completing a genuine published Chapter Block (20 Qs)
  * or PYQ paper (or full-length 20+ Q real mock), never on tiny custom drills.

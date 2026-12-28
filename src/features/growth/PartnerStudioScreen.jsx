@@ -32,7 +32,7 @@ import {
 } from 'lucide-react';
 import {
   PARTNER_MIN_PAYOUT_INR,
-  getPartnerTierInfo,
+  resolvePartnerCommission,
   validateUpiId,
   formatInr,
   computePartnerFunnel,
@@ -163,7 +163,10 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
     [data],
   );
 
-  const tierInfo = useMemo(() => getPartnerTierInfo(stats.total_sales || 0), [stats.total_sales]);
+  const tierInfo = useMemo(
+    () => resolvePartnerCommission(stats.total_sales || 0, partner),
+    [stats.total_sales, partner],
+  );
   const funnel = useMemo(() => computePartnerFunnel(stats), [stats]);
 
   const origin = typeof window !== 'undefined'
@@ -613,7 +616,12 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
               </h2>
               <div className="rk-inset rounded-2xl p-3.5 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-extrabold text-[var(--rk-ink)]">Your commission</span>
+                  <span className="text-xs font-extrabold text-[var(--rk-ink)] inline-flex items-center gap-1.5">
+                    Your commission
+                    {tierInfo.isCustom ? (
+                      <span className="rk-pill-gold px-1.5 py-0.5 rounded-full text-[10px] font-extrabold">Custom</span>
+                    ) : null}
+                  </span>
                   <span className="font-mono-num text-xs font-black text-[var(--rk-gold-ink)]">
                     ₹{tierInfo.comm99} / ₹{tierInfo.comm249}
                   </span>
