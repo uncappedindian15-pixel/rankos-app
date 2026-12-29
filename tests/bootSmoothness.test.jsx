@@ -19,6 +19,7 @@ import { UltraBootSplash } from '../src/ultra/BootSplash.jsx';
 import { BOOT_READY_EVENT, signalAppReady } from '../src/app/bootSurface.js';
 import { BENTO_CONTAINER, BENTO_ITEM } from '../src/ultra/motion.jsx';
 import { MissionCockpit } from '../src/features/home/MissionCockpit.jsx';
+import { hasPersistedSessionHint } from '../src/lib/sessionHint.js';
 import { getExamById } from '../src/core/exams.js';
 
 const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
@@ -134,6 +135,48 @@ describe('no false plan state while the Pass is loading', () => {
     renderHome({ hasPass: false, passPending: false });
     expect(screen.getByText('Free plan')).toBeTruthy();
     expect(screen.queryByText(/Checking Pass/)).toBeNull();
+  });
+});
+
+describe('persisted-session hint (no login flash for returning students)', () => {
+  const storageWith = (entries) => ({
+    length: entries.length,
+    key: (i) => entries[i]?.[0] ?? null,
+    getItem: (k) => entries.find(([key]) => key === k)?.[1] ?? null,
+  });
+
+  it('detects the app Supabase session key with a stored value', () => {
+    expect(hasPersistedSessionHint(storageWith([['rankvolt-auth', '{"access_token":"x"}']]))).toBe(true);
+  });
+
+  it('detects Supabase default and chunked session keys', () => {
+    expect(hasPersistedSessionHint(storageWith([['sb-abc123-auth-token', '{}']]))).toBe(true);
+    expect(hasPersistedSessionHint(storageWith([['sb-abc123-auth-token.0', 'chunk']]))).toBe(true);
+  });
+
+  it('ignores unrelated keys and empty/null session values', () => {
+    expect(hasPersistedSessionHint(storageWith([['rankvolt_sound_enabled', 'true']]))).toBe(false);
+    expect(hasPersistedSessionHint(storageWith([['rankvolt-auth', '']]))).toBe(false);
+    expect(hasPersistedSessionHint(storageWith([['rankvolt-auth', 'null']]))).toBe(false);
+    expect(hasPersistedSessionHint(storageWith([]))).toBe(false);
+  });
+
+  it('never throws when storage is blocked', () => {
+    const blocked = {
+      length: 1,
+      key: () => 'rankvolt-auth',
+      getItem: () => { throw new Error('storage unavailable'); },
+    };
+    expect(hasPersistedSessionHint(blocked)).toBe(false);
+  });
+
+  it('reads the real localStorage by default', () => {
+    window.localStorage.clear();
+    expect(hasPersistedSessionHint()).toBe(false);
+    window.localStorage.setItem('rankvolt-auth', '{"user":{"id":"u1"}}');
+    expect(hasPersistedSessionHint()).toBe(true);
+    window.localStorage.removeItem('rankvolt-auth');
+    expect(hasPersistedSessionHint()).toBe(false);
   });
 });
 
