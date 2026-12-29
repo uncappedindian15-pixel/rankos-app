@@ -351,7 +351,7 @@ export function TopBar({
     >
       <div className="max-w-7xl mx-auto px-3 sm:px-5 h-[60px] flex items-center justify-between gap-2">
         {/* Left cluster: Drawer + Brand + Target Exam Switcher */}
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <m.button
             type="button"
             whileTap={{ scale: 0.92 }}
@@ -367,7 +367,7 @@ export function TopBar({
             whileTap={{ scale: 0.97 }}
             onClick={() => { playTick(); onOpenTargetPicker?.(); }}
             aria-label="Active exam. Tap to change."
-            className="min-h-[44px] min-w-[44px] max-w-[140px] sm:max-w-none pl-2 pr-2 sm:pl-1.5 rounded-full border flex items-center gap-1.5 sm:gap-2 transition-all"
+            className="min-h-[44px] min-w-[44px] max-w-[112px] sm:max-w-none pl-2 pr-2 sm:pl-1.5 rounded-full border flex items-center gap-1.5 sm:gap-2 transition-all"
             style={{
               backgroundColor: isDark ? 'rgba(17, 21, 31, 0.92)' : '#FFFFFF',
               borderColor: isDark ? 'rgba(230,190,115,0.32)' : 'rgba(11,18,33,0.12)',
@@ -398,7 +398,7 @@ export function TopBar({
         </div>
 
         {/* Right cluster: PRO Badge + Live XP Gold Pill + Search + Sound + Lang + Theme + Owner Studio + 3D Avatar */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           {passBadge && (
             <m.button
               type="button"
@@ -441,7 +441,7 @@ export function TopBar({
               onClick={() => { playTick(); onOpenSearch(); }}
               aria-label="Search exams, chapters and tools"
               title="Quick search (Ctrl+K)"
-              className="h-11 min-w-[44px] px-2.5 sm:px-3 rounded-full rk-btn-secondary flex items-center justify-center gap-1.5 text-xs font-bold"
+              className="h-11 min-w-[44px] px-2 sm:px-3 rounded-full rk-btn-secondary flex items-center justify-center gap-1.5 text-xs font-bold"
             >
               <Search size={14} />
               <span className="hidden lg:inline text-[var(--rk-type-xs)] text-[var(--rk-muted)]">⌘K</span>

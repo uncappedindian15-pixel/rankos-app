@@ -627,7 +627,7 @@ export function TestEngineScreen({
     <div data-mood="calm" className="rv-cbt-screen h-[100dvh] flex flex-col overflow-hidden bg-[var(--rk-bg-0)] text-[var(--rk-ink)]">
       {/* CALM MODE CBT HEADER (360px-SAFE, ZERO ORNAMENT) */}
       <header className="rv-cbt-header sticky top-0 z-30 shrink-0 bg-[var(--rk-surface-1)] border-b border-[var(--rk-border-strong)]">
-        <div className="max-w-6xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-2">
+        <div className="max-w-6xl mx-auto px-3 sm:px-4 py-2 sm:py-0 min-h-14 sm:h-14 grid grid-cols-[auto_1fr] items-center gap-2 sm:flex sm:justify-between">
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
@@ -641,10 +641,12 @@ export function TestEngineScreen({
           </div>
 
           {/* Dynamic Pressure Timer Pill: Calm Sapphire/Gold -> Gold (<5m) -> Pulse Critical (<60s) */}
-          <ExamClock mode={mode} showStartBrief={showStartBrief} endTimeRef={endTimeRef} />
+          <div className="justify-self-end">
+            <ExamClock mode={mode} showStartBrief={showStartBrief} endTimeRef={endTimeRef} />
+          </div>
 
           {/* Fixed-width EN/HI toggle (zero layout jump) + Palette + Submit */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="col-span-2 flex flex-wrap items-center justify-end gap-1.5 sm:col-span-1 sm:flex-nowrap sm:shrink-0">
             <button
               type="button"
               onClick={() => { playTick(); setLang((l) => (l === 'en' ? 'hi' : 'en')); }}
@@ -660,7 +662,7 @@ export function TestEngineScreen({
               className="lg:hidden rk-btn-secondary min-h-[44px] min-w-[44px] px-2 rounded-rk-sm flex items-center justify-center gap-1 shrink-0"
             >
               <Grid size={15} />
-              <span className="font-mono-num text-[var(--rk-type-xs)] font-bold hidden xs:inline">{currentIndex + 1}/{questions.length}</span>
+              <span className="font-mono-num text-[var(--rk-type-xs)] font-bold hidden min-[400px]:inline">{currentIndex + 1}/{questions.length}</span>
             </button>
             {mode === 'timed' && (
               <button
@@ -784,7 +786,7 @@ export function TestEngineScreen({
                 />
               </div>
 
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex flex-wrap items-center justify-end gap-1.5 max-w-full sm:flex-nowrap sm:justify-start sm:shrink-0">
                 <button
                   type="button"
                   onClick={() => { playTick(); setFontScale((s) => (s === 0.92 ? 1 : s === 1 ? 1.14 : 0.92)); }}
@@ -821,7 +823,7 @@ export function TestEngineScreen({
                   className="rk-btn-secondary min-h-[44px] min-w-[44px] px-2.5 rounded-rk-sm rk-caption font-bold flex items-center gap-1.5"
                 >
                   <Flag size={13} />
-                  <span className="hidden xs:inline">Report</span>
+                  <span className="hidden min-[400px]:inline">Report</span>
                 </button>
               </div>
             </div>
@@ -955,14 +957,14 @@ export function TestEngineScreen({
         style={{ paddingBottom: 'max(8px, env(safe-area-inset-bottom))' }}
       >
         <div className="max-w-6xl mx-auto px-3 sm:px-4 pt-2 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => {
                 playSoftTap();
                 setAnswers((prev) => { const next = { ...prev }; delete next[currentQ.id]; return next; });
               }}
-              className="rk-btn-secondary min-h-[48px] px-3 sm:px-4 rounded-rk-sm rk-caption font-bold"
+              className="rk-btn-secondary min-h-[48px] px-2.5 sm:px-4 rounded-rk-sm rk-caption font-bold"
             >
               Clear
             </button>
@@ -973,7 +975,7 @@ export function TestEngineScreen({
                 setMarked((prev) => ({ ...prev, [currentQ.id]: !prev[currentQ.id] }));
               }}
               aria-pressed={Boolean(marked[currentQ.id])}
-              className={`min-h-[48px] px-3 sm:px-4 rounded-rk-sm rk-caption font-bold flex items-center gap-1.5 border ${
+              className={`min-h-[48px] px-2.5 sm:px-4 rounded-rk-sm rk-caption font-bold flex items-center gap-1 sm:gap-1.5 border ${
                 marked[currentQ.id]
                   ? 'bg-[var(--rk-action-soft)] border-[var(--rk-action)] text-[var(--rk-action-ink)]'
                   : 'rk-btn-secondary'
@@ -984,7 +986,7 @@ export function TestEngineScreen({
             </button>
           </div>
 
-          <div className="flex items-center gap-1.5 flex-1 sm:flex-none justify-end">
+          <div className="flex items-center gap-1 sm:gap-1.5 flex-1 min-w-0 sm:flex-none justify-end">
             <button
               type="button"
               disabled={posInVisible <= 0}
@@ -1000,16 +1002,16 @@ export function TestEngineScreen({
               <button
                 type="button"
                 onClick={handleGoNext}
-                className="rk-btn-primary min-h-[48px] px-4 sm:px-6 rk-body font-bold flex-1 sm:flex-none flex items-center justify-center gap-1 whitespace-nowrap"
+                className="rk-btn-primary min-h-[48px] min-w-0 overflow-hidden px-3 sm:px-6 text-xs sm:text-[15px] sm:leading-[1.56] font-bold flex-1 sm:flex-none flex items-center justify-center gap-1 whitespace-nowrap"
               >
-                <span>{posInVisible >= visibleIndices.length - 1 && nextSectionObj ? 'Next Section' : 'Save & Next'}</span>
-                <ChevronRight size={16} />
+                <span className="truncate">{posInVisible >= visibleIndices.length - 1 && nextSectionObj ? 'Next Section' : 'Save & Next'}</span>
+                <ChevronRight size={16} className="hidden sm:block shrink-0" />
               </button>
             ) : mode === 'timed' || mode === 'practice' || serverBacked ? (
               <button
                 type="button"
                 onClick={requestSubmit}
-                className="rk-btn-primary min-h-[48px] px-5 rk-body font-bold flex-1 sm:flex-none"
+                className="rk-btn-primary min-h-[48px] min-w-0 px-3 sm:px-5 text-xs sm:text-[15px] sm:leading-[1.56] font-bold flex-1 sm:flex-none"
               >
                 {mode === 'timed' ? 'Finish Test' : 'Finish Practice'}
               </button>
@@ -1017,7 +1019,7 @@ export function TestEngineScreen({
               <button
                 type="button"
                 onClick={onExit}
-                className="rk-btn-primary min-h-[48px] px-5 rk-body font-bold flex-1 sm:flex-none"
+                className="rk-btn-primary min-h-[48px] min-w-0 px-3 sm:px-5 text-xs sm:text-[15px] sm:leading-[1.56] font-bold flex-1 sm:flex-none"
               >
                 Done
               </button>

@@ -138,7 +138,7 @@ export function UltraAvatarShowcaseModal({
 
             {/* Sculpted Dark 3D Holographic Collector Foil Stage */}
             <div
-              className="rk-foil-slab rounded-none relative p-5 sm:p-6 flex items-center gap-4 sm:gap-5 border-x-0 border-t-0 border-b shrink-0 overflow-hidden"
+              className="rk-foil-slab rounded-none relative p-4 sm:p-6 pr-14 sm:pr-6 flex items-center gap-3 sm:gap-5 border-x-0 border-t-0 border-b shrink-0 overflow-hidden"
               style={{
                 background: 'linear-gradient(135deg, #0A1328 0%, #101D3D 52%, #070B16 100%)',
                 borderColor: 'rgba(230,190,115,0.34)',
@@ -165,7 +165,7 @@ export function UltraAvatarShowcaseModal({
                     boxShadow: '0 14px 32px -10px rgba(0,0,0,0.8), 0 0 22px -6px rgba(230,190,115,0.45)',
                   }}
                 >
-                  <CharacterAvatarComponent avatarId={activeMeta?.id} size={96} shape="rounded" />
+                  <CharacterAvatarComponent avatarId={activeMeta?.id} size={96} shape="rounded" className="rk-avatar-sheet-preview" />
                 </m.div>
               </div>
 
@@ -190,7 +190,7 @@ export function UltraAvatarShowcaseModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close Avatar Showcase"
-                className="relative z-10 w-11 h-11 rounded-full bg-white/12 hover:bg-white/22 text-white flex items-center justify-center shrink-0 self-start"
+                className="absolute right-3 top-3 sm:static z-10 w-11 h-11 rounded-full bg-white/12 hover:bg-white/22 text-white flex items-center justify-center shrink-0 self-start"
               >
                 <X size={16} />
               </button>
@@ -246,8 +246,8 @@ export function UltraAvatarShowcaseModal({
             </div>
 
             {/* Footer Equip Action */}
-            <div className="px-5 py-3.5 border-t border-[var(--rk-border)] flex items-center justify-between gap-3 shrink-0 bg-[var(--rk-surface-2)]/60">
-              <span className="text-xs font-semibold text-[var(--rk-muted)] truncate">
+            <div className="px-4 py-3 sm:px-5 sm:py-3.5 border-t border-[var(--rk-border)] flex items-center justify-between gap-2 sm:gap-3 shrink-0 bg-[var(--rk-surface-2)]/60">
+              <span className="min-w-0 flex-1 sm:flex-initial text-xs font-semibold text-[var(--rk-muted)] truncate">
                 {previewId === currentAvatarId ? 'Currently equipped' : `Ready to equip ${activeMeta?.name}`}
               </span>
               <m.button
@@ -257,7 +257,7 @@ export function UltraAvatarShowcaseModal({
                   playChime();
                   onSelect(previewId);
                 }}
-                className="rk-btn-primary h-11 px-5 text-xs flex items-center gap-1.5 shrink-0"
+                className="rk-btn-primary min-h-[44px] px-3 sm:px-5 text-xs whitespace-nowrap flex items-center justify-center gap-1.5 shrink-0 max-w-full"
               >
                 <CheckCircle2 size={14} />
                 <span>{previewId === currentAvatarId ? 'Done' : 'Equip Character'}</span>

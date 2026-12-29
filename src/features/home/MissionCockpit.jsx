@@ -908,13 +908,13 @@ export function MissionCockpit({
                 whileTap={{ scale: 0.96 }}
                 onClick={tool.onClick}
                 aria-label={tool.badge ? `${tool.label}, ${tool.badge} due` : tool.label}
-                className="rk-surface relative min-h-[70px] rounded-[14px] px-1.5 py-2 flex flex-col items-center justify-center gap-1 text-center transition-all"
+                className="rk-surface relative min-w-0 min-h-[70px] rounded-[14px] px-1.5 py-2 flex flex-col items-center justify-center gap-1 text-center transition-all"
                 style={{ backgroundColor: `${tool.tone}14`, borderColor: `${tool.tone}33` }}
               >
                 <span className="w-7 h-7 rounded-[10px] flex items-center justify-center shrink-0" style={{ backgroundColor: `${tool.tone}2E`, color: tool.id === 'leaderboard' && isDark ? '#E6BE73' : tool.tone }}>
                   <Icon size={13} />
                 </span>
-                <span className="text-[13px] font-bold text-[var(--rk-ink)] leading-tight">{tool.label}</span>
+                <span className="max-w-full break-words text-[13px] font-bold text-[var(--rk-ink)] leading-tight">{tool.label}</span>
                 {tool.badge ? (
                   <span className="absolute top-2 right-2 min-w-[20px] h-5 px-1 rounded-full bg-[#C4364B] text-white text-[var(--rk-type-xs)] font-black flex items-center justify-center">
                     {tool.badge > 99 ? '99+' : tool.badge}

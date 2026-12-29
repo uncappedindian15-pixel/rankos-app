@@ -219,14 +219,14 @@ export function ProfileScreen({
             }}
           />
 
-          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center gap-5">
+          <div className="relative z-10 flex flex-wrap items-center gap-4 sm:flex-nowrap sm:gap-5">
             <m.button
               type="button"
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.94 }}
               onClick={() => { playTick(); onOpenAvatarPicker?.(); }}
               aria-label="Open 3D avatar showcase"
-              className="self-start sm:self-center shrink-0 relative group"
+              className="self-center shrink-0 relative group mb-2 sm:mb-0"
             >
               <div
                 className="p-1.5 rounded-[26px] border"
@@ -236,10 +236,10 @@ export function ProfileScreen({
                   boxShadow: '0 16px 36px -12px rgba(0,0,0,0.85), 0 0 24px -6px rgba(230,190,115,0.40)',
                 }}
               >
-                <CharacterAvatar avatarId={avatarId} name={displayName} size={94} shape="rounded" />
+                <CharacterAvatar avatarId={avatarId} name={displayName} size={94} shape="rounded" className="rk-profile-avatar" />
               </div>
               <span
-                className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full rk-micro uppercase whitespace-nowrap shadow-md"
+                className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2 sm:px-2.5 py-0.5 rounded-full rk-micro uppercase whitespace-nowrap shadow-md"
                 style={{
                   background: 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)',
                   color: '#07090F',
@@ -249,7 +249,7 @@ export function ProfileScreen({
               </span>
             </m.button>
 
-            <div className="flex-1 min-w-0 space-y-2.5">
+            <div className="flex-1 min-w-[150px] space-y-2.5 sm:min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="px-2.5 py-0.5 rounded-full rk-micro font-mono-num uppercase bg-[#E6BE73]/15 border border-[#E6BE73]/40 text-[#FAEAAC]">
                   {collectorSerial}
@@ -288,7 +288,7 @@ export function ProfileScreen({
             </div>
 
             {/* Right 3 Sculpted KPIs */}
-            <div className="grid grid-cols-3 sm:grid-cols-1 gap-2 sm:w-36 shrink-0">
+            <div className="grid w-full grid-cols-3 sm:grid-cols-1 sm:w-36 gap-2 shrink-0">
               <div className="rounded-[16px] px-3 py-2 bg-white/[0.06] border border-white/10">
                 <p className="rk-micro uppercase text-[#9BA5BA]">Total XP</p>
                 <p className="font-mono-num text-base font-extrabold text-[#FAEAAC]">

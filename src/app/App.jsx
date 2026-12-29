@@ -3753,7 +3753,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => { playTick(); setIsDrawerOpen(false); setShowAvatarPicker(true); }}
-                      className="flex items-center gap-2.5 min-w-0 text-left group flex-1 min-h-[48px]"
+                      className="flex items-center gap-2 sm:gap-2.5 min-w-0 text-left group flex-1 min-h-[44px] py-0.5 sm:min-h-[48px] sm:py-0"
                       title="Switch 3D Officer Character"
                     >
                       <div className="relative shrink-0">
@@ -3762,6 +3762,7 @@ export default function App() {
                           size={46}
                           shape="rounded"
                           fallbackInitial={getUserInitials(appState.user.displayName || appState.user.photoInitial)}
+                          className="rk-drawer-character-avatar"
                         />
                         <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#E6BE73] border-2 border-[#07080D] flex items-center justify-center text-[#090A0D] shadow-sm">
                           <Edit3 size={10} />

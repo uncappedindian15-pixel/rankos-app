@@ -1526,3 +1526,19 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
 .rv-admin-tabs button {
   min-height: var(--rk-tap-min);
 }
+
+/* Mobile character controls stay compact without changing their desktop
+   showcase size. The inline avatar dimensions are intentionally overridden
+   only in this narrow viewport; the surrounding buttons keep 44px targets. */
+@media (max-width: 639px) {
+  .rk-profile-avatar,
+  .rk-avatar-sheet-preview {
+    width: 72px !important;
+    height: 72px !important;
+  }
+
+  .rk-drawer-character-avatar {
+    width: 40px !important;
+    height: 40px !important;
+  }
+}

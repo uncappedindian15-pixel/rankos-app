@@ -234,7 +234,7 @@ export function ReviseSuperHub({
                 value={examFilter}
                 onChange={(e) => setExamFilter(e.target.value)}
                 aria-label="Filter mistakes by exam"
-                className="rk-input min-h-[44px] px-3.5 rk-caption font-bold"
+                className="rk-input min-h-[44px] min-w-0 flex-1 sm:flex-initial max-w-full px-3.5 rk-caption font-bold"
               >
                 <option value="All">All Exams</option>
                 {Array.from(new Set(mistakes.map((m) => m.examId))).map((id) => {
@@ -246,7 +246,7 @@ export function ReviseSuperHub({
                 value={subjectFilter}
                 onChange={(e) => setSubjectFilter(e.target.value)}
                 aria-label="Filter mistakes by subject"
-                className="rk-input min-h-[44px] px-3.5 rk-caption font-bold"
+                className="rk-input min-h-[44px] min-w-0 flex-1 sm:flex-initial max-w-full px-3.5 rk-caption font-bold"
               >
                 {subjects.map((s) => <option key={s} value={s}>Subject: {s}</option>)}
               </select>
@@ -254,7 +254,7 @@ export function ReviseSuperHub({
                 type="button"
                 onClick={() => { playTick(); setVaultLang((l) => (l === 'en' ? 'hi' : 'en')); }}
                 aria-label="Toggle mistake language English or Hindi"
-                className="rk-btn-secondary min-h-[44px] w-[72px] rounded-full rk-caption font-bold"
+                className="rk-btn-secondary min-h-[44px] w-[72px] shrink-0 sm:shrink rounded-full rk-caption font-bold"
               >
                 {vaultLang === 'en' ? 'EN · हिं' : 'हिं · EN'}
               </button>

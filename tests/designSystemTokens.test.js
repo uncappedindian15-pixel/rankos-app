@@ -200,5 +200,5 @@ test('Mission actionable labels use the Home 12/13px ramp and the header cannot 
     assert.match(control, expected, label);
   }
   const shell = await read('src/app/Shell.jsx');
-  assert.match(shell, /min-h-\[44px\] min-w-\[44px\] max-w-\[140px\]/);
+  assert.match(shell, /min-h-\[44px\] min-w-\[44px\] max-w-\[112px\] sm:max-w-none/);
 });

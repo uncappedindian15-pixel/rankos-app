@@ -567,7 +567,7 @@ export function ScorecardScreen({ attempt = {}, test: testProp = null, isDark, c
           <ChevronLeft size={16} />
           <span>Back</span>
         </button>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-1.5 sm:flex-nowrap sm:justify-start sm:gap-2 max-w-full">
           {revealPhase < 3 && (
             <button
               type="button"
