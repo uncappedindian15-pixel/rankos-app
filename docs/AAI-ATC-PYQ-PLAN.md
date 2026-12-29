@@ -95,6 +95,27 @@ Next sections of the same paper: Reasoning 15, Quant 15, then GK 10 (already gat
 Maths 30. Each is opened from the PDF, solved blind, gated with `--section`, then inserted in order with `insert.sql` step 2.
 A section file never enters Git.
 
+### Part B of 14 Jul 2025 Shift 1: the copies are text-incomplete (blocker, 2026-12-29)
+
+Part A is closed at 57 items. Part B cannot be written from either readable copy yet, and nothing is invented:
+
+| Copy | What it gives for Part B |
+|---|---|
+| prepp PDF (`prepp-2025-07-14-s1`, 50 printed pages) | text extraction ends at printed page 15, i.e. the last English item; Physics and Mathematics pages return no text at all |
+| scribd `AAI-JE-ATC-Official-Paper-...-Shift-1` (35 pages) | Physics survives as text; every Mathematics item that carries a formula or figure is printed as an empty stem or empty options (`Q.16`, `Q.17`, `Q.21`) |
+
+Part B items that ARE readable and already solved blind, in print order:
+
+- Physics: Charles' law; Bernoulli with mixed gauge/absolute pressure; air-to-water refraction at 30° (`sin⁻¹(1/3)`); reverse-bias diode `10 V / 2 µA = 5000 kΩ`; terminal voltage `V = ε − Ir`; field inside a conducting shell `E = 0`; dielectric `C' = kC`; single-slit angular width falls as slit width rises; work-energy theorem (kinetic energy); centripetal acceleration `v²/r = 50 m/s²` for 36 km/h on a 2 m track.
+- Mathematics: equilateral triangles are a subset of isosceles triangles; `135°` equals `−225°`; `det(4A) = 4³ × 9 = 576` for a 3×3 matrix.
+
+That is 10 physics and 3 mathematics items — far under the 30 + 30 the paper needs, so Part B is not inserted and the row stays at 57.
+
+Two consequences recorded here so the next session does not re-litigate them:
+
+1. A recreated paper is only writable when a copy carries **both** parts as text. Count the sections in the extraction before writing item one: if Part B returns nothing, stop after Part A instead of landing a half paper.
+2. `sections_meta` keeps the paper's true shape (20/15/12/10/30/30) and the row stays unpublished until Part B is readable. The 57 stored items stay as they are: verified, digest-matched, and safe to append to.
+
 ## 2.1 Two questions the owner asked, answered in the plan
 
 **"Will diagram questions be in our app?"** Yes — the app already has `image_url` on a question and renders it in the CBT

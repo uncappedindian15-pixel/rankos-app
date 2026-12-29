@@ -154,3 +154,11 @@ than a quarter of a real section is not a recreation any more.
 Two classification or symbol-counting items can share a printed instruction word for word while their option sets carry
 all the content. Near-duplicate detection now compares both the stem body and the option set, and only reports a pair
 when both overlap; otherwise every such paper would look self-plagiarised.
+
+### Before writing, check that the copy is text-complete for both parts
+
+A paper PDF can look readable and still lose everything after a page: the 14 Jul 2025 Shift 1 copy returns text up to
+printed page 15 (end of Part A) and nothing for Physics or Mathematics, and a second copy of the same paper prints the
+Mathematics stems as empty lines because the formulas were images. Fetch the PDF, list which section headings come back
+with text, and only then decide how much of the paper is writable. A half paper is not a recreation; it is a section set
+wearing a paper's title.
