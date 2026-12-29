@@ -485,6 +485,10 @@ const dbService = {
   saveLocal(state) {
     try {
       // Never dump the full tests/notes catalog into STORAGE_KEY (quota safety).
+      // The user object is intentionally NOT persisted here either: identity
+      // comes from Supabase's own session (rankvolt-auth). Boot reads that
+      // key via src/lib/sessionHint.js to decide splash-vs-login on the
+      // first frame instead of mistaking a signed-in student for a guest.
       const light = {
         theme: state.theme,
         uiLang: state.uiLang,

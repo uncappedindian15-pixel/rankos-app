@@ -7,6 +7,9 @@
 import { createClient, type AuthSession, type AuthUser, type SupabaseClient } from '@supabase/supabase-js';
 import { resetPostLoginViewportGuard } from '../utils/viewportGuard.js';
 import { logger } from './logger.js';
+import { SUPABASE_SESSION_STORAGE_KEY } from './sessionHint.js';
+
+export { hasPersistedSessionHint } from './sessionHint.js';
 
 // Capture the redirect marker before createClient's detectSessionInUrl can consume
 // OAuth callback parameters. App startup reads this in-memory value after auth settles.
@@ -53,7 +56,7 @@ if (SUPABASE_ENABLED) {
         // Android PWA/Custom Tab redirects so callback tokens don't depend on a
         // PKCE verifier surviving a separate browser storage context.
         flowType: 'implicit',
-        storageKey: 'rankvolt-auth'
+        storageKey: SUPABASE_SESSION_STORAGE_KEY
       }
     });
   } catch (err) {

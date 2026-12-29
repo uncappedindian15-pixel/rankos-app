@@ -214,6 +214,44 @@ describe('logged-out → Google Login only (no guest mode)', () => {
   });
 });
 
+describe('returning student: no login flash while the session resolves', () => {
+  it('holds the boot splash and never paints Login when a persisted Supabase session is still resolving', async () => {
+    // A signed-in student always has Supabase's own session in localStorage.
+    // Our light snapshot never stores the user object, so boot must use this
+    // hint to wait for auth instead of treating the student as logged out.
+    window.localStorage.setItem('rankvolt-auth', JSON.stringify({ access_token: 'stored-token', user: { id: OWNER_PROFILE.id } }));
+    h.loggedIn = true;
+    h.profile = { ...OWNER_PROFILE };
+    let resolveInitialization;
+    h.authInitialization = new Promise((resolve) => { resolveInitialization = resolve; });
+    renderApp();
+
+    // Auth is still pending: splash, NOT the Google login screen.
+    expect(screen.queryByText('Continue with Google')).toBeNull();
+    expect(screen.getByRole('status', { name: 'Loading RankVolt' })).toBeTruthy();
+
+    resolveInitialization({ session: { user: { id: OWNER_PROFILE.id, email: OWNER_EMAIL } }, error: null });
+    await screen.findByText('Hello, Pushpendra', undefined, { timeout: 5000 });
+    expect(screen.queryByText('Continue with Google')).toBeNull();
+    noCrash();
+  });
+
+  it('still shows Login instantly when no persisted session exists', async () => {
+    h.loggedIn = false;
+    h.profile = null;
+    let resolveInitialization;
+    h.authInitialization = new Promise((resolve) => { resolveInitialization = resolve; });
+    renderApp();
+
+    // No session hint + no OAuth callback → genuinely logged out, login now.
+    expect(screen.queryByText('Continue with Google')).not.toBeNull();
+
+    resolveInitialization({ session: null, error: null });
+    await screen.findByText('Continue with Google', undefined, { timeout: 5000 });
+    noCrash();
+  });
+});
+
 describe('Google sign-in failures stay visible and actionable', () => {
   it('shows a callback error after returning from OAuth and removes it from the URL', async () => {
     window.history.replaceState({}, '', '/?error=access_denied&error_description=User%20cancelled');

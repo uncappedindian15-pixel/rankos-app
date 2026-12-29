@@ -42,6 +42,7 @@ import {
   clearStoredReferral,
 } from '../services/attribution.js';
 import { BOOTED_FROM_OAUTH } from '../lib/supabase.ts';
+import { hasPersistedSessionHint } from '../lib/sessionHint.js';
 import { repairPostLoginViewport } from '../utils/viewportGuard.js';
 import { lazyWithRetry } from '../utils/lazyWithRetry.js';
 import { SectionErrorBoundary } from './SectionErrorBoundary.jsx';
@@ -674,6 +675,17 @@ export default function App() {
   // The HTML shell owns the only startup splash; React is guest-first and paints
   // the app immediately instead of mounting a second splash over it.
   const [authChecking, setAuthChecking] = useState(true);
+  // Does Supabase already have a persisted session for this browser? Read
+  // once, synchronously, before auth settles. saveLocal() never stores the
+  // user, so appState.user starts null on every cold start — without this
+  // hint a signed-in student would paint Login for ~1s until Supabase
+  // resolved, then swap to the dashboard. Supabase removes its storage key
+  // on sign-out, so the hint can never outlive the real session.
+  const [hasSessionHint] = useState(() => hasPersistedSessionHint());
+  // BOOTED_FROM_OAUTH was captured before Supabase consumed the callback
+  // params; the URL check alone goes false the moment we strip them, which
+  // could re-open a one-frame login window before onAuthChange lands.
+  const [bootedFromOAuth] = useState(() => BOOTED_FROM_OAUTH);
   const [initialBootDone, setInitialBootDone] = useState(true);
   const initialAuthResolvedRef = useRef(false);
   const authUidRef = useRef(null);
@@ -1290,9 +1302,17 @@ export default function App() {
   const oauthPending = typeof window !== 'undefined' && hasOAuthCallbackParams(window.location);
   const profileGate = Boolean(appState.user) && !hasCachedBootTarget && !profileLoadError && profileReadyUid !== appState.user.uid;
   // Smooth open (25 Dec audit): returning cached students go straight to their
-  // dashboard and logged-out visitors see Login instantly — the splash is only
-  // for the OAuth exchange and first-time profile hydration, never a blanket wait.
-  const identityLoading = oauthPending
+  // dashboard and logged-out visitors see Login instantly — but only once we
+  // actually know which case this is. The light snapshot never stores the
+  // user, so `appState.user` is null on the first frame of EVERY cold start;
+  // treating that as "logged out" painted the Google login screen for ~1s
+  // until Supabase resolved the persisted session and swapped to the
+  // dashboard (the reported login flash). When Supabase's own session key is
+  // present (hasSessionHint) or an OAuth callback is in flight, hold the
+  // splash until authChecking settles — the HTML boot surface and this React
+  // splash are the identical design, so the wait is invisible. With no hint
+  // the visitor is definitely signed out and Login still paints instantly.
+  const identityLoading = (oauthPending || bootedFromOAuth || hasSessionHint)
     ? (authChecking || profileGate)
     : (Boolean(appState.user) ? profileGate : false);
 
@@ -1511,6 +1531,15 @@ export default function App() {
         } catch { /* history may be unavailable in embedded browsers */ }
       }
       resolveInitialAuth();
+      // Supabase initialization settled with NO session: this visitor is
+      // logged out, so the initial auth check is finished. Settle it here
+      // instead of depending solely on the sign-out auth callback (whose
+      // 1.5s timer resolveInitialAuth() just cleared — without this, a
+      // missed/raced callback could leave authChecking true forever
+      // behind the session-hint splash gate). With a session we
+      // deliberately do NOT settle here: onAuthChange runs account
+      // cleanup first, then calls finishInitialBoot().
+      if (!result?.session) finishInitialBoot();
       if (result?.session?.user && !authError && !oauthError) {
         // Session initialization has completed, and the helper independently
         // verifies that Supabase persisted this exact token before navigating.
@@ -1522,22 +1551,29 @@ export default function App() {
     authInitialization.then(finishOAuthCallback, (error) => finishOAuthCallback({ error }));
     bootTimeoutRef.current = window.setTimeout(() => {
       if (!mounted || initialAuthResolvedRef.current) return;
-      if (isOAuthCallback) {
-        // Google OAuth callback (?code= / #access_token=) is being exchanged —
-        // keep the full-screen RankVolt loader up and wait for onAuthChange
-        // instead of flashing a half-hydrated guest shell. Safety valve at 12s.
+      if (isOAuthCallback || hasSessionHint) {
+        // A session plausibly exists — an OAuth callback (?code= /
+        // #access_token=) is being exchanged, or Supabase still holds a
+        // persisted session that has not resolved yet (slow token refresh
+        // on a weak connection). Keep the full-screen RankVolt loader up
+        // and wait for onAuthChange instead of flashing the Login screen
+        // at a signed-in student. Safety valve so a hung refresh can
+        // never trap anyone on the splash forever.
         bootTimeoutRef.current = window.setTimeout(() => {
           if (!mounted || initialAuthResolvedRef.current) return;
           initialAuthResolvedRef.current = true;
           bootTimeoutRef.current = null;
-          setGoogleSignInError('Google sign-in is taking too long. Keep this browser window open and retry; callback data has been preserved.');
+          setGoogleSignInError(isOAuthCallback
+            ? 'Google sign-in is taking too long. Keep this browser window open and retry; callback data has been preserved.'
+            : 'Checking your sign-in is taking too long. Reopen RankVolt, or sign in again if this keeps happening.');
           finishInitialBoot();
-        }, 12000);
+        }, isOAuthCallback ? 12000 : 8000);
         return;
       }
       initialAuthResolvedRef.current = true;
       bootTimeoutRef.current = null;
-      // No session resolved within 1.5s → render root shows the RankVolt login screen.
+      // No OAuth callback and no persisted session → genuinely logged out;
+      // render root shows the RankVolt login screen.
       finishInitialBoot();
     }, 1500);
 
@@ -1729,7 +1765,7 @@ export default function App() {
       }
       unsub();
     };
-  }, [finishInitialBoot, refreshCloudCatalog, showToast, clearAccountCaches, invalidateAuthSession]);
+  }, [finishInitialBoot, refreshCloudCatalog, showToast, clearAccountCaches, invalidateAuthSession, hasSessionHint]);
 
   // Debounced Student Profile Sync to Firestore users/{uid} (only after profile load finishes)
   const profileSyncTimerRef = useRef(null);
