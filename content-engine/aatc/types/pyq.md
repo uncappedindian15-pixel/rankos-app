@@ -28,6 +28,28 @@ Never mix silently: a pattern paper has **no** PYQ tag anywhere, and a recreated
   answer disagrees with a printed tick, our working wins only after a second method and, for facts, a source. If the stem
   cannot be fixed to one answer, leave the item out and list it.
 
+## 2.1 Figures: ours only, in one set
+
+- `image_url` is a real field: one picture per question, under the stem, rendered by the CBT engine, Revise and Scorecard.
+- A **recreated paper carries no image**. The PDF copies show every figure as `[Image: Xn]`, so the original picture cannot
+  be redrawn; those items are dropped and counted. Guessing a figure is worse than dropping an item.
+- Figures we ship are **drawn by us**: `data:image/svg+xml` with a `viewBox`, ≤ 20,000 chars, no `<script>`, no event
+  handler, no external `href`. Draw from a rule (mirror axis, fold line, series step, dice net), render it, look at it, then
+  write the item. That is the `aai-je-atc-figure-reasoning-20` set, labelled pattern — never a PYQ.
+- Options stay text. A question whose options would need pictures (e.g. four candidate figures) is not written: the app
+  shows one picture per question.
+
+## 2.2 GK and dates: three buckets
+
+| Bucket | Example | Where it may go |
+|---|---|---|
+| Static / record fact | Article 368, pH range, Khilafat movement, longest river stretch | everywhere, no date needed |
+| Dated fact, still true | "awarded the Bharat Ratna in 2014", "formed in 1965" | recreated paper and banks, **year inside the stem** |
+| Fact that has changed since the paper | "current CEO", "latest winner", "present strength" | dropped from a recreated paper; in a bank only with the current value and its year, re-checked before the cycle |
+
+The gate warns on `current / latest / present / now / recent / today` in a GK stem with no year. The tracker rule still
+stands: dated GK rows are re-checked in the week before the exam, and every edit raises `version`.
+
 ## 3. Slot discipline (this is what makes it exam-oriented)
 
 `node content-engine/aatc-next.mjs` prints the slot map of the product: every slot has a chapter, taken from the 13-shift

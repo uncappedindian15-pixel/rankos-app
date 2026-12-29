@@ -35,6 +35,18 @@ Working recipes and dead ends. Add a line when you lose time on something new. N
    therefore show fewer than 120 and that is correct.
 5. Hindi in these copies is absent or OCR garbage; the official paper is bilingual, so our Hindi is written fresh, not copied.
 
+## Figures and dated GK (policy, 2026-12-29)
+
+- The app renders one picture per question from `image_url`; the engine, Revise, Scorecard and Admin all call
+  `QuestionFigure`. AFCAT already ships figures this way, so ATC needs no app change.
+- A recreated paper gets **no** image: the copies show figures as `[Image: Xn]`, so a figure item is dropped and counted.
+  The skills are covered by `aai-je-atc-figure-reasoning-20`, where every picture is drawn by us from a rule
+  (`data:image/svg+xml`, `viewBox`, ≤ 20,000 chars, no script, no external href), rendered and looked at before writing.
+- GK: static facts first; a dated fact carries its year in the stem; a fact that changed since the paper is dropped from a
+  recreated paper, never silently updated. Dated GK rows are re-checked in the week before the exam.
+- `image_url` is part of the digest, so a picture change changes the fingerprint. Draw the figure, check the gate, then
+  insert — the same one-way path as text.
+
 ## Slot map
 
 - Slots are a largest-remainder allocation, then interleaved so no chapter runs in a block (a real shift mixes sub-types).
@@ -53,9 +65,16 @@ Working recipes and dead ends. Add a line when you lose time on something new. N
 
 ## The digest recipe (validated)
 
-`check-pyq.mjs` and `aatc/sql/verify.sql` compute the same **digest**: md5 per question of 17 fields joined with `chr(1)`,
-options joined with `chr(2)`, then md5 of the lines joined with a newline. It was proved equal in JS, Python and Postgres on a
-2-question fixture: `06ca48896aa4fd7d13c671e702d8e854`.
+`check-pyq.mjs` and `aatc/sql/verify.sql` compute the same **digest**: md5 per question of 18 fields joined with `chr(1)`,
+options joined with `chr(2)`, then md5 of the lines joined with a newline. `image_url` is the 18th field (appended), so a
+picture change changes the fingerprint.
+
+Proved equal in JS, Python and Postgres twice on 2-question fixtures:
+
+- text only: `06ca48896aa4fd7d13c671e702d8e854`
+- with a `data:image/svg+xml` figure: per-question `a9cf0ccd4895f8f67c5682a3796e796b`,
+  `cf674fddbe2548761bfb758e9872345a`; digest `1c7d353c50fa89a935f9b4302f34ebf5` (re-checked 2026-12-29 after the recipe
+  gained `image_url`; the SQL result matched the JS result exactly, on both the digest and the per-question list).
 
 - **Never compare a whole-payload md5 with the database.** `jsonb` prints keys in its own order, so `md5(questions_json::text)`
   can never equal `JSON.stringify` locally. The field-wise digest is the only thing that matches.

@@ -7,7 +7,8 @@ Writing order and targets: `docs/AAI-ATC-BLUEPRINT.md`. Product rules: `content-
 ICG has its own tracker; AFCAT has its own. Nothing from either ever goes here.
 
 Phase 1, by the owner's instruction: **PYQs first** — 13 recreated papers (1,560 Q) from readable paper copies,
-5 pattern papers (600 Q), 8 section sets (240 Q), 63 chapter banks (1,260 Q) = **3,660 questions**.
+5 pattern papers (600 Q), 9 section sets (260 Q, one of them figures drawn by us), 63 chapter banks (1,260 Q)
+= **3,680 questions**.
 
 Papers: rows 1-13 are true PYQ papers, one per shift from Mar 2021 to Jul 2025, each recreated from a
 question-paper PDF copy that we open and read (`docs/AAI-ATC-PYQ-PLAN.md`). Rows 14-18 are pattern papers
@@ -49,6 +50,7 @@ or broken item is dropped and counted, never replaced.
 | 6 | AAI ATC GK — 10 Question PYQ Set | aai-je-atc-gk-10 | 10 | pattern-based until a source paper is read | - |
 | 7 | AAI ATC Physics — 30 Question PYQ Set | aai-je-atc-physics-30 | 30 | pattern-based until a source paper is read | - |
 | 8 | AAI ATC Mathematics — 30 Question PYQ Set | aai-je-atc-maths-30 | 30 | pattern-based until a source paper is read | - |
+| 9 | AAI ATC Figure Reasoning — 20 Question Set (own figures) | aai-je-atc-figure-reasoning-20 | 20 | Pattern 2025 — figures drawn by us (not a PYQ) | - |
 
 ## Chapter banks (tier A and B)
 
@@ -123,5 +125,7 @@ or broken item is dropped and counted, never replaced.
 - A `draft` row must have passed `check-pyq.mjs` with PROBLEMS empty, and `sql/verify.sql` with `problems` null.
 - A pattern product never claims a PYQ; a sourced product carries the paper's source id on every item.
 - A recreated paper may land short of 120: the dropped items (figure-only or broken) are listed in the handover, and the row shows the real count.
+- A recreated paper carries no figures: the copies show them as placeholders, so the original picture cannot be redrawn. Figures live only in the figure set, drawn by us as inline SVG.
+- A GK item that depends on a date carries its year in the stem; a fact that changed since the paper is dropped, not silently updated.
 - Every row stays `is_published = false` until the owner publishes it from Admin Studio; then, and only then, `live`.
 - Dated GK facts are re-checked in the week before the exam; every edit on a published row raises `version`.

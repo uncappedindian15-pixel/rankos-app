@@ -54,6 +54,15 @@ bad AS (
     WHERE (q->>'pyq_tag') LIKE 'PYQ %' AND coalesce(q->>'source', '') = ''
   UNION ALL SELECT ord, 'source on a pattern tag' FROM s
     WHERE (q->>'pyq_tag') NOT LIKE 'PYQ %' AND coalesce(q->>'source', '') <> ''
+  UNION ALL SELECT ord, 'image_url is not a self-drawn svg' FROM s
+    WHERE coalesce(q->>'image_url', '') <> ''
+      AND (q->>'image_url' !~* '^data:image/svg\+xml[;,]' OR q->>'image_url' !~ '<svg[^>]*viewBox='
+           OR q->>'image_url' ~* '<script|onload=|onerror=|<foreignObject|xlink:href="http')
+  UNION ALL SELECT ord, 'image on a PYQ item' FROM s
+    WHERE (q->>'pyq_tag') LIKE 'PYQ %' AND coalesce(q->>'image_url', '') <> ''
+  UNION ALL SELECT ord, 'figure stem without a picture' FROM s
+    WHERE (q->'question'->>'en') ~* '(mirror image|paper folding|given figure|figure series|shown below|diagram given|given diagram)'
+      AND coalesce(q->>'image_url', '') = ''
 ),
 w AS (
   SELECT slug, ord, q,
@@ -90,7 +99,7 @@ SELECT
        (SELECT string_agg(o, chr(2) ORDER BY k) FROM jsonb_array_elements_text(q->'options'->'hi') WITH ORDINALITY a(o,k)),
        q->'solution'->'short_trick'->>'en', q->'solution'->'short_trick'->>'hi',
        q->'solution'->'detailed'->>'en', q->'solution'->'detailed'->>'hi',
-       q->'solution'->'exam_trap'->>'en', q->'solution'->'exam_trap'->>'hi')) AS fp
+       q->'solution'->'exam_trap'->>'en', q->'solution'->'exam_trap'->>'hi', coalesce(q->>'image_url', ''))) AS fp
      FROM s) z) AS digest,
   (SELECT string_agg('Q' || ord || ' ' || issue, '; ' ORDER BY ord) FROM bad) AS problems,
   (SELECT string_agg('Q' || ord || '~' || replace(slug, 'aai-je-atc-', '') || ' Q' || oord || ' ' || round(jac, 2), '; ' ORDER BY jac DESC)
