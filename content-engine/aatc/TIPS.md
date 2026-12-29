@@ -119,3 +119,18 @@ Proved equal in JS, Python and Postgres twice on 2-question fixtures:
 - `aatc-next.mjs` prints core.md, exam.md, types/pyq.md and every subject prompt. For the task only:
   `node content-engine/aatc-next.mjs | grep -A45 "## TASK"`.
 - The driver writes exactly one file (`docs/AAI-ATC-PROGRESS.md`); a test enforces it.
+
+### A section is big; step 2 appends, so feed it in chunks
+
+`insert.sql` step 2 refuses a half section only when the row count is wrong: it appends `cfg.d` at
+`jsonb_array_length(questions_json) = cfg.off`. Set `off` to the stored length and `n` to the chunk you are sending, and a
+20-item English block with the RC passage repeated five times can go in two halves. The section ids still come out
+`q001…q020`, and `total_questions` still ends at the true count.
+
+### After inserting, digest Postgres itself — and diff per question when it disagrees
+
+A whole-section digest mismatch tells you nothing about *which* item drifted. Print `md5(fp) ORDER BY ord` for the section
+from Postgres, compute the same list from the staged file, and compare: 19 of 20 matched and one line differed, which
+pointed straight at a single re-typed field. One hand-typed Hindi word here had the Urdu `ں` (U+06BA) inside `तरलوں`
+instead of Devanagari `ों` — same length, same look, different bytes. The gate now rejects any Hindi field carrying
+Arabic/Urdu-range characters, so a mixed-script typo cannot ship again.

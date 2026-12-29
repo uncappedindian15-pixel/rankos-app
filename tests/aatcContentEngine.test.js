@@ -231,6 +231,14 @@ test('a recreated paper can be gated one section at a time', () => {
   assert.equal(letters(paper.slug + 'reasoning', 15).length, 15);
 });
 
+test('a Hindi field may not carry a look-alike Urdu letter', () => {
+  const gate = read('content-engine/check-pyq.mjs');
+  // ں U+06BA renders like  ों; one such letter silently passed a hand-typed Hindi sentence, so the gate now names it.
+  assert.match(gate, /const foreignScript = \/\[\\u0600-\\u06FF/);
+  assert.match(gate, /Arabic\/Urdu-script characters/);
+  assert.match(gate, /const hiFields = \[qHi,/);
+});
+
 test('answer letters are balanced and never three in a row', () => {
   for (const product of allProducts) {
     for (const s of product.sections) {

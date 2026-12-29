@@ -35,7 +35,8 @@ bad AS (
     AND (q->'question'->'hi' IS DISTINCT FROM q->'question'->'en' OR q->'options'->'hi' IS DISTINCT FROM q->'options'->'en')
   UNION ALL SELECT ord, 'question not in Hindi' FROM s WHERE section <> 'English' AND (q->'question'->>'hi') !~ '[ऀ-ॿ]'
   UNION ALL SELECT ord, 'an option is not in Hindi' FROM s WHERE section <> 'English'
-    AND EXISTS (SELECT 1 FROM jsonb_array_elements_text(q->'options'->'hi') o WHERE o !~ '[ऀ-ॿ]')
+    AND EXISTS (SELECT 1 FROM generate_subscripts(q->'options'->'hi', 1) AS k(i)
+      WHERE (q->'options'->'hi'->>i) !~ '[ऀ-ॿ]' AND (q->'options'->'hi'->>i) IS DISTINCT FROM (q->'options'->'en'->>i))
   UNION ALL SELECT ord, k || '.' || l || ' empty or long' FROM s,
     (VALUES ('short_trick',180), ('detailed',450), ('exam_trap',220)) cap(k, mx), unnest(array['en','hi']) l
     WHERE coalesce(length(q->'solution'->k->>l), 0) NOT BETWEEN 1 AND mx

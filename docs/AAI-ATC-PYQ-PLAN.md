@@ -67,12 +67,19 @@ Writing order: recreated papers first (they are the real PYQs the owner asked fo
 
 ### Work in progress (no question text in this repo)
 
-| Paper | Section | Items | Gate | Digest of the section file |
-|---|---|---|---|---|
-| 14 Jul 2025, Shift 1 | English | 20 | PROBLEMS none, 2026-12-29 | `b6f1d454637f7020b7218bf0f8fb8a54` |
+| Paper | Section | Items | Gate | Digest of the section file | In Supabase |
+|---|---|---|---|---|---|
+| 14 Jul 2025, Shift 1 | English | 20 | PROBLEMS none, 2026-12-29 | `e4ddf77cae733bea3c7030617fb42e4b` | yes, 20 rows |
+| 14 Jul 2025, Shift 1 | GK | 10 | PROBLEMS none, 2026-12-29 | `3c7640155edebc8002226d74250a52ac` | waits for Reasoning and Quant |
 
-Next sections of the same paper: GK 10, Reasoning 15, Quant 15, Physics 30, Maths 30. Each is opened from the PDF, solved
-blind, gated with `--section`, then inserted in order with `insert.sql` step 2. A section file never enters Git.
+English: 20 items, ids `…-q001`–`…-q020`, letters `CDCDACBADADCBDBCBAAB`, three honest WARNs (Q2/Q16/Q17 right option
+longer, paper wording kept). Inserted in two halves (`off 0 n 10`, then `off 10 n 10`) because a 20-item block with the
+repeated RC passage is a large single statement; step 2 appends at `off = stored length`, so any chunk size works.
+The section was then re-digested from Postgres and equals the file digest, `4ae8e301b4d7760fcdd4cfcebe958ae7`.
+
+Next sections of the same paper: Reasoning 15, Quant 15, then GK 10 (already gated, held back by insert order), Physics 30,
+Maths 30. Each is opened from the PDF, solved blind, gated with `--section`, then inserted in order with `insert.sql` step 2.
+A section file never enters Git.
 
 ## 2.1 Two questions the owner asked, answered in the plan
 

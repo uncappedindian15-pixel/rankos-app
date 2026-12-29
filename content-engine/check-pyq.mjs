@@ -56,6 +56,8 @@ const plan = sectionOnly
   : product.sections.flatMap((s) => Array.from({ length: s.count }, () => s.id));
 const caps = { short_trick: 180, detailed: 450, exam_trap: 220 };
 const devanagari = /[\u0900-\u097F]/;
+// An Arabic/Urdu look-alike inside a Hindi word (they render almost the same) is a typo, not a translation.
+const foreignScript = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
 const hasHindi = (v) => typeof v === 'string' && devanagari.test(v);
 const digits = (s) => (String(s || '').match(/\d+(?:\.\d+)?/g) || []).sort().join(',');
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter((w) => w.length > 2);
@@ -105,7 +107,8 @@ questions.forEach((q, i) => {
 
   const d = q.difficulty;
   if (!['Easy', 'Moderate', 'Hard'].includes(d)) add(where, `difficulty "${d}"`);
-  if (sectionId === 'gk' && !/\b(1[89]|20)\d{2}\b/.test(qEn || '') && /\b(current|latest|present|now|recent|today)\b/i.test(qEn || '')) {
+  const gkEn = String(q.question?.en || '');
+  if (sectionId === 'gk' && !/\b(1[89]|20)\d{2}\b/.test(gkEn) && /\b(current|latest|present|now|recent|today)\b/i.test(gkEn)) {
     warnings.push(`${where}: time-bound claim without a year; put the date in the stem or make it a static fact`);
   }
 
@@ -134,7 +137,15 @@ questions.forEach((q, i) => {
   if (Array.isArray(oEn) && new Set(oEn.map((o) => String(o).trim().toLowerCase())).size !== 4) add(where, 'options.en has a duplicate');
   if (Array.isArray(oHi) && new Set(oHi.map((o) => String(o).trim())).size !== 4) add(where, 'options.hi has a duplicate');
   if (sectionId === 'english' && JSON.stringify(oEn) !== JSON.stringify(oHi)) add(where, 'English section: options.hi must equal options.en');
-  if (sectionId !== 'english' && (oHi || []).some((o) => !hasHindi(o))) add(where, 'an option.hi has no Devanagari');
+  // A letter-cluster or a number is language-neutral: such an option may stay identical. Wording must be Hindi.
+  if (sectionId !== 'english' && (oHi || []).some((o, k) => !hasHindi(o) && o !== (oEn || [])[k])) {
+    add(where, 'an option.hi has no Devanagari and differs from option.en');
+  }
+  const hiFields = [qHi, ...(Array.isArray(oHi) ? oHi : []),
+    ...['short_trick', 'detailed', 'exam_trap'].map((k) => q.solution?.[k]?.hi)];
+  if (hiFields.some((v) => typeof v === 'string' && foreignScript.test(v))) {
+    add(where, 'a Hindi field carries Arabic/Urdu-script characters; write that word in Devanagari');
+  }
   // figure: one self-drawn SVG picture under the stem, nothing copied, nothing external
   const img = q.image_url;
   const figureStem = /(mirror image|paper folding|given figure|figure series|shown below|diagram given|given diagram)/i.test(qEn || '');
