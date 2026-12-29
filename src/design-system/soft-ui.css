@@ -13,9 +13,8 @@
    ================================================================== */
 
 :root {
-  /* Elevation (shadows are paint-only; never animated) */
-  --rk-elev-1: 0 1px 2px rgba(2, 6, 23, 0.16), 0 1px 1px rgba(2, 6, 23, 0.1);
-  --rk-elev-2: 0 8px 24px -10px rgba(2, 6, 23, 0.35);
+  /* Elevation 1/2 stays in index.css so the base theme is not overwritten.
+     Only the additional reward-level shadow is defined here. */
   --rk-elev-3: 0 24px 48px -16px rgba(2, 6, 23, 0.5);
 
   /* Motion: durations + easings (transform/opacity only in components) */
@@ -38,7 +37,7 @@
   --rk-safe-b: env(safe-area-inset-bottom, 0px);
 
   /* Focus ring for keyboard users (opt-in via .rk-focus-ring) */
-  --rk-focus-ring: 0 0 0 2px var(--rk-bg-0), 0 0 0 4px #5b8cff;
+  --rk-focus-ring: 0 0 0 2px var(--rk-bg-0), 0 0 0 4px var(--rk-accent);
 
   /* Minimum touch target */
   --rk-tap-min: 44px;
@@ -157,17 +156,20 @@
   --rk-action: var(--ds-ink);
   --rk-action-hover: #242A36;
   --rk-action-text: #F4F6FA;
-  --rk-action-ink: #F4F6FA;
   --rk-action-ink: #1D4ED8;
   --rk-action-soft: rgba(47, 107, 255, 0.12);
   --rk-action-border: rgba(47, 107, 255, 0.3);
   --rk-accent: #1D4ED8;
+  --rk-accent-text: #FFFFFF;
+  --rk-accent-ink: #1D4ED8;
   --rk-accent-deep: #1D4ED8;
   --rk-accent-soft: rgba(47, 107, 255, 0.11);
   --rk-accent-border: rgba(47, 107, 255, 0.28);
   --rk-gold: var(--ds-accent);
   --rk-gold-bright: var(--ds-accent-2);
   --rk-gold-ink: #1D4ED8;
+  /* The soft blue fill needs pure black ink to clear 4.5:1. */
+  --rk-gold-cta-ink: #000000;
   --rk-gold-soft: rgba(127, 184, 255, 0.22);
   --rk-gold-border: rgba(47, 107, 255, 0.28);
   --rk-success: var(--ds-success);
@@ -219,21 +221,29 @@
   --rk-action: var(--ds-ink);
   --rk-action-hover: #FFFFFF;
   --rk-action-text: #15181F;
-  --rk-action-ink: #15181F;
   --rk-action-ink: #7DB7FF;
   --rk-action-soft: rgba(125, 183, 255, 0.14);
   --rk-action-border: rgba(125, 183, 255, 0.34);
   --rk-accent: var(--ds-accent);
+  --rk-accent-text: #15181F;
+  --rk-accent-ink: #B8D9FF;
   --rk-accent-deep: #5EA2F5;
   --rk-accent-soft: rgba(125, 183, 255, 0.14);
   --rk-accent-border: rgba(125, 183, 255, 0.32);
   --rk-gold: var(--ds-accent);
   --rk-gold-bright: var(--ds-accent-2);
   --rk-gold-ink: var(--ds-accent-2);
+  --rk-gold-cta-ink: #15181F;
   --rk-gold-soft: rgba(125, 183, 255, 0.14);
   --rk-gold-border: rgba(125, 183, 255, 0.3);
   --rk-success: var(--ds-success);
+  --rk-success-ink: #BBF7D0;
+  --rk-success-soft: rgba(74, 222, 154, 0.14);
+  --rk-success-border: rgba(74, 222, 154, 0.32);
   --rk-danger: var(--ds-danger);
+  --rk-danger-ink: #FECDD3;
+  --rk-danger-soft: rgba(255, 123, 132, 0.15);
+  --rk-danger-border: rgba(255, 123, 132, 0.32);
   --rk-border: rgba(255, 255, 255, 0.06);
   --rk-border-strong: rgba(255, 255, 255, 0.12);
   --rk-glass-bg: rgba(28, 32, 41, 0.9);
@@ -461,7 +471,7 @@
 }
 .rk-exam-switcher::-webkit-scrollbar { display: none; }
 .rk-exam-chip {
-  flex: 0 0 auto; min-height: 44px; padding: 8px 16px; border-radius: 9999px;
+  flex: 0 0 auto; min-height: var(--rk-tap-min); min-width: var(--rk-tap-min); padding: 8px 16px; border-radius: 9999px;
   border: 1px solid var(--rk-border-strong); background: var(--rk-surface-1);
   color: var(--rk-ink); font-size: 13px; font-weight: 800; white-space: nowrap;
   box-shadow: var(--rk-elev-1);

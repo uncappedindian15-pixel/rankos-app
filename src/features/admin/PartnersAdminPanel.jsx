@@ -348,7 +348,7 @@ export function PartnersAdminPanel({ showToast }) {
                             href={p.channel_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-xs font-bold text-[var(--rk-accent-ink)] inline-flex items-center gap-1 hover:underline"
+                            className="min-h-[44px] min-w-[44px] text-xs font-bold text-[var(--rk-accent-ink)] inline-flex items-center justify-center gap-1 hover:underline"
                           >
                             Channel <ExternalLink size={9} />
                           </a>

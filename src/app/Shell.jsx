@@ -367,7 +367,7 @@ export function TopBar({
             whileTap={{ scale: 0.97 }}
             onClick={() => { playTick(); onOpenTargetPicker?.(); }}
             aria-label="Active exam. Tap to change."
-            className="min-h-[44px] max-w-[140px] sm:max-w-none pl-2 pr-2 sm:pl-1.5 rounded-full border flex items-center gap-1.5 sm:gap-2 min-w-0 transition-all"
+            className="min-h-[44px] min-w-[44px] max-w-[140px] sm:max-w-none pl-2 pr-2 sm:pl-1.5 rounded-full border flex items-center gap-1.5 sm:gap-2 transition-all"
             style={{
               backgroundColor: isDark ? 'rgba(17, 21, 31, 0.92)' : '#FFFFFF',
               borderColor: isDark ? 'rgba(230,190,115,0.32)' : 'rgba(11,18,33,0.12)',

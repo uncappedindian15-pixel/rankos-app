@@ -62,6 +62,7 @@
   /* Signature Electric Accent: Royal Cobalt Sapphire (#2557F5) */
   --rk-accent: #2557F5;
   --rk-accent-text: #FFFFFF;
+  --rk-accent-ink: #1B42C4;
   --rk-accent-deep: #1B42C4;
   --rk-accent-soft: rgba(37, 87, 245, 0.10);
   --rk-accent-border: rgba(37, 87, 245, 0.28);
@@ -135,6 +136,7 @@
   /* Harmonized Champagne Gold / Ice Accent in Dark */
   --rk-accent: #E6BE73;
   --rk-accent-text: #06070B;
+  --rk-accent-ink: #F8E2A8;
   --rk-accent-deep: #C49742;
   --rk-accent-soft: rgba(230, 190, 115, 0.13);
   --rk-accent-border: rgba(230, 190, 115, 0.34);
@@ -1009,7 +1011,7 @@ html, body {
   background: linear-gradient(135deg, var(--rk-accent) 0%, var(--rk-accent-deep) 100%);
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: var(--rk-r-sm);
-  color: #FFFFFF !important;
+  color: var(--rk-accent-text) !important;
   font-weight: 700;
   box-shadow: 0 8px 20px -6px var(--rk-accent-border);
   transition: transform var(--rk-dur-tap) var(--rk-ease), filter var(--rk-dur-tap) var(--rk-ease);
@@ -1017,7 +1019,7 @@ html, body {
 
 [data-theme="dark"] .rk-btn-accent {
   background: linear-gradient(135deg, var(--rk-action) 0%, var(--rk-accent-deep) 100%);
-  color: var(--rk-action-text) !important;
+  color: var(--rk-accent-text) !important;
   box-shadow: 0 8px 22px -6px var(--rk-action-border);
 }
 
@@ -1084,11 +1086,8 @@ html, body {
 
 .rk-pill-accent {
   background-color: var(--rk-accent-soft);
-  color: var(--rk-accent-deep);
+  color: var(--rk-accent-ink);
   border: 1px solid var(--rk-accent-border);
-}
-[data-theme="dark"] .rk-pill-accent {
-  color: #F8E2A8;
 }
 
 .pill-mint {
@@ -1522,8 +1521,8 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
   }
 }
 
-/* Admin tab pills: keep the 44px touch rule for controls, but the horizontal
-   tab strip is a chip row — 40px keeps it dense on a 360px phone. */
+/* Admin tab pills use the shared 44px touch floor while remaining a compact
+   horizontal chip row; only their type remains dense. */
 .rv-admin-tabs button {
-  min-height: 40px;
+  min-height: var(--rk-tap-min);
 }

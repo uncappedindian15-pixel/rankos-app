@@ -55,7 +55,7 @@ screen cannot inherit the wrong palette from `<html>`.
 | `--rk-gold-cta-ink` | Text on a gold CTA fill | `#06070B` | `#06070B` |
 | `--rk-gold-soft` | Gold tint fill (badges) | `#FBF4E2` | `rgba(230,190,115,0.13)` |
 | `--rk-gold-border` | Gold hairline | `rgba(167,121,42,0.38)` | `rgba(230,190,115,0.34)` |
-| `--rk-accent` / `--rk-accent-text` | Electric accent and readable ink on accent fills | `#2557F5` / `#FFFFFF` | `#E6BE73` / `#06070B` |
+| `--rk-accent` / `--rk-accent-text` / `--rk-accent-ink` | Electric accent, readable ink on accent fills, and small accent text | `#2557F5` / `#FFFFFF` / `#1B42C4` | `#E6BE73` / `#06070B` / `#F8E2A8` |
 | `--rk-success` / `--rk-danger` | Semantic feedback | (per `index.css`) | (per `index.css`) |
 
 **Rules**
@@ -70,8 +70,10 @@ screen cannot inherit the wrong palette from `<html>`.
   tint; do not use bare gold as small text on the off-white canvas.
 - Gold is a focal accent only — **max 10% of any screen's visual weight** (one
   CTA, one active state, one accent line). Where a gold CTA is used, its ink uses
-  `--rk-gold-cta-ink` / `--rk-action-text`, never white text on light gold. The
-  First Page reserves refined gold for tiny accents such as the lightning mark.
+  `--rk-gold-cta-ink` / `--rk-action-text`, never white text on light gold. Base
+  themes use `#06070B`; soft light uses `#000000` on `#2F6BFF` (4.67:1), because
+  the base deep ink is only 4.48:1 there. The First Page reserves refined gold
+  for tiny accents such as the lightning mark.
 - Accent discipline: use at most one focal accent per screen. Shared screens may
   use one gold CTA or active state; the First Page uses only a tiny gold micro-accent.
 
@@ -196,8 +198,9 @@ fourth visual language.
 | **Ghost** | text link | transparent | `--rk-ink` / `--rk-muted` | none, underline-on-hover | Low-emphasis redirect and legal links. |
 
 **Rules**
-- Shared gold buttons use deep ink (`#06070B`) on their gold fill in both modes.
-  The First Page is the deliberate exception: it renders the native Google button
+- Shared gold buttons use `--rk-gold-cta-ink` on their gold fill. The base
+  light/dark value is deep ink (`#06070B`); soft light uses pure black for AA,
+  and soft dark uses `#15181F`. The First Page is the deliberate exception: it renders the native Google button
   directly without an outer frame and uses a theme-aware ink/off-white redirect
   CTA. Refined gold stays limited to micro accents on that screen.
 - One primary per screen. If two actions seem equal, demote one to secondary or

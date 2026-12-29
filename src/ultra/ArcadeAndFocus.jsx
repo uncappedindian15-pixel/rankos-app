@@ -724,7 +724,7 @@ export function UltraLeaderboardScreen({
                 type="button"
                 whileTap={{ scale: 0.94 }}
                 onClick={() => { playTick(); onLaunchBlitz(); }}
-                className="px-3 py-1.5 rounded-full bg-[#E6BE73] text-[#06070B] text-[var(--rk-type-xs)] font-extrabold shrink-0"
+                className="min-h-[44px] min-w-[44px] px-3 py-1.5 rounded-full bg-[#E6BE73] text-[#06070B] text-[var(--rk-type-xs)] font-extrabold shrink-0 inline-flex items-center justify-center"
               >
                 Chase →
               </m.button>

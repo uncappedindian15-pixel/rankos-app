@@ -665,7 +665,7 @@ export function MissionRoadmap({ xp = 0, isDark = false, compact = false, title,
             type="button"
             whileTap={{ scale: 0.96 }}
             onClick={onAction}
-            className="rk-micro uppercase text-[var(--rk-gold-ink)] flex items-center gap-1 hover:underline"
+            className="rk-micro uppercase text-[var(--rk-gold-ink)] min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 hover:underline"
           >
             <span>Leaderboard</span>
             <ArrowRight size={12} />

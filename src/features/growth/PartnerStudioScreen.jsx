@@ -619,7 +619,7 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
                   <span className="text-xs font-extrabold text-[var(--rk-ink)] inline-flex items-center gap-1.5">
                     Your commission
                     {tierInfo.isCustom ? (
-                      <span className="rk-pill-gold rk-micro px-1.5 py-0.5 rounded-full font-extrabold">Custom</span>
+                      <span className="rk-pill-gold text-[var(--rk-type-xs)] leading-none px-1.5 py-0.5 rounded-full font-extrabold">Custom</span>
                     ) : null}
                   </span>
                   <span className="font-mono-num text-xs font-black text-[var(--rk-gold-ink)]">

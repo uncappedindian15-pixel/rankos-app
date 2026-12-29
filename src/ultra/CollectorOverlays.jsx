@@ -349,7 +349,7 @@ export function UltraTargetExamModal({ open, exams = [], targetExamId, isDark, o
                       playChime();
                       onSelect(exam);
                     }}
-                    className="w-full p-3.5 rounded-[18px] flex items-center justify-between gap-3 text-left border transition-all"
+                    className="w-full min-h-[44px] p-3.5 rounded-[18px] flex items-center justify-between gap-3 text-left border transition-all"
                     style={
                       selected
                         ? {

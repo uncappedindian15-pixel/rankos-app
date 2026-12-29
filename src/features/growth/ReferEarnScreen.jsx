@@ -398,7 +398,7 @@ export function ReferEarnScreen({
             <button
               type="button"
               onClick={() => { playTick(); onOpenPass(); }}
-              className="text-xs font-extrabold text-[var(--rk-accent-ink)] hover:underline inline-flex items-center shrink-0 whitespace-nowrap"
+              className="min-h-[44px] min-w-[44px] text-xs font-extrabold text-[var(--rk-accent-ink)] hover:underline inline-flex items-center justify-center shrink-0 whitespace-nowrap"
             >
               View Pass →
             </button>

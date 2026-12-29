@@ -1654,7 +1654,7 @@ export function QuickEditModal({ editingItem, setEditingItem, onSave, saving = f
     };
 
     return (
-      <div className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-md flex items-center justify-center p-4">
+      <div className="rv-admin-studio fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-md flex items-center justify-center p-4">
         <div className="rk-surface w-full max-w-2xl max-h-[88vh] flex flex-col p-5">
           <div className="flex items-center justify-between mb-3">
             <div>
@@ -1733,7 +1733,7 @@ export function QuickEditModal({ editingItem, setEditingItem, onSave, saving = f
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-md flex items-center justify-center p-4">
+    <div className="rv-admin-studio fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-md flex items-center justify-center p-4">
       <div className="rk-surface w-full max-w-2xl max-h-[88vh] flex flex-col p-5">
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-base font-extrabold">Quick Edit — {data.chapter}</h3>

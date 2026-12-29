@@ -914,7 +914,7 @@ export function MissionCockpit({
                 <span className="w-7 h-7 rounded-[10px] flex items-center justify-center shrink-0" style={{ backgroundColor: `${tool.tone}2E`, color: tool.id === 'leaderboard' && isDark ? '#E6BE73' : tool.tone }}>
                   <Icon size={13} />
                 </span>
-                <span className="text-[11px] font-bold text-[var(--rk-ink)] leading-tight">{tool.label}</span>
+                <span className="text-[13px] font-bold text-[var(--rk-ink)] leading-tight">{tool.label}</span>
                 {tool.badge ? (
                   <span className="absolute top-2 right-2 min-w-[20px] h-5 px-1 rounded-full bg-[#C4364B] text-white text-[var(--rk-type-xs)] font-black flex items-center justify-center">
                     {tool.badge > 99 ? '99+' : tool.badge}
@@ -1007,7 +1007,7 @@ export function MissionCockpit({
                 whileTap={{ scale: 0.94 }}
                 disabled={!newTargetText.trim()}
                 aria-label="Add target"
-                className="h-11 px-3 rounded-[12px] text-[11px] font-bold inline-flex items-center gap-1 shrink-0 transition-opacity disabled:opacity-40"
+                className="h-11 px-3 rounded-[12px] text-[var(--rk-type-xs)] font-bold inline-flex items-center gap-1 shrink-0 transition-opacity disabled:opacity-40"
                 style={{
                   background: isDark
                     ? 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)'
@@ -1023,7 +1023,7 @@ export function MissionCockpit({
             {/* Student Target List with Interactive Tick & Delete */}
             <div className="space-y-2">
               {dailyGoals.length === 0 ? (
-                <p className="text-[11px] text-[var(--rk-muted)] py-1">
+                <p className="text-[var(--rk-type-xs)] text-[var(--rk-muted)] py-1">
                   Add your own study goals above or tap a quick target below, then tick them off as you finish.
                 </p>
               ) : (
@@ -1081,7 +1081,7 @@ export function MissionCockpit({
                     key={preset}
                     type="button"
                     onClick={() => handleAddTarget(preset)}
-                    className="min-h-[44px] px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-[var(--rk-surface-2)] border border-[var(--rk-border)] text-[var(--rk-muted)] hover:text-[var(--rk-ink)] hover:border-[var(--rk-border-strong)] transition-colors"
+                    className="min-h-[44px] px-2.5 py-1.5 rounded-full text-[var(--rk-type-xs)] font-semibold bg-[var(--rk-surface-2)] border border-[var(--rk-border)] text-[var(--rk-muted)] hover:text-[var(--rk-ink)] hover:border-[var(--rk-border-strong)] transition-colors"
                   >
                     + {preset}
                   </button>
@@ -1096,7 +1096,7 @@ export function MissionCockpit({
                 <button
                   type="button"
                   onClick={() => { playChime(); onOpenPass(); }}
-                  className="min-h-[44px] inline-flex items-center gap-1 text-[11px] font-bold text-[var(--rk-gold-ink)] hover:underline"
+                  className="min-h-[44px] inline-flex items-center gap-1 text-[var(--rk-type-xs)] font-bold text-[var(--rk-gold-ink)] hover:underline"
                 >
                   Unlock all 5 exams
                   <ChevronRight size={12} aria-hidden="true" />
@@ -1107,7 +1107,7 @@ export function MissionCockpit({
                   type="button"
                   title="Invite friends and earn free Pass days"
                   onClick={() => { playTick(); onOpenTool('refer'); }}
-                  className="min-h-[44px] inline-flex items-center gap-1 text-[11px] font-bold text-[var(--rk-accent)] hover:underline"
+                  className="min-h-[44px] min-w-[44px] inline-flex items-center gap-1 text-[var(--rk-type-xs)] font-bold text-[var(--rk-accent-ink)] hover:underline"
                 >
                   Refer &amp; Earn
                   <ChevronRight size={12} aria-hidden="true" />
@@ -1131,7 +1131,7 @@ export function MissionCockpit({
             <button
               type="button"
               onClick={() => { playTick(); onOpenExam?.(examId, 'mock', 'chapter'); }}
-              className="min-h-[44px] inline-flex items-center text-[11px] font-bold text-[var(--rk-accent)] hover:underline"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center text-[var(--rk-type-xs)] font-bold text-[var(--rk-accent-ink)] hover:underline"
             >
               Practice more →
             </button>
