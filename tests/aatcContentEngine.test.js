@@ -123,6 +123,8 @@ test('the PYQ plan and the handoff tell the truth about what is readable', () =>
   assert.match(plan, /prepp\.in/);
   assert.match(plan, /reprint key/i);
   assert.match(plan, /not opened yet/);
+  assert.doesNotMatch(read('content-engine/aatc/exam.md'), /no readable full paper/i);
+  assert.doesNotMatch(read(`${FOLDER}/TIPS.md`), /No full AAI ATC paper is readable/i);
   assert.match(plan, /readable/);
   for (const paper of EVIDENCE.papers) assert.ok(plan.includes(paper.provenance), `${paper.provenance} missing from the plan`);
   assert.ok(EVIDENCE.papers.filter((p) => p.readable === 'opened').length >= 5);
@@ -213,6 +215,20 @@ test('every shift has a readable paper copy and its recreated product points at 
   assert.match(read(`${FOLDER}/sql/verify.sql`), /coalesce\(q->>'image_url', ''\)\)\) AS fp/);
   // dated GK honesty
   assert.match(gate, /time-bound claim without a year/);
+});
+
+test('a recreated paper can be gated one section at a time', () => {
+  const gate = read('content-engine/check-pyq.mjs');
+  assert.match(gate, /--section/);
+  assert.match(gate, /const idOffset = sectionOnly/);
+  assert.match(gate, /String\(idOffset \+ i \+ 1\)/);
+  const tips = read(`${FOLDER}/TIPS.md`);
+  assert.match(tips, /--section/);
+  assert.match(tips, /insert\.sql`? step 2/);
+  // the seed is per section, so a section file's letters must be reproducible from lib.letters
+  const paper = allProducts.find((p) => p.slug === 'aai-je-atc-pyq-2025-07-14-s1');
+  assert.equal(letters(paper.slug + 'english', 20), 'CDCDACBADADCBDBCBAAB');
+  assert.equal(letters(paper.slug + 'reasoning', 15).length, 15);
 });
 
 test('answer letters are balanced and never three in a row', () => {

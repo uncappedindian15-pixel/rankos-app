@@ -4,9 +4,11 @@ Working recipes and dead ends. Add a line when you lose time on something new. N
 
 ## Sources (checked 2026-12-29)
 
-- **No full AAI ATC paper is readable by our tools.** AAI publishes no paper archive. The only open partial is prepp.in's
-  2025 Shift 1 page: **20 English items, 4 pages of 5, no answer key**; Part A/B rest is behind their locked test. Any
-  "AAI ATC PYQ PDF" page we opened needs a login or a file gate.
+- **Every shift 2021-2025 has a readable question-paper PDF copy** (13 of them, `docs/AAI-ATC-PYQ-PLAN.md` §1.1). Five were
+  opened and parsed on 2026-12-29: 2021 S1, 2022 S1, 2023 Feb S1, 2023 Dec S1, 2025 S1. AAI publishes no archive; these are
+  reprints, so figures arrive as `[Image: Xn]` placeholders and the printed ticks are a reprint key, not AAI's.
+- The copies are readable but never complete: figure items are dropped, 2023 Feb cuts the right-hand column, Hindi is absent
+  or OCR-garbage. A recreated paper therefore lands near 95-110 of 120 and prints its real count.
 - The whole numeric base is one readable third-party tagging of 13 shifts (`evidence.json` → `careerwave-13-shifts`). It states
   its own flaw: 40 of 1,560 questions have a doubtful AAI key or a broken stem. So a printed key is never followed blindly.
 - The official syllabus PDF opens fine (`aai.aero/sites/default/files/examdashboard-syllabus/...`). The detailed advertisement
@@ -53,6 +55,29 @@ Working recipes and dead ends. Add a line when you lose time on something new. N
   The RC chapter's 2 slots may land apart; each stem carries its own passage, so that is fine in the app.
 - Answer letters come from `letters(seed, n)` in `lib.mjs`. They are balanced, not three in a row, and the TASK prints them.
   Never reshuffle after writing: the gate compares the stored sequence with the same seed.
+
+## Writing a recreated paper: one section at a time
+
+A 120-item paper is never written or gated in one pass. Work section by section, in the app's canonical order
+(English 20 → Reasoning 15 → Quant 15 → GK 10 → Physics 30 → Maths 30), and keep every section file outside the repo.
+
+1. `node content-engine/aatc-next.mjs` prints the paper's `source id`, PDF and read state. Open the PDF, not a memory.
+2. Build the section as `.aatc-staging/<slug>.<section>.json`; ids stay global (`q001`..`q120`), so English starts at `q001`,
+   Reasoning at `q021`, GK at `q051`, Physics at `q061`, Maths at `q091`.
+3. `node content-engine/check-pyq.mjs .aatc-staging/<slug>.<section>.json <slug> --section <section>` — the gate checks that
+   slice only (its count, its ids offset, its chapters) and prints a **section** digest. The whole-paper digest appears only
+   when all six sections are gated together or when `verify.sql` runs on the stored payload.
+4. Insert with `insert.sql` step 2, one section at a time, in order, with `<OFFSET>` = items already stored. The statement
+   refuses an out-of-order or duplicated section, so the paper cannot be half-scrambled.
+
+Two rules that keep a recreated paper faithful:
+
+- **Answer letters are seeded, so options get permuted.** `letters(slug+section, n)` fixes the key before writing; place the
+  correct option on that letter and keep the wording exactly as printed. Option order is ours, wording is the paper's.
+- **A comprehension passage repeats in every question.** The schema has no passage field, so each RC item carries
+  `Read the passage ...` + the passage + `Question: ...`; the gate compares only the part after `Question:` for duplicates.
+- Text-only aids: a stem whose correct option is naturally much longer warns instead of failing, and that is honest — the
+  paper's wording is not ours to shorten.
 
 ## The gate (`check-pyq.mjs`)
 

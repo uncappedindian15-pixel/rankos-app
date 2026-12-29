@@ -7,9 +7,13 @@ import crypto from 'node:crypto';
 import { EXAM_CHAPTER_REGISTRY } from '../src/core/syllabi.js';
 import { EVIDENCE, SECTIONS, products, sectionById, sectionByApp, productSlots, paperCount } from './aatc/lib.mjs';
 
-const [file, slug] = process.argv.slice(2);
+// A paper is written and gated one section at a time: --section english checks a 20-item slice.
+const rawArgs = process.argv.slice(2);
+const onlyIdx = rawArgs.indexOf('--section');
+const onlySection = onlyIdx === -1 ? null : rawArgs[onlyIdx + 1];
+const [file, slug] = rawArgs.filter((a, i) => a !== '--section' && i !== onlyIdx + 1);
 if (!file || !slug) {
-  process.stderr.write('usage: node content-engine/check-pyq.mjs /tmp/aatc/<slug>.json <product-slug>\n');
+  process.stderr.write('usage: node content-engine/check-pyq.mjs /tmp/aatc/<slug>.json <product-slug> [--section <id>]\n');
   process.exit(2);
 }
 
@@ -34,18 +38,41 @@ const problems = [];
 const warnings = [];
 const add = (where, issue) => problems.push(`${where}: ${issue}`);
 
+const sectionOnly = onlySection ? product.sections.find((x) => x.id === onlySection) : null;
+if (onlySection && !sectionOnly) {
+  process.stderr.write(`unknown section ${onlySection}; this product has ${product.sections.map((x) => x.id).join(', ')}\n`);
+  process.exit(2);
+}
 const registry = new Map(EXAM_CHAPTER_REGISTRY['aai-je-atc'].subjects.map((s) => [s.name, new Set(s.chapters.map((c) => c.slug))]));
 const order = SECTIONS.map((s) => s.id);
-const expectedTotal = product.sections.reduce((n, s) => n + s.count, 0);
-const plan = product.sections.flatMap((s) => Array.from({ length: s.count }, () => s.id));
+const fullTotal = product.sections.reduce((n, s) => n + s.count, 0);
+const expectedTotal = sectionOnly ? sectionOnly.count : fullTotal;
+// Items of a section start after every earlier section of the paper, so ids stay global.
+const idOffset = sectionOnly
+  ? product.sections.slice(0, product.sections.findIndex((x) => x.id === sectionOnly.id)).reduce((n, s) => n + s.count, 0)
+  : 0;
+const plan = sectionOnly
+  ? Array.from({ length: sectionOnly.count }, () => sectionOnly.id)
+  : product.sections.flatMap((s) => Array.from({ length: s.count }, () => s.id));
 const caps = { short_trick: 180, detailed: 450, exam_trap: 220 };
 const devanagari = /[\u0900-\u097F]/;
 const hasHindi = (v) => typeof v === 'string' && devanagari.test(v);
 const digits = (s) => (String(s || '').match(/\d+(?:\.\d+)?/g) || []).sort().join(',');
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter((w) => w.length > 2);
+// Five questions on one passage share the passage verbatim; compare only the question part of such a stem.
+const dupStem = (q) => {
+  let text = String(q?.question?.en || '');
+  if (/^read the passage/i.test(text)) {
+    const cut = text.lastIndexOf('Question:');
+    text = cut === -1 ? text : text.slice(cut + 9);
+  }
+  // A shared instruction ("Select the most appropriate ...") is boilerplate; the content follows the blank line.
+  const parts = text.split(/\n{2,}/).map((x) => x.trim()).filter(Boolean);
+  return parts.length ? parts[parts.length - 1] : text;
+};
 
 // A recreated paper drops figure-only and broken items, so it may land short of 120; the floor is 95.
-const sourcedPaper = product.sourced && product.kind === 'paper';
+const sourcedPaper = product.sourced && product.kind === 'paper' && !sectionOnly;
 const floor = sourcedPaper ? 95 : expectedTotal;
 if (sourcedPaper ? questions.length < floor || questions.length > expectedTotal : questions.length !== expectedTotal) {
   add('file', `${questions.length} questions, the product needs ${sourcedPaper ? `${floor}..${expectedTotal}` : expectedTotal}`);
@@ -68,7 +95,7 @@ questions.forEach((q, i) => {
   if (sectionPos < lastSection) add(where, `section order broken: ${section.app} after a later section`);
   lastSection = Math.max(lastSection, sectionPos);
 
-  const wantId = `${product.slug}-q${String(i + 1).padStart(3, '0')}`;
+  const wantId = `${product.slug}-q${String(idOffset + i + 1).padStart(3, '0')}`;
   if (q.id !== wantId) add(where, `id "${q.id}" should be "${wantId}"`);
   if (seenIds.has(q.id)) add(where, 'duplicate id');
   seenIds.add(q.id);
@@ -129,7 +156,11 @@ questions.forEach((q, i) => {
   if (Array.isArray(oEn) && Number.isInteger(ci) && ci >= 0 && ci < 4) {
     const right = String(oEn[ci] || '').length;
     const longestOther = Math.max(...oEn.filter((_, k) => k !== ci).map((o) => String(o).length));
-    if (right > 1.25 * longestOther) add(where, 'the right option is much longer than the others');
+    // Longest-option guessing is our own anti-cheat rule; a real paper's wording cannot be shortened, so it warns there.
+    if (right > 1.25 * longestOther) {
+      if (product.sourced) warnings.push(`${where}: the right option is much longer than the others (paper text, kept as printed)`);
+      else add(where, 'the right option is much longer than the others');
+    }
   }
 
   // solutions
@@ -185,11 +216,7 @@ if (noneOfThese > 1) add('options', `"None of these" appears ${noneOfThese} time
 
 // duplicate / near-duplicate stems inside this product (reported compactly, capped)
 const dupes = [];
-const keys = questions.map((q) => {
-  const stem = String(q.question?.en || '');
-  const body = /^(read (the )?passage|passage)/i.test(stem) ? stem.slice(-260) : stem;
-  return new Set(norm(body));
-});
+const keys = questions.map((q) => new Set(norm(dupStem(q))));
 for (let i = 0; i < keys.length; i += 1) {
   for (let j = i + 1; j < keys.length; j += 1) {
     const a = keys[i];
@@ -255,7 +282,7 @@ const fingerprint = (q) => crypto.createHash('md5').update([
   q.image_url ?? '',
 ].join(sep1)).digest('hex');
 const digest = crypto.createHash('md5').update(questions.map(fingerprint).join('\n')).digest('hex');
-console.log(`product: ${product.slug} (${product.content_type}, ${expectedTotal} Q, ${product.minutes} min, +1/0)`);
+console.log(`product: ${product.slug} (${product.content_type}, ${expectedTotal} Q${sectionOnly ? ` — section ${sectionOnly.id} of ${fullTotal}` : ''}, ${product.minutes} min, +1/0)`);
 console.log(`label:   ${product.label}`);
 console.log(`paper:   ${paperCount} shifts of evidence, chapters per slot taken from content-engine/aatc/evidence.json`);
 console.log(`questions: ${questions.length}`);

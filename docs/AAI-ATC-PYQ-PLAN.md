@@ -65,6 +65,15 @@ letters are written fresh and cross-checked, exactly as `content-engine/aatc/TIP
 
 Writing order: recreated papers first (they are the real PYQs the owner asked for), then pattern papers, section sets, banks.
 
+### Work in progress (no question text in this repo)
+
+| Paper | Section | Items | Gate | Digest of the section file |
+|---|---|---|---|---|
+| 14 Jul 2025, Shift 1 | English | 20 | PROBLEMS none, 2026-12-29 | `b6f1d454637f7020b7218bf0f8fb8a54` |
+
+Next sections of the same paper: GK 10, Reasoning 15, Quant 15, Physics 30, Maths 30. Each is opened from the PDF, solved
+blind, gated with `--section`, then inserted in order with `insert.sql` step 2. A section file never enters Git.
+
 ## 2.1 Two questions the owner asked, answered in the plan
 
 **"Will diagram questions be in our app?"** Yes — the app already has `image_url` on a question and renders it in the CBT

@@ -59,7 +59,8 @@ This is the heart of "exam oriented". Numbers live in `evidence.json`; recompute
 ## 5. Honesty
 
 - Only a **sourced** item may carry a PYQ tag, and the source must be readable at the moment of writing (`evidence.json`
-  `sources`). We have no readable full paper: the only public partial is 2025 Shift 1 English (20 items, no key).
+  `sources`). Every shift 2021-2025 has a readable question-paper PDF copy; five were opened and parsed on 2026-12-29
+  (2021 S1, 2022 S1, 2023 Feb S1, 2023 Dec S1, 2025 S1). Read the paper, solve blind, never quote the reprint key.
 - AAI does not publish an open paper archive. Every public "AAI ATC PYQ PDF" is a third-party copy or a re-upload.
   Say "recreated, unofficial" and "pattern-based" exactly as `types/pyq.md` says.
 - Never write "this will come", "sure-shot", "guaranteed". Say "asked in 4 of 13 shifts", "high priority".
