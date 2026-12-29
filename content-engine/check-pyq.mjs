@@ -1,0 +1,228 @@
+// Gate for one AAI JE (ATC) PYQ product, before any database call.
+// node content-engine/check-pyq.mjs /tmp/aatc/<slug>.json <product-slug>
+// Prints the md5 of the payload the row must carry. PROBLEMS must be empty.
+// The file stays outside the repo: this repository is public.
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import { EXAM_CHAPTER_REGISTRY } from '../src/core/syllabi.js';
+import { EVIDENCE, SECTIONS, products, sectionById, productSlots, paperCount } from './aatc/lib.mjs';
+
+const [file, slug] = process.argv.slice(2);
+if (!file || !slug) {
+  process.stderr.write('usage: node content-engine/check-pyq.mjs /tmp/aatc/<slug>.json <product-slug>\n');
+  process.exit(2);
+}
+
+const product = products().find((p) => p.slug === slug);
+if (!product) {
+  process.stderr.write(`unknown product ${slug}\n`);
+  process.exit(2);
+}
+if (!fs.existsSync(file)) {
+  process.stderr.write(`no file ${file}\n`);
+  process.exit(2);
+}
+
+const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+const questions = Array.isArray(raw) ? raw : raw.questions;
+if (!Array.isArray(questions)) {
+  process.stderr.write('the file must be an array of questions, or {"questions": [...]}\n');
+  process.exit(2);
+}
+
+const problems = [];
+const warnings = [];
+const add = (where, issue) => problems.push(`${where}: ${issue}`);
+
+const registry = new Map(EXAM_CHAPTER_REGISTRY['aai-je-atc'].subjects.map((s) => [s.name, new Set(s.chapters.map((c) => c.slug))]));
+const order = SECTIONS.map((s) => s.id);
+const expectedTotal = product.sections.reduce((n, s) => n + s.count, 0);
+const plan = product.sections.flatMap((s) => Array.from({ length: s.count }, () => s.id));
+const caps = { short_trick: 180, detailed: 450, exam_trap: 220 };
+const devanagari = /[\u0900-\u097F]/;
+const hasHindi = (v) => typeof v === 'string' && devanagari.test(v);
+const digits = (s) => (String(s || '').match(/\d+(?:\.\d+)?/g) || []).sort().join(',');
+const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter((w) => w.length > 2);
+
+if (questions.length !== expectedTotal) add('file', `${questions.length} questions, the product needs ${expectedTotal}`);
+if (product.chapter && !registry.get(sectionById(product.sections[0].id).app)?.has(product.chapter)) add('product', `chapter ${product.chapter} is not a registry chapter of ${sectionById(product.sections[0].id).app}`);
+
+// Where does the product's own label allow a PYQ claim?
+const sourcedTags = EVIDENCE.papers.filter((p) => p.cycle === '2025').map((p) => p.label);
+const tagOf = (q) => String(q.pyq_tag || '');
+
+const seenIds = new Set();
+let lastSection = -1;
+questions.forEach((q, i) => {
+  const where = `Q${i + 1}`;
+  const sectionId = plan[i];
+  if (!sectionId) return;
+  const section = sectionById(sectionId);
+  const sectionPos = order.indexOf(sectionId);
+  if (sectionPos < lastSection) add(where, `section order broken: ${section.app} after a later section`);
+  lastSection = Math.max(lastSection, sectionPos);
+
+  const wantId = `${product.slug}-q${String(i + 1).padStart(3, '0')}`;
+  if (q.id !== wantId) add(where, `id "${q.id}" should be "${wantId}"`);
+  if (seenIds.has(q.id)) add(where, 'duplicate id');
+  seenIds.add(q.id);
+  if (q.subject !== section.app) add(where, `subject "${q.subject}" should be "${section.app}"`);
+  if (!registry.get(section.app)?.has(q.chapter)) add(where, `chapter "${q.chapter}" is not a ${section.app} registry chapter`);
+  if (product.chapter && q.chapter !== product.chapter) add(where, `chapter must be ${product.chapter} in this bank`);
+
+  const d = q.difficulty;
+  if (!['Easy', 'Moderate', 'Hard'].includes(d)) add(where, `difficulty "${d}"`);
+
+  // pyq_tag honesty
+  const tag = tagOf(q);
+  if (!tag) add(where, 'pyq_tag missing');
+  if (product.sourced) {
+    if (!/^PYQ /.test(tag)) add(where, `sourced product needs a PYQ tag, got "${tag}"`);
+    if (q.source !== 'prepp-2025-s1' && !sourcedTags.some((l) => tag.includes(l) || String(q.source || '').includes(l))) {
+      add(where, `no source on a PYQ item (source: ${q.source})`);
+    }
+  } else if (!/^(Pattern |Practice)/.test(tag)) {
+    add(where, `pattern product may only tag "Pattern ..." or "Practice ...", got "${tag}"`);
+  }
+
+  // question and options
+  const qEn = q.question?.en;
+  const qHi = q.question?.hi;
+  if (!qEn || !qHi) add(where, 'question.en/question.hi missing');
+  if (sectionId === 'english' && qHi !== qEn) add(where, 'English section: question.hi must equal question.en');
+  if (sectionId !== 'english' && !hasHindi(qHi)) add(where, 'question.hi has no Devanagari');
+  if (sectionId !== 'english' && digits(qEn) !== digits(qHi)) add(where, 'numbers differ between question.en and question.hi');
+  const oEn = q.options?.en;
+  const oHi = q.options?.hi;
+  if (!Array.isArray(oEn) || oEn.length !== 4) add(where, 'options.en must have 4 items');
+  if (!Array.isArray(oHi) || oHi.length !== 4) add(where, 'options.hi must have 4 items');
+  if (Array.isArray(oEn) && new Set(oEn.map((o) => String(o).trim().toLowerCase())).size !== 4) add(where, 'options.en has a duplicate');
+  if (Array.isArray(oHi) && new Set(oHi.map((o) => String(o).trim())).size !== 4) add(where, 'options.hi has a duplicate');
+  if (sectionId === 'english' && JSON.stringify(oEn) !== JSON.stringify(oHi)) add(where, 'English section: options.hi must equal options.en');
+  if (sectionId !== 'english' && (oHi || []).some((o) => !hasHindi(o))) add(where, 'an option.hi has no Devanagari');
+  const ci = q.correct_index;
+  if (!Number.isInteger(ci) || ci < 0 || ci > 3) add(where, 'correct_index must be 0..3');
+  if (Array.isArray(oEn) && Number.isInteger(ci) && ci >= 0 && ci < 4) {
+    const right = String(oEn[ci] || '').length;
+    const longestOther = Math.max(...oEn.filter((_, k) => k !== ci).map((o) => String(o).length));
+    if (right > 1.25 * longestOther) add(where, 'the right option is much longer than the others');
+  }
+
+  // solutions
+  for (const [key, max] of Object.entries(caps)) {
+    const block = q.solution?.[key];
+    if (!block?.en || !block?.hi) {
+      add(where, `solution.${key}.en/.hi missing`);
+      continue;
+    }
+    for (const lang of ['en', 'hi']) {
+      const len = block[lang].length;
+      if (len < 1 || len > max) add(where, `solution.${key}.${lang} is ${len} chars (max ${max})`);
+    }
+    if (!hasHindi(block.hi)) add(where, `solution.${key}.hi has no Devanagari`);
+    if (digits(block.en) !== digits(block.hi)) add(where, `solution.${key}: numbers differ between en and hi`);
+  }
+  if (Number.isInteger(ci)) {
+    const letter = 'ABCD'[ci];
+    const trickEn = String(q.solution?.short_trick?.en || '');
+    const trickHi = String(q.solution?.short_trick?.hi || '');
+    if (!new RegExp(`(^|[^A-Za-z])${letter}\\.?$`).test(trickEn.trim())) add(where, `short_trick.en must end with the answer letter ${letter}`);
+    if (!new RegExp(`(^|[^A-Za-z])${letter}(।|\\.)?$`).test(trickHi.trim())) add(where, `short_trick.hi must end with the answer letter ${letter}`);
+  }
+
+  // banned wording
+  const whole = JSON.stringify(q);
+  if (/all of the above|none of the above/i.test(whole)) add(where, '"all/none of the above" is banned');
+  if (!['physics', 'maths'].includes(sectionId) && whole.includes('$')) add(where, '$ maths delimiters are only for Physics and Maths');
+  if (/will (definitely|certainly) (come|appear)|guaranteed|sure-shot/i.test(whole)) add(where, 'no promise that a question will come');
+});
+
+// set-level rules
+const letterReport = product.sections.map((s) => {
+  const seq = questions.filter((_, i) => plan[i] === s.id).map((q) => 'ABCD'[q.correct_index]).join('');
+  const counts = ['A', 'B', 'C', 'D'].map((l) => seq.split('').filter((x) => x === l).length);
+  const spread = Math.max(...counts) - Math.min(...counts);
+  const triple = /(.)\1\1/.test(seq) ? `, three-in-a-row at ${seq.search(/(.)\1\1/) + 1}` : '';
+  if (triple) add(`${s.app} letters`, `${seq}${triple}`);
+  if (spread > Math.max(4, Math.ceil(seq.length * 0.08))) add(`${s.app} letters`, `spread ${spread} (${counts.join('/')})`);
+  return `${sectionById(s.id).app} ${seq}`;
+});
+
+const diff = { Easy: 0, Moderate: 0, Hard: 0 };
+questions.forEach((q) => { if (diff[q.difficulty] !== undefined) diff[q.difficulty] += 1; });
+const share = (n) => n / Math.max(1, questions.length);
+if (share(diff.Easy) < 0.35 || share(diff.Easy) > 0.5) add('difficulty', `Easy is ${Math.round(share(diff.Easy) * 100)}% (need 35-50%)`);
+if (share(diff.Hard) > 0.2) add('difficulty', `Hard is ${Math.round(share(diff.Hard) * 100)}% (max 20%)`);
+
+const excepts = questions.filter((q) => /\b(NOT|EXCEPT)\b/.test(`${q.question?.en} ${q.question?.hi}`)).length;
+if (excepts > Math.max(2, Math.round(questions.length * 0.03))) warnings.push(`${excepts} NOT/EXCEPT items`);
+const noneOfThese = questions.filter((q) => /none of these|इनमें से कोई नहीं/i.test(JSON.stringify(q.options))).length;
+if (noneOfThese > 1) add('options', `"None of these" appears ${noneOfThese} times (max 1)`);
+
+// duplicate / near-duplicate stems inside this product (reported compactly, capped)
+const dupes = [];
+const keys = questions.map((q) => {
+  const stem = String(q.question?.en || '');
+  const body = /^(read (the )?passage|passage)/i.test(stem) ? stem.slice(-260) : stem;
+  return new Set(norm(body));
+});
+for (let i = 0; i < keys.length; i += 1) {
+  for (let j = i + 1; j < keys.length; j += 1) {
+    const a = keys[i];
+    const b = keys[j];
+    if (!a.size || !b.size) continue;
+    const inter = [...a].filter((w) => b.has(w)).length;
+    const jac = inter / new Set([...a, ...b]).size;
+    if (jac >= 0.6) dupes.push(`Q${i + 1}~Q${j + 1} ${jac.toFixed(2)}`);
+  }
+}
+if (dupes.length) {
+  problems.push(`${dupes.length} near-duplicate stem pair(s): ${dupes.slice(0, 12).join(', ')}${dupes.length > 12 ? ' ...' : ''}`);
+}
+
+// slot map sanity for pattern papers: the product's own chapters must cover every planned slot chapter
+if (!product.sourced) {
+  try {
+    const slots = productSlots(product);
+    const wanted = new Map();
+    for (const s of slots) wanted.set(s.chapter, (wanted.get(s.chapter) || 0) + 1);
+    const got = new Map();
+    questions.forEach((q, i) => {
+      if (plan[i] && q.chapter) got.set(q.chapter, (got.get(q.chapter) || 0) + 1);
+    });
+    for (const [chapter, n] of wanted) {
+      const actual = got.get(chapter) || 0;
+      if (actual !== n) warnings.push(`slot map: ${chapter} planned ${n}, written ${actual}`);
+    }
+    const extra = [...got.keys()].filter((c) => !wanted.has(c));
+    if (extra.length) warnings.push(`slot map: chapters outside the plan: ${extra.join(', ')}`);
+  } catch (err) {
+    add('slots', err.message);
+  }
+}
+
+const canonical = JSON.stringify(questions);
+const md5 = crypto.createHash('md5').update(canonical).digest('hex');
+// Same recipe as content-engine/aatc/sql/verify.sql: per question md5 of chr(1)-joined fields, then md5 of the lines.
+const sep1 = '\u0001';
+const sep2 = '\u0002';
+const fingerprint = (q) => crypto.createHash('md5').update([
+  q.id, q.pyq_tag, q.source ?? '', q.subject, q.chapter, q.difficulty, String(q.correct_index),
+  q.question?.en ?? '', q.question?.hi ?? '',
+  (q.options?.en || []).join(sep2), (q.options?.hi || []).join(sep2),
+  q.solution?.short_trick?.en ?? '', q.solution?.short_trick?.hi ?? '',
+  q.solution?.detailed?.en ?? '', q.solution?.detailed?.hi ?? '',
+  q.solution?.exam_trap?.en ?? '', q.solution?.exam_trap?.hi ?? '',
+].join(sep1)).digest('hex');
+const digest = crypto.createHash('md5').update(questions.map(fingerprint).join('\n')).digest('hex');
+console.log(`product: ${product.slug} (${product.content_type}, ${expectedTotal} Q, ${product.minutes} min, +1/0)`);
+console.log(`label:   ${product.label}`);
+console.log(`paper:   ${paperCount} shifts of evidence, chapters per slot taken from content-engine/aatc/evidence.json`);
+console.log(`questions: ${questions.length}`);
+console.log(letterReport.join('\n'));
+console.log(`difficulty: Easy ${diff.Easy} / Moderate ${diff.Moderate} / Hard ${diff.Hard}`);
+warnings.forEach((w) => console.log(`WARN ${w}`));
+console.log(`PROBLEMS: ${problems.length ? `\n- ${problems.join('\n- ')}` : 'none'}`);
+console.log(`md5: ${md5}`);
+console.log(`digest: ${digest}   (must equal the digest from aatc/sql/verify.sql)`);
+process.exit(problems.length ? 1 : 0);

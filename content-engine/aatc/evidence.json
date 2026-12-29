@@ -1,0 +1,346 @@
+{
+  "exam": "aai-je-atc",
+  "exam_name": "AAI Junior Executive (Air Traffic Control)",
+  "checked": "2026-12-29",
+  "purpose": "Every PYQ/pattern decision for AAI JE (ATC) is computed from this file. Numbers, not memory. Metadata only: no question text, options or answers may ever be stored here (public repo).",
+  "confidence_legend": {
+    "official": "Read on an AAI page or AAI PDF by us.",
+    "official-listed": "Official URL known, page not opened by our tools.",
+    "tagged-third-party": "A third party typed/tagged the paper and published per-topic counts. We could not re-derive it question by question.",
+    "partial-paper-page": "A third-party page shows only part of one paper, without an answer key.",
+    "not-opened": "Link seen, content not read."
+  },
+  "sources": [
+    {
+      "id": "aai-syllabus-2025",
+      "kind": "official",
+      "title": "Syllabus & weightage of questions for CBT, Advt. 02/2025/CHQ, JE (ATC)",
+      "url": "https://www.aai.aero/sites/default/files/examdashboard-syllabus/Syllabus%20JE(ATC)%2002-2025-CHQ.pdf",
+      "confidence": "official",
+      "opened": "2026-12-29",
+      "use": "Paper facts: 120 Q / 120 marks / 120 min, Part A 60 (20/15/15/10), Part B 60 (Physics + Maths, 10+2 level), bilingual, no negative marking."
+    },
+    {
+      "id": "aai-advt-02-2025",
+      "kind": "official-listed",
+      "title": "Detailed advertisement 02/2025/CHQ (309 posts, CBT 14 Jul 2025)",
+      "url": "https://www.aai.aero/sites/default/files/examdashboard_advertisement/Detailed%20ATC%20Advertisement%2002-2025-CHQ.pdf",
+      "confidence": "official-listed",
+      "opened": null,
+      "use": "Eligibility, qualifying marks, selection stages. Read it before quoting a cut-off; qualifying marks were not verified by us."
+    },
+    {
+      "id": "careerwave-13-shifts",
+      "kind": "third-party analysis",
+      "title": "AAI ATC syllabus and PYQ weightage: 13 shifts, 2021-2025 (1,560 questions tagged to NCERT chapters)",
+      "url": "https://learn.careerwave.org/courses/aai/je/atc/syllabus",
+      "confidence": "tagged-third-party",
+      "opened": "2026-12-29",
+      "use": "The only public per-topic count table for AAI ATC that we could read. Source of every count in `topics` and of the trend signals below. It claims the papers are official response sheets (25 Mar 2021 S1-S3, 27 Jul 2022 S1-S3, 21 Feb 2023 S1-S2, 27 Dec 2023 S1-S3, 14 Jul 2025 S1-S2). We verified the arithmetic of its tables, not each question."
+    },
+    {
+      "id": "prepp-2025-s1",
+      "kind": "partial-paper-page",
+      "title": "AAI JE ATC 2025 question paper, 14 Jul 2025 Shift 1 (page shows 20 English questions, no key)",
+      "url": "https://prepp.in/paper/aai-je-atc-question-paper-14-jul-2025-shift-1-6881f2c1dbcdbdaea120fc9d",
+      "confidence": "partial-paper-page",
+      "opened": "2026-12-29",
+      "use": "Proves the 2025 Shift 1 paper exists in public copies and that the English section starts the paper. Only English is exposed (20 items, 4 pages of 5); Part A/Part B rest and the keys are behind the site's locked test."
+    },
+    {
+      "id": "paper-listing-sites",
+      "kind": "listing",
+      "title": "Paper listing pages (adda247, bankersadda, prashantchaturvedi, prepp index)",
+      "url": "https://www.bankersadda.com/aai-atc-previous-year-question-papers/",
+      "confidence": "not-opened",
+      "opened": null,
+      "use": "Shows which cycles are claimed to have downloadable PDFs (2025, 2023, 2022, 2021, 2018, 2016, 2015). The PDFs themselves were not opened by us. A PDF supplied by the owner is the fastest way to a real PYQ set."
+    }
+  ],
+  "corpus": {
+    "window": "2021-2025",
+    "papers": 13,
+    "questions": 1560,
+    "split": { "part_a": 780, "part_b": 780 },
+    "claim": "13 shifts claimed official by the tagging source; independent ground truth not available to us.",
+    "known_flaws": "The same source reports 40 questions in these 13 papers where AAI's published key is doubtful or the item is flawed itself, mostly 2021. Consequence for us: every item is solved independently; a doubtful key is never followed, and such an item is dropped unless the stem can be fixed to one defensible answer."
+  },
+  "sections": [
+    {
+      "id": "english",
+      "part": "A",
+      "app": "English",
+      "official_name": "English Language",
+      "count": 20,
+      "level": "10+2; grammar, vocabulary, one short passage/cloze",
+      "language": "English only: question.hi = question.en, options.hi = options.en",
+      "keyed_by": ["Sentence Correction / Fill in the Blank", "Synonyms and Antonyms", "Idioms and Phrases", "Reading Comprehension"]
+    },
+    {
+      "id": "reasoning",
+      "part": "A",
+      "app": "Reasoning",
+      "official_name": "General Intelligence / Reasoning",
+      "count": 15,
+      "level": "easy to moderate, speed based",
+      "language": "Bilingual: real Hindi stem and options in provider copy; ours written in both",
+      "keyed_by": ["Alphanumeric / Number Series", "Seating / Puzzles", "Analogy / Classification", "Coding-Decoding"]
+    },
+    {
+      "id": "quant",
+      "part": "A",
+      "app": "Quant",
+      "official_name": "General Aptitude / Numerical Ability",
+      "count": 15,
+      "level": "10th level arithmetic, one or two steps",
+      "language": "Bilingual",
+      "keyed_by": ["Number System", "Profit and Loss", "Ratio and Proportion", "Area and Volume", "Simple and Compound Interest"]
+    },
+    {
+      "id": "gk",
+      "part": "A",
+      "app": "GK",
+      "official_name": "General Knowledge / Awareness",
+      "count": 10,
+      "level": "static GK plus last 6-8 months",
+      "language": "Bilingual",
+      "keyed_by": ["Static GK", "History", "Geography", "Polity", "Economy"]
+    },
+    {
+      "id": "physics",
+      "part": "B",
+      "app": "Physics",
+      "official_name": "Physics (with Mathematics, 60 combined)",
+      "count": 30,
+      "level": "10+2 NCERT Class XI-XII, concept and application",
+      "language": "Bilingual",
+      "keyed_by": ["Electromagnetic Waves", "Ray Optics and Optical Instruments", "Current Electricity", "Laws of Motion"]
+    },
+    {
+      "id": "maths",
+      "part": "B",
+      "app": "Maths",
+      "official_name": "Mathematics (with Physics, 60 combined)",
+      "count": 30,
+      "level": "10+2 NCERT Class XI-XII, concept and application",
+      "language": "Bilingual",
+      "keyed_by": ["Trigonometric Functions", "Three-Dimensional Geometry", "Probability", "Relations and Functions"]
+    }
+  ],
+  "papers": [
+    { "id": "2021-03-25-s1", "date": "2021-03-25", "shift": 1, "cycle": "2021", "label": "25 Mar 2021, Shift 1", "provenance": "careerwave-13-shifts", "confidence": "tagged-third-party" },
+    { "id": "2021-03-25-s2", "date": "2021-03-25", "shift": 2, "cycle": "2021", "label": "25 Mar 2021, Shift 2", "provenance": "careerwave-13-shifts", "confidence": "tagged-third-party" },
+    { "id": "2021-03-25-s3", "date": "2021-03-25", "shift": 3, "cycle": "2021", "label": "25 Mar 2021, Shift 3", "provenance": "careerwave-13-shifts", "confidence": "tagged-third-party" },
+    { "id": "2022-07-27-s1", "date": "2022-07-27", "shift": 1, "cycle": "2022", "label": "27 Jul 2022, Shift 1", "provenance": "careerwave-13-shifts", "confidence": "tagged-third-party" },
+    { "id": "2022-07-27-s2", "date": "2022-07-27", "shift": 2, "cycle": "2022", "label": "27 Jul 2022, Shift 2", "provenance": "careerwave-13-shifts", "confidence": "tagged-third-party" },
+    { "id": "2022-07-27-s3", "date": "2022-07-27", "shift": 3, "cycle": "2022", "label": "27 Jul 2022, Shift 3", "provenance": "careerwave-13-shifts", "confidence": "tagged-third-party" },
+    { "id": "2023-02-21-s1", "date": "2023-02-21", "shift": 1, "cycle": "2023-feb", "label": "21 Feb 2023, Shift 1", "provenance": "careerwave-13-shifts", "confidence": "tagged-third-party" },
+    { "id": "2023-02-21-s2", "date": "2023-02-21", "shift": 2, "cycle": "2023-feb", "label": "21 Feb 2023, Shift 2", "provenance": "careerwave-13-shifts", "confidence": "tagged-third-party" },
+    { "id": "2023-12-27-s1", "date": "2023-12-27", "shift": 1, "cycle": "2023-dec", "label": "27 Dec 2023, Shift 1", "provenance": "careerwave-13-shifts", "confidence": "tagged-third-party" },
+    { "id": "2023-12-27-s2", "date": "2023-12-27", "shift": 2, "cycle": "2023-dec", "label": "27 Dec 2023, Shift 2", "provenance": "careerwave-13-shifts", "confidence": "tagged-third-party" },
+    { "id": "2023-12-27-s3", "date": "2023-12-27", "shift": 3, "cycle": "2023-dec", "label": "27 Dec 2023, Shift 3", "provenance": "careerwave-13-shifts", "confidence": "tagged-third-party" },
+    { "id": "2025-07-14-s1", "date": "2025-07-14", "shift": 1, "cycle": "2025", "label": "14 Jul 2025, Shift 1", "provenance": "careerwave-13-shifts", "confidence": "tagged-third-party", "extra_source": "prepp-2025-s1" },
+    { "id": "2025-07-14-s2", "date": "2025-07-14", "shift": 2, "cycle": "2025", "label": "14 Jul 2025, Shift 2", "provenance": "careerwave-13-shifts", "confidence": "tagged-third-party" }
+  ],
+  "topics": {
+    "english": [
+      { "chapter": "reading-comprehension-cloze-test", "topic": "Reading Comprehension", "count": 28, "note": "cloze is not a separate row in the source; read with this chapter" },
+      { "chapter": "error-detection-sentence-improvement", "topic": "Sentence Correction / Fill in the Blank", "count": 51, "note": "the source groups fill-in-the-blank here, which is why our fill-in-the-blanks chapter shows 0" },
+      { "chapter": "error-detection-sentence-improvement", "topic": "Error Detection", "count": 15 },
+      { "chapter": "vocabulary-synonyms-antonyms-idioms", "topic": "Synonyms and Antonyms", "count": 35 },
+      { "chapter": "vocabulary-synonyms-antonyms-idioms", "topic": "Idioms and Phrases", "count": 30 },
+      { "chapter": "vocabulary-synonyms-antonyms-idioms", "topic": "Odd One Out (word)", "count": 5 },
+      { "chapter": "grammar-tenses-articles-and-prepositions", "topic": "Articles", "count": 22 },
+      { "chapter": "grammar-tenses-articles-and-prepositions", "topic": "Tenses", "count": 11 },
+      { "chapter": "para-jumbles-sentence-rearrangement", "topic": "Sentence Rearrangement", "count": 23 },
+      { "chapter": "one-word-substitution-and-spellings", "topic": "One Word Substitution", "count": 15 },
+      { "chapter": "one-word-substitution-and-spellings", "topic": "Spelling Correction", "count": 8 },
+      { "chapter": "active-passive-direct-indirect", "topic": "Narration", "count": 8 },
+      { "chapter": "active-passive-direct-indirect", "topic": "Voice", "count": 7 },
+      { "chapter": "fill-in-the-blanks", "topic": "Fill in the Blanks (not separated by the source)", "count": 0 },
+      { "chapter": null, "topic": "Unclassified (source rows sum to 258, corpus has 260)", "count": 2 }
+    ],
+    "reasoning": [
+      { "chapter": "alphanumeric-and-number-series", "topic": "Alphanumeric / Number Series", "count": 40 },
+      { "chapter": "seating-arrangement-and-puzzles", "topic": "Seating / Puzzles", "count": 29 },
+      { "chapter": "analogy-and-classification", "topic": "Analogy / Classification", "count": 22 },
+      { "chapter": "coding-decoding", "topic": "Coding-Decoding", "count": 20 },
+      { "chapter": "mathematical-operations", "topic": "Mathematical Operations", "count": 15 },
+      { "chapter": "blood-relations", "topic": "Blood Relations", "count": 13 },
+      { "chapter": "syllogism", "topic": "Syllogism", "count": 11 },
+      { "chapter": "distance-and-directions", "topic": "Distance and Directions", "count": 7 },
+      { "chapter": "order-and-ranking", "topic": "Order and Ranking", "count": 6 },
+      { "chapter": "statement-conclusions-non-verbal", "topic": "Statement and Conclusions", "count": 6 },
+      { "chapter": null, "topic": "Miscellaneous (composition not published)", "count": 22, "note": "could hold non-verbal, inequalities, input-output; not attributable, so it earns no slots until a paper is read directly" },
+      { "chapter": null, "topic": "Approximation", "count": 4 },
+      { "chapter": "clocks-and-calendars", "topic": "Clocks and Calendars (not separated by the source)", "count": 0 },
+      { "chapter": "venn-diagrams", "topic": "Venn Diagrams (inside Misc/Statement for the source)", "count": 0 }
+    ],
+    "quant": [
+      { "chapter": "number-system-and-simplification", "topic": "Number System", "count": 36 },
+      { "chapter": "profit-loss-and-discount", "topic": "Profit and Loss", "count": 26 },
+      { "chapter": "ratio-proportion-and-partnership", "topic": "Ratio and Proportion", "count": 21 },
+      { "chapter": "area-and-volume-mensuration", "topic": "Area and Volume", "count": 19 },
+      { "chapter": "simple-and-compound-interest", "topic": "Simple and Compound Interest", "count": 19 },
+      { "chapter": "time-speed-and-distance", "topic": "Time, Speed and Distance", "count": 17 },
+      { "chapter": "time-and-work-pipes-cisterns", "topic": "Time and Work", "count": 16 },
+      { "chapter": "average", "topic": "Average", "count": 14 },
+      { "chapter": "percentage", "topic": "Percentage", "count": 13 },
+      { "chapter": "data-interpretation", "topic": "Data Interpretation", "count": 8 },
+      { "chapter": null, "topic": "Other Aptitude (composition not published)", "count": 6, "note": "could hold mixture/alligation and ages; not attributable" },
+      { "chapter": "mixture-and-alligation", "topic": "Mixture and Alligation (not separated by the source)", "count": 0 },
+      { "chapter": "problems-on-ages", "topic": "Problems on Ages (not separated by the source)", "count": 0 }
+    ],
+    "gk": [
+      { "chapter": "static-gk", "topic": "Static GK", "count": 27 },
+      { "chapter": "indian-history", "topic": "History", "count": 26 },
+      { "chapter": "geography", "topic": "Geography", "count": 19 },
+      { "chapter": "indian-polity", "topic": "Polity", "count": 17 },
+      { "chapter": "economy", "topic": "Economy", "count": 15 },
+      { "chapter": "general-science", "topic": "Science", "count": 14, "note": "the source folds science and technology into one row" },
+      { "chapter": "current-affairs", "topic": "Current Affairs", "count": 12 },
+      { "chapter": "science-and-technology", "topic": "Science and Technology (inside the Science row)", "count": 0 },
+      { "chapter": "environment-and-ecology", "topic": "Environment and Ecology (inside the Science row)", "count": 0 }
+    ],
+    "physics": [
+      { "chapter": "electromagnetic-waves", "topic": "Electromagnetic Waves", "count": 38 },
+      { "chapter": "ray-optics-optical-instruments", "topic": "Ray Optics and Optical Instruments", "count": 32 },
+      { "chapter": "current-electricity", "topic": "Current Electricity", "count": 30 },
+      { "chapter": "laws-of-motion", "topic": "Laws of Motion", "count": 28 },
+      { "chapter": "electric-charges-and-fields", "topic": "Electric Charges and Fields", "count": 26 },
+      { "chapter": "atoms", "topic": "Atoms", "count": 24 },
+      { "chapter": "semiconductor-electronics", "topic": "Semiconductor Electronics", "count": 24 },
+      { "chapter": "moving-charges-and-magnetism", "topic": "Moving Charges and Magnetism", "count": 22 },
+      { "chapter": "alternating-current", "topic": "Alternating Current", "count": 18 },
+      { "chapter": "motion-in-a-plane", "topic": "Motion in a Plane", "count": 16 },
+      { "chapter": "nuclei", "topic": "Nuclei", "count": 16 },
+      { "chapter": "motion-in-a-straight-line", "topic": "Motion in a Straight Line", "count": 15 },
+      { "chapter": "mechanical-properties-of-fluids", "topic": "Mechanical Properties of Fluids", "count": 14 },
+      { "chapter": "electric-potential-and-capacitance", "topic": "Electric Potential and Capacitance", "count": 14 },
+      { "chapter": "units-and-measurements", "topic": "Units and Measurements", "count": 14 },
+      { "chapter": "electromagnetic-induction", "topic": "Electromagnetic Induction", "count": 11 },
+      { "chapter": "work-energy-and-power", "topic": "Work, Energy and Power", "count": 11 },
+      { "chapter": "thermal-properties-of-matter", "topic": "Thermal Properties of Matter", "count": 9 },
+      { "chapter": "wave-optics", "topic": "Wave Optics", "count": 9 },
+      { "chapter": "oscillations", "topic": "Oscillations", "count": 7 },
+      { "chapter": "kinetic-theory-of-gases", "topic": "Kinetic Theory", "count": 6 },
+      { "chapter": "thermodynamics", "topic": "Thermodynamics", "count": 5 },
+      { "chapter": "dual-nature-of-radiation-and-matter", "topic": "Dual Nature of Radiation and Matter", "count": 3 },
+      { "chapter": "mechanical-properties-of-solids", "topic": "Mechanical Properties of Solids", "count": 3 },
+      { "chapter": "gravitation", "topic": "Gravitation", "count": 2 },
+      { "chapter": "waves", "topic": "Waves", "count": 1 },
+      { "chapter": "system-of-particles-and-rotational-motion", "topic": "System of Particles and Rotational Motion (not a row in the source)", "count": 0, "note": "may sit inside Laws of Motion or Work-Energy rows; give it formula revision, not slots" },
+      { "chapter": "magnetism-and-matter", "topic": "Magnetism and Matter (not a row in the source)", "count": 0, "note": "not seen as a separate row; revision only" }
+    ],
+    "maths": [
+      { "chapter": "trigonometric-functions", "topic": "Trigonometric Functions", "count": 40 },
+      { "chapter": "three-dimensional-geometry", "topic": "Three-Dimensional Geometry", "count": 39 },
+      { "chapter": "probability", "topic": "Probability", "count": 36 },
+      { "chapter": "relations-and-functions", "topic": "Relations and Functions", "count": 32 },
+      { "chapter": "vector-algebra", "topic": "Vector Algebra", "count": 31 },
+      { "chapter": "permutations-and-combinations", "topic": "Permutations and Combinations", "count": 23 },
+      { "chapter": "limits-and-derivatives", "topic": "Limits and Derivatives", "count": 23 },
+      { "chapter": "determinants", "topic": "Determinants", "count": 20 },
+      { "chapter": "integrals-indefinite-and-definite", "topic": "Integrals", "count": 19 },
+      { "chapter": "sequence-and-series", "topic": "Sequence and Series", "count": 16 },
+      { "chapter": "matrices", "topic": "Matrices", "count": 11 },
+      { "chapter": "complex-numbers-and-quadratics", "topic": "Complex Numbers and Quadratic Equations", "count": 11 },
+      { "chapter": "sets", "topic": "Sets", "count": 11 },
+      { "chapter": "straight-lines", "topic": "Straight Lines", "count": 10 },
+      { "chapter": "application-of-integrals", "topic": "Application of Integrals", "count": 8 },
+      { "chapter": "intro-to-3d-geometry", "topic": "Introduction to Three-Dimensional Geometry", "count": 7 },
+      { "chapter": "application-of-derivatives", "topic": "Application of Derivatives", "count": 7 },
+      { "chapter": "continuity-and-differentiability", "topic": "Continuity and Differentiability", "count": 7 },
+      { "chapter": "linear-inequalities", "topic": "Linear Inequalities", "count": 7 },
+      { "chapter": "linear-programming", "topic": "Linear Programming", "count": 6 },
+      { "chapter": "differential-equations", "topic": "Differential Equations", "count": 5 },
+      { "chapter": "inverse-trigonometric-functions", "topic": "Inverse Trigonometric Functions", "count": 4 },
+      { "chapter": "conic-sections", "topic": "Conic Sections", "count": 3 },
+      { "chapter": "statistics-and-mathematical-reasoning", "topic": "Statistics", "count": 3 },
+      { "chapter": "statistics-and-mathematical-reasoning", "topic": "Mathematical Reasoning", "count": 3 },
+      { "chapter": "binomial-theorem", "topic": "Binomial Theorem (not a row in the source)", "count": 0, "note": "syllabus chapter with no counted row; revision and one practice item, no slots" }
+    ]
+  },
+  "signals": [
+    {
+      "id": "section-shape",
+      "statement": "Every one of the 13 shifts has the same shape: English 20, Reasoning 15, Quant 15, GK 10, Part B 60.",
+      "confidence": "tagged-third-party",
+      "use": "A pattern paper uses exactly 20/15/15/10/30/30 in this order."
+    },
+    {
+      "id": "part-b-equal",
+      "statement": "Physics 398 and Mathematics 382 of the 780 Part B questions (2021-2025): the two are equal in practice.",
+      "confidence": "tagged-third-party",
+      "use": "Never write a Part B that is only Physics or only Maths."
+    },
+    {
+      "id": "part-b-split-2025",
+      "statement": "Official text fixes 60 combined Part B questions, not a split. In the two 2025 shifts the split was 59 Physics and 61 Mathematics.",
+      "confidence": "tagged-third-party",
+      "use": "Our design is 30/30; a 29/31 or 31/29 paper is also true to 2025 and allowed for recreated papers."
+    },
+    {
+      "id": "english-keyed",
+      "statement": "Sentence correction/fill-in-the-blank, synonyms-antonyms and idioms give about 45% of the 20 English questions in every shift.",
+      "confidence": "tagged-third-party",
+      "use": "English slots: grammar and vocabulary first, RC second, narration/voice last."
+    },
+    {
+      "id": "current-affairs-rising",
+      "statement": "Current Affairs in GK: 0 questions in 2021 and 2022, then 3 in Feb 2023, 3 in Dec 2023 and 6 in 2025.",
+      "confidence": "tagged-third-party",
+      "use": "GK pattern papers take 1-2 current-affairs items with a date in the stem; more than 2 is not what the papers show."
+    },
+    {
+      "id": "surprise-chapters",
+      "statement": "Dec 2023 asked 7 Linear Inequalities and 6 Linear Programming questions, chapters that gave nothing in earlier years.",
+      "confidence": "tagged-third-party",
+      "use": "Tier C/S chapters are not skipped: they get coverage in chapter banks and one 'cold chapter' item per pattern paper when the slot map allows."
+    },
+    {
+      "id": "doubtful-keys",
+      "statement": "40 of the 1,560 tagged questions have a doubtful AAI key or a flawed stem, mostly 2021.",
+      "confidence": "tagged-third-party",
+      "use": "No key is trusted. Solve, verify, fix the stem to one answer, else drop and record the drop."
+    },
+    {
+      "id": "no-negative-2025",
+      "statement": "Advt. 02/2025: 1 mark per question, no negative marking. Marking of 2021-2022 papers was not verified.",
+      "confidence": "official",
+      "use": "App settings +1 / 0 and 120 minutes. Teach 'attempt all 120'; a blank is a certain zero."
+    }
+  ],
+  "tier_rules": {
+    "A": "25 or more questions in the 13-shift corpus (about 2 a paper or more)",
+    "B": "10 to 24",
+    "C": "3 to 9",
+    "S": "0 to 2, or a chapter the source does not separate",
+    "note": "Counts are a description of past papers, never a promise about the next one."
+  },
+  "overrides": [
+    {
+      "chapter": "linear-inequalities",
+      "tier": "B",
+      "why": "7 questions in Dec 2023 alone after none earlier; the corpus count (7) understates a recent shift."
+    },
+    {
+      "chapter": "linear-programming",
+      "tier": "B",
+      "why": "6 questions in Dec 2023 alone; same reason."
+    },
+    {
+      "chapter": "current-affairs",
+      "tier": "B",
+      "why": "Rising 0 -> 0 -> 3 -> 3 -> 6; the 5-year count hides the trend."
+    }
+  ],
+  "gaps": [
+    "No full paper text is readable by our tools. The only public partial is 2025 Shift 1 English (20 items, no key). A real PYQ set needs a PDF from the owner or a readable copy.",
+    "The source's English rows sum to 258 against 260 corpus questions; 2 are unclassified.",
+    "Reasoning 'Miscellaneous' 22 and 'Approximation' 4 are not attributable to a chapter; they earn no slots.",
+    "Quant 'Other Aptitude' 6 is not attributable (could be mixture/alligation or ages).",
+    "Official qualifying marks (Part A, Part B, overall, category-wise) were not verified by us; none of our cut-off numbers may be quoted as official.",
+    "Next cycle notification is not out as of 2026-12-29. If it changes the pattern, this file is checked again before any writing."
+  ]
+}
