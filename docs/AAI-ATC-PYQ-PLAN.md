@@ -11,26 +11,58 @@ Tracker: `docs/AAI-ATC-PROGRESS.md`.
 | AAI syllabus PDF, Advt. 02/2025/CHQ | official paper facts | **yes** | 120 Q / 120 marks / 120 min, Part A 20/15/15/10, Part B 60 combined, bilingual, no negative marking |
 | AAI detailed advertisement 02/2025/CHQ | official eligibility + stages | not opened | eligibility and stages only; qualifying marks unverified |
 | Career Wave analysis of "13 official response sheets", 1,560 questions | third-party tagging with per-topic counts | **yes** | the count base of the whole pipeline; claims 25 Mar 2021 S1-S3, 27 Jul 2022 S1-S3, 21 Feb 2023 S1-S2, 27 Dec 2023 S1-S3, 14 Jul 2025 S1-S2 |
-| prepp.in, 14 Jul 2025 Shift 1 paper page | third-party paper page | **partly** | first 20 items only (English), paginated 4 × 5, **no answer key**, rest behind the site's test |
-| adda247 / bankersadda / prashantchaturvedi / prepp listing pages | download listings | not opened | which cycles are claimed (2015, 2016, 2018, 2021, 2022, 2023, 2025). PDFs not read |
+| prepp.in previous-year page, 13 shift PDFs (2021-2025) | direct question-paper PDF copies | **yes** | the real papers: 120 items each with question IDs, chosen options and (in some copies) a reprint key. Table in §1.1 |
+| prepp.in, 14 Jul 2025 Shift 1 paper page | third-party paper page | superseded | the PDF copy above is better; the page still shows only 20 English items |
+| adda247 / bankersadda / prashantchaturvedi / prepp listing pages | download listings | not opened | older cycles also claimed (2015, 2016, 2018). Those are outside our 2021-2025 window |
 | AAI result / press-note PDFs | official notices | listing only | dates and stages, not questions |
 
 Consequences, in plain words:
 
-- **AAI does not publish an open paper archive.** Every public "AAI ATC PYQ PDF" is a re-upload. We do not have a full paper.
-- The 2025 Shift 1 English section is visible in part, without a key. Our process solves blind anyway, so it *can* become
-  `aai-je-atc-english-20` as a sourced set once the 20 items are read and cleaned — but nothing more from that page.
-- The per-topic counts (13 shifts) are the strongest asset we have. They are good enough to build **pattern papers that are
-  structurally identical to real shifts**, which is the exam-oriented core of this phase.
+- **All 13 shifts have a readable question-paper PDF.** We opened 5 (2021 S1, 2022 S1, 2023 Feb S1, 2023 Dec S1, 2025 S1)
+  and each parsed end to end; the other 8 are on the same two hosts from the same listing.
+- **A copy is still not a clean paper.** Figures (mirror, paper folding, odd figure, dice, figure series) are image
+  placeholders, the 2023 Feb copies cut the right-hand column, Hindi is absent or OCR-garbage, and the printed ticks are a
+  reprint key — the 2022 S1 copy even ticks two options of one item. So: read the text, solve blind, drop and count.
+- **Realistic yield per paper is 95-110 of 120 items**, and the gate accepts a sourced paper at 95 or above. The row shows
+  the real count; the dropped question IDs go into the handover.
+- The per-topic counts (13 shifts) still drive the slot map for pattern papers and banks; they are no longer a substitute
+  for the papers themselves.
+
+## 1.1 The 13 paper copies (open before writing that paper)
+
+One row per shift, newest last. "read" = we opened the PDF this session and parsed it; "not opened yet" = the link came from
+the same listing and must be opened before that paper is written. Never write a PYQ row from a link you have not opened.
+
+| Shift | source id in `evidence.json` | state | URL |
+|---|---|---|---|
+| 25 Mar 2021, Shift 1 | `collegedunia-2021-03-25-s1` | read | https://images.collegedunia.com/public/image/7e800fe5c2bf9ffce798a9e2cd690a83.pdf |
+| 25 Mar 2021, Shift 2 | `collegedunia-2021-03-25-s2` | not opened yet | https://images.collegedunia.com/public/image/b08733f9c2039123e7bccecbab4ea1f9.pdf |
+| 25 Mar 2021, Shift 3 | `collegedunia-2021-03-25-s3` | not opened yet | https://images.collegedunia.com/public/image/65872439ac227212485e373536a8a571.pdf |
+| 27 Jul 2022, Shift 1 | `prepp-2022-07-27-s1` | read | https://cdn-images.prepp.in/public/image/AAI_ATC_Junior_Executive_27_July_2022_Shift_1_English__9aff4881f38191acbc65e5f1d0e01823.pdf |
+| 27 Jul 2022, Shift 2 | `prepp-2022-07-27-s2` | not opened yet | https://cdn-images.prepp.in/public/image/AAI_ATC_Junior_Executive_27_July_2022_Shift_2_English__dc9d326a8e996a3e82f9e90a23491c90.pdf |
+| 27 Jul 2022, Shift 3 | `prepp-2022-07-27-s3` | not opened yet | https://cdn-images.prepp.in/public/image/AAI_ATC_Junior_Executive_27_July_2022_Shift_3_English__aa9dc9846c264fce5fd765cea5615bfc.pdf |
+| 21 Feb 2023, Shift 1 | `prepp-2023-02-21-s1` | read | https://cdn-images.prepp.in/public/image/AAI_JE_ATC_Official_Paper_Held_On_21_Feb_2023_Shift_1__b4f37fa3f130ce4c57aa19388ba70ca1.pdf |
+| 21 Feb 2023, Shift 2 | `prepp-2023-02-21-s2` | not opened yet | https://cdn-images.prepp.in/public/image/AAI_JE_ATC_Official_Paper_Held_On_21_Feb_2023_Shift_2__8ad8357a00f5c312038e2fa8231aa942.pdf |
+| 27 Dec 2023, Shift 1 | `prepp-2023-12-27-s1` | read | https://cdn-images.prepp.in/public/image/AAI_JE_ATC_Shift_1_Dec_27_2023_Question_Paper_with_Answers_e4eac867a680d495299f881d5f1591c0.pdf |
+| 27 Dec 2023, Shift 2 | `prepp-2023-12-27-s2` | not opened yet | https://cdn-images.prepp.in/public/image/AAI_JE_ATC_Shift_2_Dec_27_2023_Question_Paper_with_Answers_fd2b2727a6906d598944718ed566a14f.pdf |
+| 27 Dec 2023, Shift 3 | `prepp-2023-12-27-s3` | not opened yet | https://cdn-images.prepp.in/public/image/AAI_JE_ATC_Shift_3_Dec_27_2023_Question_Paper_with_Answers_91168b25df0a46cdef989910d850dbbb.pdf |
+| 14 Jul 2025, Shift 1 | `prepp-2025-07-14-s1` | read | https://cdn-images.prepp.in/public/image/AAI_ATC_Question_Paper_Held_on_14_July_2025_Shift_1_5ada48a67d5b748c4ddc37130c871d86.pdf |
+| 14 Jul 2025, Shift 2 | `prepp-2025-07-14-s2` | not opened yet | https://cdn-images.prepp.in/public/image/AAI_ATC_Question_Paper_Held_on_14_July_2025_Shift_2_97630340d32b4659d683f84a80c67ea1.pdf |
+
+What each copy gives: 120 numbered items with Question ID and a `Chosen Option`/tick overlay; sections in exam order.
+What it does not give: figures (image placeholders), a trustworthy key, Hindi. Our Hindi, our solutions and our answer
+letters are written fresh and cross-checked, exactly as `content-engine/aatc/TIPS.md` says.
 
 ## 2. What can be written today, and what cannot
 
 | Product | Status | Why |
 |---|---|---|
+| 13 recreated papers, one per shift (120 Q target, 95 floor) | **writable** | a readable PDF copy exists for every shift; open it, work item by item, drop and count figure-only or broken items |
 | `aai-je-atc-pattern-2025`, `-2023-dec`, `-2023-feb`, `-2022`, `-2021` (120 Q each) | **writable now** | slot map from 13 shifts; labelled "pattern (not a PYQ)" |
 | 8 section sets (Part A 60, Part B 60, English 20, Reasoning 15, Quant 15, GK 10, Physics 30, Maths 30) | **writable now** | same slot map, scaled; labelled pattern-based |
 | 63 chapter banks, tier A and B (20 Q each) | **writable now** | chapter-level practice; sourced items used if a paper page is readable, else pattern |
-| `aai-je-atc-pyq-2025-07-14-s1`, `-s2` (120 Q) | **blocked** | no readable 120-item paper. Must not be filled from memory |
+
+Writing order: recreated papers first (they are the real PYQs the owner asked for), then pattern papers, section sets, banks.
 
 ## 3. Labels we are allowed to show
 

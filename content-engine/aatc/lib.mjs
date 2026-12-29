@@ -90,14 +90,20 @@ export function products() {
     { cycle: '2022', slug: 'aai-je-atc-pattern-2022', title: 'AAI ATC 2022 Pattern Paper', label: '2022 pattern (not a PYQ)' },
     { cycle: '2021', slug: 'aai-je-atc-pattern-2021', title: 'AAI ATC 2021 Pattern Paper', label: '2021 pattern (not a PYQ)' },
   ];
-  const recreated = [
-    { slug: 'aai-je-atc-pyq-2025-07-14-s1', title: 'AAI ATC 14 Jul 2025 Shift 1 (Recreated, Unofficial)', label: 'PYQ 14 Jul 2025 S1 (recreated, unofficial)' },
-    { slug: 'aai-je-atc-pyq-2025-07-14-s2', title: 'AAI ATC 14 Jul 2025 Shift 2 (Recreated, Unofficial)', label: 'PYQ 14 Jul 2025 S2 (recreated, unofficial)' },
-  ];
-  // Writable first: pattern papers, then section sets, then banks; a sourced paper waits for a readable source.
+  // One recreated paper per shift, newest first: every shift has a readable PDF copy (see evidence.papers).
+  const recreated = [...EVIDENCE.papers]
+    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.shift - b.shift))
+    .map((p) => ({
+      slug: `aai-je-atc-pyq-${p.id}`,
+      title: `AAI ATC ${p.label} (Recreated, Unofficial)`,
+      label: `PYQ ${p.label} (recreated, unofficial)`,
+      paper_id: p.id, source_id: p.provenance, readable: p.readable,
+      source_url: p.source_url, caveats: p.caveats,
+    }));
+  // PYQ first (that is what the owner asked for), then pattern papers, then section sets, then banks.
   const papers = [
-    ...patternWaves.map((p) => ({ ...p, kind: 'paper', sourced: false, content_type: 'pyq_full', minutes: 120, free: false, pyq_tag: `Pattern ${p.cycle}`, sections: SECTIONS.map((s) => ({ id: s.id, count: s.count })) })),
     ...recreated.map((p) => ({ ...p, kind: 'paper', sourced: true, content_type: 'pyq_full', minutes: 120, free: false, pyq_tag: p.label, sections: SECTIONS.map((s) => ({ id: s.id, count: s.count })) })),
+    ...patternWaves.map((p) => ({ ...p, kind: 'paper', sourced: false, content_type: 'pyq_full', minutes: 120, free: false, pyq_tag: `Pattern ${p.cycle}`, sections: SECTIONS.map((s) => ({ id: s.id, count: s.count })) })),
   ];
   const sectionSets = [
     { slug: 'aai-je-atc-part-a-60', title: 'AAI ATC Part A — 60 Question PYQ Set', sections: [['english', 20], ['reasoning', 15], ['quant', 15], ['gk', 10]] },

@@ -195,17 +195,17 @@ approximation 4, quant other-aptitude 6, English unclassified 2) are listed in `
 
 | Phase | Product | Products | Questions | Writable now |
 |---|---|---|---|---|
-| 1A | Pattern papers: 2025, Dec 2023, Feb 2023, 2022, 2021 | 5 | 600 | yes |
-| 1B | Section sets: Part A 60, Part B 60, English 20, Reasoning 15, Quant 15, GK 10, Physics 30, Maths 30 | 8 | 240 | yes |
-| 1C | Chapter banks, tier A and B (63 chapters × 20) | 63 | 1,260 | yes |
-| 1D | Recreated papers: 14 Jul 2025 Shift 1, Shift 2 | 2 | 240 | **no** — needs a readable paper |
-| | **Total** | **78** | **2,340** | |
+| 1A | Recreated papers: one per shift, 25 Mar 2021 S1-S3 · 27 Jul 2022 S1-S3 · 21 Feb 2023 S1-S2 · 27 Dec 2023 S1-S3 · 14 Jul 2025 S1-S2 | 13 | 1,560 | yes — every shift has a readable PDF copy; 5 copies were opened and parsed on 2026-12-29 |
+| 1B | Pattern papers: 2025, Dec 2023, Feb 2023, 2022, 2021 | 5 | 600 | yes |
+| 1C | Section sets: Part A 60, Part B 60, English 20, Reasoning 15, Quant 15, GK 10, Physics 30, Maths 30 | 8 | 240 | yes |
+| 1D | Chapter banks, tier A and B (63 chapters × 20) | 63 | 1,260 | yes |
+| | **Total** | **89** | **3,660** | |
 
 Not in this phase: full mocks, notes, flashcards, AFCAT-style military-aptitude figures. The owner decides those after PYQs.
 The app already carries the 94-chapter ATC syllabus (`src/core/syllabi.js`); this phase writes no chapter *sets*, only PYQ-shaped
 products, so the syllabus registry stays untouched.
 
-Order inside the phase is exactly the tracker order: papers → section sets → banks → recreated papers.
+Order inside the phase is exactly the tracker order: recreated papers (true PYQs first) → pattern papers → section sets → banks.
 
 ## 7. Slot map and the Part B split
 

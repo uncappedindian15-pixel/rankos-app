@@ -21,6 +21,20 @@ Working recipes and dead ends. Add a line when you lose time on something new. N
   `section.count` (30 each) is our pattern design. The test checks `30 × 13` only for Part A.
 - A tier is priority, not slots: `linear-programming` is tier B (Dec 2023) and still gets 0 pattern slots.
 
+## Reading a paper copy (proven 2026-12-29)
+
+1. Open the PDF URL from `docs/AAI-ATC-PYQ-PLAN.md` §1.1 with the page fetcher; it returns the paper in chunks (~6 for 120
+   items). Read every chunk before writing anything — the English section sits at the top in some cycles, at the bottom in
+   others.
+2. Each item gives: stem, four options, `Question ID`, `Status`, `Chosen Option`. The chosen option is a candidate's response,
+   not a key. A tick/cross overlay exists in some copies; it is a reprint key and has been wrong (2022 S1 ticks two options of
+   one item). Solve blind, then compare.
+3. Drop, never guess: `[Image: Xn]` items (mirror, paper folding, odd figure, dice, figure series) and any stem whose right
+   column is cut mid-sentence. Log the dropped `Question ID`s in the handover, one line, so the count is auditable.
+4. Rebuild in exam order, own Hindi, own solutions. A recreated paper targets 120 and is accepted at 95+; the tracker row may
+   therefore show fewer than 120 and that is correct.
+5. Hindi in these copies is absent or OCR garbage; the official paper is bilingual, so our Hindi is written fresh, not copied.
+
 ## Slot map
 
 - Slots are a largest-remainder allocation, then interleaved so no chapter runs in a block (a real shift mixes sub-types).

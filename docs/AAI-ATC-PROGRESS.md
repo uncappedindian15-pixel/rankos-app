@@ -6,24 +6,36 @@ Changed only by `node content-engine/aatc-next.mjs --mark <slug> <-|draft|live>`
 Writing order and targets: `docs/AAI-ATC-BLUEPRINT.md`. Product rules: `content-engine/aatc/types/pyq.md`.
 ICG has its own tracker; AFCAT has its own. Nothing from either ever goes here.
 
-Phase 1, by the owner's instruction: **PYQs first** — 7 papers (840 Q), 8 section sets (240 Q), 63 chapter banks
-(1,260 Q) = **2,340 questions**.
+Phase 1, by the owner's instruction: **PYQs first** — 13 recreated papers (1,560 Q) from readable paper copies,
+5 pattern papers (600 Q), 8 section sets (240 Q), 63 chapter banks (1,260 Q) = **3,660 questions**.
 
-Papers: rows 1-5 = pattern papers built on the 13-shift slot map, honestly labelled "pattern (not a PYQ)" — writable now.
-Rows 6-7 = the only true PYQ papers (2025 shifts); they stay `-` until a readable paper exists
-(`docs/AAI-ATC-PYQ-PLAN.md`). A row is never filled from memory.
+Papers: rows 1-13 are true PYQ papers, one per shift from Mar 2021 to Jul 2025, each recreated from a
+question-paper PDF copy that we open and read (`docs/AAI-ATC-PYQ-PLAN.md`). Rows 14-18 are pattern papers
+on the 13-shift slot map, labelled "pattern (not a PYQ)". No row is ever filled from memory; a figure-only
+or broken item is dropped and counted, never replaced.
 
-## Papers (pattern first; recreated papers last, and only with a readable source)
+## Papers (PYQ papers first, then pattern papers)
 
 | # | Product | slug | Q | label | status |
 |---|---|---|---|---|---|
-| 1 | AAI ATC 2025 Pattern Paper | aai-je-atc-pattern-2025 | 120 | 2025 pattern (not a PYQ) | - |
-| 2 | AAI ATC Dec 2023 Pattern Paper | aai-je-atc-pattern-2023-dec | 120 | Dec 2023 pattern (not a PYQ) | - |
-| 3 | AAI ATC Feb 2023 Pattern Paper | aai-je-atc-pattern-2023-feb | 120 | Feb 2023 pattern (not a PYQ) | - |
-| 4 | AAI ATC 2022 Pattern Paper | aai-je-atc-pattern-2022 | 120 | 2022 pattern (not a PYQ) | - |
-| 5 | AAI ATC 2021 Pattern Paper | aai-je-atc-pattern-2021 | 120 | 2021 pattern (not a PYQ) | - |
-| 6 | AAI ATC 14 Jul 2025 Shift 1 (Recreated, Unofficial) | aai-je-atc-pyq-2025-07-14-s1 | 120 | PYQ 14 Jul 2025 S1 (recreated, unofficial) | - |
-| 7 | AAI ATC 14 Jul 2025 Shift 2 (Recreated, Unofficial) | aai-je-atc-pyq-2025-07-14-s2 | 120 | PYQ 14 Jul 2025 S2 (recreated, unofficial) | - |
+| 1 | AAI ATC 14 Jul 2025, Shift 1 (Recreated, Unofficial) | aai-je-atc-pyq-2025-07-14-s1 | 120 | PYQ 14 Jul 2025, Shift 1 (recreated, unofficial) | - |
+| 2 | AAI ATC 14 Jul 2025, Shift 2 (Recreated, Unofficial) | aai-je-atc-pyq-2025-07-14-s2 | 120 | PYQ 14 Jul 2025, Shift 2 (recreated, unofficial) | - |
+| 3 | AAI ATC 27 Dec 2023, Shift 1 (Recreated, Unofficial) | aai-je-atc-pyq-2023-12-27-s1 | 120 | PYQ 27 Dec 2023, Shift 1 (recreated, unofficial) | - |
+| 4 | AAI ATC 27 Dec 2023, Shift 2 (Recreated, Unofficial) | aai-je-atc-pyq-2023-12-27-s2 | 120 | PYQ 27 Dec 2023, Shift 2 (recreated, unofficial) | - |
+| 5 | AAI ATC 27 Dec 2023, Shift 3 (Recreated, Unofficial) | aai-je-atc-pyq-2023-12-27-s3 | 120 | PYQ 27 Dec 2023, Shift 3 (recreated, unofficial) | - |
+| 6 | AAI ATC 21 Feb 2023, Shift 1 (Recreated, Unofficial) | aai-je-atc-pyq-2023-02-21-s1 | 120 | PYQ 21 Feb 2023, Shift 1 (recreated, unofficial) | - |
+| 7 | AAI ATC 21 Feb 2023, Shift 2 (Recreated, Unofficial) | aai-je-atc-pyq-2023-02-21-s2 | 120 | PYQ 21 Feb 2023, Shift 2 (recreated, unofficial) | - |
+| 8 | AAI ATC 27 Jul 2022, Shift 1 (Recreated, Unofficial) | aai-je-atc-pyq-2022-07-27-s1 | 120 | PYQ 27 Jul 2022, Shift 1 (recreated, unofficial) | - |
+| 9 | AAI ATC 27 Jul 2022, Shift 2 (Recreated, Unofficial) | aai-je-atc-pyq-2022-07-27-s2 | 120 | PYQ 27 Jul 2022, Shift 2 (recreated, unofficial) | - |
+| 10 | AAI ATC 27 Jul 2022, Shift 3 (Recreated, Unofficial) | aai-je-atc-pyq-2022-07-27-s3 | 120 | PYQ 27 Jul 2022, Shift 3 (recreated, unofficial) | - |
+| 11 | AAI ATC 25 Mar 2021, Shift 1 (Recreated, Unofficial) | aai-je-atc-pyq-2021-03-25-s1 | 120 | PYQ 25 Mar 2021, Shift 1 (recreated, unofficial) | - |
+| 12 | AAI ATC 25 Mar 2021, Shift 2 (Recreated, Unofficial) | aai-je-atc-pyq-2021-03-25-s2 | 120 | PYQ 25 Mar 2021, Shift 2 (recreated, unofficial) | - |
+| 13 | AAI ATC 25 Mar 2021, Shift 3 (Recreated, Unofficial) | aai-je-atc-pyq-2021-03-25-s3 | 120 | PYQ 25 Mar 2021, Shift 3 (recreated, unofficial) | - |
+| 14 | AAI ATC 2025 Pattern Paper | aai-je-atc-pattern-2025 | 120 | 2025 pattern (not a PYQ) | - |
+| 15 | AAI ATC Dec 2023 Pattern Paper | aai-je-atc-pattern-2023-dec | 120 | Dec 2023 pattern (not a PYQ) | - |
+| 16 | AAI ATC Feb 2023 Pattern Paper | aai-je-atc-pattern-2023-feb | 120 | Feb 2023 pattern (not a PYQ) | - |
+| 17 | AAI ATC 2022 Pattern Paper | aai-je-atc-pattern-2022 | 120 | 2022 pattern (not a PYQ) | - |
+| 18 | AAI ATC 2021 Pattern Paper | aai-je-atc-pattern-2021 | 120 | 2021 pattern (not a PYQ) | - |
 
 ## Section sets
 
@@ -109,6 +121,7 @@ Rows 6-7 = the only true PYQ papers (2025 shifts); they stay `-` until a readabl
 ## Rules that keep this table honest
 
 - A `draft` row must have passed `check-pyq.mjs` with PROBLEMS empty, and `sql/verify.sql` with `problems` null.
-- A pattern product never claims a PYQ; a sourced product carries a source on every item.
+- A pattern product never claims a PYQ; a sourced product carries the paper's source id on every item.
+- A recreated paper may land short of 120: the dropped items (figure-only or broken) are listed in the handover, and the row shows the real count.
 - Every row stays `is_published = false` until the owner publishes it from Admin Studio; then, and only then, `live`.
 - Dated GK facts are re-checked in the week before the exam; every edit on a published row raises `version`.
