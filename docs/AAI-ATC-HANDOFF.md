@@ -24,6 +24,7 @@ Their rules do not apply here, and nothing here changes them.
 |---|---|
 | `atc status` | `sql/status.sql` on Supabase, then `node content-engine/aatc-next.mjs --status` |
 | `atc next` | `node content-engine/aatc-next.mjs` — prints core.md, exam.md, types/pyq.md, the subject prompts and the TASK |
+| one section | `node content-engine/check-pyq.mjs /tmp/aatc/<slug>.<section>.json <slug> --section <section>` — gate a 20-item slice of a 120-item recreated paper (ids stay global, insertion is one section at a time) |
 | `atc <slug>` | one product by slug |
 | `atc trends` | `node content-engine/aatc-trends.mjs` — weights, slots, tiers, signals, gaps |
 | `atc publish` | list every draft row, publish only after the owner confirms the exact list |

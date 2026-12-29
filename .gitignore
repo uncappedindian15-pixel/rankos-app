@@ -6,3 +6,6 @@ dist/
 
 # Local design exploration screenshots (generated, not for git)
 design-explorations/*.png
+
+# AAI ATC paper payloads being written (never commit: public repo)
+.aatc-staging/
