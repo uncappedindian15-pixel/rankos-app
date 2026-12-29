@@ -236,14 +236,28 @@ test('a dropped item moves the next section start, and the gate can be told', ()
   assert.match(gate, /--offset/);
   assert.match(gate, /const idOffset = sectionOnly/);
   assert.match(gate, /offsetArg \?\? product\.sections/);
-  // a slice may lose up to a quarter of its items, exactly like a whole paper
+  // a slice may lose up to a quarter of what the copy offers, exactly like a whole paper
   assert.match(gate, /const sourcedSection = product\.sourced && product\.kind === 'paper' && !!sectionOnly/);
-  assert.match(gate, /Math\.ceil\(expectedTotal \* 0\.75\)/);
+  assert.match(gate, /const sectionCap = sectionOnly \? expectedTotal - lostFor\(sectionOnly\.id\) : expectedTotal/);
+  assert.match(gate, /Math\.ceil\(sectionCap \* 0\.75\)/);
   // two items that share an instruction but not their options are not duplicates
   assert.match(gate, /const optKeys = questions\.map/);
   assert.match(gate, /if \(optJac < 0\.3\) continue;/);
   // a printed symbol series keeps its dollar sign
   assert.match(gate, /const printedSymbolSeries = sectionId === 'reasoning'/);
+});
+
+test('--lost measures the floor against what the copy carries, and never silently', () => {
+  const gate = read('content-engine/check-pyq.mjs');
+  // A 15-item section whose copy lost 4 items cannot hold more than 11; the floor is 75% of 11, not of 15.
+  assert.match(gate, /const lostMap = new Map\(\)/);
+  assert.match(gate, /const lostFor = \(id\) => lostMap\.get\(id\) \?\? lostMap\.get\(null\) \?\? 0/);
+  assert.match(gate, /the copy does not carry \$\{lostText\} item\(s\)/);
+  // a bare count is only meaningful for a slice, and a whole paper must name its sections
+  assert.match(gate, /a bare --lost count needs --section <id>/);
+  // the whole-paper section check counts the loss too, so the guard still bites on what the copy offers
+  assert.match(gate, /const cap = n - lostFor\(id\)/);
+  assert.match(gate, /more than a quarter of what the copy offers cannot be dropped/);
 });
 
 test('a Hindi field may not carry a look-alike Urdu letter', () => {

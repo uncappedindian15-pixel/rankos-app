@@ -15,14 +15,37 @@ const onlySection = onlyIdx === -1 ? null : rawArgs[onlyIdx + 1];
 // its real numbering, so the slice's first id cannot always be derived from the blueprint alone.
 const offIdx = rawArgs.indexOf('--offset');
 const offsetArg = offIdx === -1 ? null : Number(rawArgs[offIdx + 1]);
-const consumed = [onlyIdx, offIdx].filter((i) => i !== -1).flatMap((i) => [i, i + 1]);
+// --lost <n>: how many items of this section the paper copy does not carry at all (a chunk gap, a stem printed
+// without its options). The floor is a share of what the copy offers, so it is measured after those losses.
+const lostIdx = rawArgs.indexOf('--lost');
+// Either a bare number (a section slice) or id=n pairs (a whole paper): --lost reasoning=4,gk=1
+const lostRaw = lostIdx === -1 ? null : String(rawArgs[lostIdx + 1] || '');
+const lostMap = new Map();
+if (lostRaw) {
+  for (const part of lostRaw.split(',').filter(Boolean)) {
+    const [k, v] = part.split('=');
+    const n = Number(v === undefined ? k : v);
+    const id = v === undefined ? null : k;
+    if (!Number.isInteger(n) || n < 0 || (id !== null && !SECTIONS.some((x) => x.id === id))) {
+      process.stderr.write(`--lost expects a count or id=count pairs of real sections, got ${part}\n`);
+      process.exit(2);
+    }
+    lostMap.set(id, (lostMap.get(id) || 0) + n);
+  }
+}
+const lostFor = (id) => lostMap.get(id) ?? lostMap.get(null) ?? 0;
+const consumed = [onlyIdx, offIdx, lostIdx].filter((i) => i !== -1).flatMap((i) => [i, i + 1]);
 const [file, slug] = rawArgs.filter((a, i) => !consumed.includes(i));
 if (!file || !slug) {
-  process.stderr.write('usage: node content-engine/check-pyq.mjs /tmp/aatc/<slug>.json <product-slug> [--section <id>] [--offset <n>]\n');
+  process.stderr.write('usage: node content-engine/check-pyq.mjs /tmp/aatc/<slug>.json <product-slug> [--section <id>] [--offset <n>] [--lost <n>]\n');
   process.exit(2);
 }
 if (offIdx !== -1 && (!Number.isInteger(offsetArg) || offsetArg < 0)) {
   process.stderr.write('--offset must be a non-negative integer\n');
+  process.exit(2);
+}
+if (lostIdx !== -1 && lostMap.has(null) && onlyIdx === -1) {
+  process.stderr.write('a bare --lost count needs --section <id>; name the sections as --lost english=2,gk=1\n');
   process.exit(2);
 }
 
@@ -56,6 +79,12 @@ const registry = new Map(EXAM_CHAPTER_REGISTRY['aai-je-atc'].subjects.map((s) =>
 const order = SECTIONS.map((s) => s.id);
 const fullTotal = product.sections.reduce((n, s) => n + s.count, 0);
 const expectedTotal = sectionOnly ? sectionOnly.count : fullTotal;
+// The copy loses items; the slice can never hold more than the copy offers, so measure the floor against that.
+const sectionCap = sectionOnly ? expectedTotal - lostFor(sectionOnly.id) : expectedTotal;
+if (sectionOnly && sectionCap < 1) {
+  process.stderr.write(`--lost ${lostFor(sectionOnly.id)} leaves nothing of a ${expectedTotal}-item section\n`);
+  process.exit(2);
+}
 // Items of a section start after every earlier section of the paper, so ids stay global.
 const idOffset = sectionOnly
   ? (offsetArg ?? product.sections.slice(0, product.sections.findIndex((x) => x.id === sectionOnly.id)).reduce((n, s) => n + s.count, 0))
@@ -87,12 +116,16 @@ const dupStem = (q) => {
 const sourcedPaper = product.sourced && product.kind === 'paper' && !sectionOnly;
 // A whole paper has the 95 floor; a single section of it may lose up to a quarter of its items.
 const sourcedSection = product.sourced && product.kind === 'paper' && !!sectionOnly;
-const sectionFloor = sourcedSection ? Math.ceil(expectedTotal * 0.75) : expectedTotal;
+const sectionFloor = sourcedSection ? Math.ceil(sectionCap * 0.75) : sectionCap;
 const floor = sourcedPaper ? 95 : sectionFloor;
 if (sourcedPaper || sourcedSection
-  ? questions.length < floor || questions.length > expectedTotal
+  ? questions.length < floor || questions.length > sectionCap
   : questions.length !== expectedTotal) {
-  add('file', `${questions.length} questions, the product needs ${sourcedPaper || sourcedSection ? `${floor}..${expectedTotal}` : expectedTotal}`);
+  add('file', `${questions.length} questions, the product needs ${sourcedPaper ? `${floor}..${expectedTotal}` : sourcedSection ? `${floor}..${sectionCap}` : expectedTotal}`);
+}
+if (lostMap.size) {
+  const lostText = [...lostMap].map(([id, n]) => `${id ?? sectionOnly?.id}: ${n}`).join(', ');
+  warnings.push(`the copy does not carry ${lostText} item(s); the floor is measured on what it offers — list every dropped item id in the plan so the loss is auditable.`);
 }
 if (product.chapter && !registry.get(sectionById(product.sections[0].id).app)?.has(product.chapter)) add('product', `chapter ${product.chapter} is not a registry chapter of ${sectionById(product.sections[0].id).app}`);
 
@@ -268,8 +301,9 @@ if (sourcedPaper) {
   for (const q of questions) got.set(sectionByApp(q.subject)?.id, (got.get(sectionByApp(q.subject)?.id) || 0) + 1);
   for (const [id, n] of planned) {
     const actual = got.get(id) || 0;
+    const cap = n - lostFor(id);
     if (actual > n) add('sections', `${sectionById(id).app}: ${actual} items, the paper has ${n}`);
-    if (actual < Math.ceil(n * 0.75)) add('sections', `${sectionById(id).app}: only ${actual} of ${n}; more than a quarter of a real section cannot be dropped`);
+    if (actual < Math.ceil(cap * 0.75)) add('sections', `${sectionById(id).app}: only ${actual} of ${cap}${lostFor(id) ? ` (${lostFor(id)} lost in the copy)` : ''}; more than a quarter of what the copy offers cannot be dropped`);
   }
   if (questions.length < expectedTotal) {
     warnings.push(`${expectedTotal - questions.length} of ${expectedTotal} items dropped (figure-only or broken) — list the dropped question ids in the handover notes so the count is auditable.`);

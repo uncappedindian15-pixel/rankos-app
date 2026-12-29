@@ -170,3 +170,12 @@ Two shapes in the templates failed against the live database on 2026-12-29 and a
 non-array", so count keys with `(SELECT count(*) FROM jsonb_object_keys(x)) = 10`; and `generate_subscripts(q->'options'
 ->'hi', 1)` errors with "function generate_subscripts(jsonb, integer) does not exist", so walk the array with
 `jsonb_array_elements_text(...) WITH ORDINALITY` and index the other language with `->>((i - 1)::int)`.
+
+### A floor is a share of what the copy carries, not of the blueprint
+
+The section floor first measured every slice against the paper's planned size, which turned a faithfully written section
+into a failure whenever the copy itself was short: a 15-item section whose PDF lost four items cannot supply twelve, and
+75% of fifteen forbade writing the eleven the copy has. `check-pyq.mjs` now takes `--lost` (a bare count for a section
+slice, `id=n` pairs for a whole paper), moves the floor to 75% of what remains, and prints the loss it was told about. The
+count is a claim about the source, so the dropped printed item ids are listed in the plan beside it — a gate that can be
+quietly relaxed is worse than no gate.

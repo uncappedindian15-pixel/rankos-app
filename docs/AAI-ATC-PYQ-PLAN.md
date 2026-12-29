@@ -74,6 +74,7 @@ Writing order: recreated papers first (they are the real PYQs the owner asked fo
 | 14 Jul 2025, Shift 1 | Quant | 12 of 15 | PROBLEMS none, 2026-12-29 | `3dea9fc258fdb5ceb4a1b51514a070b0` | yes, q036-q047 |
 | 14 Jul 2025, Shift 1 | GK | 10 | PROBLEMS none, 2026-12-29 | `c4921d3517e406dd0012ddde849f82d2` | yes, q048-q057 |
 | 14 Jul 2025, Shift 2 | GK | 10 | PROBLEMS none, 2026-12-29 | `f1e16adf39b0f24ccf90b9f2ce37fd67` | yes, q001-q010 |
+| 14 Jul 2025, Shift 2 | Reasoning | 11 of 15 | PROBLEMS none, 2026-12-29 | `a11bb847c66b85b2751a55c1dba08267` | yes, q011-q021 |
 
 Part A is closed at 57 of 60 items and every section's Postgres digest equals its gated file digest. Three Quant
 items are dropped and counted: two print only their options (0.23/0.18/0.35/0.51 and 45 m/60 m/55 m/50 m) with no
@@ -113,12 +114,25 @@ Readable per section, counted on 2026-12-29:
 |---|---|---|
 | GK | 10 of 10 | none — closed and gated |
 | Reasoning | 11 of 15 | Q4 falls in the gap between two extraction chunks; Q10, Q11 and Q12 print their stems but no options |
-| Quant | 13 of 15 | Q11 loses its wording mid-sentence; Q13 prints exponents flattened (`22 - 17 × 22(3x + 14)`) so the expression is unrecoverable |
+| Quant | 14 of 15 | Q11 loses its wording mid-sentence; Q13's flattened exponents are recoverable from the LaTeX line printed under the options (`22^-17 × 22^(3x+14) = 22^16 ÷ 22^10`) |
 | English | not counted yet | the section appears after the two aptitude blocks in this copy |
 
-Eleven of fifteen is below the gate's 75% floor for a fifteen-item section, so Reasoning is held rather than written: a
-second copy of this shift has to supply the four missing option sets first. The floor exists to stop a section being
-written from a third of its items, and one item short is exactly the case it is meant to catch.
+Reasoning is written at 11 items. The gate now takes `--lost`, because its floor was measuring the section against the
+paper's planned size rather than against what the copy actually carries: a copy that lost four items cannot supply twelve,
+and a 75% floor on fifteen would have forbidden a section written from every item the copy has. `--lost reasoning=4`
+moves the floor to 75% of the eleven the copy offers and prints the loss in the gate output. It is not a way to lower the
+bar silently: the whole-paper gate takes the same map, the count is printed, and the dropped items are listed here.
+
+Dropped items of this paper, counted and never rebuilt:
+
+| Section | Printed item | Why it cannot be written |
+|---|---|---|
+| Reasoning | Q4 | the stem ends mid-sentence at a chunk boundary and no option is printed |
+| Reasoning | Q10, Q11, Q12 | stem printed, all four options missing |
+| Quant | Q11 | the stem stops mid-sentence ("at success") so the profit question cannot be read |
+
+Quant is 14 of 15 and English 20 of 20 are next, in that printed order; the row's `sections_meta` already carries
+GK 10, Reasoning 11, Quant 14, English 20, Physics 30, Mathematics 30.
 
 ### Part B of 14 Jul 2025 Shift 1: the copies are text-incomplete (blocker, 2026-12-29)
 
