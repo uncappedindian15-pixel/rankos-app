@@ -77,8 +77,8 @@ test('the tracker lists every product once, in writing order, with a valid statu
   const statuses = tracker.filter((r) => r.some((c) => c.startsWith('aai-je-atc-'))).map((r) => r[r.length - 1]);
   assert.ok(statuses.every((s) => ['-', 'draft', 'live'].includes(s)));
   const totalQ = allProducts.reduce((n, p) => n + p.sections.reduce((m, s) => m + s.count, 0), 0);
-  assert.equal(totalQ, 3660);
-  assert.match(read('docs/AAI-ATC-PROGRESS.md'), /3,660 questions/);
+  assert.equal(totalQ, 3680);
+  assert.match(read('docs/AAI-ATC-PROGRESS.md'), /3,680 questions/);
 });
 
 test('every chapter has exactly one card, in the right subject file, with the computed tier', () => {
@@ -195,10 +195,24 @@ test('every shift has a readable paper copy and its recreated product points at 
     assert.equal(product.sections.reduce((n, s) => n + s.count, 0), 120);
   }
   for (const product of pattern) assert.match(product.pyq_tag, /^Pattern /);
+  const figures = allProducts.filter((p) => p.figures);
+  assert.equal(figures.length, 1, 'exactly one product ships figures');
+  assert.equal(figures[0].slug, 'aai-je-atc-figure-reasoning-20');
+  assert.equal(figures[0].sections.reduce((n, s) => n + s.count, 0), 20);
+  assert.match(figures[0].label, /figures drawn by us/);
+  assert.match(figures[0].pyq_tag, /^Pattern /);
   // the gate must let a recreated paper land short of 120, and refuse anything above it
   const gate = read('content-engine/check-pyq.mjs');
   assert.match(gate, /sourcedPaper \? 95 : expectedTotal/);
   assert.match(gate, /must be this paper's copy/);
+  // figures: self-drawn svg only, never on a PYQ item, digest carries the picture
+  assert.match(gate, /data:image\\\/svg\\\+xml/);
+  assert.match(gate, /a recreated paper may not carry an image/);
+  assert.match(gate, /q\.image_url \?\? ''/);
+  assert.match(read(`${FOLDER}/sql/verify.sql`), /image on a PYQ item/);
+  assert.match(read(`${FOLDER}/sql/verify.sql`), /coalesce\(q->>'image_url', ''\)\)\) AS fp/);
+  // dated GK honesty
+  assert.match(gate, /time-bound claim without a year/);
 });
 
 test('answer letters are balanced and never three in a row', () => {

@@ -61,8 +61,30 @@ letters are written fresh and cross-checked, exactly as `content-engine/aatc/TIP
 | `aai-je-atc-pattern-2025`, `-2023-dec`, `-2023-feb`, `-2022`, `-2021` (120 Q each) | **writable now** | slot map from 13 shifts; labelled "pattern (not a PYQ)" |
 | 8 section sets (Part A 60, Part B 60, English 20, Reasoning 15, Quant 15, GK 10, Physics 30, Maths 30) | **writable now** | same slot map, scaled; labelled pattern-based |
 | 63 chapter banks, tier A and B (20 Q each) | **writable now** | chapter-level practice; sourced items used if a paper page is readable, else pattern |
+| `aai-je-atc-figure-reasoning-20` (20 Q) | **writable now** | the app renders `image_url`; every figure drawn by us from a rule as inline SVG, labelled pattern — never a PYQ |
 
 Writing order: recreated papers first (they are the real PYQs the owner asked for), then pattern papers, section sets, banks.
+
+## 2.1 Two questions the owner asked, answered in the plan
+
+**"Will diagram questions be in our app?"** Yes — the app already has `image_url` on a question and renders it in the CBT
+engine, Revise, Scorecard and Admin Studio; AFCAT ships figures that way. But a *recreated* paper cannot carry one: the PDF
+copy shows the original figure as `[Image: Xn]`, and drawing something else would be a fake PYQ. So:
+
+- recreated paper: figure items are dropped and counted (this is why a paper lands near 95-110 of 120);
+- `aai-je-atc-figure-reasoning-20`: 20 figure items (mirror image, paper folding, figure series, dice/odd figure) whose
+  pictures **we draw from a rule** as `data:image/svg+xml`, render and look at before writing. Same skill, honest label.
+
+**"What about old current affairs?"** Three buckets, applied everywhere:
+
+| Bucket | Example from the 2025 S1 copy | Rule |
+|---|---|---|
+| Static / record | Article 368, plains stretch ~3,200 km, Khilafat movement | keep anywhere, no date needed |
+| Dated but still true | "Bharat Ratna in 2014", "Judo Federation formed in 1965" | keep, **year inside the stem** |
+| Changed since the paper | "latest Miss India USA", "present strength", "current CEO" | drop from a recreated paper; in a bank only with the current value + year, re-checked before the cycle |
+
+The gate warns when a GK stem says current/latest/present/now/recent/today without a year. Nothing dated is re-worded
+silently: either the year is in the stem, or the item does not ship.
 
 ## 3. Labels we are allowed to show
 

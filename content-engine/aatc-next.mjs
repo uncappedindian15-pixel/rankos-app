@@ -165,6 +165,9 @@ Hard rules for this product:
 - English section: question.hi = question.en, options.hi = options.en. Every other section: real Hindi stem and options, numbers identical to English.
 - Three solution blocks in both languages: short_trick (ends with the answer letter), detailed, exam_trap.
 - Difficulty: 40-50% Easy, 35-50% Moderate, at most 20% Hard. No three items of one sub-type in a row; no answer letter three times in a row.
+- GK: static and record facts first. A dated fact carries its year in the stem. A fact that has changed since the paper's date is dropped from a recreated paper, never silently updated; in a bank or pattern paper use the current fact with its year. "Current", "latest", "recent" with no year is a gate warning and a stale item by default.
+${product.figures ? `- FIGURES ARE OURS. Each item carries one picture in image_url: data:image/svg+xml with a viewBox, under 20000 chars, no <script>, no event handler, no external href. Draw it from a rule (mirror axis, fold line, series step, dice net), render it and look at it before writing the item. Options stay text. A figure that cannot be drawn from a rule is not written.
+` : ''}
 - Keep the payload outside the repo. /tmp/aatc/<slug>.json (JSON). This repo is public.
 - Gate before any SQL: node content-engine/check-pyq.mjs /tmp/aatc/<slug>.json ${product.slug}
   PROBLEMS must be empty and the printed md5 goes into the handover notes.

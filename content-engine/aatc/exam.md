@@ -63,6 +63,12 @@ This is the heart of "exam oriented". Numbers live in `evidence.json`; recompute
 - AAI does not publish an open paper archive. Every public "AAI ATC PYQ PDF" is a third-party copy or a re-upload.
   Say "recreated, unofficial" and "pattern-based" exactly as `types/pyq.md` says.
 - Never write "this will come", "sure-shot", "guaranteed". Say "asked in 4 of 13 shifts", "high priority".
+- Figures: the app shows one picture per question (`image_url`) under the stem, and the engine, revise and scorecard
+  screens all render it. A recreated paper carries **no** figure (the PDF copies show figures as placeholders, so the
+  original cannot be redrawn); every figure we ship is drawn by us as inline SVG, in the figure set only.
+- GK and dates: static and record facts first. A dated fact carries its year in the stem. A fact that changed after the
+  paper's date is dropped from a recreated paper instead of being silently updated; a bank or pattern item uses the current
+  fact with its year, and every dated GK row is re-checked in the week before the cycle.
 - The trend numbers are a description of 2021-2025. They are not a prediction of the next paper.
 
 ## 6. App settings for this exam (already in the registry, do not change without the owner)

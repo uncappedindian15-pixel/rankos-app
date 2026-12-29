@@ -114,9 +114,16 @@ export function products() {
     { slug: 'aai-je-atc-gk-10', title: 'AAI ATC GK — 10 Question PYQ Set', sections: [['gk', 10]] },
     { slug: 'aai-je-atc-physics-30', title: 'AAI ATC Physics — 30 Question PYQ Set', sections: [['physics', 30]] },
     { slug: 'aai-je-atc-maths-30', title: 'AAI ATC Mathematics — 30 Question PYQ Set', sections: [['maths', 30]] },
+    {
+      slug: 'aai-je-atc-figure-reasoning-20',
+      title: 'AAI ATC Figure Reasoning — 20 Question Set (own figures)',
+      label: 'Pattern 2025 — figures drawn by us (not a PYQ)',
+      sections: [['reasoning', 20]],
+      figures: true,
+    },
   ].map((p) => {
     const sections = p.sections.map(([id, count]) => ({ id, count }));
-    return { ...p, kind: 'sectional', sourced: false, label: 'pattern-based until a source paper is read', pyq_tag: 'Pattern 2025', content_type: 'pyq_subject', minutes: sections.reduce((n, s) => n + s.count, 0), free: false, sections };
+    return { ...p, kind: 'sectional', sourced: false, label: p.label || 'pattern-based until a source paper is read', pyq_tag: 'Pattern 2025', content_type: 'pyq_subject', minutes: sections.reduce((n, s) => n + s.count, 0), free: false, sections, figures: Boolean(p.figures) };
   });
   const banks = allChapterRows()
     .filter((r) => r.tier === 'A' || r.tier === 'B')

@@ -11,8 +11,8 @@ Their rules do not apply here, and nothing here changes them.
 - **No ATC row exists in Supabase yet**: `public.tests` has AFCAT and ICG content only
   (`select count(*) from public.tests where exam_id='aai-je-atc'` = 0 at build time). The first product to write is
   `aai-je-atc-pyq-2025-07-14-s1`.
-- Plan for this phase: 13 recreated papers + 5 pattern papers + 8 section sets + 63 chapter banks = 89 products,
-  3,660 questions. Every shift 2021-2025 has a question-paper PDF copy we can read (5 opened and parsed on 2026-12-29:
+- Plan for this phase: 13 recreated papers + 5 pattern papers + 9 section sets (one figure set) + 63 chapter banks
+  = 90 products, 3,680 questions. Every shift 2021-2025 has a question-paper PDF copy we can read (5 opened and parsed on 2026-12-29:
   2021 S1, 2022 S1, 2023 Feb S1, 2023 Dec S1, 2025 S1). A recreated paper may land near 95-110 items because figure-only
   and broken items are dropped and counted — never replaced.
 - The app already ships the ATC exam (`src/core/exams.js`), its 94-chapter syllabus (`src/core/syllabi.js`) and

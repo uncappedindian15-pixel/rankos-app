@@ -78,6 +78,9 @@ questions.forEach((q, i) => {
 
   const d = q.difficulty;
   if (!['Easy', 'Moderate', 'Hard'].includes(d)) add(where, `difficulty "${d}"`);
+  if (sectionId === 'gk' && !/\b(1[89]|20)\d{2}\b/.test(qEn || '') && /\b(current|latest|present|now|recent|today)\b/i.test(qEn || '')) {
+    warnings.push(`${where}: time-bound claim without a year; put the date in the stem or make it a static fact`);
+  }
 
   // pyq_tag honesty
   const tag = tagOf(q);
@@ -105,6 +108,22 @@ questions.forEach((q, i) => {
   if (Array.isArray(oHi) && new Set(oHi.map((o) => String(o).trim())).size !== 4) add(where, 'options.hi has a duplicate');
   if (sectionId === 'english' && JSON.stringify(oEn) !== JSON.stringify(oHi)) add(where, 'English section: options.hi must equal options.en');
   if (sectionId !== 'english' && (oHi || []).some((o) => !hasHindi(o))) add(where, 'an option.hi has no Devanagari');
+  // figure: one self-drawn SVG picture under the stem, nothing copied, nothing external
+  const img = q.image_url;
+  const figureStem = /(mirror image|paper folding|given figure|figure series|shown below|diagram given|given diagram)/i.test(qEn || '');
+  if (img !== undefined && img !== null && img !== '') {
+    if (product.sourced) add(where, 'a recreated paper may not carry an image: the copy shows figures as placeholders, so the original cannot be redrawn');
+    if (typeof img !== 'string' || !/^data:image\/svg\+xml[;,]/i.test(img)) add(where, 'image_url must be a self-drawn data:image/svg+xml picture (no external links)');
+    else {
+      if (img.length > 20000) add(where, `image_url is ${img.length} chars; keep a figure under 20000`);
+      if (!/<svg[^>]*viewBox=/i.test(img)) add(where, 'SVG has no viewBox');
+      if (/<script|onload=|onerror=|<foreignObject|xlink:href="http/i.test(img)) add(where, 'SVG carries script, an event handler or an external reference');
+    }
+    if (!product.figures) warnings.push(`${where}: figure on a text product; only the figure set expects image_url`);
+  } else if (figureStem) {
+    add(where, 'stem mentions a figure but there is no image_url; draw the figure or drop the item');
+  }
+
   const ci = q.correct_index;
   if (!Number.isInteger(ci) || ci < 0 || ci > 3) add(where, 'correct_index must be 0..3');
   if (Array.isArray(oEn) && Number.isInteger(ci) && ci >= 0 && ci < 4) {
@@ -233,6 +252,7 @@ const fingerprint = (q) => crypto.createHash('md5').update([
   q.solution?.short_trick?.en ?? '', q.solution?.short_trick?.hi ?? '',
   q.solution?.detailed?.en ?? '', q.solution?.detailed?.hi ?? '',
   q.solution?.exam_trap?.en ?? '', q.solution?.exam_trap?.hi ?? '',
+  q.image_url ?? '',
 ].join(sep1)).digest('hex');
 const digest = crypto.createHash('md5').update(questions.map(fingerprint).join('\n')).digest('hex');
 console.log(`product: ${product.slug} (${product.content_type}, ${expectedTotal} Q, ${product.minutes} min, +1/0)`);
