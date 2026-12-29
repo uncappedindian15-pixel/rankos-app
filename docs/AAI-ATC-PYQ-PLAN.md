@@ -104,9 +104,21 @@ order — GK 10, Reasoning 15, Quant 15, English 20, Physics 30, Mathematics 30 
 rather than against it. Shift 1 keeps the English-first order it was written in; the two papers differ because the
 papers differ, and `sections_meta` is the record of which order a row uses.
 
-Part A of this copy is readable with damage in places: several General Aptitude items print a stem without its options or
-lose the exponent notation (Q10, Q11, Q12, Q15 in the intelligence section and Q11, Q13 in aptitude), so those items are
-dropped and counted the same way Shift 1's three Quant items were. The GK section of this copy is clean and closed today.
+Part A of this copy is readable with damage in places: several items print a stem without its options or lose the
+exponent notation, so those are dropped and counted the same way Shift 1's three Quant items were.
+
+Readable per section, counted on 2026-12-29:
+
+| Section | Readable | Dropped and why |
+|---|---|---|
+| GK | 10 of 10 | none — closed and gated |
+| Reasoning | 11 of 15 | Q4 falls in the gap between two extraction chunks; Q10, Q11 and Q12 print their stems but no options |
+| Quant | 13 of 15 | Q11 loses its wording mid-sentence; Q13 prints exponents flattened (`22 - 17 × 22(3x + 14)`) so the expression is unrecoverable |
+| English | not counted yet | the section appears after the two aptitude blocks in this copy |
+
+Eleven of fifteen is below the gate's 75% floor for a fifteen-item section, so Reasoning is held rather than written: a
+second copy of this shift has to supply the four missing option sets first. The floor exists to stop a section being
+written from a third of its items, and one item short is exactly the case it is meant to catch.
 
 ### Part B of 14 Jul 2025 Shift 1: the copies are text-incomplete (blocker, 2026-12-29)
 
