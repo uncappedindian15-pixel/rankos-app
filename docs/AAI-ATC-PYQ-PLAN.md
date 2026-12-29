@@ -75,6 +75,7 @@ Writing order: recreated papers first (they are the real PYQs the owner asked fo
 | 14 Jul 2025, Shift 1 | GK | 10 | PROBLEMS none, 2026-12-29 | `c4921d3517e406dd0012ddde849f82d2` | yes, q048-q057 |
 | 14 Jul 2025, Shift 2 | GK | 10 | PROBLEMS none, 2026-12-29 | `f1e16adf39b0f24ccf90b9f2ce37fd67` | yes, q001-q010 |
 | 14 Jul 2025, Shift 2 | Reasoning | 11 of 15 | PROBLEMS none, 2026-12-29 | `a11bb847c66b85b2751a55c1dba08267` | yes, q011-q021 |
+| 14 Jul 2025, Shift 2 | Quant | 14 of 15 | PROBLEMS none, 2026-12-29 | `ca1cff2868521311fc67c901e11f9328` | yes, q022-q035 |
 
 Part A is closed at 57 of 60 items and every section's Postgres digest equals its gated file digest. Three Quant
 items are dropped and counted: two print only their options (0.23/0.18/0.35/0.51 and 45 m/60 m/55 m/50 m) with no
@@ -131,8 +132,9 @@ Dropped items of this paper, counted and never rebuilt:
 | Reasoning | Q10, Q11, Q12 | stem printed, all four options missing |
 | Quant | Q11 | the stem stops mid-sentence ("at success") so the profit question cannot be read |
 
-Quant is 14 of 15 and English 20 of 20 are next, in that printed order; the row's `sections_meta` already carries
-GK 10, Reasoning 11, Quant 14, English 20, Physics 30, Mathematics 30.
+Quant is written at 14 of 15 and closed today, so the row stands at 35 verified items; English 20 is next in printed
+order, then Part B. The row's `sections_meta` carries GK 10, Reasoning 11, Quant 14, English 20, Physics 30,
+Mathematics 30 for a planned 115.
 
 ### Part B of 14 Jul 2025 Shift 1: the copies are text-incomplete (blocker, 2026-12-29)
 
