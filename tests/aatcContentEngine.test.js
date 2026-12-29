@@ -205,7 +205,7 @@ test('every shift has a readable paper copy and its recreated product points at 
   assert.match(figures[0].pyq_tag, /^Pattern /);
   // the gate must let a recreated paper land short of 120, and refuse anything above it
   const gate = read('content-engine/check-pyq.mjs');
-  assert.match(gate, /sourcedPaper \? 95 : expectedTotal/);
+  assert.match(gate, /sourcedPaper \? 95 : sectionFloor/);
   assert.match(gate, /must be this paper's copy/);
   // figures: self-drawn svg only, never on a PYQ item, digest carries the picture
   assert.match(gate, /data:image\\\/svg\\\+xml/);
@@ -229,6 +229,21 @@ test('a recreated paper can be gated one section at a time', () => {
   const paper = allProducts.find((p) => p.slug === 'aai-je-atc-pyq-2025-07-14-s1');
   assert.equal(letters(paper.slug + 'english', 20), 'CDCDACBADADCBDBCBAAB');
   assert.equal(letters(paper.slug + 'reasoning', 15).length, 15);
+});
+
+test('a dropped item moves the next section start, and the gate can be told', () => {
+  const gate = read('content-engine/check-pyq.mjs');
+  assert.match(gate, /--offset/);
+  assert.match(gate, /const idOffset = sectionOnly/);
+  assert.match(gate, /offsetArg \?\? product\.sections/);
+  // a slice may lose up to a quarter of its items, exactly like a whole paper
+  assert.match(gate, /const sourcedSection = product\.sourced && product\.kind === 'paper' && !!sectionOnly/);
+  assert.match(gate, /Math\.ceil\(expectedTotal \* 0\.75\)/);
+  // two items that share an instruction but not their options are not duplicates
+  assert.match(gate, /const optKeys = questions\.map/);
+  assert.match(gate, /if \(optJac < 0\.3\) continue;/);
+  // a printed symbol series keeps its dollar sign
+  assert.match(gate, /const printedSymbolSeries = sectionId === 'reasoning'/);
 });
 
 test('a Hindi field may not carry a look-alike Urdu letter', () => {

@@ -69,13 +69,27 @@ Writing order: recreated papers first (they are the real PYQs the owner asked fo
 
 | Paper | Section | Items | Gate | Digest of the section file | In Supabase |
 |---|---|---|---|---|---|
-| 14 Jul 2025, Shift 1 | English | 20 | PROBLEMS none, 2026-12-29 | `e4ddf77cae733bea3c7030617fb42e4b` | yes, 20 rows |
-| 14 Jul 2025, Shift 1 | GK | 10 | PROBLEMS none, 2026-12-29 | `3c7640155edebc8002226d74250a52ac` | waits for Reasoning and Quant |
+| 14 Jul 2025, Shift 1 | English | 20 | PROBLEMS none, 2026-12-29 | `e4ddf77cae733bea3c7030617fb42e4b` | yes, q001-q020 |
+| 14 Jul 2025, Shift 1 | Reasoning | 15 | PROBLEMS none, 2026-12-29 | `dd4ff8c5ebb568bde931b69f942ce8ad` | yes, q021-q035 |
+| 14 Jul 2025, Shift 1 | Quant | 12 of 15 | PROBLEMS none, 2026-12-29 | `3dea9fc258fdb5ceb4a1b51514a070b0` | yes, q036-q047 |
+| 14 Jul 2025, Shift 1 | GK | 10 | PROBLEMS none, 2026-12-29 | `c4921d3517e406dd0012ddde849f82d2` | yes, q048-q057 |
+
+Part A is closed at 57 of 60 items and every section's Postgres digest equals its gated file digest. Three Quant
+items are dropped and counted: two print only their options (0.23/0.18/0.35/0.51 and 45 m/60 m/55 m/50 m) with no
+stem at all, and one bracket-operator item prints an expression that evaluates to 807 while its four printed
+options are 402, 311, 578 and 657, so the copy has lost part of it. Nothing is reconstructed from memory.
+
+Quant carries 12 rows and `sections_meta` now says 12, so the app shows the paper's real size; `--offset 47` was
+passed to the GK gate because a paper that dropped items no longer starts a section at the blueprint offset.
 
 English: 20 items, ids `…-q001`–`…-q020`, letters `CDCDACBADADCBDBCBAAB`, three honest WARNs (Q2/Q16/Q17 right option
 longer, paper wording kept). Inserted in two halves (`off 0 n 10`, then `off 10 n 10`) because a 20-item block with the
 repeated RC passage is a large single statement; step 2 appends at `off = stored length`, so any chunk size works.
 The section was then re-digested from Postgres and equals the file digest, `4ae8e301b4d7760fcdd4cfcebe958ae7`.
+
+Reasoning letters `ABDCADDACBBCBCA`; every item was solved from the printed clue, and the two family-code chains
+(`S × T * O − P ! V`) and the two counting series (`S I N G L E …`, `(LEFT) L # ? M …`) had to be read character by
+character, since one misplaced symbol changes the count. Quant letters `DACABCCBDDAB`, GK letters `AACBBACDBD`.
 
 Next sections of the same paper: Reasoning 15, Quant 15, then GK 10 (already gated, held back by insert order), Physics 30,
 Maths 30. Each is opened from the PDF, solved blind, gated with `--section`, then inserted in order with `insert.sql` step 2.

@@ -11,9 +11,18 @@ import { EVIDENCE, SECTIONS, products, sectionById, sectionByApp, productSlots, 
 const rawArgs = process.argv.slice(2);
 const onlyIdx = rawArgs.indexOf('--section');
 const onlySection = onlyIdx === -1 ? null : rawArgs[onlyIdx + 1];
-const [file, slug] = rawArgs.filter((a, i) => a !== '--section' && i !== onlyIdx + 1);
+// --offset <n>: how many items of the paper already sit in the row. A paper that dropped items keeps
+// its real numbering, so the slice's first id cannot always be derived from the blueprint alone.
+const offIdx = rawArgs.indexOf('--offset');
+const offsetArg = offIdx === -1 ? null : Number(rawArgs[offIdx + 1]);
+const consumed = [onlyIdx, offIdx].filter((i) => i !== -1).flatMap((i) => [i, i + 1]);
+const [file, slug] = rawArgs.filter((a, i) => !consumed.includes(i));
 if (!file || !slug) {
-  process.stderr.write('usage: node content-engine/check-pyq.mjs /tmp/aatc/<slug>.json <product-slug> [--section <id>]\n');
+  process.stderr.write('usage: node content-engine/check-pyq.mjs /tmp/aatc/<slug>.json <product-slug> [--section <id>] [--offset <n>]\n');
+  process.exit(2);
+}
+if (offIdx !== -1 && (!Number.isInteger(offsetArg) || offsetArg < 0)) {
+  process.stderr.write('--offset must be a non-negative integer\n');
   process.exit(2);
 }
 
@@ -49,7 +58,7 @@ const fullTotal = product.sections.reduce((n, s) => n + s.count, 0);
 const expectedTotal = sectionOnly ? sectionOnly.count : fullTotal;
 // Items of a section start after every earlier section of the paper, so ids stay global.
 const idOffset = sectionOnly
-  ? product.sections.slice(0, product.sections.findIndex((x) => x.id === sectionOnly.id)).reduce((n, s) => n + s.count, 0)
+  ? (offsetArg ?? product.sections.slice(0, product.sections.findIndex((x) => x.id === sectionOnly.id)).reduce((n, s) => n + s.count, 0))
   : 0;
 const plan = sectionOnly
   ? Array.from({ length: sectionOnly.count }, () => sectionOnly.id)
@@ -70,14 +79,20 @@ const dupStem = (q) => {
   }
   // A shared instruction ("Select the most appropriate ...") is boilerplate; the content follows the blank line.
   const parts = text.split(/\n{2,}/).map((x) => x.trim()).filter(Boolean);
-  return parts.length ? parts[parts.length - 1] : text;
+  const body = parts.length ? parts[parts.length - 1] : text;
+  return body;
 };
 
 // A recreated paper drops figure-only and broken items, so it may land short of 120; the floor is 95.
 const sourcedPaper = product.sourced && product.kind === 'paper' && !sectionOnly;
-const floor = sourcedPaper ? 95 : expectedTotal;
-if (sourcedPaper ? questions.length < floor || questions.length > expectedTotal : questions.length !== expectedTotal) {
-  add('file', `${questions.length} questions, the product needs ${sourcedPaper ? `${floor}..${expectedTotal}` : expectedTotal}`);
+// A whole paper has the 95 floor; a single section of it may lose up to a quarter of its items.
+const sourcedSection = product.sourced && product.kind === 'paper' && !!sectionOnly;
+const sectionFloor = sourcedSection ? Math.ceil(expectedTotal * 0.75) : expectedTotal;
+const floor = sourcedPaper ? 95 : sectionFloor;
+if (sourcedPaper || sourcedSection
+  ? questions.length < floor || questions.length > expectedTotal
+  : questions.length !== expectedTotal) {
+  add('file', `${questions.length} questions, the product needs ${sourcedPaper || sourcedSection ? `${floor}..${expectedTotal}` : expectedTotal}`);
 }
 if (product.chapter && !registry.get(sectionById(product.sections[0].id).app)?.has(product.chapter)) add('product', `chapter ${product.chapter} is not a registry chapter of ${sectionById(product.sections[0].id).app}`);
 
@@ -199,7 +214,9 @@ questions.forEach((q, i) => {
   // banned wording
   const whole = JSON.stringify(q);
   if (/all of the above|none of the above/i.test(whole)) add(where, '"all/none of the above" is banned');
-  if (!['physics', 'maths'].includes(sectionId) && whole.includes('$')) add(where, '$ maths delimiters are only for Physics and Maths');
+  // A printed symbol series legitimately contains $ between its (LEFT) and (RIGHT) markers.
+  const printedSymbolSeries = sectionId === 'reasoning' && /\(LEFT\)[\s\S]*\(RIGHT\)/i.test(qEn || '');
+  if (!['physics', 'maths'].includes(sectionId) && whole.includes('$') && !printedSymbolSeries) add(where, '$ maths delimiters are only for Physics and Maths');
   if (/will (definitely|certainly) (come|appear)|guaranteed|sure-shot/i.test(whole)) add(where, 'no promise that a question will come');
 });
 
@@ -227,15 +244,21 @@ if (noneOfThese > 1) add('options', `"None of these" appears ${noneOfThese} time
 
 // duplicate / near-duplicate stems inside this product (reported compactly, capped)
 const dupes = [];
+const sim = (a, b) => {
+  if (!a.size || !b.size) return 0;
+  const inter = [...a].filter((w) => b.has(w)).length;
+  return inter / new Set([...a, ...b]).size;
+};
 const keys = questions.map((q) => new Set(norm(dupStem(q))));
+const optKeys = questions.map((q) => new Set(norm((q.options?.en || []).map(String).join(' '))));
 for (let i = 0; i < keys.length; i += 1) {
   for (let j = i + 1; j < keys.length; j += 1) {
-    const a = keys[i];
-    const b = keys[j];
-    if (!a.size || !b.size) continue;
-    const inter = [...a].filter((w) => b.has(w)).length;
-    const jac = inter / new Set([...a, ...b]).size;
-    if (jac >= 0.6) dupes.push(`Q${i + 1}~Q${j + 1} ${jac.toFixed(2)}`);
+    const bodyJac = sim(keys[i], keys[j]);
+    if (bodyJac < 0.6) continue;
+    // Two items that share a printed instruction but carry wholly different options are not duplicates.
+    const optJac = sim(optKeys[i], optKeys[j]);
+    if (optJac < 0.3) continue;
+    dupes.push(`Q${i + 1}~Q${j + 1} ${Math.min(bodyJac, optJac).toFixed(2)}`);
   }
 }
 // A recreated paper keeps the paper's section order and near the paper's section sizes; every shortfall is a printed drop.

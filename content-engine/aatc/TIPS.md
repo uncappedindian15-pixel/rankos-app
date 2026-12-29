@@ -134,3 +134,23 @@ from Postgres, compute the same list from the staged file, and compare: 19 of 20
 pointed straight at a single re-typed field. One hand-typed Hindi word here had the Urdu `ں` (U+06BA) inside `तरलوں`
 instead of Devanagari `ों` — same length, same look, different bytes. The gate now rejects any Hindi field carrying
 Arabic/Urdu-range characters, so a mixed-script typo cannot ship again.
+
+### A section that dropped items does not start where the blueprint says
+
+The blueprint gives English 20, Reasoning 15, Quant 15, GK 10, and the gate derives a section's first id from those
+counts. Once a paper drops items (here three unreadable Quant items), the running total is 47 and GK really starts at
+`q048`, not `q051`. Pass the real count: `check-pyq.mjs <file> <slug> --section gk --offset 47`, and set the same `off`
+in `insert.sql` step 2. `sections_meta` must then carry the true counts too, or `verify.sql` will map every later item
+to the wrong section.
+
+### A slice may lose up to a quarter of its items, no more
+
+Whole-paper mode already allowed 95 of 120; sliced mode now applies the same rule per section (`ceil(0.75 × count)`),
+so a 15-slot section gates clean at 12 with the shortfall reported. Below that floor the gate stops: a paper missing more
+than a quarter of a real section is not a recreation any more.
+
+### Same instruction, different options is not a duplicate
+
+Two classification or symbol-counting items can share a printed instruction word for word while their option sets carry
+all the content. Near-duplicate detection now compares both the stem body and the option set, and only reports a pair
+when both overlap; otherwise every such paper would look self-plagiarised.
