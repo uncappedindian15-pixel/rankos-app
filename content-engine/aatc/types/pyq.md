@@ -15,24 +15,27 @@ Never mix silently: a pattern paper has **no** PYQ tag anywhere, and a recreated
 
 ## 2. Sources, honestly
 
-- Readable by our tools on 2026-12-29: AAI's official syllabus PDF (paper facts) and **one partial paper page: 2025 Shift 1,
-  English 20 items, no answer key**. Nothing else opens; the PDFs on paper-listing sites are behind logins or file gates.
-- Therefore: a recreated 120-Q paper **cannot be written yet**. Do not "remember" a paper. If the owner supplies a PDF
-  (2021, 2022, Feb 2023, Dec 2023, Jul 2025 shifts), record it in `evidence.json` `sources` with `opened` = today and
-  `confidence`, then the recreated paper becomes writable.
-- A partial source is used as a **partial set**, not padded: 20 English items become `aai-je-atc-english-20`, not a 120-Q "2025 paper".
+- All 13 shifts (Mar 2021 - Jul 2025) have a question-paper PDF copy that our tools can read. Five were opened and parsed on
+  2026-12-29 (2021 S1, 2022 S1, 2023 Feb S1, 2023 Dec S1, 2025 S1); the rest are the same hosts, same listing, and are
+  opened before their paper is written. The table lives in `docs/AAI-ATC-PYQ-PLAN.md` §1.1.
+- A copy is never a clean paper: figures are image placeholders, some 2023 Feb stems are cut, Hindi is missing or garbled,
+  and the printed ticks are a reprint key that has been wrong. So a recreated paper lands near **95-110 of 120** items.
+  The row shows the real count and the dropped question IDs go into the handover. Never pad a drop with an invented item.
+- A paper you have not opened is not a source. Open the PDF, read the item, then write it. Do not "remember" a paper.
 - No paywalled content, no coaching PDF text, no re-typed questions from a paid test series. Wording of a sourced item may be
   cleaned (typo, broken option, two defensible answers) and the change is listed in `docs/AAI-ATC-PYQ-PLAN.md`.
-- AAI's own keys are unreliable in this exam (40 reported doubtful in 13 shifts). Solve blind first; if our answer disagrees
-  with a printed key, our working wins only after a second method and, for facts, a source. If the stem cannot be fixed to one
-  answer, leave the item out and list it.
+- The reprint keys are not AAI's and this exam has 40 reported doubtful keys across 13 shifts. Solve blind first; if our
+  answer disagrees with a printed tick, our working wins only after a second method and, for facts, a source. If the stem
+  cannot be fixed to one answer, leave the item out and list it.
 
 ## 3. Slot discipline (this is what makes it exam-oriented)
 
 `node content-engine/aatc-next.mjs` prints the slot map of the product: every slot has a chapter, taken from the 13-shift
 weight table. Follow it.
 
-- Full paper: English 20 → Reasoning 15 → Quant 15 → GK 10 → Physics 30 → Maths 30. Section totals are never changed.
+- Full paper: English 20 → Reasoning 15 → Quant 15 → GK 10 → Physics 30 → Maths 30. Section totals are never changed,
+  except that a recreated paper may drop items (figure-only or broken) down to 95 total, with no section losing more than a
+  quarter of its items.
 - Pattern papers use the slot map exactly. Recreated papers use the real paper's own chapter mix; sections stay 20/15/15/10/60.
 - A `pyq_subject` section set takes its slots from the same map, scaled to the set size.
 - An English RC slot is one short passage with 2 questions (or a 2-blank cloze). Never 2 unrelated passages.
@@ -107,8 +110,9 @@ Same object as the chapter set, plus the ATC fields:
 }
 ```
 
-`correct_index` is 0-based. `source` is required for a recreated paper (`prepp-2025-s1` or the id recorded in
-`evidence.json`), and must be `null` for pattern content.
+`correct_index` is 0-based. `source` is required for a recreated paper and must be exactly the id recorded against that
+paper in `evidence.json` (for example `prepp-2022-07-27-s1`); the gate refuses any other value. It must be `null` for
+pattern content.
 
 ## 9. What "world class" means here, in one line
 

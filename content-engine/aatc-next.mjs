@@ -134,11 +134,20 @@ question ids: ${product.slug}-q001 .. q${String(total).padStart(3, '0')}
 ${product.chapter ? `chapter: ${product.chapter}\n` : ''}sections:
 ${upstream}
 
-slot map (exam order; these are the chapters the 13-shift evidence puts in these positions):
+${product.sourced && product.source_id ? `this paper's source
+source id: ${product.source_id}
+PDF: ${product.source_url}
+read state: ${product.readable}
+what the copy gives and does not give: ${product.caveats}
+
+The real paper sets the chapter mix, so there is no slot map below: work down the PDF, item by item, and keep the paper's own order and section sizes (20/15/15/10/30/30). Drop a figure-only item (the copy shows an image placeholder) or a stem cut off mid-sentence; never build a substitute and never tag it PYQ. Aim for 110+ surviving items, floor 95. Solve every item blind; the tick marks printed in these copies are a reprint key and have been wrong, so never copy them.
+
+per-section quality note (what the 13-shift evidence says these sections reward):
+${chapterNotes}` : `slot map (exam order; these are the chapters the 13-shift evidence puts in these positions):
 ${slotList}
 
 per-chapter slot count:
-${chapterNotes}
+${chapterNotes}`}
 
 Before writing this product read, in this order:
 1. content-engine/core.md (quality, solutions, language), then content-engine/aatc/exam.md (paper facts).
@@ -148,7 +157,7 @@ Before writing this product read, in this order:
 
 Hard rules for this product:
 - ${product.sourced
-    ? `SOURCED ONLY. A question may carry a PYQ tag only if you are reading the paper text. Every item: pyq_tag = "${product.pyq_tag}", source = the id recorded in evidence.json. If the paper is not readable, stop and tell the owner which PDF is needed. Never fill a PYQ paper from memory.`
+    ? `SOURCED ONLY. A question may carry a PYQ tag only if you are reading the paper text. Every item: pyq_tag = "${product.pyq_tag}", source = "${product.source_id}". A figure-only or broken item is dropped and listed; it is never invented. Never fill a PYQ paper from memory.`
     : `PATTERN ONLY. No item may be called a PYQ. Every pyq_tag is "${product.pyq_tag}".`}
 - ${total === 120
     ? '120 Q, 120 min, +1 / 0. Nobody should need a negative-marking warning: a blank is a certain zero.'

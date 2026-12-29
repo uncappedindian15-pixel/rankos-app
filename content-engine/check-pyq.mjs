@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { EXAM_CHAPTER_REGISTRY } from '../src/core/syllabi.js';
-import { EVIDENCE, SECTIONS, products, sectionById, productSlots, paperCount } from './aatc/lib.mjs';
+import { EVIDENCE, SECTIONS, products, sectionById, sectionByApp, productSlots, paperCount } from './aatc/lib.mjs';
 
 const [file, slug] = process.argv.slice(2);
 if (!file || !slug) {
@@ -44,19 +44,25 @@ const hasHindi = (v) => typeof v === 'string' && devanagari.test(v);
 const digits = (s) => (String(s || '').match(/\d+(?:\.\d+)?/g) || []).sort().join(',');
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter((w) => w.length > 2);
 
-if (questions.length !== expectedTotal) add('file', `${questions.length} questions, the product needs ${expectedTotal}`);
+// A recreated paper drops figure-only and broken items, so it may land short of 120; the floor is 95.
+const sourcedPaper = product.sourced && product.kind === 'paper';
+const floor = sourcedPaper ? 95 : expectedTotal;
+if (sourcedPaper ? questions.length < floor || questions.length > expectedTotal : questions.length !== expectedTotal) {
+  add('file', `${questions.length} questions, the product needs ${sourcedPaper ? `${floor}..${expectedTotal}` : expectedTotal}`);
+}
 if (product.chapter && !registry.get(sectionById(product.sections[0].id).app)?.has(product.chapter)) add('product', `chapter ${product.chapter} is not a registry chapter of ${sectionById(product.sections[0].id).app}`);
 
 // Where does the product's own label allow a PYQ claim?
-const sourcedTags = EVIDENCE.papers.filter((p) => p.cycle === '2025').map((p) => p.label);
 const tagOf = (q) => String(q.pyq_tag || '');
+const sourceIds = new Set(EVIDENCE.sources.map((s) => s.id));
 
 const seenIds = new Set();
 let lastSection = -1;
 questions.forEach((q, i) => {
   const where = `Q${i + 1}`;
-  const sectionId = plan[i];
-  if (!sectionId) return;
+  const sectionId = sourcedPaper ? sectionByApp(q.subject)?.id : plan[i];
+  if (!sectionId) return add(where, `subject "${q.subject}" is not a section of this paper`);
+  if (!product.sections.some((s) => s.id === sectionId)) add(where, `section ${sectionId} is not part of this product`);
   const section = sectionById(sectionId);
   const sectionPos = order.indexOf(sectionId);
   if (sectionPos < lastSection) add(where, `section order broken: ${section.app} after a later section`);
@@ -77,10 +83,9 @@ questions.forEach((q, i) => {
   const tag = tagOf(q);
   if (!tag) add(where, 'pyq_tag missing');
   if (product.sourced) {
-    if (!/^PYQ /.test(tag)) add(where, `sourced product needs a PYQ tag, got "${tag}"`);
-    if (q.source !== 'prepp-2025-s1' && !sourcedTags.some((l) => tag.includes(l) || String(q.source || '').includes(l))) {
-      add(where, `no source on a PYQ item (source: ${q.source})`);
-    }
+    if (tag !== product.pyq_tag) add(where, `pyq_tag must be exactly "${product.pyq_tag}", got "${tag}"`);
+    if (!sourceIds.has(q.source)) add(where, `source "${q.source}" is not a source id in evidence.json`);
+    if (product.source_id && q.source !== product.source_id) add(where, `source must be this paper's copy: ${product.source_id}`);
   } else if (!/^(Pattern |Practice)/.test(tag)) {
     add(where, `pattern product may only tag "Pattern ..." or "Practice ...", got "${tag}"`);
   }
@@ -176,6 +181,21 @@ for (let i = 0; i < keys.length; i += 1) {
     if (jac >= 0.6) dupes.push(`Q${i + 1}~Q${j + 1} ${jac.toFixed(2)}`);
   }
 }
+// A recreated paper keeps the paper's section order and near the paper's section sizes; every shortfall is a printed drop.
+if (sourcedPaper) {
+  const planned = new Map(product.sections.map((s) => [s.id, s.count]));
+  const got = new Map();
+  for (const q of questions) got.set(sectionByApp(q.subject)?.id, (got.get(sectionByApp(q.subject)?.id) || 0) + 1);
+  for (const [id, n] of planned) {
+    const actual = got.get(id) || 0;
+    if (actual > n) add('sections', `${sectionById(id).app}: ${actual} items, the paper has ${n}`);
+    if (actual < Math.ceil(n * 0.75)) add('sections', `${sectionById(id).app}: only ${actual} of ${n}; more than a quarter of a real section cannot be dropped`);
+  }
+  if (questions.length < expectedTotal) {
+    warnings.push(`${expectedTotal - questions.length} of ${expectedTotal} items dropped (figure-only or broken) — list the dropped question ids in the handover notes so the count is auditable.`);
+  }
+}
+
 if (dupes.length) {
   problems.push(`${dupes.length} near-duplicate stem pair(s): ${dupes.slice(0, 12).join(', ')}${dupes.length > 12 ? ' ...' : ''}`);
 }

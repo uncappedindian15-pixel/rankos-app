@@ -77,8 +77,8 @@ test('the tracker lists every product once, in writing order, with a valid statu
   const statuses = tracker.filter((r) => r.some((c) => c.startsWith('aai-je-atc-'))).map((r) => r[r.length - 1]);
   assert.ok(statuses.every((s) => ['-', 'draft', 'live'].includes(s)));
   const totalQ = allProducts.reduce((n, p) => n + p.sections.reduce((m, s) => m + s.count, 0), 0);
-  assert.equal(totalQ, 2340);
-  assert.match(read('docs/AAI-ATC-PROGRESS.md'), /2,340 questions/);
+  assert.equal(totalQ, 3660);
+  assert.match(read('docs/AAI-ATC-PROGRESS.md'), /3,660 questions/);
 });
 
 test('every chapter has exactly one card, in the right subject file, with the computed tier', () => {
@@ -121,8 +121,12 @@ test('the blueprint weight tables are the computed tables, not a memory of them'
 test('the PYQ plan and the handoff tell the truth about what is readable', () => {
   const plan = read('docs/AAI-ATC-PYQ-PLAN.md');
   assert.match(plan, /prepp\.in/);
-  assert.match(plan, /no answer key|without a key|no key/i);
-  assert.match(plan, /blocked/i);
+  assert.match(plan, /reprint key/i);
+  assert.match(plan, /not opened yet/);
+  assert.match(plan, /readable/);
+  for (const paper of EVIDENCE.papers) assert.ok(plan.includes(paper.provenance), `${paper.provenance} missing from the plan`);
+  assert.ok(EVIDENCE.papers.filter((p) => p.readable === 'opened').length >= 5);
+  assert.ok(EVIDENCE.papers.every((p) => p.caveats && p.source_url.startsWith('https://')));
   const handoff = read('docs/AAI-ATC-HANDOFF.md');
   for (const cmd of ['atc next', 'atc status', 'atc trends', 'atc publish']) assert.ok(handoff.includes(cmd), cmd);
   assert.match(handoff, /exam_id = 'aai-je-atc'/);
@@ -170,6 +174,31 @@ test('the pipeline never writes into the repo: no payloads, no question text, on
   for (const f of ['docs/AAI-ATC-BLUEPRINT.md', 'docs/AAI-ATC-PYQ-PLAN.md', 'docs/AAI-ATC-PROGRESS.md', 'docs/AAI-ATC-HANDOFF.md']) {
     assert.doesNotMatch(read(f), /"correct_index"|"short_trick"\s*:/, `${f} carries a payload`);
   }
+});
+
+test('every shift has a readable paper copy and its recreated product points at it', () => {
+  const papers = allProducts.filter((p) => p.kind === 'paper' && p.sourced);
+  const pattern = allProducts.filter((p) => p.kind === 'paper' && !p.sourced);
+  assert.equal(papers.length, EVIDENCE.papers.length);
+  assert.equal(pattern.length, 5);
+  assert.equal(allProducts[0].sourced, true, 'the first product to write must be a true PYQ paper');
+  for (const product of papers) {
+    const paper = EVIDENCE.papers.find((p) => p.id === product.paper_id);
+    assert.ok(paper, `${product.slug} has no paper`);
+    const source = EVIDENCE.sources.find((s) => s.id === product.source_id);
+    assert.ok(source, `${product.slug}: source ${product.source_id} missing`);
+    assert.equal(source.kind, 'paper-pdf');
+    assert.equal(source.id, paper.provenance);
+    assert.ok(source.url.startsWith('https://'), `${source.id} has no live link`);
+    assert.match(product.pyq_tag, /^PYQ /);
+    assert.ok(['opened', 'listed'].includes(product.readable));
+    assert.equal(product.sections.reduce((n, s) => n + s.count, 0), 120);
+  }
+  for (const product of pattern) assert.match(product.pyq_tag, /^Pattern /);
+  // the gate must let a recreated paper land short of 120, and refuse anything above it
+  const gate = read('content-engine/check-pyq.mjs');
+  assert.match(gate, /sourcedPaper \? 95 : expectedTotal/);
+  assert.match(gate, /must be this paper's copy/);
 });
 
 test('answer letters are balanced and never three in a row', () => {

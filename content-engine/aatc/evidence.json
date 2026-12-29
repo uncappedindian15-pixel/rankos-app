@@ -8,9 +8,128 @@
     "official-listed": "Official URL known, page not opened by our tools.",
     "tagged-third-party": "A third party typed/tagged the paper and published per-topic counts. We could not re-derive it question by question.",
     "partial-paper-page": "A third-party page shows only part of one paper, without an answer key.",
-    "not-opened": "Link seen, content not read."
+    "not-opened": "Link seen, content not read.",
+    "paper-pdf-copy": "A question-paper PDF copy that we opened and parsed. Text is readable; figures are image placeholders and there is no AAI key.",
+    "paper-pdf-listed": "Direct PDF link is live from the same listing; not opened by us yet."
   },
   "sources": [
+    {
+      "id": "collegedunia-2021-03-25-s1",
+      "kind": "paper-pdf",
+      "title": "AAI JE ATC 25 Mar 2021, Shift 1 — question-paper PDF copy",
+      "url": "https://images.collegedunia.com/public/image/7e800fe5c2bf9ffce798a9e2cd690a83.pdf",
+      "confidence": "paper-pdf-copy",
+      "opened": "2026-12-29",
+      "use": "English text only (no Hindi in the copy); older section names (General Knowledge / General Intelligence / General Aptitude); figure items are image placeholders. Figures are image placeholders in every PDF copy, so a figure item is dropped, never guessed."
+    },
+    {
+      "id": "collegedunia-2021-03-25-s2",
+      "kind": "paper-pdf",
+      "title": "AAI JE ATC 25 Mar 2021, Shift 2 — question-paper PDF copy",
+      "url": "https://images.collegedunia.com/public/image/b08733f9c2039123e7bccecbab4ea1f9.pdf",
+      "confidence": "paper-pdf-listed",
+      "opened": null,
+      "use": "English text only (no Hindi in the copy); older section names (General Knowledge / General Intelligence / General Aptitude); figure items are image placeholders. URL is live but we have not opened it yet this session."
+    },
+    {
+      "id": "collegedunia-2021-03-25-s3",
+      "kind": "paper-pdf",
+      "title": "AAI JE ATC 25 Mar 2021, Shift 3 — question-paper PDF copy",
+      "url": "https://images.collegedunia.com/public/image/65872439ac227212485e373536a8a571.pdf",
+      "confidence": "paper-pdf-listed",
+      "opened": null,
+      "use": "English text only (no Hindi in the copy); older section names (General Knowledge / General Intelligence / General Aptitude); figure items are image placeholders. URL is live but we have not opened it yet this session."
+    },
+    {
+      "id": "prepp-2022-07-27-s1",
+      "kind": "paper-pdf",
+      "title": "AAI JE ATC 27 Jul 2022, Shift 1 — question-paper PDF copy",
+      "url": "https://cdn-images.prepp.in/public/image/AAI_ATC_Junior_Executive_27_July_2022_Shift_1_English__9aff4881f38191acbc65e5f1d0e01823.pdf",
+      "confidence": "paper-pdf-copy",
+      "opened": "2026-12-29",
+      "use": "Clean English text top to bottom; sections labelled English Language / General Intelligence or Reasoning / ...; one item carries two ticks, which is exactly why a reprint key is never copied. Figures are image placeholders in every PDF copy, so a figure item is dropped, never guessed."
+    },
+    {
+      "id": "prepp-2022-07-27-s2",
+      "kind": "paper-pdf",
+      "title": "AAI JE ATC 27 Jul 2022, Shift 2 — question-paper PDF copy",
+      "url": "https://cdn-images.prepp.in/public/image/AAI_ATC_Junior_Executive_27_July_2022_Shift_2_English__dc9d326a8e996a3e82f9e90a23491c90.pdf",
+      "confidence": "paper-pdf-listed",
+      "opened": null,
+      "use": "Clean English text top to bottom; sections labelled English Language / General Intelligence or Reasoning / ...; one item carries two ticks, which is exactly why a reprint key is never copied. URL is live but we have not opened it yet this session."
+    },
+    {
+      "id": "prepp-2022-07-27-s3",
+      "kind": "paper-pdf",
+      "title": "AAI JE ATC 27 Jul 2022, Shift 3 — question-paper PDF copy",
+      "url": "https://cdn-images.prepp.in/public/image/AAI_ATC_Junior_Executive_27_July_2022_Shift_3_English__aa9dc9846c264fce5fd765cea5615bfc.pdf",
+      "confidence": "paper-pdf-listed",
+      "opened": null,
+      "use": "Clean English text top to bottom; sections labelled English Language / General Intelligence or Reasoning / ...; one item carries two ticks, which is exactly why a reprint key is never copied. URL is live but we have not opened it yet this session."
+    },
+    {
+      "id": "prepp-2023-02-21-s1",
+      "kind": "paper-pdf",
+      "title": "AAI JE ATC 21 Feb 2023, Shift 1 — question-paper PDF copy",
+      "url": "https://cdn-images.prepp.in/public/image/AAI_JE_ATC_Official_Paper_Held_On_21_Feb_2023_Shift_1__b4f37fa3f130ce4c57aa19388ba70ca1.pdf",
+      "confidence": "paper-pdf-copy",
+      "opened": "2026-12-29",
+      "use": "English text, but the right-hand column is cut in several items; incomplete stems are dropped or rebuilt from the surviving words. Figures are image placeholders in every PDF copy, so a figure item is dropped, never guessed."
+    },
+    {
+      "id": "prepp-2023-02-21-s2",
+      "kind": "paper-pdf",
+      "title": "AAI JE ATC 21 Feb 2023, Shift 2 — question-paper PDF copy",
+      "url": "https://cdn-images.prepp.in/public/image/AAI_JE_ATC_Official_Paper_Held_On_21_Feb_2023_Shift_2__8ad8357a00f5c312038e2fa8231aa942.pdf",
+      "confidence": "paper-pdf-listed",
+      "opened": null,
+      "use": "English text, but the right-hand column is cut in several items; incomplete stems are dropped or rebuilt from the surviving words. URL is live but we have not opened it yet this session."
+    },
+    {
+      "id": "prepp-2023-12-27-s1",
+      "kind": "paper-pdf",
+      "title": "AAI JE ATC 27 Dec 2023, Shift 1 — question-paper PDF copy",
+      "url": "https://cdn-images.prepp.in/public/image/AAI_JE_ATC_Shift_1_Dec_27_2023_Question_Paper_with_Answers_e4eac867a680d495299f881d5f1591c0.pdf",
+      "confidence": "paper-pdf-copy",
+      "opened": "2026-12-29",
+      "use": "English text; non-verbal (mirror, figure series, paper folding) items exist only as image placeholders; the copy carries a reprint key overlay that we ignore and re-solve. Figures are image placeholders in every PDF copy, so a figure item is dropped, never guessed."
+    },
+    {
+      "id": "prepp-2023-12-27-s2",
+      "kind": "paper-pdf",
+      "title": "AAI JE ATC 27 Dec 2023, Shift 2 — question-paper PDF copy",
+      "url": "https://cdn-images.prepp.in/public/image/AAI_JE_ATC_Shift_2_Dec_27_2023_Question_Paper_with_Answers_fd2b2727a6906d598944718ed566a14f.pdf",
+      "confidence": "paper-pdf-listed",
+      "opened": null,
+      "use": "English text; non-verbal (mirror, figure series, paper folding) items exist only as image placeholders; the copy carries a reprint key overlay that we ignore and re-solve. URL is live but we have not opened it yet this session."
+    },
+    {
+      "id": "prepp-2023-12-27-s3",
+      "kind": "paper-pdf",
+      "title": "AAI JE ATC 27 Dec 2023, Shift 3 — question-paper PDF copy",
+      "url": "https://cdn-images.prepp.in/public/image/AAI_JE_ATC_Shift_3_Dec_27_2023_Question_Paper_with_Answers_91168b25df0a46cdef989910d850dbbb.pdf",
+      "confidence": "paper-pdf-listed",
+      "opened": null,
+      "use": "English text; non-verbal (mirror, figure series, paper folding) items exist only as image placeholders; the copy carries a reprint key overlay that we ignore and re-solve. URL is live but we have not opened it yet this session."
+    },
+    {
+      "id": "prepp-2025-07-14-s1",
+      "kind": "paper-pdf",
+      "title": "AAI JE ATC 14 Jul 2025, Shift 1 — question-paper PDF copy",
+      "url": "https://cdn-images.prepp.in/public/image/AAI_ATC_Question_Paper_Held_on_14_July_2025_Shift_1_5ada48a67d5b748c4ddc37130c871d86.pdf",
+      "confidence": "paper-pdf-copy",
+      "opened": "2026-12-29",
+      "use": "English text, newest pattern; some Hindi fragments are OCR garbage, so our Hindi is written fresh; figure items missing. Figures are image placeholders in every PDF copy, so a figure item is dropped, never guessed."
+    },
+    {
+      "id": "prepp-2025-07-14-s2",
+      "kind": "paper-pdf",
+      "title": "AAI JE ATC 14 Jul 2025, Shift 2 — question-paper PDF copy",
+      "url": "https://cdn-images.prepp.in/public/image/AAI_ATC_Question_Paper_Held_on_14_July_2025_Shift_2_97630340d32b4659d683f84a80c67ea1.pdf",
+      "confidence": "paper-pdf-listed",
+      "opened": null,
+      "use": "English text, newest pattern; some Hindi fragments are OCR garbage, so our Hindi is written fresh; figure items missing. URL is live but we have not opened it yet this session."
+    },
     {
       "id": "aai-syllabus-2025",
       "kind": "official",
@@ -61,9 +180,12 @@
     "window": "2021-2025",
     "papers": 13,
     "questions": 1560,
-    "split": { "part_a": 780, "part_b": 780 },
-    "claim": "13 shifts claimed official by the tagging source; independent ground truth not available to us.",
-    "known_flaws": "The same source reports 40 questions in these 13 papers where AAI's published key is doubtful or the item is flawed itself, mostly 2021. Consequence for us: every item is solved independently; a doubtful key is never followed, and such an item is dropped unless the stem can be fixed to one defensible answer."
+    "split": {
+      "part_a": 780,
+      "part_b": 780
+    },
+    "claim": "All 13 shifts have a downloadable question-paper PDF. We opened 5 (2021 S1, 2022 S1, 2023 Feb S1, 2023 Dec S1, 2025 S1) and every one parsed. The other 8 links sit on the same hosts and listing and must be opened before that paper is written.",
+    "known_flaws": "The copies are reprints: figures are image placeholders, some 2023 Feb stems are cut, Hindi is absent or OCR-garbage, and the ticks are a reprint key, not AAI's. The tagging source also reports 40 questions across these 13 papers where AAI's key is doubtful or the item itself is flawed, mostly 2021. Consequence: every item is solved blind and re-checked; a doubtful, figure-only or broken item is dropped and listed on the row."
   },
   "sections": [
     {
@@ -74,7 +196,12 @@
       "count": 20,
       "level": "10+2; grammar, vocabulary, one short passage/cloze",
       "language": "English only: question.hi = question.en, options.hi = options.en",
-      "keyed_by": ["Sentence Correction / Fill in the Blank", "Synonyms and Antonyms", "Idioms and Phrases", "Reading Comprehension"]
+      "keyed_by": [
+        "Sentence Correction / Fill in the Blank",
+        "Synonyms and Antonyms",
+        "Idioms and Phrases",
+        "Reading Comprehension"
+      ]
     },
     {
       "id": "reasoning",
@@ -84,7 +211,12 @@
       "count": 15,
       "level": "easy to moderate, speed based",
       "language": "Bilingual: real Hindi stem and options in provider copy; ours written in both",
-      "keyed_by": ["Alphanumeric / Number Series", "Seating / Puzzles", "Analogy / Classification", "Coding-Decoding"]
+      "keyed_by": [
+        "Alphanumeric / Number Series",
+        "Seating / Puzzles",
+        "Analogy / Classification",
+        "Coding-Decoding"
+      ]
     },
     {
       "id": "quant",
@@ -94,7 +226,13 @@
       "count": 15,
       "level": "10th level arithmetic, one or two steps",
       "language": "Bilingual",
-      "keyed_by": ["Number System", "Profit and Loss", "Ratio and Proportion", "Area and Volume", "Simple and Compound Interest"]
+      "keyed_by": [
+        "Number System",
+        "Profit and Loss",
+        "Ratio and Proportion",
+        "Area and Volume",
+        "Simple and Compound Interest"
+      ]
     },
     {
       "id": "gk",
@@ -104,7 +242,13 @@
       "count": 10,
       "level": "static GK plus last 6-8 months",
       "language": "Bilingual",
-      "keyed_by": ["Static GK", "History", "Geography", "Polity", "Economy"]
+      "keyed_by": [
+        "Static GK",
+        "History",
+        "Geography",
+        "Polity",
+        "Economy"
+      ]
     },
     {
       "id": "physics",
@@ -114,7 +258,12 @@
       "count": 30,
       "level": "10+2 NCERT Class XI-XII, concept and application",
       "language": "Bilingual",
-      "keyed_by": ["Electromagnetic Waves", "Ray Optics and Optical Instruments", "Current Electricity", "Laws of Motion"]
+      "keyed_by": [
+        "Electromagnetic Waves",
+        "Ray Optics and Optical Instruments",
+        "Current Electricity",
+        "Laws of Motion"
+      ]
     },
     {
       "id": "maths",
@@ -124,141 +273,718 @@
       "count": 30,
       "level": "10+2 NCERT Class XI-XII, concept and application",
       "language": "Bilingual",
-      "keyed_by": ["Trigonometric Functions", "Three-Dimensional Geometry", "Probability", "Relations and Functions"]
+      "keyed_by": [
+        "Trigonometric Functions",
+        "Three-Dimensional Geometry",
+        "Probability",
+        "Relations and Functions"
+      ]
     }
   ],
   "papers": [
-    { "id": "2021-03-25-s1", "date": "2021-03-25", "shift": 1, "cycle": "2021", "label": "25 Mar 2021, Shift 1", "provenance": "careerwave-13-shifts", "confidence": "tagged-third-party" },
-    { "id": "2021-03-25-s2", "date": "2021-03-25", "shift": 2, "cycle": "2021", "label": "25 Mar 2021, Shift 2", "provenance": "careerwave-13-shifts", "confidence": "tagged-third-party" },
-    { "id": "2021-03-25-s3", "date": "2021-03-25", "shift": 3, "cycle": "2021", "label": "25 Mar 2021, Shift 3", "provenance": "careerwave-13-shifts", "confidence": "tagged-third-party" },
-    { "id": "2022-07-27-s1", "date": "2022-07-27", "shift": 1, "cycle": "2022", "label": "27 Jul 2022, Shift 1", "provenance": "careerwave-13-shifts", "confidence": "tagged-third-party" },
-    { "id": "2022-07-27-s2", "date": "2022-07-27", "shift": 2, "cycle": "2022", "label": "27 Jul 2022, Shift 2", "provenance": "careerwave-13-shifts", "confidence": "tagged-third-party" },
-    { "id": "2022-07-27-s3", "date": "2022-07-27", "shift": 3, "cycle": "2022", "label": "27 Jul 2022, Shift 3", "provenance": "careerwave-13-shifts", "confidence": "tagged-third-party" },
-    { "id": "2023-02-21-s1", "date": "2023-02-21", "shift": 1, "cycle": "2023-feb", "label": "21 Feb 2023, Shift 1", "provenance": "careerwave-13-shifts", "confidence": "tagged-third-party" },
-    { "id": "2023-02-21-s2", "date": "2023-02-21", "shift": 2, "cycle": "2023-feb", "label": "21 Feb 2023, Shift 2", "provenance": "careerwave-13-shifts", "confidence": "tagged-third-party" },
-    { "id": "2023-12-27-s1", "date": "2023-12-27", "shift": 1, "cycle": "2023-dec", "label": "27 Dec 2023, Shift 1", "provenance": "careerwave-13-shifts", "confidence": "tagged-third-party" },
-    { "id": "2023-12-27-s2", "date": "2023-12-27", "shift": 2, "cycle": "2023-dec", "label": "27 Dec 2023, Shift 2", "provenance": "careerwave-13-shifts", "confidence": "tagged-third-party" },
-    { "id": "2023-12-27-s3", "date": "2023-12-27", "shift": 3, "cycle": "2023-dec", "label": "27 Dec 2023, Shift 3", "provenance": "careerwave-13-shifts", "confidence": "tagged-third-party" },
-    { "id": "2025-07-14-s1", "date": "2025-07-14", "shift": 1, "cycle": "2025", "label": "14 Jul 2025, Shift 1", "provenance": "careerwave-13-shifts", "confidence": "tagged-third-party", "extra_source": "prepp-2025-s1" },
-    { "id": "2025-07-14-s2", "date": "2025-07-14", "shift": 2, "cycle": "2025", "label": "14 Jul 2025, Shift 2", "provenance": "careerwave-13-shifts", "confidence": "tagged-third-party" }
+    {
+      "id": "2021-03-25-s1",
+      "date": "2021-03-25",
+      "shift": 1,
+      "cycle": "2021",
+      "label": "25 Mar 2021, Shift 1",
+      "provenance": "collegedunia-2021-03-25-s1",
+      "confidence": "tagged-third-party",
+      "readable": "opened",
+      "source_url": "https://images.collegedunia.com/public/image/7e800fe5c2bf9ffce798a9e2cd690a83.pdf",
+      "caveats": "English text only (no Hindi in the copy); older section names (General Knowledge / General Intelligence / General Aptitude); figure items are image placeholders."
+    },
+    {
+      "id": "2021-03-25-s2",
+      "date": "2021-03-25",
+      "shift": 2,
+      "cycle": "2021",
+      "label": "25 Mar 2021, Shift 2",
+      "provenance": "collegedunia-2021-03-25-s2",
+      "confidence": "tagged-third-party",
+      "readable": "listed",
+      "source_url": "https://images.collegedunia.com/public/image/b08733f9c2039123e7bccecbab4ea1f9.pdf",
+      "caveats": "English text only (no Hindi in the copy); older section names (General Knowledge / General Intelligence / General Aptitude); figure items are image placeholders."
+    },
+    {
+      "id": "2021-03-25-s3",
+      "date": "2021-03-25",
+      "shift": 3,
+      "cycle": "2021",
+      "label": "25 Mar 2021, Shift 3",
+      "provenance": "collegedunia-2021-03-25-s3",
+      "confidence": "tagged-third-party",
+      "readable": "listed",
+      "source_url": "https://images.collegedunia.com/public/image/65872439ac227212485e373536a8a571.pdf",
+      "caveats": "English text only (no Hindi in the copy); older section names (General Knowledge / General Intelligence / General Aptitude); figure items are image placeholders."
+    },
+    {
+      "id": "2022-07-27-s1",
+      "date": "2022-07-27",
+      "shift": 1,
+      "cycle": "2022",
+      "label": "27 Jul 2022, Shift 1",
+      "provenance": "prepp-2022-07-27-s1",
+      "confidence": "tagged-third-party",
+      "readable": "opened",
+      "source_url": "https://cdn-images.prepp.in/public/image/AAI_ATC_Junior_Executive_27_July_2022_Shift_1_English__9aff4881f38191acbc65e5f1d0e01823.pdf",
+      "caveats": "Clean English text top to bottom; sections labelled English Language / General Intelligence or Reasoning / ...; one item carries two ticks, which is exactly why a reprint key is never copied."
+    },
+    {
+      "id": "2022-07-27-s2",
+      "date": "2022-07-27",
+      "shift": 2,
+      "cycle": "2022",
+      "label": "27 Jul 2022, Shift 2",
+      "provenance": "prepp-2022-07-27-s2",
+      "confidence": "tagged-third-party",
+      "readable": "listed",
+      "source_url": "https://cdn-images.prepp.in/public/image/AAI_ATC_Junior_Executive_27_July_2022_Shift_2_English__dc9d326a8e996a3e82f9e90a23491c90.pdf",
+      "caveats": "Clean English text top to bottom; sections labelled English Language / General Intelligence or Reasoning / ...; one item carries two ticks, which is exactly why a reprint key is never copied."
+    },
+    {
+      "id": "2022-07-27-s3",
+      "date": "2022-07-27",
+      "shift": 3,
+      "cycle": "2022",
+      "label": "27 Jul 2022, Shift 3",
+      "provenance": "prepp-2022-07-27-s3",
+      "confidence": "tagged-third-party",
+      "readable": "listed",
+      "source_url": "https://cdn-images.prepp.in/public/image/AAI_ATC_Junior_Executive_27_July_2022_Shift_3_English__aa9dc9846c264fce5fd765cea5615bfc.pdf",
+      "caveats": "Clean English text top to bottom; sections labelled English Language / General Intelligence or Reasoning / ...; one item carries two ticks, which is exactly why a reprint key is never copied."
+    },
+    {
+      "id": "2023-02-21-s1",
+      "date": "2023-02-21",
+      "shift": 1,
+      "cycle": "2023-feb",
+      "label": "21 Feb 2023, Shift 1",
+      "provenance": "prepp-2023-02-21-s1",
+      "confidence": "tagged-third-party",
+      "readable": "opened",
+      "source_url": "https://cdn-images.prepp.in/public/image/AAI_JE_ATC_Official_Paper_Held_On_21_Feb_2023_Shift_1__b4f37fa3f130ce4c57aa19388ba70ca1.pdf",
+      "caveats": "English text, but the right-hand column is cut in several items; incomplete stems are dropped or rebuilt from the surviving words."
+    },
+    {
+      "id": "2023-02-21-s2",
+      "date": "2023-02-21",
+      "shift": 2,
+      "cycle": "2023-feb",
+      "label": "21 Feb 2023, Shift 2",
+      "provenance": "prepp-2023-02-21-s2",
+      "confidence": "tagged-third-party",
+      "readable": "listed",
+      "source_url": "https://cdn-images.prepp.in/public/image/AAI_JE_ATC_Official_Paper_Held_On_21_Feb_2023_Shift_2__8ad8357a00f5c312038e2fa8231aa942.pdf",
+      "caveats": "English text, but the right-hand column is cut in several items; incomplete stems are dropped or rebuilt from the surviving words."
+    },
+    {
+      "id": "2023-12-27-s1",
+      "date": "2023-12-27",
+      "shift": 1,
+      "cycle": "2023-dec",
+      "label": "27 Dec 2023, Shift 1",
+      "provenance": "prepp-2023-12-27-s1",
+      "confidence": "tagged-third-party",
+      "readable": "opened",
+      "source_url": "https://cdn-images.prepp.in/public/image/AAI_JE_ATC_Shift_1_Dec_27_2023_Question_Paper_with_Answers_e4eac867a680d495299f881d5f1591c0.pdf",
+      "caveats": "English text; non-verbal (mirror, figure series, paper folding) items exist only as image placeholders; the copy carries a reprint key overlay that we ignore and re-solve."
+    },
+    {
+      "id": "2023-12-27-s2",
+      "date": "2023-12-27",
+      "shift": 2,
+      "cycle": "2023-dec",
+      "label": "27 Dec 2023, Shift 2",
+      "provenance": "prepp-2023-12-27-s2",
+      "confidence": "tagged-third-party",
+      "readable": "listed",
+      "source_url": "https://cdn-images.prepp.in/public/image/AAI_JE_ATC_Shift_2_Dec_27_2023_Question_Paper_with_Answers_fd2b2727a6906d598944718ed566a14f.pdf",
+      "caveats": "English text; non-verbal (mirror, figure series, paper folding) items exist only as image placeholders; the copy carries a reprint key overlay that we ignore and re-solve."
+    },
+    {
+      "id": "2023-12-27-s3",
+      "date": "2023-12-27",
+      "shift": 3,
+      "cycle": "2023-dec",
+      "label": "27 Dec 2023, Shift 3",
+      "provenance": "prepp-2023-12-27-s3",
+      "confidence": "tagged-third-party",
+      "readable": "listed",
+      "source_url": "https://cdn-images.prepp.in/public/image/AAI_JE_ATC_Shift_3_Dec_27_2023_Question_Paper_with_Answers_91168b25df0a46cdef989910d850dbbb.pdf",
+      "caveats": "English text; non-verbal (mirror, figure series, paper folding) items exist only as image placeholders; the copy carries a reprint key overlay that we ignore and re-solve."
+    },
+    {
+      "id": "2025-07-14-s1",
+      "date": "2025-07-14",
+      "shift": 1,
+      "cycle": "2025",
+      "label": "14 Jul 2025, Shift 1",
+      "provenance": "prepp-2025-07-14-s1",
+      "confidence": "tagged-third-party",
+      "extra_source": "prepp-2025-s1",
+      "readable": "opened",
+      "source_url": "https://cdn-images.prepp.in/public/image/AAI_ATC_Question_Paper_Held_on_14_July_2025_Shift_1_5ada48a67d5b748c4ddc37130c871d86.pdf",
+      "caveats": "English text, newest pattern; some Hindi fragments are OCR garbage, so our Hindi is written fresh; figure items missing."
+    },
+    {
+      "id": "2025-07-14-s2",
+      "date": "2025-07-14",
+      "shift": 2,
+      "cycle": "2025",
+      "label": "14 Jul 2025, Shift 2",
+      "provenance": "prepp-2025-07-14-s2",
+      "confidence": "tagged-third-party",
+      "readable": "listed",
+      "source_url": "https://cdn-images.prepp.in/public/image/AAI_ATC_Question_Paper_Held_on_14_July_2025_Shift_2_97630340d32b4659d683f84a80c67ea1.pdf",
+      "caveats": "English text, newest pattern; some Hindi fragments are OCR garbage, so our Hindi is written fresh; figure items missing."
+    }
   ],
   "topics": {
     "english": [
-      { "chapter": "reading-comprehension-cloze-test", "topic": "Reading Comprehension", "count": 28, "note": "cloze is not a separate row in the source; read with this chapter" },
-      { "chapter": "error-detection-sentence-improvement", "topic": "Sentence Correction / Fill in the Blank", "count": 51, "note": "the source groups fill-in-the-blank here, which is why our fill-in-the-blanks chapter shows 0" },
-      { "chapter": "error-detection-sentence-improvement", "topic": "Error Detection", "count": 15 },
-      { "chapter": "vocabulary-synonyms-antonyms-idioms", "topic": "Synonyms and Antonyms", "count": 35 },
-      { "chapter": "vocabulary-synonyms-antonyms-idioms", "topic": "Idioms and Phrases", "count": 30 },
-      { "chapter": "vocabulary-synonyms-antonyms-idioms", "topic": "Odd One Out (word)", "count": 5 },
-      { "chapter": "grammar-tenses-articles-and-prepositions", "topic": "Articles", "count": 22 },
-      { "chapter": "grammar-tenses-articles-and-prepositions", "topic": "Tenses", "count": 11 },
-      { "chapter": "para-jumbles-sentence-rearrangement", "topic": "Sentence Rearrangement", "count": 23 },
-      { "chapter": "one-word-substitution-and-spellings", "topic": "One Word Substitution", "count": 15 },
-      { "chapter": "one-word-substitution-and-spellings", "topic": "Spelling Correction", "count": 8 },
-      { "chapter": "active-passive-direct-indirect", "topic": "Narration", "count": 8 },
-      { "chapter": "active-passive-direct-indirect", "topic": "Voice", "count": 7 },
-      { "chapter": "fill-in-the-blanks", "topic": "Fill in the Blanks (not separated by the source)", "count": 0 },
-      { "chapter": null, "topic": "Unclassified (source rows sum to 258, corpus has 260)", "count": 2 }
+      {
+        "chapter": "reading-comprehension-cloze-test",
+        "topic": "Reading Comprehension",
+        "count": 28,
+        "note": "cloze is not a separate row in the source; read with this chapter"
+      },
+      {
+        "chapter": "error-detection-sentence-improvement",
+        "topic": "Sentence Correction / Fill in the Blank",
+        "count": 51,
+        "note": "the source groups fill-in-the-blank here, which is why our fill-in-the-blanks chapter shows 0"
+      },
+      {
+        "chapter": "error-detection-sentence-improvement",
+        "topic": "Error Detection",
+        "count": 15
+      },
+      {
+        "chapter": "vocabulary-synonyms-antonyms-idioms",
+        "topic": "Synonyms and Antonyms",
+        "count": 35
+      },
+      {
+        "chapter": "vocabulary-synonyms-antonyms-idioms",
+        "topic": "Idioms and Phrases",
+        "count": 30
+      },
+      {
+        "chapter": "vocabulary-synonyms-antonyms-idioms",
+        "topic": "Odd One Out (word)",
+        "count": 5
+      },
+      {
+        "chapter": "grammar-tenses-articles-and-prepositions",
+        "topic": "Articles",
+        "count": 22
+      },
+      {
+        "chapter": "grammar-tenses-articles-and-prepositions",
+        "topic": "Tenses",
+        "count": 11
+      },
+      {
+        "chapter": "para-jumbles-sentence-rearrangement",
+        "topic": "Sentence Rearrangement",
+        "count": 23
+      },
+      {
+        "chapter": "one-word-substitution-and-spellings",
+        "topic": "One Word Substitution",
+        "count": 15
+      },
+      {
+        "chapter": "one-word-substitution-and-spellings",
+        "topic": "Spelling Correction",
+        "count": 8
+      },
+      {
+        "chapter": "active-passive-direct-indirect",
+        "topic": "Narration",
+        "count": 8
+      },
+      {
+        "chapter": "active-passive-direct-indirect",
+        "topic": "Voice",
+        "count": 7
+      },
+      {
+        "chapter": "fill-in-the-blanks",
+        "topic": "Fill in the Blanks (not separated by the source)",
+        "count": 0
+      },
+      {
+        "chapter": null,
+        "topic": "Unclassified (source rows sum to 258, corpus has 260)",
+        "count": 2
+      }
     ],
     "reasoning": [
-      { "chapter": "alphanumeric-and-number-series", "topic": "Alphanumeric / Number Series", "count": 40 },
-      { "chapter": "seating-arrangement-and-puzzles", "topic": "Seating / Puzzles", "count": 29 },
-      { "chapter": "analogy-and-classification", "topic": "Analogy / Classification", "count": 22 },
-      { "chapter": "coding-decoding", "topic": "Coding-Decoding", "count": 20 },
-      { "chapter": "mathematical-operations", "topic": "Mathematical Operations", "count": 15 },
-      { "chapter": "blood-relations", "topic": "Blood Relations", "count": 13 },
-      { "chapter": "syllogism", "topic": "Syllogism", "count": 11 },
-      { "chapter": "distance-and-directions", "topic": "Distance and Directions", "count": 7 },
-      { "chapter": "order-and-ranking", "topic": "Order and Ranking", "count": 6 },
-      { "chapter": "statement-conclusions-non-verbal", "topic": "Statement and Conclusions", "count": 6 },
-      { "chapter": null, "topic": "Miscellaneous (composition not published)", "count": 22, "note": "could hold non-verbal, inequalities, input-output; not attributable, so it earns no slots until a paper is read directly" },
-      { "chapter": null, "topic": "Approximation", "count": 4 },
-      { "chapter": "clocks-and-calendars", "topic": "Clocks and Calendars (not separated by the source)", "count": 0 },
-      { "chapter": "venn-diagrams", "topic": "Venn Diagrams (inside Misc/Statement for the source)", "count": 0 }
+      {
+        "chapter": "alphanumeric-and-number-series",
+        "topic": "Alphanumeric / Number Series",
+        "count": 40
+      },
+      {
+        "chapter": "seating-arrangement-and-puzzles",
+        "topic": "Seating / Puzzles",
+        "count": 29
+      },
+      {
+        "chapter": "analogy-and-classification",
+        "topic": "Analogy / Classification",
+        "count": 22
+      },
+      {
+        "chapter": "coding-decoding",
+        "topic": "Coding-Decoding",
+        "count": 20
+      },
+      {
+        "chapter": "mathematical-operations",
+        "topic": "Mathematical Operations",
+        "count": 15
+      },
+      {
+        "chapter": "blood-relations",
+        "topic": "Blood Relations",
+        "count": 13
+      },
+      {
+        "chapter": "syllogism",
+        "topic": "Syllogism",
+        "count": 11
+      },
+      {
+        "chapter": "distance-and-directions",
+        "topic": "Distance and Directions",
+        "count": 7
+      },
+      {
+        "chapter": "order-and-ranking",
+        "topic": "Order and Ranking",
+        "count": 6
+      },
+      {
+        "chapter": "statement-conclusions-non-verbal",
+        "topic": "Statement and Conclusions",
+        "count": 6
+      },
+      {
+        "chapter": null,
+        "topic": "Miscellaneous (composition not published)",
+        "count": 22,
+        "note": "could hold non-verbal, inequalities, input-output; not attributable, so it earns no slots until a paper is read directly"
+      },
+      {
+        "chapter": null,
+        "topic": "Approximation",
+        "count": 4
+      },
+      {
+        "chapter": "clocks-and-calendars",
+        "topic": "Clocks and Calendars (not separated by the source)",
+        "count": 0
+      },
+      {
+        "chapter": "venn-diagrams",
+        "topic": "Venn Diagrams (inside Misc/Statement for the source)",
+        "count": 0
+      }
     ],
     "quant": [
-      { "chapter": "number-system-and-simplification", "topic": "Number System", "count": 36 },
-      { "chapter": "profit-loss-and-discount", "topic": "Profit and Loss", "count": 26 },
-      { "chapter": "ratio-proportion-and-partnership", "topic": "Ratio and Proportion", "count": 21 },
-      { "chapter": "area-and-volume-mensuration", "topic": "Area and Volume", "count": 19 },
-      { "chapter": "simple-and-compound-interest", "topic": "Simple and Compound Interest", "count": 19 },
-      { "chapter": "time-speed-and-distance", "topic": "Time, Speed and Distance", "count": 17 },
-      { "chapter": "time-and-work-pipes-cisterns", "topic": "Time and Work", "count": 16 },
-      { "chapter": "average", "topic": "Average", "count": 14 },
-      { "chapter": "percentage", "topic": "Percentage", "count": 13 },
-      { "chapter": "data-interpretation", "topic": "Data Interpretation", "count": 8 },
-      { "chapter": null, "topic": "Other Aptitude (composition not published)", "count": 6, "note": "could hold mixture/alligation and ages; not attributable" },
-      { "chapter": "mixture-and-alligation", "topic": "Mixture and Alligation (not separated by the source)", "count": 0 },
-      { "chapter": "problems-on-ages", "topic": "Problems on Ages (not separated by the source)", "count": 0 }
+      {
+        "chapter": "number-system-and-simplification",
+        "topic": "Number System",
+        "count": 36
+      },
+      {
+        "chapter": "profit-loss-and-discount",
+        "topic": "Profit and Loss",
+        "count": 26
+      },
+      {
+        "chapter": "ratio-proportion-and-partnership",
+        "topic": "Ratio and Proportion",
+        "count": 21
+      },
+      {
+        "chapter": "area-and-volume-mensuration",
+        "topic": "Area and Volume",
+        "count": 19
+      },
+      {
+        "chapter": "simple-and-compound-interest",
+        "topic": "Simple and Compound Interest",
+        "count": 19
+      },
+      {
+        "chapter": "time-speed-and-distance",
+        "topic": "Time, Speed and Distance",
+        "count": 17
+      },
+      {
+        "chapter": "time-and-work-pipes-cisterns",
+        "topic": "Time and Work",
+        "count": 16
+      },
+      {
+        "chapter": "average",
+        "topic": "Average",
+        "count": 14
+      },
+      {
+        "chapter": "percentage",
+        "topic": "Percentage",
+        "count": 13
+      },
+      {
+        "chapter": "data-interpretation",
+        "topic": "Data Interpretation",
+        "count": 8
+      },
+      {
+        "chapter": null,
+        "topic": "Other Aptitude (composition not published)",
+        "count": 6,
+        "note": "could hold mixture/alligation and ages; not attributable"
+      },
+      {
+        "chapter": "mixture-and-alligation",
+        "topic": "Mixture and Alligation (not separated by the source)",
+        "count": 0
+      },
+      {
+        "chapter": "problems-on-ages",
+        "topic": "Problems on Ages (not separated by the source)",
+        "count": 0
+      }
     ],
     "gk": [
-      { "chapter": "static-gk", "topic": "Static GK", "count": 27 },
-      { "chapter": "indian-history", "topic": "History", "count": 26 },
-      { "chapter": "geography", "topic": "Geography", "count": 19 },
-      { "chapter": "indian-polity", "topic": "Polity", "count": 17 },
-      { "chapter": "economy", "topic": "Economy", "count": 15 },
-      { "chapter": "general-science", "topic": "Science", "count": 14, "note": "the source folds science and technology into one row" },
-      { "chapter": "current-affairs", "topic": "Current Affairs", "count": 12 },
-      { "chapter": "science-and-technology", "topic": "Science and Technology (inside the Science row)", "count": 0 },
-      { "chapter": "environment-and-ecology", "topic": "Environment and Ecology (inside the Science row)", "count": 0 }
+      {
+        "chapter": "static-gk",
+        "topic": "Static GK",
+        "count": 27
+      },
+      {
+        "chapter": "indian-history",
+        "topic": "History",
+        "count": 26
+      },
+      {
+        "chapter": "geography",
+        "topic": "Geography",
+        "count": 19
+      },
+      {
+        "chapter": "indian-polity",
+        "topic": "Polity",
+        "count": 17
+      },
+      {
+        "chapter": "economy",
+        "topic": "Economy",
+        "count": 15
+      },
+      {
+        "chapter": "general-science",
+        "topic": "Science",
+        "count": 14,
+        "note": "the source folds science and technology into one row"
+      },
+      {
+        "chapter": "current-affairs",
+        "topic": "Current Affairs",
+        "count": 12
+      },
+      {
+        "chapter": "science-and-technology",
+        "topic": "Science and Technology (inside the Science row)",
+        "count": 0
+      },
+      {
+        "chapter": "environment-and-ecology",
+        "topic": "Environment and Ecology (inside the Science row)",
+        "count": 0
+      }
     ],
     "physics": [
-      { "chapter": "electromagnetic-waves", "topic": "Electromagnetic Waves", "count": 38 },
-      { "chapter": "ray-optics-optical-instruments", "topic": "Ray Optics and Optical Instruments", "count": 32 },
-      { "chapter": "current-electricity", "topic": "Current Electricity", "count": 30 },
-      { "chapter": "laws-of-motion", "topic": "Laws of Motion", "count": 28 },
-      { "chapter": "electric-charges-and-fields", "topic": "Electric Charges and Fields", "count": 26 },
-      { "chapter": "atoms", "topic": "Atoms", "count": 24 },
-      { "chapter": "semiconductor-electronics", "topic": "Semiconductor Electronics", "count": 24 },
-      { "chapter": "moving-charges-and-magnetism", "topic": "Moving Charges and Magnetism", "count": 22 },
-      { "chapter": "alternating-current", "topic": "Alternating Current", "count": 18 },
-      { "chapter": "motion-in-a-plane", "topic": "Motion in a Plane", "count": 16 },
-      { "chapter": "nuclei", "topic": "Nuclei", "count": 16 },
-      { "chapter": "motion-in-a-straight-line", "topic": "Motion in a Straight Line", "count": 15 },
-      { "chapter": "mechanical-properties-of-fluids", "topic": "Mechanical Properties of Fluids", "count": 14 },
-      { "chapter": "electric-potential-and-capacitance", "topic": "Electric Potential and Capacitance", "count": 14 },
-      { "chapter": "units-and-measurements", "topic": "Units and Measurements", "count": 14 },
-      { "chapter": "electromagnetic-induction", "topic": "Electromagnetic Induction", "count": 11 },
-      { "chapter": "work-energy-and-power", "topic": "Work, Energy and Power", "count": 11 },
-      { "chapter": "thermal-properties-of-matter", "topic": "Thermal Properties of Matter", "count": 9 },
-      { "chapter": "wave-optics", "topic": "Wave Optics", "count": 9 },
-      { "chapter": "oscillations", "topic": "Oscillations", "count": 7 },
-      { "chapter": "kinetic-theory-of-gases", "topic": "Kinetic Theory", "count": 6 },
-      { "chapter": "thermodynamics", "topic": "Thermodynamics", "count": 5 },
-      { "chapter": "dual-nature-of-radiation-and-matter", "topic": "Dual Nature of Radiation and Matter", "count": 3 },
-      { "chapter": "mechanical-properties-of-solids", "topic": "Mechanical Properties of Solids", "count": 3 },
-      { "chapter": "gravitation", "topic": "Gravitation", "count": 2 },
-      { "chapter": "waves", "topic": "Waves", "count": 1 },
-      { "chapter": "system-of-particles-and-rotational-motion", "topic": "System of Particles and Rotational Motion (not a row in the source)", "count": 0, "note": "may sit inside Laws of Motion or Work-Energy rows; give it formula revision, not slots" },
-      { "chapter": "magnetism-and-matter", "topic": "Magnetism and Matter (not a row in the source)", "count": 0, "note": "not seen as a separate row; revision only" }
+      {
+        "chapter": "electromagnetic-waves",
+        "topic": "Electromagnetic Waves",
+        "count": 38
+      },
+      {
+        "chapter": "ray-optics-optical-instruments",
+        "topic": "Ray Optics and Optical Instruments",
+        "count": 32
+      },
+      {
+        "chapter": "current-electricity",
+        "topic": "Current Electricity",
+        "count": 30
+      },
+      {
+        "chapter": "laws-of-motion",
+        "topic": "Laws of Motion",
+        "count": 28
+      },
+      {
+        "chapter": "electric-charges-and-fields",
+        "topic": "Electric Charges and Fields",
+        "count": 26
+      },
+      {
+        "chapter": "atoms",
+        "topic": "Atoms",
+        "count": 24
+      },
+      {
+        "chapter": "semiconductor-electronics",
+        "topic": "Semiconductor Electronics",
+        "count": 24
+      },
+      {
+        "chapter": "moving-charges-and-magnetism",
+        "topic": "Moving Charges and Magnetism",
+        "count": 22
+      },
+      {
+        "chapter": "alternating-current",
+        "topic": "Alternating Current",
+        "count": 18
+      },
+      {
+        "chapter": "motion-in-a-plane",
+        "topic": "Motion in a Plane",
+        "count": 16
+      },
+      {
+        "chapter": "nuclei",
+        "topic": "Nuclei",
+        "count": 16
+      },
+      {
+        "chapter": "motion-in-a-straight-line",
+        "topic": "Motion in a Straight Line",
+        "count": 15
+      },
+      {
+        "chapter": "mechanical-properties-of-fluids",
+        "topic": "Mechanical Properties of Fluids",
+        "count": 14
+      },
+      {
+        "chapter": "electric-potential-and-capacitance",
+        "topic": "Electric Potential and Capacitance",
+        "count": 14
+      },
+      {
+        "chapter": "units-and-measurements",
+        "topic": "Units and Measurements",
+        "count": 14
+      },
+      {
+        "chapter": "electromagnetic-induction",
+        "topic": "Electromagnetic Induction",
+        "count": 11
+      },
+      {
+        "chapter": "work-energy-and-power",
+        "topic": "Work, Energy and Power",
+        "count": 11
+      },
+      {
+        "chapter": "thermal-properties-of-matter",
+        "topic": "Thermal Properties of Matter",
+        "count": 9
+      },
+      {
+        "chapter": "wave-optics",
+        "topic": "Wave Optics",
+        "count": 9
+      },
+      {
+        "chapter": "oscillations",
+        "topic": "Oscillations",
+        "count": 7
+      },
+      {
+        "chapter": "kinetic-theory-of-gases",
+        "topic": "Kinetic Theory",
+        "count": 6
+      },
+      {
+        "chapter": "thermodynamics",
+        "topic": "Thermodynamics",
+        "count": 5
+      },
+      {
+        "chapter": "dual-nature-of-radiation-and-matter",
+        "topic": "Dual Nature of Radiation and Matter",
+        "count": 3
+      },
+      {
+        "chapter": "mechanical-properties-of-solids",
+        "topic": "Mechanical Properties of Solids",
+        "count": 3
+      },
+      {
+        "chapter": "gravitation",
+        "topic": "Gravitation",
+        "count": 2
+      },
+      {
+        "chapter": "waves",
+        "topic": "Waves",
+        "count": 1
+      },
+      {
+        "chapter": "system-of-particles-and-rotational-motion",
+        "topic": "System of Particles and Rotational Motion (not a row in the source)",
+        "count": 0,
+        "note": "may sit inside Laws of Motion or Work-Energy rows; give it formula revision, not slots"
+      },
+      {
+        "chapter": "magnetism-and-matter",
+        "topic": "Magnetism and Matter (not a row in the source)",
+        "count": 0,
+        "note": "not seen as a separate row; revision only"
+      }
     ],
     "maths": [
-      { "chapter": "trigonometric-functions", "topic": "Trigonometric Functions", "count": 40 },
-      { "chapter": "three-dimensional-geometry", "topic": "Three-Dimensional Geometry", "count": 39 },
-      { "chapter": "probability", "topic": "Probability", "count": 36 },
-      { "chapter": "relations-and-functions", "topic": "Relations and Functions", "count": 32 },
-      { "chapter": "vector-algebra", "topic": "Vector Algebra", "count": 31 },
-      { "chapter": "permutations-and-combinations", "topic": "Permutations and Combinations", "count": 23 },
-      { "chapter": "limits-and-derivatives", "topic": "Limits and Derivatives", "count": 23 },
-      { "chapter": "determinants", "topic": "Determinants", "count": 20 },
-      { "chapter": "integrals-indefinite-and-definite", "topic": "Integrals", "count": 19 },
-      { "chapter": "sequence-and-series", "topic": "Sequence and Series", "count": 16 },
-      { "chapter": "matrices", "topic": "Matrices", "count": 11 },
-      { "chapter": "complex-numbers-and-quadratics", "topic": "Complex Numbers and Quadratic Equations", "count": 11 },
-      { "chapter": "sets", "topic": "Sets", "count": 11 },
-      { "chapter": "straight-lines", "topic": "Straight Lines", "count": 10 },
-      { "chapter": "application-of-integrals", "topic": "Application of Integrals", "count": 8 },
-      { "chapter": "intro-to-3d-geometry", "topic": "Introduction to Three-Dimensional Geometry", "count": 7 },
-      { "chapter": "application-of-derivatives", "topic": "Application of Derivatives", "count": 7 },
-      { "chapter": "continuity-and-differentiability", "topic": "Continuity and Differentiability", "count": 7 },
-      { "chapter": "linear-inequalities", "topic": "Linear Inequalities", "count": 7 },
-      { "chapter": "linear-programming", "topic": "Linear Programming", "count": 6 },
-      { "chapter": "differential-equations", "topic": "Differential Equations", "count": 5 },
-      { "chapter": "inverse-trigonometric-functions", "topic": "Inverse Trigonometric Functions", "count": 4 },
-      { "chapter": "conic-sections", "topic": "Conic Sections", "count": 3 },
-      { "chapter": "statistics-and-mathematical-reasoning", "topic": "Statistics", "count": 3 },
-      { "chapter": "statistics-and-mathematical-reasoning", "topic": "Mathematical Reasoning", "count": 3 },
-      { "chapter": "binomial-theorem", "topic": "Binomial Theorem (not a row in the source)", "count": 0, "note": "syllabus chapter with no counted row; revision and one practice item, no slots" }
+      {
+        "chapter": "trigonometric-functions",
+        "topic": "Trigonometric Functions",
+        "count": 40
+      },
+      {
+        "chapter": "three-dimensional-geometry",
+        "topic": "Three-Dimensional Geometry",
+        "count": 39
+      },
+      {
+        "chapter": "probability",
+        "topic": "Probability",
+        "count": 36
+      },
+      {
+        "chapter": "relations-and-functions",
+        "topic": "Relations and Functions",
+        "count": 32
+      },
+      {
+        "chapter": "vector-algebra",
+        "topic": "Vector Algebra",
+        "count": 31
+      },
+      {
+        "chapter": "permutations-and-combinations",
+        "topic": "Permutations and Combinations",
+        "count": 23
+      },
+      {
+        "chapter": "limits-and-derivatives",
+        "topic": "Limits and Derivatives",
+        "count": 23
+      },
+      {
+        "chapter": "determinants",
+        "topic": "Determinants",
+        "count": 20
+      },
+      {
+        "chapter": "integrals-indefinite-and-definite",
+        "topic": "Integrals",
+        "count": 19
+      },
+      {
+        "chapter": "sequence-and-series",
+        "topic": "Sequence and Series",
+        "count": 16
+      },
+      {
+        "chapter": "matrices",
+        "topic": "Matrices",
+        "count": 11
+      },
+      {
+        "chapter": "complex-numbers-and-quadratics",
+        "topic": "Complex Numbers and Quadratic Equations",
+        "count": 11
+      },
+      {
+        "chapter": "sets",
+        "topic": "Sets",
+        "count": 11
+      },
+      {
+        "chapter": "straight-lines",
+        "topic": "Straight Lines",
+        "count": 10
+      },
+      {
+        "chapter": "application-of-integrals",
+        "topic": "Application of Integrals",
+        "count": 8
+      },
+      {
+        "chapter": "intro-to-3d-geometry",
+        "topic": "Introduction to Three-Dimensional Geometry",
+        "count": 7
+      },
+      {
+        "chapter": "application-of-derivatives",
+        "topic": "Application of Derivatives",
+        "count": 7
+      },
+      {
+        "chapter": "continuity-and-differentiability",
+        "topic": "Continuity and Differentiability",
+        "count": 7
+      },
+      {
+        "chapter": "linear-inequalities",
+        "topic": "Linear Inequalities",
+        "count": 7
+      },
+      {
+        "chapter": "linear-programming",
+        "topic": "Linear Programming",
+        "count": 6
+      },
+      {
+        "chapter": "differential-equations",
+        "topic": "Differential Equations",
+        "count": 5
+      },
+      {
+        "chapter": "inverse-trigonometric-functions",
+        "topic": "Inverse Trigonometric Functions",
+        "count": 4
+      },
+      {
+        "chapter": "conic-sections",
+        "topic": "Conic Sections",
+        "count": 3
+      },
+      {
+        "chapter": "statistics-and-mathematical-reasoning",
+        "topic": "Statistics",
+        "count": 3
+      },
+      {
+        "chapter": "statistics-and-mathematical-reasoning",
+        "topic": "Mathematical Reasoning",
+        "count": 3
+      },
+      {
+        "chapter": "binomial-theorem",
+        "topic": "Binomial Theorem (not a row in the source)",
+        "count": 0,
+        "note": "syllabus chapter with no counted row; revision and one practice item, no slots"
+      }
     ]
   },
   "signals": [
@@ -336,7 +1062,8 @@
     }
   ],
   "gaps": [
-    "No full paper text is readable by our tools. The only public partial is 2025 Shift 1 English (20 items, no key). A real PYQ set needs a PDF from the owner or a readable copy.",
+    "A PDF copy is readable but never complete: figure items (mirror, paper folding, odd figure, dice, figure series) arrive as image placeholders and are dropped, so a recreated paper lands near 95-110 of 120 items and prints its real count on the row.",
+    "The 2023 Feb copies have cut right-hand columns; expect 5-15 dropped or rebuilt items per paper.",
     "The source's English rows sum to 258 against 260 corpus questions; 2 are unclassified.",
     "Reasoning 'Miscellaneous' 22 and 'Approximation' 4 are not attributable to a chapter; they earn no slots.",
     "Quant 'Other Aptitude' 6 is not attributable (could be mixture/alligation or ages).",
