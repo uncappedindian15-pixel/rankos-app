@@ -47,7 +47,7 @@ the same listing and must be opened before that paper is written. Never write a 
 | 27 Dec 2023, Shift 2 | `prepp-2023-12-27-s2` | not opened yet | https://cdn-images.prepp.in/public/image/AAI_JE_ATC_Shift_2_Dec_27_2023_Question_Paper_with_Answers_fd2b2727a6906d598944718ed566a14f.pdf |
 | 27 Dec 2023, Shift 3 | `prepp-2023-12-27-s3` | not opened yet | https://cdn-images.prepp.in/public/image/AAI_JE_ATC_Shift_3_Dec_27_2023_Question_Paper_with_Answers_91168b25df0a46cdef989910d850dbbb.pdf |
 | 14 Jul 2025, Shift 1 | `prepp-2025-07-14-s1` | read | https://cdn-images.prepp.in/public/image/AAI_ATC_Question_Paper_Held_on_14_July_2025_Shift_1_5ada48a67d5b748c4ddc37130c871d86.pdf |
-| 14 Jul 2025, Shift 2 | `prepp-2025-07-14-s2` | not opened yet | https://cdn-images.prepp.in/public/image/AAI_ATC_Question_Paper_Held_on_14_July_2025_Shift_2_97630340d32b4659d683f84a80c67ea1.pdf |
+| 14 Jul 2025, Shift 2 | `prepp-2025-07-14-s2` | read | https://cdn-images.prepp.in/public/image/AAI_ATC_Question_Paper_Held_on_14_July_2025_Shift_2_97630340d32b4659d683f84a80c67ea1.pdf |
 
 What each copy gives: 120 numbered items with Question ID and a `Chosen Option`/tick overlay; sections in exam order.
 What it does not give: figures (image placeholders), a trustworthy key, Hindi. Our Hindi, our solutions and our answer
@@ -73,6 +73,7 @@ Writing order: recreated papers first (they are the real PYQs the owner asked fo
 | 14 Jul 2025, Shift 1 | Reasoning | 15 | PROBLEMS none, 2026-12-29 | `dd4ff8c5ebb568bde931b69f942ce8ad` | yes, q021-q035 |
 | 14 Jul 2025, Shift 1 | Quant | 12 of 15 | PROBLEMS none, 2026-12-29 | `3dea9fc258fdb5ceb4a1b51514a070b0` | yes, q036-q047 |
 | 14 Jul 2025, Shift 1 | GK | 10 | PROBLEMS none, 2026-12-29 | `c4921d3517e406dd0012ddde849f82d2` | yes, q048-q057 |
+| 14 Jul 2025, Shift 2 | GK | 10 | PROBLEMS none, 2026-12-29 | `f1e16adf39b0f24ccf90b9f2ce37fd67` | yes, q001-q010 |
 
 Part A is closed at 57 of 60 items and every section's Postgres digest equals its gated file digest. Three Quant
 items are dropped and counted: two print only their options (0.23/0.18/0.35/0.51 and 45 m/60 m/55 m/50 m) with no
@@ -94,6 +95,18 @@ character, since one misplaced symbol changes the count. Quant letters `DACABCCB
 Next sections of the same paper: Reasoning 15, Quant 15, then GK 10 (already gated, held back by insert order), Physics 30,
 Maths 30. Each is opened from the PDF, solved blind, gated with `--section`, then inserted in order with `insert.sql` step 2.
 A section file never enters Git.
+
+### 14 Jul 2025 Shift 2 starts with GK, so its rows start with GK (2026-12-29)
+
+This copy prints the sections in a different order from Shift 1: **Part A General Knowledge first**, then General
+Intelligence, then General Aptitude, then English, then Part B. The row therefore stores its sections in that printed
+order — GK 10, Reasoning 15, Quant 15, English 20, Physics 30, Mathematics 30 — so the item ids run with the paper
+rather than against it. Shift 1 keeps the English-first order it was written in; the two papers differ because the
+papers differ, and `sections_meta` is the record of which order a row uses.
+
+Part A of this copy is readable with damage in places: several General Aptitude items print a stem without its options or
+lose the exponent notation (Q10, Q11, Q12, Q15 in the intelligence section and Q11, Q13 in aptitude), so those items are
+dropped and counted the same way Shift 1's three Quant items were. The GK section of this copy is clean and closed today.
 
 ### Part B of 14 Jul 2025 Shift 1: the copies are text-incomplete (blocker, 2026-12-29)
 

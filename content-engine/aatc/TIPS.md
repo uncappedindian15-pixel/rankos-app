@@ -162,3 +162,11 @@ printed page 15 (end of Part A) and nothing for Physics or Mathematics, and a se
 Mathematics stems as empty lines because the formulas were images. Fetch the PDF, list which section headings come back
 with text, and only then decide how much of the paper is writable. A half paper is not a recreation; it is a section set
 wearing a paper's title.
+
+### Postgres has no `jsonb_object_length`, and `generate_subscripts` refuses jsonb
+
+Two shapes in the templates failed against the live database on 2026-12-29 and are now fixed in place:
+`jsonb_array_length(x) = 15` on an object built by `jsonb_build_object` errors with "cannot get array length of a
+non-array", so count keys with `(SELECT count(*) FROM jsonb_object_keys(x)) = 10`; and `generate_subscripts(q->'options'
+->'hi', 1)` errors with "function generate_subscripts(jsonb, integer) does not exist", so walk the array with
+`jsonb_array_elements_text(...) WITH ORDINALITY` and index the other language with `->>((i - 1)::int)`.
