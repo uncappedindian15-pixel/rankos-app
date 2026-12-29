@@ -116,6 +116,10 @@ Two consequences recorded here so the next session does not re-litigate them:
 1. A recreated paper is only writable when a copy carries **both** parts as text. Count the sections in the extraction before writing item one: if Part B returns nothing, stop after Part A instead of landing a half paper.
 2. `sections_meta` keeps the paper's true shape (20/15/12/10/30/30) and the row stays unpublished until Part B is readable. The 57 stored items stay as they are: verified, digest-matched, and safe to append to.
 
+Next product to write: paper 2, **14 Jul 2025 Shift 2** (`prepp-2025-07-14-s2`). Its copy is longer (7 extraction chunks
+against 6) and returns Physics and Mathematics text, including lens, resistor, unit-conversion and calculus items, so the
+completeness check is done before item one and Part B is written only from what comes back as text.
+
 ## 2.1 Two questions the owner asked, answered in the plan
 
 **"Will diagram questions be in our app?"** Yes — the app already has `image_url` on a question and renders it in the CBT
