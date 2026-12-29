@@ -123,7 +123,7 @@ export function UpdateReadyPill({ visible, buildStamp }) {
         <button
           type="button"
           onClick={() => { try { window.location.reload(); } catch { /* noop */ } }}
-          className="rk-btn-primary min-h-[36px] px-3 rounded-full text-[var(--rk-type-xs)] font-extrabold shrink-0"
+          className="rk-btn-primary min-h-[44px] px-3 rounded-full text-[var(--rk-type-xs)] font-extrabold shrink-0"
         >
           Refresh
         </button>
@@ -481,7 +481,7 @@ export function TopBar({
             aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
             className="w-11 h-11 rounded-full rk-btn-secondary flex items-center justify-center"
           >
-            {isDark ? <Sun size={15} className="text-[#E6BE73]" /> : <Moon size={15} className="text-[#2557F5]" />}
+            {isDark ? <Sun size={15} className="text-[var(--rk-accent)]" /> : <Moon size={15} className="text-[var(--rk-accent)]" />}
           </m.button>
 
           {canInstall && onInstallApp && (
@@ -582,7 +582,7 @@ export function MobileDock({
             transition={ULTRA_SPRINGS.snappy}
             className="absolute top-0.5 w-7 h-[3px] rounded-full"
             style={{
-              backgroundColor: isDark ? '#E6BE73' : '#2557F5',
+              backgroundColor: 'var(--rk-accent)',
               boxShadow: isDark ? '0 0 10px rgba(230,190,115,0.8)' : '0 0 10px rgba(37,87,245,0.65)',
             }}
           />

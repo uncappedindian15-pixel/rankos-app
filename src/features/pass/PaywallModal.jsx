@@ -211,7 +211,7 @@ export function PaywallModal({
                     setPaying(false);
                   }
                 }}
-                className="w-full min-h-[46px] rounded-full text-xs font-extrabold bg-[#2557F5] text-white hover:bg-[#1B42C4] transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-65"
+                className="w-full min-h-[46px] rounded-full text-xs font-extrabold bg-[var(--rk-accent)] text-[var(--rk-accent-text)] hover:bg-[var(--rk-accent-deep)] transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-65"
               >
                 {paying ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : null}
                 <span>{paying ? 'Opening secure checkout...' : `Unlock with ₹${price3m} Pass`}</span>
@@ -227,7 +227,7 @@ export function PaywallModal({
                     type="button"
                     onClick={() => { void copyUpi(); }}
                     aria-label="Copy UPI ID"
-                    className="min-h-[44px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 bg-[#2557F5] text-white"
+                    className="min-h-[44px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 bg-[var(--rk-accent)] text-[var(--rk-accent-text)]"
                   >
                     {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />} {copied ? 'Copied' : 'Copy'}
                   </button>

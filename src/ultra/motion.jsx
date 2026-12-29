@@ -713,7 +713,7 @@ export function ExamAdmitPass({
             <button
               type="button"
               onClick={onSwitchExam}
-              className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-muted)] hover:text-[var(--rk-ink)] underline underline-offset-4"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-[var(--rk-type-xs)] font-bold text-[var(--rk-muted)] hover:text-[var(--rk-ink)] underline underline-offset-4"
             >
               Switch Target
             </button>

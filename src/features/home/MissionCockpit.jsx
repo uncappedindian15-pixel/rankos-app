@@ -383,7 +383,7 @@ export function MissionCockpit({
                 <button
                   type="button"
                   onClick={onDismissAnnouncement}
-                  className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-muted)] hover:text-[var(--rk-ink)] shrink-0"
+                  className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-[var(--rk-type-xs)] font-bold text-[var(--rk-muted)] hover:text-[var(--rk-ink)] shrink-0"
                 >
                   Dismiss
                 </button>
@@ -787,7 +787,7 @@ export function MissionCockpit({
             <button
               type="button"
               onClick={onOpenOwnerStudio}
-              className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-accent)] hover:underline"
+              className="min-h-[44px] inline-flex items-center text-[var(--rk-type-xs)] font-bold text-[var(--rk-accent)] hover:underline"
             >
               Open Admin Studio to publish {examDisplayName} tests →
             </button>
@@ -1081,7 +1081,7 @@ export function MissionCockpit({
                     key={preset}
                     type="button"
                     onClick={() => handleAddTarget(preset)}
-                    className="min-h-[40px] px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-[var(--rk-surface-2)] border border-[var(--rk-border)] text-[var(--rk-muted)] hover:text-[var(--rk-ink)] hover:border-[var(--rk-border-strong)] transition-colors"
+                    className="min-h-[44px] px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-[var(--rk-surface-2)] border border-[var(--rk-border)] text-[var(--rk-muted)] hover:text-[var(--rk-ink)] hover:border-[var(--rk-border-strong)] transition-colors"
                   >
                     + {preset}
                   </button>
@@ -1096,7 +1096,7 @@ export function MissionCockpit({
                 <button
                   type="button"
                   onClick={() => { playChime(); onOpenPass(); }}
-                  className="min-h-[40px] inline-flex items-center gap-1 text-[11px] font-bold text-[var(--rk-gold-ink)] hover:underline"
+                  className="min-h-[44px] inline-flex items-center gap-1 text-[11px] font-bold text-[var(--rk-gold-ink)] hover:underline"
                 >
                   Unlock all 5 exams
                   <ChevronRight size={12} aria-hidden="true" />
@@ -1107,7 +1107,7 @@ export function MissionCockpit({
                   type="button"
                   title="Invite friends and earn free Pass days"
                   onClick={() => { playTick(); onOpenTool('refer'); }}
-                  className="min-h-[40px] inline-flex items-center gap-1 text-[11px] font-bold text-[var(--rk-accent)] hover:underline"
+                  className="min-h-[44px] inline-flex items-center gap-1 text-[11px] font-bold text-[var(--rk-accent)] hover:underline"
                 >
                   Refer &amp; Earn
                   <ChevronRight size={12} aria-hidden="true" />
@@ -1131,7 +1131,7 @@ export function MissionCockpit({
             <button
               type="button"
               onClick={() => { playTick(); onOpenExam?.(examId, 'mock', 'chapter'); }}
-              className="text-[11px] font-bold text-[var(--rk-accent)] hover:underline"
+              className="min-h-[44px] inline-flex items-center text-[11px] font-bold text-[var(--rk-accent)] hover:underline"
             >
               Practice more →
             </button>
@@ -1143,7 +1143,7 @@ export function MissionCockpit({
                 key={att.id || idx}
                 type="button"
                 onClick={() => { playTick(); onViewAttempt?.(att); }}
-                className="w-full px-2.5 py-2 rounded-[12px] rk-surface-sunken flex items-center justify-between gap-3 text-left hover:border-[var(--rk-accent-border)] transition-colors"
+                className="w-full min-h-[44px] px-2.5 py-2 rounded-[12px] rk-surface-sunken flex items-center justify-between gap-3 text-left hover:border-[var(--rk-accent-border)] transition-colors"
               >
                 <div className="min-w-0">
                   <p className="text-[12px] font-semibold text-[var(--rk-ink)] truncate">

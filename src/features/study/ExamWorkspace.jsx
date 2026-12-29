@@ -153,7 +153,7 @@ function TestCard({
           <button
             type="button"
             onClick={() => { playTick(); onViewAttempt?.(best); }}
-            className="rk-pill-accent px-2.5 py-1 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold"
+            className="rk-pill-accent min-h-[44px] min-w-[44px] px-2.5 py-1 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold inline-flex items-center justify-center"
             aria-label={`View scorecard, best ${pct} percent`}
           >
             Best {pct}%
@@ -845,7 +845,7 @@ function BlocksPillar({
                     <button
                       type="button"
                       onClick={() => { playTick(); onViewAttempt?.(best); }}
-                      className="pill-mint px-3 py-1 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold inline-flex items-center gap-1"
+                      className="pill-mint min-h-[44px] min-w-[44px] px-3 py-1 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold inline-flex items-center justify-center gap-1"
                     >
                       <CheckCircle2 size={12} /> Best {pct}% · View Scorecard
                     </button>
@@ -1425,7 +1425,7 @@ function NotesPillar({
                   if (onRequestContentAccess && !onRequestContentAccess(note, accessCtx)) return;
                   setActiveNoteId?.(note.id);
                 }}
-                className={`rk-surface p-4 text-left flex items-center gap-3.5 transition-all group ${
+                className={`rk-surface min-h-[44px] p-4 text-left flex items-center gap-3.5 transition-all group ${
                   locked ? 'border-[var(--rk-gold-border)]' : 'hover:border-[var(--rk-accent-border)]'
                 }`}
               >
@@ -1700,7 +1700,7 @@ function FlashcardsPillar({
                 setIndex(0);
                 setFlipped(false);
               }}
-              className={`rk-surface p-4 text-left flex items-center gap-3.5 transition-all group ${
+              className={`rk-surface min-h-[44px] p-4 text-left flex items-center gap-3.5 transition-all group ${
                 locked ? 'border-[var(--rk-gold-border)]' : 'hover:border-[var(--rk-accent-border)]'
               }`}
             >

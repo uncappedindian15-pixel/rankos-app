@@ -106,7 +106,7 @@ export function SculptedEmptyState({
       <h3 className="font-display text-lg font-extrabold" style={{ color: 'var(--rk-ink)' }}>{title}</h3>
       {emptyDescription ? <p className="text-sm max-w-sm" style={{ color: 'var(--rk-muted)' }}>{emptyDescription}</p> : null}
       {actionLabel && onAction ? (
-        <button type="button" onClick={onAction} className="rk-btn-primary rk-press rk-focus-ring min-h-[44px] px-5 rounded-full text-sm font-extrabold">
+        <button type="button" onClick={onAction} className="rk-btn-primary rk-press rk-focus-ring min-h-[44px] min-w-[44px] px-5 rounded-full text-sm font-extrabold">
           {actionLabel}
         </button>
       ) : null}
@@ -127,7 +127,7 @@ export function CatalogEmptyState({ isOwner = false, onOpenOwnerStudio, title = 
         <button
           type="button"
           onClick={onOpenOwnerStudio}
-          className="rk-btn-primary rk-press rk-focus-ring min-h-[44px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-2"
+          className="rk-btn-primary rk-press rk-focus-ring min-h-[44px] min-w-[44px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-2"
         >
           Open Owner Studio to Deploy JSON
         </button>

@@ -1090,7 +1090,7 @@ export function CustomTestBuilder({
                         <button
                           type="button"
                           onClick={() => { playChime(); onOpenPass?.(); }}
-                          className="rk-pill-gold text-[var(--rk-type-xs)] font-mono-num font-extrabold px-2 py-0.5 rounded-full inline-flex items-center gap-1"
+                          className="rk-pill-gold min-h-[44px] min-w-[44px] text-[var(--rk-type-xs)] font-mono-num font-extrabold px-2 py-0.5 rounded-full inline-flex items-center justify-center gap-1"
                         >
                           <Lock size={9} /> +{subj.lockedCount} Pro
                         </button>
@@ -1154,7 +1154,7 @@ export function CustomTestBuilder({
                         key={preset}
                         type="button"
                         onClick={() => setSubjectCount(subj.key, avail, preset)}
-                        className={`px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold border transition-colors ${
+                        className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold border transition-colors ${
                           count === preset
                             ? 'rk-pill-accent border-[var(--rk-accent)]'
                             : 'bg-[var(--rk-surface-1)] border-[var(--rk-border)] text-[var(--rk-muted)] hover:text-[var(--rk-ink)]'
@@ -1167,7 +1167,7 @@ export function CustomTestBuilder({
                       <button
                         type="button"
                         onClick={() => setSubjectCount(subj.key, avail, avail)}
-                        className={`px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold border transition-colors ${
+                        className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold border transition-colors ${
                           count === avail
                             ? 'rk-pill-gold'
                             : 'bg-[var(--rk-surface-1)] border-[var(--rk-border)] text-[var(--rk-muted)] hover:text-[var(--rk-ink)]'
@@ -1196,7 +1196,7 @@ export function CustomTestBuilder({
                               key={ch.key}
                               type="button"
                               onClick={() => toggleChapterFilter(subj.key, ch.key)}
-                              className={`px-2.5 py-1 rounded-full text-[var(--rk-type-xs)] font-bold border inline-flex items-center gap-1 transition-colors ${
+                              className={`min-h-[44px] min-w-[44px] px-2.5 py-1 rounded-full text-[var(--rk-type-xs)] font-bold border inline-flex items-center justify-center gap-1 transition-colors ${
                                 picked
                                   ? 'rk-pill-accent border-[var(--rk-accent)]'
                                   : 'bg-[var(--rk-surface-1)] border-[var(--rk-border)] text-[var(--rk-muted)]'
@@ -1303,7 +1303,7 @@ export function CustomTestBuilder({
           <button
             type="button"
             onClick={() => { playTick(); setMode((v) => (v === 'timed' ? 'practice' : 'timed')); }}
-            className="p-3 rounded-[14px] rk-surface-sunken flex items-center justify-between gap-2 text-left"
+            className="min-h-[44px] p-3 rounded-[14px] rk-surface-sunken flex items-center justify-between gap-2 text-left"
           >
             <div>
               <p className="text-[var(--rk-type-xs)] font-extrabold text-[var(--rk-ink)]">
@@ -1321,7 +1321,7 @@ export function CustomTestBuilder({
           <button
             type="button"
             onClick={() => { playTick(); setShuffleAll((v) => !v); }}
-            className="p-3 rounded-[14px] rk-surface-sunken flex items-center justify-between gap-2 text-left"
+            className="min-h-[44px] p-3 rounded-[14px] rk-surface-sunken flex items-center justify-between gap-2 text-left"
           >
             <div>
               <p className="text-[var(--rk-type-xs)] font-extrabold text-[var(--rk-ink)]">Shuffle Order</p>
@@ -1335,7 +1335,7 @@ export function CustomTestBuilder({
           <button
             type="button"
             onClick={() => { playTick(); setUseOfficialNegative((v) => !v); }}
-            className="p-3 rounded-[14px] rk-surface-sunken flex items-center justify-between gap-2 text-left"
+            className="min-h-[44px] p-3 rounded-[14px] rk-surface-sunken flex items-center justify-between gap-2 text-left"
           >
             <div>
               <p className="text-[var(--rk-type-xs)] font-extrabold text-[var(--rk-ink)]">Marking</p>

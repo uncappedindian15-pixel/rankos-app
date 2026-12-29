@@ -1069,7 +1069,7 @@ export function TestEngineScreen({
                 rows={3}
                 maxLength={500}
                 placeholder="e.g. Option B text is cut off in Hindi"
-                className="rk-inset w-full rounded-rk-sm px-3.5 py-3 text-sm font-medium outline-none resize-none"
+                className="rk-inset w-full min-h-[44px] rounded-rk-sm px-3.5 py-3 text-sm font-medium outline-none resize-none"
                 style={{ color: 'var(--rk-ink)' }}
               />
               <div className="flex gap-2.5">

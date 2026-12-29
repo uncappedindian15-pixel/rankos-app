@@ -242,7 +242,7 @@ export function RankosPrimeMetalCard({
               whileTap={{ scale: 0.95 }}
               transition={ULTRA_SPRINGS.tap}
               onClick={() => { playChime(); onOpenPass ? onOpenPass() : onAction?.('pass'); }}
-              className="min-h-[40px] px-3.5 rounded-full rk-micro inline-flex items-center gap-1.5 shrink-0 shadow-lg"
+              className="min-h-[44px] px-3.5 rounded-full rk-micro inline-flex items-center gap-1.5 shrink-0 shadow-lg"
               style={{
                 background: 'linear-gradient(135deg, #FFF0C2 0%, #E6BE73 100%)',
                 color: '#07090F',

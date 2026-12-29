@@ -215,13 +215,13 @@ export function UltraCommandPalette({
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Jump to exams, chapters, PYQs, notes, Custom Test..."
-                className="flex-1 bg-transparent text-sm font-semibold text-[var(--rk-ink)] outline-none placeholder:text-[var(--rk-muted)]"
+                className="flex-1 min-h-[44px] bg-transparent text-sm font-semibold text-[var(--rk-ink)] outline-none placeholder:text-[var(--rk-muted)]"
               />
               {q && (
                 <button
                   type="button"
                   onClick={() => setQ('')}
-                  className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-muted)] hover:text-[var(--rk-ink)] px-2 py-1 rounded-md"
+                  className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-[var(--rk-type-xs)] font-bold text-[var(--rk-muted)] hover:text-[var(--rk-ink)] px-2 py-1 rounded-md"
                 >
                   Clear
                 </button>
@@ -264,7 +264,7 @@ export function UltraCommandPalette({
                         onClose();
                         item.action();
                       }}
-                      className="relative w-full px-3 py-2.5 rounded-[14px] flex items-center justify-between gap-3 text-left transition-colors"
+                      className="relative w-full min-h-[44px] px-3 py-2.5 rounded-[14px] flex items-center justify-between gap-3 text-left transition-colors"
                     >
                       {active && (
                         <m.span

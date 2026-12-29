@@ -3829,7 +3829,7 @@ export default function App() {
                           key={row.label}
                           type="button"
                           onClick={row.onClick}
-                          className={`w-full min-h-[40px] px-2.5 py-1.5 rounded-[10px] flex items-center justify-between gap-2 text-[12px] font-semibold transition-colors border ${
+                          className={`w-full min-h-[44px] px-2.5 py-1.5 rounded-[10px] flex items-center justify-between gap-2 text-[12px] font-semibold transition-colors border ${
                             row.active
                               ? 'bg-[var(--rk-surface-2)] border-[var(--rk-border-strong)] text-[var(--rk-ink)]'
                               : 'border-transparent text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'
@@ -3861,7 +3861,7 @@ export default function App() {
                           key={row.label}
                           type="button"
                           onClick={row.onClick}
-                          className={`w-full min-h-[40px] px-2.5 py-1.5 rounded-[10px] flex items-center justify-between gap-2 text-[12px] font-semibold transition-colors border ${
+                          className={`w-full min-h-[44px] px-2.5 py-1.5 rounded-[10px] flex items-center justify-between gap-2 text-[12px] font-semibold transition-colors border ${
                             row.active
                               ? 'bg-[var(--rk-surface-2)] border-[var(--rk-border-strong)] text-[var(--rk-ink)]'
                               : 'border-transparent text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'
@@ -3885,7 +3885,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => { playTick(); selectPrimaryTab('insights'); }}
-                      className={`w-full min-h-[40px] px-2.5 py-1.5 rounded-[10px] flex items-center justify-between gap-2 text-[12px] font-semibold transition-colors border ${
+                      className={`w-full min-h-[44px] px-2.5 py-1.5 rounded-[10px] flex items-center justify-between gap-2 text-[12px] font-semibold transition-colors border ${
                         activeTab === 'insights' && !specialView
                           ? 'bg-[var(--rk-surface-2)] border-[var(--rk-border-strong)] text-[var(--rk-ink)]'
                           : 'border-transparent text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'
@@ -3904,7 +3904,7 @@ export default function App() {
                       type="button"
                       onClick={() => { playTick(); resetSubviewState(); setSpecialView('pass'); setIsDrawerOpen(false); }}
                       aria-current={specialView === 'pass' ? 'page' : undefined}
-                      className={`rv-menu-item w-full min-h-[40px] px-2.5 py-1.5 rounded-[10px] flex items-center justify-between gap-2 text-[12px] font-semibold transition-colors border ${specialView === 'pass' ? 'bg-[var(--rk-surface-2)] border-[var(--rk-border-strong)] text-[var(--rk-ink)]' : 'border-transparent text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'}`}
+                      className={`rv-menu-item w-full min-h-[44px] px-2.5 py-1.5 rounded-[10px] flex items-center justify-between gap-2 text-[12px] font-semibold transition-colors border ${specialView === 'pass' ? 'bg-[var(--rk-surface-2)] border-[var(--rk-border-strong)] text-[var(--rk-ink)]' : 'border-transparent text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'}`}
                     >
                       <span className="flex items-center gap-3 min-w-0"><ShieldCheck size={15} className="text-[var(--rk-gold-ink)] shrink-0" /><span>RankVolt Pass</span></span>
                       <span className="rv-menu-pass-badge">PRO</span>
@@ -3922,7 +3922,7 @@ export default function App() {
                           clearOverlayViews();
                           setIsAdminMode(true);
                         }}
-                        className="rk-btn-primary w-full min-h-[40px] py-1.5 px-3 rounded-full text-[12px] font-bold flex items-center justify-center gap-2"
+                        className="rk-btn-primary w-full min-h-[44px] py-1.5 px-3 rounded-full text-[12px] font-bold flex items-center justify-center gap-2"
                       >
                         <Shield size={15} />
                         <span>Open Admin Studio</span>
@@ -3937,7 +3937,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => { setIsDrawerOpen(false); handleInstallApp(); }}
-                      className="rk-btn-primary w-full min-h-[42px] py-1.5 px-3 text-[12px] font-bold flex items-center justify-center gap-2"
+                      className="rk-btn-primary w-full min-h-[44px] py-1.5 px-3 text-[12px] font-bold flex items-center justify-center gap-2"
                     >
                       <Smartphone size={14} />
                       <span>Install RankVolt App</span>
@@ -3947,15 +3947,15 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => { playTick(); toggleTheme(); }}
-                      className="rk-btn-secondary min-h-[40px] py-1.5 px-1.5 rounded-full text-[12px] font-semibold flex items-center justify-center gap-1"
+                      className="rk-btn-secondary min-h-[44px] py-1.5 px-1.5 rounded-full text-[12px] font-semibold flex items-center justify-center gap-1"
                     >
-                      {isDark ? <Sun size={13} className="text-[#E6BE73]" /> : <Moon size={13} className="text-[#2557F5]" />}
+                      {isDark ? <Sun size={13} className="text-[var(--rk-accent)]" /> : <Moon size={13} className="text-[var(--rk-accent)]" />}
                       <span>{isDark ? 'Light' : 'Dark'}</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => { playTick(); toggleUiLang(); }}
-                      className="rk-btn-secondary min-h-[40px] py-1.5 px-1.5 rounded-full text-[12px] font-semibold flex items-center justify-center gap-1"
+                      className="rk-btn-secondary min-h-[44px] py-1.5 px-1.5 rounded-full text-[12px] font-semibold flex items-center justify-center gap-1"
                     >
                       <Globe size={13} className="text-[var(--rk-accent)]" />
                       <span>{uiLang === 'en' ? 'EN / हिं' : 'हिं / EN'}</span>
@@ -3964,7 +3964,7 @@ export default function App() {
                       type="button"
                       onClick={handleToggleSound}
                       aria-label={soundMuted ? 'Unmute tactile sound from drawer' : 'Mute tactile sound from drawer'}
-                      className="rk-btn-secondary min-h-[40px] py-1.5 px-1.5 rounded-full text-[12px] font-semibold flex items-center justify-center gap-1"
+                      className="rk-btn-secondary min-h-[44px] py-1.5 px-1.5 rounded-full text-[12px] font-semibold flex items-center justify-center gap-1"
                     >
                       {soundMuted
                         ? <VolumeX size={13} className="text-[var(--rk-muted)]" />
@@ -3975,7 +3975,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={handleRequestSignOut}
-                    className="rk-btn-secondary w-full min-h-[40px] py-1.5 rounded-full text-[12px] font-bold flex items-center justify-center gap-1.5"
+                    className="rk-btn-secondary w-full min-h-[44px] py-1.5 rounded-full text-[12px] font-bold flex items-center justify-center gap-1.5"
                   >
                     <LogOut size={14} />
                     <span>Sign Out</span>
@@ -4071,7 +4071,7 @@ export default function App() {
               <li>Scroll down and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</li>
             </ol>
             <div className="flex justify-end pt-1">
-              <button type="button" onClick={() => setShowIosInstallModal(false)} className="rk-btn-primary px-5 py-2 text-xs">Got it</button>
+              <button type="button" onClick={() => setShowIosInstallModal(false)} className="rk-btn-primary min-h-[44px] px-5 py-2 text-xs">Got it</button>
             </div>
           </div>
         </div>

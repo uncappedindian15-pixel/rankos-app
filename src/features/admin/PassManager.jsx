@@ -327,7 +327,7 @@ export function PassManager({ showToast, onPreviewAsFreeStudent }) {
                     )}
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <div className="flex items-center gap-1.5 bg-[var(--rk-surface-2)] border border-[var(--rk-border)] rounded-full px-3 min-h-[38px]">
+                    <div className="flex items-center gap-1.5 bg-[var(--rk-surface-2)] border border-[var(--rk-border)] rounded-full px-3 min-h-[44px]">
                       <Tag size={12} className="text-[var(--rk-muted)] shrink-0" aria-hidden="true" />
                       <input
                         type="text"

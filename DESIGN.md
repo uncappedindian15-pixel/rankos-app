@@ -55,6 +55,7 @@ screen cannot inherit the wrong palette from `<html>`.
 | `--rk-gold-cta-ink` | Text on a gold CTA fill | `#06070B` | `#06070B` |
 | `--rk-gold-soft` | Gold tint fill (badges) | `#FBF4E2` | `rgba(230,190,115,0.13)` |
 | `--rk-gold-border` | Gold hairline | `rgba(167,121,42,0.38)` | `rgba(230,190,115,0.34)` |
+| `--rk-accent` / `--rk-accent-text` | Electric accent and readable ink on accent fills | `#2557F5` / `#FFFFFF` | `#E6BE73` / `#06070B` |
 | `--rk-success` / `--rk-danger` | Semantic feedback | (per `index.css`) | (per `index.css`) |
 
 **Rules**

@@ -17,7 +17,7 @@ export function StopwatchPill({ mode, secondsLeft = 0, showStartBrief = false })
       transition={isCritical ? { duration: 0.9, repeat: Infinity } : undefined}
       className={`h-10 px-3.5 rounded-full border flex items-center gap-1.5 shrink-0 font-mono-num text-[14px] font-extrabold ${
         isCritical
-          ? 'pill-coral border-[var(--rk-danger)] shadow-[0_0_16px_-4px_rgba(225,29,72,0.55)]'
+          ? 'pill-coral border-[var(--rk-danger)] shadow-[0_0_16px_-4px_var(--rk-danger)]'
           : isUrgent
             ? 'rk-pill-gold border-[var(--rk-gold)]'
             : 'bg-[var(--rk-surface-2)] text-[var(--rk-ink)] border-[var(--rk-border-strong)]'

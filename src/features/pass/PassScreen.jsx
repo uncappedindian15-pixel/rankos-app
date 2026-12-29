@@ -338,7 +338,7 @@ export function PassScreen({
                   <button
                     type="button"
                     onClick={clearPromo}
-                    className="text-[var(--rk-type-xs)] font-bold text-[#9FB2D3] hover:text-white inline-flex items-center gap-1"
+                    className="min-h-[44px] min-w-[44px] text-[var(--rk-type-xs)] font-bold text-[#9FB2D3] hover:text-white inline-flex items-center justify-center gap-1"
                   >
                     <X size={11} /> Remove
                   </button>
@@ -525,7 +525,7 @@ export function PassScreen({
                       setCheckoutStage(null);
                       setShowCancelEscape(false);
                     }}
-                    className="text-[var(--rk-type-xs)] font-extrabold text-white/80 underline underline-offset-2 hover:text-white shrink-0"
+                    className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-[var(--rk-type-xs)] font-extrabold text-white/80 underline underline-offset-2 hover:text-white shrink-0"
                   >
                     Cancel
                   </button>
@@ -540,7 +540,7 @@ export function PassScreen({
                 <button
                   type="button"
                   onClick={() => { void offerAction(selectedPlan); }}
-                  className="text-[var(--rk-type-xs)] font-extrabold text-white bg-rose-500/40 hover:bg-rose-500/60 px-3 py-1 rounded-full shrink-0"
+                  className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-[var(--rk-type-xs)] font-extrabold text-white bg-rose-500/40 hover:bg-rose-500/60 px-3 py-1 rounded-full shrink-0"
                 >
                   Retry
                 </button>
@@ -605,7 +605,7 @@ export function PassScreen({
                 <button
                   type="button"
                   onClick={() => { playTick(); onOpenLegal('refund'); }}
-                  className="text-[var(--rk-type-xs)] font-bold text-[#93C5FD] underline underline-offset-4 hover:text-white"
+                  className="min-h-[44px] inline-flex items-center text-[var(--rk-type-xs)] font-bold text-[#93C5FD] underline underline-offset-4 hover:text-white"
                 >
                   See the Refund Policy — full refund within 7 days, no questions asked
                 </button>
@@ -701,7 +701,7 @@ export function PassScreen({
           <button
             type="button"
             onClick={() => { playTick(); onOpenLegal('refund'); }}
-            className="text-xs font-extrabold text-[var(--rk-accent)] underline underline-offset-4 hover:text-[var(--rk-ink)]"
+            className="min-h-[44px] inline-flex items-center text-xs font-extrabold text-[var(--rk-accent)] underline underline-offset-4 hover:text-[var(--rk-ink)]"
           >
             Read the full Refund Policy →
           </button>

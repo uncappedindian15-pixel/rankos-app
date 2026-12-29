@@ -727,19 +727,19 @@ export function ProfileScreen({
 
       {onOpenLegal && (
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-semibold text-[var(--rk-muted)] pt-1">
-          <button type="button" onClick={() => onOpenLegal('privacy')} className="underline underline-offset-4 hover:text-[var(--rk-ink)]">
+          <button type="button" onClick={() => onOpenLegal('privacy')} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center underline underline-offset-4 hover:text-[var(--rk-ink)]">
             Privacy Policy
           </button>
           <span aria-hidden="true">·</span>
-          <button type="button" onClick={() => onOpenLegal('terms')} className="underline underline-offset-4 hover:text-[var(--rk-ink)]">
+          <button type="button" onClick={() => onOpenLegal('terms')} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center underline underline-offset-4 hover:text-[var(--rk-ink)]">
             Terms of Service
           </button>
           <span aria-hidden="true">·</span>
-          <button type="button" onClick={() => onOpenLegal('refund')} className="underline underline-offset-4 hover:text-[var(--rk-ink)]">
+          <button type="button" onClick={() => onOpenLegal('refund')} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center underline underline-offset-4 hover:text-[var(--rk-ink)]">
             Refund Policy
           </button>
           <span aria-hidden="true">·</span>
-          <a href="mailto:supportrankvolt@gmail.com" className="underline underline-offset-4 hover:text-[var(--rk-ink)]">
+          <a href="mailto:supportrankvolt@gmail.com" className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center underline underline-offset-4 hover:text-[var(--rk-ink)]">
             Support Email
           </a>
         </div>

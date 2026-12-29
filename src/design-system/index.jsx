@@ -38,7 +38,7 @@ export function Button({ variant = 'primary', className = '', type = 'button', c
     <button
       type={type}
       className={cx(
-        'rk-press rk-focus-ring inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-[var(--rk-r-sm)] text-[14px] font-bold',
+        'rk-press rk-focus-ring inline-flex items-center justify-center gap-2 min-h-[44px] min-w-[44px] px-4 rounded-[var(--rk-r-sm)] text-[14px] font-bold',
         'disabled:opacity-50 disabled:pointer-events-none',
         BUTTON_VARIANTS[variant] || BUTTON_VARIANTS.primary,
         className
@@ -73,9 +73,9 @@ export function SectionHeader({ kicker, title, description, className = '' }) {
    tone: neutral | success | warning | danger | info. Always pairs colour with text. */
 const TONES = {
   neutral: 'bg-[var(--rk-surface-2)] text-[var(--rk-muted)] border-[var(--rk-border)]',
-  success: 'bg-[rgba(16,185,129,0.12)] text-[var(--rk-success)] border-[rgba(16,185,129,0.35)]',
+  success: 'bg-[var(--rk-success-soft)] text-[var(--rk-success-ink)] border-[var(--rk-success-border)]',
   warning: 'bg-[var(--rk-gold-soft)] text-[var(--rk-gold-ink)] border-[var(--rk-gold-border)]',
-  danger: 'bg-[rgba(225,29,72,0.12)] text-[var(--rk-danger)] border-[rgba(225,29,72,0.35)]',
+  danger: 'bg-[var(--rk-danger-soft)] text-[var(--rk-danger-ink)] border-[var(--rk-danger-border)]',
   info: 'bg-[var(--rk-action-soft)] text-[var(--rk-action-ink)] border-[var(--rk-action-border)]'
 };
 export function Chip({ tone = 'neutral', icon: Icon, className = '', children }) {
@@ -177,7 +177,7 @@ export function SegmentedControl({ options, value, onChange, label = 'View' }) {
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(o.value)}
             className={cx(
-              'rk-press rk-focus-ring min-h-[44px] px-3.5 rounded-full text-[13px] font-bold whitespace-nowrap',
+              'rk-press rk-focus-ring min-h-[44px] min-w-[44px] px-3.5 rounded-full text-[13px] font-bold whitespace-nowrap',
               selected ? 'bg-[var(--rk-action)] text-[var(--rk-action-text)]' : 'text-[var(--rk-muted)]'
             )}
           >

@@ -61,6 +61,7 @@
 
   /* Signature Electric Accent: Royal Cobalt Sapphire (#2557F5) */
   --rk-accent: #2557F5;
+  --rk-accent-text: #FFFFFF;
   --rk-accent-deep: #1B42C4;
   --rk-accent-soft: rgba(37, 87, 245, 0.10);
   --rk-accent-border: rgba(37, 87, 245, 0.28);
@@ -133,6 +134,7 @@
 
   /* Harmonized Champagne Gold / Ice Accent in Dark */
   --rk-accent: #E6BE73;
+  --rk-accent-text: #06070B;
   --rk-accent-deep: #C49742;
   --rk-accent-soft: rgba(230, 190, 115, 0.13);
   --rk-accent-border: rgba(230, 190, 115, 0.34);

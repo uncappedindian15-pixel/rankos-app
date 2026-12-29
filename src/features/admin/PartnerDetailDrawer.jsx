@@ -505,7 +505,7 @@ export function PartnerDetailDrawer({
                     type="button"
                     disabled={savingComm}
                     onClick={() => { void handleSaveCommission({ reset: false }); }}
-                    className="rk-btn-primary rk-press min-h-[40px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 disabled:opacity-50"
+                    className="rk-btn-primary rk-press min-h-[44px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 disabled:opacity-50"
                   >
                     {savingComm ? <Loader2 size={13} className="animate-spin" /> : <CheckCircle2 size={13} />}
                     <span>Save commission</span>
@@ -515,7 +515,7 @@ export function PartnerDetailDrawer({
                       type="button"
                       disabled={savingComm}
                       onClick={() => { void handleSaveCommission({ reset: true }); }}
-                      className="rk-btn-secondary min-h-[40px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 disabled:opacity-50"
+                      className="rk-btn-secondary min-h-[44px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 disabled:opacity-50"
                     >
                       Reset to auto
                     </button>
