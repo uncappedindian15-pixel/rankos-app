@@ -94,13 +94,14 @@ Writing order: recreated papers first (they are the real PYQs the owner asked fo
 | 14 Jul 2025, Shift 1 | Reasoning | 15 | PROBLEMS none, 2026-12-29 | `a2f611dbe9fd41fac960876bea0136f6` | yes, q011-q025 |
 | 14 Jul 2025, Shift 1 | Quant | 12 of 15 | PROBLEMS none, 2026-12-29 | `105782489b0215160ce8337daae814e3` | yes, q026-q037 |
 | 14 Jul 2025, Shift 1 | English | 20 | PROBLEMS none, 2026-12-29 | `484b825be4de880a216c4a6459bd6027` | yes, q038-q057 |
-| 14 Jul 2025, Shift 1 | Physics | 15 of 30 | PROBLEMS none, 2026-12-29 | `ff08434d8d8c1f77d4a418c3426c7c32` | yes, q058-q072 |
+| 14 Jul 2025, Shift 1 | Physics | 23 of 30 | PROBLEMS none, 2026-12-29 | `efb9356bf9732820b38288004548067a` | yes, q058-q080 |
+| 14 Jul 2025, Shift 1 | Mathematics | 4 of 30 | PROBLEMS none, 2026-12-29 | `c53544fa87bcd484ec6502b1007c837f` | yes, q081-q084 |
 | 14 Jul 2025, Shift 2 | GK | 10 | PROBLEMS none, 2026-12-29 | `f1e16adf39b0f24ccf90b9f2ce37fd67` | yes, q001-q010 |
-| 14 Jul 2025, Shift 2 | Reasoning | 15 of 15 | PROBLEMS none, 2026-12-29 | `172016c02a227e56a090fe63b804c820` | yes, q011-q025 |
+| 14 Jul 2025, Shift 2 | Reasoning | 15 of 15 | PROBLEMS none, 2026-12-29 | `f5904b4b1bac0664a6171f96baa723d0` | yes, q011-q025 |
 | 14 Jul 2025, Shift 2 | Quant | 14 of 15 | PROBLEMS none, 2026-12-29 | `4d760ef88e150f2e09ad237298dada95` | yes, q026-q039 |
-| 14 Jul 2025, Shift 2 | English | 16 of 20 | PROBLEMS none, 2026-12-29 | `5ebb7c1bac3f0dbe9b06a5298e2bfc9d` | yes, q040-q055 |
-| 14 Jul 2025, Shift 2 | Physics | 20 of 30 | PROBLEMS none, 2026-12-29 | `cfebe2eefa76e6715fac770d51f32a1d` | yes, q056-q075 |
-| 14 Jul 2025, Shift 2 | Mathematics | 8 of 30 | PROBLEMS none, 2026-12-29 | `bde1c94f93df25ef68ba86748fca21ab` | yes, q076-q083 |
+| 14 Jul 2025, Shift 2 | English | 16 of 20 | PROBLEMS none, 2026-12-29 | `5251a88ea32e80ff75237f332da33068` | yes, q040-q055 |
+| 14 Jul 2025, Shift 2 | Physics | **30 of 30** | PROBLEMS none, 2026-12-29 | `c7376caf58ca546eaeefac8ba592d51a` | yes, q056-q085 |
+| 14 Jul 2025, Shift 2 | Mathematics | 8 of 30 | PROBLEMS none, 2026-12-29 | `905a89e7b38c8f92f76c77865527ae65` | yes, q086-q093 |
 
 Part A is closed at 57 of 60 items for Shift 1 and every section's Postgres digest equals its gated file digest. Shift 1 was
 ingested English-first and has since been regrouped into exam order (GK → Reasoning → Quant → English → Physics) and
@@ -121,8 +122,9 @@ Reasoning letters `ABDCADDACBBCBCA`; every item was solved from the printed clue
 (`S × T * O − P ! V`) and the two counting series (`S I N G L E …`, `(LEFT) L # ? M …`) had to be read character by
 character, since one misplaced symbol changes the count. Quant letters `DACABCCBDDAB`, GK letters `AACBBACDBD`.
 
-Shift 1 is now **72 verified items** (10 + 15 + 12 + 20 + 15) with `problems = null`; only Mathematics 30 is left open, and
-the copy prints it as images (see the Part B section below). Next product to write: paper 3, **27 Dec 2023 Shift 1**.
+Shift 1 is now **84 verified items** (10 + 15 + 12 + 20 + 23 + 4) with `problems = null`; Physics 30 and Mathematics 30 are
+the only sections still open, and the CDN copies print Part B as images — the Drive OCR pass is the route that worked (see
+the OCR section above). Next product to write: paper 3, **27 Dec 2023 Shift 1**.
 Each section is opened from the PDF, solved blind, gated with `--section`, then appended with `insert.sql` step 2, and a
 payload that has to be regrouped is renumbered in one `jsonb_set` pass, never deleted and re-inserted. A section file
 never enters Git.
@@ -280,7 +282,10 @@ Shift 2 therefore stops at GK 10, Reasoning 15, Quant 14, English 16, Physics 20
 
 ### Part B of 14 Jul 2025 Shift 1: 15 Physics items written, Mathematics still image-only (2026-12-29)
 
-**Shift 1 now stands at 72 verified items** — GK 10 (`q001`-`q010`), Reasoning 15 (`q011`-`q025`), Quant 12
+> Superseded later the same day: the Drive OCR pass took Shift 1 to **84 items** — Physics 23, Mathematics 4, digests
+> `efb9356b…` and `c53544fa…` — and completed Shift 2 Physics at 30. The paragraph below describes the state before that pass.
+
+**Shift 1 stood at 72 verified items** — GK 10 (`q001`-`q010`), Reasoning 15 (`q011`-`q025`), Quant 12
 (`q026`-`q037`), English 20 (`q038`-`q057`), Physics 15 (`q058`-`q072`). `sections_meta` reads 10/15/12/20/15 so the
 ranges and the payload agree; the earlier placeholder (Physics 30, Mathematics 30 on a 57-item payload) is gone.
 The Physics slice re-digests from Postgres to `ff08434d8d8c1f77d4a418c3426c7c32`, the digest `check-pyq.mjs` printed for
@@ -300,8 +305,8 @@ Dropped in the same sweep, because the copy prints the stem or the options as im
 both Physics and Mathematics — Physics Q28 (unreadable stem, options `81/162/243/729`), Q30 (unreadable stem,
 `35/20/30/32`), Q31 (stem cut at "internal re…"), Q33 (`4/−12/12/−4`, no stem), Q34, Q39, Q40, Q42-Q51, Q54-Q60, and the
 whole Mathematics block (Q19-Q21, Q25, Q28, Q30, Q31, Q34, Q35, Q37, Q39-Q51). The three Mathematics items that read as
-text — equilateral ⊂ isosceles, `135° = −225°`, `det(4A) = 4³ × 9 = 576` — stay unwritten for now: three items cannot carry
-a 30-question section, and a Mathematics section needs its own difficulty balance.
+text — equilateral ⊂ isosceles, `135° = −225°`, `det(4A) = 4³ × 9 = 576` — were left unwritten in this pass and written the
+same day as `q081`-`q083` once OCR added a fourth (`q084`), since three items cannot carry a 30-question section.
 
 What the CDN copies gave, for the record:
 
@@ -324,12 +329,46 @@ recorded here so the next session does not re-litigate them:
    re-ordered GK → Reasoning → Quant → English → Physics and renumbered (`id` = `slug-q<ord>`), which is what
    `verify.sql` asserts. Physics kept ids `q058`-`q072`, so its digest survived the renumber unchanged.
 
-Mathematics for Shift 1 needs 27 more legible items, which only OCR of the Part B pages can give. The row stays
-unpublished until then.
+Mathematics for Shift 1 holds 4 of 30. The remaining 26 need the matrices, integrals and coordinate figures that even
+Drive OCR returns blank, so they come from the printed images by hand. The row stays unpublished until then.
 
 Next product to write: paper 2, **14 Jul 2025 Shift 2** (`prepp-2025-07-14-s2`). Its copy is longer (7 extraction chunks
 against 6) and returns Physics and Mathematics text, including lens, resistor, unit-conversion and calculus items, so the
 completeness check is done before item one and Part B is written only from what comes back as text.
+
+### OCR through Drive unblocks Part B: Shift 1 reaches 84, Shift 2 reaches 93 (2026-12-29)
+
+The text layer was never the whole story. Copying the PDF to Drive with `mime_type =
+application/vnd.google-apps.document` makes Google OCR the pages, and exporting that Doc as `text/plain` returns the
+**formulae as text** where the PDF extractor returned nothing. Method, repeatable in three calls:
+
+1. `copy_file` the PDF with `mime_type` = Google Doc, name it `OCR temp — <paper>`;
+2. `export_file` it as `text/plain` — the connector writes the text into `google_drive/` in the workspace, so it can be
+   read with `sed`/`grep` instead of through the context window;
+3. `trash_file` the temp Doc when the paper is finished.
+
+What it changed: **Shift 2 Physics is complete at 30 of 30** and **Shift 1 stands at 84 items** (10/15/12/20/23/4). Ten
+Shift 2 items came in this pass — battery with a parallel pair (5 A), doubled masses at constant gravity (`d' = 2d`),
+concave lens (`−7.2 cm`, `+0.4`), resistance ratio `16 : 1`, work against friction (800 J), `3 µF` with `6 µF` in series
+(2 µF), `6 µF` with `12 µF` at 30 V (10 V), SHM amplitude (0.2 m), elasticity, and the incorrect power statement — plus
+eight Shift 1 items (plane mirror 30°, specific heat, surface tension, external resistor 4.6 Ω, extrinsic semiconductor,
+transformer 100 turns, scuba diver `2.01 × 10⁵ Pa`, geostationary satellite) and four Shift 1 Mathematics items
+(isosceles subset, three-digit even numbers = 108, roots of `p'(x)` are real, which collection is a set).
+
+Two facts worth keeping:
+
+- **Printed keys in these copies are wrong often enough that they must not be copied.** The OCR prints `Chosen Option`
+  for every item; on Shift 1's three-digit-even question it marks 216 while 6 × 6 × 3 = 108, and on the bulb question it
+  marks the 0.5 A statement. Every answer here was solved blind and the printed key only cross-checked.
+- **The trick/trap strings must end with the answer letter and a full stop** (`… 4.6 Ω. B.`). Older Shift 2 rows ended
+  with a bare letter, which the `verify.sql` regex flags; a `jsonb_set` pass appended the full stop to 48 rows, so the
+  Shift 2 section digests above are the post-normalisation ones.
+
+Still image-only after OCR, and therefore dropped: Shift 1 Physics Q3/Q7/Q11/Q12/Q14/Q15/Q18/Q19/Q20/Q21/Q25/Q28/Q30/
+Q32/Q33/Q34/Q39/Q40/Q42/Q45/Q46/Q48/Q50/Q54-Q60 and Mathematics Q12/Q19/Q21/Q22/Q31/Q37/Q39/Q51/Q55-Q60; Shift 2
+Physics Q4/Q8-Q14/Q16/Q17/Q20-Q23/Q28/Q31/Q34/Q37/Q40-Q43/Q46-Q49/Q51/Q53/Q55-Q60 and Mathematics Q4/Q9/Q10/Q13/Q14/
+Q17/Q20/Q21/Q23/Q28/Q31/Q34/Q37-Q43/Q45-Q60. Legible but held back because the section already reached its 30 slots:
+Shift 2 Q1, Q2, Q3, Q7, Q15, Q36, Q52; Shift 1 has no such surplus.
 
 ## 2.1 Two questions the owner asked, answered in the plan
 

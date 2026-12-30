@@ -9,3 +9,4 @@ design-explorations/*.png
 
 # AAI ATC paper payloads being written (never commit: public repo)
 .aatc-staging/
+google_drive/
