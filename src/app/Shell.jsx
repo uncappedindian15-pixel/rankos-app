@@ -341,15 +341,15 @@ export function TopBar({
 
   return (
     <header
-      className="sticky top-0 z-30 backdrop-blur-md border-b transition-colors"
+      className="sticky top-0 z-30 backdrop-blur-md border-b transition-colors lg:overflow-hidden"
       style={{
         backgroundColor: 'var(--rk-glass-bg)',
         borderColor: 'var(--rk-border)',
       }}
     >
-      <div className="rv-topbar w-full max-w-6xl mx-auto px-3.5 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <div className="rv-topbar w-full max-w-6xl mx-auto px-3.5 sm:px-6 h-14 flex items-center justify-between gap-2 lg:min-w-0 lg:flex-nowrap lg:gap-2 lg:px-6 lg:overflow-hidden xl:gap-3">
         {/* Left cluster: Drawer + Brand + Target Exam Switcher */}
-        <div className="rv-topbar-left flex items-center gap-2 min-w-0">
+        <div className="rv-topbar-left rv-desktop-left flex items-center gap-2 min-w-0 lg:shrink-0">
           <m.button
             type="button"
             whileTap={{ scale: 0.92 }}
@@ -365,30 +365,32 @@ export function TopBar({
             whileTap={{ scale: 0.97 }}
             onClick={() => { playTick(); onOpenTargetPicker?.(); }}
             aria-label="Active exam. Tap to change."
-            className="rv-topbar-exam min-h-[44px] max-w-[140px] sm:max-w-none pl-2 pr-2 sm:pl-1.5 rounded-full border flex items-center gap-1.5 sm:gap-2 min-w-0 transition-all"
+            className="rv-topbar-exam min-h-[44px] max-w-[140px] sm:max-w-none pl-2 pr-2 sm:pl-1.5 rounded-full border flex items-center gap-1.5 sm:gap-2 min-w-0 transition-all lg:max-w-[96px] xl:max-w-[140px] 2xl:max-w-[160px] lg:shrink-0 lg:overflow-hidden lg:whitespace-nowrap"
             style={{
               backgroundColor: 'var(--rk-surface-1)',
               borderColor: 'var(--rk-border-strong)',
               boxShadow: 'var(--rk-elev-1)',
             }}
           >
-            <span
-              className="w-7 h-7 rounded-[8px] hidden sm:flex items-center justify-center shrink-0 overflow-hidden"
-              style={{
-                background: 'linear-gradient(135deg, #16233F 0%, #090E1A 100%)',
-                border: '1px solid var(--rk-border-strong)',
-              }}
-            >
-              <RankVoltLogo size={26} className="rounded-[6px]" alt="RankVolt" />
+            <span className="rv-header-brand contents lg:hidden">
+              <span
+                className="w-7 h-7 rounded-[8px] hidden sm:flex items-center justify-center shrink-0 overflow-hidden"
+                style={{
+                  background: 'linear-gradient(135deg, #16233F 0%, #090E1A 100%)',
+                  border: '1px solid var(--rk-border-strong)',
+                }}
+              >
+                <RankVoltLogo size={26} className="rounded-[6px]" alt="RankVolt" />
+              </span>
+              <span className="hidden sm:inline font-display font-bold rk-micro text-[var(--rk-muted)]">
+                RANKVOLT
+              </span>
+              <span className="hidden sm:inline w-px h-3.5 bg-[var(--rk-border-strong)]" />
             </span>
-            <span className="hidden sm:inline font-display font-bold rk-micro text-[var(--rk-muted)]">
-              RANKVOLT
-            </span>
-            <span className="hidden sm:inline w-px h-3.5 bg-[var(--rk-border-strong)]" />
-            <span className="sm:hidden flex-1 min-w-0 text-[12px] font-semibold text-[var(--rk-ink)] truncate">
+            <span className="sm:hidden flex-1 min-w-0 text-[12px] font-semibold text-[var(--rk-ink)] truncate lg:inline xl:hidden">
               {compactExamName}
             </span>
-            <span className="hidden sm:inline text-[13px] font-bold text-[var(--rk-ink)] truncate max-w-[200px]">
+            <span className="hidden sm:inline text-[13px] font-bold text-[var(--rk-ink)] truncate max-w-[200px] lg:hidden lg:max-w-[64px] xl:inline xl:max-w-[112px] 2xl:max-w-[132px] lg:whitespace-nowrap">
               {targetExam?.name || 'Select exam'}
             </span>
             <ChevronDown size={12} className="text-[var(--rk-muted)] shrink-0" />
@@ -396,7 +398,7 @@ export function TopBar({
         </div>
 
         {/* Right cluster: PRO Badge + Live XP Gold Pill + Search + Sound + Lang + Theme + Owner Studio + 3D Avatar */}
-        <div className="rv-topbar-right rv-mobile-row2 flex items-center gap-1.5 shrink-0 max-lg:w-full max-lg:justify-between max-lg:gap-2 max-lg:px-3.5 max-lg:py-2">
+        <div className="rv-topbar-right rv-mobile-row2 flex items-center gap-1.5 shrink-0 max-lg:w-full max-lg:justify-between max-lg:gap-2 max-lg:px-3.5 max-lg:py-2 lg:flex lg:flex-1 lg:shrink lg:min-w-0">
           <m.button
             type="button"
             whileTap={{ scale: 0.97 }}
@@ -412,7 +414,8 @@ export function TopBar({
               <span className="rv-mobile-brand-tagline font-semibold tracking-[0.14em] uppercase text-slate-500 dark:text-slate-400 mt-0.5 whitespace-nowrap">OFFICER CBT</span>
             </span>
           </m.button>
-          <div className="rv-mobile-actions flex items-center gap-2 shrink-0 lg:contents">
+          <div className="rv-mobile-actions flex items-center gap-2 shrink-0 lg:flex lg:flex-1 lg:shrink lg:min-w-0 lg:items-center lg:justify-between lg:gap-2 xl:gap-3 2xl:gap-2">
+          <div className="rv-desktop-status contents lg:flex lg:items-center lg:gap-1 lg:min-w-0 lg:shrink-0 2xl:gap-1.5">
           {passBadge && (
             <m.button
               type="button"
@@ -420,16 +423,16 @@ export function TopBar({
               onClick={() => { playTick(); onOpenPass?.(); }}
               title={`RankVolt Pass · ${passBadge.headerLabel} · ${passBadge.daysLeftLabel}`}
               aria-label={`RankVolt Pass active, ${passBadge.headerLabel}`}
-              className="hidden sm:inline-flex min-h-[44px] items-center gap-1 px-2.5 rounded-full border rk-micro font-mono-num uppercase shrink-0"
+              className="hidden sm:inline-flex min-h-[44px] items-center gap-1 px-2.5 rounded-full border rk-micro font-mono-num uppercase shrink-0 lg:min-h-9 lg:h-9 lg:gap-0.5 lg:px-1.5 lg:whitespace-nowrap xl:min-h-[44px] xl:h-11 xl:gap-1 xl:px-2.5 2xl:min-h-[44px] 2xl:h-11 2xl:px-2.5"
               style={{
                 backgroundColor: 'var(--rk-success-soft)',
                 borderColor: 'var(--rk-success-border)',
                 color: 'var(--rk-success-ink)',
               }}
             >
-              <ShieldCheck size={12} aria-hidden="true" />
+              <ShieldCheck size={12} aria-hidden="true" className="lg:hidden xl:inline" />
               <span>PRO</span>
-              <span className="hidden md:inline normal-case font-bold tracking-normal text-[var(--rk-type-xs)]">
+              <span className="hidden md:inline lg:hidden 2xl:inline normal-case font-bold tracking-normal text-[var(--rk-type-xs)]">
                 · {passBadge.headerLabel}
               </span>
             </m.button>
@@ -441,12 +444,14 @@ export function TopBar({
               whileTap={{ scale: 0.94 }}
               onClick={() => { playTick(); onOpenLeaderboard(); }}
               title="Open Weekly Rankers Leaderboard"
-              className="hidden lg:inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-full rk-pill-gold text-xs font-mono-num font-extrabold"
+              className="hidden lg:inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-full rk-pill-gold text-xs font-mono-num font-extrabold lg:min-h-9 lg:h-9 lg:gap-1 lg:px-1.5 lg:text-xs lg:shrink-0 lg:whitespace-nowrap xl:min-h-[44px] xl:h-11 xl:gap-1.5 xl:px-3 xl:text-xs 2xl:gap-1.5"
             >
-              <Trophy size={12} />
+              <Trophy size={12} className="lg:hidden xl:inline" />
               <span>{xp.toLocaleString('en-IN')} XP</span>
             </m.button>
           )}
+
+          </div>
 
           {onOpenSearch && (
             <m.button
@@ -455,7 +460,7 @@ export function TopBar({
               onClick={() => { playTick(); onOpenSearch(); }}
               aria-label="Search exams, chapters and tools"
               title="Quick search (Ctrl+K)"
-              className="rv-mobile-search h-11 min-w-[44px] max-w-[44px] sm:max-w-[230px] lg:max-w-md flex-1 px-2.5 sm:px-3.5 rounded-full rk-btn-secondary flex items-center justify-center sm:justify-start gap-2 text-xs font-bold max-lg:w-9 max-lg:h-9 max-lg:min-w-9 max-lg:max-w-9 max-lg:flex-none max-lg:px-0 max-lg:rounded-xl max-lg:border max-lg:border-slate-200/80 max-lg:bg-white max-lg:dark:bg-[#111827]"
+              className="rv-mobile-search h-11 min-w-[44px] max-w-[44px] sm:max-w-[230px] lg:max-w-md flex-1 px-2.5 sm:px-3.5 rounded-full rk-btn-secondary flex items-center justify-center sm:justify-start gap-2 text-xs font-bold max-lg:w-9 max-lg:h-9 max-lg:min-w-9 max-lg:max-w-9 max-lg:flex-none max-lg:px-0 max-lg:rounded-xl max-lg:border max-lg:border-slate-200/80 max-lg:bg-white max-lg:dark:bg-[#111827] lg:h-9 lg:w-full lg:min-w-[160px] lg:flex-1 xl:h-11"
             >
               <Search size={14} className="shrink-0" aria-hidden="true" />
               <span className="rv-mobile-search-label hidden sm:inline flex-1 min-w-0 truncate text-left text-[13px] font-semibold text-[var(--rk-muted)]">Search exams, chapters, tools…</span>
@@ -463,6 +468,7 @@ export function TopBar({
             </m.button>
           )}
 
+          <div className="rv-desktop-utilities contents lg:flex lg:items-center lg:gap-1 lg:min-w-0 lg:shrink-0 xl:gap-2 2xl:gap-1">
           {onOpenNotifications && (
             <m.button
               type="button"
@@ -470,7 +476,7 @@ export function TopBar({
               onClick={() => { playTick(); onOpenNotifications(); }}
               aria-label={notificationCount > 0 ? `Notifications, ${notificationCount} unread` : 'Notifications'}
               title="Notifications"
-              className="rv-mobile-notification relative w-11 h-11 rounded-full rk-btn-secondary flex items-center justify-center shrink-0 max-lg:hidden"
+              className="rv-mobile-notification relative w-11 h-11 rounded-full rk-btn-secondary flex items-center justify-center shrink-0 max-lg:hidden lg:w-9 lg:h-9 xl:w-11 xl:h-11"
             >
               <Bell size={15} aria-hidden="true" />
               {notificationCount > 0 && (
@@ -487,7 +493,7 @@ export function TopBar({
             onClick={handleToggleSound}
             aria-label={muted ? 'Unmute tactile sound' : 'Mute tactile sound'}
             title={muted ? 'Sound muted' : 'Tactile sound on'}
-            className="hidden sm:flex w-11 h-11 rounded-full rk-btn-secondary items-center justify-center shrink-0"
+            className="hidden sm:flex w-11 h-11 rounded-full rk-btn-secondary items-center justify-center shrink-0 lg:w-9 lg:h-9 xl:w-11 xl:h-11"
           >
             {muted ? <VolumeX size={14} className="text-[var(--rk-muted)]" /> : <Volume2 size={14} className="text-[var(--rk-accent)]" />}
           </m.button>
@@ -498,7 +504,7 @@ export function TopBar({
             onClick={() => { playTick(); onToggleUiLang?.(); }}
             aria-label={uiLang === 'hi' ? 'Study content in Hindi — switch to English' : 'Study content in English — switch to Hindi'}
             title="Study content language (Chapters, Questions, Solutions, Notes & Flashcards)"
-            className={`hidden lg:inline-flex h-11 min-w-[44px] px-2.5 rounded-full text-[var(--rk-type-xs)] font-extrabold tracking-wide items-center justify-center gap-1 border transition-all ${
+            className={`hidden lg:inline-flex h-11 min-w-[44px] px-2.5 rounded-full text-[var(--rk-type-xs)] font-extrabold tracking-wide items-center justify-center gap-1 border transition-all lg:h-9 lg:min-w-0 lg:gap-0.5 lg:px-2 lg:text-xs lg:shrink-0 xl:h-11 xl:min-w-[44px] xl:gap-1 xl:px-2.5 xl:text-[var(--rk-type-xs)] ${
               uiLang === 'hi' ? 'rk-pill-gold' : 'rk-btn-secondary'
             }`}
           >
@@ -512,7 +518,7 @@ export function TopBar({
             whileTap={{ scale: 0.92 }}
             onClick={() => { playTick(); onToggleTheme?.(); }}
             aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="rv-mobile-theme w-11 h-11 rounded-full rk-btn-secondary flex items-center justify-center max-lg:w-9 max-lg:h-9 max-lg:rounded-xl max-lg:border max-lg:border-slate-200/80 max-lg:bg-white max-lg:dark:bg-[#111827]"
+            className="rv-mobile-theme w-11 h-11 rounded-full rk-btn-secondary flex items-center justify-center max-lg:w-9 max-lg:h-9 max-lg:rounded-xl max-lg:border max-lg:border-slate-200/80 max-lg:bg-white max-lg:dark:bg-[#111827] lg:w-9 lg:h-9 lg:shrink-0 xl:w-11 xl:h-11"
           >
             {isDark ? <Sun size={15} className="text-[var(--rk-action)]" aria-hidden="true" /> : <Moon size={15} className="text-[var(--rk-accent)]" aria-hidden="true" />}
           </m.button>
@@ -524,7 +530,7 @@ export function TopBar({
               onClick={() => { playTick(); onInstallApp(); }}
               title="Install RankVolt App"
               aria-label="Install RankVolt App"
-              className="hidden lg:flex min-w-[44px] h-11 px-2.5 rounded-full rk-pill-gold items-center justify-center gap-1.5 border"
+              className="hidden lg:flex min-w-[44px] h-11 px-2.5 rounded-full rk-pill-gold items-center justify-center gap-1.5 border lg:min-w-9 lg:h-9 lg:px-2 lg:shrink-0 xl:min-w-[44px] xl:h-11 xl:px-2.5"
             >
               <Download size={14} />
               <span className="hidden xl:inline text-[var(--rk-type-xs)] font-extrabold">Install</span>
@@ -538,7 +544,7 @@ export function TopBar({
               onClick={() => { playTick(); onToggleAdmin(); }}
               title="Owner Admin Studio"
               aria-label="Owner Admin Studio"
-              className={`hidden lg:flex w-11 h-11 rounded-full items-center justify-center border ${
+              className={`hidden lg:flex w-11 h-11 rounded-full items-center justify-center border lg:w-9 lg:h-9 lg:shrink-0 xl:w-11 xl:h-11 ${
                 isAdminMode ? 'rk-btn-primary' : 'rk-pill-gold'
               }`}
             >
@@ -552,16 +558,17 @@ export function TopBar({
             onClick={handleAvatarClick}
             aria-label="Open full profile"
             title={`${displayName} · Open Profile & Stats`}
-            className="rv-mobile-avatar w-11 h-11 aspect-square rounded-full p-0 overflow-hidden shrink-0 flex items-center justify-center bg-transparent border-0 max-lg:w-9 max-lg:h-9 max-lg:rounded-full max-lg:ring-2 max-lg:ring-slate-200 max-lg:dark:ring-white/15"
+            className="rv-mobile-avatar w-11 h-11 aspect-square rounded-full p-0 overflow-hidden shrink-0 flex items-center justify-center bg-transparent border-0 max-lg:w-9 max-lg:h-9 max-lg:rounded-full max-lg:ring-2 max-lg:ring-slate-200 max-lg:dark:ring-white/15 lg:w-9 lg:h-9 xl:w-11 xl:h-11"
             style={{ boxShadow: 'none' }}
           >
             <CharacterAvatar
               avatarId={avatarId}
               name={displayName}
               size={44}
-              className="rv-mobile-avatar-image"
+              className="rv-mobile-avatar-image lg:!w-9 lg:!h-9 xl:!w-11 xl:!h-11"
             />
           </m.button>
+          </div>
           </div>
         </div>
       </div>
