@@ -1480,3 +1480,41 @@ live rows reproduce the digest and all ten Hindi option arrays are arrays. **52 
 - **Reasoning will need the four-item rebuild.** A one-item payload cannot pass the gate's Easy window (one item is
   100 % Easy), so the missing `gi` item goes in together with three live Reasoning rows rebuilt in place, exactly as
   Shift 1's Quant tail was finished.
+
+## 1.0ad 27 Jul 2022 Shift 3: Reasoning closes at 15 and Quant at 15 (2026-12-29)
+
+Two slices took the shift from 52 to 60 rows.
+
+**Reasoning 15/15** (`build-reasoning-tail.py` -> `reasoning-4.json`, ids `q050`-`q053`, letters `ABAD`). The owner's
+`gi` block holds 15 stems; the live 14 were missing `gi11` (a letter series), so it went in with three live rows
+rebuilt in place — `gi15` (West), `gi13` (B is the daughter of E) and `gi14` (A = 7). The payload deletes the old
+rows inside one expression: `(((questions_json - 33) - 27) - 24)` with each index guarded by its `chapter`
+(`distance-and-directions`, `coding-decoding`, `blood-relations`) and `jsonb_array_length = 52`, then appends the
+four-item aggregate. Gate `--section reasoning --offset 49 --lost 11`: `PROBLEMS: none`, md5
+`bccb6c5125c6c0b4bce6664f98c251cf`, digest `58d0a684c991fe1487e032e2e57d857b`; the live window 50-53 reproduces the
+digest and all four Hindi option arrays are arrays. `gi11` was re-graded Hard -> Moderate and `gi14` Easy -> Moderate
+(Easy 2 / Moderate 2 on the tail).
+
+**The 11 `gi` ids the tail does not carry** are the Reasoning rows already live, untouched by this slice: `gi7`,
+`gi2`, `gi9`, `gi6`, `gi12`, `gi14'`, `gi8'`, `gi5`, `gi3`, `gi4`, `gi10` (the primes are the live rows whose stems
+came from the same owner items as the rebuilt ones). With `gi11` added, the paper now covers `gi2`-`gi15` — 14 distinct
+owner stems — and **`gi1` is the one owner item with no live row**; the duplicated `gi14` family occupies its place.
+That duplicate predates this session and is recorded here as accepted, not silently: swapping it for a fresh `gi1`
+build is a live-row replacement and is deferred to the regroup pass so the letter sequence is settled once.
+
+**Quant 15/15** (`build-quant7.py` -> `quant-7.json`, ids `q054`-`q060`, letters `ACBACDA`, Easy 3 / Moderate 4). The
+owner's seven remaining `qa` items went in above the eight already live (`qa6`, `qa2`, `qa9`, `qa15`, `qa3`, `qa14`,
+`qa4`, `qa8`): the brother's scooter catching Rohan (18⅔ km/h), the cone of radius 35 and height 72 (92,400 cm³),
+the root of 1⅑ from √10 (1.05), the three pie days above 180° (half of 50.6 is 25.3, and only 25.55 clears it), the
+half-year simple interest that must double to 9 % a year, the share of 240 students above the mean (81.25 %), and
+CSA/TSA of a cylinder as h/(h + r) = 4/5. Gate `--section quant --offset 53 --lost 8`: `PROBLEMS: none`, md5
+`1988bd84158f589cdbfa1cd1634b1fa3`, digest `8d8802e45f0f7e972390c0101a5124e1`; the live window 54-60 reproduces the
+digest and all seven Hindi option arrays are arrays. The `--lost 8` count is the eight rows already live, none
+dropped.
+
+Quant letters are now A4 / B5 / C3 / D3 across 15 rows, and the section sits at 11 Easy / 15 — the owner marks the
+`qa` block Easy throughout, and the paper's overall Easy share is tracked at the regroup pass rather than re-graded
+item by item here.
+
+**60 rows: English 20, Reasoning 15, Quant 15, GK 10.** Left: the 60 `dk` items as Physics 30 / Mathematics 30 (the
+owner tag is a single `Maths`, so the split is by subject as Shift 2's was), then regroup and renumber.

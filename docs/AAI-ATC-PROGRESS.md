@@ -28,7 +28,7 @@ or broken item is dropped and counted, never replaced.
 | 7 | AAI ATC 21 Feb 2023, Shift 2 (Recreated, Unofficial) | aai-je-atc-pyq-2023-02-21-s2 | 120 | PYQ 21 Feb 2023, Shift 2 (recreated, unofficial) | - |
 | 8 | AAI ATC 27 Jul 2022, Shift 1 (Recreated, Unofficial) | aai-je-atc-pyq-2022-07-27-s1 | 120 | PYQ 27 Jul 2022, Shift 1 (recreated, unofficial) | - |
 | 9 | AAI ATC 27 Jul 2022, Shift 2 (Recreated, Unofficial) | aai-je-atc-pyq-2022-07-27-s2 | 120 | PYQ 27 Jul 2022, Shift 2 (recreated, unofficial) | - |
-| 10 | AAI ATC 27 Jul 2022, Shift 3 (Recreated, Unofficial) | aai-je-atc-pyq-2022-07-27-s3 | 120 | PYQ 27 Jul 2022, Shift 3 (recreated, unofficial) | draft (52) |
+| 10 | AAI ATC 27 Jul 2022, Shift 3 (Recreated, Unofficial) | aai-je-atc-pyq-2022-07-27-s3 | 120 | PYQ 27 Jul 2022, Shift 3 (recreated, unofficial) | draft (60) |
 | 11 | AAI ATC 25 Mar 2021, Shift 1 (Recreated, Unofficial) | aai-je-atc-pyq-2021-03-25-s1 | 120 | PYQ 25 Mar 2021, Shift 1 (recreated, unofficial) | draft |
 | 12 | AAI ATC 25 Mar 2021, Shift 2 (Recreated, Unofficial) | aai-je-atc-pyq-2021-03-25-s2 | 120 | PYQ 25 Mar 2021, Shift 2 (recreated, unofficial) | draft (21) |
 | 13 | AAI ATC 25 Mar 2021, Shift 3 (Recreated, Unofficial) | aai-je-atc-pyq-2021-03-25-s3 | 120 | PYQ 25 Mar 2021, Shift 3 (recreated, unofficial) | - |
