@@ -1518,3 +1518,69 @@ item by item here.
 
 **60 rows: English 20, Reasoning 15, Quant 15, GK 10.** Left: the 60 `dk` items as Physics 30 / Mathematics 30 (the
 owner tag is a single `Maths`, so the split is by subject as Shift 2's was), then regroup and renumber.
+
+## 1.0ae 27 Jul 2022 Shift 3: Physics 30, Mathematics 30, and the paper regrouped to 120 (2026-12-29)
+
+The 60 `dk` items carried one owner tag, `Maths`, so the block was split by subject before writing: **Physics 30**
+(`dk2, 5, 9, 10, 12, 14, 15, 16, 18, 20, 23, 24, 25, 26, 29, 31, 35, 36, 37, 38, 39, 40, 43, 45, 46, 48, 50, 51,
+54, 60`) and **Mathematics 30** (`dk1, 3, 4, 6, 7, 8, 11, 13, 17, 19, 21, 22, 27, 28, 30, 32, 33, 34, 41, 42, 44, 47,
+49, 52, 53, 55, 56, 57, 58, 59`). None is picture-only, so nothing is dropped: **the paper is 120 of 120 rows.**
+
+**Physics, three slices of ten** (builders `build-physics1/2/3.py` -> `physics-1/2/3.json`):
+
+| ords | letters | Easy/Mod/Hard | md5 | digest |
+|---|---|---|---|---|
+| `q061`-`q070` | `BACDABCDAB` | 4/5/1 | `61cc30f357638114443c050afa78e145` | `2a4c36b9c372af424b594711e9f147c3` |
+| `q071`-`q080` | `CDABACDBAC` | 5/5/0 | `76706c36b1ccd9b030c40dc80a572c2c` | `de9bd3c6d082039fe5ad4948f55432e5` |
+| `q081`-`q090` | `DABCDBACDB` | 5/5/0 | `d80a424b3c585e380bc3cc89b68fff49` | `b7232b57e1d98fc02eb39d9d20fe83d3` |
+
+Content: the electron rest energy 0.511 MeV, packing fraction against binding energy, the 127 N/C resultant of two
+perpendicular 90 N/C fields, the LC angular frequency 2.0 × 10³ rad/s, ½LI², Gauss's 1/r for a line charge, ±10 cm for
+the concave and convex mirrors cut from one ball, the 480 W of a series LCR, the n = 2 Bohr magneton 1.85 × 10⁻²³ A·m²
+(the one `Hard`), 1 ppm doping with 6 × 10²² electrons and 3.75 × 10⁹ holes, zero net force at a centroid, alloy
+resistivity above both parents, 64 mJ in 8.0 mH, 4I for coherent constructive interference, 12.75 eV from the 3rd
+excited state, β = λD/d, 59 fm of closest approach, the convex mirror's +6.0 cm and 2.0 cm, 9 Ω and 15 Ω, the Zener's
+heavy doping in reverse bias, 1.6 μT k̂ from Biot–Savart, 100 years of half-life, both speed statements true, the
+potentiometer's 0.75 V, 38 mT in the solenoid, the crossed-over parallel-cell emf, and gamma rays at the short end.
+
+**Mathematics, three slices of ten** (`build-maths1/2/3.py` -> `maths-1/2/3.json`):
+
+| ords | letters | Easy/Mod/Hard | md5 | digest |
+|---|---|---|---|---|
+| `q091`-`q100` | `ACBDABCDBA` | 4/6/0 | `60b57d24c169550c25082708c05cb98d` | `f65ca4b5ff329a5da7e7ee495079b2a4` |
+| `q101`-`q110` | `BADCBACDAB` | 5/4/1 | `237c0a6a8264a7331f58b72b9839a3ef` | `1738be03f8e49b86999b6763e52cc3db` |
+| `q111`-`q120` | `ACBDACDCBD` | 5/5/0 | `cbbdff7e87ea7e190e380acc2c4a2cb0` | `a1522e1bdc6d01f60a757b1ea9055748` |
+
+Content: the 44 square units under 3x² − 2x, the direction cosines (1/2, −1/√2, −1/2), the closed domain [−1, 1], the
+e − 3/2 region, |adj P| = 16, ⁵P₄ = 120, the local minimum 15 and (in the next slice) the local maximum 19 of the same
+cubic, A · B = 35, 11/25, cos⁻¹√(2/21), the 3/32 definite integral (the `Hard`), 2¹² relations, sec x + tan x, x = −1
+from the determinant, (0, 5/2, 13/2) by external division, 1/f'(c) for the inverse, q = r, −√2 sin θ, the XY-plane,
+P ∪ Q, π/4, tan 135°, the symmetric/skew split by diagonals alone, 36 dice outcomes, x * y = y * x, 2³ = 8 commutative
+operations, dy/dx = −x/y, tan A in the triangle, and collinear meaning parallel to the same line.
+
+**The gate's slice rule, learned the hard way.** `--lost N` does not mean "dropped": it sets `sectionCap = expected −
+lost` and then `floor = ceil(0.75 × sectionCap)`, so a payload must carry at least three quarters of the section it
+declares. A ten-item slice therefore passes with `--lost 20` against a 30-item section (cap 10, floor 8) and *fails*
+with `--lost 0` (cap 30, floor 23). The tail payloads were gated at `--lost 20`; the six digests above are the ones the
+gate printed.
+
+**Two option strings had to be re-set by hand.** The YDSE item writes `λD / d` and `λd / D`, which the gate compares
+case-insensitively and therefore reads as a duplicate; the distractors are now `λd/(2 × D)` and `(λ · d) / D`, same
+mathematics, distinct keys.
+
+**Regroup, one pass.** The payload sat in written order (English 20 / Reasoning 15 / Quant 15 / GK 10 / Physics 30 /
+Maths 30). One rewrite sorted every row by `CASE subject` (GK 1, Reasoning 2, Quant 3, English 4, Physics 5, Maths 6)
+and by arrival order inside a section, then recomputed each `id` from `row_number()` — the 120 ids now run `q001`-
+`q120` in exam order. `sections_meta` is now `GK 10 | Reasoning 15 | Quant 15 | English 20 | Physics 30 | Maths 30`.
+
+**Audit after the regroup.** `n = 120`, `declared = 120`, `is_published false`; bad id, chapter, subject, Hindi,
+option-array and difficulty counts all **0**; letters by section `ACBDABCADB` / `CBACBCBCACDABAD` /
+`BBDABBDCACBACDA` / `BAABDCBCDCABBDABDDCA` / `BACDABCDABCDABACDBACDABCDBACDB` / `ACBDABCDBABADCBACDABACBDACDCBD`,
+no three in a row anywhere, totals A32 / B34 / C28 / D26; difficulty Easy 53 / Moderate 58 / Hard 9 (44 % easy, under
+the 50 % ceiling); the id-independent content digest `01e7f9cee8a8d0781d2b8ba6ab74ee5d` was identical before and after
+the regroup, so nothing was lost or altered in the reorder. **Full-paper digest `a927dfd76e912ab0f90f709618850784`.**
+
+- **Chapter note:** the six nuclear-physics rows (`dk2`, `dk5`, `dk18`, `dk35`, `dk40`, `dk46`) sit under `atoms`;
+  `nuclei` is a registry chapter and the split is a publish-time decision, not a defect.
+- **Still open on this paper:** nothing is missing from it. The `gi1` duplicate noted in §1.0ad stays a live-row swap
+  candidate, and `is_published` stays `false` until the owner says otherwise.
