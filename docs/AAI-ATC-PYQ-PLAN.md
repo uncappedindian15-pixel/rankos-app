@@ -689,6 +689,22 @@ The 30 Maths ids of this shift are `1, 3, 4, 6, 7, 8, 10, 12, 16, 17, 20, 24, 26
 - **Inserted** at `off 90 n 10` -> `total_questions 100`.
 - **Left:** Maths rows 11-30, then the regroup into exam order and the final 120-row audit.
 
+## 1.0t 27 Dec 2023 Shift 3: Mathematics rows 11-20 live, paper at 110 (2026-12-29)
+
+- **Second Maths slice (`q101`-`q110`), keys solved blind and all agreeing:** the arcsec integral π/3; infeasibility
+  removed by dropping a constraint; the sin 3x limit −4; λ = −4 for continuity at x = 1; (1 + ω − ω²)⁵ = −32ω;
+  the LPP optimal at both (0, 2) and (2, 3) with Max Z = 4, so multiple optima; the range [0, 6]; P(A) = 2/3 from
+  independence; x/y − y² = c for the differential equation; and the 3 × 3 system consistent with a unique solution.
+- **Chapters:** linear-programming 2, plus integrals, limits-and-derivatives, continuity-and-differentiability,
+  complex-numbers-and-quadratics, relations-and-functions, probability, differential-equations, determinants.
+- **Difficulty:** Easy 4 / Moderate 4 / Hard 2 (the LPP case and the differential equation). My first pass was Easy 3 /
+  Hard 3 and the slice gate rejected it on both bands, so the rules were re-weighted before inserting.
+- **Gate:** `--section maths --offset 100 --lost 20` -> `PROBLEMS: none`, letters `ABCDABCDAB`, md5
+  `cff2750c33a94edc2e84be7243572fd1`, digest `2a37254f830859b1b4d966777619cc98`.
+- **Inserted** at `off 100 n 10` -> `total_questions 110`.
+- **Left:** the last ten Maths ids (`41, 42, 44, 49, 50, 52, 53, 55, 56, 57`) as `q111`-`q120`, then the regroup and
+  the closing audit.
+
 
 ## 1.1 The 13 paper copies (open before writing that paper)
 
