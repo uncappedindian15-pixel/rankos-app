@@ -761,6 +761,33 @@ an OCR pass after all — it needs the JSON applied item by item like the 2023 D
   New builder scaffolding for this paper now exists at `google_drive/builders/2025-07-14-s2/` (`dkcommon.py` with an
   `enonly` flag for the English section, `render.py` with a slug parameter, `build-gap.py`, `build-dkm1.py`).
 
+## 1.0w 14 Jul 2025 Shift 2: Mathematics 22 of 30, paper at 107 (2026-12-29)
+
+Second Mathematics slice (`q100`-`q107`, owner ids `pb35`, `pb37`, `pb39`, `pb40`, `pb41`, `pb42`, `pb43`, `pb45`),
+keys solved blind and all agreeing:
+
+- **ARRAY** with the vowel-consonant pattern fixed → `3` arrangements (2!/2! vowel ways × 3!/2! consonant ways), not
+  5!/2!.
+- Distance of (3, −5) from 3x − 4y − 26 = 0 → `|9 + 20 − 26|/5 = 3/5`.
+- i⁵(i²⁰ + i¹⁰) → `0`, since the bracket is 1 − 1.
+- 2/1! + 4/3! + 6/5! + … → `e`, because 2n/(2n−1)! = 1/(2n−2)! + 1/(2n−1)! splits into cosh 1 + sinh 1.
+- ∫x² sin(tan⁻¹ x³)/(1 + x⁶) dx → f(1) = `−1/(3√2)` after u = tan⁻¹(x³).
+- ΣDᵣ for the printed 3 × 3 determinant → `0`: Dᵣ = −16r + 8n + 8 and the sum telescopes.
+- Equal arcs with 70° and 120° → radii ratio `12 : 7`, the inverse of the angle ratio.
+- Infinite GP with sum 6 and first term 3 → r = 1/2, terms 3/2 and 3/8, geometric mean `3/4`.
+
+Gate: `--section maths --offset 99 --lost 22` -> `PROBLEMS: none`, letters `CDBADABC`, Easy 4 / Moderate 4 / Hard 0,
+md5 `490645031bd49ac818883f74ac05a3c6`, digest `4c86526d1b2f90cee0484ddfc79c47db`. Inserted at `off 99 n 8` ->
+`total_questions 107`.
+
+Two builder notes for the record: the copied `dkcommon.py` now takes optional `stems` overrides (the printed `Dᵣ` stem
+repeats its own determinant definition in a trailing note, so the note was dropped and the Hindi stem mirrors the
+matrix so both languages carry the same numerals), and `render.py` takes a slug argument — it had the 2023 Dec slug
+baked in, which would have written these rows into the wrong paper.
+
+Left: Mathematics items 23-30 (`pb46`, `pb47`, `pb48`, `pb49`, `pb53`, `pb56`, `pb57`, `pb58`), then the four Part A
+gap rows through the rebuilt-section gate, then the regroup into exam order.
+
 
 ## 1.1 The 13 paper copies (open before writing that paper)
 
