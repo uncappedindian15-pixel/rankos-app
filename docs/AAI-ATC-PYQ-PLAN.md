@@ -334,8 +334,11 @@ GK, Discipline** — Part A opens with English, so the app rows for this test st
   slit, Charminar); the section continues past the window that was read, so its count is settled before it is written.
 - **Discipline (Part B, 60 items)** is blank in the PDF exactly as the ledger said: every item prints four empty options.
 - **Test row created:** `aai-je-atc-pyq-2022-07-27-s3`, id `c01d8885-9396-419d-a3b5-8586287fdbca`, `content_type pyq_full`,
-  `duration 120`, `+1/0`, `is_free false`, `is_published false`, `sections_meta` starts as `[{"name":"English","count":20}]`
-  and grows as each section lands.
+  `duration 120`, `+1/0`, `is_free false`, `is_published false`, `sections_meta = [{"name":"English","count":20}]`; it grows
+  as each section lands.
+- **English inserted** in three batches (`n = 7 / 7 / 6`, `off = 0 / 7 / 14`, ids `q001`-`q020`); `total_questions = 20`.
+  Audit after the insert: `n = 20`, `declared = 20`, letters `BAABDCBCDCABBDABDDCA`, difficulty `7/9/4`, `problems: null`,
+  and the SQL digest `0afe219ced5d3e2885849d528456cf53` is byte-identical to the gate's digest.
 - **Option order permuted on Q1, Q3, Q9, Q11, Q18 and Q20** to clear the gate's letter-balance rule; option texts and the
   correct option are as printed.
 
