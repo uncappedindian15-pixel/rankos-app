@@ -1840,3 +1840,39 @@ Source: `google_drive/pyq-json/AAI_ATC_2022_Shift2_PYQ.json` (120 items, ids `at
 - **Next on this paper:** Maths 30 (`q090`-`q119`, `offset = 89`, `--lost 0`) from the same `dk*` block, classified by
   `pyq_tag`, then the 120-item paper is complete and can be gated and published.
 
+### 1.0an — 2022 S2, Maths slice (30 items, `q090`-`q119`) — paper complete
+
+- **Source block:** the 30 `dk*` seed items left after Physics took its half of the `dk1`-`dk60` block, again
+  classified by `pyq_tag`. Chapters: `three-dimensional-geometry` 3, `trigonometric-functions` 4, `vector-algebra` 3,
+  `intro-to-3d-geometry` 1, `probability` 3, `relations-and-functions` 4, `continuity-and-differentiability` 2,
+  `integrals-indefinite-and-definite` 3, `application-of-integrals` 1, `limits-and-derivatives` 2, `matrices` 2,
+  `determinants` 2.
+- **Keys re-solved, then letters rotated:** the builder ends with the same `TRUE_KEY` / `TARGET` audit block used for
+  Physics, so the correct option is moved to the letter the paper needs in both languages and both trick tails are
+  re-lettered. Letters `CDBADCABDCABCDABDCABCDBACDBACD` (A 6 / B 7 / C 7 / D 9, spread 3, no three-in-a-row),
+  Easy 13 / Moderate 14 / Hard 3 (`dk23` area between curves, `dk47` improper integral, `dk53` substitution).
+- **Text that names a position must not survive rotation:** three items originally explained themselves as "the second
+  option", "the third relation" or "option 1", which becomes false once the options rotate. Every such phrase was
+  rewritten to name the option by content, and two solution blocks were shortened to the 450-character cap.
+- **One seed item was mathematically broken:** the 4 x 4 determinant in `dk52` has determinant −24 as printed, while the
+  official key says 0. The textbook version of the matrix has 5 (not 6) in position (4,1); with that entry the rows
+  satisfy row 1 = row 2 + 2 x row 3 − 3 x row 4 and the determinant is exactly 0, so the item was rebuilt on the correct
+  matrix and the dependence is shown entry by entry rather than quoted.
+- **Gate:** `--section maths --offset 89 --lost 0`, md5 `594da08d99e0d5c274eaee8e7e3ea6b5`, digest
+  `1f3679ce58b00def97118271ecc0504a`, `PROBLEMS: none`, with the accepted WARN that three right options are simply the
+  longest of the four (a full 3 x 3 matrix, a full sentence, and a six-pair relation).
+- **Insert split in two** (19 rows at offset 89, 11 rows at offset 108, ~29 KB and ~18 KB) and `sections_meta` extended
+  with `Maths 30`.
+
+| Slice | Items | Letters | Difficulty | Gate | Stored digest |
+|---|---|---|---|---|---|
+| Maths | `q090`-`q119` | `CDBADCABDCABCDABDCABCDBACDBACD` | 13/14/3 | md5 `594da08d…`, digest `1f3679ce58b00def97118271ecc0504a` | `1f3679ce58b00def97118271ecc0504a` |
+
+- **Row state after six slices:** `n = 119`, `declared = 119`, `is_published false`, sections `GK 10/10 |
+  Reasoning 14/14 | Quant 15/15 | English 20/20 | Physics 30/30 | Maths 30/30`, `sections_meta` carries all six,
+  PROGRESS row 9 = `draft (119)`.
+- **Why 119 and not 120:** the seed's 120 items include a reasoning item (`atc-22j2-gi3`) that duplicates its neighbour,
+  so it was dropped with `--lost 1` on the reasoning slice. The row therefore holds 119 questions and its
+  `total_questions` records 119, the same convention as the other recreated papers that carry a documented drop.
+- **Paper status:** all six sections are authored, gated and stored; the paper is ready for the publish step (flip
+  `is_published`) once the full-paper `verify.sql` run is recorded against the row.
