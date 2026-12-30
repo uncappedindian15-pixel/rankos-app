@@ -2191,3 +2191,28 @@ the flat `B D A D D B A C D B C D C A C B A B C A B A A D B D C B C`.
 Ten items are in the row so far (`q061`-`q070`, payload 70); the remaining nineteen plus the filler are queued as chunk
 files with their guards in `google_drive/builders/2023-02-21-s1/chunks/RESUME.md`, and `sections_meta` still reads the
 sixty-item shape until the Physics block closes.
+
+#### 1.0aw Shift 1 Physics closed at thirty, `q061`-`q090` (2026-12-29)
+
+The twenty-nine paper items went in as five appends (5 + 5 + 5 + 5 + 4), each guarded by the payload length at that
+moment, and the authored filler for the dropped `dk17` closed the block at `q090`. Row state is `n = 90`,
+`declared = 90`, sections `GK 10 | Reasoning 15 | Quant 15 | English 20 | Physics 30`, `problems = null`.
+
+**One transcription catch worth keeping.** The first digest check of rows 61-89 came back `02cd5938…` against the gate's
+`f5048724…`. A per-row hash comparison narrowed it to `q069` alone, and a per-field hash inside that row narrowed it
+further to `solution.detailed.hi`. The cause was a single **zero-width joiner** (U+200D) inside
+`वि‍द्युतवाहक` (page text) that the paste had dropped. It was restored in place with
+`substring(... from 1 for 20) || chr(8205) || substring(... from 21)`, after which the slice digest matched the gate
+exactly. Lesson for the remaining slices: invisible characters in the Hindi are digest-relevant, so always compare a
+per-field hash before re-pasting a whole block.
+
+| check | value |
+|---|---|
+| gate | 29 items, `--section physics --offset 60 --lost 1` → `PROBLEMS: none`, md5 `f2481a8fcf9acb5ad41cd6c136655894` |
+| gate digest | `f5048724b3210e6c21f7c4460bfb46c5` |
+| stored digest, rows 61-89 | `f5048724b3210e6c21f7c4460bfb46c5` (identical after the U+200D fix) |
+| letters, Physics section | `B D A D D B A C D B C D C A C B A B C A B A A D B D C B C A` |
+| filler | `q090`, wire stretched to double length, 10 Ω → 40 Ω, tag `Practice filler — 21 Feb 2023 S1`, no source |
+
+**Next:** the Maths thirty — the rows tagged `• Maths` in the same `dk1`-`dk60` block — as `q091`-`q120` with
+`--section maths --offset 90 --lost 0`, then `sections_meta` gets its sixth name and the paper reads 120.
