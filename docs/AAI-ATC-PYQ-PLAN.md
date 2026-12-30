@@ -127,8 +127,9 @@ to section 7 of this file (numbers and reasons only, no question text).
 - No "AAI ATC 2026 PYQ" — the cycle has not happened.
 - No coaching PDF or paid test-series text, ever.
 - No cut-off or qualifying-marks claim (unverified).
-- No ATC chapter *sets* in the 94-chapter syllabus order; the app's ATC tab needs PYQ-shaped practice first, by the owner's
-  instruction. Chapter sets can be a later phase if the owner asks.
+- No ATC chapter *sets* in the 94-chapter syllabus order in the PYQ tracker; the app's ATC tab needs PYQ-shaped practice first, by the owner's
+  instruction. Chapter *mock* sets are a separate phase (Phase 2), tracked in `docs/AAI-ATC-MOCK-PROGRESS.md` and
+  driven by `aatc-mock.mjs` — never mixed into this tracker.
 - No app code change. The `PYQ` category, `pyq_full` and `pyq_subject` types already render in the app.
 
 ## 7. Change log of sourced wording (sourced products only)

@@ -22,6 +22,52 @@ How to write:
 5. Spelling items: the wrong spellings must be the ones students actually write (accommodation, occurrence, embarrass).
 6. No archaic words. The corpus is B2-level: implacable, meticulous, alleviate, candid, prudent.
 
+## Mock chapter sets (Phase 2)
+
+Each chapter here gets **80 questions = 4 sets x 20**, new items only (no PYQ repeat), pattern-based at
+10+2 NCERT Class XI-XII level (no B.Sc. depth). Two sets (40 Q) are written per batch.
+Mock items carry the label `Mock — <chapter> set N`, never a PYQ tag, never a source. Coverage rule:
+every concept of the chapter must appear across the 80 questions of its four sets.
+
+Answer letters are printed by `node content-engine/aatc-mock.mjs <slug>` and must be copied exactly.
+The full mock prompt, concept checklists and this subject's must-know sheet live in
+`content-engine/aatc/mock-subjects/english.md`; type rules in `content-engine/aatc/types/mock.md`.
+
+| Chapter | mock sets | tier |
+|---|---|---|
+| vocabulary synonyms antonyms idioms | 4 | A |
+| vocabulary synonyms antonyms idioms | 4 | A |
+| vocabulary synonyms antonyms idioms | 4 | A |
+| vocabulary synonyms antonyms idioms | 4 | A |
+| grammar tenses articles and prepositions | 4 | A |
+| grammar tenses articles and prepositions | 4 | A |
+| grammar tenses articles and prepositions | 4 | A |
+| grammar tenses articles and prepositions | 4 | A |
+| error detection sentence improvement | 4 | A |
+| error detection sentence improvement | 4 | A |
+| error detection sentence improvement | 4 | A |
+| error detection sentence improvement | 4 | A |
+| reading comprehension cloze test | 4 | A |
+| reading comprehension cloze test | 4 | A |
+| reading comprehension cloze test | 4 | A |
+| reading comprehension cloze test | 4 | A |
+| one word substitution and spellings | 4 | B |
+| one word substitution and spellings | 4 | B |
+| one word substitution and spellings | 4 | B |
+| one word substitution and spellings | 4 | B |
+| para jumbles sentence rearrangement | 4 | B |
+| para jumbles sentence rearrangement | 4 | B |
+| para jumbles sentence rearrangement | 4 | B |
+| para jumbles sentence rearrangement | 4 | B |
+| active passive direct indirect | 4 | B |
+| active passive direct indirect | 4 | B |
+| active passive direct indirect | 4 | B |
+| active passive direct indirect | 4 | B |
+| fill in the blanks | 4 | S |
+| fill in the blanks | 4 | S |
+| fill in the blanks | 4 | S |
+| fill in the blanks | 4 | S |
+
 ## Chapter cards
 
 | slug | tier | what AAI asks | usual trap |
@@ -38,3 +84,4 @@ How to write:
 Tiers from `evidence.json` (`node content-engine/aatc-trends.mjs english`). In a 20-question section set the split comes out
 vocabulary 5, sentence correction 5, grammar 3, RC 2, one-word 2, para-jumble 2, narration/voice 1 — the same shape the
 13 shifts show.
+
