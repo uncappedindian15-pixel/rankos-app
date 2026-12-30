@@ -2166,3 +2166,28 @@ Pasted as 7 + 7 + 6 rows; `sections_meta` extended to four sections and `total_q
 payload length and `NOT is_published`.
 
 **Next:** Shift 1 Physics 30 (`q061`-`q090`) and Maths 30 (`q091`-`q120`, `--lost 0`), then all of Shift 2.
+
+#### 1.0av Shift 1 Physics, first ten of thirty (`q061`-`q070`), 2026-12-29
+
+The copy keeps Physics and Maths in one sixty-item block (`dk1`-`dk60`) and tags each row, so the thirty Physics rows are
+not `dk1`-`dk30` but the thirty rows tagged `• Physics`, in their paper order. That ordering is what the two slices use.
+
+`dk17` (conductivity of copper from a collision time) is dropped: the stem never gives the electron density, and the option
+it marks, 0.80 × 10⁶ mho/m, does not follow from any standard value — with the usual n = 8.5 × 10²⁸ m⁻³ and
+τ = 2.5 × 10⁻¹⁴ s one gets 5.97 × 10⁷ mho/m, and the printed 0.25 μs would give about 6 × 10¹⁴. Its place is taken by an
+authored stretching-a-wire item at `q090`, tagged `Practice filler — 21 Feb 2023 S1` with no source, so the gated file
+holds the twenty-nine paper items (`--lost 1`) and the filler goes in as a whole row afterwards.
+
+Letters were rebalanced from `B D A B D B A C B B C B C B C B A B C A B A B B B D C C C` (twelve B against three D) by
+moving seven correct options: `dk15`, `dk23`, `dk26`, `dk48` to D, `dk33` and `dk47` to A, `dk59` to B. The gated slice is
+the flat `B D A D D B A C D B C D C A C B A B C A B A A D B D C B C`.
+
+| check | value |
+|---|---|
+| gate | `--section physics --offset 60 --lost 1` → `PROBLEMS: none`, md5 `f2481a8fcf9acb5ad41cd6c136655894` |
+| gate digest | `f5048724b3210e6c21f7c4460bfb46c5` |
+| difficulty | Easy 11 / Moderate 15 / Hard 3 |
+
+Ten items are in the row so far (`q061`-`q070`, payload 70); the remaining nineteen plus the filler are queued as chunk
+files with their guards in `google_drive/builders/2023-02-21-s1/chunks/RESUME.md`, and `sections_meta` still reads the
+sixty-item shape until the Physics block closes.
