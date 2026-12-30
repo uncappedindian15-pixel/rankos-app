@@ -191,10 +191,10 @@ export function UltraCommandPalette({
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-xl rounded-[24px] overflow-hidden flex flex-col max-h-[90dvh] border"
             style={{
-              backgroundColor: isDark ? 'rgba(11, 14, 22, 0.94)' : 'rgba(255, 255, 255, 0.96)',
-              borderColor: isDark ? 'rgba(230, 190, 115, 0.28)' : 'rgba(11, 18, 33, 0.14)',
+              backgroundColor: isDark ? 'rgba(17, 24, 39, 0.94)' : 'rgba(255, 255, 255, 0.96)',
+              borderColor: isDark ? 'rgba(245, 158, 11, 0.28)' : 'rgba(11, 18, 33, 0.14)',
               boxShadow: isDark
-                ? '0 32px 80px -20px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(230,190,115,0.12)'
+                ? '0 32px 80px -20px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(245,158,11,0.12)'
                 : '0 32px 72px -20px rgba(11, 18, 33, 0.26), inset 0 1px 0 rgba(255,255,255,0.95)'
             }}
           >
@@ -203,8 +203,8 @@ export function UltraCommandPalette({
               <div
                 className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0"
                 style={{
-                  backgroundColor: isDark ? 'rgba(230,190,115,0.14)' : 'rgba(37,87,245,0.10)',
-                  color: isDark ? '#E6BE73' : '#2557F5'
+                  backgroundColor: isDark ? 'rgba(245,158,11,0.14)' : 'rgba(37,87,245,0.10)',
+                  color: 'var(--rk-accent)'
                 }}
               >
                 <Search size={16} />
@@ -272,8 +272,8 @@ export function UltraCommandPalette({
                           transition={ULTRA_SPRINGS.fluid}
                           className="absolute inset-0 rounded-[14px] border"
                           style={{
-                            backgroundColor: isDark ? 'rgba(230,190,115,0.11)' : 'rgba(37,87,245,0.08)',
-                            borderColor: isDark ? 'rgba(230,190,115,0.34)' : 'rgba(37,87,245,0.24)'
+                            backgroundColor: isDark ? 'rgba(245,158,11,0.11)' : 'rgba(37,87,245,0.08)',
+                            borderColor: isDark ? 'rgba(245,158,11,0.34)' : 'rgba(37,87,245,0.24)'
                           }}
                         />
                       )}
@@ -282,10 +282,10 @@ export function UltraCommandPalette({
                           className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0"
                           style={{
                             backgroundColor: active
-                              ? (isDark ? 'rgba(230,190,115,0.20)' : 'rgba(37,87,245,0.14)')
+                              ? (isDark ? 'rgba(245,158,11,0.20)' : 'rgba(37,87,245,0.14)')
                               : 'var(--rk-surface-2)',
                             color: active
-                              ? (isDark ? '#FAEAAC' : '#2557F5')
+                              ? (isDark ? '#FBBF24' : '#2557F5')
                               : 'var(--rk-muted)'
                           }}
                         >
@@ -301,7 +301,7 @@ export function UltraCommandPalette({
                           {item.kind}
                         </span>
                         {active && (
-                          <ArrowRight size={14} className={isDark ? 'text-[#E6BE73]' : 'text-[#2557F5]'} />
+                          <ArrowRight size={14} className="text-[var(--rk-accent)]" />
                         )}
                       </div>
                     </button>

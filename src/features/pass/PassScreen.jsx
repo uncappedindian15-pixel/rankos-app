@@ -14,6 +14,7 @@ import { passExpirySummary } from '../../core/passDisplay.js';
 import { ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, UltraRankEmblem } from '../../ultra/motion.jsx';
 import { TiltSpotlightCard } from '../../ultra/WarPrimitives.jsx';
 import { playTick, playChime, playSuccess } from '../../shared/sound.js';
+import { Card, Chip } from '../../design-system/index.jsx';
 
 const HIGHLIGHTS = [
   { icon: Layers, title: 'Every Chapter · All Sets', sub: 'All 5 exams' },
@@ -36,6 +37,66 @@ const PRO_ROWS = [
   'Unlimited Mocks & PYQ Vault',
   'All Notes, Flashcards & Custom Tests',
 ];
+
+/* Two plan cards, one emphasis language: the selected plan carries the amber
+   gradient + border + glow; the other rests quiet on the dark hero. Clicking a
+   card both selects it and starts checkout (existing offerAction contract). */
+function PlanCard({
+  eyebrow, basePrice, price, perMonth, discount, fallbackBadge,
+  selected, busy, disabled, ctaLabel, onSelect, warmCheckoutScript,
+}) {
+  return (
+    <m.button
+      type="button"
+      disabled={disabled}
+      whileHover={disabled ? undefined : { y: -2 }}
+      whileTap={disabled ? undefined : { scale: 0.985 }}
+      transition={ULTRA_SPRINGS.tap}
+      onPointerEnter={warmCheckoutScript}
+      onTouchStart={warmCheckoutScript}
+      onClick={onSelect}
+      aria-pressed={selected}
+      className="rv-pass-offer rounded-[20px] p-4 sm:p-5 text-left border transition-all flex flex-col justify-between gap-4 active:scale-[0.98] disabled:opacity-75 disabled:cursor-wait"
+      style={{
+        background: selected
+          ? 'linear-gradient(145deg, rgba(245,158,11,0.16) 0%, rgba(17,24,39,0.95) 65%, rgba(245,158,11,0.08) 100%)'
+          : 'rgba(255,255,255,0.04)',
+        borderColor: selected ? '#F59E0B' : 'rgba(255,255,255,0.13)',
+        boxShadow: selected ? '0 18px 36px -16px rgba(245,158,11,0.34)' : undefined,
+      }}
+    >
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="rk-micro font-mono-num uppercase" style={{ color: selected ? '#FBBF24' : '#9BA8C2' }}>
+            {eyebrow}{discount > 0 ? <> · <s>₹{basePrice}</s></> : null}
+          </span>
+          {discount > 0 ? <Chip tone="success">Save ₹{discount}</Chip> : fallbackBadge}
+        </div>
+        <div className="flex items-baseline gap-2">
+          <span className="font-mono-num text-3xl sm:text-4xl font-black" style={{ color: selected ? '#FBBF24' : '#FFFFFF' }}>₹{price}</span>
+          <span className="text-[var(--rk-type-xs)] font-semibold text-[#9BA8C2]">~₹{perMonth}/mo</span>
+        </div>
+      </div>
+      <span
+        className="inline-flex items-center justify-between w-full pt-2.5 border-t text-xs font-extrabold"
+        style={{
+          borderColor: selected ? 'rgba(245,158,11,0.28)' : 'rgba(255,255,255,0.10)',
+          color: selected ? '#FBBF24' : '#B8C5DC',
+        }}
+      >
+        {busy ? (
+          <span className="inline-flex items-center gap-1.5">
+            <Loader2 size={13} className="animate-spin" aria-hidden="true" />
+            <span>Opening secure checkout...</span>
+          </span>
+        ) : (
+          <span>{ctaLabel}</span>
+        )}
+        {busy ? null : <ArrowRight size={14} />}
+      </span>
+    </m.button>
+  );
+}
 
 export function PassScreen({
   settings,
@@ -235,9 +296,7 @@ export function PassScreen({
         >
           <ArrowLeft size={14} /> Back
         </button>
-        <span className="rk-pill-gold px-3 py-1 rounded-full rk-micro font-mono-num uppercase inline-flex items-center gap-1.5">
-          <Crown size={11} /> 5 Exams · 1 Pass
-        </span>
+        <Chip tone="warning" icon={Crown}>5 Exams · 1 Pass</Chip>
       </m.div>
 
       {/* ============================================================
@@ -246,12 +305,12 @@ export function PassScreen({
       <m.section variants={BENTO_ITEM}>
         <TiltSpotlightCard
           maxTilt={3}
-          spotlightColor="rgba(230, 190, 115, 0.18)"
+          spotlightColor="rgba(245, 158, 11, 0.18)"
           className="rv-pass-hero rk-foil-slab p-5 sm:p-7 relative overflow-hidden"
           style={{
             background:
-              'radial-gradient(ellipse 75% 60% at 85% 8%, rgba(230,190,115,0.18) 0%, transparent 56%), radial-gradient(ellipse 65% 55% at 10% 95%, rgba(59,123,255,0.14) 0%, transparent 56%), linear-gradient(155deg, #090E1C 0%, #0F1A34 52%, #070A12 100%)',
-            color: '#FAF8F4',
+              'radial-gradient(ellipse 75% 60% at 85% 8%, rgba(245,158,11,0.18) 0%, transparent 56%), radial-gradient(ellipse 65% 55% at 10% 95%, rgba(245,158,11,0.10) 0%, transparent 56%), linear-gradient(155deg, #090E1A 0%, #111827 52%, #090E1A 100%)',
+            color: '#F8FAFC',
           }}
         >
           {/* Minimal Etched Radar Watermark */}
@@ -262,21 +321,21 @@ export function PassScreen({
             className="absolute inset-0 w-full h-full pointer-events-none opacity-[0.10]"
             preserveAspectRatio="xMaxYMin slice"
           >
-            <circle cx="360" cy="70" r="68" stroke="#E6BE73" strokeWidth="0.8" />
-            <circle cx="360" cy="70" r="118" stroke="#E6BE73" strokeWidth="0.6" strokeDasharray="3 6" />
-            <circle cx="360" cy="70" r="172" stroke="#93C5FD" strokeWidth="0.5" />
+            <circle cx="360" cy="70" r="68" stroke="#F59E0B" strokeWidth="0.8" />
+            <circle cx="360" cy="70" r="118" stroke="#F59E0B" strokeWidth="0.6" strokeDasharray="3 6" />
+            <circle cx="360" cy="70" r="172" stroke="#FBBF24" strokeWidth="0.5" />
           </svg>
 
           <div className="relative z-10 space-y-5">
             {/* Editorial Headline */}
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-2">
-                <span className="inline-flex items-center gap-1.5 rk-kicker text-[#FAEAAC]">
+                <span className="inline-flex items-center gap-1.5 rk-kicker text-[#FBBF24]">
                   <UltraRankEmblem size={14} isDark /> RANKVOLT OFFICER PASS
                 </span>
                 <h1 className="font-display text-3xl sm:text-4xl font-extrabold leading-[1.06] tracking-tight text-white">
                   One Pass.{' '}
-                  <span style={{ color: '#FAEAAC' }}>
+                  <span style={{ color: '#FBBF24' }}>
                     All 5 Officer Exams.
                   </span>
                 </h1>
@@ -286,7 +345,7 @@ export function PassScreen({
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {['All 5 Exams Included', 'No AutoPay · One-Time', '7-Day Money-Back'].map((perk) => (
                     <span key={perk} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[var(--rk-type-xs)] font-extrabold bg-white/10 border border-white/15 text-white">
-                      <Check size={11} className="text-[#FAEAAC]" /> {perk}
+                      <Check size={11} className="text-[#FBBF24]" /> {perk}
                     </span>
                   ))}
                 </div>
@@ -317,9 +376,9 @@ export function PassScreen({
                 role="status"
                 className="rounded-2xl px-4 py-2.5 border flex items-center gap-2 text-xs font-bold"
                 style={{
-                  backgroundColor: 'rgba(230,190,115,0.12)',
-                  borderColor: 'rgba(230,190,115,0.36)',
-                  color: '#FAEAAC',
+                  backgroundColor: 'rgba(245,158,11,0.12)',
+                  borderColor: 'rgba(245,158,11,0.36)',
+                  color: '#FBBF24',
                 }}
               >
                 <ShieldCheck size={15} className="shrink-0" />
@@ -331,7 +390,7 @@ export function PassScreen({
             <div className="rounded-2xl p-3 sm:p-3.5 border border-white/14 bg-white/[0.04] space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <label htmlFor="rk-pass-promo-input" className="text-[var(--rk-type-xs)] font-extrabold text-[#E8EEF9] inline-flex items-center gap-1.5">
-                  <Tag size={12} className="text-[#FAEAAC]" />
+                  <Tag size={12} className="text-[#FBBF24]" />
                   <span>Have a Referral or Creator Code?</span>
                 </label>
                 {appliedPromo ? (
@@ -362,13 +421,13 @@ export function PassScreen({
                   }}
                   placeholder="Enter code (e.g. ATC2026 or RV...)"
                   aria-label="Referral or creator code"
-                  className="flex-1 min-w-0 h-11 rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-xs font-mono-num font-bold uppercase tracking-wider text-white placeholder:text-white/40 outline-none focus:border-[#E6BE73]"
+                  className="flex-1 min-w-0 h-11 rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-xs font-mono-num font-bold uppercase tracking-wider text-white placeholder:text-white/40 outline-none focus:border-[#F59E0B]"
                 />
                 <button
                   type="button"
                   disabled={promoLoading || !promoInput.trim()}
                   onClick={() => { void applyCode(promoInput); }}
-                  className="min-h-[44px] px-4 rounded-xl text-xs font-extrabold bg-[#E6BE73] text-[#07090F] inline-flex items-center justify-center gap-1.5 shrink-0 disabled:opacity-45"
+                  className="min-h-[44px] px-4 rounded-xl text-xs font-extrabold bg-[#F59E0B] text-[#090E1A] inline-flex items-center justify-center gap-1.5 shrink-0 disabled:opacity-45"
                 >
                   {promoLoading ? <Loader2 size={13} className="animate-spin" /> : null}
                   <span>Apply</span>
@@ -391,115 +450,44 @@ export function PassScreen({
 
             {/* Clean 2-Card Plan Selector */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {/* 3 Months */}
-              <m.button
-                type="button"
+              <PlanCard
+                eyebrow="3 Months"
+                basePrice={basePrice3m}
+                price={price3m}
+                perMonth={perMonth3m}
+                discount={pricing3m.discount}
+                fallbackBadge={<Chip tone="neutral">90 Days</Chip>}
+                selected={selectedPlan === 'pass_3m'}
+                busy={checkingOutPlan === 'pass_3m'}
                 disabled={Boolean(checkingOutPlan)}
-                whileHover={checkingOutPlan ? undefined : { y: -2 }}
-                whileTap={checkingOutPlan ? undefined : { scale: 0.985 }}
-                transition={ULTRA_SPRINGS.tap}
-                onPointerEnter={warmCheckoutScript}
-                onTouchStart={warmCheckoutScript}
-                onClick={() => { void offerAction('pass_3m'); }}
-                className="rv-pass-offer rounded-[20px] p-4 sm:p-5 text-left border transition-all flex flex-col justify-between gap-4 active:scale-[0.98] disabled:opacity-75 disabled:cursor-wait"
-                style={{
-                  background:
-                    selectedPlan === 'pass_3m'
-                      ? 'linear-gradient(145deg, rgba(59,123,255,0.18) 0%, rgba(12,18,34,0.92) 100%)'
-                      : 'rgba(255,255,255,0.04)',
-                  borderColor:
-                    selectedPlan === 'pass_3m' ? 'rgba(96,165,250,0.62)' : 'rgba(255,255,255,0.13)',
-                }}
-              >
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rk-micro font-mono-num uppercase text-[#93C5FD]">
-                      3 Months{pricing3m.discount > 0 ? <> · <s>₹{basePrice3m}</s></> : null}
-                    </span>
-                    {pricing3m.discount > 0 ? (
-                      <span className="px-2 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
-                        Save ₹{pricing3m.discount}
-                      </span>
-                    ) : (
-                      <span className="px-2 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-bold bg-white/10 text-white/90">
-                        90 Days
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex items-baseline gap-2">
-                    <span className="font-mono-num text-3xl sm:text-4xl font-black text-white">₹{price3m}</span>
-                    <span className="text-[var(--rk-type-xs)] font-semibold text-[#9BA8C2]">~₹{perMonth3m}/mo</span>
-                  </div>
-                </div>
-                <span className="inline-flex items-center justify-between w-full pt-2.5 border-t border-white/10 text-xs font-extrabold text-[#93C5FD]">
-                  {checkingOutPlan === 'pass_3m' ? (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Loader2 size={13} className="animate-spin" aria-hidden="true" />
-                      <span>Opening secure checkout...</span>
-                    </span>
-                  ) : (
-                    <span>{extendLabel3m}</span>
-                  )}
-                  {checkingOutPlan === 'pass_3m' ? null : <ArrowRight size={14} />}
-                </span>
-              </m.button>
-
-              {/* 1 Year Best Value */}
-              <m.button
-                type="button"
+                ctaLabel={extendLabel3m}
+                onSelect={() => { void offerAction('pass_3m'); }}
+                warmCheckoutScript={warmCheckoutScript}
+              />
+              <PlanCard
+                eyebrow="1 Year"
+                basePrice={basePrice1y}
+                price={price1y}
+                perMonth={perMonth1y}
+                discount={pricing1y.discount}
+                fallbackBadge={(
+                  <span
+                    className="px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-black inline-flex items-center gap-1"
+                    style={{
+                      background: 'linear-gradient(135deg, #FDE68A 0%, #F59E0B 100%)',
+                      color: '#090E1A',
+                    }}
+                  >
+                    Best Value
+                  </span>
+                )}
+                selected={selectedPlan === 'pass_1y'}
+                busy={checkingOutPlan === 'pass_1y'}
                 disabled={Boolean(checkingOutPlan)}
-                whileHover={checkingOutPlan ? undefined : { y: -2 }}
-                whileTap={checkingOutPlan ? undefined : { scale: 0.985 }}
-                transition={ULTRA_SPRINGS.tap}
-                onPointerEnter={warmCheckoutScript}
-                onTouchStart={warmCheckoutScript}
-                onClick={() => { void offerAction('pass_1y'); }}
-                className="rv-pass-offer rounded-[20px] p-4 sm:p-5 text-left border-2 transition-all flex flex-col justify-between gap-4 active:scale-[0.98] disabled:opacity-75 disabled:cursor-wait"
-                style={{
-                  background:
-                    'linear-gradient(145deg, rgba(230,190,115,0.16) 0%, rgba(13,19,36,0.95) 65%, rgba(37,87,245,0.14) 100%)',
-                  borderColor: '#E6BE73',
-                  boxShadow: '0 18px 36px -16px rgba(230,190,115,0.34)',
-                }}
-              >
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rk-micro font-mono-num uppercase text-[#FAEAAC]">
-                      1 Year{pricing1y.discount > 0 ? <> · <s>₹{basePrice1y}</s></> : null}
-                    </span>
-                    {pricing1y.discount > 0 ? (
-                      <span className="px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
-                        Save ₹{pricing1y.discount}
-                      </span>
-                    ) : (
-                      <span
-                        className="px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-black inline-flex items-center gap-1"
-                        style={{
-                          background: 'linear-gradient(135deg, #FFF0C2 0%, #E6BE73 100%)',
-                          color: '#07090F',
-                        }}
-                      >
-                        Best Value
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex items-baseline gap-2">
-                    <span className="font-mono-num text-3xl sm:text-4xl font-black text-[#FAEAAC]">₹{price1y}</span>
-                    <span className="text-[var(--rk-type-xs)] font-semibold text-[#D7DFEE]">~₹{perMonth1y}/mo</span>
-                  </div>
-                </div>
-                <span className="inline-flex items-center justify-between w-full pt-2.5 border-t border-[#E6BE73]/28 text-xs font-extrabold text-[#FAEAAC]">
-                  {checkingOutPlan === 'pass_1y' ? (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Loader2 size={13} className="animate-spin" aria-hidden="true" />
-                      <span>Opening secure checkout...</span>
-                    </span>
-                  ) : (
-                    <span>{extendLabel1y}</span>
-                  )}
-                  {checkingOutPlan === 'pass_1y' ? null : <ArrowRight size={14} />}
-                </span>
-              </m.button>
+                ctaLabel={extendLabel1y}
+                onSelect={() => { void offerAction('pass_1y'); }}
+                warmCheckoutScript={warmCheckoutScript}
+              />
             </div>
 
             {/* Inline Checkout Progress / Error Banner */}
@@ -507,9 +495,9 @@ export function PassScreen({
               <div
                 role="status"
                 aria-live="polite"
-                className="rounded-2xl px-4 py-3 border border-[#E6BE73]/35 bg-white/[0.06] flex items-center justify-between gap-3"
+                className="rounded-2xl px-4 py-3 border border-[#F59E0B]/35 bg-white/[0.06] flex items-center justify-between gap-3"
               >
-                <span className="inline-flex items-center gap-2 text-xs font-bold text-[#FAEAAC]">
+                <span className="inline-flex items-center gap-2 text-xs font-bold text-[#FBBF24]">
                   <Loader2 size={14} className="animate-spin shrink-0" aria-hidden="true" />
                   <span>
                     {checkoutStage === 'opening_checkout'
@@ -554,14 +542,14 @@ export function PassScreen({
                 aria-label="Manual UPI payment instructions"
                 style={{
                   backgroundColor: 'rgba(255,255,255,0.06)',
-                  borderColor: 'rgba(230,190,115,0.42)',
+                  borderColor: 'rgba(245,158,11,0.42)',
                 }}
               >
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-xs sm:text-sm font-extrabold text-white">
                     Pay ₹{manualPrice} once via UPI
                   </h2>
-                  <span className="text-[var(--rk-type-xs)] font-mono-num font-bold text-[#FAEAAC]">
+                  <span className="text-[var(--rk-type-xs)] font-mono-num font-bold text-[#FBBF24]">
                     {appliedPromo?.code ? `CODE: ${appliedPromo.code}` : 'ZERO AUTOPAY'}
                   </span>
                 </div>
@@ -571,7 +559,7 @@ export function PassScreen({
                   </p>
                 ) : null}
                 <div className="flex flex-wrap items-center gap-2">
-                  <code className="flex-1 min-w-0 rounded-xl px-3 py-2 text-xs sm:text-sm font-mono-num font-extrabold bg-black/50 text-[#FAEAAC] border border-white/15">
+                  <code className="flex-1 min-w-0 rounded-xl px-3 py-2 text-xs sm:text-sm font-mono-num font-extrabold bg-black/50 text-[#FBBF24] border border-white/15">
                     {settings.upiId}
                   </code>
                   <button
@@ -585,8 +573,8 @@ export function PassScreen({
                 <a
                   className="min-h-[44px] rounded-full px-5 text-xs font-extrabold inline-flex items-center justify-center gap-2 w-full sm:w-auto"
                   style={{
-                    background: 'linear-gradient(135deg, #FFF0C2 0%, #E6BE73 100%)',
-                    color: '#07090F',
+                    background: 'linear-gradient(135deg, #FDE68A 0%, #F59E0B 100%)',
+                    color: '#090E1A',
                   }}
                   href={`upi://pay?pa=${encodeURIComponent(settings.upiId)}&pn=RankVolt&am=${manualPrice}&cu=INR&tn=${encodeURIComponent(manualUpiNote)}`}
                 >
@@ -597,15 +585,15 @@ export function PassScreen({
 
             {/* Clean Single Trust Line + refund promise */}
             <div className="flex flex-col items-center gap-1.5 text-center">
-              <p className="text-xs font-bold text-[#9FDCC4] flex items-center justify-center gap-1.5">
-                <ShieldCheck size={14} className="shrink-0" />
+              <p className="text-xs font-bold text-[#C7D2E4] flex items-center justify-center gap-1.5">
+                <ShieldCheck size={14} className="shrink-0 text-[#F59E0B]" />
                 <span>One-Time Payment · Zero AutoPay · 7-Day Money-Back Guarantee</span>
               </p>
               {onOpenLegal && (
                 <button
                   type="button"
                   onClick={() => { playTick(); onOpenLegal('refund'); }}
-                  className="text-[var(--rk-type-xs)] font-bold text-[#93C5FD] underline underline-offset-4 hover:text-white"
+                  className="text-[var(--rk-type-xs)] font-bold text-[#FBBF24] underline underline-offset-4 hover:text-white"
                 >
                   See the Refund Policy — full refund within 7 days, no questions asked
                 </button>
@@ -643,7 +631,7 @@ export function PassScreen({
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
         aria-label="Free and Pro comparison"
       >
-        <article className="rk-surface p-4 rounded-[20px] space-y-2">
+        <Card as="article" className="space-y-2">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-sm font-extrabold text-[var(--rk-ink)]">Free Starter</h2>
             <span className="text-[var(--rk-type-xs)] font-mono-num font-bold text-[var(--rk-muted)]">₹0</span>
@@ -658,13 +646,13 @@ export function PassScreen({
             <Lock size={12} className="shrink-0" />
             <span>Remaining paid content requires Pass</span>
           </p>
-        </article>
+        </Card>
 
         <article
           className="p-4 rounded-[20px] space-y-2 border-2"
           style={{
-            background: 'linear-gradient(145deg, rgba(230,190,115,0.09) 0%, rgba(37,87,245,0.06) 100%)',
-            borderColor: 'rgba(230,190,115,0.65)',
+            background: 'linear-gradient(145deg, rgba(245,158,11,0.09) 0%, rgba(245,158,11,0.05) 100%)',
+            borderColor: 'rgba(245,158,11,0.65)',
           }}
         >
           <div className="flex items-center justify-between">
@@ -716,12 +704,7 @@ export function PassScreen({
           Included:
         </span>
         {EXAMS.map((exam) => (
-          <span
-            key={exam.id}
-            className="px-3 py-1 rounded-full text-[var(--rk-type-xs)] font-extrabold bg-[var(--rk-surface-2)] border border-[var(--rk-border)] text-[var(--rk-ink)]"
-          >
-            {exam.name}
-          </span>
+          <Chip key={exam.id} tone="neutral">{exam.name}</Chip>
         ))}
       </m.section>
 
@@ -734,9 +717,9 @@ export function PassScreen({
           onClick={() => offerAction('pass_3m')}
           className="w-full min-h-[52px] rounded-full text-sm font-extrabold inline-flex items-center justify-center gap-2 border shadow-lg"
           style={{
-            background: 'linear-gradient(135deg, #0D1424 0%, #172546 60%, #0B1221 100%)',
-            borderColor: 'rgba(230,190,115,0.52)',
-            color: '#FAEAAC',
+            background: 'linear-gradient(135deg, #0D1526 0%, #172546 60%, #0B1221 100%)',
+            borderColor: 'rgba(245,158,11,0.52)',
+            color: '#FBBF24',
           }}
         >
           <Crown size={15} />

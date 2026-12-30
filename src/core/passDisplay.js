@@ -19,7 +19,7 @@ export const PASS_BRAND = {
   name: 'RankVolt',
   /** Dark Navy — the app's primary ink / action colour (index.css `--rk-ink`). */
   themeColor: '#0B1221',
-  gold: '#E6BE73',
+  gold: '#F59E0B',
   backdropColor: 'rgba(8, 12, 23, 0.86)',
   /** Existing square 192×192 PWA icon in /public — the logo pill never blanks. */
   iconPath: '/pwa-192x192.png',

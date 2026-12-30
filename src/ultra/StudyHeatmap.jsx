@@ -110,10 +110,10 @@ export function StudyConsistencyHeatmap({ attempts = [], streakDays = 0, lastAct
   const getTileStyle = (level, isToday) => {
     const darkPalette = [
       'rgba(255,255,255,0.045)',
-      'rgba(230,190,115,0.24)',
-      'rgba(230,190,115,0.48)',
-      'rgba(230,190,115,0.74)',
-      '#FAEAAC'
+      'rgba(245,158,11,0.24)',
+      'rgba(245,158,11,0.48)',
+      'rgba(245,158,11,0.74)',
+      '#FBBF24'
     ];
     const lightPalette = [
       'rgba(11,18,33,0.06)',
@@ -128,12 +128,12 @@ export function StudyConsistencyHeatmap({ attempts = [], streakDays = 0, lastAct
       boxShadow:
         level >= 4
           ? isDark
-            ? '0 0 10px rgba(230,190,115,0.55)'
+            ? '0 0 10px rgba(245,158,11,0.55)'
             : '0 0 8px rgba(37,87,245,0.35)'
           : undefined,
       outline: isToday
         ? isDark
-          ? '1.5px solid #FAEAAC'
+          ? '1.5px solid #FBBF24'
           : '1.5px solid #2557F5'
         : undefined
     };

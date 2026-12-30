@@ -37,21 +37,21 @@ export function PassActivatedModal({ activation, onStartStudying, onClose }) {
             className="rk-foil-slab relative w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-6 space-y-4 max-h-[92dvh] overflow-y-auto overscroll-contain"
             tabIndex={0}
             style={{
-              backgroundColor: '#080C17',
-              color: '#FAF8F4',
-              borderColor: 'rgba(230,190,115,0.42)',
+              backgroundColor: '#090E1A',
+              color: '#F8FAFC',
+              borderColor: 'rgba(245,158,11,0.42)',
             }}
           >
             {/* Top champagne hairline + soft gold glow */}
             <span
               aria-hidden="true"
               className="absolute top-0 left-8 right-8 h-[1px] pointer-events-none"
-              style={{ background: 'linear-gradient(90deg, transparent, rgba(250,234,172,0.7), transparent)' }}
+              style={{ background: 'linear-gradient(90deg, transparent, rgba(251,191,36,0.7), transparent)' }}
             />
             <span
               aria-hidden="true"
               className="absolute -top-24 -right-16 w-56 h-56 rounded-full pointer-events-none"
-              style={{ background: 'radial-gradient(circle, rgba(230,190,115,0.22) 0%, transparent 70%)' }}
+              style={{ background: 'radial-gradient(circle, rgba(245,158,11,0.22) 0%, transparent 70%)' }}
             />
 
             {onClose ? (
@@ -70,9 +70,9 @@ export function PassActivatedModal({ activation, onStartStudying, onClose }) {
               <span
                 className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border"
                 style={{
-                  background: 'linear-gradient(145deg, rgba(230,190,115,0.28), rgba(37,87,245,0.16))',
-                  borderColor: 'rgba(230,190,115,0.52)',
-                  color: '#FAEAAC',
+                  background: 'linear-gradient(145deg, rgba(245,158,11,0.28), rgba(245,158,11,0.10))',
+                  borderColor: 'rgba(245,158,11,0.52)',
+                  color: '#FBBF24',
                 }}
               >
                 <Crown size={22} aria-hidden="true" />
@@ -105,7 +105,7 @@ export function PassActivatedModal({ activation, onStartStudying, onClose }) {
                 </span>
                 <span
                   className="px-2.5 py-0.5 rounded-full rk-micro font-mono-num uppercase"
-                  style={{ background: 'linear-gradient(135deg, #FFF0C2 0%, #E6BE73 100%)', color: '#07090F' }}
+                  style={{ background: 'linear-gradient(135deg, #FDE68A 0%, #F59E0B 100%)', color: '#090E1A' }}
                 >
                   PRO
                 </span>
@@ -129,7 +129,7 @@ export function PassActivatedModal({ activation, onStartStudying, onClose }) {
               type="button"
               onClick={() => { playTick(); onStartStudying?.(); }}
               className="w-full min-h-[50px] rounded-full text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-xl"
-              style={{ background: 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)', color: '#07090F' }}
+              style={{ background: 'linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%)', color: '#090E1A' }}
             >
               Start Studying <ArrowRight size={16} aria-hidden="true" />
             </button>

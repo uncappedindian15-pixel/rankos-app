@@ -336,12 +336,12 @@ async function renderShareCard(stats) {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, 1080, 1350);
   const glow = ctx.createRadialGradient(540, 420, 40, 540, 420, 520);
-  glow.addColorStop(0, 'rgba(230, 190, 115,0.22)');
-  glow.addColorStop(1, 'rgba(230, 190, 115,0)');
+  glow.addColorStop(0, 'rgba(245, 158, 11,0.22)');
+  glow.addColorStop(1, 'rgba(245, 158, 11,0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, 1080, 1350);
 
-  ctx.fillStyle = '#E6BE73';
+  ctx.fillStyle = '#F59E0B';
   ctx.font = `800 52px ${font}`;
   ctx.fillText('RankVolt', 80, 120);
   ctx.fillStyle = '#9AA6BF';

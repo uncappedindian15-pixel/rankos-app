@@ -43,6 +43,7 @@ import { fetchPartnerDashboard, updatePartnerUpi } from '../../data/growthServic
 import { ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, UltraRankEmblem } from '../../ultra/motion.jsx';
 import { TiltSpotlightCard } from '../../ultra/WarPrimitives.jsx';
 import { playTick, playSuccess } from '../../shared/sound.js';
+import { Card, Chip } from '../../design-system/index.jsx';
 
 function fmtDate(iso) {
   if (!iso) return '—';
@@ -71,13 +72,13 @@ function KpiCard({ icon: Icon, label, value, hint, tone = 'default' }) {
       ? 'text-emerald-600 dark:text-emerald-400'
       : 'text-[var(--rk-muted)]';
   return (
-    <div className={`rk-surface p-4 rounded-[20px] space-y-1.5 min-w-0 ${toneCls}`}>
+    <Card className={`!p-4 rounded-[20px] space-y-1.5 min-w-0 ${toneCls}`}>
       <span className={`rk-micro font-mono-num uppercase inline-flex items-center gap-1 ${iconCls}`}>
         <Icon size={12} aria-hidden="true" /> {label}
       </span>
       <p className="font-mono-num text-xl sm:text-2xl font-black text-[var(--rk-ink)] break-words">{value}</p>
       {hint ? <p className="text-xs text-[var(--rk-muted)] leading-snug">{hint}</p> : null}
-    </div>
+    </Card>
   );
 }
 
@@ -107,7 +108,7 @@ function FunnelStep({ index, icon: Icon, label, count, percent, caption, highlig
             className="h-full rounded-full"
             style={{
               background: highlight
-                ? 'linear-gradient(90deg, #E6BE73 0%, #F8E2A8 100%)'
+                ? 'linear-gradient(90deg, #F59E0B 0%, #FBBF24 100%)'
                 : 'linear-gradient(90deg, #2557F5 0%, #60A5FA 100%)',
             }}
           />
@@ -270,25 +271,23 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           </button>
-          <span className="rk-pill-gold px-3 py-1 rounded-full rk-micro font-mono-num uppercase inline-flex items-center gap-1.5">
-            <Crown size={11} /> Creator Partner Studio
-          </span>
+          <Chip tone="warning" icon={Crown} className="font-mono-num uppercase">Creator Partner Studio</Chip>
         </div>
       </m.div>
 
       {loading && !partner ? (
-        <div className="rk-surface rounded-[24px] p-4 space-y-3" role="status" aria-label="Loading Partner Studio telemetry">
+        <Card className="rounded-[24px] space-y-3" role="status" aria-label="Loading Partner Studio telemetry">
           <div className="rk-skeleton h-36 w-full" />
           <div className="rk-skeleton h-24 w-full" />
           <div className="rk-skeleton h-24 w-full" />
-        </div>
+        </Card>
       ) : !partner ? (
         /* ---------------------------------------------------------------
            Locked fallback. Partner Studio is invite-only: the owner grants
            the code in Admin Studio and only that login email gets in, so this
            screen never offers a self-serve "check access" door.
            --------------------------------------------------------------- */
-        <m.section variants={BENTO_ITEM} className="rk-surface p-5 sm:p-6 rounded-[24px] space-y-4">
+        <Card as={m.section} variants={BENTO_ITEM} className="!p-5 sm:!p-6 rounded-[24px] space-y-4">
           <div className="flex items-start gap-3">
             <span className="w-11 h-11 rounded-[14px] rk-pill-gold flex items-center justify-center shrink-0">
               <ShieldCheck size={18} />
@@ -328,25 +327,25 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
               Contact owner <ArrowUpRight size={12} />
             </a>
           </div>
-        </m.section>
+        </Card>
       ) : (
         <>
           {/* 1. Partner Toolkit — identity, link, coupon, share kit */}
           <m.section variants={BENTO_ITEM}>
             <TiltSpotlightCard
               maxTilt={2.5}
-              spotlightColor="rgba(230, 190, 115, 0.18)"
+              spotlightColor="rgba(245, 158, 11, 0.18)"
               className="rk-foil-slab p-5 sm:p-6 relative overflow-hidden"
               style={{
                 background:
-                  'radial-gradient(ellipse 80% 60% at 88% 8%, rgba(230,190,115,0.20) 0%, transparent 56%), radial-gradient(ellipse 65% 55% at 8% 92%, rgba(59,123,255,0.16) 0%, transparent 56%), linear-gradient(150deg, #090E1C 0%, #101D3A 55%, #070A12 100%)',
-                color: '#FAF8F4',
+                  'radial-gradient(ellipse 80% 60% at 88% 8%, rgba(245,158,11,0.20) 0%, transparent 56%), radial-gradient(ellipse 65% 55% at 8% 92%, rgba(245,158,11,0.10) 0%, transparent 56%), linear-gradient(150deg, #090E1A 0%, #1B2438 55%, #090E1A 100%)',
+                color: '#F8FAFC',
               }}
             >
               <div className="relative z-10 space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="space-y-1 min-w-0">
-                    <span className="inline-flex items-center gap-1.5 rk-kicker text-[#FAEAAC]">
+                    <span className="inline-flex items-center gap-1.5 rk-kicker text-[#FBBF24]">
                       <UltraRankEmblem size={13} isDark /> PARTNER TOOLKIT
                     </span>
                     <h1 className="font-display text-xl sm:text-2xl font-extrabold text-white truncate">
@@ -361,8 +360,8 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
                     <span
                       className="px-3 py-1.5 rounded-full rk-micro font-mono-num uppercase inline-flex items-center gap-1.5"
                       style={{
-                        background: 'linear-gradient(135deg, #FFF0C2 0%, #E6BE73 100%)',
-                        color: '#07090F',
+                        background: 'linear-gradient(135deg, #FDE68A 0%, #F59E0B 100%)',
+                        color: '#090E1A',
                       }}
                     >
                       <TrendingUp size={12} />
@@ -387,14 +386,14 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
                 {/* Tracking Link + Coupon Code Copy Row */}
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
                   <div className="sm:col-span-8 rounded-2xl bg-black/35 border border-white/15 p-2.5 flex items-center gap-2 min-w-0">
-                    <Link2 size={14} className="text-[#FAEAAC] shrink-0 ml-1" aria-hidden="true" />
+                    <Link2 size={14} className="text-[#FBBF24] shrink-0 ml-1" aria-hidden="true" />
                     <span className="flex-1 min-w-0 font-mono-num text-xs text-[#E8EEF9] truncate">
                       {trackingLink}
                     </span>
                     <button
                       type="button"
                       onClick={() => { void copyValue(trackingLink, 'link', 'Partner tracking link copied!'); }}
-                      className="px-3 min-h-[44px] rounded-full text-xs font-extrabold bg-[#E6BE73] text-[#07090F] inline-flex items-center gap-1 shrink-0"
+                      className="px-3 min-h-[44px] rounded-full text-xs font-extrabold bg-[#F59E0B] text-[#090E1A] inline-flex items-center gap-1 shrink-0"
                     >
                       {copiedKey === 'link' ? <Check size={12} /> : <Copy size={12} />}
                       <span>{copiedKey === 'link' ? 'Copied' : 'Copy Link'}</span>
@@ -404,13 +403,13 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
                   <button
                     type="button"
                     onClick={() => { void copyValue(partner.partner_code, 'code', `Coupon ${partner.partner_code} copied!`); }}
-                    className="sm:col-span-4 rounded-2xl bg-white/[0.07] hover:bg-white/[0.11] border border-[#E6BE73]/40 p-2.5 flex items-center justify-between gap-2 transition-colors"
+                    className="sm:col-span-4 rounded-2xl bg-white/[0.07] hover:bg-white/[0.11] border border-[#F59E0B]/40 p-2.5 flex items-center justify-between gap-2 transition-colors"
                   >
                     <div className="text-left min-w-0">
                       <span className="block rk-micro font-mono-num uppercase text-[#A8B6D2]">Coupon Code</span>
-                      <span className="font-mono-num text-sm font-black tracking-wider text-[#FAEAAC]">{partner.partner_code}</span>
+                      <span className="font-mono-num text-sm font-black tracking-wider text-[#FBBF24]">{partner.partner_code}</span>
                     </div>
-                    <span className="w-8 h-8 rounded-full bg-white/10 inline-flex items-center justify-center text-[#FAEAAC] shrink-0">
+                    <span className="w-8 h-8 rounded-full bg-white/10 inline-flex items-center justify-center text-[#FBBF24] shrink-0">
                       {copiedKey === 'code' ? <Check size={13} /> : <Copy size={13} />}
                     </span>
                   </button>
@@ -437,7 +436,7 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
                   <button
                     type="button"
                     onClick={() => { void copyValue(share.message, 'msg', 'Ready-made promo message copied!'); }}
-                    className="min-h-[44px] px-3.5 rounded-full text-xs font-extrabold bg-white/10 text-[#FAEAAC] border border-[#E6BE73]/35 inline-flex items-center gap-1.5"
+                    className="min-h-[44px] px-3.5 rounded-full text-xs font-extrabold bg-white/10 text-[#FBBF24] border border-[#F59E0B]/35 inline-flex items-center gap-1.5"
                   >
                     {copiedKey === 'msg' ? <Check size={13} /> : <Share2 size={13} />} Copy promo message
                   </button>
@@ -482,18 +481,19 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
           </m.section>
 
           {/* 3. Funnel — where students drop off */}
-          <m.section
+          <Card
+            as={m.section}
             variants={BENTO_ITEM}
-            className="rk-surface p-4 sm:p-5 rounded-[22px] space-y-4"
+            className="rounded-[22px] space-y-4"
             aria-label="Conversion funnel"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-display text-sm sm:text-base font-extrabold text-[var(--rk-ink)] inline-flex items-center gap-2">
                 <TrendingUp size={15} className="text-[var(--rk-accent)]" /> Your Funnel
               </h2>
-              <span className="rk-pill-gold px-2.5 py-1 rounded-full text-xs font-mono-num font-extrabold">
+              <Chip tone="warning" className="font-mono-num">
                 Opens → Signups → Pass · {funnel.openToPassPct}%
-              </span>
+              </Chip>
             </div>
 
             <div className="space-y-4">
@@ -523,11 +523,11 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
                 highlight
               />
             </div>
-          </m.section>
+          </Card>
 
           {/* 4. Money — pending, paid, revenue, plan mix, tier ladder */}
           <m.section variants={BENTO_ITEM} className="grid grid-cols-1 lg:grid-cols-12 gap-3" aria-label="Earnings breakdown">
-            <div className="lg:col-span-7 rk-surface p-4 sm:p-5 rounded-[22px] space-y-4">
+            <Card className="lg:col-span-7 rounded-[22px] space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-display text-sm sm:text-base font-extrabold text-[var(--rk-ink)] inline-flex items-center gap-2">
                   <IndianRupee size={15} className="text-[var(--rk-gold-ink)]" /> Earnings
@@ -580,7 +580,7 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
                       />
                       <div
                         className="h-full flex-1"
-                        style={{ background: 'linear-gradient(90deg, #E6BE73 0%, #F8E2A8 100%)' }}
+                        style={{ background: 'linear-gradient(90deg, #F59E0B 0%, #FBBF24 100%)' }}
                         aria-hidden="true"
                       />
                     </div>
@@ -595,7 +595,7 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
                       </div>
                       <div className="space-y-0.5">
                         <span className="inline-flex items-center gap-1 font-extrabold text-[var(--rk-ink)]">
-                          <span className="w-2 h-2 rounded-full bg-[#E6BE73]" aria-hidden="true" /> 1-Year Pass (₹249)
+                          <span className="w-2 h-2 rounded-full bg-[#F59E0B]" aria-hidden="true" /> 1-Year Pass (₹249)
                         </span>
                         <p className="text-[var(--rk-muted)]">
                           {sales249} sold · commission {formatInr(Number(stats.earned_249) || 0)}
@@ -605,9 +605,9 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
                   </>
                 )}
               </div>
-            </div>
+            </Card>
 
-            <div className="lg:col-span-5 rk-surface p-4 sm:p-5 rounded-[22px] space-y-3">
+            <Card className="lg:col-span-5 rounded-[22px] space-y-3">
               <h2 className="font-display text-sm sm:text-base font-extrabold text-[var(--rk-ink)] inline-flex items-center gap-2">
                 <Award size={15} className="text-[var(--rk-gold-ink)]" /> Tier Ladder
               </h2>
@@ -627,7 +627,7 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
                     animate={{ width: `${tierInfo.progressPct}%` }}
                     transition={ULTRA_SPRINGS.fluid}
                     className="h-full rounded-full"
-                    style={{ background: 'linear-gradient(90deg, #E6BE73 0%, #60A5FA 100%)' }}
+                    style={{ background: 'linear-gradient(90deg, #F59E0B 0%, #60A5FA 100%)' }}
                   />
                 </div>
                 <p className="text-xs text-[var(--rk-muted)]">
@@ -646,14 +646,15 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
                   <span>Sunday UPI settlement, minimum ₹{PARTNER_MIN_PAYOUT_INR}</span>
                 </li>
               </ul>
-            </div>
+            </Card>
           </m.section>
 
           {/* 5. Last 14 days activity */}
           {daily.length > 0 ? (
-            <m.section
+            <Card
+              as={m.section}
               variants={BENTO_ITEM}
-              className="rk-surface p-4 sm:p-5 rounded-[22px] space-y-3"
+              className="rounded-[22px] space-y-3"
               aria-label="Last 14 days activity"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -683,7 +684,7 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
                           style={{
                             height: `${heightPct}%`,
                             background: sales > 0
-                              ? 'linear-gradient(180deg, #E6BE73 0%, #C6933A 100%)'
+                              ? 'linear-gradient(180deg, #F59E0B 0%, #D97706 100%)'
                               : signups > 0
                                 ? 'linear-gradient(180deg, #60A5FA 0%, #2557F5 100%)'
                                 : 'var(--rk-surface-3)',
@@ -710,17 +711,17 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
                   <span className="w-2.5 h-2.5 rounded-[3px] bg-[#60A5FA]" aria-hidden="true" /> Signups
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-[3px] bg-[#E6BE73]" aria-hidden="true" /> Pass sold
+                  <span className="w-2.5 h-2.5 rounded-[3px] bg-[#F59E0B]" aria-hidden="true" /> Pass sold
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" /> Sale day
                 </span>
               </div>
-            </m.section>
+            </Card>
           ) : null}
 
           {/* 6. Pass sales ledger */}
-          <m.section variants={BENTO_ITEM} className="rk-surface p-4 sm:p-5 rounded-[22px] space-y-3" aria-label="Verified conversions">
+          <Card as={m.section} variants={BENTO_ITEM} className="rounded-[22px] space-y-3" aria-label="Verified conversions">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-display text-sm sm:text-base font-extrabold text-[var(--rk-ink)]">
                 Pass Sales ({conversions.length})
@@ -762,13 +763,9 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
                         </td>
                         <td className="py-2.5 px-3">
                           {c.payout_status === 'paid' ? (
-                            <span className="pill-mint px-2.5 py-0.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1">
-                              <CheckCircle2 size={10} /> Paid
-                            </span>
+                            <Chip tone="success" icon={CheckCircle2}>Paid</Chip>
                           ) : (
-                            <span className="rk-pill-gold px-2.5 py-0.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1">
-                              <Clock size={10} /> Pending
-                            </span>
+                            <Chip tone="warning" icon={Clock}>Pending</Chip>
                           )}
                         </td>
                         <td className="py-2.5 pl-3 text-right font-mono-num text-[var(--rk-muted)]">{fmtDate(c.created_at)}</td>
@@ -778,11 +775,11 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
                 </table>
               </div>
             )}
-          </m.section>
+          </Card>
 
           {/* 7. Recent signups (masked) */}
           {recentSignups.length > 0 ? (
-            <m.section variants={BENTO_ITEM} className="rk-surface p-4 sm:p-5 rounded-[22px] space-y-3" aria-label="Recent signups">
+            <Card as={m.section} variants={BENTO_ITEM} className="rounded-[22px] space-y-3" aria-label="Recent signups">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-display text-sm sm:text-base font-extrabold text-[var(--rk-ink)] inline-flex items-center gap-2">
                   <Users size={15} className="text-[var(--rk-accent)]" /> Latest Signups
@@ -808,12 +805,12 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
                   </div>
                 ))}
               </div>
-            </m.section>
+            </Card>
           ) : null}
 
           {/* 8. UPI payout settings + settlement history */}
           <m.section variants={BENTO_ITEM} className="grid grid-cols-1 lg:grid-cols-12 gap-4" aria-label="UPI payout settings and history">
-            <form onSubmit={handleSaveUpi} className="lg:col-span-5 rk-surface p-4 sm:p-5 rounded-[22px] space-y-3">
+            <Card as="form" onSubmit={handleSaveUpi} className="lg:col-span-5 rounded-[22px] space-y-3">
               <div className="space-y-0.5">
                 <h2 className="font-display text-sm sm:text-base font-extrabold text-[var(--rk-ink)]">UPI Payout Settings</h2>
                 <p className="text-xs text-[var(--rk-muted)]">
@@ -845,9 +842,9 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
                 <Info size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
                 UPI ID sirf payout ke liye use hoti hai. Isse aap koi aur field change nahi kar sakte.
               </p>
-            </form>
+            </Card>
 
-            <div className="lg:col-span-7 rk-surface p-4 sm:p-5 rounded-[22px] space-y-3">
+            <Card className="lg:col-span-7 rounded-[22px] space-y-3">
               <h2 className="font-display text-sm sm:text-base font-extrabold text-[var(--rk-ink)]">
                 Payout History ({payouts.length})
               </h2>
@@ -875,7 +872,7 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
                           <td className="py-2.5 pl-2">
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <code className="text-xs font-mono-num font-bold text-[var(--rk-ink)]">{p.utr_number}</code>
-                              <span className="pill-mint px-2 py-0.5 rounded-full text-xs font-extrabold">Paid</span>
+                              <Chip tone="success">Paid</Chip>
                             </div>
                           </td>
                         </tr>
@@ -884,11 +881,11 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
                   </table>
                 </div>
               )}
-            </div>
+            </Card>
           </m.section>
 
           {/* 9. Next steps */}
-          <m.section variants={BENTO_ITEM} className="rk-surface p-4 sm:p-5 rounded-[22px] space-y-2.5">
+          <Card as={m.section} variants={BENTO_ITEM} className="rounded-[22px] space-y-2.5">
             <h2 className="font-display text-sm sm:text-base font-extrabold text-[var(--rk-ink)] inline-flex items-center gap-2">
               <Sparkles size={15} className="text-[var(--rk-gold-ink)]" /> Grow Faster
             </h2>
@@ -907,7 +904,7 @@ export function PartnerStudioScreen({ onBack, showToast, partnerAccess = null, o
                 </div>
               ))}
             </div>
-          </m.section>
+          </Card>
         </>
       )}
     </m.main>

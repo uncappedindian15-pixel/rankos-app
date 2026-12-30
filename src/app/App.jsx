@@ -1093,7 +1093,7 @@ export default function App() {
     root.style.colorScheme = theme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute(
       'content',
-      theme === 'light' ? '#F4F6FA' : '#040508'
+      theme === 'light' ? '#F4F6FA' : '#090E1A'
     );
   }, [appState.theme]);
 
@@ -3158,8 +3158,8 @@ export default function App() {
         />
       ) : (
         /* AUTHENTICATED SHELL */
-        <div className={`min-h-screen flex flex-col ${!isAdminMode ? 'lg:pl-[96px]' : ''}`}>
-          {/* Desktop Floating Left OS Icon Rail */}
+        <div className={`min-h-screen flex flex-col ${!isAdminMode ? 'lg:pl-64' : ''}`}>
+          {/* Desktop Sidebar (w-64) */}
           {!isAdminMode && (
             <LeftRail
               navTabs={NAV_TABS}
@@ -3169,8 +3169,13 @@ export default function App() {
               mistakesCount={appState.mistakes.length}
               isDark={isDark}
               hasPass={hasActivePass}
+              passPending={Boolean(appState.user) && !subscriptionSettled}
               isPartner={isPartner}
               tUi={tUi}
+              userName={appState.user?.displayName || appState.user?.name || appState.user?.firstName}
+              userMeta={targetExam?.shortName || 'Aspiring Officer'}
+              avatarId={appState.avatarId}
+              onOpenProfile={() => selectPrimaryTab('insights')}
               onSelectTab={selectPrimaryTab}
               onOpenDrawer={() => setIsDrawerOpen(true)}
               onOpenTool={openPowerTool}
@@ -3209,6 +3214,8 @@ export default function App() {
             onOpenPass={() => { resetSubviewState(); setSpecialView('pass'); }}
             onOpenProfile={() => selectPrimaryTab('insights')}
             onOpenAvatarPicker={() => setShowAvatarPicker(true)}
+            onOpenNotifications={() => selectPrimaryTab('home')}
+            notificationCount={globalAnnouncement && globalAnnouncement.active && globalAnnouncement.id !== dismissedAnnouncementId ? 1 : 0}
             CharacterAvatarComponent={CharacterAvatar}
             canInstall={canShowInstallSheet}
             onInstallApp={handleInstallApp}
@@ -3219,7 +3226,7 @@ export default function App() {
           {/* Main Content Area — tighter top spacing brings the Student Dashboard card higher above the fold. */}
           <main
             data-scroll-container="active"
-            className="flex-1 w-full max-w-7xl mx-auto px-3.5 sm:px-6 pt-2.5 sm:pt-4 pb-32"
+            className="flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-6 pt-2.5 sm:pt-4 pb-32"
             style={{ paddingBottom: 'calc(8rem + env(safe-area-inset-bottom))' }}
           >
             {previewAsFreeStudent ? <div className="rk-inset rounded-2xl px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-2" role="status"><span className="text-xs font-extrabold">FREE STUDENT PREVIEW · content gates are active</span><button type="button" className="rk-btn-primary rounded-full px-4 min-h-[44px] text-xs font-extrabold" onClick={() => { setPreviewAsFreeStudent(false); setIsAdminMode(true); }}>Return to Admin</button></div> : null}
@@ -3757,7 +3764,7 @@ export default function App() {
                 style={{
                   willChange: 'transform',
                   backgroundColor: isDark ? '#090C14' : '#FFFFFF',
-                  borderColor: isDark ? 'rgba(230,190,115,0.28)' : 'rgba(11,18,33,0.12)',
+                  borderColor: 'var(--rk-border)',
                   boxShadow: '24px 0 60px -16px rgba(0, 0, 0, 0.55)'
                 }}
                 onClick={(e) => e.stopPropagation()}
@@ -3799,7 +3806,7 @@ export default function App() {
                           shape="rounded"
                           fallbackInitial={getUserInitials(appState.user.displayName || appState.user.photoInitial)}
                         />
-                        <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#E6BE73] border-2 border-[#07080D] flex items-center justify-center text-[#090A0D] shadow-sm">
+                        <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[var(--rk-action)] border-2 border-[var(--rk-bg-0)] flex items-center justify-center text-[var(--rk-action-text)] shadow-sm">
                           <Edit3 size={10} />
                         </span>
                       </div>
@@ -3839,7 +3846,7 @@ export default function App() {
                       className="h-full rounded-full"
                       style={{
                         width: `${Math.max(8, rankTier.progress)}%`,
-                        background: 'linear-gradient(90deg, #B88830, #E6BE73, #FFF2CC)'
+                        background: 'linear-gradient(90deg, var(--rk-action), var(--rk-gold-bright))'
                       }}
                     />
                   </div>
@@ -3985,7 +3992,7 @@ export default function App() {
                       onClick={() => { playTick(); toggleTheme(); }}
                       className="rk-btn-secondary min-h-[40px] py-1.5 px-1.5 rounded-full text-[12px] font-semibold flex items-center justify-center gap-1"
                     >
-                      {isDark ? <Sun size={13} className="text-[#E6BE73]" /> : <Moon size={13} className="text-[#2557F5]" />}
+                      {isDark ? <Sun size={13} className="text-[var(--rk-action)]" /> : <Moon size={13} className="text-[var(--rk-accent)]" />}
                       <span>{isDark ? 'Light' : 'Dark'}</span>
                     </button>
                     <button

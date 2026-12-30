@@ -28,6 +28,7 @@ import { getTestQuestionCount, getMarkingScheme } from '../../core/marking.js';
 import { localizeSubject, localizeChapter } from '../../core/chapterHindi.js';
 import { dbService } from '../../services/backend.js';
 import { ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM } from '../../ultra/motion.jsx';
+import { Card, Chip } from '../../design-system/index.jsx';
 import { playTick, playChime, playSoftTap } from '../../shared/sound.js';
 
 // Built-in bilingual starter bank used ONLY when an exam has zero published Chapter Blocks yet,
@@ -857,9 +858,7 @@ export function CustomTestBuilder({
           <span>Back</span>
         </m.button>
 
-        <span className="rk-pill-gold px-3 py-1.5 rounded-full rk-micro font-mono-num uppercase inline-flex items-center gap-1.5">
-          <SlidersHorizontal size={11} /> Self-Made Mock
-        </span>
+        <Chip tone="warning" icon={SlidersHorizontal} className="font-mono-num uppercase">Self-Made Mock</Chip>
       </m.div>
 
       {/* Editorial Obsidian Studio Header */}
@@ -867,20 +866,20 @@ export function CustomTestBuilder({
         variants={BENTO_ITEM}
         className="rounded-[26px] p-5 sm:p-6 border relative overflow-hidden"
         style={{
-          background: 'linear-gradient(145deg, #090E1C 0%, #131E3A 58%, #070B14 100%)',
-          borderColor: 'rgba(230, 190, 115, 0.38)',
-          color: '#FAF8F4',
+          background: 'linear-gradient(145deg, #090E1A 0%, #1B2438 58%, #090E1A 100%)',
+          borderColor: 'rgba(245, 158, 11, 0.38)',
+          color: '#F8FAFC',
           boxShadow: '0 22px 48px -18px rgba(5, 8, 18, 0.65)',
         }}
       >
         <div
           aria-hidden="true"
           className="absolute -top-16 -right-16 w-48 h-48 rounded-full pointer-events-none"
-          style={{ background: 'radial-gradient(circle, rgba(230,190,115,0.20) 0%, transparent 72%)' }}
+          style={{ background: 'radial-gradient(circle, rgba(245,158,11,0.20) 0%, transparent 72%)' }}
         />
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
-            <span className="inline-flex items-center gap-1.5 rk-micro font-mono-num uppercase text-[#FAEAAC]">
+            <span className="inline-flex items-center gap-1.5 rk-micro font-mono-num uppercase text-[#FBBF24]">
               <Layers size={12} /> Auto-Synced From Chapter-Wise Mocks
             </span>
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight">
@@ -896,14 +895,14 @@ export function CustomTestBuilder({
             className="rounded-[18px] px-4 py-3 border shrink-0 flex sm:flex-col items-center sm:items-end justify-between gap-2"
             style={{
               backgroundColor: 'rgba(255, 255, 255, 0.06)',
-              borderColor: 'rgba(230, 190, 115, 0.34)',
+              borderColor: 'rgba(245, 158, 11, 0.34)',
             }}
           >
             <div className="text-left sm:text-right">
               <p className="rk-micro font-mono-num uppercase text-[#9BA8C2]">
                 Your Paper
               </p>
-              <p className="font-mono-num text-xl sm:text-2xl font-black text-[#FAEAAC] leading-none mt-1">
+              <p className="font-mono-num text-xl sm:text-2xl font-black text-[#FBBF24] leading-none mt-1">
                 {totalSelectedQuestions} <span className="text-xs font-bold text-white/80">Qs</span>
               </p>
             </div>
@@ -915,7 +914,7 @@ export function CustomTestBuilder({
       </m.section>
 
       {/* Step 1: Select Exam */}
-      <m.section variants={BENTO_ITEM} className="rk-surface p-4 sm:p-5 space-y-3">
+      <Card as={m.section} variants={BENTO_ITEM} className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div>
             <p className="rk-kicker">Step 1 · Exam Pool</p>
@@ -947,10 +946,10 @@ export function CustomTestBuilder({
                   active
                     ? {
                         background: isDark
-                          ? 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)'
-                          : 'linear-gradient(135deg, #0D1424 0%, #1B2C52 100%)',
-                        borderColor: isDark ? '#E6BE73' : '#0D1424',
-                        color: isDark ? '#07090F' : '#FFFFFF',
+                          ? 'linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%)'
+                          : 'linear-gradient(135deg, #0D1526 0%, #1B2C52 100%)',
+                        borderColor: isDark ? '#F59E0B' : '#0D1526',
+                        color: isDark ? '#090E1A' : '#FFFFFF',
                       }
                     : {
                         backgroundColor: 'var(--rk-surface-2)',
@@ -973,8 +972,8 @@ export function CustomTestBuilder({
           <div
             className="rounded-[18px] p-3.5 sm:p-4 border space-y-2.5"
             style={{
-              backgroundColor: isDark ? 'rgba(230,190,115,0.08)' : 'rgba(13,20,36,0.04)',
-              borderColor: isDark ? 'rgba(230,190,115,0.28)' : 'rgba(13,20,36,0.12)',
+              backgroundColor: isDark ? 'rgba(245,158,11,0.08)' : 'rgba(13,20,36,0.04)',
+              borderColor: isDark ? 'rgba(245,158,11,0.28)' : 'rgba(13,20,36,0.12)',
             }}
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -1022,10 +1021,10 @@ export function CustomTestBuilder({
             )}
           </div>
         )}
-      </m.section>
+      </Card>
 
       {/* Step 2: Subject-Wise Question Allocator */}
-      <m.section variants={BENTO_ITEM} className="rk-surface p-4 sm:p-5 space-y-3.5">
+      <Card as={m.section} variants={BENTO_ITEM} className="space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="rk-kicker">Step 2 · Subject &amp; Questions</p>
@@ -1070,10 +1069,10 @@ export function CustomTestBuilder({
                 className="rounded-[18px] p-3.5 border transition-all"
                 style={{
                   backgroundColor: count > 0
-                    ? (isDark ? 'rgba(230,190,115,0.06)' : 'rgba(13,20,36,0.03)')
+                    ? (isDark ? 'rgba(245,158,11,0.06)' : 'rgba(13,20,36,0.03)')
                     : 'var(--rk-surface-2)',
                   borderColor: count > 0
-                    ? (isDark ? 'rgba(230,190,115,0.38)' : 'rgba(37,87,245,0.28)')
+                    ? (isDark ? 'rgba(245,158,11,0.38)' : 'rgba(37,87,245,0.28)')
                     : 'var(--rk-border)',
                 }}
               >
@@ -1083,9 +1082,7 @@ export function CustomTestBuilder({
                       <p className={`font-display text-sm font-extrabold text-[var(--rk-ink)] truncate ${contentLang === 'hi' ? 'font-hi' : ''}`}>
                         {subjectLabel}
                       </p>
-                      <span className="text-[var(--rk-type-xs)] font-mono-num font-bold px-2 py-0.5 rounded-full bg-[var(--rk-surface-1)] border border-[var(--rk-border)] text-[var(--rk-muted)]">
-                        {avail} Qs ready
-                      </span>
+                      <Chip tone="neutral" className="font-mono-num">{avail} Qs ready</Chip>
                       {subj.lockedCount > 0 && !hasPass && (
                         <button
                           type="button"
@@ -1218,10 +1215,10 @@ export function CustomTestBuilder({
             );
           })}
         </div>
-      </m.section>
+      </Card>
 
       {/* Step 3: Custom Timer & Rules */}
-      <m.section variants={BENTO_ITEM} className="rk-surface p-4 sm:p-5 space-y-4">
+      <Card as={m.section} variants={BENTO_ITEM} className="space-y-4">
         <div className="flex items-center justify-between gap-2">
           <div>
             <p className="rk-kicker">Step 3 · Timer &amp; Exam Rules</p>
@@ -1313,9 +1310,7 @@ export function CustomTestBuilder({
                 {mode === 'timed' ? 'Real exam clock' : 'Instant answers'}
               </p>
             </div>
-            <span className="rk-pill-accent px-2 py-0.5 rounded-full rk-micro font-mono-num uppercase">
-              {mode}
-            </span>
+            <Chip tone="info" className="font-mono-num uppercase">{mode}</Chip>
           </button>
 
           <button
@@ -1327,9 +1322,9 @@ export function CustomTestBuilder({
               <p className="text-[var(--rk-type-xs)] font-extrabold text-[var(--rk-ink)]">Shuffle Order</p>
               <p className="text-[var(--rk-type-xs)] text-[var(--rk-muted)]">Mix across chapters</p>
             </div>
-            <span className={`px-2 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold ${shuffleAll ? 'pill-mint' : 'rk-pill-neutral'}`}>
-              <Shuffle size={10} className="inline mr-0.5" />{shuffleAll ? 'ON' : 'OFF'}
-            </span>
+            <Chip tone={shuffleAll ? 'success' : 'neutral'} icon={Shuffle} className="font-mono-num">
+              {shuffleAll ? 'ON' : 'OFF'}
+            </Chip>
           </button>
 
           <button
@@ -1343,12 +1338,12 @@ export function CustomTestBuilder({
                 +{examMarking.positive} / {examMarking.negative > 0 ? `−${examMarking.negative}` : 'No neg'}
               </p>
             </div>
-            <span className="rk-pill-gold px-2 py-0.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold">
-              <ShieldCheck size={10} className="inline mr-0.5" />{useOfficialNegative ? 'EXAM' : 'SAFE'}
-            </span>
+            <Chip tone="warning" icon={ShieldCheck} className="font-mono-num">
+              {useOfficialNegative ? 'EXAM' : 'SAFE'}
+            </Chip>
           </button>
         </div>
-      </m.section>
+      </Card>
 
       {/* Primary Launch Button */}
       <m.div variants={BENTO_ITEM} className="pt-1">
@@ -1362,10 +1357,10 @@ export function CustomTestBuilder({
           className="w-full min-h-[56px] px-6 rounded-[20px] font-display text-sm sm:text-[15px] font-extrabold flex items-center justify-center gap-2.5 border transition-all disabled:opacity-45 disabled:cursor-not-allowed"
           style={{
             background: totalSelectedQuestions > 0
-              ? 'linear-gradient(135deg, #0D1424 0%, #19294E 55%, #0B1221 100%)'
+              ? 'linear-gradient(135deg, #0D1526 0%, #19294E 55%, #0B1221 100%)'
               : 'var(--rk-surface-2)',
-            borderColor: totalSelectedQuestions > 0 ? 'rgba(230, 190, 115, 0.55)' : 'var(--rk-border)',
-            color: totalSelectedQuestions > 0 ? '#FAEAAC' : 'var(--rk-muted)',
+            borderColor: totalSelectedQuestions > 0 ? 'rgba(245, 158, 11, 0.55)' : 'var(--rk-border)',
+            color: totalSelectedQuestions > 0 ? '#FBBF24' : 'var(--rk-muted)',
             boxShadow: totalSelectedQuestions > 0 ? '0 18px 36px -14px rgba(7, 11, 22, 0.55)' : 'none',
           }}
         >

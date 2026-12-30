@@ -242,26 +242,26 @@ export function UltraSpeedBlitzScreen({
             transition={ULTRA_SPRINGS.fluid}
             className="rounded-[32px] p-7 sm:p-10 text-center space-y-6 border relative overflow-hidden"
             style={{
-              backgroundColor: isDark ? '#080A10' : '#0F1E30',
-              borderColor: 'rgba(229,186,105,0.34)',
-              color: '#FAF6EE',
+              backgroundColor: isDark ? '#0D1526' : '#0F1E30',
+              borderColor: 'rgba(245,158,11,0.34)',
+              color: '#F8FAFC',
               boxShadow: 'var(--rk-elev-2)'
             }}
           >
             <img src="/art/nova-streak-ember.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none" />
             <div className="relative z-10 flex flex-col items-center space-y-4">
               <EclipseHalo size={88} isDark={true}>
-                <Zap size={34} className="text-[#E5BA69]" fill="currentColor" />
+                <Zap size={34} className="text-[#F59E0B]" fill="currentColor" />
               </EclipseHalo>
               <div>
-                <p className="rk-micro uppercase text-[#E5BA69]">
+                <p className="rk-micro uppercase text-[#F59E0B]">
                   60-Second Rapid Fire
                 </p>
                 <h1 className="font-display text-3xl font-extrabold text-white mt-1">
                   Speed Blitz Arena
                 </h1>
                 <p className="text-sm text-[#C6C0B4] max-w-md mx-auto mt-2">
-                  Chain consecutive correct answers for <strong className="text-[#E5BA69]">2×</strong> and <strong className="text-[#E5BA69]">3×</strong> XP multipliers. Pool loaded from {targetExam.name}.
+                  Chain consecutive correct answers for <strong className="text-[#F59E0B]">2×</strong> and <strong className="text-[#F59E0B]">3×</strong> XP multipliers. Pool loaded from {targetExam.name}.
                 </p>
               </div>
               <m.button
@@ -269,7 +269,7 @@ export function UltraSpeedBlitzScreen({
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={startBlitz}
-                className="min-h-[54px] px-9 rounded-full bg-[#E5BA69] text-[#090A0D] text-sm font-extrabold flex items-center gap-2 shadow-xl"
+                className="min-h-[54px] px-9 rounded-full bg-[#F59E0B] text-[#090E1A] text-sm font-extrabold flex items-center gap-2 shadow-xl"
               >
                 <Zap size={17} fill="currentColor" />
                 <span>Ignite 60s Blitz</span>
@@ -349,7 +349,7 @@ export function UltraSpeedBlitzScreen({
                     ? {
                         boxShadow:
                           multiplier === 3
-                            ? '0 0 28px -8px rgba(230,190,115,0.45)'
+                            ? '0 0 28px -8px rgba(245,158,11,0.45)'
                             : '0 0 24px -8px rgba(37,87,245,0.35)'
                       }
                     : undefined
@@ -568,9 +568,9 @@ export function UltraLeaderboardScreen({
         variants={BENTO_ITEM}
         className="rounded-[28px] p-5 sm:p-6 border relative overflow-hidden space-y-5"
         style={{
-          backgroundColor: isDark ? '#06080F' : '#0B1221',
-          borderColor: 'rgba(230,190,115,0.34)',
-          color: '#FAF6EE',
+          backgroundColor: isDark ? '#090E1A' : '#0B1221',
+          borderColor: 'rgba(245,158,11,0.34)',
+          color: '#F8FAFC',
           boxShadow: 'var(--rk-elev-2)'
         }}
       >
@@ -579,21 +579,21 @@ export function UltraLeaderboardScreen({
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'radial-gradient(460px 240px at 50% 8%, rgba(230,190,115,0.18), rgba(37,87,245,0.12) 55%, transparent 82%)'
+              'radial-gradient(460px 240px at 50% 8%, rgba(245,158,11,0.18), rgba(245,158,11,0.07) 55%, transparent 82%)'
           }}
         />
 
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="rk-micro uppercase text-[#E6BE73] flex items-center gap-1.5">
+            <p className="rk-micro uppercase text-[#F59E0B] flex items-center gap-1.5">
               <Crown size={13} />
               <span>RANKVOLT League · Resets {resetCountdown}</span>
             </p>
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">
               {isUnranked ? (
-                <>Your Standing: <span className="text-[#E6BE73] font-mono-num">Not ranked yet</span></>
+                <>Your Standing: <span className="text-[#F59E0B] font-mono-num">Not ranked yet</span></>
               ) : (
-                <>Your Standing: <span className="text-[#E6BE73] font-mono-num">#{myRank}</span></>
+                <>Your Standing: <span className="text-[#F59E0B] font-mono-num">#{myRank}</span></>
               )}
             </h1>
           </div>
@@ -608,14 +608,14 @@ export function UltraLeaderboardScreen({
                     type="button"
                     onClick={() => { playTick(); setBoardScope(sc); }}
                     className={`relative px-3.5 h-11 rounded-full text-xs font-bold transition-colors ${
-                      active ? 'text-[#06070B]' : 'text-white/75 hover:text-white'
+                      active ? 'text-[#090E1A]' : 'text-white/75 hover:text-white'
                     }`}
                   >
                     {active && (
                       <m.span
                         layoutId="ultraLeaderboardScopePill"
                         transition={ULTRA_SPRINGS.layout}
-                        className="absolute inset-0 rounded-full bg-[#E6BE73]"
+                        className="absolute inset-0 rounded-full bg-[#F59E0B]"
                       />
                     )}
                     <span className="relative z-10">{sc === 'weekly' ? 'Weekly' : 'All-Time'}</span>
@@ -649,9 +649,9 @@ export function UltraLeaderboardScreen({
               const isSecond = rankNum === 2;
               const pedestalStyle = isFirst
                 ? {
-                    background: 'linear-gradient(180deg, rgba(230,190,115,0.22) 0%, rgba(184,136,48,0.08) 100%)',
-                    borderColor: 'rgba(230,190,115,0.62)',
-                    boxShadow: '0 14px 36px -12px rgba(230,190,115,0.34)'
+                    background: 'linear-gradient(180deg, rgba(245,158,11,0.22) 0%, rgba(217,119,6,0.08) 100%)',
+                    borderColor: 'rgba(245,158,11,0.62)',
+                    boxShadow: '0 14px 36px -12px rgba(245,158,11,0.34)'
                   }
                 : isSecond
                 ? {
@@ -659,8 +659,8 @@ export function UltraLeaderboardScreen({
                     borderColor: 'rgba(203,213,225,0.34)'
                   }
                 : {
-                    background: 'linear-gradient(180deg, rgba(59,130,246,0.16) 0%, rgba(30,58,138,0.06) 100%)',
-                    borderColor: 'rgba(96,165,250,0.34)'
+                    background: 'linear-gradient(180deg, rgba(217,119,6,0.18) 0%, rgba(146,64,14,0.08) 100%)',
+                    borderColor: 'rgba(217,119,6,0.45)'
                   };
 
               return (
@@ -671,13 +671,13 @@ export function UltraLeaderboardScreen({
                   transition={{ delay: 0.06 * slot, ...ULTRA_SPRINGS.bounce }}
                   className={`rounded-[22px] p-3 sm:p-4 text-center border flex flex-col items-center justify-end gap-2 ${
                     isFirst ? 'min-h-[196px] pb-5' : isSecond ? 'min-h-[164px]' : 'min-h-[148px]'
-                  } ${p.isMe ? 'ring-2 ring-[#E6BE73]' : ''}`}
+                  } ${p.isMe ? 'ring-2 ring-[#F59E0B]' : ''}`}
                   style={pedestalStyle}
                 >
                   <span
                     className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono-num text-[var(--rk-type-xs)] font-extrabold ${
                       isFirst
-                        ? 'bg-[#E6BE73] text-[#06070B]'
+                        ? 'bg-[#F59E0B] text-[#090E1A]'
                         : isSecond
                         ? 'bg-slate-200/90 text-slate-900'
                         : 'bg-sky-400/25 text-sky-200 border border-sky-300/30'
@@ -701,7 +701,7 @@ export function UltraLeaderboardScreen({
                   </div>
                   <span
                     className={`font-mono-num text-xs sm:text-sm font-extrabold ${
-                      isFirst ? 'text-[#FAEAAC]' : 'text-white/90'
+                      isFirst ? 'text-[#FBBF24]' : 'text-white/90'
                     }`}
                   >
                     {p.xp.toLocaleString()} XP
@@ -717,21 +717,21 @@ export function UltraLeaderboardScreen({
           {aheadPlayer ? (
             <>
               <span className="text-white/85 font-medium min-w-0">
-                Need <strong className="font-mono-num text-[#FAEAAC]">{xpGapToAhead.toLocaleString()} XP</strong> to pass{' '}
+                Need <strong className="font-mono-num text-[#FBBF24]">{xpGapToAhead.toLocaleString()} XP</strong> to pass{' '}
                 <strong className="text-white">{aheadPlayer.name}</strong> (Rank #{myRank - 1})
               </span>
               <m.button
                 type="button"
                 whileTap={{ scale: 0.94 }}
                 onClick={() => { playTick(); onLaunchBlitz(); }}
-                className="px-3 py-1.5 rounded-full bg-[#E6BE73] text-[#06070B] text-[var(--rk-type-xs)] font-extrabold shrink-0"
+                className="px-3 py-1.5 rounded-full bg-[#F59E0B] text-[#090E1A] text-[var(--rk-type-xs)] font-extrabold shrink-0"
               >
                 Chase →
               </m.button>
             </>
           ) : (
             <span className="text-emerald-300 font-bold flex items-center gap-2">
-              <Trophy size={14} className="text-[#E6BE73] shrink-0" />
+              <Trophy size={14} className="text-[#F59E0B] shrink-0" />
               <span>{rows.length <= 1
                 ? 'You are the first on this board. Finish a mock to set the pace for others.'
                 : 'You lead #1! Keep your streak alive to defend the crown.'}</span>

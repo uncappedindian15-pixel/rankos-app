@@ -8,7 +8,7 @@ const rankVoltApplyTheme = (theme) => {
   root.style.colorScheme = theme;
   document.querySelector('meta[name="theme-color"]')?.setAttribute(
     'content',
-    theme === 'light' ? '#F4F6FA' : '#040508'
+    theme === 'light' ? '#F4F6FA' : '#090E1A'
   );
 };
 

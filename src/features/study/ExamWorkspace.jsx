@@ -33,6 +33,7 @@ import { getContentAccessContext } from '../../core/contentAccess.js';
 import { getFreeMockSummary, isFreeTest } from '../../core/testAccess.js';
 import { getEffectiveMarking, getTestQuestionCount } from '../../core/marking.js';
 import { AnimatedProgressRing, CatalogEmptyState, SculptedEmptyState } from '../../design-system/primitives.jsx';
+import { Card, Chip } from '../../design-system/index.jsx';
 import { RichMathText } from '../../shared/content.jsx';
 import { NoteBody } from './NoteBody.jsx';
 import { formatCount } from '../../shared/testUtils.js';
@@ -71,25 +72,9 @@ function attemptPct(attempt) {
 }
 
 function AccessPill({ free, hasPass }) {
-  if (free === true) {
-    return (
-      <span className="pill-mint inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full rk-micro font-mono-num uppercase shrink-0">
-        <Check size={10} aria-hidden="true" /> FREE
-      </span>
-    );
-  }
-  if (hasPass) {
-    return (
-      <span className="pill-mint inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full rk-micro font-mono-num uppercase shrink-0">
-        <Check size={10} aria-hidden="true" /> PASS
-      </span>
-    );
-  }
-  return (
-    <span className="rk-pill-gold inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full rk-micro font-mono-num uppercase shrink-0">
-      <Lock size={10} aria-hidden="true" /> PASS · LOCKED
-    </span>
-  );
+  if (free === true) return <Chip tone="success" icon={Check} className="shrink-0">FREE</Chip>;
+  if (hasPass) return <Chip tone="success" icon={Check} className="shrink-0">PASS</Chip>;
+  return <Chip tone="warning" icon={Lock} className="shrink-0">PASS · LOCKED</Chip>;
 }
 
 // ---------------------------------------------------------------------------
@@ -109,10 +94,10 @@ function TestCard({
   const chapterLabel = test.chapter ? localizeChapter(test.chapter, contentLang) : null;
 
   return (
-    <article
-      className={`rk-surface p-4 sm:p-5 space-y-3 transition-all ${
-        locked ? 'border-[var(--rk-gold-border)]' : 'hover:border-[var(--rk-accent-border)]'
-      }`}
+    <Card
+      as="article"
+      className="space-y-3 transition-all hover:border-[var(--rk-accent-border)]"
+      style={locked ? { borderColor: 'var(--rk-gold-border)' } : undefined}
     >
       <div className="flex items-start justify-between gap-2.5">
         <div className="flex-1 min-w-0">
@@ -137,17 +122,10 @@ function TestCard({
           {markingLabel(test)}
         </span>
         {tags.filter(Boolean).map((tag) => (
-          <span
-            key={tag}
-            className="px-2.5 py-1 rounded-full text-[var(--rk-type-xs)] font-bold bg-[var(--rk-surface-2)] text-[var(--rk-muted)] border border-[var(--rk-border)]"
-          >
-            {tag}
-          </span>
+          <Chip key={tag} tone="neutral">{tag}</Chip>
         ))}
         {locked ? (
-          <span className="px-2.5 py-1 rounded-full text-[var(--rk-type-xs)] font-bold bg-[var(--rk-surface-2)] text-[var(--rk-muted)] border border-[var(--rk-border)] inline-flex items-center gap-1">
-            <Lock size={10} aria-hidden="true" /> Locked · Pass required
-          </span>
+          <Chip tone="neutral" icon={Lock}>Locked · Pass required</Chip>
         ) : null}
         {best && pct !== null ? (
           <button
@@ -169,8 +147,8 @@ function TestCard({
             onClick={() => { playChime(); onStart?.(test, 'timed'); }}
             className="flex-1 min-h-[44px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 px-4 shadow-md"
             style={{
-              background: 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)',
-              color: '#07090F',
+              background: 'linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%)',
+              color: '#090E1A',
             }}
           >
             <Crown size={14} aria-hidden="true" />
@@ -201,7 +179,7 @@ function TestCard({
           </>
         )}
       </div>
-    </article>
+    </Card>
   );
 }
 
@@ -384,7 +362,7 @@ export function ExamWorkspace({
          ============================================================ */}
       <header
         className="rk-foil-slab p-5 sm:p-6 relative overflow-hidden"
-        style={{ backgroundColor: '#070B14', color: '#FAF8F4' }}
+        style={{ backgroundColor: '#090E1A', color: '#F8FAFC' }}
       >
         <img
           src="/art/platinum-summit-diorama.webp"
@@ -413,11 +391,11 @@ export function ExamWorkspace({
 
           <div className="flex-1 min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rk-micro font-mono-num uppercase text-[#FAEAAC]">
+              <span className="rk-micro font-mono-num uppercase text-[#FBBF24]">
                 {exam.category || 'OFFICER EXAM'} · {exam.pattern || 'CBT'}
               </span>
               {contentLang === 'hi' && (
-                <span className="px-2 py-0.5 rounded-full text-[var(--rk-type-xs)] font-hi font-extrabold bg-[#E6BE73]/20 text-[#FAEAAC] border border-[#E6BE73]/40">
+                <span className="px-2 py-0.5 rounded-full text-[var(--rk-type-xs)] font-hi font-extrabold bg-[#F59E0B]/20 text-[#FBBF24] border border-[#F59E0B]/40">
                   हिंदी Content Mode
                 </span>
               )}
@@ -458,10 +436,10 @@ export function ExamWorkspace({
           <div className="relative z-10 mt-4 pt-3.5 border-t border-white/10 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-[var(--rk-type-xs)] sm:text-xs text-[#C8D1E6]">
-                <strong className="text-[#FAEAAC]">Free for all:</strong>{' '}
+                <strong className="text-[#FBBF24]">Free for all:</strong>{' '}
                 {freeMockSummary.freeMocks} free full mock{freeMockSummary.freeMocks === 1 ? '' : 's'} · {freeMockSummary.freePyqs} free PYQ · {freeMockSummary.freeDrills} free chapter drill{freeMockSummary.freeDrills === 1 ? '' : 's'}
               </p>
-              <span className="text-[var(--rk-type-xs)] font-bold text-[#FAEAAC]">
+              <span className="text-[var(--rk-type-xs)] font-bold text-[#FBBF24]">
                 {freeMockSummary.remainingMocks + freeMockSummary.remainingPyqs + freeMockSummary.lockedDrills} paid row{(freeMockSummary.remainingMocks + freeMockSummary.remainingPyqs + freeMockSummary.lockedDrills) === 1 ? '' : 's'} with Pass
               </span>
             </div>
@@ -475,8 +453,8 @@ export function ExamWorkspace({
               onClick={() => { playChime(); onOpenPass(); }}
               className="min-h-[44px] px-3.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 shadow-md"
               style={{
-                background: 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)',
-                color: '#07090F',
+                background: 'linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%)',
+                color: '#090E1A',
               }}
             >
               <Crown size={12} /> Unlock with Pass · ₹{passSettings?.price3m || 99}
@@ -559,7 +537,7 @@ export function ExamWorkspace({
       {/* Coming-soon exam banner */}
       {isComingSoon ? (
         <section className="rk-surface p-6 text-center space-y-3">
-          <span className="rk-pill-gold px-3 py-1 rounded-full rk-micro uppercase inline-block">COMING SOON</span>
+          <Chip tone="warning">COMING SOON</Chip>
           <h2 className="font-display text-lg font-extrabold text-[var(--rk-ink)]">
             {exam.name} papers are in quality review
           </h2>
@@ -744,7 +722,7 @@ function BlocksPillar({
 
     return (
       <section className="space-y-4">
-        <div className="rk-surface p-4 sm:p-5 flex items-center gap-3">
+        <Card className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => { playTick(); setSelectedChapter(null); }}
@@ -764,10 +742,8 @@ function BlocksPillar({
               <p className="text-[var(--rk-type-xs)] font-medium text-[var(--rk-muted)] truncate">{chapterName}</p>
             )}
           </div>
-          <span className="rk-pill-accent px-3 py-1 rounded-full text-[var(--rk-type-xs)] font-mono-num font-bold shrink-0">
-            {chTests.length} Sets
-          </span>
-        </div>
+          <Chip tone="info" className="shrink-0 font-mono-num">{chTests.length} Sets</Chip>
+        </Card>
 
         <div className="space-y-3">
           {ladder.map((step) => {
@@ -785,9 +761,7 @@ function BlocksPillar({
                       No published set yet · {step.meta.level}
                     </p>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full text-[var(--rk-type-xs)] font-bold bg-[var(--rk-surface-1)] text-[var(--rk-muted)] border border-[var(--rk-border)]">
-                    Pending
-                  </span>
+                  <Chip tone="neutral">Pending</Chip>
                 </div>
               );
             }
@@ -807,11 +781,11 @@ function BlocksPillar({
             const qCount = getTestQuestionCount(step.test);
 
             return (
-              <article
+              <Card
+                as="article"
                 key={step.num}
-                className={`rk-surface p-4 sm:p-5 space-y-3 transition-all ${
-                  locked ? 'border-[var(--rk-gold-border)]' : 'hover:border-[var(--rk-accent-border)]'
-                }`}
+                className="space-y-3 transition-all hover:border-[var(--rk-accent-border)]"
+                style={locked ? { borderColor: 'var(--rk-gold-border)' } : undefined}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3 min-w-0">
@@ -860,8 +834,8 @@ function BlocksPillar({
                       onClick={() => { playChime(); onStartTest?.({ ...step.test, ...accessCtx }, 'practice'); }}
                       className="flex-1 min-h-[46px] rounded-full text-xs sm:text-[13px] font-extrabold inline-flex items-center justify-center gap-1.5 px-4 shadow-md"
                       style={{
-                        background: 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)',
-                        color: '#07090F',
+                        background: 'linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%)',
+                        color: '#090E1A',
                       }}
                     >
                       <Crown size={15} aria-hidden="true" />
@@ -888,7 +862,7 @@ function BlocksPillar({
                     </>
                   )}
                 </div>
-              </article>
+              </Card>
             );
           })}
         </div>
@@ -908,9 +882,9 @@ function BlocksPillar({
           <p className="text-xs sm:text-sm font-semibold text-[var(--rk-muted)] mt-0.5">Pick a chapter, take its 20-question mock, and see your score instantly.</p>
         </div>
         {!hasPass && (
-          <span className="rk-pill-gold px-3 py-1 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold">
+          <Chip tone="warning" className="font-mono-num">
             {freeDrillCount} free drill{freeDrillCount === 1 ? '' : 's'} · Pass for the rest
-          </span>
+          </Chip>
         )}
       </div>
 
@@ -1015,27 +989,15 @@ function BlocksPillar({
                       </span>
                     )}
                     <span className="flex flex-wrap items-center gap-1.5 mt-2">
-                      {chObj.priority && (
-                        <span className="px-2 py-0.5 rounded-full text-[var(--rk-type-xs)] font-extrabold bg-[var(--rk-surface-2)] text-[var(--rk-ink-2)] border border-[var(--rk-border)]">
-                          {chObj.priority}
-                        </span>
-                      )}
+                      {chObj.priority && <Chip tone="neutral">{chObj.priority}</Chip>}
                       {list.length === 0 ? (
-                        <span className="px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-extrabold rk-pill-neutral">
-                          No published sets
-                        </span>
+                        <Chip tone="neutral">No published sets</Chip>
                       ) : hasPass ? (
-                        <span className="px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-extrabold rk-pill-success">
-                          All {setsPerChapter} Sets Unlocked
-                        </span>
+                        <Chip tone="success">All {setsPerChapter} Sets Unlocked</Chip>
                       ) : hasFreeStarter ? (
-                        <span className="px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-extrabold rk-pill-success">
-                          {`${freeTests.length} free set${freeTests.length === 1 ? '' : 's'}`}
-                        </span>
+                        <Chip tone="success">{`${freeTests.length} free set${freeTests.length === 1 ? '' : 's'}`}</Chip>
                       ) : (
-                        <span className="px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-extrabold rk-pill-gold inline-flex items-center gap-1">
-                          <Lock size={9} /> Pass required
-                        </span>
+                        <Chip tone="warning" icon={Lock}>Pass required</Chip>
                       )}
                     </span>
                   </span>
@@ -1282,7 +1244,7 @@ function NotesPillar({
 
     return (
       <article className="space-y-4">
-        <div className="rk-foil-slab p-5 sm:p-6 flex flex-wrap items-center gap-3" style={{ backgroundColor: '#070B14', color: '#FAF8F4' }}>
+        <div className="rk-foil-slab p-5 sm:p-6 flex flex-wrap items-center gap-3" style={{ backgroundColor: '#090E1A', color: '#F8FAFC' }}>
           <button
             type="button"
             onClick={() => { playTick(); setActiveNoteId?.(null); }}
@@ -1293,7 +1255,7 @@ function NotesPillar({
           </button>
 
           <div className="flex-1 min-w-0">
-            <p className={`font-mono-num text-[#FAEAAC] ${readerLang === 'hi' ? 'rk-lang-hi text-[var(--rk-type-xs)]' : 'rk-micro uppercase'}`}>
+            <p className={`font-mono-num text-[#FBBF24] ${readerLang === 'hi' ? 'rk-lang-hi text-[var(--rk-type-xs)]' : 'rk-micro uppercase'}`}>
               {localizedSub || exam.name} · SHORT NOTES
             </p>
             <h2 className={`font-display text-lg sm:text-xl font-extrabold text-white break-words ${readerLang === 'hi' ? 'font-hi' : ''}`}>
@@ -1306,7 +1268,7 @@ function NotesPillar({
               type="button"
               onClick={() => { playTick(); setReaderLang((l) => (l === 'hi' ? 'en' : 'hi')); }}
               aria-label="Toggle note language"
-              className="h-11 min-w-[44px] px-3 rounded-full text-xs font-extrabold bg-white/10 text-[#FAEAAC] border border-[#E6BE73]/35 hover:bg-white/15"
+              className="h-11 min-w-[44px] px-3 rounded-full text-xs font-extrabold bg-white/10 text-[#FBBF24] border border-[#F59E0B]/35 hover:bg-white/15"
             >
               {readerLang === 'hi' ? 'EN' : 'हिंदी'}
             </button>
@@ -1323,7 +1285,7 @@ function NotesPillar({
               onClick={() => { playTick(); onToggleBookmark?.(activeNote.id); }}
               aria-label={bookmarked ? 'Remove bookmark' : 'Bookmark note'}
               className={`w-11 h-11 rounded-full flex items-center justify-center border ${
-                bookmarked ? 'bg-[#E6BE73] text-[#07090F] border-[#E6BE73]' : 'bg-white/10 text-white border-white/15'
+                bookmarked ? 'bg-[#F59E0B] text-[#090E1A] border-[#F59E0B]' : 'bg-white/10 text-white border-white/15'
               }`}
             >
               {bookmarked ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
@@ -1544,7 +1506,7 @@ function FlashcardsPillar({
 
     return (
       <section className="space-y-4 max-w-2xl mx-auto">
-        <div className="rk-surface p-4 flex items-center gap-3">
+        <Card className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => { playTick(); setActiveDeckId(null); setIndex(0); setFlipped(false); }}
@@ -1576,7 +1538,7 @@ function FlashcardsPillar({
           >
             <RotateCcw size={15} />
           </button>
-        </div>
+        </Card>
 
         {/* Luxury 3D Specular Flip Card */}
         {card ? (
@@ -1615,18 +1577,18 @@ function FlashcardsPillar({
                   transform: 'rotateY(180deg)',
                   backfaceVisibility: 'hidden',
                   WebkitBackfaceVisibility: 'hidden',
-                  backgroundColor: '#070B14',
-                  color: '#FAF8F4',
+                  backgroundColor: '#090E1A',
+                  color: '#F8FAFC',
                 }}
               >
-                <span className="px-3 py-1 rounded-full rk-micro font-mono-num uppercase bg-[#E6BE73]/20 text-[#FAEAAC] border border-[#E6BE73]/40">
+                <span className="px-3 py-1 rounded-full rk-micro font-mono-num uppercase bg-[#F59E0B]/20 text-[#FBBF24] border border-[#F59E0B]/40">
                   ANSWER &amp; MEMORY HOOK
                 </span>
                 <div className={`font-display text-lg sm:text-xl font-extrabold leading-relaxed text-white ${cardLang === 'hi' ? 'font-hi' : ''}`}>
                   <RichMathText text={cardText(card.back, cardLang)} />
                 </div>
                 {card.hint && (
-                  <p className={`text-xs font-semibold text-[#FAEAAC]/90 max-w-md ${cardLang === 'hi' ? 'font-hi' : ''}`}>
+                  <p className={`text-xs font-semibold text-[#FBBF24]/90 max-w-md ${cardLang === 'hi' ? 'font-hi' : ''}`}>
                     {cardText(card.hint, cardLang)}
                   </p>
                 )}

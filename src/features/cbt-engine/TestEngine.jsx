@@ -18,6 +18,7 @@ import {
   XCircle
 } from 'lucide-react';
 import { playChime, playSoftTap, playSuccess, playTick } from '../../shared/sound.js';
+import { Card, Chip } from '../../design-system/index.jsx';
 import { QuestionFigure, RichMathText, getBilingualText } from '../../shared/content.jsx';
 import { ENGLISH_ONLY_PAPER_NOTE } from '../../core/exams.js';
 import { extractQuestionSubject, getEffectiveMarking, formatCount } from '../../shared/testUtils';
@@ -756,26 +757,25 @@ export function TestEngineScreen({
           onTouchStart={handleCardTouchStart}
           onTouchEnd={handleCardTouchEnd}
         >
-          <m.div
+          <Card
+            as={m.div}
             key={currentIndex}
             initial={{ opacity: 0, x: slideDir * 22 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            className={`rv-question-card rk-surface p-4 sm:p-6 space-y-4 min-w-0 ${lang === 'hi' ? 'rk-lang-hi' : ''}`}
+            className={`rv-question-card !p-4 sm:!p-6 space-y-4 min-w-0 ${lang === 'hi' ? 'rk-lang-hi' : ''}`}
           >
             {/* Question Metadata Bar */}
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--rk-border)]">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="font-mono-num rk-caption font-bold px-2.5 py-1 rounded-rk-sm bg-[var(--rk-surface-2)] text-[var(--rk-ink)] border border-[var(--rk-border-strong)]">
-                  Q {currentIndex + 1} / {questions.length}
-                </span>
-                <span className={`rk-pill-accent rk-caption font-bold px-2.5 py-1 rounded-rk-sm ${lang === 'hi' ? 'font-hi' : ''}`}>
+                <Chip tone="neutral" className="font-mono-num">Q {currentIndex + 1} / {questions.length}</Chip>
+                <Chip tone="info" className={lang === 'hi' ? 'font-hi' : ''}>
                   {localizeSubject(currentSubject, lang)}
-                </span>
-                <span className="pill-mint font-mono-num rk-caption font-bold px-2 py-1 rounded-rk-sm">+{marksPositive}</span>
-                <span className={`${marksNegative > 0 ? 'pill-coral' : 'rk-pill-neutral'} font-mono-num rk-caption font-bold px-2 py-1 rounded-rk-sm`}>
+                </Chip>
+                <Chip tone="success" className="font-mono-num">+{marksPositive}</Chip>
+                <Chip tone={marksNegative > 0 ? 'danger' : 'neutral'} className="font-mono-num">
                   {marksNegative > 0 ? `-${marksNegative}` : '0'}
-                </span>
+                </Chip>
                 <QuestionTimePill
                   key={currentQ.id}
                   baseSec={questionTimes[currentQ.id] || 0}
@@ -891,7 +891,7 @@ export function TestEngineScreen({
               </div>
               <span className="font-mono-num font-bold">{attemptedCount}/{questions.length} Answered</span>
             </div>
-          </m.div>
+          </Card>
 
           {/* Instant Solution Cards (Practice Mode) */}
           {isPracticeAnswered && (
@@ -1041,7 +1041,8 @@ export function TestEngineScreen({
               onClick={() => { playTick(); setShowReport(false); }}
               className="absolute inset-0 w-full h-full cursor-default"
             />
-            <m.div
+            <Card
+              as={m.div}
               role="dialog"
               aria-modal="true"
               aria-label="Report question"
@@ -1049,7 +1050,7 @@ export function TestEngineScreen({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 8 }}
               transition={RK_SPRINGS.layout}
-              className="relative rk-surface w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain p-5 space-y-3.5"
+              className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain !p-5 space-y-3.5"
               tabIndex={0}
             >
               <div className="flex items-start justify-between gap-2">
@@ -1085,7 +1086,7 @@ export function TestEngineScreen({
                   {reportBusy ? 'Sending…' : 'Send report'}
                 </button>
               </div>
-            </m.div>
+            </Card>
           </m.div>
         )}
       </AnimatePresence>
@@ -1107,8 +1108,8 @@ export function TestEngineScreen({
             className="rv-cbt-brief w-full max-w-md max-h-[90dvh] rounded-rk-lg overflow-x-hidden overflow-y-auto overscroll-contain border"
             tabIndex={0}
             style={{
-              backgroundColor: isDark ? '#0B0E15' : '#FFFFFF',
-              borderColor: isDark ? 'rgba(230,190,115,0.34)' : 'rgba(11,18,33,0.14)',
+              backgroundColor: 'var(--rk-surface-1)',
+              borderColor: isDark ? 'rgba(245,158,11,0.34)' : 'rgba(11,18,33,0.14)',
               boxShadow: 'var(--rk-elev-2)'
             }}
           >
@@ -1116,15 +1117,15 @@ export function TestEngineScreen({
             <div
               className="relative p-5 sm:p-6 border-b overflow-hidden"
               style={{
-                backgroundColor: 'var(--rk-brief-head-bg, #05070D)',
-                borderColor: 'var(--rk-brief-head-border, rgba(230,190,115,0.22))'
+                backgroundColor: 'var(--rk-brief-head-bg, #090E1A)',
+                borderColor: 'var(--rk-brief-head-border, rgba(245,158,11,0.22))'
               }}
             >
               <div
                 aria-hidden="true"
                 className="absolute inset-0 pointer-events-none"
                 style={{
-                  background: 'var(--rk-brief-head-glow, radial-gradient(320px 180px at 88% 15%, rgba(230,190,115,0.18), rgba(37,87,245,0.12) 55%, transparent 80%))'
+                  background: 'var(--rk-brief-head-glow, radial-gradient(320px 180px at 88% 15%, rgba(245,158,11,0.18), rgba(245,158,11,0.07) 55%, transparent 80%))'
                 }}
               />
               <div className="relative z-10 flex items-start justify-between gap-3">
@@ -1176,9 +1177,9 @@ export function TestEngineScreen({
                   <p className="rk-micro uppercase text-[var(--rk-muted)]">Sections Included</p>
                   <div className="flex flex-wrap gap-1.5">
                     {subjectSections.map((sec) => (
-                      <span key={sec.name} className="rk-pill-accent px-2.5 py-1 rounded-full text-[var(--rk-type-xs)] font-bold">
+                      <Chip key={sec.name} tone="info">
                         {sec.name} <span className="font-mono-num opacity-80">({sec.indices.length})</span>
-                      </span>
+                      </Chip>
                     ))}
                   </div>
                 </div>
@@ -1336,9 +1337,9 @@ export function TestEngineScreen({
                 <p className="rk-micro uppercase text-[var(--rk-muted)]">Pre-Submit Check</p>
                 <h3 className="font-display text-xl font-extrabold text-[var(--rk-ink)] mt-0.5">Ready to Submit Test?</h3>
               </div>
-              <span className="rk-pill-gold px-2.5 py-1 rounded-full font-mono-num text-xs font-extrabold">
+              <Chip tone="warning" className="font-mono-num">
                 {Math.round((attemptedCount / Math.max(1, questions.length)) * 100)}% Filled
-              </span>
+              </Chip>
             </div>
 
             {/* Proportional Breakdown Bar */}

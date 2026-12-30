@@ -11,7 +11,7 @@ export function TiltSpotlightCard({
   children,
   className = '',
   maxTilt = 6,
-  spotlightColor = 'rgba(229, 186, 105, 0.16)',
+  spotlightColor = 'rgba(245, 158, 11, 0.16)',
   style
 }) {
   const ref = useRef(null);
@@ -111,12 +111,12 @@ export function RankosPrimeMetalCard({
     <div className="space-y-3.5">
       <TiltSpotlightCard
         maxTilt={6}
-        spotlightColor="rgba(250, 234, 172, 0.22)"
+        spotlightColor="rgba(251, 191, 36, 0.22)"
         className="rk-titanium-card p-3.5 sm:p-4 min-h-[150px] flex flex-col justify-between relative overflow-hidden"
         style={{
           background:
-            'radial-gradient(ellipse 80% 70% at 88% 12%, rgba(230, 190, 115, 0.20) 0%, transparent 56%), radial-gradient(ellipse 65% 60% at 8% 92%, rgba(59, 123, 255, 0.14) 0%, transparent 54%), linear-gradient(142deg, #0D1220 0%, #070A12 52%, #111829 100%)',
-          borderColor: 'rgba(230, 190, 115, 0.44)',
+            'radial-gradient(ellipse 80% 70% at 88% 12%, rgba(245, 158, 11, 0.20) 0%, transparent 56%), radial-gradient(ellipse 65% 60% at 8% 92%, rgba(245, 158, 11, 0.08) 0%, transparent 54%), linear-gradient(142deg, #0D1526 0%, #090E1A 52%, #111827 100%)',
+          borderColor: 'rgba(245, 158, 11, 0.44)',
         }}
       >
         {/* Subtle Architectural Guilloché Radar Etching (Zero Photo Clutter) */}
@@ -127,15 +127,15 @@ export function RankosPrimeMetalCard({
           className="absolute inset-0 w-full h-full pointer-events-none select-none opacity-[0.14]"
           preserveAspectRatio="xMaxYMid slice"
         >
-          <circle cx="305" cy="112" r="56" stroke="#E6BE73" strokeWidth="0.7" />
-          <circle cx="305" cy="112" r="96" stroke="#E6BE73" strokeWidth="0.6" strokeDasharray="3 5" />
+          <circle cx="305" cy="112" r="56" stroke="#F59E0B" strokeWidth="0.7" />
+          <circle cx="305" cy="112" r="96" stroke="#F59E0B" strokeWidth="0.6" strokeDasharray="3 5" />
           <circle cx="305" cy="112" r="138" stroke="#93C5FD" strokeWidth="0.5" />
-          <circle cx="305" cy="112" r="184" stroke="#E6BE73" strokeWidth="0.4" strokeDasharray="2 7" />
+          <circle cx="305" cy="112" r="184" stroke="#F59E0B" strokeWidth="0.4" strokeDasharray="2 7" />
           <line x1="0" y1="166" x2="360" y2="166" stroke="url(#rvCardRule)" strokeWidth="0.6" />
           <defs>
             <linearGradient id="rvCardRule" x1="0" y1="0" x2="360" y2="0" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="transparent" />
-              <stop offset="50%" stopColor="#E6BE73" />
+              <stop offset="50%" stopColor="#F59E0B" />
               <stop offset="100%" stopColor="transparent" />
             </linearGradient>
           </defs>
@@ -145,7 +145,7 @@ export function RankosPrimeMetalCard({
         <div
           aria-hidden="true"
           className="absolute top-0 left-8 right-8 h-[1px] pointer-events-none"
-          style={{ background: 'linear-gradient(90deg, transparent, rgba(250,234,172,0.55), transparent)' }}
+          style={{ background: 'linear-gradient(90deg, transparent, rgba(251,191,36,0.55), transparent)' }}
         />
 
         {/* Top Row: Engraved Gold Chip + Monogram Brand + Minimal Status Pill */}
@@ -156,7 +156,7 @@ export function RankosPrimeMetalCard({
               <defs>
                 <linearGradient id="rkGoldChip" x1="0" y1="0" x2="42" y2="32" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stopColor="#FFF6D6" />
-                  <stop offset="46%" stopColor="#E6BE73" />
+                  <stop offset="46%" stopColor="#F59E0B" />
                   <stop offset="100%" stopColor="#9A6D1E" />
                 </linearGradient>
               </defs>
@@ -166,7 +166,7 @@ export function RankosPrimeMetalCard({
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <UltraRankEmblem size={13} isDark />
-                <span className="rk-micro font-mono-num text-[#FAEAAC] truncate">
+                <span className="rk-micro font-mono-num text-[#FBBF24] truncate">
                   RANKVOLT PASS
                 </span>
               </div>
@@ -195,7 +195,7 @@ export function RankosPrimeMetalCard({
                 ? { backgroundColor: 'rgba(255,255,255,0.06)', borderColor: 'rgba(255,255,255,0.16)', color: '#9AA9C5' }
                 : hasPass
                   ? { backgroundColor: 'rgba(16,185,129,0.14)', borderColor: 'rgba(52,211,153,0.42)', color: '#A7F3D0' }
-                  : { backgroundColor: 'rgba(255,255,255,0.06)', borderColor: 'rgba(230,190,115,0.34)', color: '#FAEAAC' }
+                  : { backgroundColor: 'rgba(255,255,255,0.06)', borderColor: 'rgba(245,158,11,0.34)', color: '#FBBF24' }
             }
           >
             {!passSettled
@@ -211,7 +211,7 @@ export function RankosPrimeMetalCard({
         <div className="relative z-10 my-2.5 min-h-[62px] flex flex-col justify-center">
         {!passSettled ? (
           <div aria-hidden="true" className="space-y-2">
-            <div className="h-[17px] w-2/3 rounded-md motion-safe:animate-pulse" style={{ background: 'rgba(250,234,172,0.16)' }} />
+            <div className="h-[17px] w-2/3 rounded-md motion-safe:animate-pulse" style={{ background: 'rgba(251,191,36,0.16)' }} />
             <div className="h-[9px] w-2/5 rounded motion-safe:animate-pulse" style={{ background: 'rgba(255,255,255,0.12)' }} />
           </div>
         ) : hasPass ? (
@@ -230,7 +230,7 @@ export function RankosPrimeMetalCard({
           <div className="flex items-center justify-between gap-3">
             <div className="space-y-1 min-w-0">
               <p className="font-display text-[14px] font-bold text-white tracking-tight leading-tight">
-                All 5 exams, <span className="text-[#FAEAAC]">one key</span>
+                All 5 exams, <span className="text-[#FBBF24]">one key</span>
               </p>
               <p className="text-[var(--rk-type-xs)] font-medium text-[#A9B6CE]">
                 <span className="font-mono-num">₹{price3m}</span> / 3 months · <span className="font-mono-num">₹{price1y}</span> / year · no auto-pay
@@ -244,8 +244,8 @@ export function RankosPrimeMetalCard({
               onClick={() => { playChime(); onOpenPass ? onOpenPass() : onAction?.('pass'); }}
               className="min-h-[40px] px-3.5 rounded-full rk-micro inline-flex items-center gap-1.5 shrink-0 shadow-lg"
               style={{
-                background: 'linear-gradient(135deg, #FFF0C2 0%, #E6BE73 100%)',
-                color: '#07090F',
+                background: 'linear-gradient(135deg, #FDE68A 0%, #F59E0B 100%)',
+                color: '#090E1A',
               }}
             >
               <Crown size={12} />

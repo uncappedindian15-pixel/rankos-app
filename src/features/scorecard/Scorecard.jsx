@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { m, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Bookmark, BookmarkCheck, CheckCircle2, ChevronLeft, Download, LayoutGrid, List, RotateCcw, Smartphone, Target, XCircle } from 'lucide-react';
 import { AnimatedProgressRing } from '../../design-system/primitives.jsx';
+import { Card } from '../../design-system/index.jsx';
 import { playChime, playSoftTap, playTick } from '../../shared/sound.js';
 import { dbService, APP_CONFIG, isUuid } from '../../services/backend';
 import { isFreeTest } from '../../core/testAccess.js';
@@ -102,27 +103,27 @@ export function ScorecardScreen({ attempt = {}, test: testProp = null, isDark, c
 
       // Deep NOVA Obsidian background
       const bgGrad = ctx.createLinearGradient(0, 0, 1080, 620);
-      bgGrad.addColorStop(0, '#070910');
-      bgGrad.addColorStop(0.55, '#0F1422');
-      bgGrad.addColorStop(1, '#090D18');
+      bgGrad.addColorStop(0, '#090E1A');
+      bgGrad.addColorStop(0.55, '#0D1526');
+      bgGrad.addColorStop(1, '#090E1A');
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, 1080, 620);
 
-      // Ambient Champagne Gold + Sapphire Studio Halos
+      // Ambient Amber Gold Studio Halos
       const goldHalo = ctx.createRadialGradient(890, 140, 20, 890, 140, 340);
-      goldHalo.addColorStop(0, 'rgba(230, 190, 115, 0.22)');
-      goldHalo.addColorStop(1, 'rgba(230, 190, 115, 0)');
+      goldHalo.addColorStop(0, 'rgba(245, 158, 11, 0.22)');
+      goldHalo.addColorStop(1, 'rgba(245, 158, 11, 0)');
       ctx.fillStyle = goldHalo;
       ctx.fillRect(0, 0, 1080, 620);
 
-      const blueHalo = ctx.createRadialGradient(160, 520, 20, 160, 520, 320);
-      blueHalo.addColorStop(0, 'rgba(59, 123, 255, 0.14)');
-      blueHalo.addColorStop(1, 'rgba(59, 123, 255, 0)');
-      ctx.fillStyle = blueHalo;
+      const softHalo = ctx.createRadialGradient(160, 520, 20, 160, 520, 320);
+      softHalo.addColorStop(0, 'rgba(245, 158, 11, 0.10)');
+      softHalo.addColorStop(1, 'rgba(245, 158, 11, 0)');
+      ctx.fillStyle = softHalo;
       ctx.fillRect(0, 0, 1080, 620);
 
       // Brushed Metallic Gold Outer Frame
-      ctx.strokeStyle = 'rgba(230, 190, 115, 0.36)';
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.36)';
       ctx.lineWidth = 2;
       ctx.strokeRect(24, 24, 1032, 572);
 
@@ -132,34 +133,34 @@ export function ScorecardScreen({ attempt = {}, test: testProp = null, isDark, c
       ctx.lineTo(58, 56);
       ctx.lineTo(98, 56);
       ctx.closePath();
-      ctx.strokeStyle = '#E6BE73';
+      ctx.strokeStyle = '#F59E0B';
       ctx.lineWidth = 2.6;
       ctx.stroke();
 
-      ctx.fillStyle = '#E6BE73';
+      ctx.fillStyle = '#F59E0B';
       ctx.font = 'bold 20px sans-serif';
       ctx.fillText('RankVolt  •  PERFORMANCE TROPHY', 114, 82);
 
       // Top-Right Percentile Pill
       const estBand = scorePct >= 90 ? 'TOP 1% PACE' : scorePct >= 80 ? 'TOP 5% ZONE' : scorePct >= 68 ? 'TOP 15% PACE' : `${scorePct}% SCORE`;
-      ctx.fillStyle = 'rgba(230, 190, 115, 0.12)';
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.12)';
       ctx.fillRect(838, 52, 184, 38);
-      ctx.strokeStyle = 'rgba(230, 190, 115, 0.34)';
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.34)';
       ctx.lineWidth = 1.5;
       ctx.strokeRect(838, 52, 184, 38);
-      ctx.fillStyle = '#FAF8F4';
+      ctx.fillStyle = '#F8FAFC';
       ctx.font = 'bold 16px sans-serif';
       ctx.fillText(estBand, 864, 77);
 
       // Test Title
-      ctx.fillStyle = '#FAF8F4';
+      ctx.fillStyle = '#F8FAFC';
       ctx.font = 'bold 38px sans-serif';
       ctx.fillText((attempt.testTitle || 'Mock Test').slice(0, 42), 58, 152);
 
       // 4 Sculpted Crystal Telemetry Cards
       const cards = [
-        { label: 'FINAL SCORE', val: `${score} / ${maxScore}`, accent: '#FAF8F4' },
-        { label: 'PERCENTAGE', val: `${scorePct}%`, accent: '#E6BE73' },
+        { label: 'FINAL SCORE', val: `${score} / ${maxScore}`, accent: '#F8FAFC' },
+        { label: 'PERCENTAGE', val: `${scorePct}%`, accent: '#F59E0B' },
         { label: 'ACCURACY', val: `${accuracy}%`, accent: '#34D399' },
         { label: 'AVG SPEED', val: `${avgTimeSec}s / Q`, accent: '#60A5FA' }
       ];
@@ -195,7 +196,7 @@ export function ScorecardScreen({ attempt = {}, test: testProp = null, isDark, c
       ctx.font = 'bold 21px sans-serif';
       ctx.fillText(`Correct: ${correct}    •    Wrong: ${wrong}    •    Skipped: ${skipped}`, 58, 476);
 
-      ctx.fillStyle = '#E6BE73';
+      ctx.fillStyle = '#F59E0B';
       ctx.font = 'bold 18px sans-serif';
       ctx.fillText(`Practice free CBT Mocks & PYQs at ${window.location.host}`, 58, 548);
 
@@ -223,29 +224,29 @@ export function ScorecardScreen({ attempt = {}, test: testProp = null, isDark, c
       const scoreValue = `${score} / ${maxScore}`;
 
       const background = ctx.createLinearGradient(0, 0, 1080, 1920);
-      background.addColorStop(0, '#070910');
-      background.addColorStop(0.48, '#0F1422');
-      background.addColorStop(1, '#06080F');
+      background.addColorStop(0, '#090E1A');
+      background.addColorStop(0.48, '#0D1526');
+      background.addColorStop(1, '#090E1A');
       ctx.fillStyle = background;
       ctx.fillRect(0, 0, 1080, 1920);
       const goldHalo = ctx.createRadialGradient(840, 300, 20, 840, 300, 560);
-      goldHalo.addColorStop(0, 'rgba(230, 190, 115,0.22)');
-      goldHalo.addColorStop(1, 'rgba(230, 190, 115,0)');
+      goldHalo.addColorStop(0, 'rgba(245, 158, 11,0.22)');
+      goldHalo.addColorStop(1, 'rgba(245, 158, 11,0)');
       ctx.fillStyle = goldHalo;
       ctx.fillRect(0, 0, 1080, 1920);
-      const sapphireHalo = ctx.createRadialGradient(170, 1500, 30, 170, 1500, 520);
-      sapphireHalo.addColorStop(0, 'rgba(59, 123, 255,0.18)');
-      sapphireHalo.addColorStop(1, 'rgba(59, 123, 255,0)');
-      ctx.fillStyle = sapphireHalo;
+      const softHalo = ctx.createRadialGradient(170, 1500, 30, 170, 1500, 520);
+      softHalo.addColorStop(0, 'rgba(245, 158, 11,0.12)');
+      softHalo.addColorStop(1, 'rgba(245, 158, 11,0)');
+      ctx.fillStyle = softHalo;
       ctx.fillRect(0, 0, 1080, 1920);
 
-      ctx.strokeStyle = 'rgba(230, 190, 115,0.36)';
+      ctx.strokeStyle = 'rgba(245, 158, 11,0.36)';
       ctx.lineWidth = 3;
       ctx.strokeRect(30, 30, 1020, 1860);
-      ctx.fillStyle = '#E6BE73';
+      ctx.fillStyle = '#F59E0B';
       ctx.font = 'bold 24px sans-serif';
       ctx.fillText('RankVolt  •  PERFORMANCE TROPHY', 72, 112);
-      ctx.fillStyle = '#FAF8F4';
+      ctx.fillStyle = '#F8FAFC';
       ctx.font = 'bold 56px sans-serif';
       ctx.fillText(examName.slice(0, 24), 72, 255);
       ctx.fillStyle = '#C3CBE0';
@@ -254,12 +255,12 @@ export function ScorecardScreen({ attempt = {}, test: testProp = null, isDark, c
 
       ctx.fillStyle = 'rgba(255,255,255,0.055)';
       ctx.fillRect(72, 410, 936, 410);
-      ctx.strokeStyle = 'rgba(230, 190, 115,0.28)';
+      ctx.strokeStyle = 'rgba(245, 158, 11,0.28)';
       ctx.strokeRect(72, 410, 936, 410);
-      ctx.fillStyle = '#E6BE73';
+      ctx.fillStyle = '#F59E0B';
       ctx.font = 'bold 26px sans-serif';
       ctx.fillText('SCORE', 120, 485);
-      ctx.fillStyle = '#FAF8F4';
+      ctx.fillStyle = '#F8FAFC';
       ctx.font = 'bold 92px sans-serif';
       ctx.fillText(`${scorePct}%`, 120, 610);
       ctx.fillStyle = '#C5D2E8';
@@ -285,7 +286,7 @@ export function ScorecardScreen({ attempt = {}, test: testProp = null, isDark, c
         ctx.fillStyle = '#9BA3B5';
         ctx.font = 'bold 21px sans-serif';
         ctx.fillText(label, x + 28, y + 48);
-        ctx.fillStyle = index === 0 ? '#34D399' : '#FAF8F4';
+        ctx.fillStyle = index === 0 ? '#34D399' : '#F8FAFC';
         ctx.font = 'bold 38px sans-serif';
         ctx.fillText(value, x + 28, y + 112);
       });
@@ -303,7 +304,7 @@ export function ScorecardScreen({ attempt = {}, test: testProp = null, isDark, c
       ctx.fillStyle = '#D1D7E3';
       ctx.font = 'bold 26px sans-serif';
       ctx.fillText(`${correct || 0} correct  •  ${wrong || 0} wrong  •  ${skipped || 0} skipped`, barX, 1490);
-      ctx.fillStyle = '#E6BE73';
+      ctx.fillStyle = '#F59E0B';
       ctx.font = 'bold 23px sans-serif';
       ctx.fillText('Share your climb with your study circle', 72, 1665);
       ctx.fillStyle = '#C3CBE0';
@@ -623,7 +624,7 @@ export function ScorecardScreen({ attempt = {}, test: testProp = null, isDark, c
           aria-hidden="true"
           className="absolute inset-0 pointer-events-none"
           style={{
-            background: 'linear-gradient(100deg, rgba(12,18,15,0.96) 0%, rgba(12,18,15,0.78) 58%, rgba(12,18,15,0.4) 100%)'
+            background: 'linear-gradient(100deg, rgba(9,14,26,0.96) 0%, rgba(9,14,26,0.78) 58%, rgba(9,14,26,0.4) 100%)'
           }}
         />
         <div className="relative z-10 flex flex-wrap items-start justify-between gap-3">
@@ -669,19 +670,20 @@ export function ScorecardScreen({ attempt = {}, test: testProp = null, isDark, c
                   / {maxScore}
                 </span>
               </div>
-              <p className="text-xs font-semibold text-[#FAF8F4]">{percentileLabel}</p>
+              <p className="text-xs font-semibold text-[#F8FAFC]">{percentileLabel}</p>
             </div>
           </div>
 
           <div className="sm:col-span-5 grid grid-cols-2 gap-3">
-            <div className="rounded-rk-md bg-white/[0.06] border border-white/10 p-3.5">
-              <p className="rk-caption text-white/60">Accuracy</p>
-              <p className="font-mono-num text-2xl font-extrabold text-white mt-0.5">{accuracy}%</p>
-            </div>
-            <div className="rounded-rk-md bg-white/[0.06] border border-white/10 p-3.5">
-              <p className="rk-caption text-white/60">Avg time / Q</p>
-              <p className="font-mono-num text-2xl font-extrabold text-white mt-0.5">{avgTimeSec}s</p>
-            </div>
+            {[
+              { label: 'Accuracy', value: `${accuracy}%` },
+              { label: 'Avg time / Q', value: `${avgTimeSec}s` },
+            ].map((tile) => (
+              <div key={tile.label} className="rounded-rk-md bg-white/[0.06] border border-white/10 p-3.5">
+                <p className="rk-caption text-white/60">{tile.label}</p>
+                <p className="font-mono-num text-2xl font-extrabold text-white mt-0.5">{tile.value}</p>
+              </div>
+            ))}
           </div>
         </div>
 
@@ -732,7 +734,7 @@ export function ScorecardScreen({ attempt = {}, test: testProp = null, isDark, c
             className="space-y-5"
           >
             {/* Compact Scannable Correct / Wrong / Skipped Bar */}
-            <section className="rk-surface p-4 sm:p-5 space-y-3.5">
+            <Card as="section" className="space-y-3.5">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-display text-[16px] font-bold">Attempt Breakdown</h2>
                 <span className="font-mono-num rk-caption text-[var(--rk-muted)]">{formatCount(totalQs, 'Question')}</span>
@@ -752,23 +754,21 @@ export function ScorecardScreen({ attempt = {}, test: testProp = null, isDark, c
               </div>
 
               <div className="grid grid-cols-3 gap-2.5">
-                <div className="pill-mint rounded-rk-sm px-3 py-2.5 flex items-center justify-between">
-                  <span className="rk-caption font-bold">Correct</span>
-                  <span className="font-mono-num rk-body font-bold">{correct}</span>
-                </div>
-                <div className="pill-coral rounded-rk-sm px-3 py-2.5 flex items-center justify-between">
-                  <span className="rk-caption font-bold">Wrong</span>
-                  <span className="font-mono-num rk-body font-bold">{wrong}</span>
-                </div>
-                <div className="rk-pill-neutral rounded-rk-sm px-3 py-2.5 flex items-center justify-between">
-                  <span className="rk-caption font-bold">Skipped</span>
-                  <span className="font-mono-num rk-body font-bold">{skipped}</span>
-                </div>
+                {[
+                  { cls: 'pill-mint', label: 'Correct', value: correct },
+                  { cls: 'pill-coral', label: 'Wrong', value: wrong },
+                  { cls: 'rk-pill-neutral', label: 'Skipped', value: skipped },
+                ].map((row) => (
+                  <div key={row.label} className={`${row.cls} rounded-rk-sm px-3 py-2.5 flex items-center justify-between`}>
+                    <span className="rk-caption font-bold">{row.label}</span>
+                    <span className="font-mono-num rk-body font-bold">{row.value}</span>
+                  </div>
+                ))}
               </div>
-            </section>
+            </Card>
 
             {/* You vs Average vs Topper + Cutoff Benchmark (Phase 3) */}
-            <section className="rk-surface p-4 sm:p-5 space-y-3.5" aria-label="You versus average and topper">
+            <Card as="section" aria-label="You versus average and topper" className="space-y-3.5">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <h2 className="font-display text-[16px] font-bold">You vs Average vs Topper</h2>
                 {attempt?.isFirstAttempt ? (
@@ -778,21 +778,17 @@ export function ScorecardScreen({ attempt = {}, test: testProp = null, isDark, c
                 )}
               </div>
               <div className="grid grid-cols-3 gap-2.5">
-                <div className="rk-surface-sunken p-3 space-y-1 text-center">
-                  <p className="rk-caption font-bold" style={{ color: 'var(--rk-accent)' }}>YOU</p>
-                  <p className="font-mono-num text-xl font-extrabold">{score}</p>
-                  <p className="rk-caption text-[var(--rk-muted)]">{fmtDuration(myTimeSec)}</p>
-                </div>
-                <div className="rk-surface-sunken p-3 space-y-1 text-center">
-                  <p className="rk-caption font-bold text-[var(--rk-text-2)]">AVERAGE</p>
-                  <p className="font-mono-num text-xl font-extrabold">{rankStats?.avgScore ?? '—'}</p>
-                  <p className="rk-caption text-[var(--rk-muted)]">{rankStats ? fmtDuration(rankStats.avgTimeSec) : '—'}</p>
-                </div>
-                <div className="rk-surface-sunken p-3 space-y-1 text-center">
-                  <p className="rk-caption font-bold text-[var(--rk-gold-ink, var(--rk-accent))]">TOPPER</p>
-                  <p className="font-mono-num text-xl font-extrabold">{rankStats?.topScore ?? '—'}</p>
-                  <p className="rk-caption text-[var(--rk-muted)]">{rankStats ? fmtDuration(rankStats.topTimeSec) : '—'}</p>
-                </div>
+                {[
+                  { label: 'YOU', labelStyle: { color: 'var(--rk-accent)' }, score: score, time: fmtDuration(myTimeSec) },
+                  { label: 'AVERAGE', labelStyle: { color: 'var(--rk-ink-2)' }, score: rankStats?.avgScore ?? '—', time: rankStats ? fmtDuration(rankStats.avgTimeSec) : '—' },
+                  { label: 'TOPPER', labelStyle: { color: 'var(--rk-gold-ink)' }, score: rankStats?.topScore ?? '—', time: rankStats ? fmtDuration(rankStats.topTimeSec) : '—' },
+                ].map((col) => (
+                  <div key={col.label} className="rk-surface-sunken p-3 space-y-1 text-center">
+                    <p className="rk-caption font-bold" style={col.labelStyle}>{col.label}</p>
+                    <p className="font-mono-num text-xl font-extrabold">{col.score}</p>
+                    <p className="rk-caption text-[var(--rk-muted)]">{col.time}</p>
+                  </div>
+                ))}
               </div>
               {rankStats && rankStats.totalFirstAttempts > 0 ? (
                 <p className="rk-caption text-[var(--rk-muted)]">
@@ -819,10 +815,10 @@ export function ScorecardScreen({ attempt = {}, test: testProp = null, isDark, c
                   </div>
                 </div>
               )}
-            </section>
+            </Card>
 
             {/* Time-vs-Accuracy Buckets (Phase 3) */}
-            <section className="rk-surface p-4 sm:p-5 space-y-3.5" aria-label="Time versus accuracy buckets">
+            <Card as="section" aria-label="Time versus accuracy buckets" className="space-y-3.5">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-display text-[16px] font-bold">Time vs Accuracy</h2>
                 <span className="rk-caption text-[var(--rk-muted)]">Overtime &gt; {overtimeSec}s/Q</span>
@@ -839,11 +835,11 @@ export function ScorecardScreen({ attempt = {}, test: testProp = null, isDark, c
               {bucketCounts.skipped > 0 ? (
                 <p className="rk-caption text-[var(--rk-muted)]">{bucketCounts.skipped} skipped — unattempted questions hide marks you already know.</p>
               ) : null}
-            </section>
+            </Card>
 
             {/* Strong / Weak Radar → 1-tap into 20-Q Blocks (Phase 3) */}
             {radarRows.some((r) => r.attempted > 0) && (
-              <section className="rk-surface p-4 sm:p-5 space-y-3" aria-label="Strong and weak chapters">
+              <Card as="section" aria-label="Strong and weak chapters" className="space-y-3">
                 <h2 className="font-display text-[16px] font-bold">Strong / Weak Radar</h2>
                 <div className="space-y-2.5">
                   {radarRows.filter((r) => r.attempted > 0).slice(0, 6).map((r, ri) => (
@@ -867,12 +863,12 @@ export function ScorecardScreen({ attempt = {}, test: testProp = null, isDark, c
                     </div>
                   ))}
                 </div>
-              </section>
+              </Card>
             )}
 
             {/* Subject-wise Breakdown (when multi-subject paper) */}
             {subjectBreakdown.length > 1 && (
-              <section className="rk-surface p-4 sm:p-5 space-y-4">
+              <Card as="section" className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="font-display text-[16px] font-bold">Subject Breakdown</h2>
@@ -931,7 +927,7 @@ export function ScorecardScreen({ attempt = {}, test: testProp = null, isDark, c
                     );
                   })}
                 </div>
-              </section>
+              </Card>
             )}
 
             {/* Fast Scannable Question-by-Question Review & One-Tap Mistake Vault */}

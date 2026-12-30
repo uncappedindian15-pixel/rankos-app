@@ -3,11 +3,12 @@ import { m, AnimatePresence, useReducedMotionConfig, useDragControls } from 'fra
 import {
   Home, BookOpen, RefreshCw, BarChart3, Menu, Search, Sun, Moon,
   Download, ChevronDown, X, ShieldCheck, Check, WifiOff, ExternalLink,
-  Volume2, VolumeX, SlidersHorizontal, Trophy, Layers, Flame, Sparkles, Play, Crown,
+  Volume2, VolumeX, SlidersHorizontal, Trophy, Layers, Flame, Sparkles, Play, Crown, Bell, ChevronRight,
   Smartphone, FileText, Share, Gift, Briefcase
 } from 'lucide-react';
 import { EXAMS } from '../core/exams.js';
 import { CHARACTER_AVATARS, CharacterAvatar, resolveCharacterAvatarId } from '../design-system/avatarBadges.jsx';
+import { SidebarNavItem } from '../design-system/index.jsx';
 import { ULTRA_SPRINGS, UltraRankEmblem, RankVoltLogo } from '../ultra/motion.jsx';
 import {
   UltraAvatarShowcaseModal,
@@ -44,9 +45,9 @@ export function BrowserEnvBanner({ env, isDark = false }) {
       role="status"
       className="px-4 py-2 text-xs font-bold flex items-center justify-between gap-2 border-b"
       style={{
-        backgroundColor: isDark ? 'rgba(230,190,115,0.14)' : '#FFF7E6',
-        borderColor: isDark ? 'rgba(230,190,115,0.34)' : 'rgba(184,136,48,0.28)',
-        color: isDark ? '#FAEAAC' : '#7A540E',
+        backgroundColor: 'var(--rk-gold-soft)',
+        borderColor: 'var(--rk-gold-border)',
+        color: 'var(--rk-gold-ink)',
       }}
     >
       <span className="flex items-center gap-2 min-w-0">
@@ -81,7 +82,7 @@ export function NetworkStatus() {
     <div
       role="status"
       aria-live="polite"
-      className="sticky top-0 z-50 px-4 py-1.5 text-center text-xs font-extrabold flex items-center justify-center gap-2 bg-[#0B1221] text-[#FAEAAC] border-b border-[#E6BE73]/30"
+      className="sticky top-0 z-50 px-4 py-1.5 text-center text-xs font-extrabold flex items-center justify-center gap-2 bg-[var(--rk-hero-dark-bg)] text-[var(--rk-hero-dark-ink)] border-b border-[var(--rk-hero-dark-border)]"
     >
       <WifiOff size={13} />
       <span>Offline mode — cached papers &amp; notes still work. Sync resumes automatically.</span>
@@ -133,7 +134,7 @@ export function UpdateReadyPill({ visible, buildStamp }) {
 }
 
 // =========================================================================
-// 1. VISIONOS LIQUID GLASS FLOATING LEFT OS RAIL (Desktop lg+)
+// 1. DESKTOP SIDEBAR (w-64, Desktop lg+)
 // =========================================================================
 export function LeftRail({
   navTabs,
@@ -146,6 +147,10 @@ export function LeftRail({
   passPending = false,
   isPartner = false,
   tUi,
+  userName,
+  userMeta,
+  avatarId,
+  onOpenProfile,
   onSelectTab,
   onOpenDrawer,
   onOpenTool,
@@ -162,132 +167,121 @@ export function LeftRail({
   return (
     <aside
       aria-label="Primary navigation"
-      className="hidden lg:flex fixed left-4 top-1/2 -translate-y-1/2 z-30 flex-col items-center py-3 px-2 rounded-[26px] rk-os-rail gap-1.5"
+      className="hidden lg:flex fixed inset-y-0 left-0 z-40 w-64 flex-col px-3 py-4 rk-os-rail rk-shell-sidebar overflow-y-auto"
     >
       <m.button
         type="button"
-        whileHover={{ scale: 1.06 }}
-        whileTap={{ scale: 0.92 }}
+        whileTap={{ scale: 0.97 }}
         onClick={() => { playTick(); onSelectTab('home'); }}
-        className="w-11 h-11 rounded-[14px] flex items-center justify-center mb-1 border overflow-hidden"
-        style={{
-          background: 'linear-gradient(145deg, #16233F 0%, #07090F 100%)',
-          borderColor: isDark ? 'rgba(230,190,115,0.42)' : 'rgba(15,23,42,0.18)',
-          boxShadow: 'var(--rk-elev-1)',
-        }}
+        className="flex items-center gap-3 px-2 pb-2 text-left shrink-0"
         title="RankVolt Command Center"
       >
-        <RankVoltLogo size={42} className="rounded-[12px]" alt="RankVolt" />
+        <span
+          className="w-10 h-10 rounded-[12px] overflow-hidden flex items-center justify-center shrink-0"
+          style={{
+            background: 'linear-gradient(145deg, #16233F 0%, #090E1A 100%)',
+            border: '1px solid var(--rk-border-strong)',
+            boxShadow: 'var(--rk-elev-1)',
+          }}
+        >
+          <RankVoltLogo size={38} className="rounded-[10px]" alt="RankVolt" />
+        </span>
+        <span className="min-w-0">
+          <span className="block font-display text-[15px] font-extrabold tracking-[0.08em] leading-none text-[var(--rk-ink)]">RANKVOLT</span>
+          <span className="block text-xs font-bold text-[var(--rk-muted)] mt-1 truncate">Officer CBT Command</span>
+        </span>
       </m.button>
 
-      <div className="w-7 h-px bg-[var(--rk-border-strong)] my-0.5" />
-
-      {tabs.map((t) => {
-        const Icon = t.icon;
-        const active = !specialView && (
-          (t.id === 'practice' && (activeTab === 'practice' || Boolean(selectedExamId))) ||
-          (t.id !== 'practice' && !selectedExamId && activeTab === t.id)
-        );
-        return (
-          <m.button
-            key={t.id}
-            type="button"
-            whileTap={{ scale: 0.92 }}
-            onClick={() => { playTick(); onSelectTab(t.id); }}
-            aria-current={active ? 'page' : undefined}
-            title={t.label}
-            className="relative w-12 h-12 rounded-[16px] flex flex-col items-center justify-center gap-0.5 transition-colors"
-            style={{
-              color: active ? (isDark ? '#07090F' : '#FFFFFF') : 'var(--rk-muted)',
-            }}
-          >
-            {active && (
-              <m.span
-                layoutId="rkOsRailIndicator"
-                transition={ULTRA_SPRINGS.snappy}
-                className="absolute inset-0 rounded-[16px]"
-                style={{
-                  background: isDark
-                    ? 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)'
-                    : 'linear-gradient(135deg, #0B1221 0%, #1B2C52 100%)',
-                  boxShadow: isDark
-                    ? '0 8px 20px -6px rgba(230,190,115,0.55)'
-                    : '0 8px 20px -6px rgba(11,18,33,0.45)',
-                }}
-              />
-            )}
-            <Icon size={17} strokeWidth={active ? 2.4 : 2} className="relative z-10" />
-            <span className="relative z-10 text-[var(--rk-type-xs)] font-bold tracking-tight">{t.label}</span>
-            {t.id === 'revise' && mistakesCount > 0 && !active && (
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[var(--rk-accent)]" />
-            )}
-          </m.button>
-        );
-      })}
+      <nav aria-label="Primary" className="mt-5 flex flex-col gap-1">
+        {tabs.map((t) => {
+          const active = !specialView && (
+            (t.id === 'practice' && (activeTab === 'practice' || Boolean(selectedExamId))) ||
+            (t.id !== 'practice' && !selectedExamId && activeTab === t.id)
+          );
+          return (
+            <SidebarNavItem
+              key={t.id}
+              active={active}
+              icon={t.icon}
+              label={t.label}
+              badge={t.id === 'revise' && mistakesCount > 0 ? mistakesCount : null}
+              title={t.label}
+              onClick={() => { playTick(); onSelectTab(t.id); }}
+            />
+          );
+        })}
+      </nav>
 
       {onOpenTool && (
         <>
-          <div className="w-7 h-px bg-[var(--rk-border-strong)] my-0.5" />
-          {quickTools.map((tool) => {
-            const Icon = tool.icon;
-            const active = specialView === tool.id;
-            return (
-              <m.button
+          <p className="rk-micro text-[var(--rk-muted)] px-3 mt-6 mb-2">Tools</p>
+          <div className="flex flex-col gap-1">
+            {quickTools.map((tool) => (
+              <SidebarNavItem
                 key={tool.id}
-                type="button"
-                whileHover={{ scale: 1.06 }}
-                whileTap={{ scale: 0.92 }}
-                onClick={() => { playTick(); onOpenTool(tool.id); }}
+                active={specialView === tool.id}
+                icon={tool.icon}
+                label={tool.label}
                 title={tool.label}
-                aria-label={tool.label}
-                className={`w-11 h-11 rounded-[14px] flex items-center justify-center border transition-colors ${
-                  active
-                    ? 'rk-pill-gold border-[var(--rk-gold-border)]'
-                    : 'border-transparent text-[var(--rk-muted)] hover:text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'
-                }`}
-              >
-                <Icon size={16} />
-              </m.button>
-            );
-          })}
+                onClick={() => { playTick(); onOpenTool(tool.id); }}
+              />
+            ))}
+          </div>
           {!hasPass && !passPending && onOpenPass && (
             <m.button
               type="button"
-              whileHover={{ scale: 1.08 }}
-              whileTap={{ scale: 0.92 }}
+              whileTap={{ scale: 0.97 }}
               onClick={() => { playChime(); onOpenPass(); }}
               title="Unlock RankVolt Pass"
               aria-label="Unlock RankVolt Pass"
-              className="w-11 h-11 rounded-[14px] flex items-center justify-center shadow-md"
+              className="w-full h-11 mt-3 px-3 rounded-[var(--rk-r-sm)] flex items-center gap-3 text-[13px] font-extrabold shadow-md"
               style={{
-                background: 'linear-gradient(135deg, #F8E2A8 0%, #E6BE73 55%, #C6933A 100%)',
-                color: '#07090F',
+                background: 'linear-gradient(135deg, #FBBF24 0%, #F59E0B 55%, #D97706 100%)',
+                color: '#090E1A',
               }}
             >
-              <Crown size={16} />
+              <Crown size={18} aria-hidden="true" />
+              <span className="flex-1 text-left truncate">Unlock Pass</span>
             </m.button>
           )}
         </>
       )}
 
-      <div className="w-7 h-px bg-[var(--rk-border-strong)] my-0.5" />
+      <div className="flex-1" />
 
-      <m.button
-        type="button"
-        whileTap={{ scale: 0.92 }}
-        onClick={() => { playTick(); onOpenDrawer?.(); }}
-        aria-label="Open side menu"
+      <SidebarNavItem
+        icon={Menu}
+        label="All tools & menu"
         title="All tools & menu"
-        className="w-11 h-11 rounded-[15px] flex items-center justify-center text-[var(--rk-muted)] hover:text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)] transition-colors"
-      >
-        <Menu size={18} />
-      </m.button>
+        aria-label="Open side menu"
+        onClick={() => { playTick(); onOpenDrawer?.(); }}
+      />
+
+      {(userName || avatarId || onOpenProfile) && (
+        <m.button
+          type="button"
+          whileTap={{ scale: 0.98 }}
+          onClick={() => { playTick(); onOpenProfile?.(); }}
+          className="mt-3 w-full flex items-center gap-3 rounded-[var(--rk-r-md)] border border-[var(--rk-border)] bg-[var(--rk-surface-2)] p-2.5 text-left transition-colors hover:border-[var(--rk-border-strong)]"
+        >
+          <CharacterAvatar
+            avatarId={resolveCharacterAvatarId(avatarId)}
+            name={userName || 'Aspirant'}
+            size={38}
+          />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[13px] font-extrabold text-[var(--rk-ink)] leading-tight">{userName || 'Aspirant'}</span>
+            <span className="block truncate text-xs font-semibold text-[var(--rk-muted)] leading-tight mt-0.5">{userMeta || 'View profile'}</span>
+          </span>
+          <ChevronRight size={16} className="text-[var(--rk-muted)] shrink-0" aria-hidden="true" />
+        </m.button>
+      )}
     </aside>
   );
 }
 
 // =========================================================================
-// 2. FLOATING LIQUID GLASS TOP HUD BAR
+// 2. TOP BAR (h-14, max-w-6xl)
 // =========================================================================
 export function TopBar({
   appState,
@@ -309,6 +303,8 @@ export function TopBar({
   onOpenProfile,
   onOpenPass,
   onOpenAvatarPicker,
+  onOpenNotifications,
+  notificationCount = 0,
   canInstall = false,
   onInstallApp,
   soundMuted,
@@ -345,11 +341,11 @@ export function TopBar({
     <header
       className="sticky top-0 z-30 backdrop-blur-md border-b transition-colors"
       style={{
-        backgroundColor: isDark ? 'rgba(6, 8, 14, 0.86)' : 'rgba(244, 246, 250, 0.86)',
-        borderColor: isDark ? 'rgba(230, 190, 115, 0.14)' : 'rgba(11, 18, 33, 0.08)',
+        backgroundColor: 'var(--rk-glass-bg)',
+        borderColor: 'var(--rk-border)',
       }}
     >
-      <div className="max-w-7xl mx-auto px-3 sm:px-5 h-[60px] flex items-center justify-between gap-2">
+      <div className="w-full max-w-6xl mx-auto px-3.5 sm:px-6 h-14 flex items-center justify-between gap-2">
         {/* Left cluster: Drawer + Brand + Target Exam Switcher */}
         <div className="flex items-center gap-2 min-w-0">
           <m.button
@@ -357,7 +353,7 @@ export function TopBar({
             whileTap={{ scale: 0.92 }}
             onClick={() => { playTick(); onOpenDrawer?.(); }}
             aria-label="Open navigation menu"
-            className="w-11 h-11 rounded-[14px] rk-btn-secondary flex items-center justify-center shrink-0"
+            className="lg:hidden w-11 h-11 rounded-[14px] rk-btn-secondary flex items-center justify-center shrink-0"
           >
             <Menu size={18} />
           </m.button>
@@ -369,16 +365,16 @@ export function TopBar({
             aria-label="Active exam. Tap to change."
             className="min-h-[44px] max-w-[140px] sm:max-w-none pl-2 pr-2 sm:pl-1.5 rounded-full border flex items-center gap-1.5 sm:gap-2 min-w-0 transition-all"
             style={{
-              backgroundColor: isDark ? 'rgba(17, 21, 31, 0.92)' : '#FFFFFF',
-              borderColor: isDark ? 'rgba(230,190,115,0.32)' : 'rgba(11,18,33,0.12)',
+              backgroundColor: 'var(--rk-surface-1)',
+              borderColor: 'var(--rk-border-strong)',
               boxShadow: 'var(--rk-elev-1)',
             }}
           >
             <span
               className="w-7 h-7 rounded-[8px] hidden sm:flex items-center justify-center shrink-0 overflow-hidden"
               style={{
-                background: 'linear-gradient(135deg, #16233F 0%, #07090F 100%)',
-                border: `1px solid ${isDark ? 'rgba(230,190,115,0.45)' : 'rgba(15,23,42,0.18)'}`,
+                background: 'linear-gradient(135deg, #16233F 0%, #090E1A 100%)',
+                border: '1px solid var(--rk-border-strong)',
               }}
             >
               <RankVoltLogo size={26} className="rounded-[6px]" alt="RankVolt" />
@@ -408,9 +404,9 @@ export function TopBar({
               aria-label={`RankVolt Pass active, ${passBadge.headerLabel}`}
               className="hidden sm:inline-flex min-h-[44px] items-center gap-1 px-2.5 rounded-full border rk-micro font-mono-num uppercase shrink-0"
               style={{
-                backgroundColor: isDark ? 'rgba(16,185,129,0.16)' : 'rgba(12,148,104,0.10)',
-                borderColor: isDark ? 'rgba(52,211,153,0.42)' : 'rgba(12,148,104,0.32)',
-                color: isDark ? '#A7F3D0' : '#0C7A52',
+                backgroundColor: 'var(--rk-success-soft)',
+                borderColor: 'var(--rk-success-border)',
+                color: 'var(--rk-success-ink)',
               }}
             >
               <ShieldCheck size={12} aria-hidden="true" />
@@ -441,10 +437,29 @@ export function TopBar({
               onClick={() => { playTick(); onOpenSearch(); }}
               aria-label="Search exams, chapters and tools"
               title="Quick search (Ctrl+K)"
-              className="h-11 min-w-[44px] px-2.5 sm:px-3 rounded-full rk-btn-secondary flex items-center justify-center gap-1.5 text-xs font-bold"
+              className="h-11 min-w-[44px] max-w-[44px] sm:max-w-[230px] lg:max-w-md flex-1 px-2.5 sm:px-3.5 rounded-full rk-btn-secondary flex items-center justify-center sm:justify-start gap-2 text-xs font-bold"
             >
-              <Search size={14} />
-              <span className="hidden lg:inline text-[var(--rk-type-xs)] text-[var(--rk-muted)]">⌘K</span>
+              <Search size={14} className="shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline flex-1 min-w-0 truncate text-left text-[13px] font-semibold text-[var(--rk-muted)]">Search exams, chapters, tools…</span>
+              <kbd className="hidden lg:inline-flex items-center h-6 px-1.5 rounded-[var(--rk-r-xs)] border border-[var(--rk-border)] bg-[var(--rk-surface-2)] text-[var(--rk-type-xs)] font-bold text-[var(--rk-muted)] shrink-0">⌘K</kbd>
+            </m.button>
+          )}
+
+          {onOpenNotifications && (
+            <m.button
+              type="button"
+              whileTap={{ scale: 0.92 }}
+              onClick={() => { playTick(); onOpenNotifications(); }}
+              aria-label={notificationCount > 0 ? `Notifications, ${notificationCount} unread` : 'Notifications'}
+              title="Notifications"
+              className="relative w-11 h-11 rounded-full rk-btn-secondary flex items-center justify-center shrink-0"
+            >
+              <Bell size={15} aria-hidden="true" />
+              {notificationCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-[var(--rk-action)] text-[var(--rk-action-text)] text-[12px] font-extrabold inline-flex items-center justify-center border border-[var(--rk-bg-0)]">
+                  {notificationCount > 99 ? '99+' : notificationCount}
+                </span>
+              )}
             </m.button>
           )}
 
@@ -481,7 +496,7 @@ export function TopBar({
             aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
             className="w-11 h-11 rounded-full rk-btn-secondary flex items-center justify-center"
           >
-            {isDark ? <Sun size={15} className="text-[#E6BE73]" /> : <Moon size={15} className="text-[#2557F5]" />}
+            {isDark ? <Sun size={15} className="text-[var(--rk-action)]" aria-hidden="true" /> : <Moon size={15} className="text-[var(--rk-accent)]" aria-hidden="true" />}
           </m.button>
 
           {canInstall && onInstallApp && (
@@ -535,7 +550,7 @@ export function TopBar({
 }
 
 // =========================================================================
-// 3. FLOATING 5-SLOT LIQUID GLASS MOBILE DOCK (Center Elevated Orb!)
+// 3. MOBILE BOTTOM NAVIGATION (safe-area bar + Center Elevated Orb)
 // =========================================================================
 export function MobileDock({
   navTabs,
@@ -571,20 +586,17 @@ export function MobileDock({
         whileTap={{ scale: 0.88 }}
         onClick={() => { playTick(); onSelectTab(t.id); }}
         aria-current={active ? 'page' : undefined}
-        className="relative flex-1 min-w-0 min-h-[50px] rounded-[18px] flex flex-col items-center justify-center gap-0.5 transition-colors"
+        className="relative flex-1 min-w-0 min-h-[54px] pt-1 pb-2.5 rounded-[18px] flex flex-col items-center justify-center gap-0.5 transition-colors"
         style={{
-          color: active ? (isDark ? '#E6BE73' : '#2557F5') : 'var(--rk-muted)',
+          color: active ? 'var(--rk-accent)' : 'var(--rk-muted)',
         }}
       >
         {active && (
           <m.span
-            layoutId="rkDockActiveBeam"
+            layoutId="rkDockActiveDot"
             transition={ULTRA_SPRINGS.snappy}
-            className="absolute top-0.5 w-7 h-[3px] rounded-full"
-            style={{
-              backgroundColor: isDark ? '#E6BE73' : '#2557F5',
-              boxShadow: isDark ? '0 0 10px rgba(230,190,115,0.8)' : '0 0 10px rgba(37,87,245,0.65)',
-            }}
+            className="absolute bottom-1 left-1/2 w-1.5 h-1.5 rounded-full bg-[var(--rk-action)]"
+            style={{ marginLeft: -3 }}
           />
         )}
         <m.span animate={{ y: active ? -1.5 : 0 }} transition={ULTRA_SPRINGS.tap} className="relative">
@@ -601,10 +613,10 @@ export function MobileDock({
   return (
     <nav
       aria-label="Bottom navigation"
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-30 px-3 pt-1 pointer-events-none"
-      style={{ paddingBottom: 'max(10px, env(safe-area-inset-bottom))' }}
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-30 pb-safe pointer-events-none border-t border-[var(--rk-border)] bg-[var(--rk-glass-bg)] backdrop-blur-xl"
+      style={{ paddingBottom: 'max(6px, env(safe-area-inset-bottom))' }}
     >
-      <div className="max-w-md mx-auto rk-glass-dock rounded-[26px] px-2 py-1.5 flex items-center justify-between gap-1 pointer-events-auto relative">
+      <div className="max-w-md mx-auto px-2 py-1.5 flex items-center justify-between gap-1 pointer-events-auto relative">
         {leftTabs.map(renderSlot)}
 
         {/* Center Elevated Orb: Non-Pass → Luxury Gold PASS Crown Orb | Pass Holder → Quick-Launch Functional Orb */}
@@ -620,10 +632,10 @@ export function MobileDock({
               aria-current={passActive ? 'page' : undefined}
               className="w-[46px] h-[46px] rounded-full flex flex-col items-center justify-center relative border"
               style={{
-                background: 'linear-gradient(145deg, #FFF3C4 0%, #E6BE73 48%, #B88628 100%)',
-                borderColor: passActive ? '#FFFFFF' : 'rgba(255, 243, 196, 0.85)',
-                color: '#07090F',
-                boxShadow: '0 6px 16px -6px rgba(230, 190, 115, 0.55), inset 0 1px 0 rgba(255,255,255,0.7)',
+                background: 'linear-gradient(145deg, #FBBF24 0%, #F59E0B 52%, #D97706 100%)',
+                borderColor: passActive ? '#FFFFFF' : 'rgba(251, 191, 36, 0.9)',
+                color: '#090E1A',
+                boxShadow: '0 6px 16px -6px rgba(245, 158, 11, 0.55), inset 0 1px 0 rgba(255,255,255,0.55)',
               }}
             >
               <Crown size={15} strokeWidth={2.4} className="relative z-10" />
@@ -824,8 +836,8 @@ export function ResumeSheet({
             }}
             className="w-full max-w-md max-h-[90dvh] rounded-t-[28px] sm:rounded-[28px] border overflow-hidden flex flex-col"
             style={{
-              backgroundColor: isDark ? '#0B0E15' : '#FFFFFF',
-              borderColor: isDark ? 'rgba(230,190,115,0.32)' : 'rgba(11,18,33,0.14)',
+              backgroundColor: isDark ? '#111827' : '#FFFFFF',
+              borderColor: isDark ? 'rgba(245,158,11,0.32)' : 'rgba(11,18,33,0.14)',
               boxShadow: 'var(--rk-elev-2)',
               paddingBottom: 'max(16px, env(safe-area-inset-bottom))',
             }}
@@ -865,14 +877,14 @@ export function ResumeSheet({
                   className="p-4 rounded-[20px] border space-y-3"
                   style={{
                     background: isDark
-                      ? 'linear-gradient(135deg, rgba(230,190,115,0.14) 0%, rgba(11,14,21,0.92) 100%)'
+                      ? 'linear-gradient(135deg, rgba(245,158,11,0.14) 0%, rgba(11,14,21,0.92) 100%)'
                       : 'linear-gradient(135deg, #0B1221 0%, #17274D 100%)',
-                    borderColor: isDark ? 'rgba(230,190,115,0.42)' : 'rgba(37,87,245,0.35)',
-                    color: '#FAF8F4',
+                    borderColor: isDark ? 'rgba(245,158,11,0.42)' : 'rgba(37,87,245,0.35)',
+                    color: '#F8FAFC',
                   }}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rk-micro uppercase text-[#E6BE73]">
+                    <span className="rk-micro uppercase text-[#F59E0B]">
                       In-Progress CBT Session
                     </span>
                     <span className="text-[var(--rk-type-xs)] font-mono-num font-bold text-[#9BA5BA]">
@@ -886,7 +898,7 @@ export function ResumeSheet({
                       whileTap={{ scale: 0.96 }}
                       onClick={() => { playChime(); onClose?.(); resumeFn?.(); }}
                       className="flex-1 min-h-[44px] rounded-full text-xs font-extrabold flex items-center justify-center gap-1.5"
-                      style={{ backgroundColor: '#E6BE73', color: '#07090F' }}
+                      style={{ backgroundColor: '#F59E0B', color: '#090E1A' }}
                     >
                       <Play size={13} />
                       <span>Resume Test</span>
@@ -988,16 +1000,16 @@ export function InstallSheet({ open, isIOS, isIos, hasPrompt, isDark = false, on
               background: isDark
                 ? 'linear-gradient(145deg, rgba(11,16,30,0.97) 0%, rgba(7,10,18,0.98) 100%)'
                 : 'linear-gradient(145deg, #0B1221 0%, #152548 56%, #0B1221 100%)',
-              borderColor: 'rgba(230, 190, 115, 0.42)',
-              boxShadow: '0 24px 56px -14px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(230,190,115,0.18)',
-              color: '#FAF8F4',
+              borderColor: 'rgba(245, 158, 11, 0.42)',
+              boxShadow: '0 24px 56px -14px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(245,158,11,0.18)',
+              color: '#F8FAFC',
             }}
           >
             {/* Subtle Gold Top Accent Hairline */}
             <div
               aria-hidden="true"
               className="h-[2px] w-full"
-              style={{ background: 'linear-gradient(90deg, transparent, #E6BE73, #93C5FD, transparent)' }}
+              style={{ background: 'linear-gradient(90deg, transparent, #F59E0B, #93C5FD, transparent)' }}
             />
 
             <div className="p-4 sm:p-5 space-y-3.5">
@@ -1006,8 +1018,8 @@ export function InstallSheet({ open, isIOS, isIos, hasPrompt, isDark = false, on
                   <span
                     className="w-12 h-12 rounded-[14px] flex items-center justify-center shrink-0 border overflow-hidden"
                     style={{
-                      background: 'linear-gradient(145deg, #16233F 0%, #07090F 100%)',
-                      borderColor: 'rgba(230,190,115,0.48)',
+                      background: 'linear-gradient(145deg, #16233F 0%, #090E1A 100%)',
+                      borderColor: 'rgba(245,158,11,0.48)',
                       boxShadow: '0 8px 20px -6px rgba(37,87,245,0.55)',
                     }}
                   >
@@ -1015,7 +1027,7 @@ export function InstallSheet({ open, isIOS, isIos, hasPrompt, isDark = false, on
                   </span>
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full rk-micro font-mono-num uppercase bg-[#E6BE73]/18 text-[#FAEAAC] border border-[#E6BE73]/40">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full rk-micro font-mono-num uppercase bg-[#F59E0B]/18 text-[#FBBF24] border border-[#F59E0B]/40">
                         <Smartphone size={9} /> Official App
                       </span>
                     </div>
@@ -1052,23 +1064,23 @@ export function InstallSheet({ open, isIOS, isIos, hasPrompt, isDark = false, on
 
               {/* Action Row or Inline Step-by-Step Guide */}
               {showSteps && !hasPrompt ? (
-                <div className="rounded-[16px] p-3 bg-white/[0.08] border border-[#E6BE73]/30 text-xs text-[#E5ECFA] space-y-2 leading-relaxed">
+                <div className="rounded-[16px] p-3 bg-white/[0.08] border border-[#F59E0B]/30 text-xs text-[#E5ECFA] space-y-2 leading-relaxed">
                   {ios ? (
                     <div className="flex items-start gap-2">
-                      <Share size={15} className="text-[#FAEAAC] shrink-0 mt-0.5" />
+                      <Share size={15} className="text-[#FBBF24] shrink-0 mt-0.5" />
                       <p>
-                        In Safari, tap <strong className="text-[#FAEAAC]">Share</strong> at the bottom → tap{' '}
-                        <strong className="text-[#FAEAAC]">Add to Home Screen</strong> → tap{' '}
-                        <strong className="text-[#FAEAAC]">Add</strong>.
+                        In Safari, tap <strong className="text-[#FBBF24]">Share</strong> at the bottom → tap{' '}
+                        <strong className="text-[#FBBF24]">Add to Home Screen</strong> → tap{' '}
+                        <strong className="text-[#FBBF24]">Add</strong>.
                       </p>
                     </div>
                   ) : (
                     <div className="flex items-start gap-2">
-                      <Download size={15} className="text-[#FAEAAC] shrink-0 mt-0.5" />
+                      <Download size={15} className="text-[#FBBF24] shrink-0 mt-0.5" />
                       <p>
-                        In Chrome, tap the <strong className="text-[#FAEAAC]">⋮ menu</strong> (top-right) → tap{' '}
-                        <strong className="text-[#FAEAAC]">Install app</strong> or{' '}
-                        <strong className="text-[#FAEAAC]">Add to Home screen</strong>.
+                        In Chrome, tap the <strong className="text-[#FBBF24]">⋮ menu</strong> (top-right) → tap{' '}
+                        <strong className="text-[#FBBF24]">Install app</strong> or{' '}
+                        <strong className="text-[#FBBF24]">Add to Home screen</strong>.
                       </p>
                     </div>
                   )}
@@ -1088,8 +1100,8 @@ export function InstallSheet({ open, isIOS, isIos, hasPrompt, isDark = false, on
                     onClick={handlePrimaryInstall}
                     className="flex-1 min-h-[52px] px-4 rounded-full text-sm font-extrabold inline-flex items-center justify-center gap-1.5 shadow-lg"
                     style={{
-                      background: 'linear-gradient(135deg, #F8E2A8 0%, #E6BE73 100%)',
-                      color: '#07090F',
+                      background: 'linear-gradient(135deg, #FBBF24 0%, #F59E0B 100%)',
+                      color: '#090E1A',
                     }}
                   >
                     {hasPrompt ? <Check size={15} /> : <Download size={15} />}

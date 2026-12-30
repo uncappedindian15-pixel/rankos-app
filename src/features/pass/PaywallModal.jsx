@@ -74,7 +74,7 @@ export function PaywallModal({
             transition={{ type: 'spring', stiffness: 420, damping: 34 }}
             className="rv-paywall-sheet relative rk-foil-slab w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-6 space-y-4 max-h-[92dvh] overflow-y-auto overscroll-contain"
             tabIndex={0}
-            style={{ backgroundColor: '#080C17', color: '#FAF8F4' }}
+            style={{ backgroundColor: '#090E1A', color: '#F8FAFC' }}
           >
             {/* Header Row */}
             <div className="flex items-start justify-between gap-2">
@@ -82,15 +82,15 @@ export function PaywallModal({
                 <span
                   className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border"
                   style={{
-                    background: 'linear-gradient(145deg, rgba(230,190,115,0.22), rgba(37,87,245,0.18))',
-                    borderColor: 'rgba(230,190,115,0.48)',
-                    color: '#FAEAAC',
+                    background: 'linear-gradient(145deg, rgba(245,158,11,0.22), rgba(245,158,11,0.10))',
+                    borderColor: 'rgba(245,158,11,0.48)',
+                    color: '#FBBF24',
                   }}
                 >
                   <Crown size={20} aria-hidden="true" />
                 </span>
                 <div>
-                  <span className="inline-flex items-center gap-1 rk-kicker text-[#FAEAAC]">
+                  <span className="inline-flex items-center gap-1 rk-kicker text-[#FBBF24]">
                     <Lock size={10} /> RANKVOLT OFFICER PASS
                   </span>
                   <h2 className="font-display text-lg font-extrabold text-white leading-tight">
@@ -109,7 +109,7 @@ export function PaywallModal({
             </div>
 
             <p className="text-xs text-[#C3CBE0] leading-relaxed break-words">
-              “<strong className="text-white">{testTitle}</strong>” is part of <strong className="text-[#FAEAAC]">RankVolt Pass</strong>. One pass unlocks all 5 exams — AAI JE ATC · AFCAT · ICG AC · CDS · NDA.
+              “<strong className="text-white">{testTitle}</strong>” is part of <strong className="text-[#FBBF24]">RankVolt Pass</strong>. One pass unlocks all 5 exams — AAI JE ATC · AFCAT · ICG AC · CDS · NDA.
             </p>
 
             {/* Active Pass banner — days left AND exact expiry date */}
@@ -145,8 +145,8 @@ export function PaywallModal({
                 <p className="rk-micro text-emerald-200">ALWAYS FREE</p>
                 <p className="mt-1 text-[var(--rk-type-xs)] leading-relaxed text-[#D1FAE5]">Free papers and drills marked Free, attempted-test solutions and analytics, and the complete Mistake Vault.</p>
               </div>
-              <div className="rounded-2xl p-3.5 border border-[#E6BE73]/45 bg-[#E6BE73]/10">
-                <p className="rk-micro text-[#FAEAAC]">WITH PASS</p>
+              <div className="rounded-2xl p-3.5 border border-[#F59E0B]/45 bg-[#F59E0B]/10">
+                <p className="rk-micro text-[#FBBF24]">WITH PASS</p>
                 <p className="mt-1 text-[var(--rk-type-xs)] leading-relaxed text-[#F7E7B2]">Remaining paid mocks, PYQs, notes, flashcards, and paid-source custom tests.</p>
               </div>
             </div>
@@ -161,14 +161,14 @@ export function PaywallModal({
               <div
                 className="rounded-2xl p-3.5 text-center space-y-0.5 border-2"
                 style={{
-                  background: 'linear-gradient(145deg, rgba(230,190,115,0.18), rgba(37,87,245,0.14))',
-                  borderColor: '#E6BE73',
+                  background: 'linear-gradient(145deg, rgba(245,158,11,0.18), rgba(245,158,11,0.08))',
+                  borderColor: '#F59E0B',
                 }}
               >
-                <p className="rk-micro font-mono-num uppercase text-[#FAEAAC] inline-flex items-center gap-1">
+                <p className="rk-micro font-mono-num uppercase text-[#FBBF24] inline-flex items-center gap-1">
                   <Sparkles size={10} /> BEST VALUE
                 </p>
-                <p className="font-mono-num text-2xl font-black text-[#FAEAAC]">₹{price1y}</p>
+                <p className="font-mono-num text-2xl font-black text-[#FBBF24]">₹{price1y}</p>
                 <p className="text-[var(--rk-type-xs)] font-bold text-white">1 Year · ~₹{Math.round(price1y / 12)}/mo</p>
               </div>
             </div>
@@ -190,8 +190,8 @@ export function PaywallModal({
               onClick={() => { playChime(); onViewPass?.(); }}
               className="w-full min-h-[48px] rounded-full text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5 shadow-xl"
               style={{
-                background: 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)',
-                color: '#07090F',
+                background: 'linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%)',
+                color: '#090E1A',
               }}
             >
               See RankVolt Pass to {hasPass ? 'extend' : 'unlock'} <ArrowRight size={15} />
@@ -221,7 +221,7 @@ export function PaywallModal({
                 <div className="rounded-full flex items-center gap-2 pl-4 pr-1.5 py-1.5 min-h-[50px] bg-white/[0.06] border border-white/15">
                   <span className="flex-1 min-w-0">
                     <span className="block rk-micro uppercase text-[#9BA5BA]">Pay via UPI</span>
-                    <span className="block text-sm font-mono-num font-extrabold truncate text-[#FAEAAC]">{upiId}</span>
+                    <span className="block text-sm font-mono-num font-extrabold truncate text-[#FBBF24]">{upiId}</span>
                   </span>
                   <button
                     type="button"

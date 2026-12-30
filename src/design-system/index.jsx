@@ -12,7 +12,7 @@ export function Card({ as: Tag = 'div', interactive = false, className = '', chi
   return (
     <Tag
       className={cx(
-        'rounded-[var(--rk-r-md)] border border-[var(--rk-border)] bg-[var(--rk-surface-1)] p-4 sm:p-5',
+        'rounded-[var(--rk-r-md)] border border-[var(--rk-border)] bg-[var(--rk-surface-1)] p-4 sm:p-5 transition-colors duration-150',
         'shadow-[var(--rk-elev-1)]',
         interactive && 'rk-press rk-focus-ring cursor-pointer hover:border-[var(--rk-border-strong)]',
         className
@@ -30,16 +30,22 @@ const BUTTON_VARIANTS = {
   primary: 'bg-[var(--rk-action)] text-[var(--rk-action-text)] hover:bg-[var(--rk-action-hover)]',
   // Gold CTA: dark ink is intentional in both themes (AA on either gold fill).
   gold: 'bg-[var(--rk-gold)] text-[var(--rk-gold-cta-ink)] border border-[var(--rk-gold-border)] hover:bg-[var(--rk-gold-bright)]',
-  secondary: 'bg-[var(--rk-surface-2)] text-[var(--rk-ink)] border border-[var(--rk-border-strong)]',
-  ghost: 'bg-transparent text-[var(--rk-ink)]'
+  secondary: 'bg-[var(--rk-surface-2)] text-[var(--rk-ink)] border border-[var(--rk-border-strong)] hover:bg-[var(--rk-surface-3)]',
+  ghost: 'bg-transparent text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'
 };
-export function Button({ variant = 'primary', className = '', type = 'button', children, ...rest }) {
+const BUTTON_SIZES = {
+  sm: 'min-h-[44px] px-3 text-[13px]',
+  md: 'min-h-[44px] px-4 text-[14px]',
+  lg: 'min-h-[52px] px-6 text-[15px]'
+};
+export function Button({ variant = 'primary', size = 'md', className = '', type = 'button', children, ...rest }) {
   return (
     <button
       type={type}
       className={cx(
-        'rk-press rk-focus-ring inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-[var(--rk-r-sm)] text-[14px] font-bold',
+        'rk-press rk-focus-ring inline-flex items-center justify-center gap-2 rounded-[var(--rk-r-sm)] font-bold',
         'disabled:opacity-50 disabled:pointer-events-none',
+        BUTTON_SIZES[size] || BUTTON_SIZES.md,
         BUTTON_VARIANTS[variant] || BUTTON_VARIANTS.primary,
         className
       )}
@@ -73,9 +79,9 @@ export function SectionHeader({ kicker, title, description, className = '' }) {
    tone: neutral | success | warning | danger | info. Always pairs colour with text. */
 const TONES = {
   neutral: 'bg-[var(--rk-surface-2)] text-[var(--rk-muted)] border-[var(--rk-border)]',
-  success: 'bg-[rgba(16,185,129,0.12)] text-[var(--rk-success)] border-[rgba(16,185,129,0.35)]',
+  success: 'bg-[var(--rk-success-soft)] text-[var(--rk-success-ink)] border-[var(--rk-success-border)]',
   warning: 'bg-[var(--rk-gold-soft)] text-[var(--rk-gold-ink)] border-[var(--rk-gold-border)]',
-  danger: 'bg-[rgba(225,29,72,0.12)] text-[var(--rk-danger)] border-[rgba(225,29,72,0.35)]',
+  danger: 'bg-[var(--rk-danger-soft)] text-[var(--rk-danger-ink)] border-[var(--rk-danger-border)]',
   info: 'bg-[var(--rk-action-soft)] text-[var(--rk-action-ink)] border-[var(--rk-action-border)]'
 };
 export function Chip({ tone = 'neutral', icon: Icon, className = '', children }) {
@@ -186,5 +192,63 @@ export function SegmentedControl({ options, value, onChange, label = 'View' }) {
         );
       })}
     </div>
+  );
+}
+
+/* ---------- IconButton ----------
+   44px circular icon control (TopBar/shell chrome). `label` is required and
+   becomes the aria-label; visible glyph is supplied as children. */
+const ICON_BUTTON_VARIANTS = {
+  secondary: 'bg-[var(--rk-surface-2)] text-[var(--rk-ink)] border border-[var(--rk-border-strong)] hover:bg-[var(--rk-surface-3)]',
+  ghost: 'bg-transparent text-[var(--rk-muted)] hover:text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]',
+  gold: 'bg-[var(--rk-action)] text-[var(--rk-action-text)] hover:bg-[var(--rk-action-hover)]'
+};
+export function IconButton({ label, variant = 'secondary', className = '', type = 'button', children, ...rest }) {
+  return (
+    <button
+      type={type}
+      aria-label={label}
+      className={cx(
+        'rk-press rk-focus-ring relative inline-flex items-center justify-center w-11 h-11 rounded-full shrink-0',
+        'disabled:opacity-50 disabled:pointer-events-none',
+        ICON_BUTTON_VARIANTS[variant] || ICON_BUTTON_VARIANTS.secondary,
+        className
+      )}
+      {...rest}
+    >
+      {children}
+    </button>
+  );
+}
+
+/* ---------- SidebarNavItem ----------
+   Full-width desktop sidebar row: icon + label, amber indicator bar when
+   active. `badge` renders a count pill (e.g. pending mistakes). */
+export function SidebarNavItem({ active = false, icon: Icon, label, badge, className = '', type = 'button', children, ...rest }) {
+  return (
+    <button
+      type={type}
+      aria-current={active ? 'page' : undefined}
+      className={cx(
+        'rk-press rk-focus-ring relative w-full h-11 px-3 rounded-[var(--rk-r-sm)] flex items-center gap-3 text-left text-[13px] font-bold transition-colors',
+        active
+          ? 'bg-[var(--rk-surface-2)] text-[var(--rk-ink)]'
+          : 'text-[var(--rk-muted)] hover:text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]',
+        className
+      )}
+      {...rest}
+    >
+      {active ? (
+        <span aria-hidden="true" className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-1 rounded-full bg-[var(--rk-action)]" />
+      ) : null}
+      {Icon ? <Icon size={18} strokeWidth={active ? 2.4 : 2} className="shrink-0" aria-hidden="true" /> : null}
+      <span className="flex-1 truncate">{label}</span>
+      {badge != null && badge !== '' && badge !== 0 ? (
+        <span className="min-w-5 h-5 px-1 rounded-full bg-[var(--rk-action)] text-[var(--rk-action-text)] text-[12px] font-extrabold inline-flex items-center justify-center shrink-0">
+          {badge}
+        </span>
+      ) : null}
+      {children}
+    </button>
   );
 }
