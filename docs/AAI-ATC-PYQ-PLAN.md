@@ -968,6 +968,66 @@ and the warning it prints ("does not carry maths: 21 item(s)") is the record the
   audit at **118 rows** with Physics 28/30 and the two figure drops recorded.
 
 
+## 1.0ab 14 Jul 2025 Shift 1 closes at 118: two Maths slices, the rebuilt Quant tail, the regroup (2026-12-29)
+
+**Mathematics slice 2** (`dkm-2.json`, ids `q099`-`q107`): the 4-element subsets of `1..7` summing to ⁷C₄ = 35, the GP
+identity C²Bⁿ = Aⁿ proved by putting n = 1, the determinant −12 built from row 2 into row 4, twice row 1 into row 2,
+scaling by 3 and one interchange, the shifted origin (2, −3) → (4, −4), the mean deviation |−3| × 15 = 45, the
+universal set ℚ × ℝ for ℚ × ℕ and ℕ × ℚ, cot 3β for the AP angles 2β, 3β, 4β, the parametric derivative
+(1 − 2√2)/7 at t = π/4, and the matrix-polynomial statement that is not always true. Letters `CABDACBDC`, Easy 4.
+
+**Mathematics slice 3** (`dkm-3.json`, ids `q108`-`q115`): lines through the origin and skew lines (neither claim
+true), direction cosines (1, 0, 0), sin 5x sin 5x/2 from the product-to-sum pair, arg = 4tan⁻¹(11/3), p = −11/3 from
+|3p − 2| = 13, the double-counted 16th observation 205, ℝ − ℕ failing to be universal, and the cross-product vector
+(−20î + 4ĵ + 12k̂)/√35. Letters `DABCABDC`, Easy 3. Mathematics closes at **30/30**.
+
+**Quant could not be gated as a three-item slice.** The gate measures the Easy share on the payload it is given, and
+no three-item mix can put Easy between 35 % and 50 % (1 is 33 %, 2 is 67 %); the same floor made a one-item slice
+fail on Shift 2. The three missing items were therefore built together with the live profit-loss row, which was
+rebuilt in place: `qa-4.json` carries `qa3` (BODMAS 657), `qa13` (0.3536 rounding to 0.35), `qa14` (rod = √3600 =
+60 m) and the reconstructed `qa15` (MP : CP = 25 : 18, now Moderate rather than Hard), letters `ABDC`, Easy 2 of 4.
+The insert deleted the old row at array index 36 — the guard checked its chapter was `profit-loss-and-discount`
+before trimming, so a wrong index could not silently drop another item — and appended the four at index 114.
+
+**Two hand-typed payloads drifted from their files, and the fingerprint audit caught both.** Slice 2's `detailed.hi`
+and the Quant payload's rod `detailed.hi` each differed by a word from the gated copy; the mismatch surfaced as a
+window digest that did not equal the gate digest, and was located by comparing per-row, then per-field, md5 values.
+Both were repaired with `jsonb_set`. A window digest is worth nothing if it is not compared, and a mismatch is
+diagnosable in two queries: per-row md5 first, per-field md5 second.
+
+**The regroup went wrong once and had to be repaired.** The first regroup ranked by section and then aggregated with
+`jsonb_agg`) over `num CROSS JOIN cur`, which multiplied the paper by itself: `total_questions` came back as **13924**
+and every id appeared 118 times. The fix was to deduplicate the flattened array (`SELECT DISTINCT q` ordered by id —
+each id carried 118 identical copies, so nothing was lost) and then rebuild with a scalar slug instead of a join.
+Lesson: when the id has to be rewritten inside an aggregate, take the slug from a scalar subquery; never join the
+source rows into the aggregate.
+
+Regroup result: one pass ordered by section rank (GK, Reasoning, Quant, English, Physics, Mathematics) and then by
+the existing ordinal, rewriting every id to `q001`-`q118`. `sections_meta` was rewritten to what the paper carries:
+**10 / 15 / 15 / 20 / 28 / 30**.
+
+Closing `aatc/sql/verify.sql` against the regrouped paper:
+
+| | |
+|---|---|
+| rows | **118**, `total_questions` 118 |
+| sections | GK 10/10, Reasoning 15/15, Quant 15/15, English 20/20, Physics **28/28**, Mathematics 30/30 |
+| letters | `AACBBACDBD ABDCADDACBBCBCA DACABCCBDDAABDC CDCDACBADADCBDBCBAAB ACDABDAACDCDBCBACDBBDCABDABC BDADCABCABDCACABDACBDCDABCABDC` |
+| difficulty (Easy/Mod/Hard) | `5/3/2 | 6/6/3 | 7/7/1 | 10/7/3 | 12/13/3 | 13/17/0` — 53 of 118 Easy (44.9 %), 12 Hard (10.2 %) |
+| problems | **none** |
+| similar | **none** at Jaccard ≥ 0.5 against the other twelve papers and the banks |
+| paper digest | `611fc558b5b9a3704ae79dc4da64e647` |
+
+Post-regroup section digests: GK `e5a4816d84eb126a3302bb507ed84a1b`, Reasoning
+`a2f611dbe9fd41fac960876bea0136f6`, Quant `b2a9b52b5ba12d024df08456dc603972`, English
+`0ac3665fc9e0b5fed3316036db03c93b`, Physics `fccbe571a7cce2a241b9b6a37abe9422`, Mathematics
+`bfe07535e212e7601f1ee005a1c5065c`.
+
+**The two dropped Physics figure items are the only loss.** `pb11` (equivalent resistance on a printed circuit) and
+`pb18` (fracture point on a printed stress-strain curve) cannot be carried as text, so the paper states 118 and
+`sections_meta` records Physics 28. Every other section is complete, and no item was replaced by an authored one.
+
+
 ## 1.1 The 13 paper copies (open before writing that paper)
 
 One row per shift, newest last. "read" = we opened the PDF this session and parsed it; "not opened yet" = the link came from
