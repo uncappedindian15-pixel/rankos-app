@@ -705,6 +705,34 @@ The 30 Maths ids of this shift are `1, 3, 4, 6, 7, 8, 10, 12, 16, 17, 20, 24, 26
 - **Left:** the last ten Maths ids (`41, 42, 44, 49, 50, 52, 53, 55, 56, 57`) as `q111`-`q120`, then the regroup and
   the closing audit.
 
+## 1.0u 27 Dec 2023 Shift 3 is complete at 120, regrouped and audited (2026-12-29)
+
+The last ten Maths rows (`q111`-`q120`) closed the paper, and the shift now matches Shift 1's finish: 120 rows in exam
+order, six-section `sections_meta`, one digest, still unpublished.
+
+- **Rows 21-30, keys solved blind and all agreeing:** x = 0 is a local maximum of −(3/4)x⁴ − 8x³ − (45/2)x² + 105;
+  roots unequal exactly when 2b ≠ c + a; ABC − CBA skew-symmetric for symmetric A, B, C; twenty like neither tea nor
+  coffee; the contrapositive of the Mumbai statement; the congruence 85x ≡ 45 (mod 15) satisfied by 15; order 3 and
+  degree 1 for the two-radical differential equation; common difference −9 from a₂₂ − a₁₆ = −54; area 45/2 between the
+  two parabolas; and Max Z = 1360 at x₁ = 24, x₂ = 8.
+- **Maths as one 30-row file** (`dk-maths-30.json`): `--section maths --offset 90 --lost 0` -> `PROBLEMS: none`,
+  letters `ABCDABCDAB` × 3, Easy 13 / Moderate 12 / Hard 5 (43 % easy, 17 % hard), md5
+  `c1501ad20e5aee193f70f792b79860ab`, digest `8da165f53076634b10c1d4f09c84157c`. Inserted the last slice at
+  `off 110 n 10` -> `total_questions 120`.
+- **Regroup into exam order** (GK 10, Reasoning 15, Quant 15, English 20, Physics 30, Mathematics 30) with ids
+  rewritten `q001`-`q120` in the new order; `sections_meta` now carries the same six blocks as Shift 1, naming the last
+  one `Mathematics`.
+- **Full-payload audit.** The 120-row payload digests from Postgres to `98390dddc76312a09090546885b3c41a` using the
+  `verify.sql` recipe (per-question md5 of chr(1)-joined fields, then md5 of the newline-joined lines). Re-digesting the
+  five gated section files in paper order and joining them to the ten GK hashes from Postgres reproduces that digest
+  **exactly**, so every one of the 110 re-gated rows is byte-identical in the database and the paper order is what the
+  digest covers. Audit rows: `declared 120`, `total 120`, `ids in order 120`, `incomplete 0`, `bad subject 0`.
+- **Stored letters:** GK `ABBCDDACCD`, Reasoning `ABCDABCDABCDABC`, Quant `ABCDABCDABCDABC`,
+  English `BACBCABCADAABCDABBDC`, Physics `ABCDABCDABABCDABCDABABCDABCDAB`,
+  Maths `ABCDABCDABABCDABCDABABCDABCDAB`.
+- **Chapters represented:** GK 6, Reasoning 8, Quant 8, English 6, Physics 11, Maths 18.
+- **Status:** `draft (120)`, `is_published false`. Nothing has been published; the owner reviews first.
+
 
 ## 1.1 The 13 paper copies (open before writing that paper)
 
