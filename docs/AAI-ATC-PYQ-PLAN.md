@@ -1892,3 +1892,42 @@ Source: `google_drive/pyq-json/AAI_ATC_2022_Shift2_PYQ.json` (120 items, ids `at
   slice; `verify.sql` hashes every row of the payload). Both were checked against their own counts: the six slice digests
   match what each gate printed, and the whole-row digest above is the value to quote for the paper.
 - **Status:** content complete, unpublished. The row waits on the owner's publish, next to 2022 S1/S3 and 2023 S1/S3.
+
+### 1.0ap — 2023 S2 (27 Dec 2023, Shift 2), full paper: 119 items + audit (2026-12-29)
+
+- **Row:** `aai-je-atc-pyq-2023-12-27-s2`, id `537d26ed-bae0-4239-92b5-42dc5066d112`, `exam_id = aai-je-atc`,
+  `total_questions = 119`, **`is_published = false`** (the publish stays a batch decision for the owner).
+- **Six slices built from the same seed** (`google_drive/pyq-json/aai_atc_27_dec_2023_shift_2.json`), each gated with
+  `content-engine/check-pyq.mjs ... --section <id> --offset <n> --lost <k>` before pasting:
+
+  | slice | items | gate `--offset` | `--lost` | md5 | digest |
+  |---|---|---|---|---|---|
+  | GK | 10 | 0 | 0 | `e7dd4a261f9ce21372d0162188bab020` | `293a73196b0e2a74c16f50c4e35d9484` |
+  | English | 20 | 10 | 0 | `48d646ddcc695b473fce87f5e3514f38` | `7e163342349f55d963a29ee72a5a0456` |
+  | Reasoning | 15 | 30 | 0 | `dec6438e2ff42bd4b1c284b8c311d402` | `f83297a002070a7f1e2cc388c1f711b2` |
+  | Quant | 15 | 45 | 0 | `65c73cc27adf6c3a33cf4d6eec578b7e` | `d47bb63ed99d1529af03ef0b207a2ce3` |
+  | Physics | 29 | 60 | 1 | `cfef33702fcca87c37ef852c64a9b016` | `503045427825abb11c3ce82b25abe42d` |
+  | Maths | 30 | 89 | 0 | `73c9b3d479afa298d73ae7b9669de6ea` | `27847f54f0a9f78fb83eaaaeeffa8e1c` |
+
+- **One item dropped, physics:** `atc-23d2-dk48` (energy flux 24 W/cm² on a perfectly reflecting surface). Its key is
+  option 3 = `0.24 μN`, but 2P/c for that geometry gives `2.4 μN`, so the key and the options disagree — the same class of
+  breakage as 2022 S2's `atc-22j2-gi3`. Physics therefore declares **29**, and the paper lands at 119 like 2022 S2.
+- **Seed keys re-derived, not trusted.** Corrections kept in the shipped copy: `atc-23d2-dk12` (H-atom first excited state,
+  seed key pointed at `+3.4 eV`, options rearranged and keyed to `−3.4 eV`); `dk3` (seed said the point `(1, −1)` lies on
+  `y = 2x³ − 5x² + x − 2`, where the curve actually reads `−4`, so the stem now prints `(1, −4)`); Reasoning keys remapped
+  after the deliberate option shuffles (`gi1 3→2`, `gi7 2→3`, `gi9 1→2`, `gi13 2→0`, `gi14 3→2`).
+- **The row was re-sequenced into the paper's section order after the slices were pasted.** The slices arrived in build order
+  (GK, English, Reasoning, Quant, Physics, Maths); one guarded `jsonb` renumbering sorted the payload by
+  `GK → Reasoning → Quant → English → Physics → Maths` and rewrote every id, so the ids in the row now read
+  `q001`–`q010` GK, `q011`–`q025` Reasoning, `q026`–`q040` Quant, `q041`–`q060` English, `q061`–`q089` Physics,
+  `q090`–`q119` Maths. The `--offset` values in the table above are the pre-reorder contain positions.
+- **`content-engine/aatc/sql/verify.sql` on the final row:** `n = 119`, `declared = 119`, sections
+  `GK 10/10 | Reasoning 15/15 | Quant 15/15 | English 20/20 | Physics 29/29 | Maths 30/30`, `problems = null`,
+  `similar = null` (no cross-paper near-duplicate at Jaccard 0.5), digest `cd9a6fa11e96e44ced58b1122e361c5b`.
+- **Letters per section** in the row's order: `CDBADCABDA`, `CADBCADBCADBACB`, `BCACBCADBBABCAD`,
+  `ABCDACBDACBDCABDCADB`, `ACBDACDBCADBADCBACDABDCBADBCA`, `CBADACBDACBDACBDACBDACBDACBDAC`.
+- **Difficulty per section** `5/4/1 | 7/6/2 | 7/6/2 | 8/9/3 | 12/13/4 | 14/14/2` — 53 Easy, 52 Moderate, 14 Hard, i.e. 45 %
+  Easy for the paper, inside the 35-50 % band.
+- **`right_option_much_longer` lists Q62, Q104, Q114.** Each is the printed long option (a three-part "all of these" list
+  in Physics Q62, and the two factorised derivative answers in Maths), kept as printed — same policy as the other papers.
+- **Status:** content complete and unpublished; waits on the owner's publish alongside 2022 S1/S2/S3, 2023 S1/S3.
