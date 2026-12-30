@@ -51,6 +51,24 @@ Three copies were tried the same day and are **OCR-empty**, recorded so no later
 
 The temp Docs for those three are in the owner's Drive trash; nothing was written from them.
 
+## 1.0c The 26 Dec 2015 official previews are blank paper (2026-12-29)
+
+The owner's two chat uploads (`AAI-ATC-2015-Shift1.pdf`, 4,394,582 bytes; `AAI-ATC-2015-Shift2.pdf`, 3,952,710 bytes —
+the same files already in the Drive folder) are printouts of the digialm *Question Paper Preview* page for the exam held
+**26.12.2015**, with the AAI revised-answer-key notice in front. They are not usable:
+
+- the PDF text layer gives `Question id : 5917 … Options : 1. 2. 3. 4.` with **every question and option empty**, and Google
+  OCR of the uploaded copy returns the same blanks, so the wording was never rendered into the file (printed from a page
+  whose questions load at run time);
+- the only readable content is the notice and the paper's skeleton: Part B was one **"Physics and Mathematics"** section of
+  60 questions (60 marks, two subsections), Part A had English 20, and several items carry the official note *"Due to
+  typographical error in option, no option is correct. Hence full marks awarded to this question to all candidates"* —
+  which is worth knowing as a fact about the exam, never as a source of items;
+- 2015 is outside the 2021-2025 window the 13 paper rows cover, so nothing was written and no row was created.
+
+The temp Doc is in the Drive trash. Do not spend another pass on any digialm preview printout: check for empty option lines
+before reading a copy end to end.
+
 ## 1.1 The 13 paper copies (open before writing that paper)
 
 One row per shift, newest last. "read" = we opened the PDF this session and parsed it; "not opened yet" = the link came from
