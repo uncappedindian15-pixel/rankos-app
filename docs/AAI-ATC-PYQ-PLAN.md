@@ -417,6 +417,48 @@ every item was solved from its own content before it was written.
   not been run for this shift.
 
 
+## 1.0l 27 Dec 2023 Shift 1: the owner's JSON fills the gap, GK to 10 and Reasoning to 15 (2026-12-29)
+
+Owner's instruction, verbatim in intent: **the JSON question sets are verified, do not drop items.** That settles the open
+decision of §1.0h — the items of `google_drive/pyq-json/` are used, and this paper is no longer built only from the copy.
+
+- **GK restored to 10 of 10.** The tea-garden / Minimum Wages 2021 permanent-share item, dropped in §1.0k because the Drive
+  export lost its option lines, is written from the owner's JSON (`atc-23d1-gk7`, key 39 per cent, options 20 / 38 / 40 / 39).
+  The nine copy-verified rows keep their text; the tenth is appended and the payload is **regrouped in one pass** — the new
+  row moves from the tail to position 10, the English block shifts to 11-30, every `id` is recomputed from its new ordinal
+  (`jsonb_set`, no delete and re-insert).
+- **Reasoning 15 of 15 written from the JSON.** Blocks `atc-23d1-gi1`-`gi15`. Stems and options are the owner's, keys were
+  re-solved item by item before writing (all 15 agree with the JSON). What the file did **not** carry, and this ledger is the
+  record of it: no Hindi in any solution field, no `chapter`, no `source`, ids in the `atc-23d1-gi1` form, `difficulty` as
+  `Medium`, and 0-26 `short_trick` fields per file over the 180-character cap. Every row here therefore has hand-written
+  Devanagari in all three solution fields, a chapter from the Reasoning registry, and English `short_trick` that closes on
+  the answer letter.
+- **Difficulty is re-graded, not copied.** The JSON calls 12 of the 15 Easy, which the gate forbids (Easy 35-50 %). Set to
+  Easy 7 / Moderate 7 / Hard 1: the two seating puzzles, the odd-pair item, the syllogism, both approximation items, the
+  weight chain and the sign-interchange equation are Moderate, the south-facing two-end seating item is Hard.
+- **Option order permuted on 7 of the 15** (target letters `ABCDABCDABCDABD`, A4 B4 C4 D3, no three in a row). Only the order
+  of the four printed options changed; every option text is as the owner supplied and the correct option is the same.
+- **One stem correction:** the JSON's Hindi stem of `gi3` writes "तीसरे" where the English prints `3rd`, so the numerals do
+  not match (`digits()` compares them). The Hindi now reads `3रे`, and `question.en`/`question.hi` carry the same numbers.
+- **Gate:** `node content-engine/check-pyq.mjs google_drive/builders/2023-12-27-s1/gi-15.json
+  aai-je-atc-pyq-2023-12-27-s1 --section reasoning --offset 30 --lost 0` -> `PROBLEMS: none`, letters
+  `ABCDABCDABCDABD`, Easy 7 / Moderate 7 / Hard 1, md5 `31dd595bda2b102b30acd200c6b4c751`, digest
+  `d700eb2749645363d65b5e496f43d51d`. The GK ten-item file gates at md5 `1cd435f5c15cdeb6d106adaccfa8b0c2`, digest
+  `946c20cd8a8b47dfbeba5c3233dbca0d`, letters `BABCDDACAD`, Easy 4 / Moderate 4 / Hard 2 (20 %, the ceiling).
+- **Inserted:** GK tenth item `n 1 / off 29`, then the regroup, then Reasoning in three batches `n 5 / 6 / 4` at
+  `off 30 / 35 / 41`. `sections_meta` is now `[{GK,10},{English,20},{Reasoning,15}]` and `total_questions = 45`, still
+  `is_published false`.
+- **Audit after the insert:** `n = 45`, `declared = 45`, `sections GK 10/10 | English 20/20 | Reasoning 15/15`, letters
+  `BABCDDACAD` + `DACABCADBABCBDACDBBA` + `ABCDABCDABCDABD`, difficulty `4/4/2 | 7/10/3 | 7/7/1`, `problems: null`, full
+  45-row digest `1ad9eed3775fc495e1f9c6abeaf46836`, and the Reasoning-only digest recomputed in Postgres is
+  `d700eb2749645363d65b5e496f43d51d` — the gate's own value.
+- **Order note:** the payload is GK, English, Reasoning — the order the sections were written in, not the copy's
+  GK → Reasoning → Quant → English. It is regrouped to exam order in one pass once Quant and Domain land, the way Shift 1 of
+  14 Jul 2025 was.
+- **Still open for this paper:** Quant 15 (`atc-23d1-qa1`-`qa15`, all text, no figures) and Domain Knowledge 60
+  (`atc-23d1-dk*`). No item of either block is being dropped; the JSON carries all 75.
+
+
 ## 1.1 The 13 paper copies (open before writing that paper)
 
 One row per shift, newest last. "read" = we opened the PDF this session and parsed it; "not opened yet" = the link came from
@@ -493,6 +535,7 @@ Writing order: recreated papers first (they are the real PYQs the owner asked fo
 | 14 Jul 2025, Shift 2 | Mathematics | 8 of 30 | PROBLEMS none, 2026-12-29 | `905a89e7b38c8f92f76c77865527ae65` | yes, q086-q093 |
 | 27 Dec 2023, Shift 1 | GK | 9 of 10 | PROBLEMS none, 2026-12-29 | `0da95582c537048ed5606f7727cda035` | yes, q001-q009 |
 | 27 Dec 2023, Shift 1 | English | **20 of 20** | PROBLEMS none, 2026-12-29 | `90af7e7b6074764d287fe72fdfce54c5` | yes, q010-q029 |
+| 27 Dec 2023, Shift 1 | Reasoning | **15 of 15** | PROBLEMS none, 2026-12-29 | `d700eb2749645363d65b5e496f43d51d` | yes, q031-q045 |
 
 Part A is closed at 57 of 60 items for Shift 1 and every section's Postgres digest equals its gated file digest. Shift 1 was
 ingested English-first and has since been regrouped into exam order (GK → Reasoning → Quant → English → Physics) and
