@@ -996,7 +996,7 @@ Both were repaired with `jsonb_set`. A window digest is worth nothing if it is n
 diagnosable in two queries: per-row md5 first, per-field md5 second.
 
 **The regroup went wrong once and had to be repaired.** The first regroup ranked by section and then aggregated with
-`jsonb_agg`) over `num CROSS JOIN cur`, which multiplied the paper by itself: `total_questions` came back as **13924**
+`jsonb_agg` over `num CROSS JOIN cur`, which multiplied the paper by itself: `total_questions` came back as **13924**
 and every id appeared 118 times. The fix was to deduplicate the flattened array (`SELECT DISTINCT q` ordered by id —
 each id carried 118 identical copies, so nothing was lost) and then rebuild with a scalar slug instead of a join.
 Lesson: when the id has to be rewritten inside an aggregate, take the slug from a scalar subquery; never join the
