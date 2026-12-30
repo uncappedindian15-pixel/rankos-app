@@ -484,6 +484,45 @@ decision of §1.0h — the items of `google_drive/pyq-json/` are used, and this 
   carries all 60. The payload is regrouped to exam order (GK 10 → Reasoning 15 → Quant 15 → English 20 → Domain 60) in one
   pass after Domain lands.
 
+## 1.0m 27 Dec 2023 Shift 1: Physics 30 of 30 written from the owner's JSON (2026-12-29)
+
+The owner's file carries the whole Part B block — 60 items, tagged `Physics` on 30 and `Maths` on 30, interleaved
+(`PMMPMPP…`). Nothing in the Physics block is a picture item, so all 30 are written.
+
+- **Split for the app, not for the paper.** The payload keeps Physics as one contiguous 30-row section and Maths as the
+  next, because `sections_meta` counts contiguous blocks and `verify.sql` reads section names `Physics` / `Mathematics`
+  (`subject` = Physics / Maths). The exam itself prints one mixed Domain section; the app shows the two subjects apart.
+- **File ids `atc-23d1-dk1`-`dk60` are not used as ordinals.** The Physics items come in file order
+  `dk1, 4, 6, 7, 8, 13, 14, 15, 16, 17, 21, 22, 23, 25, 27, 37, 40, 41, 42, 45, 46, 47, 50, 52, 53, 54, 55, 56, 57, 58`
+  and are stamped `q061`-`q090`; the Maths 30 follow as `q091`-`q120`.
+- **Keys re-solved blind, all 30 agree with the JSON:** Balmer; (i) and (iii); λ₁>λ₄>λ₃>λ₂; 1.452 kW and 0.6;
+  √(μRg); leads by π/2; T₂/T₁ = 8/5; n = 1; −(0.1 m/s) î; 20 m; 5 %; 0.5 μF; 4 × 10⁶; 40 m; 80; [M L T⁻³ K⁻¹];
+  14 %; 10 W; 2.25 × 10¹⁵ Hz; (u²/g) sin 2θ₀; 5; −9.8 m/s² both; 2 sin⁻¹(9/16) − π/3; (1/2) L I²; constant velocity;
+  4.0 H; 0.5 kW; 1/λ⁴; litre; 50 N.
+- **What the file did not carry, and this row set adds:** no Hindi in any solution field (all 30 `exam_trap` strings were
+  Roman Hindi, e.g. "Sirf Balmer series…"), no `chapter`, no `source`, ids in the `atc-23d1-dk<n>` form, `difficulty` as
+  `Medium` on 4 and `Easy` on 56, and English `short_trick` that never closed on the answer letter. Every row here has
+  Devanagari in all three blocks, a chapter from the Physics registry, and a `short_trick` that ends on the letter.
+- **Difficulty re-graded, not copied.** 56 of 60 called Easy would break the 35-50 % floor. Physics is set to
+  Easy 14 / Moderate 12 / Hard 4; the prism-in-water item, the 840 km style two-step items and the static-friction
+  "does not move" item carry the hard end.
+- **Option order permuted on 19 of the 30** (letters `ABCDABCDABCD` ×7 + `AB`, A8 B8 C7 D7, never three in a row).
+  Order only — every option text is the owner's and the correct option is the same option.
+- **No stem edits were needed** in Physics: both sides already carried the same numerals. Three Hindi solution lines were
+  rewritten during the build so the Devanagari side repeated the English numeral multiset exactly (the gate compares
+  them): the Rayleigh "1/λ⁴" line, and the `kg m²` / `m squared` pair in the dimensionless item.
+- **Gate:** `node content-engine/check-pyq.mjs google_drive/builders/2023-12-27-s1/dk-phys-30.json
+  aai-je-atc-pyq-2023-12-27-s1 --section physics --offset 60 --lost 0` -> `PROBLEMS: none`, letters
+  `ABCDABCDABCDABCDABCDABCDABCDAB`, Easy 14 / Moderate 12 / Hard 4, md5 `d22bb1e1a378588f6df6d94c4f27cc93`, digest
+  `a6ed5fec5147842f8aac8c87672d38c9`. The same 30 rows recomputed in Postgres give the identical digest.
+- **Inserted** in four arrays at `off 60 n 7`, `off 67 n 8`, `off 75 n 8`, `off 83 n 7`. `sections_meta` is now
+  `[{GK,10},{English,20},{Reasoning,15},{Quant,15},{Physics,30}]` and `total_questions = 90`, still `is_published false`.
+- **Audit after the insert:** `n = 90`, `declared = 90`, sections all full, letters and difficulty per section as above
+  (`4/4/2 | 7/10/3 | 7/7/1 | 6/7/2 | 14/12/4`), `problems: null`, full 90-row digest
+  `e1ce92b2463b1671ff2f28c933d7f3af`.
+- **Still open:** Mathematics 30 (`q091`-`q120`), then the one-pass regroup into exam order (GK → Reasoning → Quant →
+  English → Physics → Mathematics) with id renumbering.
+
 
 ## 1.1 The 13 paper copies (open before writing that paper)
 
