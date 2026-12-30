@@ -455,8 +455,34 @@ decision of §1.0h — the items of `google_drive/pyq-json/` are used, and this 
 - **Order note:** the payload is GK, English, Reasoning — the order the sections were written in, not the copy's
   GK → Reasoning → Quant → English. It is regrouped to exam order in one pass once Quant and Domain land, the way Shift 1 of
   14 Jul 2025 was.
-- **Still open for this paper:** Quant 15 (`atc-23d1-qa1`-`qa15`, all text, no figures) and Domain Knowledge 60
-  (`atc-23d1-dk*`). No item of either block is being dropped; the JSON carries all 75.
+- **Quant 15 of 15 written from the JSON (blocks `atc-23d1-qa1`-`qa15`).** All 15 are text-only in the owner's file — no
+  figure in the block — so nothing is lost to a picture. Keys were re-solved blind and recomputed in code before writing;
+  all 15 agree with the JSON: 90 percent, 3 / 4, ₹1,331, 10 days, 60 percent, 5 years, 45 : 24 : 16, 286, 25π cm²,
+  60 km/hr, 35 percent, 69 kg, ₹232, 441 km, 4.7.
+- **What the Jumpstart file did not carry, and this row set adds:** no `chapter`, no `source`, ids in the `atc-23d1-qa<n>`
+  form, `difficulty` as `Medium` on every item, English-only solutions with no `short_trick` on most. Every row here has a
+  chapter from the Quant registry (percentage, number-system-and-simplification, profit-loss-and-discount, time-and-work,
+  simple-and-compound-interest, ratio-proportion-and-partnership, average, area-and-volume-mensuration,
+  time-speed-and-distance), Devanagari in all three solution fields, and an English `short_trick` that closes on the letter.
+- **Difficulty re-graded, not copied.** `Medium` everywhere is gate-invalid. Set to Easy 6 / Moderate 7 / Hard 2 (13 % hard,
+  under the 20 % ceiling): the fraction comparison, the 4/5-work item, the ₹2,000 shirt discount, the two average items and
+  the 10:00-to-1:30 train are Easy; the 21.4 cm circle, the 840 km truck and the ₹35-above-average item are the hard end.
+- **Option order permuted on 11 of the 15** (target letters `ABCDABCDABCDABC`, A4 B4 C4 D3, no three in a row). Order only —
+  every option text is the owner's and the correct option is the same option.
+- **Three Hindi stems normalised where the file printed the same number twice** ("Q से 9 गुना अधिक (9 times more)",
+  "4/5 कार्य" beside `Four fifths`) and one trap line in `qa1` rewritten so the English and Devanagari sides carry the same
+  numerals — the gate compares numeral multisets. No quantity, key or option changed.
+- **Gate:** `node content-engine/check-pyq.mjs google_drive/builders/2023-12-27-s1/qa-15.json
+  aai-je-atc-pyq-2023-12-27-s1 --section quant --offset 45 --lost 0` -> `PROBLEMS: none`, letters `ABCDABCDABCDABC`,
+  Easy 6 / Moderate 7 / Hard 2, md5 `e0396f46b2c1b5474517a671b4c87dc9`, digest `107e7ab886b42ffc2b54055d92250233`.
+- **Inserted:** arrays at `off 45 n 8` and `off 53 n 7`. `sections_meta` is now
+  `[{GK,10},{English,20},{Reasoning,15},{Quant,15}]` and `total_questions = 60`, still `is_published false`.
+- **Audit after the insert:** `n = 60`, `declared = 60`, sections `GK 10/10 | English 20/20 | Reasoning 15/15 | Quant
+  15/15`, letters `BABCDDACAD` + `DACABCADBABCBDACDBBA` + `ABCDABCDABCDABD` + `ABCDABCDABCDABC`, difficulty
+  `4/4/2 | 7/10/3 | 7/7/1 | 6/7/2`, `problems: null`, full 60-row digest `17932798162354d1888c61e9ccf21718`.
+- **Still open for this paper:** Domain Knowledge 60 (`atc-23d1-dk*`). No item of that block is being dropped; the JSON
+  carries all 60. The payload is regrouped to exam order (GK 10 → Reasoning 15 → Quant 15 → English 20 → Domain 60) in one
+  pass after Domain lands.
 
 
 ## 1.1 The 13 paper copies (open before writing that paper)
