@@ -1801,3 +1801,42 @@ Source: `google_drive/pyq-json/AAI_ATC_2022_Shift2_PYQ.json` (120 items, ids `at
 - **Next on this paper:** Physics 30 (`q060`-`q089`, `offset = 59`, `--lost 0`) and then Maths 30 (`q090`-`q119`), both from
   the seed's `dk*` block, which is classified by `pyq_tag` because the id families are not reliable section markers.
 
+### 1.0am — 2022 S2, Physics slice (30 items, `q060`-`q089`)
+
+- **Source block:** the seed's 30 `dk*` items, classified by `pyq_tag` rather than by id prefix (the id families are not
+  reliable section markers in this paper). Chapters used: `atoms`, `moving-charges-and-magnetism`,
+  `ray-optics-optical-instruments`, `electromagnetic-induction`, `semiconductor-electronics`, `current-electricity`,
+  `electromagnetic-waves`, `nuclei`, `alternating-current`, `electric-charges-and-fields`, `wave-optics`.
+- **Builder must pass the subject itself:** `common.q()` has no default subject, so `build-physics.py` imports it as
+  `_base` and wraps it in `def q(*a): return _base(*a, 'Physics')`.
+- **Keys re-solved, not copied:** all 30 stems were solved from scratch. Nine items carried a key that did not match the
+  option list (rotating rod 200 V, mutual inductance 3 mH, drift field 2.0 x 10⁻³ V/m, EM wave 500 nm, activity
+  R = R₀ e^(−λt), LCR power 3.56 kW, 20 eV ultraviolet, field 4.5 x 10² N/C, single-slit 1.2 μm). The builder now ends
+  with a fixed audit block — `TRUE_KEY` (correct option in the printed order) and `TARGET` (letter the item must carry) —
+  that rotates the options for both languages and rewrites the trailing letter of both trick tails, so the key, the option
+  order and the `D.`/`D।` tail can never drift apart again. Final letters
+  `CCBCDAADABABDCCDDBCADCDCDBBDCA` (A 6 / B 6 / C 9 / D 9, no three-in-a-row), Easy 15 / Moderate 14 / Hard 1
+  (`q084` is the only Hard).
+- **Hindi was stored as `\uXXXX` escapes** in the builder, so earlier patches either missed the text or tripped an
+  assertion. The file is now normalised to literal Devanagari, which is why later hunks match; three spellings
+  (`बिंन्दु`, `सावार्त`, `सरेष`) plus `धारा वहता` were corrected in the same pass.
+- **Gate:** `--section physics --offset 59 --lost 0`, md5 `f79b73c37317bf16ad4588d9638bfe28`, digest
+  `ce0f55627d51e8bad8b3e9520f799cfe`, `PROBLEMS: none`, with the known WARN that the seed copy lists Physics items but
+  the section floor is measured on what it offers.
+- **Every edit after a gate invalidates the digest** — the stored slice read back as `5bc496dc…` while the gate had
+  recorded `efce0522…`, because two rows (ord 63, ord 87) were re-worded afterwards. The stored slice was re-aligned to
+  the current JSON row by row (`jsonb_set` on ordinal-1, guarded by `jsonb_array_length = 89` and `NOT is_published`) and
+  the audit digest now equals the gate digest exactly.
+- **Insert had to be split:** 30 rendered items are ~65 KB, so it went in as three 10-item pieces (`offset 59`, `69`,
+  `79`), each checked by the append-only guard.
+
+| Slice | Items | Letters | Difficulty | Gate | Stored digest |
+|---|---|---|---|---|---|
+| Physics | `q060`-`q089` | `CCBCDAADABABDCCDDBCADCDCDBBDCA` | 15/14/1 | md5 `f79b73c3…`, digest `ce0f55627d51e8bad8b3e9520f799cfe` | `ce0f55627d51e8bad8b3e9520f799cfe` |
+
+- **Row state after five slices:** `n = 89`, `declared = 89`, sections `GK 10/10 | Reasoning 14/14 | Quant 15/15 |
+  English 20/20 | Physics 30/30`, `problems = null`, `sections_meta` `GK 10 | Reasoning 14 | Quant 15 | English 20 |
+  Physics 30`, PROGRESS row 9 = `draft (89)`.
+- **Next on this paper:** Maths 30 (`q090`-`q119`, `offset = 89`, `--lost 0`) from the same `dk*` block, classified by
+  `pyq_tag`, then the 120-item paper is complete and can be gated and published.
+
