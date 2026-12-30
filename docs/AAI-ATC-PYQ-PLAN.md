@@ -949,6 +949,24 @@ rows in place — `bad_before 5`, `bad_after 0`, window digest unchanged. **The 
   then the regroup into exam order and the closing audit at **118 rows** with Physics 28/30 and the two figure drops
   recorded.
 
+**Mathematics slice 1 of 3** (`build-dkm1.py` -> `dkm-1.json`, nine items, `--section maths --offset 89 --lost 21`):
+coterminal angle 135° − 360° = −225°, det(4A) = 4³ × 9 = 576, the even integral ∫₋₁¹ |2x³ − x| dx = 1/2, 4 radians as
+229° 5' 27'', intercepts summing to 1 with product −6 giving 2x − 3y = 6 and −3x + 2y = 6, ⁸P₄ = 1680 four-letter
+words from FRACTION, the shortest distance √116 = 2√29 between the parallel lines, the false matrix statement
+(AB = O does not force A = O or B = O), and the GP product 3⁵ = 243. Letters `CABCABDCA`, Easy 4 / Moderate 5.
+Gate `PROBLEMS: none`, md5 `9d41f74dc55d6c325e6a88dc4c12afa0`, digest `8c146c1106feeb68efe925deb5778633`; inserted at
+`off 89 n 9` -> **98 rows**, and the window reproduces the digest exactly with all nine Hindi option arrays intact.
+
+**The gate's section floor is a share of the *declared* section, reduced by `--lost`.** A nine-item Maths slice with
+`--lost 0` failed with "the product needs 23..30", because the floor is ceil(0.75 × 30). `--lost` must be
+`declared − payload` (21 here, 25 for the five-item Physics slice), which gives cap 9 and floor 7. Passing a
+*smaller* `--lost` than that is always safe; passing a larger one would hide real losses, so it must stay honest
+and the warning it prints ("does not carry maths: 21 item(s)") is the record the plan has to justify.
+
+- **Left for Shift 1:** Quant 3 (`qa3`, `qa13`, `qa14`), Mathematics 17 (`pb30, pb32, pb33, pb34, pb39, pb42, pb45,
+  pb46, pb48, pb50, pb54, pb55, pb56, pb57, pb58, pb59, pb60`), then the regroup into exam order and the closing
+  audit at **118 rows** with Physics 28/30 and the two figure drops recorded.
+
 
 ## 1.1 The 13 paper copies (open before writing that paper)
 
