@@ -136,6 +136,45 @@ Gate notes for this paper:
 
 Row state: `aai-je-atc-pyq-2021-03-25-s2` (`586511b3-218c-4761-8ce2-fd2f558b743c`), 21 of 120, `is_published false`.
 
+## 1.0f The Drive folder "AAI ATC PYQ JSON" (2026-12-30)
+
+The owner asked for a check of a new folder of JSON "papers". It is a single batch, not a hand-made export: 11 files, all
+created 2026-12-30 between 02:00:29 and 02:00:33, in folder `1YQKs8Y-pUA21vMKVvud20tMn-dOVXlmc`. Ten distinct papers —
+`2025 Shift 1` appears twice with different sizes (213,206 B and 200,784 B), the larger being a longer-solution copy of the
+same file (same top-level `id`, same question ids `atc-25s1-*`).
+
+| file | paper it names | what §1.0d says about that copy | claim inside | verdict |
+|---|---|---|---|---|
+| `AAI_ATC_2025_Shift_1_Dataset.json` | 14 Jul 2025 S1 | legible, and already 84 rows in the app | "Full 120 Qs" | duplicate of the row below; no new source |
+| `aai_atc_2025_shift1_pyq.json` | 14 Jul 2025 S1 | same | "Full 120 Qs" | same paper twice |
+| `AAI_ATC_2025_Shift2_PYQ.json` | 14 Jul 2025 S2 | legible, already 93 rows | "Full 120 Qs" | already covered |
+| `aai_atc_2022_27_july_shift_1.json` | 27 Jul 2022 S1 | **watermark only, no text** | "Full 120 Qs" | **unverifiable** |
+| `aai_atc_2022_27_july_shift_3.json` | 27 Jul 2022 S3 | Part A legible, Part B literally blank | "Full 120 Qs" | Part B half unverifiable |
+| `AAI_ATC_2022_Shift2_PYQ.json` | 27 Jul 2022 S2 | **watermark only, no text** | "Full 120 Qs" | **unverifiable** |
+| `AAI_ATC_2023_Shift2_PYQ.json` | "2023 Shift 2", no month | two 2023 papers exist (Feb, Dec) | "Full 120 Qs" | ambiguous date, no source |
+| `aai_atc_2023_shift_1_pyq.json` | "2023 Shift 1", no month | as above | "Full 120 Qs" | ambiguous date, no source |
+| `aai_atc_2023_shift_3_pyq.json` | "2023 Shift 3", no month | as above | "Full 120 Qs" | ambiguous date, no source |
+| `aai_atc_2023_dec_27_shift_1_pyq.json` | 27 Dec 2023 S1 | only GK 10 + English 20 are legible | "Full 120 Qs" | 90 items unverifiable |
+| `aai_atc_27_dec_2023_shift_2.json` | 27 Dec 2023 S2 | **fully blank copy, Drive OCR also blank** | "Full 120 Qs" | **cannot come from the paper** |
+
+Why none of it can be imported as PYQ:
+
+- **No provenance.** No `source`, no question ID, no URL, no page — only the words "Official PYQ" in the title. Our own
+  rows carry `source` + `pyq_tag` and every item was solved from a paper we had opened; here nothing can be traced back.
+- **Two copies have no question text at all.** 27 Dec 2023 S2 and the 27 Jul 2022 S1/S2 copies are watermark-only, and the
+  27 Dec 2023 S1 copy carries only 30 of 120 items. Any 120-item set for those papers cannot have come from the paper.
+- **Not our schema.** `solution` holds three plain strings, not `{en, hi}` objects; there is no `chapter`, no per-question
+  `subject`, no `image_url`; ids are `atc-25s1-gk1`, `atc-23d2-gk1`, `atc-22j1-en1`, not our global `-qNNN` ordinals.
+- **Solutions are Hinglish, not Hindi.** They read like coaching commentary ("Blunt x SHARP!", "SA-RA-LA mnemonic") and the
+  Hindi fields mix English phrases into Devanagari sentences, so they fail the bilingual rule and the gate's Hindi checks.
+- **No blind working.** A "Full 120 Qs", difficulty-Easy-heavy set for a paper whose Part B is blank is the signature of
+  generated filler, not of a solve.
+
+Decision: **nothing from this folder is imported, quoted or reused.** The 2025 S1 pair overlaps our own verified rows
+(its first two GK items are identical to ours), so it adds no new material either. If the owner wants this batch made
+usable, the only route is the normal one: name a legible copy per paper, give each item a source id, re-solve it blind and
+rewrite the Hindi — which is exactly the work already described in §4 and §5.
+
 ## 1.1 The 13 paper copies (open before writing that paper)
 
 One row per shift, newest last. "read" = we opened the PDF this session and parsed it; "not opened yet" = the link came from
