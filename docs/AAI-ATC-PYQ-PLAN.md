@@ -102,6 +102,40 @@ Consequences:
 - To close Mathematics, what is needed is a **different kind of file**: a full paper copy from a host that reprints Part B
   (scribd-style uploads, official answer-key-with-questions PDFs), not another prepp resave.
 
+## 1.0e 25 Mar 2021 Shift 2, Part A: GK and Reasoning are in (2026-12-30)
+
+Source: the prepp-format copy of `25 Mar 2021, Shift 2` (1,481,923 B) in the audited folder. It is one of the few copies
+with a real text layer for the whole of Part A, so it was read locally: the Drive Doc needed for reading is a copy of the
+original PDF, exported as plain text into `google_drive/OCR temp — AAI ATC 2021 S2` (39,770 B, `sed`/`grep` only, never
+committed). Paper header: `AKSHIT TYAGI`, `25/03/2021`, `4:00 PM - 6:00 PM`, `Jr. Executive (ATC)`.
+
+Section order inside the export and what it yields:
+
+| # | Section | Items printed | Legible | Written | Why short |
+|---|---|---|---|---|---|
+| 1 | General Awareness (GK) | 10 | 10 | **10** | — |
+| 2 | General Intelligence | 15 | 15 | **11** | 4 are figure-only |
+| 3 | General Aptitude | ~15 | — | — | not started |
+| 4 | General English | 20 | — | — | not started |
+| 5 | Domain (Part B) | 60 | — | — | same blank Part B as every 2021-2023 copy |
+
+Dropped so far, all four for want of a figure: General Intelligence **Q9** (water image), **Q11** (two positions of a
+dice), **Q13** (figure analogy), **Q15** (figure series). These are the only non-verbal items in the paper; every other
+Reasoning item is a text series, syllogism, coding, classification or argument item and was kept.
+
+Gate notes for this paper:
+
+- Reasoning is 11 of 15, that is 73 %, just under the gate's 75 % section floor. It is gated as
+  `--section reasoning --offset 10 --lost 4`, which is the honest form: the copy offers 11 items and all 4 losses are
+  listed above.
+- ids run GK `q001-q010`, Reasoning `q011-q021`; `sections_meta` is `[{GK,10},{Reasoning,11}]`.
+- digests: GK `deff35d8106188b40db18902e45ef824`, Reasoning `821cb3574e446801a269029a3f181750`; key letters
+  `BCDCACDAAB` and `ACDCADABCCD`.
+- the printed `Chosen Option` was right on all 10 GK items but wrong on 4 of the 11 Reasoning items, so every answer was
+  solved from the stem first and only then cross-checked.
+
+Row state: `aai-je-atc-pyq-2021-03-25-s2` (`586511b3-218c-4761-8ce2-fd2f558b743c`), 21 of 120, `is_published false`.
+
 ## 1.1 The 13 paper copies (open before writing that paper)
 
 One row per shift, newest last. "read" = we opened the PDF this session and parsed it; "not opened yet" = the link came from
