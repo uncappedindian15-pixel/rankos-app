@@ -95,8 +95,9 @@ Writing order: recreated papers first (they are the real PYQs the owner asked fo
 | 14 Jul 2025, Shift 1 | Quant | 12 of 15 | PROBLEMS none, 2026-12-29 | `3dea9fc258fdb5ceb4a1b51514a070b0` | yes, q036-q047 |
 | 14 Jul 2025, Shift 1 | GK | 10 | PROBLEMS none, 2026-12-29 | `c4921d3517e406dd0012ddde849f82d2` | yes, q048-q057 |
 | 14 Jul 2025, Shift 2 | GK | 10 | PROBLEMS none, 2026-12-29 | `f1e16adf39b0f24ccf90b9f2ce37fd67` | yes, q001-q010 |
-| 14 Jul 2025, Shift 2 | Reasoning | 11 of 15 | PROBLEMS none, 2026-12-29 | `a11bb847c66b85b2751a55c1dba08267` | yes, q011-q021 |
-| 14 Jul 2025, Shift 2 | Quant | 14 of 15 | PROBLEMS none, 2026-12-29 | `ca1cff2868521311fc67c901e11f9328` | yes, q022-q035 |
+| 14 Jul 2025, Shift 2 | Reasoning | 15 of 15 | PROBLEMS none, 2026-12-29 | `172016c02a227e56a090fe63b804c820` | yes, q011-q025 |
+| 14 Jul 2025, Shift 2 | Quant | 14 of 15 | PROBLEMS none, 2026-12-29 | `4d760ef88e150f2e09ad237298dada95` | yes, q026-q039 |
+| 14 Jul 2025, Shift 2 | English | 16 of 20 | PROBLEMS none, 2026-12-29 | `5ebb7c1bac3f0dbe9b06a5298e2bfc9d` | yes, q040-q055 |
 
 Part A is closed at 57 of 60 items and every section's Postgres digest equals its gated file digest. Three Quant
 items are dropped and counted: two print only their options (0.23/0.18/0.35/0.51 and 45 m/60 m/55 m/50 m) with no
@@ -159,9 +160,37 @@ in printed order means renumbering the two sections — Reasoning 15 at offset 1
 (`q026`-`q039`), English 20 at offset 39, Part B 60 at 59. Appending them at the end instead is rejected: the paper's order
 is what the app renders.
 
-Quant is written at 14 of 15 and closed today, so the row stands at 35 verified items; English 20 is next in printed
-order, then Part B. The row's `sections_meta` carries GK 10, Reasoning 11, Quant 14, English 20, Physics 30,
-Mathematics 30 for a planned 115.
+Quant is written at 14 of 15; English is closed at 16 of 20 today and the row stands at 55 verified items, Part B next.
+
+### Reasoning is back to 15 and the two aptitude sections were renumbered (2026-12-29)
+
+The four items above were spliced back in with the Drive copy's text and their printed numbers: Reasoning now runs
+`q011`-`q025` in printed order (Q4 sits between Q3 and Q5, Q10-Q12 between Q9 and Q13) and Quant moved to `q026`-`q039`
+to make room. Ids are minted from the offset, so nothing else could hold: appending the four at the end of the section
+would have put printed Q4 after printed Q15. Both sections were re-digested from Postgres after the splice and the
+structural check returns no problem (55 rows, ids q001-q055, four options per language, trick/trap ending in the answer
+letter, no three same letters in a row — Q10 and one recovered item were re-rotated to break two triples the printed keys
+happened to create). The three new items and the re-rotation were written with SQL against the stored row, so no section
+file exists for them; the English section below was gated the normal way.
+
+### English of 14 Jul 2025 Shift 2: 16 of 20 (2026-12-29)
+
+Written from the prepp copy's Part A English block, which returns every stem and every option except for four items:
+
+| Printed item | Why it cannot be written |
+|---|---|
+| Q5 | the stem prints and the copy lists four option IDs, but no option text for any of them |
+| Q6 | same: idiom stem, four option IDs, zero option text |
+| Q9 | the sentences A-D and four orders print, but no printed order equals the only coherent reading (ACBD), so the option set is broken |
+| Q12 | the stem asks to rectify the underlined segment and the missing option is a single word, yet the sentence to be rectified is not printed |
+
+English letters `CBADBADCADCBDCBA`, split Easy 7 / Moderate 7 / Hard 2; the five comprehension items share the printed
+passage verbatim, and the option order was rotated so no letter repeats three times (the printed keys would have given
+four runs of D). English is stored without translation, as the section requires: question and options are identical in
+both languages, only the solution is bilingual.
+
+Everything printed after that is Part B: Physics 30 and Mathematics 30, both still to write. The row's `sections_meta`
+now reads GK 10, Reasoning 15, Quant 14, English 16, Physics 30, Mathematics 30 for a planned 115.
 
 ### Part B of 14 Jul 2025 Shift 1: the copies are text-incomplete (blocker, 2026-12-29)
 
