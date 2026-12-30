@@ -1584,3 +1584,26 @@ the regroup, so nothing was lost or altered in the reorder. **Full-paper digest 
   `nuclei` is a registry chapter and the split is a publish-time decision, not a defect.
 - **Still open on this paper:** nothing is missing from it. The `gi1` duplicate noted in §1.0ad stays a live-row swap
   candidate, and `is_published` stays `false` until the owner says otherwise.
+
+## 1.0af 2022 Shift 1 — first four slices land (60 of 120)
+
+The Shift 1 row (`aai-je-atc-pyq-2022-07-27-s1`, test id `f7015b7e-6b5d-44ae-a5d7-3c192cc79709`) was created empty and
+is being filled in exam order from the recreated copy `google_drive/pyq-json/aai_atc_2022_27_july_shift_1.json`.
+
+- **What the copy gives for free.** Every item already carries `question.en/hi` and `options.en/hi` arrays, so the
+  builder reads the stem and the four options from the copy and only the three solution fields are authored per item
+  (`build(ids, diff, chap, s, target, subject, start)` in `google_drive/builders/2022-07-27-s1/common.py`). Digit
+  parity between the `en` and `hi` solution text is asserted builder-side, so Hindi cannot drift from the arithmetic.
+- **Slices landed, in exam order.** GK 10 (`gk-10.json`, md5 `ddb3a12d61048635b2f320fb9a538795`, digest
+  `51af77b283f27431673944b8fb1710ad`), Reasoning 15 (`reasoning-15.json`, md5
+  `401d036befab54c85813a9b1e5144937`, digest `e43d559e32c2d28c36caed8c2a32a76a`), Quant 15 (`quant-15.json`, md5
+  `6a365e0b9254898ad61b12497331b326`, digest `300cce8b15e6607fae0dcd7db6737b87`), English 20 (`english-20.json`, md5
+  `ef687435a33dce9e063ad512770545fd`, digest `f8bc4f71ffca805a48818e7c6ee0fc84`). The row now holds 60 items.
+- **English is authored, not copied in English only.** The stems and options of the English section stay English (the
+  `enonly` flag makes `question.hi`/`options.hi` the English text, matching the live row shape), but its three solution
+  fields carry real Devanagari, as on 2022 Shift 3.
+- **Copy defects seen so far.** `atc-22j1-dk37` is a meta-note about a missing image rather than a question, so it is
+  dropped, not translated; the 30-item Physics and 30-item Maths slices therefore need one replacement each to still
+  land at 120. Nothing else in the first 60 items was unusable.
+- **Still open on this paper:** Physics 30 (ids `q061`-`q090`) and Maths 30 (`q091`-`q120`), then the one-pass id
+  regroup, `sections_meta`, the full-paper audit and the digest. `is_published` stays `false`.
