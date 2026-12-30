@@ -28,6 +28,29 @@ Consequences, in plain words:
 - The per-topic counts (13 shifts) still drive the slot map for pattern papers and banks; they are no longer a substitute
   for the papers themselves.
 
+## 1.0b The 25 Mar 2021 Shift 1 copy is good for Part A, and three other copies are OCR-empty (2026-12-29)
+
+Written from this copy: **GK 10 (`q001`-`q010`) and Reasoning 10 (`q011`-`q020`)**, digests
+`1119436c33ed584beb81558e8b8eb2ab` and `2ac37138a98f3a01611e80520ee19a21`, `problems = null`, `sections_meta` 10/10,
+row still draft. Letters: GK `CBCBDDACDC`, Reasoning `ABBCDDACAD`.
+
+What the copy carries: GK 10 and English 20 complete and clean; Reasoning 15 of which **five are figure items** (dice
+opposite-face Q1, mirror image Q5, figure analogy Q6, figure series Q13) so eleven are text, and one of those (Q10,
+`Z49, ?, Y25, P,16 J9`) is garbled beyond recovery, leaving the ten written. Quant 15 carries Q2 (binary addition with
+blank options) and Q10 (an expression printed as an image) as losses, so thirteen are writable. Part B (Domain Knowledge,
+59 items in the copy) is the usual image block. Expect a 10/10/13/20 Part A plus whatever Part B yields — a row of about
+55-60, which cannot reach the 95 floor, so this paper stays a Part A product.
+
+Three copies were tried the same day and are **OCR-empty**, recorded so no later session repeats the work:
+
+| Copy | Drive id | What the OCR returns |
+|---|---|---|
+| 27 Dec 2023 Shift 1 (`AAI-ATC-2023-Dec-Shift1.pdf`) | `1QZDQ5aiK1IwQFsXZo2bpSQExiJ2LvUOQ` | GK 10 and English 20 legible; Reasoning, Quant and all of Part B come back as empty stems and empty options |
+| 27 Dec 2023 Shift 2 (`AAI-ATC-2023-Dec-Shift2.pdf`) | `11plTT04WR7iOSl6rMnc7M-ISbDZS7UH5` | every field empty, including the Section headings |
+| 27 Jul 2022 Shift 1 (`AAI-ATC-2022-Shift1.pdf`) | `17r80d_WtrDLYQsFctqVSjpK7w8r6j9PZ` | only the page header, i.e. the pages are screenshots with no text layer at all |
+
+The temp Docs for those three are in the owner's Drive trash; nothing was written from them.
+
 ## 1.1 The 13 paper copies (open before writing that paper)
 
 One row per shift, newest last. "read" = we opened the PDF this session and parsed it; "not opened yet" = the link came from
