@@ -597,6 +597,32 @@ were missing are closed.
 - **Still open for this shift:** Quant 15 (Part A) and the 60 Domain items (Physics 30 + Maths 30), then the regroup into
   exam order and the six-section `sections_meta`. All of it is in the owner's JSON.
 
+## 1.0p 27 Dec 2023 Shift 3: Quant 15 of 15, Part A complete at 60 rows (2026-12-29)
+
+All fifteen numerical-ability items are answerable from the owner's JSON — no image-only stem, no blank option block — so
+the section is written in full and Part A of this paper stands at 60 rows.
+
+- **Keys re-solved blind, all 15 agree with the JSON:** 42647; 14; 600 cm²; 20 seconds; 12 percent; 11 km/hr;
+  33.33 percent; ₹2,000; 9.09 percent; 29/71; 21; x + 3; 25 : 17; 7.5 days; ₹2,528.
+- **Chapters** (Quant registry): number-system-and-simplification 3 (divisibility, surds, the cosec/cot identity),
+  profit-loss-and-discount 4, time-speed-and-distance 2, ratio-proportion-and-partnership 2, percentage,
+  area-and-volume-mensuration, average, time-and-work-pipes-cisterns.
+- **Difficulty:** Easy 6 / Moderate 7 / Hard 2 (40 % easy, 13 % hard). The two hard items are the algebraic
+  average (`x + 3`) and the three-times-workman item.
+- **Option order permuted on all 15** to the letters `ABCDABCDABCDABC` (A4 B4 C4 D3), never three in a row; option texts
+  and correct options are the JSON's.
+- **Gate:** `node content-engine/check-pyq.mjs google_drive/builders/2023-12-27-s3/qa-15.json
+  aai-je-atc-pyq-2023-12-27-s3 --section quant --offset 45 --lost 0` -> `PROBLEMS: none`, letters
+  `ABCDABCDABCDABC`, Easy 6 / Moderate 7 / Hard 2, md5 `370a17493b7b7678eae4cc4e6f2ffd98`, digest
+  `bbcf22da182c6ace8aa55e6bd6a24102`.
+- **Inserted** in two arrays at `off 45 n 7` and `off 52 n 8` -> `total_questions 60`.
+- **Audit after the insert:** `n = 60`, `declared = 60`, sections `GK 10 | English 20 | Reasoning 15 | Quant 15`, ids
+  contiguous `q001`-`q060` and distinct inside each section, letters `ABBCDDACCD` + `BACBCABCADAABCDABBDC` +
+  `ABCDABCDABCDABC` + `ABCDABCDABCDABC` — the last two exactly what the gate printed — difficulty
+  `4/4/2 | 9/9/2 | 7/7/1 | 6/7/2`. `sections_meta` is now the four Part A blocks; `is_published false`.
+- **Left:** the 60 Domain items (Physics 30 + Mathematics 30) from the same JSON, then the regroup into exam order and
+  the six-section `sections_meta`.
+
 
 ## 1.1 The 13 paper copies (open before writing that paper)
 
