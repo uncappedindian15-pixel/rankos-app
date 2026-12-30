@@ -1718,3 +1718,38 @@ blocked by the read window rather than by the paper.
 (`google_drive/pyq-json/atc-22j2*`) and a `tests` row, so it needs no Drive reading at all — that is the cheaper next
 target. 2023 Shift 2 (`atc-23f2`) and 2023 Dec Shift 2 (`atc-23d2`) are in the same position.
 
+## 1.0aj 2022 Shift 2 opened: row created, GK 10 and Reasoning 14 landed (2026-12-29)
+
+2022 Shift 2 had **no `tests` row** (PROGRESS row 9 was `-`), so the row was created by cloning Shift 1's row values
+(`INSERT ... SELECT` from `aai-je-atc-pyq-2022-07-27-s1` with the new slug, title, `shift_label = 'Shift 2'`,
+`total_questions = 0`, `sections_meta = '[]'`, `is_published = false`) plus an empty `test_payloads` row:
+row id `2addc840-4054-4ecb-a6b6-6d056418f759`, slug `aai-je-atc-pyq-2022-07-27-s2`.
+
+Source: `google_drive/pyq-json/AAI_ATC_2022_Shift2_PYQ.json` (120 items, ids `atc-22j2-gk1…`, `…-gi1…`, `…-qa1…`,
+`…-en1…`, `…-dk1…`). What the seed gives and what it does not:
+
+- **Gives:** clean English stems and, for the non-English sections, real Hindi stems and Hindi options.
+- **Does not give:** subject/chapter (assigned per item against the registry), a `pyq_tag` in the product's wording
+  (seed says `AAI ATC 27 July 2022 (S2) • English`; the row must carry `PYQ 27 Jul 2022, Shift 2 (recreated, unofficial)`
+  and source `prepp-2022-07-27-s2`), and usable solution text — every seed solution is a single **Hinglish** string
+  (`"South face karne par RIGHT = WEST hota hai..."`) with no `en`/`hi` split. All three solution blocks of all 24 written
+  items were rewritten in English and Hindi, so **no Hinglish reaches the database**.
+- **Keys are not trusted.** Each item was solved from the stem: the seed's key was kept only where the reasoning checked
+  out. Sample corrections in this batch: none needed for GK (all ten seed keys verified), and all 14 Reasoning keys
+  verified against the stems.
+- **Difficulty is ours, not the seed's.** The seed labels 7 of 10 GK and 10 of 14 Reasoning items `Easy`, which fails the
+  35-50% Easy band. Re-labelled GK `5/4/1` and Reasoning `6/6/2` on how the item actually solves.
+
+| Slice | Items | Letters | Difficulty | Gate | Stored digest |
+|---|---|---|---|---|---|
+| GK | `q001`-`q010` | `CBDAACBCBD` | 5/4/1 | `--section gk --offset 0 --lost 0`, md5 `efafa0081f2b926e044d9afe4179b7a7`, digest `484bc33302010ba625a2615e8cd100c1` | `484bc33302010ba625a2615e8cd100c1` |
+| Reasoning | `q011`-`q024` | `DDABCACBDACBDB` | 6/6/2 | `--section reasoning --offset 10 --lost 1`, md5 `0061f47e299b6ff99b1269bd815ab350`, digest `b9ab0cf5a73c2843de7d97bb028be7f9` | `b9ab0cf5a73c2843de7d97bb028be7f9` |
+
+- **One Reasoning item dropped: `atc-22j2-gi3`** ("ABODE = 97856, BOARD = 85962, code for R"). The two mappings are
+  inconsistent — B is 7 in the first word and 8 in the second, O is 8 and 5 — so no code language fits and the seed key
+  (`2`) is unsupported. Listed here so the 14/15 count is auditable. Do not re-add it without a corrected copy.
+- **Row state after both slices:** `n = 24`, `declared = 24`, sections `GK 10/10 | Reasoning 14/14`,
+  `problems = null`, `sections_meta` `GK 10 | Reasoning 14`, PROGRESS row 9 = `draft (24)`.
+- **Next on this paper:** Quant 15 (`atc-22j2-qa*`, `q025`-`q039`) — the seed's Quant block includes several
+  formula/table stems that need a careful read — then English 20, Physics 30 and Maths 30 (the `dk*` block).
+
