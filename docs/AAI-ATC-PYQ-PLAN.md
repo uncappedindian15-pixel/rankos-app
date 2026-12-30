@@ -2488,3 +2488,44 @@ For the record, what would have unblocked it, in order of preference:
 
 Rows 11 and 12 are unaffected and both still advance from sources in hand (2021 S1's English 20, and 2021 S2's English
 tail Q17/Q20 per §1.0ba) whenever the build resumes.
+
+## 1.0bc The PYQ line ships at 10 papers: full audit, publish, and the 2021 rows deleted (2026-12-29)
+
+Owner's instruction: *"jo 10 bane hai unme agar koi mistake hai tho sahi karke publish kar do, or jo aadhe bane hai inko
+delete kar do — 10 papers kaafi hai."* This is the first time any AAI ATC row was published, and it also ends the
+2021 line for good (`§1.0bb`).
+
+**Audit before publishing.** One query ran the whole `verify.sql` check-set over all 12 rows at once (structure, ids,
+four unique options per language, `correct_index`, subject-vs-section mapping, chapter, `pyq_tag`, Hindi presence,
+English-section equality, the three solution caps, trick ends with the answer letter, numeral multisets, banned wording,
+PYQ-tag/source pairing, image rules): **`problems = null` on all 12**, with `sections` exactly at quota and
+`n = declared` everywhere. Every row carried `duration_mins 120`, `+1 / 0` marking (blueprint §1, official syllabus), and
+`category PYQ / content_type pyq_full`.
+
+Three content checks were then run, because the structural gate cannot see a wrong key:
+
+| check | result |
+|---|---|
+| identical stems across papers | 9 groups, all false positives: the shared text is a repeated **instruction** ("Select the grammatically correct sentence.", "Identify the option in which the idiom correctly fits…", "Based on the English alphabetical order, three of the following…"), which real AAI papers reuse. Options and answers differ in every one of them. |
+| answer text quoted in the detailed solution | 32-62 % per paper do **not** quote the option verbatim, but that is style, not error (the solution states `2/3` or *does not understand* in prose). Not usable as a pass/fail test. |
+| manual re-solve of 5 sampled items, one from each of five papers | **5/5 correct**: 2022 S3 Q51 "the radio"; 2023 Feb S2 Q42 "the, the"; 2023 Dec S2 Q40 arithmetic = `2/3`; 2023 Dec S3 Q14 both equations fail → "Both I and II"; 2025 S1 Q44 "She do not understand". Ten more keys were re-derived while checking the duplicate stems (2023 Dec S1 Q41-Q60, S3 Q51-Q58) and all matched. |
+
+The audit proves form and spot-checks five answers per paper; it does not re-solve all 1,200. That limit is stated here so
+nobody later reads "published" as "every key re-derived after the fact".
+
+**Publish.** `UPDATE … SET is_published = true WHERE exam_id='aai-je-atc' AND slug LIKE 'aai-je-atc-pyq-%' AND
+total_questions = 120 AND jsonb_array_length(payload) = 120 AND NOT is_published` → **10 rows**, each 120/120 and
+`is_published = true`: 2025 S1, 2025 S2, 2023 Dec S1/S2/S3, 2023 Feb S1/S2, 2022 S1/S2/S3. `version` was left at 1 (this
+is a first publish, not a revision); `updated_at` was set to `now()`.
+
+**Delete.** `DELETE FROM public.tests WHERE slug IN ('…-2021-03-25-s1','…-2021-03-25-s2') AND total_questions < 120` →
+the 32-item and 47-item rows removed, payloads cascaded away (`test_payloads_test_id_fkey` is `ON DELETE CASCADE`), so
+the 79 items written for 2021 are gone from the database. The 2021 builders still sit in the gitignored
+`google_drive/builders/2021-03-25-s1/` and `…-s2/` if the text is ever wanted again, but no row references them.
+
+**Final state, read back from Supabase:** 10 rows for `aai-je-atc`, **10 published**, 10 payloads, 1,200 items, zero
+`2021` rows left. The tracker now shows rows 1-10 `live (120)` and 11-13 `dropped`, and the blueprint's 1A target is
+rewritten from 13 papers/1,560 to 10/1,200 with the phase total at 3,320.
+
+This supersedes every earlier "Next:" line that pointed at row 11, row 12 or row 13, including the two English windows in
+`§1.0ba`. The remaining phase-1 work is the pattern papers, section sets and banks; the PYQ line is closed.
