@@ -40,8 +40,10 @@ or broken item is dropped and counted, never replaced.
 
 Row 13 stays `-` on the source, not on the work: neither Drive copy of 25 Mar 2021 Shift 3 is the paper. The 244 KB
 `AAI-ATC-2021-Shift3.pdf` is the Shift 2 paper resaved (same question IDs, same participant header), and the 4.47 MB
-Career Wave scan returns only its own watermarks even through Drive OCR — a typing/OCR'd copy is needed
-(`docs/AAI-ATC-PYQ-PLAN.md` §1.0bb). Rows 11 and 12 advance from sources already in hand.
+Career Wave scan returns only its own watermarks even through Drive OCR (`docs/AAI-ATC-PYQ-PLAN.md` §1.0bb).
+**Owner's decision, 2026-12-29: no Shift 3 source exists and none will be supplied, so this row is frozen empty** — the
+2021 pattern paper (row 18) is the stand-in and never claims to be this PYQ. The 2021 cycle closes at row 12. Rows 11 and
+12 still advance from sources already in hand.
 
 ## Section sets
 

@@ -2473,7 +2473,12 @@ How each was settled:
   PyMuPDF, Pillow all absent), and the bytes cannot be staged locally: `download_file` returns base64 inline, and 4.47 MB
   is far past what a read can carry. Rendering a page to PNG to transcribe it by eye is therefore closed off today.
 
-What would unblock row 13, in order of preference:
+**Owner's decision, 2026-12-29: no Shift 3 source is available and none will be supplied.** Row 13 is therefore frozen
+empty — it is not waiting on our tools or on another reading pass, and it should not be reopened. If a 2021 ATC slot is
+needed for practice, the 2021 pattern paper (row 18, `aai-je-atc-pattern-2021`, labelled "pattern (not a PYQ)") is the
+honest stand-in; it never claims this paper. Build stopped at row 12 for the 2021 cycle.
+
+For the record, what would have unblocked it, in order of preference:
 
 1. A **typed or OCR'd Shift 3 copy** (a Google Doc the owner makes from the scan with a real OCR tool, or the source
    page the Career Wave scan was made from). Every other 2021-2023 route in this plan needs the same thing.
@@ -2481,5 +2486,5 @@ What would unblock row 13, in order of preference:
 3. Re-scanning the existing 40 pages to a PDF **with no text layer at all**: Drive OCR then falls through to the images
    and recovers the text, which is how 2021 S1 Part B (Physics 23 + Maths 4) was recovered.
 
-Nothing about row 13 blocks rows 11 and 12; both of those advance from sources already in hand (2021 S1's English 20 and
-2021 S2's English tail Q17/Q20, §1.0ba).
+Rows 11 and 12 are unaffected and both still advance from sources in hand (2021 S1's English 20, and 2021 S2's English
+tail Q17/Q20 per §1.0ba) whenever the build resumes.
