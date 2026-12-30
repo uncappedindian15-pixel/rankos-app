@@ -264,7 +264,7 @@ How much of each paper can be checked against a copy we hold:
 | 14 Jul 2025 S2 | 120 (already 93 rows in the app) | 0 |
 | 27 Dec 2023 S3 | 29 (GK 10 + English 19) | 91 |
 | 27 Dec 2023 S1 | 30 (GK 10 + English 20) | 90 |
-| 27 Jul 2022 S3 | 43 + GK (English 20 + Reasoning 15 + Quant 8; see §1.0j) | 77 - GK |
+| 27 Jul 2022 S3 | 42 (English 20 + Reasoning 14 + Quant 8; see §1.0j) | 78 |
 | 18 Jul 2022 S1, 18 Jul 2022 S2, 21 Feb 2023 S1, 21 Feb 2023 S2, 27 Dec 2023 S2 | 0 | 120 each |
 
 Decision taken while the owner has not picked a labelling rule: **build the verified slices first** (option a). Items that
@@ -325,22 +325,44 @@ GK, Discipline** — Part A opens with English, so the app rows for this test st
   the paper's own wording is kept.
 - **The printed `Chosen Option` is not the key.** On Q4 (`Cold turkey`) the copy records choice 1, while the meaning "to
   suddenly stop a bad habit or addiction" is option 2; that is exactly why every item is solved before it is written.
-- **Quant: 8 of 15 can be built, not 14.** Legible with four text options: Q1, Q4, Q5, Q8, Q10, Q12, Q14, Q15. Q2, Q7 and
+- **Reasoning: 15 of 15 legible, 14 written.** `Q3` is a letter-insertion series whose blank layout is mangled in both copies
+  (the Doc prints `QR_U_V J_L_M_ TU_X_Y IJ_ML_ N_P_QS` with 13 blanks against 11-letter options, and the stem's instruction
+  line belongs to the neighbouring item), so it is **dropped, not guessed**. The other fourteen are built from the copy:
+  `CBACDBCBBCACDA`, Easy 7 / Moderate 5 / Hard 2 (`--lost 1`, the dropped `Q3`). Chapters: order-and-ranking 2,
+  mathematical-operations 2, coding-decoding 2, seating 2, statement-conclusions, distance-and-directions, syllogism,
+  alphanumeric-and-number-series 2, blood-relations. md5 `27df56db9b92a5bb2e71f6e447f9df79`, digest
+  `890ff8f29352c7f6e3cc4d79cb09c77f` — byte-identical to the same rows recomputed in SQL. One key call worth recording:
+  on the `RUG OWN DIP RAN` item the copy ticks `Two`, but `RUE`, `OWE` and `DIE` are three words, so the row answers **Three**.
+- **Quant: 8 of 15 can be built, not 15.** Legible with four text options: Q1, Q4, Q5, Q8, Q10, Q12, Q14, Q15. Q2, Q7 and
   Q9 print options but **no stem** (the stem is an image), and Q3, Q6, Q11 and Q13 print a stem but a **blank option block**
-  (four image options). This corrects the "Quant 14" figure carried in §1.0h; the drop list for this paper is
-  `Q2, Q3, Q6, Q7, Q9, Q11, Q13 — option or stem is an image`.
-- **Reasoning: 15 of 15 legible**, stems and options both text; written next.
-- **GK: partly legible.** Q1-Q6 read cleanly (sports trophy, head of state, Godavari tributary, copper sulphate test, double
-  slit, Charminar); the section continues past the window that was read, so its count is settled before it is written.
+  (four image options). Drop list: `Q2, Q3, Q6, Q7, Q9, Q11, Q13 — stem or options are images`; gate `--lost 7`. Key
+  `BBDABBDC`, Easy 4 / Moderate 3 / Hard 1, md5 `0e1ccd4dc7fa0fa3b17f640e3fe8f801`, digest
+  `eca44da1366bcd8ca3bc2813ecdf9e55` (matches SQL). Two corrections to the earlier notes: Q10's key is **90** (the copy's
+  tick is 72, which is the weighted-mean trap), and Q8's options are **reordered** (`9, 11, 12, 10` days) to clear the gate's
+  three-in-a-row letter rule; option texts and the correct option are as printed.
+- **GK: not written for this paper.** Q1-Q6 read as stems, but the Doc reverses the two columns across the whole block, so the
+  four-option lists land under the wrong stems (the Azad Trophy options sit under the Head-of-State question, the Godavari
+  options under the trophy question, and so on), and the PDF text layer cannot be reached mid-paper from here. Rebuilding ten
+  GK items from re-attributed options would be invention, so the paper ships without GK and the gap is recorded here.
 - **Discipline (Part B, 60 items)** is blank in the PDF exactly as the ledger said: every item prints four empty options.
 - **Test row created:** `aai-je-atc-pyq-2022-07-27-s3`, id `c01d8885-9396-419d-a3b5-8586287fdbca`, `content_type pyq_full`,
-  `duration 120`, `+1/0`, `is_free false`, `is_published false`, `sections_meta = [{"name":"English","count":20}]`; it grows
-  as each section lands.
-- **English inserted** in three batches (`n = 7 / 7 / 6`, `off = 0 / 7 / 14`, ids `q001`-`q020`); `total_questions = 20`.
-  Audit after the insert: `n = 20`, `declared = 20`, letters `BAABDCBCDCABBDABDDCA`, difficulty `7/9/4`, `problems: null`,
-  and the SQL digest `0afe219ced5d3e2885849d528456cf53` is byte-identical to the gate's digest.
-- **Option order permuted on Q1, Q3, Q9, Q11, Q18 and Q20** to clear the gate's letter-balance rule; option texts and the
-  correct option are as printed.
+  `duration 120`, `+1/0`, `is_free false`, `is_published false`; it grew as each section landed and closed at
+  `sections_meta = [{"name":"English","count":20},{"name":"Reasoning","count":14},{"name":"Quant","count":8}]`,
+  `total_questions = 42`.
+- **English inserted** in three batches (`n = 7 / 7 / 6`, `off = 0 / 7 / 14`, ids `q001`-`q020`); **Reasoning** in three
+  (`n = 6 / 6 / 2`, `off = 20 / 26 / 32`, ids `q021`-`q034`); **Quant** in two (`n = 4 / 4`, `off = 34 / 38`,
+  ids `q035`-`q042`).
+- **Final audit** (`aatc/sql/verify.sql` as written, three-section `sections_meta`): `n = 42`, `declared = 42`,
+  `sections English 20/20 | Reasoning 14/14 | Quant 8/8`, letters `BAABDCBCDCABBDABDDCA CBACDBCBBCACDA BBDABBDC`,
+  difficulty `7/9/4 | 7/5/2 | 4/3/1`, `problems: null`, `similar: null`, full 42-row digest
+  `17ef56879874cbe10e7ca7511dc338a8`. Each section's own digest was also recomputed in SQL alone and equals the gate's
+  (`0afe219c…`, `890ff8f2…`, `eca44da1…`), so the rows in the database are the rows the gate approved.
+- The builder and payloads live at `google_drive/builders/2022-07-27-s3/` (`build-english.py`, `english-20.json`,
+  `build-reasoning.py`, `reasoning-12.json`, `build-reasoning-2.py`, `reasoning-2.json`, `reasoning-14.json`,
+  `build-quant.py`, `quant-8.json`, `ins*.sql`), inside the gitignored `google_drive/`, so no question text enters this repo —
+  only digests and counts.
+- **Option order permuted on English Q1, Q3, Q9, Q11, Q18, Q20** and on **Quant Q8** to clear the gate's letter-balance rule.
+
 
 ## 1.1 The 13 paper copies (open before writing that paper)
 
