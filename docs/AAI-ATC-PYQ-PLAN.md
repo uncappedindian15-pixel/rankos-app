@@ -650,6 +650,26 @@ asserts, id stamping from `start`).
 - **Physics is mid-section, so `sections_meta` still lists the four Part A blocks.** It gets the fifth and sixth blocks
   when the 30th Physics row and the 30 Maths rows land, followed by the regroup into exam order.
 
+## 1.0r 27 Dec 2023 Shift 3: Physics closes at 30 of 30, the paper stands at 90 rows (2026-12-29)
+
+The last ten Physics rows (`q081`-`q090`) are written, gated and live, and the Domain half of this shift now has its
+Physics block complete.
+
+- **Rows 21-30, keys solved blind and all agreeing:** Carnot order A, C, B, D; 0.80 s for the 75-beat heart;
+  velocity–time parallel to the time axis; position–time a line through the origin; infrared from hot bodies and
+  molecules; A [L⁺¹] and B [T⁻¹]; T = 2π/ω for cos ωt + sin 2ωt + cos 6ωt; peak current V_m/R at resonance;
+  −10000 J from the road; t⁵ for a ∝ t².
+- **The 30-row section, gated as one file** (`dk-phys-30.json` = the three slices concatenated):
+  `--section physics --offset 60 --lost 0` -> `PROBLEMS: none`, letters `ABCDABCDABABCDABCDABABCDABCDAB`
+  (A9 B9 C6 D6), Easy 14 / Moderate 12 / Hard 4 (47 % easy, 13 % hard), md5 `95e911a576dc208d9ff44a7e119052d2`,
+  digest `db5a7b762c7b3cd0cb66042b093c0090`.
+- **Inserted** the third slice at `off 80 n 10` -> `total_questions 90`; `sections_meta` is now the five blocks
+  GK 10 / English 20 / Reasoning 15 / Quant 15 / Physics 30, still `is_published false`.
+- **Audit:** 90 rows, `declared = 90`, Physics 30 rows at ordinals 61-90 with the stored letters
+  `ABCDABCDABABCDABCDABABCDABCDAB` — identical to the gate's string, so the database holds the gated rows.
+- **Left:** Mathematics 30 (ids `1, 3, 4, 6, 7, 8, 10, 12, 16, 17, 20, 24, 26, 27, 31, 32, 33, 37, 38, 40, 41, 42, 44,
+  49, 50, 52, 53, 55, 56, 57`), then the regroup into exam order and the final 120-row audit.
+
 
 ## 1.1 The 13 paper copies (open before writing that paper)
 
