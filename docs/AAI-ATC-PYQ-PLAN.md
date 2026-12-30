@@ -1876,3 +1876,19 @@ Source: `google_drive/pyq-json/AAI_ATC_2022_Shift2_PYQ.json` (120 items, ids `at
   `total_questions` records 119, the same convention as the other recreated papers that carry a documented drop.
 - **Paper status:** all six sections are authored, gated and stored; the paper is ready for the publish step (flip
   `is_published`) once the full-paper `verify.sql` run is recorded against the row.
+### 1.0ao — 2022 S2, full-paper audit (2026-12-29)
+
+- **`content-engine/aatc/sql/verify.sql` on `aai-je-atc-pyq-2022-07-27-s2`:** `n = 119`, `declared = 119`, sections
+  `GK 10/10 | Reasoning 14/14 | Quant 15/15 | English 20/20 | Physics 30/30 | Maths 30/30`, `problems = null`,
+  `similar = null` (no cross-paper near-duplicate at Jaccard 0.5), digest `e1adc158aba05a5a4d1f7155d8f5596b`.
+- **Letters per section** read back in the same order the sections sit in the row: `CBDAACBCBD`, `DDABCACBDACBDB`,
+  `DBACDBCBBDCACCD`, `CCBBDDACDBCABDACBACD`, `CCBCDAADABABDCCDDBCADCDCDBBDCA`, `CDBADCABDCABCDABDCABCDBACDBACD`.
+  Difficulty per section `5/4/1 | 6/6/2 | 7/6/2 | 10/9/1 | 15/14/1 | 13/14/3` — 56 Easy, 53 Moderate, 10 Hard, so the
+  whole paper sits at 47 % Easy, inside the 35-50 % band.
+- **`right_option_much_longer` lists Q13, Q56, Q58, Q113, Q114, Q119.** In each the printed right option is simply the
+  long one (a full sentence in Reasoning, the two long English distractors, a whole 3 x 3 inverse, and the six-pair
+  relation in Q119), so they stay as printed — the same policy the other recreated papers follow.
+- **The per-section gate digests and this whole-row digest are different numbers by construction** (the gate hashes a
+  slice; `verify.sql` hashes every row of the payload). Both were checked against their own counts: the six slice digests
+  match what each gate printed, and the whole-row digest above is the value to quote for the paper.
+- **Status:** content complete, unpublished. The row waits on the owner's publish, next to 2022 S1/S3 and 2023 S1/S3.
