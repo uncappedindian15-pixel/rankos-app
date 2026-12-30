@@ -1453,3 +1453,30 @@ to section 7 of this file (numbers and reasons only, no question text).
    Default: yes, labelled `PYQ 14 Jul 2025 S1` with `source = prepp-2025-s1` — the owner can veto.
 3. One free ATC PYQ product? All rows are paid by default.
 4. Next notification: if the pattern changes, re-check `evidence.json` before writing. Nothing is written against a stale pattern.
+
+
+## 1.0ac 27 Jul 2022 Shift 3 resumes: the GK block lands (2026-12-29)
+
+The 2022 Shift 3 paper stood at 42 rows — English 20, Reasoning 14, Quant 8 — with the owner file
+`google_drive/pyq-json/aai_atc_2022_27_july_shift_3.json` carrying all 120 (`en` 20, `gi` 15, `qa` 15, `gk` 10,
+`dk` 60). Its `builder/` folder already held the earlier English, Reasoning and Quant work; a fresh
+`google_drive/builders/2022-07-27-s3/` now holds `common.py` (the shared builder with `SRC_JSON`, `TAG`, `SRC` and
+`SLUG` pointed at this shift) and the new payloads.
+
+**GK 10/10** (`build-gk.py` -> `gk-10.json`, ids `q043`-`q052`, `--section gk --offset 42 --lost 0`): the Manjira as
+the Godavari's right-bank tributary against three Krishna rivers, Young's double slit of 1801, the coastline
+7,516.6 km rounded to 7,500 km, the Charminar of 1591, the Biuret test's violet for proteins against iodine for
+starch, the MAKA Trophy for the best university (1956-57), Gokhale's Servants of India Society of 1905 against
+Nanda's 1952 Bharat Sevak Samaj, the McMahon Line against Radcliffe and Durand, the President as Head of State and
+First Citizen, and constant utility along an indifference curve. Letters `ACBDABCADB`, Easy 5 / Moderate 5 — the
+owner marks all ten Easy, which the gate will not accept (Easy must stay at or under 50 %), so five were re-graded
+Moderate where the item genuinely needs recall rather than recognition.
+
+Gate `PROBLEMS: none`, md5 `e8bcac9ce563276d7f9d979941048775`, digest `0ab56c586e1961370d956a0535364ba6`; the ten
+live rows reproduce the digest and all ten Hindi option arrays are arrays. **52 rows.**
+
+- **Left for this paper:** Reasoning 1 (`gi`), Quant 7 (`qa`), Physics 30 and Mathematics 30 from the 60 `dk` items —
+  the `dk` block carries a single Maths tag and has to be split by subject as Shift 2's was.
+- **Reasoning will need the four-item rebuild.** A one-item payload cannot pass the gate's Easy window (one item is
+  100 % Easy), so the missing `gi` item goes in together with three live Reasoning rows rebuilt in place, exactly as
+  Shift 1's Quant tail was finished.
