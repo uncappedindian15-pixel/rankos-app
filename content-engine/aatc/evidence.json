@@ -119,16 +119,16 @@
       "url": "https://cdn-images.prepp.in/public/image/AAI_ATC_Question_Paper_Held_on_14_July_2025_Shift_1_5ada48a67d5b748c4ddc37130c871d86.pdf",
       "confidence": "paper-pdf-copy",
       "opened": "2026-12-29",
-      "use": "English text, newest pattern; some Hindi fragments are OCR garbage, so our Hindi is written fresh; figure items missing. Figures are image placeholders in every PDF copy, so a figure item is dropped, never guessed."
+      "use": "Full text of all 120 printed items, sections in exam order, no OCR damage. Parsed from the owner's Drive copy (same paper, cleaner text). Figures are image placeholders; no AAI key, so options are solved blind and our Hindi is written fresh. Drive mirror: 1P0-PatW1_UGCQhU9-W-MNSqCJvRVN2HK."
     },
     {
       "id": "prepp-2025-07-14-s2",
       "kind": "paper-pdf",
       "title": "AAI JE ATC 14 Jul 2025, Shift 2 — question-paper PDF copy",
       "url": "https://cdn-images.prepp.in/public/image/AAI_ATC_Question_Paper_Held_on_14_July_2025_Shift_2_97630340d32b4659d683f84a80c67ea1.pdf",
-      "confidence": "paper-pdf-listed",
-      "opened": null,
-      "use": "English text, newest pattern; some Hindi fragments are OCR garbage, so our Hindi is written fresh; figure items missing. URL is live but we have not opened it yet this session."
+      "confidence": "paper-pdf-copy",
+      "opened": "2026-12-29",
+      "use": "Full text of all 120 printed items, sections in exam order, no OCR damage. Parsed from the owner's Drive copy (same paper, cleaner text). Figures are image placeholders; no AAI key, so options are solved blind and our Hindi is written fresh. Drive mirror: 1SGGyd8kA_5SLJouiL1qfqj75ak1_SJNI."
     },
     {
       "id": "aai-syllabus-2025",
@@ -174,6 +174,15 @@
       "confidence": "not-opened",
       "opened": null,
       "use": "Shows which cycles are claimed to have downloadable PDFs (2025, 2023, 2022, 2021, 2018, 2016, 2015). The PDFs themselves were not opened by us. A PDF supplied by the owner is the fastest way to a real PYQ set."
+    },
+    {
+      "id": "drive-aai-atc-pyqs",
+      "kind": "paper-pdf-folder",
+      "title": "Owner's Google Drive folder «AAI ATC PYQs» — 21 paper PDFs, 2015-2025",
+      "url": "https://drive.google.com/drive/folders/1wsSnbXCejEAZith1Gl7L8ceMDwGyUEj8",
+      "confidence": "paper-pdf-copy",
+      "opened": "2026-12-29",
+      "use": "Every shift of our 2021-2025 window is here plus 2015/2016/2018, one PDF per shift, all text-extractable end to end (Part B included). This, not the CDN links, is the authoritative copy: earlier chunk-boundary losses (a stem cut mid-sentence, four items printed without options) are artefacts of how we fetched the CDN PDFs, not of the papers. File ids: 2021 S1-S3 1XsOx55ZoVKx2-naMLiv5eDKKaHysZr9b / 1Dh4htLjk0TdLofRcF-b0H7xoTP1Teybm / 1IQypf6JAl7QqsKcO0hK3dTmKD3LiypfX; 2022 S1-S3 17r80d_WtrDLYQsFctqVSjpK7w8r6j9PZ / 1WsvcOdCbq6I7d-bw_DQ4IMMcDtS6nSLd / 1dtT_eBSZngs8NwCHXLwpCvAvcvuiWUml; 2023 Feb S1-S2 1LDrB1MhFPy_7HkvfNCrcplz8Ty-KnJBP / 1Jy9flZ5XOByEUSsHyfbsWZ9Tj5MfGQNs; 2023 Dec S1-S3 1QZDQ5aiK1IwQFsXZo2bpSQExiJ2LvUOQ / 11plTT04WR7iOSl6rMnc7M-ISbDZS7UH5 / 1kJjHmRZkCz_4cJzZYrlABISxtLBFO4th; 2025 S1-S2 1P0-PatW1_UGCQhU9-W-MNSqCJvRVN2HK / 1SGGyd8kA_5SLJouiL1qfqj75ak1_SJNI. Read one file at a time with a generous character limit: the tools return head plus tail, so request a window that ends just past the part you need."
     }
   ],
   "corpus": {

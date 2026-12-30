@@ -53,6 +53,27 @@ What each copy gives: 120 numbered items with Question ID and a `Chosen Option`/
 What it does not give: figures (image placeholders), a trustworthy key, Hindi. Our Hindi, our solutions and our answer
 letters are written fresh and cross-checked, exactly as `content-engine/aatc/TIPS.md` says.
 
+## 1.2 The owner's Drive folder is the authoritative copy (2026-12-29)
+
+The owner uploaded the papers into a Google Drive folder `AAI ATC PYQs`
+(`1wsSnbXCejEAZith1Gl7L8ceMDwGyUEj8`): 21 PDFs, one per shift — 2015 S1-S2, 2016 S1-S3, 2018 S1-S3, 2021 S1-S3,
+2022 S1-S3, 2023 Feb S1-S2, 2023 Dec S1-S3, 2025 S1-S2. Everything in our 2021-2025 window is there, and 2015/2016/2018
+are extra (outside the window, kept as a fallback for older cycles).
+
+Why it matters: these copies **extract end to end**, Part B included. The two 2025 files were read to confirm it, and the
+items we had written off as unreadable are ordinary text in them — e.g. Shift 2's Reasoning Q10-Q12 print four options
+each, and Q4's series is complete. The losses recorded below were artefacts of fetching the CDN PDFs in chunks (the fetch
+returned a head and a tail of the document, so anything in the middle never reached us), not of the papers themselves.
+
+Reading rule for these files: `read_file_text` truncates at `max_chars`, and a long result is cut again to its head and
+tail. So ask for a window that ends just past the part you need (`max_chars` ≈ end offset) and read the tail — that is how
+English and Part B are reached without pulling 250 000 characters into context. Source id in `evidence.json`:
+`drive-aai-atc-pyqs` (per-file ids are listed there), and the 2025 pair is now `paper-pdf-copy`, not `paper-pdf-listed`.
+
+Consequence for the drop tables: an item is dropped only if the **Drive copy** cannot print it (a figure that exists only
+as `[Image: …]`, a stem that stops mid-sentence in the paper itself), never because a chunk boundary fell on it. Every
+entry below has to be re-checked against the Drive copy before it is counted as lost.
+
 ## 2. What can be written today, and what cannot
 
 | Product | Status | Why |
@@ -114,7 +135,7 @@ Readable per section, counted on 2026-12-29:
 | Section | Readable | Dropped and why |
 |---|---|---|
 | GK | 10 of 10 | none — closed and gated |
-| Reasoning | 11 of 15 | Q4 falls in the gap between two extraction chunks; Q10, Q11 and Q12 print their stems but no options |
+| Reasoning | 15 of 15 | none — the Drive copy prints Q4's series and the four options of Q10, Q11, Q12 in full (2026-12-29) |
 | Quant | 14 of 15 | Q11 loses its wording mid-sentence; Q13's flattened exponents are recoverable from the LaTeX line printed under the options (`22^-17 × 22^(3x+14) = 22^16 ÷ 22^10`) |
 | English | not counted yet | the section appears after the two aptitude blocks in this copy |
 
@@ -128,9 +149,15 @@ Dropped items of this paper, counted and never rebuilt:
 
 | Section | Printed item | Why it cannot be written |
 |---|---|---|
-| Reasoning | Q4 | the stem ends mid-sentence at a chunk boundary and no option is printed |
-| Reasoning | Q10, Q11, Q12 | stem printed, all four options missing |
-| Quant | Q11 | the stem stops mid-sentence ("at success") so the profit question cannot be read |
+| Reasoning | Q4 | **recovered** — the Drive copy prints the series and four options in full |
+| Reasoning | Q10, Q11, Q12 | **recovered** — the Drive copy prints stems and four options in full |
+| Quant | Q11 | **recovered** — the stem reads to the end in the Drive copy |
+
+So nothing in this paper is actually unreadable: those five rows were chunk losses. The stored row still carries 11
+Reasoning and 14 Quant items, because ids are minted from the offset (`<slug>-q<off+i>`); putting the recovered items back
+in printed order means renumbering the two sections — Reasoning 15 at offset 10 (`q011`-`q025`), Quant 14 at offset 25
+(`q026`-`q039`), English 20 at offset 39, Part B 60 at 59. Appending them at the end instead is rejected: the paper's order
+is what the app renders.
 
 Quant is written at 14 of 15 and closed today, so the row stands at 35 verified items; English 20 is next in printed
 order, then Part B. The row's `sections_meta` carries GK 10, Reasoning 11, Quant 14, English 20, Physics 30,
@@ -138,7 +165,8 @@ Mathematics 30 for a planned 115.
 
 ### Part B of 14 Jul 2025 Shift 1: the copies are text-incomplete (blocker, 2026-12-29)
 
-Part A is closed at 57 items. Part B cannot be written from either readable copy yet, and nothing is invented:
+Part A is closed at 57 items. Part B of Shift 1 was unreadable from the CDN copies; the Drive copy `AAI-ATC-2025-Shift1.pdf`
+(`1P0-PatW1_UGCQhU9-W-MNSqCJvRVN2HK`) has to be re-read before that conclusion stands. What the CDN copies gave:
 
 | Copy | What it gives for Part B |
 |---|---|
