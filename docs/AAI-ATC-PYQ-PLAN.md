@@ -188,6 +188,47 @@ code from Drive): align each item to the copy's Question ID → drop what the co
 copy → convert to the 10-key payload, rewrite the Hinglish solution fields into Hindi, re-solve every answer blind,
 re-gate and append. Papers with no readable copy stay out until a real file for them arrives.
 
+## 1.0g The owner's own PYQ JSONs, opened in the workspace (2026-12-30)
+
+The owner sent five of the eleven files from the `AAI ATC PYQ JSON` folder as attachments; they are kept only in the
+gitignored `google_drive/pyq-json/` and read with code, never committed. First real look at their shape:
+
+| file | paper | items | sections | Hindi stems | solution Hindi | short_trick over 180 chars |
+|---|---|---|---|---|---|---|
+| `aai_atc_2022_27_july_shift_1.json` | 27 Jul 2022 S1 | 120 | GK 10, Reasoning 15, Quant 15, English 20, Physics 30, Maths 30 | 120/120 | **none** | 22 |
+| `aai_atc_2023_shift_1_pyq.json` | 21 Feb 2023 S1 | 120 | same | 120/120 | **none** | 0 |
+| `aai_atc_2023_dec_27_shift_1_pyq.json` | 27 Dec 2023 S1 | 120 | same | 120/120 | **none** | 16 |
+| `aai_atc_27_dec_2023_shift_2.json` | 27 Dec 2023 S2 | 120 | same | 120/120 | **none** | 18 |
+| `aai_atc_2023_shift_3_pyq.json` | 27 Dec 2023 S3 | 120 | same | 120/120 | **none** | 26 |
+
+What they are, from a line-by-line comparison with the paper text:
+
+- **The items are the real ones.** All 10 GK items of 27 Dec 2023 Shift 3 map to the copy's 10 GK items, and the four
+  options are identical 4/4 in 9 of them (3/4 in the Minicoy item). The file is a paper copy, re-ordered by subject and
+  with the stems lightly reworded, not an invention.
+- **Stems are paraphrased, not transcribed.** The copy says `What section of the Indian Penal Code addresses "Honour
+  killing"?`; the file says `Under which section of the Indian Penal Code (IPC) is 'Honour killing' addressed as murder?`.
+  Different words, same question. Options were not paraphrased.
+- **Order is not the paper order.** The copy starts with the honour-killing item; the file starts with Article 215 and
+  reassembles the rest. No Question ID is kept, so the paper order cannot be rebuilt from the file.
+- **Keys look right where they can be checked.** All 10 GK keys agree with an independent blind solve; the printed
+  `Chosen Option` in the paper disagrees on 3 of them.
+- **Not loadable as it stands.** `solution` holds three English strings (zero Devanagari in any `detailed`), there is no
+  `chapter`, `source`, per-question `subject` or `image_url`, ids are `atc-23d3-gk1` style, difficulty is 66-89 % Easy
+  (the gate allows 35-50 %), and 0-26 `short_trick` fields per file break the 180-character cap.
+
+Coverage against readable copies, per paper: 27 Dec 2023 S1 **30 of 120** (GK 10 + English 20), 27 Dec 2023 S3 **30 of
+120**, 27 Jul 2022 S1 **0**, 21 Feb 2023 S1 **0**, 27 Dec 2023 S2 **0** — the last three copies carry no question text at
+all. So 90 of the 120 items in four of these five files cannot be checked against any paper we hold.
+
+Also worth recording: the 27 Dec 2023 Shift 3 copy is legible for Part A only. Its General Intelligence and General
+Aptitude blocks print every stem empty, and Domain Knowledge prints `Q.1 / Ans / 1. / 2. / 3. / 4.` with only Option IDs —
+the same blank-Part-B-and-sometimes-blank-middle pattern as the other 2021-2023 copies.
+
+Build started on that paper from the copy, not from the JSON: **27 Dec 2023 Shift 3 GK 10 of 10 written**
+(`aai-je-atc-pyq-2023-12-27-s3`, `f5be58aa-e381-4f24-b69e-3318f8197a9e`), gate clean, letters `ABBCDDACCD`, digest
+`6ad46b251a9056c8734f3cf3b6a088f3`, `sections_meta [{GK,10}]`, `is_published false`. Drop list so far: none.
+
 ## 1.1 The 13 paper copies (open before writing that paper)
 
 One row per shift, newest last. "read" = we opened the PDF this session and parsed it; "not opened yet" = the link came from
