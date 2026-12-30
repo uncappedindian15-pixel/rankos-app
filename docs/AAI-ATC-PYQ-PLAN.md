@@ -98,8 +98,8 @@ Writing order: recreated papers first (they are the real PYQs the owner asked fo
 | 14 Jul 2025, Shift 2 | Reasoning | 15 of 15 | PROBLEMS none, 2026-12-29 | `172016c02a227e56a090fe63b804c820` | yes, q011-q025 |
 | 14 Jul 2025, Shift 2 | Quant | 14 of 15 | PROBLEMS none, 2026-12-29 | `4d760ef88e150f2e09ad237298dada95` | yes, q026-q039 |
 | 14 Jul 2025, Shift 2 | English | 16 of 20 | PROBLEMS none, 2026-12-29 | `5ebb7c1bac3f0dbe9b06a5298e2bfc9d` | yes, q040-q055 |
-| 14 Jul 2025, Shift 2 | Physics | 15 of 30 | PROBLEMS none, 2026-12-29 | `00b3693cd1b92ce99f3a70f5aef5c91f` | yes, q056-q070 |
-| 14 Jul 2025, Shift 2 | Mathematics | 7 of 30 | PROBLEMS none, 2026-12-29 | `1bfd26d5fd0fafa0e09fcc1a63c6be57` | yes, q071-q077 |
+| 14 Jul 2025, Shift 2 | Physics | 20 of 30 | PROBLEMS none, 2026-12-29 | `cfebe2eefa76e6715fac770d51f32a1d` | yes, q056-q075 |
+| 14 Jul 2025, Shift 2 | Mathematics | 8 of 30 | PROBLEMS none, 2026-12-29 | `bde1c94f93df25ef68ba86748fca21ab` | yes, q076-q083 |
 
 Part A is closed at 57 of 60 items and every section's Postgres digest equals its gated file digest. Three Quant
 items are dropped and counted: two print only their options (0.23/0.18/0.35/0.51 and 45 m/60 m/55 m/50 m) with no
@@ -230,6 +230,44 @@ verified and are not reconstructed: Q45, Q46, Q47, Q48, Q49, Q51, Q53, Q55, Q56,
 items of the earlier pass, that is where the paper's shortfall sits: **the Drive copy of Shift 2 carries Part B mostly
 as rendered images, not text.** Any further progress on this paper needs an OCR pass over those pages, not another
 `read_file_text` window.
+
+### The 43000-character window opens Part B Q24-Q33: six more items, row at 83 (2026-12-29)
+
+A fourth window (`max_chars` 43000) lands its tail on printed Part B **Q24-Q33**, and that stretch is genuinely text:
+six more items are written and gated.
+
+| Printed | Subject | Item | Letter |
+|---|---|---|---|
+| Q25 | Physics | plate separation `d/4` → `C' = 4C`, so `C : C' = 1 : 4` | A |
+| Q26 | Mathematics | the infinite set — rationals between 0 and 1 | C |
+| Q27 | Physics | Hooke's law: stress directly proportional to strain | B |
+| Q29 | Physics | steam into 60 g water, `m x 600 = 1800` → `3 g` added, total `63 g` | D |
+| Q30 | Physics | unit of tensile stress, `N/m2` | C |
+| Q32 | Physics | level-road curve, `v = sqrt(0.4 x 10 x 20) = 4√5 m/s` | A |
+
+Dropped from the same window, printing with no usable text: Q24 (stem cut off — only its option IDs survive), Q28
+(associativity item, all four options are formula images), Q31 (distance between parallel lines, equations are images),
+Q33 (stem stops at "…The equ" and no options print).
+
+Sections are now Physics 20 (`q056`-`q075`, digest `cfebe2eefa76e6715fac770d51f32a1d`) and Mathematics 8
+(`q076`-`q083`, digest `bde1c94f93df25ef68ba86748fca21ab`); both match their gated files byte for byte after being
+re-digested from Postgres. `sections_meta` reads 10/15/14/16/20/8 and the row stands at **83 verified items**.
+
+### The image-only Part B is a property of the copies, not of Shift 2 (2026-12-29)
+
+Two more checks settle it, so no later session has to repeat them:
+
+- **Shift 1** (`AAI-ATC-2025-Shift1.pdf`, 50 printed pages): Part B prints as text only where the item is conceptual.
+  Q52 (centripetal `v²/r` = 50 m/s²) and Q53 (series/parallel resistance ratio `[(r1²+r2²)/(r1r2)]²`) are legible;
+  Q54 (direction cosines) and Q55-Q60 print `1. / 2. / 3. / 4.` with no option text at all.
+- **25 Mar 2021 Shift 3** (`AAI-ATC-2021-Shift3.pdf`, the smallest copy at 244 KB): Part A extracts cleanly, Part B does
+  not — Q35-Q58 print an empty stem and four empty options, and even the two stems that survive (Q59 displacement
+  current, Q60 copper block calorimetry) have no option values.
+
+So the limit is structural: **AAI ATC Part B is a formula paper, and these PDF copies keep the formulae as images.**
+A recreated paper can reach Part A in full (60 items) and only the conceptual part of Part B from text. To take a paper
+past that, the Part B pages need OCR or a copy that carries the equations as text — neither is available from this
+Drive folder today.
 
 Everything printed after that is Part B: Physics 30 and Mathematics 30, both still to write. The row's `sections_meta`
 now reads GK 10, Reasoning 15, Quant 14, English 16, Physics 30, Mathematics 30 for a planned 115.
