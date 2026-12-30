@@ -1753,3 +1753,24 @@ Source: `google_drive/pyq-json/AAI_ATC_2022_Shift2_PYQ.json` (120 items, ids `at
 - **Next on this paper:** Quant 15 (`atc-22j2-qa*`, `q025`-`q039`) — the seed's Quant block includes several
   formula/table stems that need a careful read — then English 20, Physics 30 and Maths 30 (the `dk*` block).
 
+### 1.0ak — 2022 S2, Quant slice (15 items, `q025`-`q039`)
+
+- **Source block:** the seed's 15 `atc-22j2-qa*` items (en + hi stems and options authored by us; chapter, subject,
+  `pyq_tag` `PYQ 27 Jul 2022, Shift 2 (recreated, unofficial)` and source `prepp-2022-07-27-s2` authored here). The seed
+  keys were re-solved item by item; where an option order made the answer guessable, options were re-ordered
+  (`qa10` → `₹3,400 / ₹4,000 / ₹3,800 / ₹3,600`, key D; `qa12` → `20% / 30% / 25% / 15%`, key A).
+- **Difficulty:** Easy 7 / Moderate 6 / Hard 2 — inside the 35-50% Easy band and under the Hard cap.
+- **Sections/offsets:** `start = 25`, `offset = 24` on the gate, `--lost 0` (no Quant item dropped; the only drop in this
+  paper is still `atc-22j2-gi3` from Reasoning).
+- **Answers (as stored):** D B A C D B C C B D C A C C D (33.33%, 56π cm³, abc = 1, 7 women, 11 1/9%, 126°, 3000 m²,
+  ₹3,250, 12 minutes, ₹3,600, divisor 7, 20%, 17 girls, ₹46,824, 70.7 kg).
+
+| Slice | Items | Letters | Difficulty | Gate | Stored digest |
+|---|---|---|---|---|---|
+| Quant | `q025`-`q039` | `DBACDBCBBDCACCD` | 7/6/2 | `--section quant --offset 24 --lost 0`, md5 `90cb02e161da6914574372c2486edcd7`, digest `80a1da8736d125b3f1f8a98214fe78dc` | `80a1da8736d125b3f1f8a98214fe78dc` |
+
+- **Row state after three slices:** `n = 39`, `declared = 39`, sections `GK 10/10 | Reasoning 14/14 | Quant 15/15`,
+  `problems = null`, `sections_meta` `GK 10 | Reasoning 14 | Quant 15`, PROGRESS row 9 = `draft (39)`.
+- **Next on this paper:** English 20 (`q040`-`q059`, `offset = 39`, English items keep en text in both languages), then
+  Physics 30 (`q060`-`q089`) and Maths 30 (`q090`-`q119`) from the `dk*` seed block, at `--lost 1` throughout.
+
