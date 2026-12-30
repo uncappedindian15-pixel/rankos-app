@@ -2312,3 +2312,65 @@ The payload went in as 24 guarded appends (10 GK in two, 15 Reasoning in four, 1
 
 **Next:** row 13, the 25 Mar 2021 Shift 3 paper (`aai-je-atc-pyq-2021-03-25-s3`), is the last empty recreated shift; rows
 11 and 12 are partial (32 and 21 items) and need their remaining slices before the phase can move to pattern papers.
+
+## 1.0az 25 Mar 2021 Shift 2, General Aptitude: 10 items in (2026-12-29)
+
+Source is the same prepp-format copy as `§1.0e` (the plain-text export `OCR temp — AAI ATC 2021 S2`, 39,770 chars in the
+audited folder). `Section : General Aptitude` prints fifteen items; five of them come out of the export with an empty
+stem and four empty options because the maths is an image:
+
+| dropped | printed as | why |
+|---|---|---|
+| Aptitude Q3 | `Q.3` then `Ans A. / B. / C. / D.` | stem and all options are formula images |
+| Aptitude Q6 | same | same |
+| Aptitude Q7 | `Q.7` with four rupee options, no stem | the stem is an image, the values survive without it |
+| Aptitude Q11 | empty | formula image |
+| Aptitude Q15 | empty | formula image |
+
+The ten survivors are printable text with all four options, and every answer was solved from the stem first: Average
+`(A+B+C) = 240`, `B = 155 + 175 - 240 = 90`; the pen-pencil-scale bill difference `3(p+n+s) = 72` so `2(p+n+s) = 48`;
+hollow-hemisphere TSA `π(3200 + 2450 + 375) = 6025π`; `4,500 / 30 x 12 = 1,800`; the AP/GP item (`a = 3, d = 4`, GP
+`7, 28, 112, 448`); Raj/Rajat `x/30 + (24-x)(7/120) = 1 → x = 16`; fan `3540/1.18 = 3000`, `3000 x 1.12 = 3360`;
+`40N = 44(N-4) → N = 44`; `30%` in 3 years is `10%` a year, CI `= 30000 x (1.1⁴ - 1) = 13,923`; and the smallest eight
+whole numbers start at `0`, so their product is `0`. The copy's `Chosen Option` was right on all ten; it was only used as
+a cross-check.
+
+Gate and row:
+
+| step | result |
+|---|---|
+| gate | `--section quant --offset 21 --lost 5` → 10 items, `md5 1786f936eb0dbc7a633dc16bcc661ec0`, digest `a88c893e61ff7a3b150b4ca84494ad26` |
+| letters | `ABCBCDBADD` (A 2 / B 3 / C 2 / D 3, no triple) |
+| difficulty | Easy 4 / Moderate 5 / Hard 1 (40 % easy, 10 % hard) |
+| appends | `q022-q026` → `n 26`, `q027-q031` → `n 31` (two guarded appends, ~12.8 KB minified each) |
+| stored Quant window re-digest | `a88c893e61ff7a3b150b4ca84494ad26` — identical to the gate |
+| whole-row audit | `n 31`, declared 31, `GK 10/10 | Reasoning 11/11 | Quant 10/10`, all six checks `problems = null`, digest `739a6fa58cea645a7de3c7e3e9195e26` |
+| `sections_meta` | `GK 10 | Reasoning 11 | Quant 10`, `{name,count}` shape, paper order |
+
+Three gate failures were numeric-token mismatches only (`Q4` detailed and short-trick, `Q7` trap): a Hindi gloss wrote
+`12` where the English wrote `Twelve`, and `3,115` existed on one side only. Rewording one side fixed each; no stem,
+option or fact changed. Two-digit ids need `START = 22`, not 21 — the slice builder's `START` is the paper offset plus
+one.
+
+### Reading the 2021 S2 export: what one call can hold (technique for row 13 and the English slice)
+
+`read_file_text` on that Doc has no offset argument, and the platform clips the middle of a very large tool result. What
+works is picking `max_chars` so the *returned* text is small:
+
+- `max_chars = 40000` → the middle is cut; you get the header, GK, Reasoning, Aptitude and the first three English items,
+  then a jump to Part B `Q39`.
+- `max_chars = 14500` → the whole result comes back complete and ends inside English `Q9` (stems and options for
+  `Q1-Q8`, plus `Q9`'s instruction line).
+- `max_chars = 20000` → the middle is cut again, but the *tail* now starts at English `Q12`; that recovered `Q12`,
+  `Q13`, `Q16` and the start of the metro-rail comprehension passage, and showed `Q14`/`Q15` print an instruction with
+  no reported sentence under it (drop them if they stay that way).
+
+So the English section still needs: `Q9` options, `Q10`, `Q11`, `Q17-Q20` and the four comprehension questions that
+follow the passage. The section's 75 % floor on a 20-item section needs 15 items, and `Q14`/`Q15` look legible-but-empty,
+so the cap is 18: the missing ones have to be read, not dropped. Useful windows are `max_chars` around `16500`, `18000`
+and `22000`; each overlaps the previous one, so consecutive windows can be stitched.
+
+Part B of this copy is the same blank domain block as `§1.0d` describes (Part A reads, Part B does not), so the paper
+cannot pass GK 10 + Reasoning 11 + Quant 10 + English from text alone, exactly like its neighbours.
+
+**Next:** English 15+ of 20 from the windows above, then row 13 (25 Mar 2021 Shift 3), whose Part A extracts cleanly.
