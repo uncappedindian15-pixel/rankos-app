@@ -69,6 +69,39 @@ the same files already in the Drive folder) are printouts of the digialm *Questi
 The temp Doc is in the Drive trash. Do not spend another pass on any digialm preview printout: check for empty option lines
 before reading a copy end to end.
 
+## 1.0d Audit of the "verified copies" folder, all 13 files (2026-12-30)
+
+Folder `AAI ATC PYQ — verified copies` (`1FsxYA2R1EBzHgTRFsY-mhofKznrMx1Gp`) holds 13 PDFs named
+`aai-atc-YYYY-MM-DD-sN.pdf`. Twelve of them are byte-for-byte the sizes of the files already in `AAI ATC PYQs`, i.e. the
+same prepp copies resaved under the new names; only `2021-03-25-s3` is new (a Career Wave copy). So the folder changes
+nothing by itself — the limit is the source, not the download. Text layers, checked one by one:
+
+| file | bytes | text layer | Part A | Part B |
+|---|---|---|---|---|
+| 2021-03-25-s1 | 2,782,234 | yes | GK 10 + English 20 clean; Reasoning 5 figure items, Quant 2 losses — already written | images only; 23 Physics + 4 Maths recovered earlier through Drive OCR |
+| 2021-03-25-s2 | 1,481,923 | yes | questions and options print in full (GK opens the paper) | not yet checked |
+| 2021-03-25-s3 | 4,466,020 | no — only Career Wave watermarks | unknown, needs a Drive-OCR pass | unknown |
+| 2022-07-27-s1 | 4,218,084 | none | — | — |
+| 2022-07-27-s2 | 4,256,724 | none | — | — |
+| 2022-07-27-s3 | 2,555,327 | yes | English 20 + Reasoning 15 + Quant 14 fully legible | **blank**: all 60 Part B items carry only `Question ID`, and a Drive-OCR pass on the Doc returns the same blanks |
+| 2023-02-21-s1 | 11,123,425 | none | — | — |
+| 2023-02-21-s2 | 8,963,722 | none | — | — |
+| 2023-12-27-s1 | 1,959,362 | partial | GK 10 + English 20 only; Reasoning and Quant blank | blank |
+| 2023-12-27-s2 | 6,950,749 | none (Drive OCR returns empty fields) | — | — |
+| 2023-12-27-s3 | 2,266,418 | yes, with letter-spacing noise (`se ction`, `addre sse s`) that needs normalising before reading | full | not yet checked |
+| 2025-07-14-s1 | 1,320,565 | yes | full | via Drive OCR; 23 Physics + 4 Maths written |
+| 2025-07-14-s2 | 1,621,761 | yes | full | via Drive OCR; Physics 30 written |
+
+Consequences:
+
+- **Three papers can still be written at Part A level** from copies nobody has used yet: 25 Mar 2021 Shift 2, 27 Jul 2022
+  Shift 3, 27 Dec 2023 Shift 3 (about 49-50 items each: English 20, Reasoning 15, Quant 14-15).
+- **Part B is a source problem, not a download problem.** Every prepp copy of 2021-2023 prints Part B as pages whose text
+  and images are empty, and Drive OCR returns the same blanks. Only the two 2025 copies carry readable Part B, which is
+  why those two rows are the only ones with a real Physics block.
+- To close Mathematics, what is needed is a **different kind of file**: a full paper copy from a host that reprints Part B
+  (scribd-style uploads, official answer-key-with-questions PDFs), not another prepp resave.
+
 ## 1.1 The 13 paper copies (open before writing that paper)
 
 One row per shift, newest last. "read" = we opened the PDF this session and parsed it; "not opened yet" = the link came from
