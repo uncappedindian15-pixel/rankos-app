@@ -1685,3 +1685,36 @@ Q7, Q8, Q9, Q11, Q12, Q13 right and Q4, Q14, Q15 wrong, which is why the stored 
   it really offers — if ~50 of the 59 Part B items survive as text, the paper clears the 95 floor and can be run to its
   written total instead of staying a Part A product.
 
+## 1.0ai The 2021 S1 OCR doc cannot be read end to end: the Drive read tool returns head + tail only (2026-12-29)
+
+Trying to reach the English block turned up a hard limit on how this copy can be read. `read_file_text` on
+`OCR temp — AAI ATC 2021 S1` exports the whole Doc (45,913 characters) but the tool result is cut in the middle before it
+reaches this session, so each call shows **the first ~23k characters and the last ~9k characters** and nothing between.
+Two different `max_chars` values moved the tail but never opened the middle:
+
+| Call | Head reaches | Tail starts at |
+|---|---|---|
+| `max_chars = 45000` (whole doc) | English Q3 | Physics Q49 |
+| `max_chars = 38000` | English Q3-Q4 | Maths Q17 |
+
+So the readable part of this copy is: all of GK, all of Reasoning, all of Quant, English Q1-Q4, and the last stretch of
+Part B (Physics Q49-Q60 and Maths Q17-Q29, of which Q26, Q27, Q28 and Q19 have image stems). **Everything between —
+English Q5-Q20, Physics Q1-Q48, Maths Q1-Q16 — is not reachable from this session**, and `read_file_text` has no offset,
+`get_file.content_snippet` only returns a prefix, and `export_file`/`download_file` hit the same cut. Do not spend another
+pass retrying reads of this Doc.
+
+What actually unblocks the remaining 88 items (English 20 and Part B, which is text-rich in this copy — Maths Q17-Q29 read
+fine, so Part B is *not* the image block the PDF copies suggested):
+
+1. **Best:** split the Doc in the owner's Drive into `OCR temp — AAI ATC 2021 S1 — Part A` (GK → English) and
+   `… — Part B` (Physics + Maths), or one Doc per section. Each is then well under the cut and reads end to end.
+2. Or export the same Doc to a `.txt`/PDF **in two halves** and share those.
+
+Until then the paper holds at **32 written items** (`GK 10 | Reasoning 10 | Quant 12`), which is honest for this copy:
+the Reasoning section is complete (5 of 15 are figure items), Quant lost 3, and the rest of Part A plus Part B are
+blocked by the read window rather than by the paper.
+
+**Note for the next paper:** while 2021 S1 waits on the Doc split, 2022 Shift 2 already has a decodable seed on disk
+(`google_drive/pyq-json/atc-22j2*`) and a `tests` row, so it needs no Drive reading at all — that is the cheaper next
+target. 2023 Shift 2 (`atc-23f2`) and 2023 Dec Shift 2 (`atc-23d2`) are in the same position.
+
