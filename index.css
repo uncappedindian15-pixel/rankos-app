@@ -16,6 +16,7 @@
   --rk-font-display: 'Space Grotesk', 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
   --rk-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   --rk-font-hi: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
+  --rk-type-micro: 11px;
 
   /* Spacing Grid */
   --rk-sp-1: 4px;
@@ -1537,4 +1538,292 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
    tab strip is a chip row — 40px keeps it dense on a 360px phone. */
 .rv-admin-tabs button {
   min-height: 40px;
+}
+
+/* ================================================================
+   PHASE 1 MOBILE SHELL — 2026-12-30
+   The app uses lg (1024px) for its desktop sidebar. Every token and
+   component override in this block is deliberately mobile-only, so the
+   desktop shell keeps its existing geometry and palette.
+   ================================================================ */
+@media (max-width: 1023px) {
+  :root {
+    /* Phase 1 surfaces use these fallbacks only below the desktop breakpoint. */
+    --rv-drawer-light-bg: #FFFFFF;
+    --rv-drawer-dark-bg: #111827;
+    --rv-sheet-light-bg: #FFFFFF;
+    --rv-sheet-dark-bg: #111827;
+    --rv-sheet-light-border: rgba(226, 232, 240, 0.8);
+    --rv-sheet-dark-border: rgba(255, 255, 255, 0.08);
+    --rv-sheet-shadow: var(--rv-soft-shadow);
+  }
+
+  :root,
+  [data-theme="light"] {
+    --rk-bg-0: #F8FAFC;
+    --rk-bg-1: #F1F5F9;
+    --rk-surface-1: #FFFFFF;
+    --rk-surface-2: #F1F5F9;
+    --rk-surface-3: #E2E8F0;
+    --rk-ink: #0F172A;
+    --rk-ink-2: #1E293B;
+    --rk-muted: #64748B;
+    --rk-faint: #64748B;
+    --rk-border: rgba(226, 232, 240, 0.8);
+    --rk-border-strong: rgba(203, 213, 225, 0.9);
+    --rk-accent: #2563EB;
+    --rk-accent-ink: #1D4ED8;
+    --rk-accent-deep: #1D4ED8;
+    --rk-accent-soft: rgba(37, 99, 235, 0.10);
+    --rk-accent-border: rgba(37, 99, 235, 0.28);
+    --rk-gold: #D97706;
+    --rk-gold-bright: #F59E0B;
+    --rk-gold-ink: #D97706;
+    --rk-gold-soft: rgba(217, 119, 6, 0.10);
+    --rk-gold-border: rgba(217, 119, 6, 0.28);
+    --rk-action: #D97706;
+    --rk-action-hover: #F59E0B;
+    --rk-action-text: #090E1A;
+    --rk-action-ink: #D97706;
+    --rk-gold-cta-ink: #090E1A;
+    --rv-soft-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+
+  [data-theme="dark"] {
+    --rk-bg-0: #090E1A;
+    --rk-bg-1: #0D1526;
+    --rk-surface-1: #111827;
+    --rk-surface-2: #1B2438;
+    --rk-surface-3: #24304A;
+    --rk-ink: #F8FAFC;
+    --rk-ink-2: #E2E8F0;
+    --rk-muted: #94A3B8;
+    --rk-faint: #94A3B8;
+    --rk-border: rgba(255, 255, 255, 0.08);
+    --rk-border-strong: rgba(255, 255, 255, 0.16);
+    --rk-accent: #F59E0B;
+    --rk-accent-ink: #FBBF24;
+    --rk-accent-deep: #FBBF24;
+    --rk-accent-soft: rgba(245, 158, 11, 0.13);
+    --rk-accent-border: rgba(245, 158, 11, 0.34);
+    --rk-gold: #F59E0B;
+    --rk-gold-bright: #FBBF24;
+    --rk-gold-ink: #FBBF24;
+    --rk-gold-soft: rgba(245, 158, 11, 0.13);
+    --rk-gold-border: rgba(245, 158, 11, 0.34);
+    --rk-action: #F59E0B;
+    --rk-action-hover: #FBBF24;
+    --rk-action-text: #090E1A;
+    --rk-action-ink: #FBBF24;
+    --rk-gold-cta-ink: #090E1A;
+    --rv-soft-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+  }
+
+  .rankvolt-root .rk-micro {
+    font-weight: 500;
+  }
+  .rankvolt-root .rk-dock-center-orb {
+    background: linear-gradient(145deg, #2563EB 0%, #0F172A 100%);
+    box-shadow: 0 0 0 4px #FFFFFF, 0 12px 26px -6px rgba(37, 87, 245, 0.45);
+  }
+  [data-theme="dark"] .rankvolt-root .rk-dock-center-orb {
+    background: #111827;
+    box-shadow: 0 0 0 4px #111827, 0 12px 26px -6px rgba(245, 158, 11, 0.45);
+  }
+
+  /* Tailwind interprets text-[var(--rk-type-*)] as a colour utility.
+     Restore the intended font-size only on mobile; desktop stays byte-for-byte
+     on its previous visual path. Attribute selectors also cover React's raw
+     class attributes without relying on fragile escaped class names. */
+  .rankvolt-root [class*="text-[var(--rk-type-micro)]"] { font-size: var(--rk-type-micro); }
+  .rankvolt-root [class*="text-[var(--rk-type-xs)]"] { font-size: var(--rk-type-xs); }
+  .rankvolt-root [class*="text-[var(--rk-type-sm)]"] { font-size: var(--rk-type-sm); }
+  .rankvolt-root [class*="text-[var(--rk-type-md)]"] { font-size: var(--rk-type-md); }
+  .rankvolt-root [class*="text-[var(--rk-type-lg)]"] { font-size: var(--rk-type-lg); }
+  .rankvolt-root [class*="text-[var(--rk-type-xl)]"] { font-size: var(--rk-type-xl); }
+  .rankvolt-root [class*="text-[var(--rk-type-2xl)]"] { font-size: var(--rk-type-2xl); }
+
+  /* Mobile dock geometry is opt-in; the original desktop classes stay intact. */
+  .rankvolt-root .rv-dock-slot {
+    padding-top: 8px;
+    padding-bottom: 8px;
+    gap: 0;
+  }
+  .rankvolt-root .rv-dock-active-dot {
+    --rv-dock-active-offset: -10px;
+    top: 0;
+    bottom: auto;
+    width: 20px;
+    height: 2px;
+    background: var(--rk-accent);
+  }
+  .rankvolt-root .rv-dock-icon {
+    width: 20px;
+    height: 20px;
+  }
+  .rankvolt-root .rv-dock-label {
+    margin-top: 4px;
+    overflow: hidden;
+    font-size: var(--rk-type-micro);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .rankvolt-root .rv-mobile-dock {
+    --rv-dock-padding-bottom: calc(0.625rem + env(safe-area-inset-bottom, 0px));
+    padding-top: 8px;
+  }
+  .rankvolt-root .rv-dock-inner {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  /* Drawer profile: a quiet card rather than a competing hero. */
+  .rv-menu-drawer .rv-drawer-profile {
+    background: var(--rk-surface-1);
+    border-color: var(--rk-border);
+    box-shadow: var(--rv-soft-shadow);
+  }
+  .rv-menu-drawer .rv-drawer-name {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .rv-menu-drawer .rv-drawer-email {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.375;
+    white-space: nowrap;
+    color: var(--rk-muted);
+  }
+  .rv-menu-drawer .rv-drawer-character-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    width: fit-content;
+    margin-top: 4px;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    background: var(--rk-gold-soft);
+    color: var(--rk-gold-ink);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .rv-menu-drawer .rv-drawer-exam-switcher {
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 12px;
+  }
+  .rv-menu-drawer .rv-drawer-section-label {
+    margin: 16px 0 6px;
+    color: var(--rk-muted);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .rv-menu-drawer .rv-drawer-meta {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: none;
+  }
+  .rv-menu-drawer .rv-drawer-progress {
+    height: 6px;
+    background: var(--rk-surface-2);
+    border: 1px solid var(--rk-border);
+  }
+
+  /* Keep every existing row and action; only its mobile geometry changes. */
+  .rv-menu-drawer-scroll .rv-drawer-row {
+    min-height: 42px;
+    padding: 0 12px;
+    border-radius: 12px;
+    gap: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+  }
+  .rv-menu-drawer-scroll .rv-drawer-row > span:first-child {
+    flex: 1;
+    min-width: 0;
+  }
+  .rv-menu-drawer-scroll .rv-drawer-row svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+  .rv-menu-drawer-footer {
+    padding: 12px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  }
+  .rv-menu-drawer-footer .rv-drawer-pill {
+    height: 40px;
+    min-height: 40px;
+    padding: 0 6px;
+    border-radius: 9999px;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+}
+
+/* Below lg, the header wraps naturally when Pass or other controls need more
+   space. Narrow phones use full-width rows so the exam selector and every
+   existing control stay visible without overlap. The lg desktop header keeps
+   its original single-row geometry and all original spacing. */
+@media (max-width: 1023px) {
+  .rv-topbar {
+    height: auto;
+    min-height: 56px;
+    padding-bottom: 8px;
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .rv-topbar-left {
+    flex: 1 1 180px;
+  }
+  .rv-topbar-right {
+    flex: 0 1 auto;
+    margin-left: auto;
+  }
+  .rv-topbar-exam {
+    max-width: none;
+  }
+}
+@media (max-width: 699px) {
+  .rv-topbar-left,
+  .rv-topbar-right {
+    width: 100%;
+  }
+  .rv-topbar-right {
+    flex: 0 0 auto;
+    margin-left: 0;
+    justify-content: space-between;
+  }
+  .rv-topbar-exam {
+    flex: 1 1 0%;
+  }
+}
+@media (min-width: 640px) and (max-width: 699px) {
+  .rv-topbar {
+    padding-top: 8px;
+  }
+}
+
+/* Do not let the mobile token refresh weaken the existing contrast preference. */
+@media (max-width: 1023px) and (prefers-contrast: more) {
+  :root,
+  [data-theme="light"] {
+    --rk-border: rgba(15, 23, 42, 0.28);
+    --rk-border-strong: rgba(15, 23, 42, 0.55);
+  }
+  [data-theme="dark"] {
+    --rk-border: rgba(255, 255, 255, 0.38);
+    --rk-border-strong: rgba(255, 255, 255, 0.62);
+  }
 }

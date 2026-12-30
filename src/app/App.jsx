@@ -1091,10 +1091,17 @@ export default function App() {
     root.setAttribute('data-theme', theme);
     root.classList.toggle('rk-pre-light', theme === 'light');
     root.style.colorScheme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute(
-      'content',
-      theme === 'light' ? '#F4F6FA' : '#090E1A'
-    );
+    const syncThemeColor = () => {
+      const lightCanvas = window.getComputedStyle(root)
+        .getPropertyValue('--rv-boot-canvas').trim() || '#F4F6FA';
+      document.querySelector('meta[name="theme-color"]')?.setAttribute(
+        'content',
+        theme === 'light' ? lightCanvas : '#090E1A'
+      );
+    };
+    syncThemeColor();
+    window.addEventListener('resize', syncThemeColor);
+    return () => window.removeEventListener('resize', syncThemeColor);
   }, [appState.theme]);
 
   // Show 0 once a day has been missed (the stored count only changes on submit).
@@ -3763,14 +3770,16 @@ export default function App() {
                 className="rv-menu-drawer rounded-l-none rounded-r-rk-lg w-[314px] max-w-[86vw] h-full flex flex-col overflow-hidden border-r"
                 style={{
                   willChange: 'transform',
-                  backgroundColor: isDark ? '#090C14' : '#FFFFFF',
+                  backgroundColor: isDark
+                    ? 'var(--rv-drawer-dark-bg, #090C14)'
+                    : 'var(--rv-drawer-light-bg, #FFFFFF)',
                   borderColor: 'var(--rk-border)',
                   boxShadow: '24px 0 60px -16px rgba(0, 0, 0, 0.55)'
                 }}
                 onClick={(e) => e.stopPropagation()}
               >
                 {/* Top Profile + XP Tier + Target Exam Strip */}
-                <div className="rk-soft-hero rounded-none rounded-tr-rk-lg p-4 space-y-2.5 shrink-0">
+                <div className="rk-soft-hero rv-drawer-profile rounded-none rounded-tr-rk-lg p-4 space-y-2.5 shrink-0">
                   <div className="flex items-center justify-between gap-2 pb-1 border-b border-[var(--rk-border)]">
                     <div className="flex items-center gap-2 min-w-0">
                       <RankVoltLogo size={26} className="rounded-[7px]" alt="RankVolt" />
@@ -3811,9 +3820,9 @@ export default function App() {
                         </span>
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-[13px] font-bold text-[var(--rk-ink)] truncate group-hover:text-[var(--rk-accent)] transition-colors">{appState.user.displayName}</p>
-                        <p className="text-[var(--rk-type-xs)] text-[var(--rk-muted)] truncate leading-snug" title={appState.user.email || undefined}>{appState.user.email || 'Aspirant'}</p>
-                        <p className="text-[var(--rk-type-xs)] font-semibold text-[var(--rk-gold-ink)] mt-0.5">Change 3D character</p>
+                        <p className="rv-drawer-name text-[13px] font-bold text-[var(--rk-ink)] truncate group-hover:text-[var(--rk-accent)] transition-colors">{appState.user.displayName}</p>
+                        <p className="rv-drawer-email text-[var(--rk-type-xs)] text-[var(--rk-muted)] truncate leading-snug" title={appState.user.email || undefined}>{appState.user.email || 'Aspirant'}</p>
+                        <p className="rv-drawer-character-action text-[var(--rk-type-xs)] font-semibold text-[var(--rk-gold-ink)] mt-0.5">Change 3D character</p>
                       </div>
                     </button>
                   </div>
@@ -3823,25 +3832,25 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => { playTick(); setIsDrawerOpen(false); setShowTargetPicker(true); }}
-                      className="w-full min-h-[44px] px-3 py-1.5 rounded-rk-sm bg-[var(--rk-surface-2)] hover:bg-[var(--rk-surface-3)] border border-[var(--rk-border)] flex items-center justify-between gap-2 text-[var(--rk-type-xs)] transition-colors"
+                      className="rv-drawer-exam-switcher w-full min-h-[44px] px-3 py-1.5 rounded-rk-sm bg-[var(--rk-surface-2)] hover:bg-[var(--rk-surface-3)] border border-[var(--rk-border)] flex items-center justify-between gap-2 text-[var(--rk-type-xs)] transition-colors max-lg:text-[var(--rk-ink)]"
                     >
                       <span className="flex items-center gap-1.5 font-bold text-[var(--rk-ink)]">
-                        <Target size={12} className="text-[var(--rk-bento-accent)] shrink-0" />
+                        <Target size={12} className="text-[var(--rk-bento-accent)] shrink-0 max-lg:text-[var(--rk-accent)]" />
                         <span className="break-words text-left">{targetExam.name}</span>
                       </span>
-                      <span className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-bento-accent)] shrink-0">Switch ›</span>
+                      <span className="text-[var(--rk-type-xs)] font-bold text-[var(--rk-bento-accent)] shrink-0 max-lg:text-[var(--rk-accent)]">Switch ›</span>
                     </button>
                   )}
 
-                  <div className="flex items-center justify-between gap-2 rk-micro font-bold">
+                  <div className="rv-drawer-meta flex items-center justify-between gap-2 rk-micro font-bold">
                     <span className="text-[var(--rk-ink-2)] font-mono-num">
                       LVL {rankTier.level} • {rankTier.name} • {(appState.xp || 0).toLocaleString()} XP
                     </span>
-                    <span className="bg-[var(--rk-bento-soft)] text-[var(--rk-ink)] border border-[var(--rk-border)] px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0 font-mono-num">
+                    <span className="bg-[var(--rk-bento-soft)] text-[var(--rk-ink)] border border-[var(--rk-border)] px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0 font-mono-num max-lg:bg-[var(--rk-accent-soft)]">
                       <Flame size={11} /> {formatCount(appState.streakDays, 'day')}
                     </span>
                   </div>
-                  <div className="w-full h-1.5 rounded-full bg-white/15 overflow-hidden">
+                  <div className="rv-drawer-progress w-full h-1.5 rounded-full bg-white/15 overflow-hidden">
                     <div
                       className="h-full rounded-full"
                       style={{
@@ -3856,7 +3865,7 @@ export default function App() {
                 <div className="rv-menu-drawer-scroll flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 space-y-3.5">
                   {/* Section 1: Study Hub */}
                   <div className="space-y-1">
-                    <p className="px-3 rk-micro text-[var(--rk-muted)]">Study Hub</p>
+                    <p className="rv-drawer-section-label px-3 rk-micro text-[var(--rk-muted)]">Study Hub</p>
                     {[
                       { label: 'Home Dashboard', icon: Home, active: activeTab === 'home' && !selectedExamId && !specialView, onClick: () => { playTick(); selectPrimaryTab('home'); } },
                       { label: 'Practice', icon: BookOpen, active: activeTab === 'practice' && !selectedExamId && !specialView, onClick: () => { playTick(); selectPrimaryTab('practice'); } },
@@ -3872,7 +3881,7 @@ export default function App() {
                           key={row.label}
                           type="button"
                           onClick={row.onClick}
-                          className={`w-full min-h-[40px] px-2.5 py-1.5 rounded-[10px] flex items-center justify-between gap-2 text-[12px] font-semibold transition-colors border ${
+                          className={`rv-drawer-row w-full min-h-[40px] px-2.5 py-1.5 rounded-[10px] flex items-center justify-between gap-2 text-[12px] font-semibold transition-colors border ${
                             row.active
                               ? 'bg-[var(--rk-surface-2)] border-[var(--rk-border-strong)] text-[var(--rk-ink)]'
                               : 'border-transparent text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'
@@ -3890,7 +3899,7 @@ export default function App() {
 
                   {/* Section 2: Power Tools & Revision */}
                   <div className="space-y-1">
-                    <p className="px-3 rk-micro text-[var(--rk-muted)]">Power Tools &amp; Revision</p>
+                    <p className="rv-drawer-section-label px-3 rk-micro text-[var(--rk-muted)]">Power Tools &amp; Revision</p>
                     {[
                       { label: 'Refer & Earn Free Pro', icon: Gift, active: specialView === 'refer', badge: 'FREE PRO', onClick: () => { playTick(); openPowerTool('refer'); } },
                       ...(isPartner ? [{ label: 'Partner Studio', icon: Briefcase, active: specialView === 'partner', badge: 'CREATOR', onClick: () => { playTick(); openPowerTool('partner'); } }] : []),
@@ -3904,7 +3913,7 @@ export default function App() {
                           key={row.label}
                           type="button"
                           onClick={row.onClick}
-                          className={`w-full min-h-[40px] px-2.5 py-1.5 rounded-[10px] flex items-center justify-between gap-2 text-[12px] font-semibold transition-colors border ${
+                          className={`rv-drawer-row w-full min-h-[40px] px-2.5 py-1.5 rounded-[10px] flex items-center justify-between gap-2 text-[12px] font-semibold transition-colors border ${
                             row.active
                               ? 'bg-[var(--rk-surface-2)] border-[var(--rk-border-strong)] text-[var(--rk-ink)]'
                               : 'border-transparent text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'
@@ -3924,11 +3933,11 @@ export default function App() {
 
                   {/* Section 3: Progress & Community */}
                   <div className="space-y-1">
-                    <p className="px-3 rk-micro text-[var(--rk-muted)]">Progress &amp; Community</p>
+                    <p className="rv-drawer-section-label px-3 rk-micro text-[var(--rk-muted)]">Progress &amp; Community</p>
                     <button
                       type="button"
                       onClick={() => { playTick(); selectPrimaryTab('insights'); }}
-                      className={`w-full min-h-[40px] px-2.5 py-1.5 rounded-[10px] flex items-center justify-between gap-2 text-[12px] font-semibold transition-colors border ${
+                      className={`rv-drawer-row w-full min-h-[40px] px-2.5 py-1.5 rounded-[10px] flex items-center justify-between gap-2 text-[12px] font-semibold transition-colors border ${
                         activeTab === 'insights' && !specialView
                           ? 'bg-[var(--rk-surface-2)] border-[var(--rk-border-strong)] text-[var(--rk-ink)]'
                           : 'border-transparent text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'
@@ -3947,7 +3956,7 @@ export default function App() {
                       type="button"
                       onClick={() => { playTick(); resetSubviewState(); setSpecialView('pass'); setIsDrawerOpen(false); }}
                       aria-current={specialView === 'pass' ? 'page' : undefined}
-                      className={`rv-menu-item w-full min-h-[40px] px-2.5 py-1.5 rounded-[10px] flex items-center justify-between gap-2 text-[12px] font-semibold transition-colors border ${specialView === 'pass' ? 'bg-[var(--rk-surface-2)] border-[var(--rk-border-strong)] text-[var(--rk-ink)]' : 'border-transparent text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'}`}
+                      className={`rv-menu-item rv-drawer-row w-full min-h-[40px] px-2.5 py-1.5 rounded-[10px] flex items-center justify-between gap-2 text-[12px] font-semibold transition-colors border ${specialView === 'pass' ? 'bg-[var(--rk-surface-2)] border-[var(--rk-border-strong)] text-[var(--rk-ink)]' : 'border-transparent text-[var(--rk-ink)] hover:bg-[var(--rk-surface-2)]'}`}
                     >
                       <span className="flex items-center gap-3 min-w-0"><ShieldCheck size={15} className="text-[var(--rk-gold-ink)] shrink-0" /><span>RankVolt Pass</span></span>
                       <span className="rv-menu-pass-badge">PRO</span>
@@ -3957,7 +3966,7 @@ export default function App() {
                   {/* Section 4: STRICTLY OWNER ONLY */}
                   {isOwner && (
                     <div className="space-y-1.5 pt-1">
-                      <p className="px-3 rk-micro text-[var(--rk-muted)]">Owner Controls</p>
+                      <p className="rv-drawer-section-label px-3 rk-micro text-[var(--rk-muted)]">Owner Controls</p>
                       <button
                         type="button"
                         onClick={() => {
@@ -3980,7 +3989,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => { setIsDrawerOpen(false); handleInstallApp(); }}
-                      className="rk-btn-primary w-full min-h-[42px] py-1.5 px-3 text-[12px] font-bold flex items-center justify-center gap-2"
+                      className="rv-drawer-pill rk-btn-primary w-full min-h-[42px] py-1.5 px-3 text-[12px] font-bold flex items-center justify-center gap-2"
                     >
                       <Smartphone size={14} />
                       <span>Install RankVolt App</span>
@@ -3990,7 +3999,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => { playTick(); toggleTheme(); }}
-                      className="rk-btn-secondary min-h-[40px] py-1.5 px-1.5 rounded-full text-[12px] font-semibold flex items-center justify-center gap-1"
+                      className="rv-drawer-pill rk-btn-secondary min-h-[40px] py-1.5 px-1.5 rounded-full text-[12px] font-semibold flex items-center justify-center gap-1"
                     >
                       {isDark ? <Sun size={13} className="text-[var(--rk-action)]" /> : <Moon size={13} className="text-[var(--rk-accent)]" />}
                       <span>{isDark ? 'Light' : 'Dark'}</span>
@@ -3998,7 +4007,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => { playTick(); toggleUiLang(); }}
-                      className="rk-btn-secondary min-h-[40px] py-1.5 px-1.5 rounded-full text-[12px] font-semibold flex items-center justify-center gap-1"
+                      className="rv-drawer-pill rk-btn-secondary min-h-[40px] py-1.5 px-1.5 rounded-full text-[12px] font-semibold flex items-center justify-center gap-1"
                     >
                       <Globe size={13} className="text-[var(--rk-accent)]" />
                       <span>{uiLang === 'en' ? 'EN / हिं' : 'हिं / EN'}</span>
@@ -4007,7 +4016,7 @@ export default function App() {
                       type="button"
                       onClick={handleToggleSound}
                       aria-label={soundMuted ? 'Unmute tactile sound from drawer' : 'Mute tactile sound from drawer'}
-                      className="rk-btn-secondary min-h-[40px] py-1.5 px-1.5 rounded-full text-[12px] font-semibold flex items-center justify-center gap-1"
+                      className="rv-drawer-pill rk-btn-secondary min-h-[40px] py-1.5 px-1.5 rounded-full text-[12px] font-semibold flex items-center justify-center gap-1"
                     >
                       {soundMuted
                         ? <VolumeX size={13} className="text-[var(--rk-muted)]" />
@@ -4018,7 +4027,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={handleRequestSignOut}
-                    className="rk-btn-secondary w-full min-h-[40px] py-1.5 rounded-full text-[12px] font-bold flex items-center justify-center gap-1.5"
+                    className="rv-drawer-pill rk-btn-secondary w-full min-h-[40px] py-1.5 rounded-full text-[12px] font-bold flex items-center justify-center gap-1.5"
                   >
                     <LogOut size={14} />
                     <span>Sign Out</span>
