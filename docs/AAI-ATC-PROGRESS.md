@@ -30,7 +30,7 @@ or broken item is dropped and counted, never replaced.
 | 9 | AAI ATC 27 Jul 2022, Shift 2 (Recreated, Unofficial) | aai-je-atc-pyq-2022-07-27-s2 | 120 | PYQ 27 Jul 2022, Shift 2 (recreated, unofficial) | draft (120) |
 | 10 | AAI ATC 27 Jul 2022, Shift 3 (Recreated, Unofficial) | aai-je-atc-pyq-2022-07-27-s3 | 120 | PYQ 27 Jul 2022, Shift 3 (recreated, unofficial) | draft (120) |
 | 11 | AAI ATC 25 Mar 2021, Shift 1 (Recreated, Unofficial) | aai-je-atc-pyq-2021-03-25-s1 | 120 | PYQ 25 Mar 2021, Shift 1 (recreated, unofficial) | draft (32) |
-| 12 | AAI ATC 25 Mar 2021, Shift 2 (Recreated, Unofficial) | aai-je-atc-pyq-2021-03-25-s2 | 120 | PYQ 25 Mar 2021, Shift 2 (recreated, unofficial) | draft (31) |
+| 12 | AAI ATC 25 Mar 2021, Shift 2 (Recreated, Unofficial) | aai-je-atc-pyq-2021-03-25-s2 | 120 | PYQ 25 Mar 2021, Shift 2 (recreated, unofficial) | draft (47) |
 | 13 | AAI ATC 25 Mar 2021, Shift 3 (Recreated, Unofficial) | aai-je-atc-pyq-2021-03-25-s3 | 120 | PYQ 25 Mar 2021, Shift 3 (recreated, unofficial) | - |
 | 14 | AAI ATC 2025 Pattern Paper | aai-je-atc-pattern-2025 | 120 | 2025 pattern (not a PYQ) | - |
 | 15 | AAI ATC Dec 2023 Pattern Paper | aai-je-atc-pattern-2023-dec | 120 | Dec 2023 pattern (not a PYQ) | - |

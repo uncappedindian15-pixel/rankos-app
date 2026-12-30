@@ -2374,3 +2374,74 @@ Part B of this copy is the same blank domain block as `§1.0d` describes (Part A
 cannot pass GK 10 + Reasoning 11 + Quant 10 + English from text alone, exactly like its neighbours.
 
 **Next:** English 15+ of 20 from the windows above, then row 13 (25 Mar 2021 Shift 3), whose Part A extracts cleanly.
+
+## 1.0ba 25 Mar 2021 Shift 2, General English: 16 items in (2026-12-29)
+
+The English block of the same export prints twenty items. Sixteen are usable; `Q14` and `Q15` print their instruction
+alone ("Select the most appropriate option expressed in indirect speech." / "... in direct speech") with no reported
+sentence and no direct sentence to convert, so there is nothing to solve and nothing to key — they are the two declared
+losses.
+
+`Q17` and `Q20` are a different case: they exist and are legible, but they sit in a stretch of the Doc that no single
+`read_file_text` call can expose (see below). Their two neighbours, `Q18` and `Q19`, were reached and are written.
+
+Keys, all solved from the text and only then compared with the print:
+
+| item | key | note |
+|---|---|---|
+| Q1 fill in the blanks (Hyderabad badminton) | C | `producing; cropping up` |
+| Q2 antonym GREGARIOUS | B | `reserved` |
+| Q3 error part (Dr. Trehan) | B | option prints "much of his patients"; countable noun needs `many` |
+| Q4 para jumble (oceans) | D | `D, B, C, A` — pronoun chain `this potential` → C, `but` → B |
+| Q5 para jumble (Sumerian) | B | `B, C, D, A` — `its people` must follow the naming of Sumer |
+| Q6 antonym DETERMINED | A | printed `Resolute` first; **options permuted**, see below |
+| Q7 fill in the blanks (Statue of Unity) | D | `tallest`; `most tallest` is the double-superlative trap |
+| Q8 direct speech | C | printed key was B (`He tells me …`), which keeps the present reporting verb — **wrong** |
+| Q9 one-word substitution | C | `Hydroponics` |
+| Q10 NOT active voice | D | `She was informed by the Manager` |
+| Q11 reported speech (President) | B | `we` stays `we`; general truths keep the present |
+| Q12 sentence rearrangement (Odisha) | C | `B, A, D, C` |
+| Q13 error part (Paris Agreement) | C | `India will agree` for an already-concluded agreement |
+| Q16 NOT passive voice (microwave cake) | A | `Place the mixture …` is imperative; printed key was D — **wrong** |
+| Q18 comprehension (dates) | D | `December 1954; June 1990`, quoted in the passage |
+| Q19 comprehension (greatest learning) | B | `out-of-the-box` thinking; printed key was A — **wrong** |
+
+Three of the sixteen printed `Chosen Option` values (Q8, Q16, Q19) are wrong, which is why every key was derived first
+and the print used only as a cross-check.
+
+One option permutation: with the paper's own option order the letters came out A 1 / B 6 / C 5 / D 4, a spread of 5,
+over the gate's `max(4, 8 %)` ceiling. Q6's first two options are swapped (`Suspicious`, `Resolute`, `Stubborn`, `Firm`),
+which moves that key to A and gives A 2 / B 5 / C 5 / D 4 — spread 3. No stem or option text changed.
+
+Gate and row:
+
+| step | result |
+|---|---|
+| gate | `--section english --offset 31 --lost 2` → 16 items, `md5 6fedff614f8cc5f371b962de74379f33`, digest `5782e4765a00c329fac43e7a97b2780b` |
+| letters | `CBBDBADCCDBCCADB` (A 2 / B 5 / C 5 / D 4, no three-in-a-row) |
+| difficulty | Easy 7 / Moderate 7 / Hard 2 (44 % easy, 12.5 % hard) |
+| appends | `q032-q035` → 35, `q036-q039` → 39, `q040-q043` → 43, `q044-q045` → 45, `q046-q047` → 47 (5 chunks, 6.5-13.3 KB minified) |
+| stored English window re-digest | `5782e4765a00c329fac43e7a97b2780b` — identical to the gate, letters identical |
+| whole-row audit | `n 47`, declared 47, `GK 10/10 | Reasoning 11/11 | Quant 10/10 | English 16/16`, `problems = null`, digest `467ce246947c1b7669d652343f0fc6a6` |
+| `sections_meta` | `GK 10 | Reasoning 11 | Quant 10 | English 16`, `{name,count}`, paper order |
+
+The English items follow the gate's house rule for a sourced paper: `question.hi` is the English text and `options.hi`
+equals `options.en`; only the three solution blocks are written in Hindi, and their numerals mirror the English ones.
+
+### Why the copy's English block stops at 16 (for row 13's reading pass)
+
+The export prints the whole metro-rail passage **before every one of the four comprehension subquestions**, so the
+English section alone runs past 26,000 characters and the comprehension tail is behind a repeated 1,900-character
+passage. What each call exposes:
+
+- `max_chars = 16500` — returns complete, ending inside `Q11`; this is how `Q9`, `Q10` and `Q11` were read.
+- `max_chars = 21000` and `27000` — middle clipped, but the tail is useful: `Q14`, `Q15`, `Q16` and `Q18`, `Q19`
+  respectively. The gap between them (about 21,000-22,000) holds `Q17`; the tail after 27,000 holds `Q20`.
+- `max_chars = 23000` came back as `The export did not finish within 50 seconds`. That is a Drive export timeout, not an
+  argument error: change `max_chars` (or retry later) instead of repeating the same call.
+
+To finish English at 18 items, one future pass needs those two windows; the section would then be re-gated at 18 with
+`--lost 2` and re-appended as a whole, because a 2-item slice cannot clear the 75 % floor on its own.
+
+**Next:** row 13 (25 Mar 2021 Shift 3) for its Part A, or the two windows above to lift this row's English from 16 to 18.
+Part B of this copy stays blank, as `§1.0d` established for every 2021-2023 prepp resave.
