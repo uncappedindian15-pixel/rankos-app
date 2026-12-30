@@ -909,6 +909,47 @@ items rather than 30 rows with nine repeats. The remaining tasks for this paper 
 nothing is outstanding on content.
 
 
+## 1.0aa 14 Jul 2025 Shift 1 resumes: Physics closes at 28, two figure items dropped (2026-12-29)
+
+Shift 1 had stopped at 84 rows (GK 10, Reasoning 15, Quant 12, English 20, Physics 23, Mathematics 4). The owner file
+`google_drive/pyq-json/aai_atc_2025_shift1_pyq.json` carries all 120 items with the same id scheme as Shift 2's file
+(`gk1`-`gk10`, `gi1`-`gi15`, `qa1`-`qa15`, `en1`-`en20`, `pb1`-`pb60`, the Part B block split 30 Physics / 30 Mathematics
+by its own `pyq_tag`), so the rest of the paper can be finished from it.
+
+**What the live 23 Physics rows already carry** (matched one by one against the file): `pb5, pb8, pb9, pb10, pb13,
+pb16, pb17, pb22, pb23, pb24, pb26, pb27, pb29, pb31, pb35, pb37, pb41, pb43, pb44, pb49, pb51, pb52, pb53`. Seven
+were missing, and two of them cannot be written as text:
+
+- `pb11` asks for the equivalent resistance between C and F of a **printed circuit** (the stem names R_CA, R_AF and
+  R_FB but the topology lives only in the figure).
+- `pb18` asks which point of a **printed stress-strain curve** is the fracture point.
+
+A PYQ row cannot carry an image, so per the project rule both are **dropped and counted, never replaced**. Shift 1
+therefore ceilings at **118**, not 120.
+
+**Physics gap of five** (`build-pfix5.py` -> `pfix-5.json`, ids `q085`-`q089`): Charles' law `pb1`, Bernoulli with
+mixed absolute and gauge pressure `pb2`, Snell's law for air to water at 30° with the stated index 1.5 `pb3`, reverse
+bias 10 V at 2 μA giving 5000 kΩ `pb4`, and the mosquito velocity 5î + 3tĵ + 2t²k̂ whose acceleration magnitude at
+t = 1 s is 5 m/s² `pb40`. Chapters `kinetic-theory-of-gases`, `mechanical-properties-of-fluids`,
+`ray-optics-optical-instruments`, `semiconductor-electronics`, `motion-in-a-plane`; letters `BDABC`, Easy 2 /
+Moderate 3.
+
+Gate: `--section physics --offset 84 --lost 25` -> `PROBLEMS: none`, md5 `22e0f8349a87aacc9fe073782f31b1e3`,
+digest `41ea2aa358dcb47f84898cc79e8e5f5c`. Inserted at `off 84 n 5` -> `total_questions 89`, and the five live rows
+reproduce `41ea2aa3…` exactly.
+
+**The same Hindi-option defect as Shift 2, again from a hand-typed tail.** The insert rendered the Hindi option array
+with `e->>5` instead of `e->5`, so all five rows stored `options.hi` as a JSON *string*. The shape audit caught it
+(`jsonb_array_elements_text` refused with "cannot extract elements from a scalar") and a repair pass rebuilt the five
+rows in place — `bad_before 5`, `bad_after 0`, window digest unchanged. **The insert tail must be copied from
+`render.py`, never retyped**, and every insert now needs the shape audit before anything else.
+
+- **Left for Shift 1:** Quant 3 (`qa3`, `qa13`, `qa14`) and Mathematics 26 (`pb7, pb12, pb14, pb15, pb19, pb20, pb21,
+  pb25, pb28, pb30, pb32, pb33, pb34, pb39, pb42, pb45, pb46, pb48, pb50, pb54, pb55, pb56, pb57, pb58, pb59, pb60`),
+  then the regroup into exam order and the closing audit at **118 rows** with Physics 28/30 and the two figure drops
+  recorded.
+
+
 ## 1.1 The 13 paper copies (open before writing that paper)
 
 One row per shift, newest last. "read" = we opened the PDF this session and parsed it; "not opened yet" = the link came from
