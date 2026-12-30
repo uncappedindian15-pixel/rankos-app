@@ -1773,4 +1773,31 @@ Source: `google_drive/pyq-json/AAI_ATC_2022_Shift2_PYQ.json` (120 items, ids `at
   `problems = null`, `sections_meta` `GK 10 | Reasoning 14 | Quant 15`, PROGRESS row 9 = `draft (39)`.
 - **Next on this paper:** English 20 (`q040`-`q059`, `offset = 39`, English items keep en text in both languages), then
   Physics 30 (`q060`-`q089`) and Maths 30 (`q090`-`q119`) from the `dk*` seed block, at `--lost 1` throughout.
+### 1.0al — 2022 S2, English slice (20 items, `q040`-`q059`)
+
+- **Source block:** the seed's 20 `atc-22j2-en1..en20` items, which are already printed in English; as the gate requires,
+  `question.hi` and `options.hi` repeat the English text verbatim, while all three solution blocks carry real Hindi.
+- **Keys re-derived, not copied:** every item was solved from the stem. Two items were re-lettered by re-ordering their
+  options so the answer could not be read off the printed position (article question now key A, "gullible" now key C), and
+  six more option orders were rotated to spread the letter run. Final letters `CCBBDDACDBCABDACBACD` (spread 2, no
+  three-in-a-row), Easy 10 / Moderate 9 / Hard 1 — at the top of the 35-50% Easy band, not over it.
+- **Gate:** `--section english --offset 39 --lost 0` (the `--lost` count is per section, so English carries 0 drops; only
+  Reasoning has the one drop, `atc-22j2-gi3`), md5 `ca47adfc5481934e0529bbbea5342508`, digest
+  `e7b8662295bf9445576b71c3f8330eea`, `PROBLEMS: none`, two accepted WARNs for Q17/Q19 whose printed right option is
+  simply longer than the rest.
+- **Insert had to be split:** a 20-item render is ~47 KB of SQL, above the ~36 KB single-paste limit, so it went in as two
+  10-item pieces (`offset 39`, then `offset 49`) and the append-only guard checked each half.
+- **Section order in the row:** sections were authored GK, Reasoning, Quant, English because each slice is written as a
+  standalone block; ids run `q001`-`q059` in that same order and `sections_meta` matches the stored order, so every
+  offset-based check stays consistent. The printed paper's own order (English first) is preserved in the seed, not in the
+  row; Physics and Maths follow the same rule.
+
+| Slice | Items | Letters | Difficulty | Gate | Stored digest |
+|---|---|---|---|---|---|
+| English | `q040`-`q059` | `CCBBDDACDBCABDACBACD` | 10/9/1 | md5 `ca47adfc…`, digest `e7b8662295bf9445576b71c3f8330eea` | `e7b8662295bf9445576b71c3f8330eea` |
+
+- **Row state after four slices:** `n = 59`, `declared = 59`, sections `GK 10/10 | Reasoning 14/14 | Quant 15/15 | English 20/20`,
+  `problems = null`, `sections_meta` `GK 10 | Reasoning 14 | Quant 15 | English 20`, PROGRESS row 9 = `draft (59)`.
+- **Next on this paper:** Physics 30 (`q060`-`q089`, `offset = 59`, `--lost 0`) and then Maths 30 (`q090`-`q119`), both from
+  the seed's `dk*` block, which is classified by `pyq_tag` because the id families are not reliable section markers.
 
