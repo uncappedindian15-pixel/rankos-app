@@ -1931,3 +1931,24 @@ Source: `google_drive/pyq-json/AAI_ATC_2022_Shift2_PYQ.json` (120 items, ids `at
 - **`right_option_much_longer` lists Q62, Q104, Q114.** Each is the printed long option (a three-part "all of these" list
   in Physics Q62, and the two factorised derivative answers in Maths), kept as printed — same policy as the other papers.
 - **Status:** content complete and unpublished; waits on the owner's publish alongside 2022 S1/S2/S3, 2023 S1/S3.
+
+### 1.0aq — `verify.sql` now reads both `Maths` and `Mathematics` as the last section (2026-12-29)
+
+Found while auditing 2023 S2: the rows are not consistent about the last section's *display* name. The 2022 papers (and
+2023 S2) write `{"name":"Maths"}`, while 2023 S1, 2023 S3 and both 2025 papers write `{"name":"Mathematics"}`. The
+canonical `content-engine/aatc/sql/verify.sql` mapped only `('Maths','Maths')` when checking that each question's
+`subject` matches the section it falls in, so re-running the audit on those four rows reported **30 subject problems each** —
+a false alarm about the tool, not about the content (every one of those questions carries `subject = "Maths"`, which is
+what the app keys on).
+
+Fix: the mapping now has both spellings, `('Maths','Maths'),('Mathematics','Maths')`. Cross-checked on all five rows:
+
+| slug | questions | subject mismatches | questions outside a section range |
+|---|---|---|---|
+| `…-2023-12-27-s1` | 120 | 0 | 0 |
+| `…-2023-12-27-s2` | 119 | 0 | 0 |
+| `…-2023-12-27-s3` | 120 | 0 | 0 |
+| `…-2025-07-14-s1` | 118 | 0 | 0 |
+| `…-2025-07-14-s2` | 119 | 0 | 0 |
+
+No payload was touched by this fix. The digest of 2023 S2 is unchanged at `cd9a6fa11e96e44ced58b1122e361c5b`.
