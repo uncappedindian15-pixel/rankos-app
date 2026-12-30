@@ -90,10 +90,11 @@ Writing order: recreated papers first (they are the real PYQs the owner asked fo
 
 | Paper | Section | Items | Gate | Digest of the section file | In Supabase |
 |---|---|---|---|---|---|
-| 14 Jul 2025, Shift 1 | English | 20 | PROBLEMS none, 2026-12-29 | `e4ddf77cae733bea3c7030617fb42e4b` | yes, q001-q020 |
-| 14 Jul 2025, Shift 1 | Reasoning | 15 | PROBLEMS none, 2026-12-29 | `dd4ff8c5ebb568bde931b69f942ce8ad` | yes, q021-q035 |
-| 14 Jul 2025, Shift 1 | Quant | 12 of 15 | PROBLEMS none, 2026-12-29 | `3dea9fc258fdb5ceb4a1b51514a070b0` | yes, q036-q047 |
-| 14 Jul 2025, Shift 1 | GK | 10 | PROBLEMS none, 2026-12-29 | `c4921d3517e406dd0012ddde849f82d2` | yes, q048-q057 |
+| 14 Jul 2025, Shift 1 | GK | 10 | PROBLEMS none, 2026-12-29 | `e5a4816d84eb126a3302bb507ed84a1b` | yes, q001-q010 |
+| 14 Jul 2025, Shift 1 | Reasoning | 15 | PROBLEMS none, 2026-12-29 | `a2f611dbe9fd41fac960876bea0136f6` | yes, q011-q025 |
+| 14 Jul 2025, Shift 1 | Quant | 12 of 15 | PROBLEMS none, 2026-12-29 | `105782489b0215160ce8337daae814e3` | yes, q026-q037 |
+| 14 Jul 2025, Shift 1 | English | 20 | PROBLEMS none, 2026-12-29 | `484b825be4de880a216c4a6459bd6027` | yes, q038-q057 |
+| 14 Jul 2025, Shift 1 | Physics | 15 of 30 | PROBLEMS none, 2026-12-29 | `ff08434d8d8c1f77d4a418c3426c7c32` | yes, q058-q072 |
 | 14 Jul 2025, Shift 2 | GK | 10 | PROBLEMS none, 2026-12-29 | `f1e16adf39b0f24ccf90b9f2ce37fd67` | yes, q001-q010 |
 | 14 Jul 2025, Shift 2 | Reasoning | 15 of 15 | PROBLEMS none, 2026-12-29 | `172016c02a227e56a090fe63b804c820` | yes, q011-q025 |
 | 14 Jul 2025, Shift 2 | Quant | 14 of 15 | PROBLEMS none, 2026-12-29 | `4d760ef88e150f2e09ad237298dada95` | yes, q026-q039 |
@@ -101,7 +102,9 @@ Writing order: recreated papers first (they are the real PYQs the owner asked fo
 | 14 Jul 2025, Shift 2 | Physics | 20 of 30 | PROBLEMS none, 2026-12-29 | `cfebe2eefa76e6715fac770d51f32a1d` | yes, q056-q075 |
 | 14 Jul 2025, Shift 2 | Mathematics | 8 of 30 | PROBLEMS none, 2026-12-29 | `bde1c94f93df25ef68ba86748fca21ab` | yes, q076-q083 |
 
-Part A is closed at 57 of 60 items and every section's Postgres digest equals its gated file digest. Three Quant
+Part A is closed at 57 of 60 items for Shift 1 and every section's Postgres digest equals its gated file digest. Shift 1 was
+ingested English-first and has since been regrouped into exam order (GK → Reasoning → Quant → English → Physics) and
+renumbered, so the `id` column below is what `verify.sql` asserts today; the digests above are the post-renumber ones. Three Quant
 items are dropped and counted: two print only their options (0.23/0.18/0.35/0.51 and 45 m/60 m/55 m/50 m) with no
 stem at all, and one bracket-operator item prints an expression that evaluates to 807 while its four printed
 options are 402, 311, 578 and 657, so the copy has lost part of it. Nothing is reconstructed from memory.
@@ -109,7 +112,7 @@ options are 402, 311, 578 and 657, so the copy has lost part of it. Nothing is r
 Quant carries 12 rows and `sections_meta` now says 12, so the app shows the paper's real size; `--offset 47` was
 passed to the GK gate because a paper that dropped items no longer starts a section at the blueprint offset.
 
-English: 20 items, ids `…-q001`–`…-q020`, letters `CDCDACBADADCBDBCBAAB`, three honest WARNs (Q2/Q16/Q17 right option
+English: 20 items, ids `…-q038`–`…-q057` after the renumber, letters `CDCDACBADADCBDBCBAAB`, three honest WARNs (Q2/Q16/Q17 right option
 longer, paper wording kept). Inserted in two halves (`off 0 n 10`, then `off 10 n 10`) because a 20-item block with the
 repeated RC passage is a large single statement; step 2 appends at `off = stored length`, so any chunk size works.
 The section was then re-digested from Postgres and equals the file digest, `4ae8e301b4d7760fcdd4cfcebe958ae7`.
@@ -118,9 +121,11 @@ Reasoning letters `ABDCADDACBBCBCA`; every item was solved from the printed clue
 (`S × T * O − P ! V`) and the two counting series (`S I N G L E …`, `(LEFT) L # ? M …`) had to be read character by
 character, since one misplaced symbol changes the count. Quant letters `DACABCCBDDAB`, GK letters `AACBBACDBD`.
 
-Next sections of the same paper: Reasoning 15, Quant 15, then GK 10 (already gated, held back by insert order), Physics 30,
-Maths 30. Each is opened from the PDF, solved blind, gated with `--section`, then inserted in order with `insert.sql` step 2.
-A section file never enters Git.
+Shift 1 is now **72 verified items** (10 + 15 + 12 + 20 + 15) with `problems = null`; only Mathematics 30 is left open, and
+the copy prints it as images (see the Part B section below). Next product to write: paper 3, **27 Dec 2023 Shift 1**.
+Each section is opened from the PDF, solved blind, gated with `--section`, then appended with `insert.sql` step 2, and a
+payload that has to be regrouped is renumbered in one `jsonb_set` pass, never deleted and re-inserted. A section file
+never enters Git.
 
 ### 14 Jul 2025 Shift 2 starts with GK, so its rows start with GK (2026-12-29)
 
@@ -258,7 +263,8 @@ re-digested from Postgres. `sections_meta` reads 10/15/14/16/20/8 and the row st
 Two more checks settle it, so no later session has to repeat them:
 
 - **Shift 1** (`AAI-ATC-2025-Shift1.pdf`, 50 printed pages): Part B prints as text only where the item is conceptual.
-  Q52 (centripetal `v²/r` = 50 m/s²) and Q53 (series/parallel resistance ratio `[(r1²+r2²)/(r1r2)]²`) are legible;
+  Q52 (centripetal `v²/r` = 50 m/s²) and Q53 (series/parallel resistance ratio `[(r1²+r2²)/(r1r2)]²`) are legible — both
+  are now written as `q071`/`q072`;
   Q54 (direction cosines) and Q55-Q60 print `1. / 2. / 3. / 4.` with no option text at all.
 - **25 Mar 2021 Shift 3** (`AAI-ATC-2021-Shift3.pdf`, the smallest copy at 244 KB): Part A extracts cleanly, Part B does
   not — Q35-Q58 print an empty stem and four empty options, and even the two stems that survive (Q59 displacement
@@ -269,13 +275,35 @@ A recreated paper can reach Part A in full (60 items) and only the conceptual pa
 past that, the Part B pages need OCR or a copy that carries the equations as text — neither is available from this
 Drive folder today.
 
-Everything printed after that is Part B: Physics 30 and Mathematics 30, both still to write. The row's `sections_meta`
-now reads GK 10, Reasoning 15, Quant 14, English 16, Physics 30, Mathematics 30 for a planned 115.
+Shift 2 therefore stops at GK 10, Reasoning 15, Quant 14, English 16, Physics 20, Mathematics 8 — 83 items — and its
+`sections_meta` carries exactly those counts.
 
-### Part B of 14 Jul 2025 Shift 1: the copies are text-incomplete (blocker, 2026-12-29)
+### Part B of 14 Jul 2025 Shift 1: 15 Physics items written, Mathematics still image-only (2026-12-29)
 
-Part A is closed at 57 items. Part B of Shift 1 was unreadable from the CDN copies; the Drive copy `AAI-ATC-2025-Shift1.pdf`
-(`1P0-PatW1_UGCQhU9-W-MNSqCJvRVN2HK`) has to be re-read before that conclusion stands. What the CDN copies gave:
+**Shift 1 now stands at 72 verified items** — GK 10 (`q001`-`q010`), Reasoning 15 (`q011`-`q025`), Quant 12
+(`q026`-`q037`), English 20 (`q038`-`q057`), Physics 15 (`q058`-`q072`). `sections_meta` reads 10/15/12/20/15 so the
+ranges and the payload agree; the earlier placeholder (Physics 30, Mathematics 30 on a 57-item payload) is gone.
+The Physics slice re-digests from Postgres to `ff08434d8d8c1f77d4a418c3426c7c32`, the digest `check-pyq.mjs` printed for
+the gated file, and the whole-row check returns `problems = null`.
+
+Twelve of the fifteen Physics items came from Part B text in the CDN copies; three came from the Drive copy's readable
+tail. In print order: Charles' law; Bernoulli with mixed gauge/absolute pressure; air-to-water refraction at 30°
+(`sin⁻¹(1/3)`); reverse-bias diode `10 V / 2 µA = 5000 kΩ`; terminal voltage `V = ε − Ir`; field inside a conducting
+shell `E = 0`; dielectric `C' = kC`; single-slit angular width falls as slit width rises; instantaneous velocity
+`15t² − 6t − 2` at `t = 2` → 46 m/s; work-energy theorem (kinetic energy); equal-force centripetal speeds in ratio
+`1 : √3`; parallel-plate capacitor with the gap halved → `2.2 nF, 2.5 × 10⁻⁷ J`; the 100 W/1 kWh bulb statements;
+Second law → refrigerator; power is scalar/watt; magnification sign convention (concave mirror, virtual erect image);
+work by `F = 6x²` from 0 to 4 m → 128 J; centripetal acceleration `v²/r` = 50 m/s² for 36 km/h on a 2 m track;
+series/parallel resistance ratio `[(r1²+r2²)/(r1r2)]²`.
+
+Dropped in the same sweep, because the copy prints the stem or the options as images: every remaining Part B item of
+both Physics and Mathematics — Physics Q28 (unreadable stem, options `81/162/243/729`), Q30 (unreadable stem,
+`35/20/30/32`), Q31 (stem cut at "internal re…"), Q33 (`4/−12/12/−4`, no stem), Q34, Q39, Q40, Q42-Q51, Q54-Q60, and the
+whole Mathematics block (Q19-Q21, Q25, Q28, Q30, Q31, Q34, Q35, Q37, Q39-Q51). The three Mathematics items that read as
+text — equilateral ⊂ isosceles, `135° = −225°`, `det(4A) = 4³ × 9 = 576` — stay unwritten for now: three items cannot carry
+a 30-question section, and a Mathematics section needs its own difficulty balance.
+
+What the CDN copies gave, for the record:
 
 | Copy | What it gives for Part B |
 |---|---|
@@ -287,12 +315,17 @@ Part B items that ARE readable and already solved blind, in print order:
 - Physics: Charles' law; Bernoulli with mixed gauge/absolute pressure; air-to-water refraction at 30° (`sin⁻¹(1/3)`); reverse-bias diode `10 V / 2 µA = 5000 kΩ`; terminal voltage `V = ε − Ir`; field inside a conducting shell `E = 0`; dielectric `C' = kC`; single-slit angular width falls as slit width rises; work-energy theorem (kinetic energy); centripetal acceleration `v²/r = 50 m/s²` for 36 km/h on a 2 m track.
 - Mathematics: equilateral triangles are a subset of isosceles triangles; `135°` equals `−225°`; `det(4A) = 4³ × 9 = 576` for a 3×3 matrix.
 
-That is 10 physics and 3 mathematics items — far under the 30 + 30 the paper needs, so Part B is not inserted and the row stays at 57.
+That leaves Mathematics 0 of 30, so Mathematics is not inserted and is not in `sections_meta` yet. Two consequences
+recorded here so the next session does not re-litigate them:
 
-Two consequences recorded here so the next session does not re-litigate them:
+1. A recreated paper is only writable when a copy carries **both** parts as text. Count the sections in the extraction
+   before writing item one: if Part B returns nothing, stop after Part A instead of landing a half paper.
+2. `sections_meta` must equal what is stored, in exam order. Shift 1 was ingested English-first; the payload was
+   re-ordered GK → Reasoning → Quant → English → Physics and renumbered (`id` = `slug-q<ord>`), which is what
+   `verify.sql` asserts. Physics kept ids `q058`-`q072`, so its digest survived the renumber unchanged.
 
-1. A recreated paper is only writable when a copy carries **both** parts as text. Count the sections in the extraction before writing item one: if Part B returns nothing, stop after Part A instead of landing a half paper.
-2. `sections_meta` keeps the paper's true shape (20/15/12/10/30/30) and the row stays unpublished until Part B is readable. The 57 stored items stay as they are: verified, digest-matched, and safe to append to.
+Mathematics for Shift 1 needs 27 more legible items, which only OCR of the Part B pages can give. The row stays
+unpublished until then.
 
 Next product to write: paper 2, **14 Jul 2025 Shift 2** (`prepp-2025-07-14-s2`). Its copy is longer (7 extraction chunks
 against 6) and returns Physics and Mathematics text, including lens, resistor, unit-conversion and calculus items, so the
