@@ -51,6 +51,8 @@ bad AS (
   UNION ALL SELECT ord, 'banned wording' FROM s
     WHERE q::text ~* 'all of the above|none of the above|will definitely come|guaranteed|sure-shot'
   UNION ALL SELECT ord, '$ outside physics/maths' FROM s WHERE section NOT IN ('Physics','Maths') AND q::text LIKE '%$%'
+    -- A printed symbol series legitimately contains $ between its (LEFT) and (RIGHT) markers.
+    AND NOT (section = 'Reasoning' AND (q->'question'->>'en') ~* '\(LEFT\)[\s\S]*\(RIGHT\)')
   UNION ALL SELECT ord, 'PYQ tag without a source' FROM s
     WHERE (q->>'pyq_tag') LIKE 'PYQ %' AND coalesce(q->>'source', '') = ''
   UNION ALL SELECT ord, 'source on a pattern tag' FROM s

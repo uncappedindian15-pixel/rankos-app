@@ -815,6 +815,100 @@ gate, then the regroup into exam order and the closing audit. Expected finish: *
 counted drop.
 
 
+## 1.0y 14 Jul 2025 Shift 2: nine Physics rows were repeats, the section is rebuilt (2026-12-29)
+
+Before writing the last four rows the live Physics section was re-read row by row, and it was not 30 distinct
+questions. Nine of its rows repeated a row above them:
+
+| live rows | relation |
+|---|---|
+| Physics 63, 78 (concave lens, −12 cm, 18 cm) | same stem, options reordered |
+| Physics 65, 80 (4 kg up a rough incline, 1600 J) | same stem, options reordered |
+| Physics 68, 85 (statements about power) | same stem, options reordered |
+| Physics 69, 83 (SHM, 2 rad/s, 0.8 m/s²) | same stem, options reordered |
+| Physics 70, 84 (elasticity property) | same stem, options reordered |
+| Physics 59, 76 (25 V battery, 2 Ω internal) | paraphrased repeat ("ohm" vs "Ω") |
+| Physics 60, 77 (gravitational force X, mass doubled) | paraphrased repeat |
+| Physics 64, 79 (wires 1 cm and 4 cm) | paraphrased repeat |
+| Physics 66, 82 (6 μF and 12 μF in series, 30 V) | paraphrased repeat |
+
+Exact-duplicate stems are caught by a `GROUP BY` over `question.en`; the paraphrased four are only caught by the
+Jaccard pass, which scored them 0.60 to 0.94. The section therefore carried **21 distinct items, not 30** — the second
+Physics slice had re-walked the first slice's owner items under fresh ids.
+
+**Which items were missing.** The owner JSON's own `pyq_tag` settles the Part B split: 30 items carry
+`AAI ATC 14 Jul 2025 (S2) • Physics` and 30 carry `• Maths`. Nine Physics items had never been carried: `pb9`
+(isothermal work), `pb10` (two thin lenses in contact), `pb11` (new unit of length), `pb34` (conductivity `ne²τ/m`),
+`pb36` (force over energy `[M⁰L⁻¹T⁰]`), `pb38` (|î − ĵ| = √2), `pb51` (field of an infinite line charge),
+`pb55` (constructive interference), `pb60` (law of static friction). `pb38` is the item that no section had used —
+it is Physics, not Mathematics, which is why Mathematics was exactly 30 without it.
+
+**The repair.** `build-pfix.py` -> `pfix-1.json` writes ten rows: those nine plus a rebuild of `pb33` (3 μF and 6 μF in
+series) so the replaced window stays contiguous. Chapters come from the Physics registry (`thermodynamics`,
+`ray-optics-optical-instruments`, `units-and-measurements` twice, `current-electricity`,
+`electric-potential-and-capacitance`, `motion-in-a-plane`, `electric-charges-and-fields`, `wave-optics`,
+`laws-of-motion`), answers `BABCADBCAB`, Easy 4 / Moderate 6 / Hard 0.
+
+Gate: `--section physics --offset 75 --lost 20` -> `PROBLEMS: none`, md5 `1c84ab538c6c34314c9269c587a3d33f`,
+digest `397c95b19907817d07bb7319595ae9f8`. One WARN only: the conversion-factor options of `pb11` are uneven in
+length (paper text kept). The `--lost 20` is the honest count of this window's neighbours: twenty Physics rows
+already sat live above it and were not part of the file.
+
+Applied as three in-place window replacements (`render-window.py`: ords 76-78, 79-81, 82-85), then re-read: the
+fingerprint of ords 76-85 reproduces `397c95b19907817d07bb7319595ae9f8` exactly, and duplicate stems across the whole
+paper fall to **one** — the legitimate English pair 40/46, two spelling items that share only their instruction line.
+
+Two builder notes: a window row's element in the seed payload is the 15-field **array**, not an object, so the window
+must build the object with `jsonb_build_object` (writing the array straight into `questions_json` corrupts the row);
+and `jsonb -> bigint` does not exist in PostgreSQL, so match the seed by ordinal in a lateral join instead of indexing
+with `ord - first`.
+
+**One more defect found and corrected on the way.** The Quant gap row landed with `options.hi` as a JSON *string*,
+not an array — the insert rendered it with `e->>5` where the tail uses `e->5`. The position audit caught it
+(`jsonb_array_elements_text` refused with "cannot extract elements from a scalar"); the row was rebuilt in place and
+the paper went from one malformed Hindi option set to none.
+
+
+## 1.0z 14 Jul 2025 Shift 2: the four Part A gaps, the regroup, and the closing audit at 119 (2026-12-29)
+
+- Quant `qa11` (successive 5 % and 10 % discounts with 71 % net profit, single 7.5 % discount) -> `85%`.
+- English `en5` ("By the time I reached the station, the train [already left]") -> `had already left`.
+- English `en6` (idiom "cold feet") -> `Becoming nervous`.
+- English `en12` ("He never [come] here again") -> `comes`.
+
+All four were appended as whole rows, because the small-slice gate cannot measure a section floor on one or three
+items; the section audit (`sections_meta` rebuilt below) now reports every section full.
+
+Regroup: the paper was re-ranked into exam order (GK, Reasoning, Quant, English, Physics, Mathematics) in one SQL pass
+that ordered by section rank then by the existing ordinal and rewrote every `id` to `q001`-`q119`. `sections_meta`
+was rewritten to the six blocks the paper actually carries — 10 / 15 / 15 / 19 / 30 / 30.
+
+Closing `aatc/sql/verify.sql`:
+
+| | |
+|---|---|
+| rows | **119**, `total_questions` 119 |
+| sections | GK 10/10, Reasoning 15/15, Quant 15/15, English 19/19, Physics 30/30, Mathematics 30/30 |
+| letters | `DADABCCBBA BCADCCDBDADBAAB DBBCCAABDBAADCD CBADBADCADCBDCBACDA ABCDABCDDCADBDCABDCABABCADBCAB DCBADCBCABCDABCDBADABCCDABDABC` |
+| difficulty (Easy/Mod/Hard) | `5/4/1 | 6/8/1 | 5/8/2 | 10/7/2 | 13/16/1 | 14/15/1` — 53 of 119 Easy (44.5 %), 8 Hard (6.7 %) |
+| similar | none at Jaccard ≥ 0.5 against the other twelve papers and the banks |
+| paper digest | `4dd578478aec503a89c5b87fe8020d1e` |
+
+Post-regroup section digests (ids changed with the rerank, so these replace the per-slice ones): GK
+`f1e16adf39b0f24ccf90b9f2ce37fd67`, Reasoning `f5904b4b1bac0664a6171f96baa723d0`, Quant
+`b2ffe525bbf1402fcea00606876749d0`, English `4edf705ce0df57c17bcec7a7a1993a46`, Physics
+`5d57419756bffa708c4542c0d56a9139`, Mathematics `385b5c56c660cdd903cf27b11f5717e8`.
+
+`verify.sql` needed one fix of its own: it flagged `$` on Reasoning Q20 and Q25, but both are printed symbol series
+where `$` stands as one of the symbols between `(LEFT)` and `(RIGHT)`. The gate (`check-pyq.mjs`) already exempts
+exactly that shape; the audit now carries the same exemption, so its `problems` column matches the gate instead of
+disagreeing with it.
+
+The paper stands at **119 rows, unpublished**: English Q9 is the single counted drop, and Physics is now 30 distinct
+items rather than 30 rows with nine repeats. The remaining tasks for this paper are review and the publish gate;
+nothing is outstanding on content.
+
+
 ## 1.1 The 13 paper copies (open before writing that paper)
 
 One row per shift, newest last. "read" = we opened the PDF this session and parsed it; "not opened yet" = the link came from
