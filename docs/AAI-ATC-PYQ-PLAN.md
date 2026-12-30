@@ -98,8 +98,8 @@ Writing order: recreated papers first (they are the real PYQs the owner asked fo
 | 14 Jul 2025, Shift 2 | Reasoning | 15 of 15 | PROBLEMS none, 2026-12-29 | `172016c02a227e56a090fe63b804c820` | yes, q011-q025 |
 | 14 Jul 2025, Shift 2 | Quant | 14 of 15 | PROBLEMS none, 2026-12-29 | `4d760ef88e150f2e09ad237298dada95` | yes, q026-q039 |
 | 14 Jul 2025, Shift 2 | English | 16 of 20 | PROBLEMS none, 2026-12-29 | `5ebb7c1bac3f0dbe9b06a5298e2bfc9d` | yes, q040-q055 |
-| 14 Jul 2025, Shift 2 | Physics | 9 of 30 | PROBLEMS none, 2026-12-29 | `2fcb70e3971de794d53d3b32a96430d8` | yes, q056-q064 |
-| 14 Jul 2025, Shift 2 | Mathematics | 7 of 30 | PROBLEMS none, 2026-12-29 | `caba9936402b446168aedc89caf02705` | yes, q065-q071 |
+| 14 Jul 2025, Shift 2 | Physics | 15 of 30 | PROBLEMS none, 2026-12-29 | `00b3693cd1b92ce99f3a70f5aef5c91f` | yes, q056-q070 |
+| 14 Jul 2025, Shift 2 | Mathematics | 7 of 30 | PROBLEMS none, 2026-12-29 | `1bfd26d5fd0fafa0e09fcc1a63c6be57` | yes, q071-q077 |
 
 Part A is closed at 57 of 60 items and every section's Postgres digest equals its gated file digest. Three Quant
 items are dropped and counted: two print only their options (0.23/0.18/0.35/0.51 and 45 m/60 m/55 m/50 m) with no
@@ -208,8 +208,28 @@ Three printed Part B items were not written even though the copy reaches them:
 | Part B Q11 | the unit-conversion options interleave with the LaTeX lines and cannot be told apart (3.0 x 10^8, 9.0 x 10^16 and 1/(3.0 x 10^8) appear, a fourth does not) |
 
 The remaining 41 items (printed Q20-Q60) are past the end of the CDN extraction and have to come from the Drive copy
-with `read_file_text` windows, as §1.2 describes. That is the next task, and the row stands at 71 verified items
-until it is done: GK 10, Reasoning 15, Quant 14, English 16, Physics 9, Mathematics 7.
+with `read_file_text` windows, as §1.2 describes.
+
+### Drive windows add six Part B items; the rest of Part B is image-only in the copy (2026-12-29)
+
+Three more windows of `AAI-ATC-2025-Shift2.pdf` (`max_chars` 50000 and 60000, both cut to head + tail by the reader)
+returned the printed Part B Q44-Q60 run. Six of those items print a complete stem and four options as text and are now
+written: Physics Q24 (friction work `1600 − 800 = 800 J`), Q44 (6 µF and 12 µF in series on 30 V → `10 V`), Q50
+(elasticity), Q52 (the semiconductor that breaks Ohm's law), Q54 (the power statement that is not correct) and Q59
+(`a = ω²A` → `0.2 m`). Physics is therefore 15 items, `q056`-`q070`.
+
+Because ids are minted from the offset, the six new rows were spliced into the Physics block and Mathematics moved to
+`q071`-`q077`; both sections were re-digested from Postgres afterwards and match their gated files
+(Physics `00b3693cd1b92ce99f3a70f5aef5c91f`, Mathematics `1bfd26d5fd0fafa0e09fcc1a63c6be57`). The row stands at
+77 verified items: GK 10, Reasoning 15, Quant 14, English 16, Physics 15, Mathematics 7.
+
+Everything else in printed Part B Q44-Q60 prints as `Q.4x / Ans / 1. / 2. / 3. / 4.` with an **empty stem** — the
+formula, circuit or ray diagram is an image in the copy and no text layer exists for it. Those items cannot be
+verified and are not reconstructed: Q45, Q46, Q47, Q48, Q49, Q51, Q53, Q55, Q56, Q57 (options `11.27 / 10.66 / 9.38 /
+8.73` but no stem), Q58 (options `y = 4 / x = 3 / y = −4 / x = −3` but no stem) and Q60. Added to the three dropped
+items of the earlier pass, that is where the paper's shortfall sits: **the Drive copy of Shift 2 carries Part B mostly
+as rendered images, not text.** Any further progress on this paper needs an OCR pass over those pages, not another
+`read_file_text` window.
 
 Everything printed after that is Part B: Physics 30 and Mathematics 30, both still to write. The row's `sections_meta`
 now reads GK 10, Reasoning 15, Quant 14, English 16, Physics 30, Mathematics 30 for a planned 115.

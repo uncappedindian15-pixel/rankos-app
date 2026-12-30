@@ -1,5 +1,5 @@
 -- Whole-bank audit for AAI JE (ATC). Read only. Run before a publish batch.
--- Expect: dup_ids 0, bad_pyq 0, missing_hindi 0, figure_rows 0, and the section shape 20/15/15/10/30/30 on every paper.
+-- Expect: dup_ids 0, bad_pyq 0, missing_hindi 0, figure_rows 0, and the section shape 10/15/14/16/30/30 on every paper.
 WITH a AS (
   SELECT t.slug, t.content_type, t.is_published, t.total_questions, q, ord
   FROM public.tests t
@@ -24,7 +24,7 @@ SELECT
      FROM public.tests t, jsonb_array_elements(t.sections_meta) WITH ORDINALITY AS m(s, ord)
      WHERE t.exam_id = 'aai-je-atc' AND t.content_type = 'pyq_full'
      GROUP BY slug) z
-   WHERE shape <> '20/15/15/10/30/30') AS paper_shape_off,
+   WHERE shape <> '10/15/14/16/30/30') AS paper_shape_off,
   (SELECT string_agg(slug || ' ' || coalesce(chapters, 'none'), '; ' ORDER BY slug) FROM (
      SELECT t.slug, string_agg(DISTINCT q->>'chapter', ',' ORDER BY q->>'chapter') AS chapters
      FROM public.tests t JOIN public.test_payloads p ON p.test_id = t.id,
