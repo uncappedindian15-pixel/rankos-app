@@ -670,6 +670,25 @@ Physics block complete.
 - **Left:** Mathematics 30 (ids `1, 3, 4, 6, 7, 8, 10, 12, 16, 17, 20, 24, 26, 27, 31, 32, 33, 37, 38, 40, 41, 42, 44,
   49, 50, 52, 53, 55, 56, 57`), then the regroup into exam order and the final 120-row audit.
 
+## 1.0s 27 Dec 2023 Shift 3: Mathematics starts, 10 of 30 written, gated and live at 100 rows (2026-12-29)
+
+The 30 Maths ids of this shift are `1, 3, 4, 6, 7, 8, 10, 12, 16, 17, 20, 24, 26, 27, 31, 32, 33, 37, 38, 40, 41, 42,
+44, 49, 50, 52, 53, 55, 56, 57`. Three slices of ten, ids `q091`-`q100`, `q101`-`q110`, `q111`-`q120`.
+
+- **First slice, keys solved blind and all agreeing with the JSON:** sin x on R → R neither injective nor surjective;
+  r = 5 from ¹⁰P_r : ¹²P_(r+1) = 1 : 22; f(2) + f(1/2) = 0; |x − 2| + |x − 4| + |x − 9| < 15 giving 0 < x < 10;
+  the cubic limit 7/2; the radical axis 10x − 9y + 16 = 0; |x − 4|/(x − 4) ≥ 0 giving x ∈ (4, ∞);
+  induction from P(9) proving all n ≥ 9; (i²¹)³ = −i in polar form; 2¹⁶ relations on a four-element set.
+- **Chapters:** relations-and-functions 3, linear-inequalities 2, permutations-and-combinations,
+  limits-and-derivatives, conic-sections, statistics-and-mathematical-reasoning (the induction item),
+  complex-numbers-and-quadratics.
+- **Difficulty:** Easy 5 / Moderate 4 / Hard 1 (the radical-axis item).
+- **Gate:** `--section maths --offset 90 --lost 20` -> `PROBLEMS: none`, letters `ABCDABCDAB`, md5
+  `c9fbf0d75a763f659a282f6c900a1e8d`, digest `6eb2b2163ab7382ae8189d950abd5199`. One advisory warning: the right option
+  of the n ≥ 9 item is much longer than the others, which is the paper's own wording.
+- **Inserted** at `off 90 n 10` -> `total_questions 100`.
+- **Left:** Maths rows 11-30, then the regroup into exam order and the final 120-row audit.
+
 
 ## 1.1 The 13 paper copies (open before writing that paper)
 
