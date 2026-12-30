@@ -229,6 +229,48 @@ Build started on that paper from the copy, not from the JSON: **27 Dec 2023 Shif
 (`aai-je-atc-pyq-2023-12-27-s3`, `f5be58aa-e381-4f24-b69e-3318f8197a9e`), gate clean, letters `ABBCDDACCD`, digest
 `6ad46b251a9056c8734f3cf3b6a088f3`, `sections_meta [{GK,10}]`, `is_published false`. Drop list so far: none.
 
+## 1.0h All eleven JSON files in hand (2026-12-30)
+
+The owner attached the remaining six, so every file in the Drive folder is now in the gitignored
+`google_drive/pyq-json/`. Full picture:
+
+| file | paper | items | Hindi stems | solution Hindi | Easy share | short_trick > 180 |
+|---|---|---|---|---|---|---|
+| `AAI_ATC_2025_Shift_1_Dataset.json` | 14 Jul 2025 S1 | 120 | 120 | none | 88/120 | 26 |
+| `aai_atc_2025_shift1_pyq.json` | 14 Jul 2025 S1 (second version) | 120 | 120 | none | — | — |
+| `AAI_ATC_2025_Shift2_PYQ.json` | 14 Jul 2025 S2 | 120 | 120 | none | — | — |
+| `aai_atc_2022_27_july_shift_1.json` | 27 Jul 2022 S1 | 120 | 120 | none | 88/120 | 22 |
+| `AAI_ATC_2022_Shift2_PYQ.json` | 27 Jul 2022 S2 | 120 | 120 | none | — | — |
+| `aai_atc_2022_27_july_shift_3.json` | 27 Jul 2022 S3 | 120 | 120 | none | — | — |
+| `aai_atc_2023_shift_1_pyq.json` | 21 Feb 2023 S1 | 120 | 120 | none | 79/120 | 0 |
+| `AAI_ATC_2023_Shift2_PYQ.json` | 21 Feb 2023 S2 | 120 | 120 | none | — | — |
+| `aai_atc_2023_dec_27_shift_1_pyq.json` | 27 Dec 2023 S1 | 120 | 120 | none | 107/120 | 16 |
+| `aai_atc_27_dec_2023_shift_2.json` | 27 Dec 2023 S2 | 120 | 120 | none | 105/120 | 18 |
+| `aai_atc_2023_shift_3_pyq.json` | 27 Dec 2023 S3 | 120 | 120 | none | 104/120 | 26 |
+
+Every file: 120 items, same section split (GK 10, Reasoning 15, Quant 15, English 20 — split into 15 + a 5-question RC
+set in the two 2025 files — Physics 30, Maths 30), ids like `atc-23d3-gk1`, no `chapter`/`source`/`subject`/`image_url`,
+and `solution` as three English strings.
+
+The two 14 Jul 2025 Shift 1 files are **not copies of each other**: 109 of the 120 stems are near-identical (Jaccard 0.70 on
+content words) and 11 differ, so they are two versions of the same paper. Cross-paper overlap sits at 1-12 items per pair,
+which is what same-day shifts normally share in GK and English; it does not look like padding.
+
+How much of each paper can be checked against a copy we hold:
+
+| paper | readable in a copy | JSON-only (unverifiable here) |
+|---|---|---|
+| 14 Jul 2025 S1 | 120 (already 84 rows in the app) | 0 |
+| 14 Jul 2025 S2 | 120 (already 93 rows in the app) | 0 |
+| 27 Dec 2023 S3 | 30 (GK 10 + English 20) | 90 |
+| 27 Dec 2023 S1 | 30 (GK 10 + English 20) | 90 |
+| 27 Jul 2022 S3 | 49 (English 20 + Reasoning 15 + Quant 14) | 71 |
+| 18 Jul 2022 S1, 18 Jul 2022 S2, 21 Feb 2023 S1, 21 Feb 2023 S2, 27 Dec 2023 S2 | 0 | 120 each |
+
+Decision taken while the owner has not picked a labelling rule: **build the verified slices first** (option a). Items that
+exist only in a JSON file wait until either the owner names the source they were made from, or accepts the
+`user-supplied JSON (unattested)` source tag with no `PYQ` in the tag.
+
 ## 1.1 The 13 paper copies (open before writing that paper)
 
 One row per shift, newest last. "read" = we opened the PDF this session and parsed it; "not opened yet" = the link came from
