@@ -2216,3 +2216,41 @@ per-field hash before re-pasting a whole block.
 
 **Next:** the Maths thirty — the rows tagged `• Maths` in the same `dk1`-`dk60` block — as `q091`-`q120` with
 `--section maths --offset 90 --lost 0`, then `sections_meta` gets its sixth name and the paper reads 120.
+
+#### 1.0ax Shift 1 Maths closed at thirty, `q091`-`q120` — paper at 120 (2026-12-29)
+
+The last slice is the thirty rows tagged `• Maths` in the same `dk1`-`dk60` block, in paper order, so the ids run
+`q091`-`q120` and the two subjects interleave exactly as the copy prints them. Chapters were mapped into the Maths
+registry: `matrices` (dk2, dk104 row, dk105 row), `relations-and-functions`, `vector-algebra`, `limits-and-derivatives`,
+`straight-lines`, `inverse-trigonometric-functions`, `integrals-indefinite-and-definite`, `determinants`,
+`three-dimensional-geometry`, `trigonometric-functions`, `probability`, `application-of-integrals`.
+
+**One seed key is wrong and was corrected.** `dk52` asks about `f(x) = x / (1 + x²)` on R and the copy marks "one-one
+but not onto". The function is not injective: `f(1/x) = f(x)`, so `f(2) = f(1/2) = 0.4`. With range
+`[−1/2, 1/2]` it is also not onto, so the answer is **neither one-one nor onto** (option B). The builder asserts the
+seed key for every other row and skips the assert for this one, and the `detailed` text says plainly that the copy
+marks the third option and the arithmetic rules it out.
+
+Letters were rebalanced from the seeded order by seven moves — `dk4`, `dk5`, `dk22`, `dk31`, `dk42`, `dk55` to D and
+`dk7` to C — giving the flat `C C D D B C B A A C D B D A A D D B C A D C B A C C B A D B`. The gate then rejected three
+rows whose Hindi numerals did not match the English: `q091` (`detailed`), `q109` (`detailed`) and `q119` (`exam_trap`).
+Numeral parity is order-sensitive, so the Hindi was rewritten to carry the same digits in the same sequence rather than
+merely the same values.
+
+| check | value |
+|---|---|
+| gate | 30 items, `--section maths --offset 90 --lost 0` → `PROBLEMS: none`, md5 `e21e5dbeebe49db5aedd89beeff3f872` |
+| gate digest | `c75134d3bf91f936d0dda4eef5074176` |
+| stored digest, rows 91-120 | `c75134d3bf91f936d0dda4eef5074176` (identical) |
+| per-row md5, rows 91-120 | all thirty match the local `maths-30.json` after jsonb key normalisation |
+| difficulty, Maths | Easy 11 / Moderate 15 / Hard 4 |
+| row state | `n = 120`, `declared = 120`, sections `GK 10 | Reasoning 15 | Quant 15 | English 20 | Physics 30 | Maths 30` all full |
+| audit | `problems = null`, `similar = null`, whole-paper digest `fc90761891c08bce9223b78d1ab392dd` |
+| difficulty, whole paper | GK 5/4/1 · Reasoning 6/7/2 · Quant 6/7/2 · English 8/9/3 · Physics 12/15/3 · Maths 11/15/4 |
+
+The thirty rows went in as six appends of five, each guarded by the payload length at that moment (90 → 95 → 100 → 105
+→ 110 → 115 → 120). `sections_meta` then gained its sixth name, `Maths`, at the end, and `total_questions` moved
+90 → 120 under `NOT is_published`. Shift 1 is therefore complete at 120 and reads `draft`.
+
+**Next:** Shift 2 of 21 Feb 2023 (`aai-je-atc-pyq-2023-02-21-s2`, row 7), still empty — the same `dk1`-`dk60`
+Physics/Maths split, `--section` gates per slice, and the same guarded appends.
