@@ -788,6 +788,32 @@ baked in, which would have written these rows into the wrong paper.
 Left: Mathematics items 23-30 (`pb46`, `pb47`, `pb48`, `pb49`, `pb53`, `pb56`, `pb57`, `pb58`), then the four Part A
 gap rows through the rebuilt-section gate, then the regroup into exam order.
 
+## 1.0x 14 Jul 2025 Shift 2: Mathematics closes at 30 of 30, paper at 115 (2026-12-29)
+
+Third Mathematics slice (`q107`-`q114`, owner ids `pb46`, `pb47`, `pb48`, `pb49`, `pb53`, `pb56`, `pb57`, `pb58`):
+
+- cos(−1755°) − sin 45° → `0` (1755 = 4 × 360 + 315).
+- The 3 × 3 trigonometric determinant → `0`, because its third row is exactly four times the second.
+- sin(−5π/2) + sin(3π/2) → `−2`.
+- lim x ln(1 + 2 tan x)/(1 − cos x) → `4` (numerator 2x², denominator x²/2).
+- ⁿP₄ = 30·ⁿP₂ → `n = 8` after cancelling n(n−1).
+- The set {x ∈ ℝ : x ≠ 1} → **union of two disjoint open intervals**.
+- Variance of 6, 12, 8, 13, 4, 11 → `64/6 = 10.66`.
+- Perpendicular through (3, 4) with l₁ vertical → `y = 4`.
+
+**A key correction, recorded deliberately.** On the set item the owner's JSON marks *"union of three disjoint open
+intervals"*. ℝ with one point removed is exactly (−∞, 1) ∪ (1, ∞) — two pieces, and a second check confirms no third
+component exists — so per §5 the solved answer wins: the row carries option "two disjoint open intervals" and
+`exam_trap` says in both languages that the ticked key is wrong. No other item in this slice disagreed.
+
+Gate: `--section maths --offset 106 --lost 22` -> `PROBLEMS: none`, letters `CDABDABC`, Easy 4 / Moderate 4 / Hard 0,
+md5 `31d9853ca732c2144eeb969a707ade74`, digest `c2b0467c8fffca0fad0d147162312e28`. Inserted at `off 107 n 8` ->
+`total_questions 115`. Mathematics is now 30 of 30; `dk-maths-22.json` holds all three slices.
+
+Left for this paper: the four Part A gap rows (Quant `qa11`; English `en5`, `en6`, `en12`) through the rebuilt-section
+gate, then the regroup into exam order and the closing audit. Expected finish: **119 rows**, with English Q9 the single
+counted drop.
+
 
 ## 1.1 The 13 paper copies (open before writing that paper)
 
