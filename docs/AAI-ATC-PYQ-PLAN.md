@@ -733,6 +733,34 @@ order, six-section `sections_meta`, one digest, still unpublished.
 - **Chapters represented:** GK 6, Reasoning 8, Quant 8, English 6, Physics 11, Maths 18.
 - **Status:** `draft (120)`, `is_published false`. Nothing has been published; the owner reviews first.
 
+## 1.0v 14 Jul 2025 Shift 2 moves to 99: the owner JSON carries the whole paper (2026-12-29)
+
+A survey of `AAI_ATC_2025_Shift2_PYQ.json` changes the picture §1.0's later entries drew from the PDF copies. The
+owner's file has **all 120 items**, bilingual, with keys: GK 10, Reasoning 15, Quant 15, English 15, English RC 5,
+Physics 30, Maths 30. So the five Part A items the prepp copy could not print are recoverable, and Part B does not need
+an OCR pass after all — it needs the JSON applied item by item like the 2023 Dec shifts.
+
+- **What is live now: 99.** GK 10, Reasoning 15, Quant 14, English 16, Physics 30, **Maths 14**.
+- **New this pass — Mathematics slice 1 of 3** (`q094`-`q099`, owner ids `pb20`, `pb21`, `pb22`, `pb23`, `pb28`,
+  `pb31`), keys solved blind and all agreeing: x + w = 0 for the skew-symmetric 2 × 2; the true vector statement
+  (same magnitude *and* direction ⇒ collinear); the Fibonacci sum to six terms 20; k = −10/7 for the perpendicular
+  3-D pair; max{a, b} as the associative binary operation; and |b⃗ × (a⃗₂ − a⃗₁)| / |b⃗| for the distance between
+  parallel lines. Gate: `--section maths --offset 93 --lost 24` -> `PROBLEMS: none`, letters `ABCDAB`,
+  Easy 3 / Moderate 3 / Hard 0, md5 `49f12abe5a29cde24322dab16e75993e`,
+  digest `5d839adcb48351b96a9b37cdcaa91438`. Inserted at `off 93 n 6` -> `total_questions 99`.
+- **Remaining 21 items, all from the JSON:** Quant 1 (`qa11`, the 71 % profit / 7.5 % discount item), English 3
+  (`en5`, `en6`, `en12`) and Mathematics 16 (`pb35` onward).
+- **English Q9 stays dropped.** Its four printed orders are `BCAD`, `DABC`, `CBAD`, `BACD` — none begins with
+  sentence A, so no option can be the coherent ACBD reading, and the owner JSON's key of DABC is not coherent either.
+  **Shift 2 therefore ceilings at 119**, not 120.
+- **A gating constraint future sessions must plan around:** the 2025 Shift 2 section files were never committed (the
+  builders lived outside the repo), so they no longer exist. A three-row English slice cannot be gated on its own —
+  the difficulty bands are unreachable at n = 3 (1/3 is under 35 %, 2/3 is over 50 %) and the section floor needs 12 of
+  16. The Quant row has the same floor problem. So those four gap rows must be gated against the **rebuilt full
+  section** — export Quant and English from Postgres as row arrays, append the new rows, gate 15 and 19, then insert.
+  New builder scaffolding for this paper now exists at `google_drive/builders/2025-07-14-s2/` (`dkcommon.py` with an
+  `enonly` flag for the English section, `render.py` with a slug parameter, `build-gap.py`, `build-dkm1.py`).
+
 
 ## 1.1 The 13 paper copies (open before writing that paper)
 
