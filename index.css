@@ -1818,6 +1818,97 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
   }
 }
 
+/* Mobile header Row 2: a compact brand + action bar, never the desktop header.
+   The negative margins only cancel the parent's mobile gutter; Row 1 is untouched. */
+@media (max-width: 1023px) {
+  .rv-topbar .rv-mobile-row2 {
+    flex: 0 0 calc(100% + 28px);
+    width: calc(100% + 28px);
+    margin-left: -14px;
+    margin-right: -14px;
+    padding: 8px 14px;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .rv-mobile-brand {
+    flex: 0 1 auto;
+  }
+  .rv-mobile-brand-badge {
+    flex: 0 0 36px;
+    background: #0F172A;
+    border-color: rgba(251, 191, 36, 0.25);
+  }
+  .rv-mobile-brand-name {
+    color: #0F172A;
+  }
+  .rv-mobile-brand-tagline {
+    color: #64748B;
+    font-size: 9.5px;
+    line-height: 1;
+  }
+  .rv-mobile-actions {
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+  }
+  .rv-mobile-notification {
+    display: none;
+  }
+  .rv-mobile-search,
+  .rv-mobile-theme {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    max-width: 36px;
+    flex: 0 0 36px;
+    padding: 0;
+    border-radius: 12px;
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    background: #FFFFFF;
+  }
+  .rv-mobile-search-label {
+    display: none;
+  }
+  .rv-mobile-avatar {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    max-width: 36px;
+    flex: 0 0 36px;
+    border-radius: 9999px;
+    box-shadow: 0 0 0 2px #E2E8F0 !important;
+  }
+  .rv-mobile-avatar-image {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  [data-theme="dark"] .rv-mobile-brand-badge {
+    background: #1E293B;
+  }
+  [data-theme="dark"] .rv-mobile-brand-name {
+    color: #FFFFFF;
+  }
+  [data-theme="dark"] .rv-mobile-brand-tagline {
+    color: #94A3B8;
+  }
+  [data-theme="dark"] .rv-mobile-search,
+  [data-theme="dark"] .rv-mobile-theme {
+    background: #111827;
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+  [data-theme="dark"] .rv-mobile-avatar {
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.15) !important;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .rv-topbar .rv-mobile-row2 {
+    flex-basis: calc(100% + 48px);
+    width: calc(100% + 48px);
+    margin-left: -24px;
+    margin-right: -24px;
+  }
+}
+
 /* Do not let the mobile token refresh weaken the existing contrast preference. */
 @media (max-width: 1023px) and (prefers-contrast: more) {
   :root,
