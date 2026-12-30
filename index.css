@@ -1717,13 +1717,16 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
     padding: 6px 12px;
     border-radius: 12px;
   }
+  .rv-menu-drawer .rv-drawer-exam-switcher > span:first-child {
+    min-width: 0;
+  }
   .rv-menu-drawer .rv-drawer-section-label {
     margin: 16px 0 6px;
     color: var(--rk-muted);
     font-size: 11px;
     font-weight: 500;
     line-height: 1.2;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
   }
   .rv-menu-drawer .rv-drawer-meta {
@@ -1762,8 +1765,8 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
     padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
   }
   .rv-menu-drawer-footer .rv-drawer-pill {
-    height: 40px;
-    min-height: 40px;
+    height: 44px;
+    min-height: 44px;
     padding: 0 6px;
     border-radius: 9999px;
     gap: 4px;

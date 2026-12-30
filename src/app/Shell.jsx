@@ -318,7 +318,8 @@ export function TopBar({
   const displayName = user.displayName || user.name || user.firstName || 'Aspirant';
   // Subtle PRO / Pass Active badge — exact expiry, no paywall round trip.
   const passBadge = hasPass ? passExpirySummary(passEndsAt) : null;
-  const compactExamName = targetExam?.shortName
+  const compactExamName = targetExam?.short
+    || targetExam?.shortName
     || String(targetExam?.name || 'Select exam').replace(/\s*\([^)]*\)\s*/g, '').trim();
 
   const handleAvatarClick = () => {
