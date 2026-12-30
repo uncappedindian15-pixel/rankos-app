@@ -2136,3 +2136,33 @@ The paste went in as 7 + 7 + the filler; `total_questions` and `sections_meta` w
 guarded by `total_questions = 25` and `NOT is_published`.
 
 **Next:** Shift 1 English 20 (`q041`-`q060`, `hi ≡ en`), then Physics 30 and Maths 30 (`--lost 0`), then all of Shift 2.
+
+#### 1.0au Shift 1 English, 20 items, `q041`-`q060` (2026-12-29)
+
+All twenty seeded keys were checked and **all twenty were right** — no drops, no corrections. The slice is the easiest to
+source in the paper: synonym and antonym pairs (`drenched`, `languid`, `delectable`), two idioms (`blow one's own
+trumpet`, `catch sight of`), the homophone pair `edition / addition`, and a run of grammar items on articles, prepositions,
+collocations and one infinitive pattern (`took 36 hours to reach`).
+
+The seeded letters read `C C C B D B C A D B C D C C C C D A C A`, which is ten C's against three B's, so seven correct
+options moved (`en2`→A, `en3`→B, `en6`→A, `en13`→A, `en14`→B, `en16`→D, `en20`→B) for a flat
+`C A B B D A C A D B C D A B C D D A C B` — five of each letter.
+
+Section rule applied as usual: `question.hi` and `options.hi` repeat the English text exactly, and only the three solution
+blocks are translated, so the numbers check is skipped for this section by design.
+
+The gate also warned twice about a long correct option (`Q5` = `with`, `Q13` = `The, the`) — that is the paper's own
+option set and was kept as printed, as with the earlier shifts.
+
+| check | value |
+|---|---|
+| gate | `--section english --offset 40 --lost 0` → `PROBLEMS: none`, md5 `0f70df36fcfc8ee12b307795686a7d07` |
+| gate digest | `057b1610fbe4132ad6728475d111b94f` |
+| stored digest, rows 41-60 only | `057b1610fbe4132ad6728475d111b94f` (identical) |
+| row state | `n = 60`, `declared = 60`, sections `GK 10 | Reasoning 15 | Quant 15 | English 20` all full, `problems = null` |
+| difficulty | Easy 8 / Moderate 9 / Hard 3 |
+
+Pasted as 7 + 7 + 6 rows; `sections_meta` extended to four sections and `total_questions` moved 40 → 60, guarded by the
+payload length and `NOT is_published`.
+
+**Next:** Shift 1 Physics 30 (`q061`-`q090`) and Maths 30 (`q091`-`q120`, `--lost 0`), then all of Shift 2.
