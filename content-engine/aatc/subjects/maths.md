@@ -38,6 +38,120 @@ mean/median/mode, variance `σ²=Σx²/n-(x̄)²` · `nPr`, `nCr`, `nCr=nC(n-r)`
 quadratic roots, discriminant, `|z|`, `z̄`, argument · sets: `n(A∪B)`, De Morgan · `lim sinx/x=1`, `lim (1+1/n)ⁿ=e`,
 L'Hôpital · linear inequalities: solve and test a point; LP: corner-point method.
 
+## Mock chapter sets (Phase 2)
+
+Each chapter here gets **80 questions = 4 sets x 20**, new items only (no PYQ repeat), pattern-based at
+10+2 NCERT Class XI-XII level (no B.Sc. depth). Two sets (40 Q) are written per batch.
+Mock items carry the label `Mock — <chapter> set N`, never a PYQ tag, never a source. Coverage rule:
+every concept of the chapter must appear across the 80 questions of its four sets.
+
+Answer letters are printed by `node content-engine/aatc-mock.mjs <slug>` and must be copied exactly.
+The full mock prompt, concept checklists and this subject's must-know sheet live in
+`content-engine/aatc/mock-subjects/maths.md`; type rules in `content-engine/aatc/types/mock.md`.
+
+| Chapter | mock sets | tier |
+|---|---|---|
+| relations and functions | 4 | A |
+| relations and functions | 4 | A |
+| relations and functions | 4 | A |
+| relations and functions | 4 | A |
+| trigonometric functions | 4 | A |
+| trigonometric functions | 4 | A |
+| trigonometric functions | 4 | A |
+| trigonometric functions | 4 | A |
+| three dimensional geometry | 4 | A |
+| three dimensional geometry | 4 | A |
+| three dimensional geometry | 4 | A |
+| three dimensional geometry | 4 | A |
+| probability | 4 | A |
+| probability | 4 | A |
+| probability | 4 | A |
+| probability | 4 | A |
+| vector algebra | 4 | A |
+| vector algebra | 4 | A |
+| vector algebra | 4 | A |
+| vector algebra | 4 | A |
+| limits and derivatives | 4 | B |
+| limits and derivatives | 4 | B |
+| limits and derivatives | 4 | B |
+| limits and derivatives | 4 | B |
+| integrals indefinite and definite | 4 | B |
+| integrals indefinite and definite | 4 | B |
+| integrals indefinite and definite | 4 | B |
+| integrals indefinite and definite | 4 | B |
+| determinants | 4 | B |
+| determinants | 4 | B |
+| determinants | 4 | B |
+| determinants | 4 | B |
+| matrices | 4 | B |
+| matrices | 4 | B |
+| matrices | 4 | B |
+| matrices | 4 | B |
+| sequence and series | 4 | B |
+| sequence and series | 4 | B |
+| sequence and series | 4 | B |
+| sequence and series | 4 | B |
+| complex numbers and quadratics | 4 | B |
+| complex numbers and quadratics | 4 | B |
+| complex numbers and quadratics | 4 | B |
+| complex numbers and quadratics | 4 | B |
+| straight lines | 4 | B |
+| straight lines | 4 | B |
+| straight lines | 4 | B |
+| straight lines | 4 | B |
+| sets | 4 | B |
+| sets | 4 | B |
+| sets | 4 | B |
+| sets | 4 | B |
+| permutations and combinations | 4 | B |
+| permutations and combinations | 4 | B |
+| permutations and combinations | 4 | B |
+| permutations and combinations | 4 | B |
+| linear programming | 4 | B |
+| linear programming | 4 | B |
+| linear programming | 4 | B |
+| linear programming | 4 | B |
+| linear inequalities | 4 | B |
+| linear inequalities | 4 | B |
+| linear inequalities | 4 | B |
+| linear inequalities | 4 | B |
+| statistics and mathematical reasoning | 4 | C |
+| statistics and mathematical reasoning | 4 | C |
+| statistics and mathematical reasoning | 4 | C |
+| statistics and mathematical reasoning | 4 | C |
+| continuity and differentiability | 4 | C |
+| continuity and differentiability | 4 | C |
+| continuity and differentiability | 4 | C |
+| continuity and differentiability | 4 | C |
+| application of derivatives | 4 | C |
+| application of derivatives | 4 | C |
+| application of derivatives | 4 | C |
+| application of derivatives | 4 | C |
+| application of integrals | 4 | C |
+| application of integrals | 4 | C |
+| application of integrals | 4 | C |
+| application of integrals | 4 | C |
+| differential equations | 4 | C |
+| differential equations | 4 | C |
+| differential equations | 4 | C |
+| differential equations | 4 | C |
+| conic sections | 4 | C |
+| conic sections | 4 | C |
+| conic sections | 4 | C |
+| conic sections | 4 | C |
+| intro to 3d geometry | 4 | C |
+| intro to 3d geometry | 4 | C |
+| intro to 3d geometry | 4 | C |
+| intro to 3d geometry | 4 | C |
+| inverse trigonometric functions | 4 | C |
+| inverse trigonometric functions | 4 | C |
+| inverse trigonometric functions | 4 | C |
+| inverse trigonometric functions | 4 | C |
+| binomial theorem | 4 | S |
+| binomial theorem | 4 | S |
+| binomial theorem | 4 | S |
+| binomial theorem | 4 | S |
+
 ## Chapter cards
 
 | slug | tier | what AAI asks | usual trap |
@@ -70,3 +184,4 @@ L'Hôpital · linear inequalities: solve and test a point; LP: corner-point meth
 
 Tiers come from `evidence.json` (`node content-engine/aatc-trends.mjs maths`). Binomial has no counted row in the source; it
 still gets its bank and formula revision, but no pattern slot until a paper shows it.
+
