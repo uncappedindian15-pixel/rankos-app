@@ -565,6 +565,38 @@ nothing is dropped: **the paper is now 120 of 120 rows.**
   duplicate. Every other pair is below the threshold.
 - **Paper complete.** 120 of 120, unpublished. Nothing is left to write for this shift.
 
+## 1.0o 27 Dec 2023 Shift 3: the dropped English item comes back, Reasoning 15 of 15 (2026-12-29)
+
+The owner's JSON for this shift (`aai_atc_2023_shift_3_pyq.json`) carries the same paper the OCR copy gave us, and it
+prints in full the one English item the page cut had destroyed. The paper is now 45 rows and both Part A sections that
+were missing are closed.
+
+- **English closes at 20 of 20.** The copy's Q12 (idiom "box office", all four options cut mid-sentence) is
+  `atc-23d3-en17` in the JSON, complete: key is the "went down in flames" sentence. Written as `q030`, same chapter
+  (`vocabulary-synonyms-antonyms-idioms`), Easy; the section gate now reports 20 rows, letters
+  `BACBCABCADAABCDABBDC` (A6 B6 C5 D3), Easy 9 / Moderate 9 / Hard 2 (45 %).
+- **Reasoning 15 of 15, all keys solved blind and then compared with the JSON — all 15 agree:** letter-pair analogy
+  (FKDH : GHEE), wrong term in `42, 43, 46, 55, 84, 163, 406` (**84**, where the gaps must be 1, 3, 9, 27, 81, 243),
+  CURT from ARCHITECTURE, both equations wrong after swapping 4 and 2, C left of E round the table, BRS, UXOHV,
+  only conclusion I, OURV–HPIL as the odd pair, `#` at the 23rd place, `÷ and +`, three girls below V, A = 6,
+  mother, four words above W2.
+- **One gate rule needed the sanctioned escape hatch.** The symbol-series item prints `$` inside its string, and `$` is
+  Maths-only. `check-pyq.mjs` allows it in a printed series marked with `(LEFT) … (RIGHT)`, so the stem's string now
+  carries those two markers in both languages. The string itself is unchanged, as are the options and the key.
+- **Option order permuted** so the section clears the balance rule: letters `ABCDABCDABCDABC` (A4 B4 C4 D3), and
+  Easy 7 / Moderate 7 / Hard 1 (40 % easy, 1 hard).
+- **Gate, section by section:** English `--section english --offset 10 --lost 0` -> `PROBLEMS: none`, digest
+  `26898d488194e2e9664c678b24251aa6`; Reasoning `--section reasoning --offset 30 --lost 0` -> `PROBLEMS: none`,
+  digest `31d7a25e4f72a001f68fae4a32976c83`.
+- **Inserted:** English `q030` at `off 29 n 1`, then Reasoning in three arrays at `off 30 n 6`, `off 36 n 6`,
+  `off 42 n 3`. `total_questions` 30 -> 36 -> 42 -> **45**; `sections_meta` = GK 10 / English 20 / Reasoning 15.
+- **Audit after the insert:** `n = 45`, `declared = 45`, ids contiguous `q001`-`q045` and all distinct,
+  sections `GK 10 | English 20 | Reasoning 15`, letters `ABBCDDACCD` + `BACBCABCADAABCDABBDC` + `ABCDABCDABCDABC`
+  — the same two letter strings the gate printed, so the stored rows are the gated rows — difficulty
+  `4/4/2 | 9/9/2 | 7/7/1`, full 45-row digest `a31c133c5f9576dd08a58f688d184a07`.
+- **Still open for this shift:** Quant 15 (Part A) and the 60 Domain items (Physics 30 + Maths 30), then the regroup into
+  exam order and the six-section `sections_meta`. All of it is in the owner's JSON.
+
 
 ## 1.1 The 13 paper copies (open before writing that paper)
 
