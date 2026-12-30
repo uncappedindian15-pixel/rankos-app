@@ -170,10 +170,23 @@ Why none of it can be imported as PYQ:
 - **No blind working.** A "Full 120 Qs", difficulty-Easy-heavy set for a paper whose Part B is blank is the signature of
   generated filler, not of a solve.
 
-Decision: **nothing from this folder is imported, quoted or reused.** The 2025 S1 pair overlaps our own verified rows
-(its first two GK items are identical to ours), so it adds no new material either. If the owner wants this batch made
-usable, the only route is the normal one: name a legible copy per paper, give each item a source id, re-solve it blind and
-rewrite the Hindi — which is exactly the work already described in §4 and §5.
+Correction the same day, after the owner said the files were made by hand from real papers and a spot check was run
+against the copies:
+
+- **The claim is right for the readable papers.** `AAI_ATC_2025_Shift_1_Dataset.json` GK 1-2, `AAI_ATC_2025_Shift2_PYQ.json`
+  GK 1-2 and `aai_atc_2022_27_july_shift_3.json` item 2 all match the paper text word for word (the 2025 pairs match the rows
+  already in the app). So the batch is paper-derived, not invented, wherever a paper has a text layer.
+- **But it is re-ordered and lossy, not a paper transcript.** The 2022 Shift 3 file opens with an error-detection item while
+  the copy opens with a fill-in-the-blank item, and its second item is the copy's Q5 — so at least four real items are
+  skipped at the start. Nothing carries a Question ID, so the order cannot be rebuilt from the file alone.
+- **The blank-copy papers stay unverifiable.** 27 Dec 2023 S2, 27 Jul 2022 S1 and S2 have no text in any copy we hold; a
+  120-item set for them cannot be checked here at all, and 27 Dec 2023 S1 can only be checked for 30 of its 120 items.
+
+So this folder is a **useful cross-check list, not an importable source**. Refinement path, if the owner supplies the files
+into the workspace (the connector returns Drive text into the chat only, so 180-210 KB per file cannot be processed with
+code from Drive): align each item to the copy's Question ID → drop what the copy does not contain → fill the gaps from the
+copy → convert to the 10-key payload, rewrite the Hinglish solution fields into Hindi, re-solve every answer blind,
+re-gate and append. Papers with no readable copy stay out until a real file for them arrives.
 
 ## 1.1 The 13 paper copies (open before writing that paper)
 
