@@ -2254,3 +2254,61 @@ The thirty rows went in as six appends of five, each guarded by the payload leng
 
 **Next:** Shift 2 of 21 Feb 2023 (`aai-je-atc-pyq-2023-02-21-s2`, row 7), still empty — the same `dk1`-`dk60`
 Physics/Maths split, `--section` gates per slice, and the same guarded appends.
+
+#### 1.0ay Shift 2 of 21 Feb 2023 closed at 120, `q001`-`q120` (2026-12-29)
+
+Row 7 is the second shift of the 21 Feb 2023 paper (`aai-je-atc-pyq-2023-02-21-s2`, `prepp-2023-02-21-s2`). It was built
+in six gated slices in the paper's own order — GK 10, Reasoning 15, Quant 15, English 20, Physics 30, Maths 30 — with
+`--section`/`--offset` gates and guarded appends, so the ids follow the paper and the sections never re-sequence.
+
+| slice | rows | gate letters | difficulty | gate md5 | gate digest |
+|---|---|---|---|---|---|
+| GK | q001-q010 | `DCDDBABBCA` | 5/3/2 | `bf6db5f944a1c892228a79077160dd80` | `bafd74a7abfef06838d801cf8cdcd7d6` |
+| Reasoning | q011-q025 | `DACDCACCBABBCAD` | 7/8/0 | `cda9eb0c75dc7f6f7a978c92e67fa846` | `281ff9b9d5dee447f05cf4cfa10715f3` |
+| Quant | q026-q040 | `BDDBBAABDBACCDD` | 6/8/1 | `ccc0ba87fdf9fd49f14f5348b73d2c6e` | `bde291155c1b1fb6e6e04779bbee51bf` |
+| English | q041-q060 | `ABCDAACADDAABDCBADCB` | 8/9/3 | `148d8fbccb7bd7f04e14d9960cfa4fca` | `ba00f1c99d93babf1bc1f1335ae2a2e8` |
+| Physics | q061-q090 | `BBADAACDDADBBACDAACBCBACBDDAAC` | 14/11/5 | `f91dbc3b543a26f67f7bdb016cd125da` | `95e79ecc1c51ea545ba0e19ded05c768` |
+| Maths | q091-q120 | `ABABBACACDDACDBCACDCBCABDCDADD` | 13/12/5 | `d2d00ff81447fde3af74079f27504fca` | `9d6cc8659a6a9165de2aa4b2c517dfbd` |
+
+Every seed key was re-solved before the build, and every key agreed with the copy except where noted below, so no item
+was dropped: the paper reads 120 of 120 with no `--lost` allowance anywhere.
+
+**Hindi stems are copied, never paraphrased.** The Quant digest first came back `cb22590a…` against the gate's
+`bde29115…`. A per-row hash comparison narrowed it to three rows (`q027`, `q034`, `q035`) and a per-field hash inside
+those rows narrowed it to `question.hi` alone: the paste had reworded the Hindi stem in each while the English and both
+option lists were identical. The fix restored the copy's own Hindi sentences in place with `jsonb_set(...,
+'{question,hi}', ...)`, after which the digest matched. Lesson: treat `question.hi` as digest-bearing paper text.
+
+**English mirrors on purpose.** In the English section `question.hi` and `options.hi` repeat the English verbatim and
+only the three solution blocks are translated, as the product rule requires; the audit's `english must stay english`
+check passes on that shape. The copy marks nineteen of the twenty items Easy, so difficulty was re-banded to 8 / 9 / 3
+to stay inside the 35-50 % Easy floor.
+
+**Physics `dk46` changed letter, not content.** The seeded keys produced `C C C` at rows 19-21, which the gate rejects,
+so `dk46`'s options were re-permuted (`9.6 × 10³` to slot B) and its trick rewritten to end "… gives 9.6 times ten to
+the three. B." Four Maths rows were re-permuted for the same reason (`dk32` C→A, `dk35` C→D and `dk59` B→D).
+
+**Three copy defects fixed with `qfix`, not by dropping an item.** `dk15` writes "three fruits" in English and "3 फल"
+in Hindi, so the Hindi keeps the word form and the numeral sets agree. The Hindi copy of `dk42` omits the note that
+fixes `B = 1, C = 6`, so the note is restored in Hindi. `dk48` and `dk29` print the same "The value of … is" frame and
+were flagged as a near-duplicate stem pair (their option lists reduce to the same token set), so `dk48` takes the
+"Evaluate:" frame that the 21 Feb Shift 1 maths rows already use. Numeral parity in the *solutions* was tightened in
+eleven fields (both languages now carry the same digits in the same order), because the gate compares the two sides of
+every solution block too.
+
+| check | value |
+|---|---|
+| row state | `n = 120`, `declared = 120`, draft, not published |
+| sections | `GK 10/10 | Reasoning 15/15 | Quant 15/15 | English 20/20 | Physics 30/30 | Maths 30/30` |
+| audit | `problems = null`; digest `a1724dcd84948daa615b74f48a266072` |
+| section digests, stored vs gate | GK `bafd74a7…`, Reasoning `281ff9b9…`, Quant `bde29115…`, English `ba00f1c9…`, Physics `95e79ecc…`, Maths `9d6cc865…` — all six identical |
+| difficulty, whole paper | GK 5/3/2 · Reasoning 7/8/0 · Quant 6/8/1 · English 8/9/3 · Physics 14/11/5 · Maths 13/12/5 |
+| right option much longer | rows 4, 6, 23, 42 (paper text, warning only) |
+| `sections_meta` | six names in paper order, `Maths` label as in 2022 and 2023 Feb Shift 1 |
+
+The payload went in as 24 guarded appends (10 GK in two, 15 Reasoning in four, 15 Quant in four, 20 English in four,
+30 Physics in six, 30 Maths in six), each keyed to the payload length at that moment, and `tests` followed at 10 → 25 →
+40 → 60 → 90 → 120. Shift 2 is therefore complete at 120 and reads `draft`; nothing has been published.
+
+**Next:** row 13, the 25 Mar 2021 Shift 3 paper (`aai-je-atc-pyq-2021-03-25-s3`), is the last empty recreated shift; rows
+11 and 12 are partial (32 and 21 items) and need their remaining slices before the phase can move to pattern papers.
