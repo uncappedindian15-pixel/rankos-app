@@ -2065,3 +2065,39 @@ ten rows (the payload is ~2.5 KB per item, so a 30-item section is pasted in thr
 `total_questions` to what the row actually holds, under `NOT is_published`. Two standing rules from this pass: keep the
 seeded key unless the stem disproves it (record every flip in this plan), and balance the letters by moving the correct
 option rather than by changing the paper's option text.
+
+#### 1.0as (cont.) Shift 1 Reasoning, 15 items, `q011`-`q025` (2026-12-29)
+
+Builder `build-reasoning.py`, stems and options from the owner's JSON, solutions written here in both languages.
+
+**Two seeded keys are wrong and were corrected from the stem** — both are "count the pattern in this series" items, where
+the count can simply be enumerated:
+
+- `atc-23f1-gi3` (symbols with a digit on *both* sides in `5 6 # 2 % 5 4 $ # $ 1 @ * 7 & % 2 8 2 7 5 % 3`): the seed
+  marks option C (the count 4). Scanning gives exactly **3** — `6 # 2`, `2 % 5` and the final `5 % 3` — so the key is
+  the option that reads 3.
+- `atc-23f1-gi12` (numbers with a symbol on both sides in `& 2 @ 1 2 $ 8 & # 4 & * % 5 ^ % & @ 2 1 4 % & # 2 1`): the
+  seed marks option C (the count 3). Scanning gives exactly **4** — `& 2 @`, `$ 8 &`, `# 4 &`, `% 5 ^` — so the key is
+  the option that reads 4.
+
+All the other thirteen keys were re-solved and kept (the two letter series `A1Z…` and `E25…`, the reverse-then-±2 code,
+the prime-shift code, the syllogism, the direction question, the sign-interchange, the circular table, both blood-relation
+codes, the ÷ × = × sign row, the 13-seat row and the seminar week).
+
+Letters needed the same balancing as GK: the corrected keys read `A D C D B B B C D A A D C B A`, which the gate flagged
+as a three-in-a-row, so three correct options were moved (`gi3`→C, `gi5`→B, `gi7`→A, `gi11`→C) for a final
+`A D C D B A B C D A C D C B A` — A 4, B 3, C 4, D 4. Two more gate complaints were fixed in the text itself: the
+`gi7` trap and the `gi14` detailed solution had numerals on one side only (the Hindi now carries the same digits).
+
+| check | value |
+|---|---|
+| gate | `--section reasoning --offset 10 --lost 0` → `PROBLEMS: none`, md5 `33952cd50b8faa40444931de633779c2` |
+| gate digest | `0e64fec0667fd4ceca43dd79cd5d90a4` |
+| stored digest, rows 11-25 only | `0e64fec0667fd4ceca43dd79cd5d90a4` (identical) |
+| row state | `n = 25`, `declared = 25`, sections `GK 10/10 | Reasoning 15/15`, `problems = null` |
+| difficulty | Easy 6 / Moderate 7 / Hard 2 |
+
+The paste went in as two appends (8 rows then 7) because the slice payload is about 28 KB; the payload of the whole row
+was then re-digested to prove the two pieces had landed in order and byte-for-byte.
+
+**Next:** Shift 1 Quant 15 (`q026`-`q040`), then English 20, Physics 30, Maths 30; after that all of Shift 2.
