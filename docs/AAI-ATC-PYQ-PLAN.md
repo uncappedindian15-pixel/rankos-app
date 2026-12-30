@@ -1952,3 +1952,71 @@ Fix: the mapping now has both spellings, `('Maths','Maths'),('Mathematics','Math
 | `…-2025-07-14-s2` | 119 | 0 | 0 |
 
 No payload was touched by this fix. The digest of 2023 S2 is unchanged at `cd9a6fa11e96e44ced58b1122e361c5b`.
+
+### 1.0ar — every 2022–2025 shift now carries 120: five authored fillers (2026-12-29)
+
+The owner's instruction for this pass: no paper may ship short — where the build had to drop one or two of the printed
+120, write an equivalent question ourselves and put it back, and stop expanding the corpus after 2022–2025.
+
+Four papers were short (2022 S2 at 119, 2023 Dec S2 at 119, 2025 S1 at 118, 2025 S2 at 119). Each hole is now closed by
+a **self-authored** item. Because these are *not* printed paper questions, they carry the tag
+`Practice filler — <paper>` and an **empty `source`**, so the audit's tag/source rules and a reader both see exactly what
+they are; the ids below are the ones the renumbering pass stored.
+
+| paper | id | chapter | question | answer |
+|---|---|---|---|---|
+| 2022 S2 (was 119) | `…-2022-07-27-s2-q025` | `clocks-and-calendars` | angle between the hands at 3:40 | 130° (A) |
+| 2023 Dec S2 (was 119) | `…-2023-12-27-s2-q090` | `electromagnetic-waves` | 24 W/cm² on a perfectly reflecting 1.5 cm² surface | 0.24 μN (A) |
+| 2025 S1 (was 118) | `…-2025-07-14-s1-q089` | `nuclei` | half-life 20 min, fraction left after 1 hour | 1/8 (A) |
+| 2025 S1 (was 118) | `…-2025-07-14-s1-q090` | `dual-nature-of-radiation-and-matter` | de Broglie wavelength at 100 V | 1.2 Å (A) |
+| 2025 S2 (was 119) | `…-2025-07-14-s2-q060` | `error-detection-sentence-improvement` | "since five years" ⇒ "for five years" | C |
+
+Builder `google_drive/builders/fill-gaps.py` writes one `fill-<n>.json` per paper and prints the exact SQL that was run
+(kept as the record; do not re-run it). Every item passed the builder's own asserts before upload: chapter in the
+registry, four distinct options in both languages, `short_trick` ≤ 180 / `detailed` ≤ 450 / `exam_trap` ≤ 220, trick
+ending in its letter (`… A.` / `… A।`), Devanagari in every Hindi field, and identical digit tokens between the English
+and Hindi stems. The English filler keeps question and options English but **translates all three solution blocks into
+Hindi**, which is what the other 19 English rows in that paper do — my first attempt left them English and the section
+audit flagged `detailed.hi not Hindi` / `exam_trap.hi not Hindi`; the row was rebuilt in place.
+
+Insertion was the same append-then-regroup pass used on 2023 S2: append, sort by section rank and existing ordinal,
+rewrite every `id` to `<slug>-qNNN`, then set `total_questions` and `sections_meta` under a `NOT is_published` guard.
+Every filler landed on the last position of its own section (25, 90, 89, 90, 60).
+
+Whole-row audit of the four papers (the canonical `verify.sql` checks, run as one query across all four slugs):
+
+| slug | rows | declared | sections | digest | problems |
+|---|---|---|---|---|---|
+| `…-2022-07-27-s2` | 120 | 120 | GK 10, Reasoning 15, Quant 15, English 20, Physics 30, Maths 30 | `618e53e93d650c68254ffe6cee487694` | none |
+| `…-2023-12-27-s2` | 120 | 120 | GK 10, Reasoning 15, Quant 15, English 20, Physics 30, Maths 30 | `a6be08af82197bf4cc6de7faf03ccca0` | none |
+| `…-2025-07-14-s1` | 120 | 120 | GK 10, Reasoning 15, Quant 15, English 20, Physics 30, Mathematics 30 | `302901e6393f841d398a277664f99de4` | none |
+| `…-2025-07-14-s2` | 120 | 120 | GK 10, Reasoning 15, Quant 15, English 20, Physics 30, Mathematics 30 | `389ad9282fdb5453524fe0de66606e70` | none |
+
+Letters and difficulty after the fillers:
+
+- 2022 S2 `CBDAACBCBD | DDABCACBDACBDBA | DBACDBCBBDCACCD | CCBBDDACDBCABDACBACD | CCBCDAADABABDCCDDBCADCDCDBBDCA | CDBADCABDCABCDABDCABCDBACDBACD`;
+  difficulty `5/4/1 | 6/7/2 | 7/6/2 | 10/9/1 | 15/14/1 | 13/14/3`.
+- 2023 S2 `CDBADCABDA | CADBCADBCADBACB | BCACBCADBBABCAD | ABCDACBDACBDCABDCADB | ACBDACDBCADBADCBACDABDCBADBCAA | CBADACBDACBDACBDACBDACBDACBDAC`;
+  difficulty `5/4/1 | 7/6/2 | 7/6/2 | 8/9/3 | 12/14/4 | 14/14/2`.
+- 2025 S1 `AACBBACDBD | ABDCADDACBBCBCA | DACABCCBDDAABDC | CDCDACBADADCBDBCBAAB | ACDABDAACDCDBCBACDBBDCABDABCAA | BDADCABCABDCACABDACBDCDABCABDC`;
+  difficulty `5/3/2 | 6/6/3 | 7/7/1 | 10/7/3 | 13/14/3 | 13/17/0`.
+- 2025 S2 `DADABCCBBA | BCADCCDBDADBAAB | DBBCCAABDBAADCD | CBADBADCADCBDCBACDAC | ABCDABCDDCADBDCABDCABABCADBCAB | DCBADCBCABCDABCDBADABCCDABDABC`;
+  difficulty `5/4/1 | 6/8/1 | 5/8/2 | 11/7/2 | 13/16/1 | 14/15/1`.
+
+Near-duplicate sweep over the five new items against every other AAI ATC question: the highest Jaccard is **0.27**
+(2025 S2 `q060` against 2025 S1 `q044`, two different error-spotting sentences), so nothing reaches the 0.5 review line.
+
+Where that leaves the corpus — all eight 2022–2025 papers are complete:
+
+| paper | rows | paper | rows |
+|---|---|---|---|
+| 2022 S1 | 120 | 2023 Dec S1 | 120 |
+| 2022 S2 | **120** | 2023 Dec S2 | **120** |
+| 2022 S3 | 120 | 2023 Dec S3 | 120 |
+| 2025 S1 | **120** | 2025 S2 | **120** |
+
+Two shifts inside the window still have **no row at all**: 21 Feb 2023 S1 and S2 (PROGRESS rows 6 and 7). Their only
+readable source is the owner's seed JSON (120 items each, no PDF text layer — §1.0d and §1.0h), so building them means
+240 items from `user-supplied JSON (unattested)` whose keys are unverified: a different job from this top-up, and one
+that should be started deliberately rather than slid in. Nothing else in 2022–2025 is short. Publishing is still the
+owner's batch decision; all ten rows remain `is_published = false`.
