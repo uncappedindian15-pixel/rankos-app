@@ -287,6 +287,7 @@ export function TopBar({
   appState,
   targetExam,
   activeTab,
+  onSelectTab,
   isAdminMode = false,
   isOwner = false,
   isDark = false,
@@ -395,7 +396,23 @@ export function TopBar({
         </div>
 
         {/* Right cluster: PRO Badge + Live XP Gold Pill + Search + Sound + Lang + Theme + Owner Studio + 3D Avatar */}
-        <div className="rv-topbar-right flex items-center gap-1.5 shrink-0">
+        <div className="rv-topbar-right rv-mobile-row2 flex items-center gap-1.5 shrink-0 max-lg:w-full max-lg:justify-between max-lg:gap-2 max-lg:px-3.5 max-lg:py-2">
+          <m.button
+            type="button"
+            whileTap={{ scale: 0.97 }}
+            onClick={() => { playTick(); onSelectTab?.('home'); }}
+            aria-label="RankVolt Home"
+            className="rv-mobile-brand lg:hidden flex items-center gap-2.5 min-w-0"
+          >
+            <span className="rv-mobile-brand-badge w-9 h-9 rounded-xl shrink-0 bg-[#0F172A] dark:bg-[#1E293B] border border-amber-400/25 shadow-sm flex items-center justify-center text-amber-400">
+              <Zap size={20} strokeWidth={2.5} fill="currentColor" className="text-amber-400" aria-hidden="true" />
+            </span>
+            <span className="rv-mobile-brand-copy flex flex-col leading-none min-w-0">
+              <span className="rv-mobile-brand-name text-[16px] font-extrabold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">RANKVOLT</span>
+              <span className="rv-mobile-brand-tagline font-semibold tracking-[0.14em] uppercase text-slate-500 dark:text-slate-400 mt-0.5 whitespace-nowrap">OFFICER CBT</span>
+            </span>
+          </m.button>
+          <div className="rv-mobile-actions flex items-center gap-2 shrink-0 lg:contents">
           {passBadge && (
             <m.button
               type="button"
@@ -438,10 +455,10 @@ export function TopBar({
               onClick={() => { playTick(); onOpenSearch(); }}
               aria-label="Search exams, chapters and tools"
               title="Quick search (Ctrl+K)"
-              className="h-11 min-w-[44px] max-w-[44px] sm:max-w-[230px] lg:max-w-md flex-1 px-2.5 sm:px-3.5 rounded-full rk-btn-secondary flex items-center justify-center sm:justify-start gap-2 text-xs font-bold"
+              className="rv-mobile-search h-11 min-w-[44px] max-w-[44px] sm:max-w-[230px] lg:max-w-md flex-1 px-2.5 sm:px-3.5 rounded-full rk-btn-secondary flex items-center justify-center sm:justify-start gap-2 text-xs font-bold max-lg:w-9 max-lg:h-9 max-lg:min-w-9 max-lg:max-w-9 max-lg:flex-none max-lg:px-0 max-lg:rounded-xl max-lg:border max-lg:border-slate-200/80 max-lg:bg-white max-lg:dark:bg-[#111827]"
             >
               <Search size={14} className="shrink-0" aria-hidden="true" />
-              <span className="hidden sm:inline flex-1 min-w-0 truncate text-left text-[13px] font-semibold text-[var(--rk-muted)]">Search exams, chapters, tools…</span>
+              <span className="rv-mobile-search-label hidden sm:inline flex-1 min-w-0 truncate text-left text-[13px] font-semibold text-[var(--rk-muted)]">Search exams, chapters, tools…</span>
               <kbd className="hidden lg:inline-flex items-center h-6 px-1.5 rounded-[var(--rk-r-xs)] border border-[var(--rk-border)] bg-[var(--rk-surface-2)] text-[var(--rk-type-xs)] font-bold text-[var(--rk-muted)] shrink-0">⌘K</kbd>
             </m.button>
           )}
@@ -453,7 +470,7 @@ export function TopBar({
               onClick={() => { playTick(); onOpenNotifications(); }}
               aria-label={notificationCount > 0 ? `Notifications, ${notificationCount} unread` : 'Notifications'}
               title="Notifications"
-              className="relative w-11 h-11 rounded-full rk-btn-secondary flex items-center justify-center shrink-0"
+              className="rv-mobile-notification relative w-11 h-11 rounded-full rk-btn-secondary flex items-center justify-center shrink-0 max-lg:hidden"
             >
               <Bell size={15} aria-hidden="true" />
               {notificationCount > 0 && (
@@ -495,7 +512,7 @@ export function TopBar({
             whileTap={{ scale: 0.92 }}
             onClick={() => { playTick(); onToggleTheme?.(); }}
             aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="w-11 h-11 rounded-full rk-btn-secondary flex items-center justify-center"
+            className="rv-mobile-theme w-11 h-11 rounded-full rk-btn-secondary flex items-center justify-center max-lg:w-9 max-lg:h-9 max-lg:rounded-xl max-lg:border max-lg:border-slate-200/80 max-lg:bg-white max-lg:dark:bg-[#111827]"
           >
             {isDark ? <Sun size={15} className="text-[var(--rk-action)]" aria-hidden="true" /> : <Moon size={15} className="text-[var(--rk-accent)]" aria-hidden="true" />}
           </m.button>
@@ -535,15 +552,17 @@ export function TopBar({
             onClick={handleAvatarClick}
             aria-label="Open full profile"
             title={`${displayName} · Open Profile & Stats`}
-            className="w-11 h-11 aspect-square rounded-full p-0 overflow-hidden shrink-0 flex items-center justify-center bg-transparent border-0"
+            className="rv-mobile-avatar w-11 h-11 aspect-square rounded-full p-0 overflow-hidden shrink-0 flex items-center justify-center bg-transparent border-0 max-lg:w-9 max-lg:h-9 max-lg:rounded-full max-lg:ring-2 max-lg:ring-slate-200 max-lg:dark:ring-white/15"
             style={{ boxShadow: 'none' }}
           >
             <CharacterAvatar
               avatarId={avatarId}
               name={displayName}
               size={44}
+              className="rv-mobile-avatar-image"
             />
           </m.button>
+          </div>
         </div>
       </div>
     </header>
