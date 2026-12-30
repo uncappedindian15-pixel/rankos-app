@@ -102,10 +102,14 @@
     </script>
 
     <style>
+      /* Keep the desktop boot canvas frozen; only the mobile shell adopts the
+         requested #F8FAFC canvas token. preboot.js reads this before paint. */
+      :root { --rv-boot-canvas: #F4F6FA; }
+      @media (max-width: 1023px) { :root { --rv-boot-canvas: #F8FAFC; } }
       @keyframes rkSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
       @keyframes rkBreathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
       @keyframes rkSweep { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
-      html, body { margin: 0; padding: 0; background-color: #F4F6FA; color: #0B1221; }
+      html, body { margin: 0; padding: 0; background-color: var(--rv-boot-canvas); color: #0B1221; }
       html[data-theme="dark"], html[data-theme="dark"] body { background-color: #090E1A; color: #F8FAFC; }
       /* One boot surface for the whole product: this markup lives outside #root,
          stays on top until the first real screen has painted, then cross-fades.
@@ -123,7 +127,7 @@
         font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif; color: #0B1221;
         background:
           radial-gradient(520px 380px at 50% 42%, rgba(37,87,245,0.11), rgba(167,121,42,0.09) 54%, transparent 78%),
-          #F4F6FA;
+          var(--rv-boot-canvas);
       }
       html[data-theme="dark"] .rk-preboot {
         color: #F8FAFC;

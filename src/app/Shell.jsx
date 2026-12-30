@@ -4,7 +4,7 @@ import {
   Home, BookOpen, RefreshCw, BarChart3, Menu, Search, Sun, Moon,
   Download, ChevronDown, X, ShieldCheck, Check, WifiOff, ExternalLink,
   Volume2, VolumeX, SlidersHorizontal, Trophy, Layers, Flame, Sparkles, Play, Crown, Bell, ChevronRight,
-  Smartphone, FileText, Share, Gift, Briefcase
+  Smartphone, FileText, Share, Gift, Briefcase, Zap
 } from 'lucide-react';
 import { EXAMS } from '../core/exams.js';
 import { CHARACTER_AVATARS, CharacterAvatar, resolveCharacterAvatarId } from '../design-system/avatarBadges.jsx';
@@ -318,7 +318,8 @@ export function TopBar({
   const displayName = user.displayName || user.name || user.firstName || 'Aspirant';
   // Subtle PRO / Pass Active badge — exact expiry, no paywall round trip.
   const passBadge = hasPass ? passExpirySummary(passEndsAt) : null;
-  const compactExamName = targetExam?.shortName
+  const compactExamName = targetExam?.short
+    || targetExam?.shortName
     || String(targetExam?.name || 'Select exam').replace(/\s*\([^)]*\)\s*/g, '').trim();
 
   const handleAvatarClick = () => {
@@ -345,9 +346,9 @@ export function TopBar({
         borderColor: 'var(--rk-border)',
       }}
     >
-      <div className="w-full max-w-6xl mx-auto px-3.5 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <div className="rv-topbar w-full max-w-6xl mx-auto px-3.5 sm:px-6 h-14 flex items-center justify-between gap-2">
         {/* Left cluster: Drawer + Brand + Target Exam Switcher */}
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="rv-topbar-left flex items-center gap-2 min-w-0">
           <m.button
             type="button"
             whileTap={{ scale: 0.92 }}
@@ -363,7 +364,7 @@ export function TopBar({
             whileTap={{ scale: 0.97 }}
             onClick={() => { playTick(); onOpenTargetPicker?.(); }}
             aria-label="Active exam. Tap to change."
-            className="min-h-[44px] max-w-[140px] sm:max-w-none pl-2 pr-2 sm:pl-1.5 rounded-full border flex items-center gap-1.5 sm:gap-2 min-w-0 transition-all"
+            className="rv-topbar-exam min-h-[44px] max-w-[140px] sm:max-w-none pl-2 pr-2 sm:pl-1.5 rounded-full border flex items-center gap-1.5 sm:gap-2 min-w-0 transition-all"
             style={{
               backgroundColor: 'var(--rk-surface-1)',
               borderColor: 'var(--rk-border-strong)',
@@ -394,7 +395,7 @@ export function TopBar({
         </div>
 
         {/* Right cluster: PRO Badge + Live XP Gold Pill + Search + Sound + Lang + Theme + Owner Studio + 3D Avatar */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="rv-topbar-right flex items-center gap-1.5 shrink-0">
           {passBadge && (
             <m.button
               type="button"
@@ -586,7 +587,7 @@ export function MobileDock({
         whileTap={{ scale: 0.88 }}
         onClick={() => { playTick(); onSelectTab(t.id); }}
         aria-current={active ? 'page' : undefined}
-        className="relative flex-1 min-w-0 min-h-[54px] pt-1 pb-2.5 rounded-[18px] flex flex-col items-center justify-center gap-0.5 transition-colors"
+        className="rv-dock-slot relative flex-1 min-w-0 min-h-[54px] pt-1 pb-2.5 rounded-[18px] flex flex-col items-center justify-center gap-0.5 transition-colors"
         style={{
           color: active ? 'var(--rk-accent)' : 'var(--rk-muted)',
         }}
@@ -595,17 +596,17 @@ export function MobileDock({
           <m.span
             layoutId="rkDockActiveDot"
             transition={ULTRA_SPRINGS.snappy}
-            className="absolute bottom-1 left-1/2 w-1.5 h-1.5 rounded-full bg-[var(--rk-action)]"
-            style={{ marginLeft: -3 }}
+            className="rv-dock-active-dot absolute bottom-1 left-1/2 w-1.5 h-1.5 rounded-full bg-[var(--rk-action)]"
+            style={{ marginLeft: 'var(--rv-dock-active-offset, -3px)' }}
           />
         )}
         <m.span animate={{ y: active ? -1.5 : 0 }} transition={ULTRA_SPRINGS.tap} className="relative">
-          <Icon size={18} strokeWidth={active ? 2.5 : 2} />
+          <Icon size={18} strokeWidth={active ? 2.5 : 2} className="rv-dock-icon" />
           {t.id === 'revise' && mistakesCount > 0 && (
             <span className="absolute -top-1 -right-1.5 w-2 h-2 rounded-full bg-[var(--rk-accent)]" />
           )}
         </m.span>
-        <span className="block w-full min-w-0 max-w-full break-words text-[var(--rk-type-xs)] font-semibold leading-tight text-center">{t.label}</span>
+        <span className="rv-dock-label block w-full min-w-0 max-w-full break-words text-[var(--rk-type-xs)] font-semibold leading-tight text-center">{t.label}</span>
       </m.button>
     );
   };
@@ -613,10 +614,10 @@ export function MobileDock({
   return (
     <nav
       aria-label="Bottom navigation"
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-30 pb-safe pointer-events-none border-t border-[var(--rk-border)] bg-[var(--rk-glass-bg)] backdrop-blur-xl"
-      style={{ paddingBottom: 'max(6px, env(safe-area-inset-bottom))' }}
+      className="rv-mobile-dock lg:hidden fixed bottom-0 left-0 right-0 z-30 pb-safe pointer-events-none border-t border-[var(--rk-border)] bg-[var(--rk-glass-bg)] backdrop-blur-xl"
+      style={{ paddingBottom: 'var(--rv-dock-padding-bottom, max(6px, env(safe-area-inset-bottom)))' }}
     >
-      <div className="max-w-md mx-auto px-2 py-1.5 flex items-center justify-between gap-1 pointer-events-auto relative">
+      <div className="rv-dock-inner max-w-md mx-auto px-2 py-1.5 flex items-center justify-between gap-1 pointer-events-auto relative">
         {leftTabs.map(renderSlot)}
 
         {/* Center Elevated Orb: Non-Pass → Luxury Gold PASS Crown Orb | Pass Holder → Quick-Launch Functional Orb */}
@@ -654,7 +655,8 @@ export function MobileDock({
               aria-label="Quick Launch actions"
               className="rk-dock-center-orb w-[52px] h-[52px] rounded-full flex items-center justify-center relative"
             >
-              <UltraRankEmblem size={24} isDark={true} />
+              <UltraRankEmblem size={24} isDark={true} className="max-lg:hidden" />
+              <Zap size={25} strokeWidth={2.4} fill="currentColor" className="text-[#F59E0B] lg:hidden" aria-hidden="true" />
             </m.button>
           )}
         </div>
@@ -834,11 +836,15 @@ export function ResumeSheet({
             onPointerDown={(event) => {
               if (event.pointerType === 'mouse') dragControls.start(event);
             }}
-            className="w-full max-w-md max-h-[90dvh] rounded-t-[28px] sm:rounded-[28px] border overflow-hidden flex flex-col"
+            className="rv-quick-launch-sheet w-full max-w-md max-h-[90dvh] rounded-t-[28px] sm:rounded-[28px] border overflow-hidden flex flex-col"
             style={{
-              backgroundColor: isDark ? '#111827' : '#FFFFFF',
-              borderColor: isDark ? 'rgba(245,158,11,0.32)' : 'rgba(11,18,33,0.14)',
-              boxShadow: 'var(--rk-elev-2)',
+              backgroundColor: isDark
+                ? 'var(--rv-sheet-dark-bg, #111827)'
+                : 'var(--rv-sheet-light-bg, #FFFFFF)',
+              borderColor: isDark
+                ? 'var(--rv-sheet-dark-border, rgba(245,158,11,0.32))'
+                : 'var(--rv-sheet-light-border, rgba(11,18,33,0.14))',
+              boxShadow: 'var(--rv-sheet-shadow, var(--rk-elev-2))',
               paddingBottom: 'max(16px, env(safe-area-inset-bottom))',
             }}
           >
@@ -857,8 +863,8 @@ export function ResumeSheet({
                   <Sparkles size={15} />
                 </span>
                 <div>
-                  <h3 className="font-display text-base font-extrabold text-[var(--rk-ink)]">Quick Launch</h3>
-                  <p className="text-[var(--rk-type-xs)] text-[var(--rk-muted)]">{targetExam?.name || 'Officer Command'}</p>
+                  <h3 className="font-display text-base font-extrabold text-[var(--rk-ink)] max-lg:text-lg max-lg:font-bold max-lg:tracking-tight">Quick Launch</h3>
+                  <p className="text-[var(--rk-type-xs)] text-[var(--rk-muted)] max-lg:text-xs max-lg:font-normal max-lg:leading-relaxed max-lg:text-[var(--rk-muted)]">{targetExam?.name || 'Officer Command'}</p>
                 </div>
               </div>
               <button
@@ -887,7 +893,7 @@ export function ResumeSheet({
                     <span className="rk-micro uppercase text-[#F59E0B]">
                       In-Progress CBT Session
                     </span>
-                    <span className="text-[var(--rk-type-xs)] font-mono-num font-bold text-[#9BA5BA]">
+                    <span className="text-[var(--rk-type-xs)] font-mono-num font-bold text-[#9BA5BA] max-lg:tabular-nums max-lg:text-[#9BA5BA]">
                       Q{(activeRun.currentIndex || 0) + 1}
                     </span>
                   </div>
@@ -916,7 +922,7 @@ export function ResumeSheet({
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="rv-quick-launch-grid grid grid-cols-2 gap-2.5 max-lg:auto-rows-fr max-lg:gap-3 max-lg:items-stretch">
                 {quickActions.map((act) => {
                   const Icon = act.icon;
                   return (
@@ -929,14 +935,18 @@ export function ResumeSheet({
                         onClose?.();
                         act.run?.();
                       }}
-                      className="p-3.5 rounded-[18px] bg-[var(--rk-surface-2)] border border-[var(--rk-border)] hover:border-[var(--rk-border-strong)] text-left flex items-center gap-2.5 transition-all"
+                      className="rv-quick-launch-tile p-3.5 rounded-[18px] bg-[var(--rk-surface-2)] border border-[var(--rk-border)] hover:border-[var(--rk-border-strong)] text-left flex items-center gap-2.5 transition-all max-lg:h-full max-lg:flex-col max-lg:items-stretch max-lg:justify-between max-lg:gap-0 max-lg:p-4 max-lg:rounded-2xl max-lg:bg-[var(--rk-surface-1)] max-lg:[box-shadow:var(--rv-soft-shadow)]"
                     >
-                      <span className={`w-9 h-9 rounded-[12px] ${act.tone} flex items-center justify-center shrink-0`}>
+                      <span className={`rv-quick-launch-icon w-9 h-9 rounded-[12px] ${act.tone} flex items-center justify-center shrink-0 max-lg:w-10 max-lg:h-10 max-lg:rounded-xl max-lg:mb-3`}>
                         <Icon size={16} />
                       </span>
-                      <div className="min-w-0">
-                        <p className="text-xs font-extrabold text-[var(--rk-ink)] truncate">{act.title}</p>
-                        <p className="text-[var(--rk-type-xs)] font-semibold text-[var(--rk-muted)] truncate">{act.sub}</p>
+                      <div className="rv-quick-launch-copy min-w-0 max-lg:flex max-lg:flex-1 max-lg:flex-col max-lg:justify-end">
+                        <p className="rv-quick-launch-title text-xs font-extrabold text-[var(--rk-ink)] truncate max-lg:text-[15px] max-lg:font-semibold max-lg:leading-snug max-lg:whitespace-normal max-lg:overflow-visible">
+                          {act.title}
+                        </p>
+                        <p className="rv-quick-launch-subtitle text-[var(--rk-type-xs)] font-semibold text-[var(--rk-muted)] truncate max-lg:text-xs max-lg:font-normal max-lg:leading-relaxed max-lg:mt-1 max-lg:whitespace-normal max-lg:line-clamp-2 max-lg:text-[var(--rk-muted)] max-lg:tabular-nums">
+                          {act.sub}
+                        </p>
                       </div>
                     </m.button>
                   );
