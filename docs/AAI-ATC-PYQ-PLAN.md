@@ -523,6 +523,48 @@ The owner's file carries the whole Part B block — 60 items, tagged `Physics` o
 - **Still open:** Mathematics 30 (`q091`-`q120`), then the one-pass regroup into exam order (GK → Reasoning → Quant →
   English → Physics → Mathematics) with id renumbering.
 
+## 1.0n 27 Dec 2023 Shift 1: Mathematics 30, and the paper regrouped into exam order (2026-12-29)
+
+The owner's file holds the other half of Part B as 30 items tagged `Maths`. None is picture-only, so all 30 are written and
+nothing is dropped: **the paper is now 120 of 120 rows.**
+
+- **Maths block, file order** `dk2, 3, 5, 9, 10, 11, 12, 18, 19, 20, 24, 26, 28, 29, 30, 31, 32, 33, 34, 35, 36, 38, 39,
+  43, 44, 48, 49, 51, 59, 60`, stamped `q091`-`q120` before the regroup and `q091`-`q120` again after it.
+- **Keys re-solved blind, all 30 agree with the JSON:** 8π; 20; (4/5, −3/5); 12, 16, 20; h; x = 5, y = 15, z = 0;
+  perpendicular; 4; the third matrix; 432; 0.364; vowels of SYNCH; −3i + 7; [2, ∞); no solution; 4320; 20/9; 3 sin x + 4;
+  4; 16; x²/25 + y²/16 = 1; 2; 54; ±(4 − 3i); the log-substitution integral; 3.6; 7; (5, −4) with 6; more than 600;
+  non-negative constraints.
+- **Same gaps as Physics, same fill:** no Hindi in the three solution blocks (the `exam_trap` strings were Roman Hindi), no
+  `chapter`, no `source`, `Medium`/`Easy` labels the gate rejects, no `short_trick` closing on a letter. All 30 rows carry
+  Devanagari, a chapter from the Maths registry, and a letter-closing `short_trick`.
+- **Difficulty re-graded:** Easy 13 / Moderate 12 / Hard 5 (17 % hard, under the ceiling). The `5ⁿ − 5` induction item,
+  the natural-number inequality, the log-substitution integral, the printed-radius circle item and the break-even LP item
+  hold the hard end.
+- **Option order permuted on 21 of the 30** (letters `ABCDABCDABCD` ×7 + `AB`, A8 B8 C7 D7, never three in a row).
+- **Two items needed a hand on the wording**, both recorded in §7: the limit stem now opens "Evaluate:" so the duplicate
+  test stops pairing it with the complex-arithmetic item on a one-word overlap, and the circle item's radius is explained
+  in `detailed` — the paper prints 6 while 77 + 41 gives √118, and the centre (5, −4) alone decides the option.
+- **Gate:** `node content-engine/check-pyq.mjs google_drive/builders/2023-12-27-s1/dk-maths-30.json
+  aai-je-atc-pyq-2023-12-27-s1 --section maths --offset 90 --lost 0` -> `PROBLEMS: none`, letters
+  `ABCDABCDABCDABCDABCDABCDABCDAB`, Easy 13 / Moderate 12 / Hard 5, md5 `288b2a0c8496685df9fcaf7657e8eebf`, digest
+  `3d61129762a307a0df092da0419df504`. Three benign warnings stay: the right option is longer than the others in the
+  no-solution, 2.2-recurring and 3.6 items (paper text, kept as printed).
+- **Inserted** in four arrays at `off 90 n 7`, `off 97 n 8`, `off 105 n 9`, `off 114 n 6` -> `total_questions 120`.
+- **Regroup, one pass.** The payload was GK 10 / English 20 / Reasoning 15 / Quant 15 / Physics 30 / Maths 30 (the order
+  the sections were written in). One `jsonb_set`-free rewrite re-sorted every row into the copy's order —
+  **GK 10 → Reasoning 15 → Quant 15 → English 20 → Physics 30 → Mathematics 30** — and recomputed each `id` from its new
+  ordinal (`row_number()`), so the 120 ids now run `q001`-`q120` in exam order. `sections_meta` is the same six blocks,
+  still `is_published false`.
+- **Audit of the whole paper after the regroup:** `n = 120`, `declared = 120`, every section full, letters
+  `BABCDDACAD` + `ABCDABCDABCDABD` + `ABCDABCDABCDABC` + `DACABCADBABCBDACDBBA` + `ABCD…AB` + `ABCD…AB`, difficulty
+  `4/4/2 | 7/7/1 | 6/7/2 | 7/10/3 | 14/12/4 | 13/12/5`, `problems: null`, full 120-row digest
+  `6b1f4c7a75c019194a81f093273b5e77`. The per-section gate digests above were measured before the regroup, mid-insert; the
+  ids changed in the regroup, so they no longer match and the audit digest is the record from here on.
+- **Cross-paper similarity:** one pair at 0.67, our English Q60 "Select the correctly spelt word. (Rendezvous)" against
+  27 Dec 2023 Shift 3 Q28, the same instruction with the word Bureaucrat. Different words, shared instruction — not a
+  duplicate. Every other pair is below the threshold.
+- **Paper complete.** 120 of 120, unpublished. Nothing is left to write for this shift.
+
 
 ## 1.1 The 13 paper copies (open before writing that paper)
 
@@ -935,6 +977,12 @@ to section 7 of this file (numbers and reasons only, no question text).
   gate's letter-balance rule; the correct option is the same option.
 - 27 Jul 2022 Shift 3, Quant Q2, Q3, Q6, Q7, Q9, Q11, Q13: dropped, not rewritten — stem or all four options exist only as
   images in the PDF.
+- 27 Dec 2023 Shift 1, Mathematics, the limit item (`dk20`): the stem now reads "Evaluate: lim (x → 12) [ (x³ − 1728) /
+  (x − 12) ]." instead of "What is the value of …?" — same limit, same options, same key 432; the reword drops a
+  one-word overlap with the complex-arithmetic item that the duplicate test was pairing it with.
+- 27 Dec 2023 Shift 1, Physics, three Hindi solution lines and one Hindi stem were rewritten during the build so the
+  Devanagari side carries the same numeral multiset as the English (the gate compares them): the `qa`-style duplication
+  did not occur here, only the "1/λ⁴" line, the `kg m²` pair and the Rayleigh line. No quantity, option or key changed.
 
 ## 8. Open items
 
