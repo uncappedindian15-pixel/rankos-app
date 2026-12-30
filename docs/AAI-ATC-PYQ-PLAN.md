@@ -98,6 +98,8 @@ Writing order: recreated papers first (they are the real PYQs the owner asked fo
 | 14 Jul 2025, Shift 2 | Reasoning | 15 of 15 | PROBLEMS none, 2026-12-29 | `172016c02a227e56a090fe63b804c820` | yes, q011-q025 |
 | 14 Jul 2025, Shift 2 | Quant | 14 of 15 | PROBLEMS none, 2026-12-29 | `4d760ef88e150f2e09ad237298dada95` | yes, q026-q039 |
 | 14 Jul 2025, Shift 2 | English | 16 of 20 | PROBLEMS none, 2026-12-29 | `5ebb7c1bac3f0dbe9b06a5298e2bfc9d` | yes, q040-q055 |
+| 14 Jul 2025, Shift 2 | Physics | 9 of 30 | PROBLEMS none, 2026-12-29 | `2fcb70e3971de794d53d3b32a96430d8` | yes, q056-q064 |
+| 14 Jul 2025, Shift 2 | Mathematics | 7 of 30 | PROBLEMS none, 2026-12-29 | `caba9936402b446168aedc89caf02705` | yes, q065-q071 |
 
 Part A is closed at 57 of 60 items and every section's Postgres digest equals its gated file digest. Three Quant
 items are dropped and counted: two print only their options (0.23/0.18/0.35/0.51 and 45 m/60 m/55 m/50 m) with no
@@ -188,6 +190,26 @@ English letters `CBADBADCADCBDCBA`, split Easy 7 / Moderate 7 / Hard 2; the five
 passage verbatim, and the option order was rotated so no letter repeats three times (the printed keys would have given
 four runs of D). English is stored without translation, as the section requires: question and options are identical in
 both languages, only the solution is bilingual.
+
+### Part B of 14 Jul 2025 Shift 2: 16 of 60 written, and where the rest is (2026-12-29)
+
+Part B starts after English and prints 60 items numbered 1-60 with physics and mathematics mixed together. The
+CDN copy's text stops at Part B Q19, so the first pass wrote everything that copy prints in full: 16 items, split
+into the paper's two sections - Physics 9 (`q056`-`q064`) and Mathematics 7 (`q065`-`q071`). Items of the two
+subjects are stored section by section, not in the printed mix, because that is how the paper's `sections_meta`
+and the app's section tabs work.
+
+Three printed Part B items were not written even though the copy reaches them:
+
+| Printed item | Why it cannot be written |
+|---|---|
+| Part B Q9 | the work-done formula for an isothermal process prints as options 3 and 4 only; options 1 and 2 are missing from the copy |
+| Part B Q10 | the lens-combination stem survives as "f1 f2 ?" and nothing else |
+| Part B Q11 | the unit-conversion options interleave with the LaTeX lines and cannot be told apart (3.0 x 10^8, 9.0 x 10^16 and 1/(3.0 x 10^8) appear, a fourth does not) |
+
+The remaining 41 items (printed Q20-Q60) are past the end of the CDN extraction and have to come from the Drive copy
+with `read_file_text` windows, as §1.2 describes. That is the next task, and the row stands at 71 verified items
+until it is done: GK 10, Reasoning 15, Quant 14, English 16, Physics 9, Mathematics 7.
 
 Everything printed after that is Part B: Physics 30 and Mathematics 30, both still to write. The row's `sections_meta`
 now reads GK 10, Reasoning 15, Quant 14, English 16, Physics 30, Mathematics 30 for a planned 115.
