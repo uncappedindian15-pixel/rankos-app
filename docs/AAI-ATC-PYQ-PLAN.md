@@ -264,7 +264,7 @@ How much of each paper can be checked against a copy we hold:
 | 14 Jul 2025 S2 | 120 (already 93 rows in the app) | 0 |
 | 27 Dec 2023 S3 | 29 (GK 10 + English 19) | 91 |
 | 27 Dec 2023 S1 | 30 (GK 10 + English 20) | 90 |
-| 27 Jul 2022 S3 | 49 (English 20 + Reasoning 15 + Quant 14) | 71 |
+| 27 Jul 2022 S3 | 43 + GK (English 20 + Reasoning 15 + Quant 8; see §1.0j) | 77 - GK |
 | 18 Jul 2022 S1, 18 Jul 2022 S2, 21 Feb 2023 S1, 21 Feb 2023 S2, 27 Dec 2023 S2 | 0 | 120 each |
 
 Decision taken while the owner has not picked a labelling rule: **build the verified slices first** (option a). Items that
@@ -305,6 +305,39 @@ Copy: `google_drive/OCR temp — AAI ATC 2023 Dec S3`, section anchor `Section :
   gate approved. Full 29-row digest: `9377c0ce69c582e2e72478adac714536`.
 - The builder and the payload live at `google_drive/builders/2023-12-27-s3/` (`build-english.py`, `english-19.json`,
   `ins1-3.sql`), inside the gitignored `google_drive/`, so no question text enters this repo — only the digests and counts.
+
+## 1.0j 27 Jul 2022 Shift 3: the PDF carries Part A, the Drive OCR Doc does not (2026-12-30)
+
+Copy opened this session: `aai-atc-2022-07-27-s3.pdf` in Drive (`1UgSA7CUtTZhR1LCKpj0-8voA4G1IBbMA`, 2,555,327 bytes),
+read through `read_file_text`. An "OCR" Doc copy was also made (`13-_TrKdZwaBxcoOdjAUbs95C8_nwZKDKcqUfMRqpRVI`) and its
+plain-text export is **not usable**: the export reflows the two-column layout, so every instruction line lands on the next
+question, four options lose their tails and one whole option block is lost. The PDF's own text layer is clean and stays the
+copy of record; the Doc is kept only as a fallback and is not written from.
+
+Section order in this paper differs from the 2023 papers: **English (Q.1-Q.20), Reasoning (Q.1-Q.15), Quant (Q.1-Q.15),
+GK, Discipline** — Part A opens with English, so the app rows for this test start with English as well.
+
+- **English: 20 of 20 legible, all 20 written.** Every stem and all eighty options print as text. Key solved blind:
+  `BAABDCBCDCABBDABDDCA`. Gate: `node content-engine/check-pyq.mjs
+  google_drive/builders/2022-07-27-s3/english-20.json aai-je-atc-pyq-2022-07-27-s3 --section english --offset 0` ->
+  `PROBLEMS: none`, Easy 7 / Moderate 9 / Hard 4 (35 % Easy), md5 `de79c92a94e145d6b0154742ee2798ec`, digest
+  `0afe219ced5d3e2885849d528456cf53`. Three warnings, all of the advisory kind (`the right option is much longer`), because
+  the paper's own wording is kept.
+- **The printed `Chosen Option` is not the key.** On Q4 (`Cold turkey`) the copy records choice 1, while the meaning "to
+  suddenly stop a bad habit or addiction" is option 2; that is exactly why every item is solved before it is written.
+- **Quant: 8 of 15 can be built, not 14.** Legible with four text options: Q1, Q4, Q5, Q8, Q10, Q12, Q14, Q15. Q2, Q7 and
+  Q9 print options but **no stem** (the stem is an image), and Q3, Q6, Q11 and Q13 print a stem but a **blank option block**
+  (four image options). This corrects the "Quant 14" figure carried in §1.0h; the drop list for this paper is
+  `Q2, Q3, Q6, Q7, Q9, Q11, Q13 — option or stem is an image`.
+- **Reasoning: 15 of 15 legible**, stems and options both text; written next.
+- **GK: partly legible.** Q1-Q6 read cleanly (sports trophy, head of state, Godavari tributary, copper sulphate test, double
+  slit, Charminar); the section continues past the window that was read, so its count is settled before it is written.
+- **Discipline (Part B, 60 items)** is blank in the PDF exactly as the ledger said: every item prints four empty options.
+- **Test row created:** `aai-je-atc-pyq-2022-07-27-s3`, id `c01d8885-9396-419d-a3b5-8586287fdbca`, `content_type pyq_full`,
+  `duration 120`, `+1/0`, `is_free false`, `is_published false`, `sections_meta` starts as `[{"name":"English","count":20}]`
+  and grows as each section lands.
+- **Option order permuted on Q1, Q3, Q9, Q11, Q18 and Q20** to clear the gate's letter-balance rule; option texts and the
+  correct option are as printed.
 
 ## 1.1 The 13 paper copies (open before writing that paper)
 
@@ -710,6 +743,10 @@ to section 7 of this file (numbers and reasons only, no question text).
 - 27 Dec 2023 Shift 3, English Q3, Q4, Q7: the four printed options were re-ordered (not rewritten) so the answer letters clear
   the gate's balance rule. The correct option is the same option; no wording, number or answer changed.
 - 27 Dec 2023 Shift 3, English Q12: dropped, not rewritten — the copy truncates every option mid-sentence.
+- 27 Jul 2022 Shift 3, English Q1, Q3, Q9, Q11, Q18, Q20: the four printed options were re-ordered (not rewritten) for the
+  gate's letter-balance rule; the correct option is the same option.
+- 27 Jul 2022 Shift 3, Quant Q2, Q3, Q6, Q7, Q9, Q11, Q13: dropped, not rewritten — stem or all four options exist only as
+  images in the PDF.
 
 ## 8. Open items
 
