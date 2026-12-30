@@ -2101,3 +2101,38 @@ The paste went in as two appends (8 rows then 7) because the slice payload is ab
 was then re-digested to prove the two pieces had landed in order and byte-for-byte.
 
 **Next:** Shift 1 Quant 15 (`q026`-`q040`), then English 20, Physics 30, Maths 30; after that all of Shift 2.
+
+#### 1.0at Shift 1 Quant, 15 items, `q026`-`q040` (2026-12-29)
+
+Fourteen seeded items were gated straight through; `atc-23f1-qa9` was **dropped** and its place taken by an authored
+item that closes the block at `q040`.
+
+**`qa9` is broken in the source.** "6 men complete a work in 10 days, 2 leave after 2 days, how many days in all?" works
+out to 60 man-days total, 12 done in the first two days, 48 man-days left for the four men who stay, i.e. 12 more days
+and **14 days in all** — and no option (10, 8, 7, 9) is 14. The owner's own JSON already flags this, noting the official
+AAI key marked 10 anyway. Rather than publish an item whose key contradicts its arithmetic, the slot is filled with a
+three-pair work problem (A+B = 12, B+C = 15, A+C = 20, so A alone = 30 days), tagged `Practice filler — 21 Feb 2023 S1`
+with no source, exactly like the earlier gap fillers. It is therefore **not** in the gated file: the gate is run on the
+fourteen paper items with `--lost 1`, and the filler goes in as a whole row afterwards — the small-slice gate cannot
+measure a 15-item floor for a section the copy carries only fourteen of.
+
+Every other key was re-solved and kept, including the two that look like seeded errors but are not: `qa3` asks for the
+decimal value of `(58)₈` — not a legal octal number, but the paper's own positional expansion (5 × 8 + 8 × 1 = 48) is
+what the options reward, and the solution says so out loud; and `qa4`'s `2² × 22` really is 88, which leaves ? = 49.91.
+
+Letters were again rebalanced: the seeded keys read `D D D C D A A B A D B C C D A`, so four correct options moved
+(`qa1`→B, `qa2`→A, `qa12`→B, `qa14`→C) for `B A D C D A A B D B B C C A` on the fourteen, plus the filler's A.
+`qa13` was also re-graded Easy so the slice is not light on easy items.
+
+| check | value |
+|---|---|
+| gate | `--section quant --offset 25 --lost 1` → `PROBLEMS: none`, md5 `cc942edb5e1096fd7a8ee67a8e23e087` |
+| gate digest | `2e436c9a563c541fb933b161f15569d0` |
+| stored digest, rows 26-39 only | `2e436c9a563c541fb933b161f15569d0` (identical) |
+| row state | `n = 40`, `declared = 40`, sections `GK 10/10 | Reasoning 15/15 | Quant 15/15`, `problems = null` |
+| difficulty (gated fourteen) | Easy 6 / Moderate 6 / Hard 2 |
+
+The paste went in as 7 + 7 + the filler; `total_questions` and `sections_meta` were moved 25 → 40 in the same turn,
+guarded by `total_questions = 25` and `NOT is_published`.
+
+**Next:** Shift 1 English 20 (`q041`-`q060`, `hi ≡ en`), then Physics 30 and Maths 30 (`--lost 0`), then all of Shift 2.
