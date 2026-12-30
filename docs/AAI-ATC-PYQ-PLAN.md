@@ -623,6 +623,33 @@ the section is written in full and Part A of this paper stands at 60 rows.
 - **Left:** the 60 Domain items (Physics 30 + Mathematics 30) from the same JSON, then the regroup into exam order and
   the six-section `sections_meta`.
 
+## 1.0q 27 Dec 2023 Shift 3: Physics starts, 20 of 30 written and gated, 10 live (2026-12-29)
+
+The Domain block of this shift's JSON splits 30 Physics / 30 Maths on `pyq_tag`; the Physics ids are
+`2, 5, 9, 11, 13, 14, 15, 18, 19, 21, 22, 23, 25, 28, 29, 30, 34, 35, 36, 39, 43, 45, 46, 47, 48, 51, 54, 58, 59, 60`.
+Three builders of ten rows each, shared helper `dkcommon.py` (option permutation, letter suffix, caps and numeral
+asserts, id stamping from `start`).
+
+- **Rows 1-10 (ids `q061`-`q070`), keys solved blind and all agreeing:** UV/ozone; 9.0 J from ½kA²; the odd-number
+  ratio of a freely falling body; 0 m/s² on the incline because μ = 1/√3 is exactly tan 30°; action-reaction acting
+  simultaneously; isobaric W = nR(T₂ − T₁); 1/3 m/s recoil; 2 m/s for the perfectly inelastic pair; only A and B in
+  the thermodynamic-process list; fully magnetic energy at maximum current.
+  Gate `--section physics --offset 60 --lost 20` -> `PROBLEMS: none`, letters `ABCDABCDAB`, Easy 5 / Moderate 4 /
+  Hard 1, md5 `741184635810696b169e479b846b70a8`, digest `397eabaa84345264065d54670511c751`. **Inserted** at `off 60
+  n 10` -> `total_questions 70`.
+- **Rows 11-20 (ids `q071`-`q080`), keys all agreeing:** 6 % from the fractional powers; 90° minimum deviation;
+  17.6 cm/s round the groove; 12 Ω and 20 A; 0 m/s² for the separated astronaut; 3.3 × 10⁻⁸ T along the z-axis;
+  20 î + 4 ĵ; [L], [L T⁻¹], [L T⁻²]; 9/R; thin gold foil. Gate `--offset 70 --lost 20` -> `PROBLEMS: none`,
+  letters `ABCDABCDAB`, Easy 4 / Moderate 5 / Hard 1, md5 `bce75c7d7a6b18b6073262f9ece6a1be`, digest
+  `62dc2b6fe2d1237a1d10c846167be5b3`. Concatenated to `dk-phys-20.json`; **not yet inserted**.
+- **One item keeps the paper's own key although the sign is loose:** for E along x̂ and propagation along ŷ the field
+  is B = −3.3 × 10⁻⁸ ẑ, while the printed option and key give the z-axis without the minus. As with the earlier
+  printed oddities, the option and key are kept and the solution states the magnitude and the perpendicular axis.
+- **Option order permuted on all 20** to `ABCDABCDAB` per ten, so the block reads `ABCDABCDAB ABCDABCDAB` and the
+  remaining ten rows will finish it at A9 B9 C6 D6.
+- **Physics is mid-section, so `sections_meta` still lists the four Part A blocks.** It gets the fifth and sixth blocks
+  when the 30th Physics row and the 30 Maths rows land, followed by the regroup into exam order.
+
 
 ## 1.1 The 13 paper copies (open before writing that paper)
 
