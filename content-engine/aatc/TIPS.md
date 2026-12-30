@@ -113,9 +113,27 @@ Proved equal in JS, Python and Postgres twice on 2-question fixtures:
 - `is_published` is written `false` explicitly. `publish.sql` publishes exactly one slug, and only when the payload length is
   complete and matches the content type (120 / 20).
 
+## Mocks (chapter-wise, Phase 2)
+
+- A mock set is **one chapter, 20 Q, 20 min** — the same `block` shape as a chapter bank, so `sql/insert.sql`,
+  `sql/verify.sql` and `sql/publish.sql` already handle it; the only difference is the label and the absence of
+  PYQ tag/source. The gate accepts mock slugs and enforces the 20-Q block shape, the `Mock —` label, `source = null`
+  and the no-PYQ-tag rule.
+- The mock tracker is its **own** file, `docs/AAI-ATC-MOCK-PROGRESS.md`, written only by
+  `node content-engine/aatc-mock.mjs --mark`. Never append mock rows to `docs/AAI-ATC-PROGRESS.md` — the PYQ tracker
+  test deep-equals its rows against the PYQ product list, and mock slugs would break it.
+- Answer letters come from `mockLetters(slug, 20)` in `mock-lib.mjs`, printed by `aatc-mock.mjs`. Same rules as the PYQ
+  letters: balanced, never three in a row, never reshuffled after writing.
+- Coverage is the hard part of mocks: the 80 questions of a chapter must hit every concept on its checklist (in
+  `aatc/mock-subjects/<subject>.md`). Weight the sets by the 3-year PYQ count, but a tier S chapter still gets its
+  full 80 with formula revision and its own traps.
+- `mock-trends.json` carries the 3-year (10 stored papers) and 5-year (13 shifts) counts per chapter. It is a
+  description of what AAI asked — never a promise of the next paper, and never a PYQ copy source.
+
 ## Repo habits
 
 - Fresh sandbox: `npm ci --no-audit --no-fund` before `npm test` / `npx eslint .`.
 - `aatc-next.mjs` prints core.md, exam.md, types/pyq.md and every subject prompt. For the task only:
   `node content-engine/aatc-next.mjs | grep -A45 "## TASK"`.
-- The driver writes exactly one file (`docs/AAI-ATC-PROGRESS.md`); a test enforces it.
+- The drivers write exactly one file each: `aatc-next.mjs` → `docs/AAI-ATC-PROGRESS.md`, `aatc-mock.mjs` →
+  `docs/AAI-ATC-MOCK-PROGRESS.md`; a test enforces it.

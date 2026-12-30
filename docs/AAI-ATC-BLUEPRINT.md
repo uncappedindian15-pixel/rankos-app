@@ -203,6 +203,29 @@ approximation 4, quant other-aptitude 6, English unclassified 2) are listed in `
 | | **Total** | **90** | **3,680** | |
 
 Not in this phase: full mocks, notes, flashcards, AFCAT-style military-aptitude figures. The owner decides those after PYQs.
+
+## 6a. Phase 2: chapter-wise mocks (now running in parallel)
+
+By the owner's instruction (2026-12-30): every one of the 94 registry chapters gets **80 questions = 4 sets x 20**,
+**two sets (40 Q) written per batch**, new pattern-based items only (no PYQ repeat, no PYQ tag, no source), label
+`Mock — <chapter> set N`, 10+2 NCERT Class XI-XII level (no B.Sc. depth).
+
+| Phase | Product | Products | Questions |
+|---|---|---|---|
+| 2A | Chapter mock sets: one per chapter per set, Physics 28 + Maths 25 + English 8 + Reasoning 12 + Quant 12 + GK 9 = 94 chapters, 4 sets each | 376 | 7,520 |
+
+- The mock registry lives in `content-engine/aatc/mock-lib.mjs`; the driver is `content-engine/aatc-mock.mjs`;
+  the tracker is `docs/AAI-ATC-MOCK-PROGRESS.md` (separate from the PYQ tracker).
+- Trend data per chapter (3-year and 5-year counts, tiers, topic signals) is stored in `aatc/mock-trends.json` and
+  feeds later notes and flashcards.
+- Difficulty per set: 40-50% Easy, 35-50% Moderate, at most 20% Hard. Coverage rule: every concept of the chapter
+  must appear across the 80 questions of its four sets (concept checklists in `aatc/mock-subjects/`).
+- Mocks use the same `block` content shape as chapter banks, so `sql/insert.sql`, `sql/verify.sql` and
+  `sql/publish.sql` handle them unchanged; the gate accepts mock slugs and enforces 20 Q, the `Mock —` label and the
+  no-PYQ-tag/no-source rules. No app code change.
+
+The app already carries the 94-chapter ATC syllabus (`src/core/syllabi.js`); this phase writes no chapter *sets* in the
+PYQ tracker, only mock sets in their own tracker, so the syllabus registry stays untouched.
 The app already carries the 94-chapter ATC syllabus (`src/core/syllabi.js`); this phase writes no chapter *sets*, only PYQ-shaped
 products, so the syllabus registry stays untouched.
 

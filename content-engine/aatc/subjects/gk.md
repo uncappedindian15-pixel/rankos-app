@@ -22,6 +22,56 @@ How to write:
    VOMM Chennai, VECC Kolkata, VOHY Hyderabad) are fair game.
 5. Hindi must use the standard term (नागरिक उड्डयन, हवाई अड्डा, प्राधिकरण, धारा, अनुच्छेद, राज्यपाल, संविधान संशोधन).
 
+## Mock chapter sets (Phase 2)
+
+Each chapter here gets **80 questions = 4 sets x 20**, new items only (no PYQ repeat), pattern-based at
+10+2 NCERT Class XI-XII level (no B.Sc. depth). Two sets (40 Q) are written per batch.
+Mock items carry the label `Mock — <chapter> set N`, never a PYQ tag, never a source. Coverage rule:
+every concept of the chapter must appear across the 80 questions of its four sets.
+
+Answer letters are printed by `node content-engine/aatc-mock.mjs <slug>` and must be copied exactly.
+The full mock prompt, concept checklists and this subject's must-know sheet live in
+`content-engine/aatc/mock-subjects/gk.md`; type rules in `content-engine/aatc/types/mock.md`.
+
+| Chapter | mock sets | tier |
+|---|---|---|
+| indian history | 4 | A |
+| indian history | 4 | A |
+| indian history | 4 | A |
+| indian history | 4 | A |
+| static gk | 4 | A |
+| static gk | 4 | A |
+| static gk | 4 | A |
+| static gk | 4 | A |
+| geography | 4 | B |
+| geography | 4 | B |
+| geography | 4 | B |
+| geography | 4 | B |
+| indian polity | 4 | B |
+| indian polity | 4 | B |
+| indian polity | 4 | B |
+| indian polity | 4 | B |
+| current affairs | 4 | B |
+| current affairs | 4 | B |
+| current affairs | 4 | B |
+| current affairs | 4 | B |
+| economy | 4 | B |
+| economy | 4 | B |
+| economy | 4 | B |
+| economy | 4 | B |
+| general science | 4 | B |
+| general science | 4 | B |
+| general science | 4 | B |
+| general science | 4 | B |
+| science and technology | 4 | S |
+| science and technology | 4 | S |
+| science and technology | 4 | S |
+| science and technology | 4 | S |
+| environment and ecology | 4 | S |
+| environment and ecology | 4 | S |
+| environment and ecology | 4 | S |
+| environment and ecology | 4 | S |
+
 ## Chapter cards
 
 | slug | tier | what AAI asks | usual trap |
@@ -39,3 +89,4 @@ How to write:
 Tiers from `evidence.json`. Science & Technology and Environment are inside the source's single "Science" row, so they show 0
 counted questions and get bank items + revision only. Current Affairs is tier B by override because its trend is rising.
 Dated facts in a published GK set are re-checked in the week before the exam, and the row's `version` is raised on every edit.
+
