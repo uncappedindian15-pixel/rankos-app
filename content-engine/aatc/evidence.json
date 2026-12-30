@@ -38,7 +38,7 @@
       "url": "https://images.collegedunia.com/public/image/65872439ac227212485e373536a8a571.pdf",
       "confidence": "paper-pdf-listed",
       "opened": null,
-      "use": "English text only (no Hindi in the copy); older section names (General Knowledge / General Intelligence / General Aptitude); figure items are image placeholders. URL is live but we have not opened it yet this session."
+      "use": "English text only (no Hindi in the copy); older section names (General Knowledge / General Intelligence / General Aptitude); figure items are image placeholders. URL is live but has not been opened. The two Drive copies of this paper are unusable as of 2026-12-29 (plan §1.0bb): `AAI-ATC-2021-Shift3.pdf` is a resave of the Shift 2 paper, and the 4.47 MB Career Wave scan returns only its watermarks to Drive OCR."
     },
     {
       "id": "prepp-2022-07-27-s1",
@@ -325,7 +325,7 @@
       "confidence": "tagged-third-party",
       "readable": "listed",
       "source_url": "https://images.collegedunia.com/public/image/65872439ac227212485e373536a8a571.pdf",
-      "caveats": "English text only (no Hindi in the copy); older section names (General Knowledge / General Intelligence / General Aptitude); figure items are image placeholders."
+      "caveats": "English text only (no Hindi in the copy); older section names (General Knowledge / General Intelligence / General Aptitude); figure items are image placeholders. UNUSABLE SOURCE 2026-12-29 (plan §1.0bb): the Drive 'Shift3' PDF is the Shift 2 paper resaved, and the Career Wave scan has no recoverable text layer."
     },
     {
       "id": "2022-07-27-s1",

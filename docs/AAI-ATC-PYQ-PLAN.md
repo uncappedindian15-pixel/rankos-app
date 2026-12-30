@@ -80,7 +80,7 @@ nothing by itself — the limit is the source, not the download. Text layers, ch
 |---|---|---|---|---|
 | 2021-03-25-s1 | 2,782,234 | yes | GK 10 + English 20 clean; Reasoning 5 figure items, Quant 2 losses — already written | images only; 23 Physics + 4 Maths recovered earlier through Drive OCR |
 | 2021-03-25-s2 | 1,481,923 | yes | questions and options print in full (GK opens the paper) | not yet checked |
-| 2021-03-25-s3 | 4,466,020 | no — only Career Wave watermarks | unknown, needs a Drive-OCR pass | unknown |
+| 2021-03-25-s3 | 4,466,020 | no — only Career Wave watermarks | **unreadable: Drive OCR returns only the stamps (§1.0bb)** | unknown |
 | 2022-07-27-s1 | 4,218,084 | none | — | — |
 | 2022-07-27-s2 | 4,256,724 | none | — | — |
 | 2022-07-27-s3 | 2,555,327 | yes | English 20 + Reasoning 15 + Quant 14 fully legible | **blank**: all 60 Part B items carry only `Question ID`, and a Drive-OCR pass on the Doc returns the same blanks |
@@ -1273,7 +1273,8 @@ Two more checks settle it, so no later session has to repeat them:
   Q54 (direction cosines) and Q55-Q60 print `1. / 2. / 3. / 4.` with no option text at all.
 - **25 Mar 2021 Shift 3** (`AAI-ATC-2021-Shift3.pdf`, the smallest copy at 244 KB): Part A extracts cleanly, Part B does
   not — Q35-Q58 print an empty stem and four empty options, and even the two stems that survive (Q59 displacement
-  current, Q60 copper block calorimetry) have no option values.
+  current, Q60 copper block calorimetry) have no option values. **Corrected 2026-12-29 (§1.0bb): this file is a resave
+  of the 25 Mar 2021 Shift 2 paper, so everything in this bullet is Shift 2's Part B, not Shift 3's.**
 
 So the limit is structural: **AAI ATC Part B is a formula paper, and these PDF copies keep the formulae as images.**
 A recreated paper can reach Part A in full (60 items) and only the conceptual part of Part B from text. To take a paper
@@ -2445,3 +2446,40 @@ To finish English at 18 items, one future pass needs those two windows; the sect
 
 **Next:** row 13 (25 Mar 2021 Shift 3) for its Part A, or the two windows above to lift this row's English from 16 to 18.
 Part B of this copy stays blank, as `§1.0d` established for every 2021-2023 prepp resave.
+
+## 1.0bb Row 13 (25 Mar 2021 Shift 3) has no usable source — both Drive copies fail (2026-12-29)
+
+Row 13 stays `-`. This pass closed the file question instead of opening a paper, and the result is worth recording so
+that no later session re-mines either copy.
+
+| copy | Drive id | bytes | what it actually is | verdict |
+|---|---|---|---|---|
+| `AAI-ATC-2021-Shift3.pdf` (folder `AAI ATC PYQs`) | `1IQypf6JAl7QqsKcO0hK3dTmKD3LiypfX` | 243,737 | **the 25 Mar 2021 Shift 2 paper, resaved under a Shift 3 name** | not Shift 3 |
+| `aai-atc-2021-03-25-s3.pdf` (folder `AAI ATC PYQ — verified copies`) | `1NTMYnBzdfRn7J1QJprpz6eQab5GGG0b9` | 4,466,020 | Career Wave copy, 40 scanned pages, watermarks only in the text layer | image-only, and Drive OCR cannot reach the images |
+
+How each was settled:
+
+- **The 244 KB file is Shift 2.** `read_file_text` (12,000 chars) returns Shift 2's own question IDs (`9767557961…`) and
+  Shift 2's participant header (AKSHIT TYAGI) — the identical text to the genuine Shift 2 copy. So §1.0h's line "Part A
+  extracts cleanly, Part B does not — Q35-Q58 … Q59 displacement current, Q60 copper block calorimetry" describes
+  **Shift 2's** Part B, not Shift 3's. Nothing in that file belongs to row 13.
+- **The 4.47 MB Career Wave scan cannot be OCR'd through Drive.** `read_file_text` on the PDF returns `CAREER WAVE ·
+  learn.careerwave.org` / `WhatsApp 94038 90260 25 March 2021 · Shift 3 · page N of 40` and nothing else. A `copy_file`
+  to `application/vnd.google-apps.document` (Drive's OCR path, the one that recovered 2021 S1's Part B) produced a
+  7,158-character Doc containing **exactly the same stamps, page 1 to page 40**. Cause: the scan carries a thin text
+  layer — the stamp — and Drive's converter uses that layer in place of OCR-ing the page images (§1.0d's 27 Dec 2023 S2
+  copy failed the same way). The temp Doc was trashed after reading; it holds no question text.
+- **No local fallback.** The workspace has no PDF renderer (`pdftoppm`, `pdftocairo`, `pdfimages`, `gs`, `mutool`,
+  PyMuPDF, Pillow all absent), and the bytes cannot be staged locally: `download_file` returns base64 inline, and 4.47 MB
+  is far past what a read can carry. Rendering a page to PNG to transcribe it by eye is therefore closed off today.
+
+What would unblock row 13, in order of preference:
+
+1. A **typed or OCR'd Shift 3 copy** (a Google Doc the owner makes from the scan with a real OCR tool, or the source
+   page the Career Wave scan was made from). Every other 2021-2023 route in this plan needs the same thing.
+2. **A text-layer PDF** of the same paper — the Shift 1 and Shift 2 copies are exactly that, and both proved readable.
+3. Re-scanning the existing 40 pages to a PDF **with no text layer at all**: Drive OCR then falls through to the images
+   and recovers the text, which is how 2021 S1 Part B (Physics 23 + Maths 4) was recovered.
+
+Nothing about row 13 blocks rows 11 and 12; both of those advance from sources already in hand (2021 S1's English 20 and
+2021 S2's English tail Q17/Q20, §1.0ba).
