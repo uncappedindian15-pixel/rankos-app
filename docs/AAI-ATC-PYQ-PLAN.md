@@ -1646,3 +1646,42 @@ The row `aai-je-atc-pyq-2022-07-27-s1` now holds **120 items in exam order** (`t
 - **Still open on this paper:** nothing on content; the row waits on the owner's publish. Next in the backlog:
   2021 S1 (20/120), 2021 S2 (21/120), then the 2023/2022 shifts without rows.
 
+## 1.0ah 2021 Shift 1: the Drive OCR doc is the usable copy, Part A closed at 32 (2026-12-29)
+
+The 20 items already stored for `aai-je-atc-pyq-2021-03-25-s1` came from an earlier pass over the same copy
+(`collegedunia-2021-03-25-s1`, tag `PYQ 25 Mar 2021, Shift 1 (recreated, unofficial)`). The copy is the Google Doc
+`OCR temp — AAI ATC 2021 S1` (`1dltZl11pm1lvNrbrX0hm0tQJ2RJ67_rrZd1hWZMEitk`) — there is **no seed JSON** for the 2021
+shifts under `google_drive/pyq-json/`, so the text is taken straight from that doc through `read_file_text`.
+
+What the doc actually carries (it is the digialm response sheet of one candidate, so every item has a `Question ID`
+and a `Chosen Option` — **the chosen option is the candidate's answer, never the key**):
+
+| Section in the copy | Items | Usable | Lost |
+|---|---|---|---|
+| General Knowledge | 13+ | 10 written | figure/CA residue |
+| General Intelligence | 15 | 10 (4 figure items: dice Q1, mirror Q5, figure analogy Q6, figure series Q13; Q10 `Z49, ?, Y25, P,16 J9` is garbled) | 5 |
+| General Aptitude | 15 | **12 written** | Q2 (stem printed as a binary-addition image), Q6 (pie chart, sector angles only in the figure), Q10 (expression printed as an image) |
+| General English | 20 | 20 clean | 0 |
+| Physics + Mathematics (Part B) | 59 | **partly text** — unlike the PDF-only 2021 copies, this doc keeps many Part B stems and options as text (Q49-Q60 read fine); the image items show as `Ans A. B. C. D.` with empty options | to be counted in the next pass |
+
+**Quant 12 landed as `q021`-`q032`** (`google_drive/builders/2021-03-25-s1/{common.py,build-quant.py}`, rows in
+`quant-12.json`). Keys worked out from the copy, not copied from `Chosen Option` — the candidate got paper Q1, Q3, Q5,
+Q7, Q8, Q9, Q11, Q12, Q13 right and Q4, Q14, Q15 wrong, which is why the stored letters differ from the printed ticks:
+`DDCDABDDCACB`, difficulty `5/5/2`. Gate: `--section quant --offset 20 --lost 3` → `PROBLEMS: none`, payload md5
+`61711376787a13620aca65f25dfcdea4`, slice digest `8b3605767dc91b66b4a1af57c12ac914`. Stored audit after the insert:
+`n = 32`, `declared = 32`, `GK 10/10 | Reasoning 10/10 | Quant 12/12`, digest `e71c8b7c06637cd957e05e277ad05caa`,
+`problems = null` once the trick tails were closed.
+
+- **Trick tails.** The stored audit wants the answer letter closed with a full stop (`en`) and a danda (`hi`), while the
+  JS gate only wants the letter last. `common.py` now closes every trick (`… D` → `… D.` / `… D।`) so both agree; the 12
+  stored rows were patched in place with `jsonb_set` on `{solution,short_trick,en|hi}` rather than re-inserted.
+- **Options re-ordered once, deliberately.** Paper Q12 (tank capacity) is printed `6600, 7000, 6800, 7200`; keeping that
+  order produced a D-D-D run against paper Q11 and Q13, and the gate rejects three in a row. Q12's C and D were swapped
+  (`6600, 7000, 7200, 6800`, key C), which is the only option order that differs from the copy in this slice.
+- **`sections_meta` is the written paper, not the printed one.** It now reads `GK 10 | Reasoning 10 | Quant 12`; the
+  figure-only drops are listed above and in the handover, so the shortfall stays auditable. Row 11 in
+  `docs/AAI-ATC-PROGRESS.md` reads `draft (32)`.
+- **Next on this paper:** English 20 (`q033`-`q052`) from the same doc, then a full read of the Part B block to count what
+  it really offers — if ~50 of the 59 Part B items survive as text, the paper clears the 95 floor and can be run to its
+  written total instead of staying a Part A product.
+
