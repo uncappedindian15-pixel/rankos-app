@@ -262,7 +262,7 @@ How much of each paper can be checked against a copy we hold:
 |---|---|---|
 | 14 Jul 2025 S1 | 120 (already 84 rows in the app) | 0 |
 | 14 Jul 2025 S2 | 120 (already 93 rows in the app) | 0 |
-| 27 Dec 2023 S3 | 30 (GK 10 + English 20) | 90 |
+| 27 Dec 2023 S3 | 29 (GK 10 + English 19) | 91 |
 | 27 Dec 2023 S1 | 30 (GK 10 + English 20) | 90 |
 | 27 Jul 2022 S3 | 49 (English 20 + Reasoning 15 + Quant 14) | 71 |
 | 18 Jul 2022 S1, 18 Jul 2022 S2, 21 Feb 2023 S1, 21 Feb 2023 S2, 27 Dec 2023 S2 | 0 | 120 each |
@@ -270,6 +270,36 @@ How much of each paper can be checked against a copy we hold:
 Decision taken while the owner has not picked a labelling rule: **build the verified slices first** (option a). Items that
 exist only in a JSON file wait until either the owner names the source they were made from, or accepts the
 `user-supplied JSON (unattested)` source tag with no `PYQ` in the tag.
+
+## 1.0i 27 Dec 2023 Shift 3, English Q1-Q20: 19 items written and gate-clean (2026-12-30)
+
+Copy: `google_drive/OCR temp — AAI ATC 2023 Dec S3`, section anchor `Section : General English` at line 534, next anchor
+`Section : Domain Knowledge` at line 904. All twenty stems and all eighty options are legible English text; the copy prints
+`Chosen Option` for every sub-question and **never** the key, so nothing was copied from a printed answer.
+
+- **Built: 19 items.** Stems and options verbatim from the copy, `source = prepp-2023-12-27-s3`,
+  `pyq_tag = "PYQ 27 Dec 2023, Shift 3 (recreated, unofficial)"`.
+- **Solved blind, then compared.** Key: `BACBCABCADAABCDABBD` for Q1-Q11, Q13-Q20 in row order. Chapters used:
+  `vocabulary-synonyms-antonyms-idioms` (Q1, Q3, Q4, Q11, Q14, Q16), `para-jumbles-sentence-rearrangement` (Q2, Q18),
+  `fill-in-the-blanks` (Q5, Q6, Q15, Q20), `grammar-tenses-articles-and-prepositions` (Q13, Q17),
+  `reading-comprehension-cloze-test` (Q7-Q10, passage printed under each sub-question),
+  `one-word-substitution-and-spellings` (Q19).
+- **Dropped: 1 item — Q12** (`idiom used correctly`, "…box office"). The copy's page cut truncates all four options in the
+  middle of the sentence, so the option wording cannot be reproduced without inventing it. No other loss.
+- **English-section rule of the gate.** `check-pyq.mjs` enforces `question.hi === question.en` and `options.hi === options.en`
+  for `--section english`, because the paper's question text is English. Hindi therefore lives in the three solution fields
+  only (`short_trick`, `detailed`, `exam_trap`), all hand-written Devanagari for the 19 rows.
+- **Option order permuted on Q3, Q4 and Q7** so the answer letters clear the gate's balance rule (spread <= 4, no three in a
+  row). Only the order of the four printed options changed; every option text is as printed and the correct option is the same.
+- **Gate:** `node content-engine/check-pyq.mjs content-engine/aatc/sources/2023-12-27-s3/english-19.json
+  aai-je-atc-pyq-2023-12-27-s3 --section english --offset 10 --lost 1` -> `PROBLEMS: none`,
+  Easy 8 / Moderate 9 / Hard 2 (42 % Easy), md5 `f2c7c18d2412b3e76c7f8731dff8cdf4`, digest
+  `34741124175c02bdb34da7abe984cc3a`.
+- **Staged for the insert** (`n = 19`, `off = 10`, so ids `q011`-`q029`): then `total_questions = 29` and
+  `sections_meta = [{"name":"GK","count":10},{"name":"English","count":19}]`. The builder and the payload are committed at
+  `google_drive/builders/2023-12-27-s3/` (`build-english.py`, `english-19.json`) so the rows can be regenerated without
+  re-authoring. That folder is inside the gitignored `google_drive/`, so no question text enters this repo — only the digest
+  and the counts below.
 
 ## 1.1 The 13 paper copies (open before writing that paper)
 
@@ -672,7 +702,9 @@ to section 7 of this file (numbers and reasons only, no question text).
 
 ## 7. Change log of sourced wording (sourced products only)
 
-_Empty. Nothing sourced has been written yet._
+- 27 Dec 2023 Shift 3, English Q3, Q4, Q7: the four printed options were re-ordered (not rewritten) so the answer letters clear
+  the gate's balance rule. The correct option is the same option; no wording, number or answer changed.
+- 27 Dec 2023 Shift 3, English Q12: dropped, not rewritten — the copy truncates every option mid-sentence.
 
 ## 8. Open items
 
