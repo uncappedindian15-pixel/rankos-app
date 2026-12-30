@@ -26,7 +26,7 @@ bad AS (
   UNION ALL SELECT ord, 'id' FROM s WHERE q->>'id' <> (SELECT slug FROM t) || '-q' || lpad(ord::text, 3, '0')
   UNION ALL SELECT ord, 'subject' FROM s WHERE q->>'subject' IS DISTINCT FROM
     (SELECT app FROM (VALUES ('English','English'),('Reasoning','Reasoning'),('Quant','Quant'),
-      ('GK','GK'),('Physics','Physics'),('Mathematics','Maths')) v(name, app) WHERE v.name = s.section)
+      ('GK','GK'),('Physics','Physics'),('Maths','Maths')) v(name, app) WHERE v.name = s.section)
   UNION ALL SELECT ord, 'chapter' FROM s WHERE coalesce(q->>'chapter', '') = ''
   UNION ALL SELECT ord, 'pyq_tag' FROM s WHERE coalesce(q->>'pyq_tag', '') = ''
   UNION ALL SELECT ord, 'empty question' FROM s

@@ -1607,3 +1607,42 @@ is being filled in exam order from the recreated copy `google_drive/pyq-json/aai
   land at 120. Nothing else in the first 60 items was unusable.
 - **Still open on this paper:** Physics 30 (ids `q061`-`q090`) and Maths 30 (`q091`-`q120`), then the one-pass id
   regroup, `sections_meta`, the full-paper audit and the digest. `is_published` stays `false`.
+
+## 1.0ag 2022 Shift 1 — Physics 30 and Maths 30 close the paper (120 of 120)
+
+The row `aai-je-atc-pyq-2022-07-27-s1` now holds **120 items in exam order** (`total_questions = 120`,
+`is_published = false`), sections GK 10 / Reasoning 15 / Quant 15 / English 20 / Physics 30 / Maths 30.
+
+- **Physics 30 (`q061`-`q090`, `physics-30.json`).** Built from the 30 physics seeds spread across both halves of the
+  copy (`dk1`-`dk60` are subject-interleaved, so the slice is drawn by subject, not by position). Ids, in exam order:
+  `dk2,3,5,6,7,13,14,16,17,18,20,21,23,24,28,29,30,31,32,33,34,36,SYN,38,47,48,52,56,57,60`; the key string is a
+  checked constant (mcq letters `BCDABCDABCBCDABCDABCBCDABCDABC`), not the copy's printed order. Difficulty 12 Easy /
+  15 Moderate / 3 Hard. md5 `e765f27ff82312644976cbe360098b70`, gate digest
+  `bfb3f3bbe00760ac94cd6d7ee3d1e72d`.
+- **The dropped copy item was replaced, not deleted.** `atc-22j1-dk37` is a note about a missing figure, so Physics
+  carries one authored item in its place: `atc-22j1-dk37r`, a series-LCR-at-resonance impedance question (answer: the
+  impedance equals `R`). It is tagged with the same PYQ tag and source as the rest of the paper, and its solution is
+  authored in both languages like every other row.
+- **Maths 30 (`q091`-`q120`, `maths-30.json`).** Exactly the 30 seeds left after Physics
+  (`dk1,4,8,9,10,11,12,15,19,22,25,26,27,35,39,40,41,42,43,44,45,46,49,50,51,53,54,55,58,59`). Keys were re-derived
+  independently and matched the copy on all 30 before authoring. Difficulty 13 Easy / 14 Moderate / 3 Hard. md5
+  `933afe7f90134545c044260dac17337a`, gate digest `1777f6b0c87609d8d9a480467687b8f3`.
+- **Option-number breadcrumbs were rewritten.** Several copy tricks named a printed option ("Official key = Option 4",
+  "Options 1, 3, 4 all contain (2, 3)", "only Opt 2 survives"). Since the builder re-permutes options to a fixed answer
+  key, those references would point at the wrong option on the live row, so the affected tricks/traps (`dk12`, `dk22`,
+  `dk25`, `dk39`, `dk41`, `dk42`, `dk49`, `dk54`, `dk55`, `dk58`) were rewritten language-neutrally in both languages.
+- **Arabic numerals stay Arabic in both languages.** Hindi text reuses the same `π/4`, `45°`, `1/3` tokens as English;
+  superscripts (`²`, `⁵C₁`, `¹⁵C₁₁`) carry no digit characters, so parity holds. The four slices that first failed the
+  Devanagari check (Maths tricks that were pure formula) got a Hindi lead-in word.
+- **Full-paper audit.** `content-engine/aatc/sql/verify.sql` on the slug: `n = 120`, `declared = 120`, sections
+  `GK 10/10 | Reasoning 15/15 | Quant 15/15 | English 20/20 | Physics 30/30 | Maths 30/30`, `problems = null`,
+  digest `7a268bc215462239448fe857b24d33b8`. Difficulty 51 Easy / 57 Moderate / 12 Hard.
+- **Two audit-query fixes landed with this section** (both in `verify.sql`, previously latent because no Maths section
+  had been audited yet): `length(q->'options'->'en'->ci)` was invalid JSON access and is now `->>ci`; and the subject
+  map now reads `('Maths','Maths')`, matching the section name stored on every AAI ATC row (the earlier
+  `('Mathematics','Maths')` pair silently flagged all 30 Maths rows).
+- **`right_option_much_longer` still lists Q10, Q19, Q50, Q102, Q111** — the correct option is the printed long one in
+  the copy, so these stay as printed (same policy as the earlier papers).
+- **Still open on this paper:** nothing on content; the row waits on the owner's publish. Next in the backlog:
+  2021 S1 (20/120), 2021 S2 (21/120), then the 2023/2022 shifts without rows.
+
