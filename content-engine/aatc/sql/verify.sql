@@ -83,7 +83,8 @@ SELECT
   (SELECT count(*) FROM s) AS n,
   (SELECT total_questions FROM t) AS declared,
   (SELECT string_agg(section || ' ' || got || '/' || want, ' | ' ORDER BY sec) FROM (
-     SELECT sec, section, count(*) AS got, min(cnt) AS want FROM s GROUP BY sec, section) z) AS sections,
+     SELECT s.sec, s.section, count(*) AS got, min(m2.cnt) AS want
+     FROM s JOIN meta m2 ON m2.sec = s.sec GROUP BY s.sec, s.section) z) AS sections,
   (SELECT string_agg(l, ' ' ORDER BY sec) FROM (
      SELECT sec, string_agg(chr(65 + ci), '' ORDER BY ord) AS l FROM s GROUP BY sec) z) AS letters,
   (SELECT string_agg(l, ' | ' ORDER BY sec) FROM (

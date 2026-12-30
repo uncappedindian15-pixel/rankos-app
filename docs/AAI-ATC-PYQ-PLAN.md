@@ -364,6 +364,59 @@ GK, Discipline** — Part A opens with English, so the app rows for this test st
 - **Option order permuted on English Q1, Q3, Q9, Q11, Q18, Q20** and on **Quant Q8** to clear the gate's letter-balance rule.
 
 
+## 1.0k 27 Dec 2023 Shift 1: GK 9 + English 20 written, 30 objective items are images (2026-12-29)
+
+Copy: `google_drive/OCR temp — AAI ATC 2023 Dec S1` (`1p16OeniCTpS3Zsyl--qJn6Uv-F0WW3hqDLh6CzHoYbc`, made from the
+shift PDF `1QZDQ5aiK1IwQFsXZo2bpSQExiJ2LvUOQ`), read by plain-text export (39,843 B, 119 `Q.` hits) and local grep, never by
+`read_file_text` — that tool truncates a ~40 KB Doc in the middle and returns the same truncated text on retry.
+
+Section anchors in the export (1-based line) and the order they give: **GK 25 → General Intelligence 163 → General Aptitude
+348 → General English 535 → Domain Knowledge 887**, i.e. GK → Reasoning → Quant → English → Domain. The copy prints
+`Chosen Option` for every sub-question and **never** the key, and on this paper that tick is wrong more often than usual, so
+every item was solved from its own content before it was written.
+
+- **GK: 10 stems legible, 9 written.** Q.IDs `630680529892`–`630680529921`. One item — the tea-garden / Minimum Wages 2021
+  permanent-share question — prints a stem whose four options the export loses, so it is **dropped, not guessed**; the GK gate
+  therefore ran with `--lost 1`. Key `BABCDDACA`, Easy 4 / Moderate 4 / Hard 1, md5 `3facbe26612d95df63ecf205713917b`,
+  digest `0da95582c537048ed5606f7727cda035`. Chapters: geography, science-and-technology ×2, indian-polity ×2,
+  current-affairs, static-gk ×2, indian-history.
+- **Reasoning 15 and Aptitude 15 cannot be written: 30 of the paper's 40 objective items are image-only.** Both blocks print
+  a blank stem with a blank option list — the Drive→Doc conversion drops pictures, and the PDF text layer of these two blocks
+  is empty for the same reason. Drop list (the blank `Q.ID`s, recorded so nobody rebuilds them from guesswork):
+  **Reasoning `630680529924`–`630680529963`** and **Aptitude `630680529976`–`630680530025`**. Domain Knowledge (80 items,
+  `630680530086`-series) is in the same state. Nothing in those three blocks is reconstructed from memory or from the
+  `Chosen Option` tick alone.
+- **English: 20 of 20 legible, 20 written.** Q.IDs `630680530031`–`630680530083`. Key
+  `DACABCADBABCBDACDBBA`, Easy 7 / Moderate 10 / Hard 3, md5 `61d5fdb4caa937e894be84660a1b6ed6`, digest
+  `90af7e7b6074764d287fe72fdfce54c5`, no warnings. The one reading passage (sport / "all work and no play") is printed under
+  each of its three sub-questions, so it is hoisted into Q12-Q14 by the builder's `rc()` helper rather than re-typed three
+  times. English-section rule of the gate applies: `question.hi == question.en` and `options.hi == options.en`, Hindi only
+  inside the three solution fields.
+- **The copy's `Chosen Option` disagrees with the solved key on GK Q4, Q5, Q6, Q7, Q9 and on English Q12.** Each case was
+  re-solved from the source fact; the row carries the solved answer and the disagreement is written into `exam_trap`, so a
+  reader who arrives with the ticked option learns why it is wrong.
+- **Inserted GK first, then English in four batches** — `n = 9 / 5 / 6 / 3 / 6`, `off = 0 / 9 / 14 / 20 / 23`,
+  ids `q001`-`q029`. Batch sizes are set by the connector's ~20 KB statement wall, not by the paper: a 20-item English block
+  with the repeated passage is 23.7 KB and has to be split, and each batch's guard is `jsonb_array_length = off`.
+  The payload is rendered with `pyq_tag`/`source` on every row, `source = prepp-2023-12-27-s1`.
+- **`sections_meta` raised to the real sizes in the same pass**: `[{"name":"GK","count":9},{"name":"English","count":20}]`,
+  `total_questions = 29`, still `is_published false`. A test left at `total_questions 0` with a one-entry `sections_meta`
+  reads as a 9-question paper, so the row is updated immediately after the last batch lands.
+- **Audit** (`aatc/sql/verify.sql`): `n = 29`, `declared = 29`, `sections GK 9/9 | English 20/20`, letters
+  `BABCDDACA` + `DACABCADBABCBDACDBBA`, difficulty `4/4/1 | 7/10/3`, `problems: null`, `similar: null`, full 29-row digest
+  **`59b5d871687802771bde477dbf5cc393`**. Each section's digest was also recomputed from Postgres alone and equals the
+  gate's (`0da95582…` for GK, `90af7e7b…` for English), so the rows in the database are the rows the gate approved.
+- **`verify.sql` changed while doing this** and the change is kept: the `sections` arm cannot read `cnt` from `s` alone, so it
+  now joins `meta` again — `FROM s JOIN meta m2 ON m2.sec = s.sec GROUP BY s.sec, s.section` with `min(m2.cnt) AS want` —
+  and the outer `string_agg` orders by `sec`, not `s.sec`. Without that the query dies on 42703 `column "cnt" does not exist`.
+- The builders and payloads live at `google_drive/builders/2023-12-27-s1/` (`build-gk.py`, `gk-9.json`,
+  `build-english.py`, `english-20.json`, `ins-gk.sql`, `ins-e1..e7.sql`), inside the gitignored `google_drive/`, so no
+  question text enters this repo — only digests and counts.
+- **Open for this paper:** Reasoning 15, Quant 15 and Domain 80 need a copy that carries the pictures. The route that worked
+  for the 2025 papers and for 27 Jul 2022 S3 is the **shift PDF's own text layer**, not a Drive Doc conversion; that pass has
+  not been run for this shift.
+
+
 ## 1.1 The 13 paper copies (open before writing that paper)
 
 One row per shift, newest last. "read" = we opened the PDF this session and parsed it; "not opened yet" = the link came from
@@ -438,6 +491,8 @@ Writing order: recreated papers first (they are the real PYQs the owner asked fo
 | 14 Jul 2025, Shift 2 | English | 16 of 20 | PROBLEMS none, 2026-12-29 | `5251a88ea32e80ff75237f332da33068` | yes, q040-q055 |
 | 14 Jul 2025, Shift 2 | Physics | **30 of 30** | PROBLEMS none, 2026-12-29 | `c7376caf58ca546eaeefac8ba592d51a` | yes, q056-q085 |
 | 14 Jul 2025, Shift 2 | Mathematics | 8 of 30 | PROBLEMS none, 2026-12-29 | `905a89e7b38c8f92f76c77865527ae65` | yes, q086-q093 |
+| 27 Dec 2023, Shift 1 | GK | 9 of 10 | PROBLEMS none, 2026-12-29 | `0da95582c537048ed5606f7727cda035` | yes, q001-q009 |
+| 27 Dec 2023, Shift 1 | English | **20 of 20** | PROBLEMS none, 2026-12-29 | `90af7e7b6074764d287fe72fdfce54c5` | yes, q010-q029 |
 
 Part A is closed at 57 of 60 items for Shift 1 and every section's Postgres digest equals its gated file digest. Shift 1 was
 ingested English-first and has since been regrouped into exam order (GK → Reasoning → Quant → English → Physics) and
