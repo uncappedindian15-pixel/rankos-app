@@ -295,11 +295,16 @@ Copy: `google_drive/OCR temp — AAI ATC 2023 Dec S3`, section anchor `Section :
   aai-je-atc-pyq-2023-12-27-s3 --section english --offset 10 --lost 1` -> `PROBLEMS: none`,
   Easy 8 / Moderate 9 / Hard 2 (42 % Easy), md5 `f2c7c18d2412b3e76c7f8731dff8cdf4`, digest
   `34741124175c02bdb34da7abe984cc3a`.
-- **Staged for the insert** (`n = 19`, `off = 10`, so ids `q011`-`q029`): then `total_questions = 29` and
-  `sections_meta = [{"name":"GK","count":10},{"name":"English","count":19}]`. The builder and the payload are committed at
-  `google_drive/builders/2023-12-27-s3/` (`build-english.py`, `english-19.json`) so the rows can be regenerated without
-  re-authoring. That folder is inside the gitignored `google_drive/`, so no question text enters this repo — only the digest
-  and the counts below.
+- **Inserted in three batches** (`n = 7 / 6 / 6`, `off = 10 / 17 / 23`, ids `q011`-`q029`). Test
+  `f5be58aa-e381-4f24-b69e-3318f8197a9e`, now `total_questions = 29`,
+  `sections_meta = [{"name":"GK","count":10},{"name":"English","count":19}]`, still `is_published false`.
+- **Audit after the insert** (`aatc/sql/verify.sql`, adapted for the two-section `sections_meta`): `n = 29`, `declared = 29`,
+  `sections GK 10/10 | English 19/19`, letters `ABBCDDACCD` + `BACBCABCADAABCDABBD`, difficulty `4/4/2` + `8/9/2`,
+  `problems: null`, `similar: null`. The English-only digest recomputed in SQL is
+  `34741124175c02bdb34da7abe984cc3a` — the same value `check-pyq.mjs` printed, so the rows in the database are the rows the
+  gate approved. Full 29-row digest: `9377c0ce69c582e2e72478adac714536`.
+- The builder and the payload live at `google_drive/builders/2023-12-27-s3/` (`build-english.py`, `english-19.json`,
+  `ins1-3.sql`), inside the gitignored `google_drive/`, so no question text enters this repo — only the digests and counts.
 
 ## 1.1 The 13 paper copies (open before writing that paper)
 
