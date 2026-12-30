@@ -2020,3 +2020,48 @@ readable source is the owner's seed JSON (120 items each, no PDF text layer — 
 240 items from `user-supplied JSON (unattested)` whose keys are unverified: a different job from this top-up, and one
 that should be started deliberately rather than slid in. Nothing else in 2022–2025 is short. Publishing is still the
 owner's batch decision; all ten rows remain `is_published = false`.
+
+### 1.0as 21 Feb 2023, both shifts opened: rows created, Shift 1 GK landed (2026-12-29)
+
+The owner asked for these two papers as well, so the §1.0h deferral is closed: they are built from the owner's JSON
+(`google_drive/pyq-json/aai_atc_2023_shift_1_pyq.json`, `AAI_ATC_2023_Shift2_PYQ.json`, 120 items each, blocks
+`gk10 / gi15 / qa15 / en20 / dk60`). Evidence already carries both papers (`prepp-2023-02-21-s1/2`, readability
+`opened`/`listed`), so the tag and source are the corpus's usual ones — `PYQ 21 Feb 2023, Shift N (recreated,
+unofficial)` with source `prepp-2023-02-21-sN`. The audit in §1.0d stands: neither CDN copy has a usable text layer, so
+**every stem, option and key in these two papers comes from the owner's JSON**, not from the PDF.
+
+Rows created by cloning the 2022 S1 values (guard `NOT EXISTS`, `is_published = false`, `total_questions = 0`,
+`sections_meta = '[]'`) plus an empty payload row:
+
+| shift | row id | slug |
+|---|---|---|
+| Shift 1 | `0ad792a4-869a-4fcd-9324-c40e40949094` | `aai-je-atc-pyq-2023-02-21-s1` |
+| Shift 2 | `fdbfa79a-3f7e-4ded-a4e7-113a5d475656` | `aai-je-atc-pyq-2023-02-21-s2` |
+
+**Shift 1 GK (10 items, `q001`-`q010`) is in.** Builder `google_drive/builders/2023-02-21-s1/` (`common.py`,
+`build-gk.py`, `gk-10.json`). Stems and options are the owner's JSON verbatim; all six solution strings per item are
+written here in English and Hindi, and every seed key was re-solved from the stem before it was kept — all ten matched
+(the RBI licence question, Samvad Kaumudi/Rammohan Roy, liver fluke ⇒ Platyhelminthes, Article 243ZD, Rowlatt Act 1919,
+Lothal, the four bird sanctuaries, Judo Federation 1965, Mullayanagiri, Bharat Ratna 2014).
+
+One gate finding worth recording: taken straight from the JSON the ten keys read `D D B D B D C C B D`, and
+`check-pyq.mjs` rejects that as an unbalanced spread (`spread 5 (0/3/2/5)`). So for three items the correct option was
+moved to another position (`MOVED = {gk1: 0, gk6: 0, gk10: 2}`), which yields `A D B D B A C C B C` — A 2, B 3, C 3,
+D 2. Only the order inside the row changes; the trick text is re-lettered to match, and no other solution text names a
+letter.
+
+| check | value |
+|---|---|
+| gate | `--section gk --offset 0 --lost 0` → `PROBLEMS: none`, md5 `084b2bde3fdf218b63b21cebed08c6ac` |
+| gate digest | `f089843daed8cac52506e11741f332d3` |
+| stored digest | `f089843daed8cac52506e11741f332d3` (identical, so the paste carried every byte) |
+| row state | `n = 10`, `declared = 10`, sections `GK 10/10`, `problems = null`, `is_published = false` |
+| difficulty | Easy 5 / Moderate 4 / Hard 1 |
+
+**What is left in these two papers** — 110 items in Shift 1 (Reasoning 15, Quant 15, English 20, Physics 30, Maths 30)
+and all 120 in Shift 2, which still has no slice at all. The pipeline is the usual one, one section at a time:
+`build-<slice>.py` → `check-pyq.mjs … --section <id> --offset <done> --lost 0` → paste the gated JSON in chunks of about
+ten rows (the payload is ~2.5 KB per item, so a 30-item section is pasted in three pieces) → set `sections_meta` and
+`total_questions` to what the row actually holds, under `NOT is_published`. Two standing rules from this pass: keep the
+seeded key unless the stem disproves it (record every flip in this plan), and balance the letters by moving the correct
+option rather than by changing the paper's option text.
