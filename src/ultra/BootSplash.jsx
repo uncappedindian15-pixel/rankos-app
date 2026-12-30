@@ -33,8 +33,8 @@ export function UltraBootSplash({ isDark = false }) {
           <svg width="56" height="56" viewBox="0 0 512 512" fill="none" aria-hidden="true">
             <defs>
               <linearGradient id="rk-boot-bolt" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#FFF2C6" />
-                <stop offset="1" stopColor="#E6BE73" />
+                <stop offset="0" stopColor="#FDE68A" />
+                <stop offset="1" stopColor="#F59E0B" />
               </linearGradient>
             </defs>
             <path

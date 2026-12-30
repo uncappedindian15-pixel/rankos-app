@@ -106,7 +106,7 @@
       @keyframes rkBreathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
       @keyframes rkSweep { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
       html, body { margin: 0; padding: 0; background-color: #F4F6FA; color: #0B1221; }
-      html[data-theme="dark"], html[data-theme="dark"] body { background-color: #040508; color: #F5F3EE; }
+      html[data-theme="dark"], html[data-theme="dark"] body { background-color: #090E1A; color: #F8FAFC; }
       /* One boot surface for the whole product: this markup lives outside #root,
          stays on top until the first real screen has painted, then cross-fades.
          React renders the exact same composition (src/ultra/BootSplash.jsx) so
@@ -126,27 +126,27 @@
           #F4F6FA;
       }
       html[data-theme="dark"] .rk-preboot {
-        color: #FAF8F4;
+        color: #F8FAFC;
         background:
-          radial-gradient(520px 380px at 50% 42%, rgba(230,190,115,0.16), rgba(37,87,245,0.08) 54%, transparent 78%),
-          #040508;
+          radial-gradient(520px 380px at 50% 42%, rgba(245,158,11,0.16), rgba(37,87,245,0.08) 54%, transparent 78%),
+          #090E1A;
       }
       .rk-preboot-stage { position: relative; width: 152px; height: 152px; display: flex; align-items: center; justify-content: center; }
       .rk-preboot-orbit {
         position: absolute; inset: 0; border-radius: 50%;
         border: 1px dashed rgba(11,18,33,0.16); animation: rkSpin 18s linear infinite;
       }
-      html[data-theme="dark"] .rk-preboot-orbit { border-color: rgba(230,190,115,0.28); }
+      html[data-theme="dark"] .rk-preboot-orbit { border-color: rgba(245,158,11,0.28); }
       .rk-preboot-ring {
         position: absolute; inset: 16px; border-radius: 50%;
-        border: 1.5px solid transparent; border-top-color: #0B1221; border-right-color: #E6BE73;
+        border: 1.5px solid transparent; border-top-color: #0B1221; border-right-color: #F59E0B;
         animation: rkSpin 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
       }
-      html[data-theme="dark"] .rk-preboot-ring { border-top-color: #E6BE73; border-right-color: rgba(96,165,250,0.65); }
+      html[data-theme="dark"] .rk-preboot-ring { border-top-color: #F59E0B; border-right-color: rgba(96,165,250,0.65); }
       .rk-preboot-emblem {
         width: 82px; height: 82px; border-radius: 22px; display: flex; align-items: center; justify-content: center;
-        overflow: hidden; background: linear-gradient(145deg, #16233F, #07090F);
-        border: 1px solid rgba(230,190,115,0.48);
+        overflow: hidden; background: linear-gradient(145deg, #16233F, #090E1A);
+        border: 1px solid rgba(245,158,11,0.48);
         box-shadow: 0 20px 42px -14px rgba(11,18,33,0.45), inset 0 1px 0 rgba(255,255,255,0.22);
         animation: rkBreathe 2.8s ease-in-out infinite;
       }
@@ -159,10 +159,10 @@
       html[data-theme="dark"] .rk-preboot-bar { background: rgba(255,255,255,0.10); }
       .rk-preboot-bar::after {
         content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 46%; border-radius: 99px;
-        background: linear-gradient(90deg, transparent, #0B1221, #E6BE73, transparent);
+        background: linear-gradient(90deg, transparent, #0B1221, #F59E0B, transparent);
         animation: rkSweep 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
       }
-      html[data-theme="dark"] .rk-preboot-bar::after { background: linear-gradient(90deg, transparent, #E6BE73, #FFF2C6, transparent); }
+      html[data-theme="dark"] .rk-preboot-bar::after { background: linear-gradient(90deg, transparent, #F59E0B, #FDE68A, transparent); }
       .rk-noscript {
         max-width: 560px; margin: 40px auto; padding: 28px 24px; border-radius: 20px;
         background: #FFFFFF; color: #0B1221; border: 1px solid rgba(11,18,33,0.17);
@@ -170,27 +170,27 @@
       }
       .rk-noscript h1 { margin: 0 0 10px; font-size: 22px; color: #0B1221; }
       .rk-noscript p { margin: 0 0 10px; font-size: 14px; color: #5A657A; }
-      html[data-theme="dark"] .rk-noscript { background: #0D1424; color: #FAF8F4; border-color: rgba(230,190,115,0.34); }
-      html[data-theme="dark"] .rk-noscript h1 { color: #FAEAAC; }
+      html[data-theme="dark"] .rk-noscript { background: #0D1526; color: #F8FAFC; border-color: rgba(245,158,11,0.34); }
+      html[data-theme="dark"] .rk-noscript h1 { color: #FBBF24; }
       html[data-theme="dark"] .rk-noscript p { color: #D4DCF0; }
 
       /* The React boot surface (src/ultra/BootSplash.jsx) reuses these exact
          classes and may render before <html data-theme> is applied, so it can
          carry its own tone attribute without changing the design. */
       .rk-preboot[data-theme="dark"] {
-        color: #FAF8F4;
+        color: #F8FAFC;
         background:
-          radial-gradient(520px 380px at 50% 42%, rgba(230,190,115,0.16), rgba(37,87,245,0.08) 54%, transparent 78%),
-          #040508;
+          radial-gradient(520px 380px at 50% 42%, rgba(245,158,11,0.16), rgba(37,87,245,0.08) 54%, transparent 78%),
+          #090E1A;
       }
-      .rk-preboot[data-theme="dark"] .rk-preboot-orbit { border-color: rgba(230,190,115,0.28); }
-      .rk-preboot[data-theme="dark"] .rk-preboot-ring { border-top-color: #E6BE73; border-right-color: rgba(96,165,250,0.65); }
+      .rk-preboot[data-theme="dark"] .rk-preboot-orbit { border-color: rgba(245,158,11,0.28); }
+      .rk-preboot[data-theme="dark"] .rk-preboot-ring { border-top-color: #F59E0B; border-right-color: rgba(96,165,250,0.65); }
       .rk-preboot[data-theme="dark"] .rk-preboot-emblem {
         box-shadow: 0 22px 48px -12px rgba(0,0,0,0.85), inset 0 1px 0 rgba(250,234,172,0.35);
       }
       .rk-preboot[data-theme="dark"] .rk-preboot-bar { background: rgba(255,255,255,0.10); }
       .rk-preboot[data-theme="dark"] .rk-preboot-bar::after {
-        background: linear-gradient(90deg, transparent, #E6BE73, #FFF2C6, transparent);
+        background: linear-gradient(90deg, transparent, #F59E0B, #FDE68A, transparent);
       }
 
       /* Accessibility: honour the OS "reduce motion" switch everywhere, including
@@ -216,8 +216,8 @@
           <svg width="56" height="56" viewBox="0 0 512 512" fill="none" aria-hidden="true">
             <defs>
               <linearGradient id="rk-pre-bolt" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#FFF2C6"/>
-                <stop offset="1" stop-color="#E6BE73"/>
+                <stop offset="0" stop-color="#FDE68A"/>
+                <stop offset="1" stop-color="#F59E0B"/>
               </linearGradient>
             </defs>
             <path d="M293.3 42.7 L106.7 288 h117.3 L197.3 469.3 L405.3 213.3 H282.7 Z"

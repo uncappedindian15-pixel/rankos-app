@@ -3,6 +3,7 @@ import { ArrowLeft, BookOpen, Check, Clock3, FileText, Layers, Mail, MapPin, Shi
 import { LEGAL_CONFIG } from '../../core/legal.js';
 import { RankVoltLogo } from '../../ultra/motion.jsx';
 import { playTick } from '../../shared/sound.js';
+import { Card, Chip } from '../../design-system/index.jsx';
 
 /**
  * Public, login-free info pages: /pricing, /about, /contact.
@@ -49,7 +50,7 @@ function PublicShell({ isDark = false, onBackHome, pill, title, subtitle, childr
           </button>
           <span className="flex items-center gap-2 min-w-0">
             <span className="w-8 h-8 rounded-[9px] flex items-center justify-center border overflow-hidden shrink-0"
-              style={{ background: 'linear-gradient(145deg, #16233F 0%, #07090F 100%)', borderColor: 'rgba(230,190,115,0.42)' }}>
+              style={{ background: 'linear-gradient(145deg, #16233F 0%, #090E1A 100%)', borderColor: 'rgba(245,158,11,0.42)' }}>
               <RankVoltLogo size={30} alt="RankVolt" />
             </span>
             <span className="font-display text-sm font-extrabold tracking-[0.14em] text-[var(--rk-ink)] truncate">RANKVOLT</span>
@@ -59,9 +60,7 @@ function PublicShell({ isDark = false, onBackHome, pill, title, subtitle, childr
 
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6 pb-16">
         <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="space-y-3">
-          <span className="rk-pill-gold inline-flex items-center gap-1.5 px-3 py-1 rounded-full rk-kicker">
-            <ShieldCheck size={12} /> {pill}
-          </span>
+          <Chip tone="warning" icon={ShieldCheck}>{pill}</Chip>
           <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--rk-ink)] leading-[1.08]">
             {title}
           </h1>
@@ -111,17 +110,16 @@ function FeatureList({ items }) {
 
 function PriceCard({ name, price, period, features, ctaLabel, featured = false }) {
   return (
-    <article
-      className="rk-surface p-6 flex flex-col gap-5"
-      style={featured ? { borderColor: 'rgba(230,190,115,0.55)' } : undefined}
+    <Card
+      as="article"
+      className="!p-6 flex flex-col gap-5"
+      style={featured ? { borderColor: 'rgba(245,158,11,0.55)' } : undefined}
     >
       <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2">
           <h3 className="font-display text-base font-extrabold text-[var(--rk-ink)]">{name}</h3>
           {featured && (
-            <span className="rk-pill-gold px-2.5 py-1 rounded-full rk-kicker">
-              365 Days
-            </span>
+            <Chip tone="warning">365 Days</Chip>
           )}
         </div>
         <div className="flex items-baseline gap-2">
@@ -136,7 +134,7 @@ function PriceCard({ name, price, period, features, ctaLabel, featured = false }
       >
         {ctaLabel}
       </a>
-    </article>
+    </Card>
   );
 }
 
@@ -174,7 +172,7 @@ export function PricingPage({ isDark = false, onBackHome }) {
         />
       </div>
 
-      <div className="rk-surface p-5 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+      <Card className="!p-5 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
         <div className="min-w-0 space-y-1">
           <p className="text-base font-extrabold text-[var(--rk-ink)] flex items-center gap-2">
             <ShieldCheck size={17} className="text-[var(--rk-accent)] shrink-0" /> 7-day money-back guarantee
@@ -187,7 +185,7 @@ export function PricingPage({ isDark = false, onBackHome }) {
         <a href="/refund" className="rk-btn-secondary min-h-[48px] px-5 rounded-full text-sm font-extrabold inline-flex items-center justify-center shrink-0">
           Refund Policy
         </a>
-      </div>
+      </Card>
     </PublicShell>
   );
 }
@@ -208,7 +206,7 @@ export function AboutPage({ isDark = false, onBackHome }) {
       title="Exam prep that speaks your language"
       subtitle="Built for defence and aviation aspirants across India."
     >
-      <article className="rk-surface p-5 sm:p-8 space-y-5">
+      <Card as="article" className="!p-5 sm:!p-8 space-y-5">
         <p className="text-base sm:text-lg leading-relaxed text-[var(--rk-ink-2)]">
           RankVolt is a bilingual (English–Hindi) exam preparation platform for AAI JE ATC, AFCAT, ICG AC, UPSC CDS
           and NDA aspirants. It brings chapter-wise practice, previous-year question papers, full-length mocks,
@@ -217,24 +215,22 @@ export function AboutPage({ isDark = false, onBackHome }) {
         </p>
         <div className="flex flex-wrap gap-2" aria-label="Exams covered">
           {exams.map((exam) => (
-            <span key={exam} className="rk-pill-gold px-3 py-1.5 rounded-full text-xs font-extrabold">
-              {exam}
-            </span>
+            <Chip key={exam} tone="warning">{exam}</Chip>
           ))}
         </div>
-      </article>
+      </Card>
 
       <div className="grid gap-3 sm:grid-cols-2">
         {pillars.map((pillar) => {
           const Icon = pillar.icon;
           return (
-            <div key={pillar.title} className="rk-surface p-5 space-y-2">
+            <Card key={pillar.title} className="!p-5 space-y-2">
               <span className="w-10 h-10 rounded-[12px] flex items-center justify-center" style={{ backgroundColor: 'var(--rk-accent-soft)' }}>
                 <Icon size={18} className="text-[var(--rk-accent)]" aria-hidden="true" />
               </span>
               <h3 className="font-display text-base font-extrabold text-[var(--rk-ink)]">{pillar.title}</h3>
               <p className="text-sm leading-relaxed text-[var(--rk-muted)]">{pillar.text}</p>
-            </div>
+            </Card>
           );
         })}
       </div>
@@ -271,7 +267,7 @@ export function ContactPage({ isDark = false, onBackHome }) {
       title="Talk to the RankVolt team"
       subtitle="Questions about your account, Pass or payments? Email us — we usually respond within 24–48 business hours."
     >
-      <article className="rk-surface overflow-hidden" aria-label="RankVolt contact details">
+      <Card as="article" className="!p-0 overflow-hidden" aria-label="RankVolt contact details">
         {rows.map((row, idx) => {
           const Icon = row.icon;
           return (
@@ -289,9 +285,9 @@ export function ContactPage({ isDark = false, onBackHome }) {
             </div>
           );
         })}
-      </article>
+      </Card>
 
-      <div className="rk-surface p-5 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+      <Card className="!p-5 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
         <div className="min-w-0">
           <p className="text-base font-extrabold text-[var(--rk-ink)]">Refund or payment help?</p>
           <p className="text-sm text-[var(--rk-muted)] mt-0.5 leading-relaxed">
@@ -302,7 +298,7 @@ export function ContactPage({ isDark = false, onBackHome }) {
         <a href="/refund" className="rk-btn-secondary min-h-[48px] px-5 rounded-full text-sm font-extrabold inline-flex items-center justify-center shrink-0">
           Refund Policy
         </a>
-      </div>
+      </Card>
     </PublicShell>
   );
 }

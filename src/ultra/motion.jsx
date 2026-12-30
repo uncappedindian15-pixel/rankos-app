@@ -152,8 +152,8 @@ export function UltraRankEmblem({ size = 32, isDark = false, framed = false, cla
   const uid = useId().replace(/:/g, '');
   const bgId = `rk-bg-${uid}`;
   const boltId = `rk-bolt-${uid}`;
-  const topStop = isDark || framed ? '#FFF2C6' : '#E0A628';
-  const bottomStop = isDark || framed ? '#E6BE73' : '#A96B00';
+  const topStop = isDark || framed ? '#FDE68A' : '#E0A628';
+  const bottomStop = isDark || framed ? '#F59E0B' : '#A96B00';
 
   return (
     <svg
@@ -169,7 +169,7 @@ export function UltraRankEmblem({ size = 32, isDark = false, framed = false, cla
         {framed && (
           <linearGradient id={bgId} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#16233F" />
-            <stop offset="1" stopColor="#07090F" />
+            <stop offset="1" stopColor="#090E1A" />
           </linearGradient>
         )}
         <linearGradient id={boltId} x1="0" y1="0" x2="0" y2="1">
@@ -209,11 +209,11 @@ export function RankVoltLogo({ size = 36, className = '', alt = 'RankVolt' }) {
       <defs>
         <linearGradient id={bgId} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#16233F" />
-          <stop offset="1" stopColor="#07090F" />
+          <stop offset="1" stopColor="#090E1A" />
         </linearGradient>
         <linearGradient id={boltId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#FFF2C6" />
-          <stop offset="1" stopColor="#E6BE73" />
+          <stop offset="0" stopColor="#FDE68A" />
+          <stop offset="1" stopColor="#F59E0B" />
         </linearGradient>
       </defs>
       <rect width="512" height="512" rx="112" fill={`url(#${bgId})`} />
@@ -247,7 +247,7 @@ export function EclipseHalo({ size = 112, isDark = false, children, className = 
         className="absolute inset-[-6px] rounded-full pointer-events-none"
         style={{
           background: isDark
-            ? 'radial-gradient(circle, rgba(230,190,115,0.42) 0%, rgba(230,190,115,0.08) 58%, transparent 74%)'
+            ? 'radial-gradient(circle, rgba(245,158,11,0.42) 0%, rgba(245,158,11,0.08) 58%, transparent 74%)'
             : 'radial-gradient(circle, rgba(37,87,245,0.28) 0%, rgba(184,136,48,0.08) 58%, transparent 74%)'
         }}
       />
@@ -260,8 +260,8 @@ export function EclipseHalo({ size = 112, isDark = false, children, className = 
         style={{
           padding: 2,
           background: isDark
-            ? 'conic-gradient(from 0deg, rgba(250,234,172,0.95) 0deg, rgba(230,190,115,0.22) 115deg, rgba(250,234,172,0.85) 210deg, rgba(230,190,115,0.12) 310deg, rgba(250,234,172,0.95) 360deg)'
-            : 'conic-gradient(from 0deg, #2557F5 0deg, rgba(11,18,33,0.14) 120deg, #B88830 230deg, rgba(11,18,33,0.10) 320deg, #2557F5 360deg)',
+            ? 'conic-gradient(from 0deg, rgba(251,191,36,0.95) 0deg, rgba(245,158,11,0.22) 115deg, rgba(251,191,36,0.85) 210deg, rgba(245,158,11,0.12) 310deg, rgba(251,191,36,0.95) 360deg)'
+            : 'conic-gradient(from 0deg, #2557F5 0deg, rgba(11,18,33,0.14) 120deg, #D97706 230deg, rgba(11,18,33,0.10) 320deg, #2557F5 360deg)',
           WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
           WebkitMaskComposite: 'xor',
           maskComposite: 'exclude'
@@ -272,7 +272,7 @@ export function EclipseHalo({ size = 112, isDark = false, children, className = 
         style={{
           width: size - 10,
           height: size - 10,
-          backgroundColor: isDark ? '#0B0D14' : '#FCFBF8'
+          backgroundColor: isDark ? '#111827' : '#FCFBF8'
         }}
       >
         {children}
@@ -301,7 +301,7 @@ export function WeeklyCurveSpark({ points = [], isDark = false }) {
     y: h - padY - (Math.max(0, v) / maxVal) * (h - padY * 2)
   }));
   const d = coords.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
-  const stroke = isDark ? '#E5BA69' : '#F3D592';
+  const stroke = isDark ? '#FBBF24' : '#F3D592';
 
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-11 overflow-visible" aria-hidden="true">
@@ -322,7 +322,7 @@ export function WeeklyCurveSpark({ points = [], isDark = false }) {
           cx={p.x}
           cy={p.y}
           r={i === coords.length - 1 ? 3.5 : 2.3}
-          fill={i === coords.length - 1 ? '#FFF4D2' : stroke}
+          fill={i === coords.length - 1 ? '#FDE68A' : stroke}
           initial={{ scale: 0, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ delay: 0.15 + i * 0.06, ...ULTRA_SPRINGS.bounce }}
@@ -384,7 +384,7 @@ export function InteractiveTrendChart({ data = [], isDark = false, height = 74 }
 
   if (coords.length < 2) return null;
 
-  const accent = isDark ? '#E6BE73' : '#2557F5';
+  const accent = isDark ? '#F59E0B' : '#2557F5';
   const hiIdx = activeIdx !== null ? activeIdx : coords.length - 1;
   const activePt = coords[hiIdx];
 
@@ -488,7 +488,7 @@ export function InteractiveTrendChart({ data = [], isDark = false, height = 74 }
                 cx={pt.x}
                 cy={pt.y}
                 r={isCur ? 3.8 : 2.2}
-                fill={isCur ? (isDark ? '#FFF4D2' : '#FFFFFF') : accent}
+                fill={isCur ? (isDark ? '#FDE68A' : '#FFFFFF') : accent}
                 stroke={accent}
                 strokeWidth={isCur ? 2 : 0}
               />
@@ -567,7 +567,7 @@ export function MissionRoadmap({ xp = 0, isDark = false, compact = false, title,
       </div>
 
       {/* Animated Gold Progress Beam */}
-      <div className="h-2 rounded-full overflow-hidden mb-5" style={{ backgroundColor: isDark ? 'rgba(229,186,105,0.12)' : 'rgba(14,27,43,0.09)' }}>
+      <div className="h-2 rounded-full overflow-hidden mb-5" style={{ backgroundColor: isDark ? 'rgba(245,158,11,0.12)' : 'rgba(14,27,43,0.09)' }}>
         <m.div
           initial={{ width: 0 }}
           animate={{ width: `${Math.max(4, pct)}%` }}
@@ -575,7 +575,7 @@ export function MissionRoadmap({ xp = 0, isDark = false, compact = false, title,
           className="h-full rounded-full"
           style={{
             background: isDark
-              ? 'linear-gradient(90deg, #B88830 0%, #E6BE73 65%, #FFF2C6 100%)'
+              ? 'linear-gradient(90deg, #D97706 0%, #F59E0B 65%, #FDE68A 100%)'
               : 'linear-gradient(90deg, #0B1221 0%, #2557F5 68%, #6AA1FF 100%)'
           }}
         />
@@ -587,7 +587,7 @@ export function MissionRoadmap({ xp = 0, isDark = false, compact = false, title,
         <div
           aria-hidden="true"
           className="absolute top-[14px] left-[10%] right-[10%] h-[2px]"
-          style={{ backgroundColor: isDark ? 'rgba(230,190,115,0.16)' : 'rgba(11,18,33,0.11)' }}
+          style={{ backgroundColor: isDark ? 'rgba(245,158,11,0.16)' : 'rgba(11,18,33,0.11)' }}
         />
         <m.div
           aria-hidden="true"
@@ -596,7 +596,7 @@ export function MissionRoadmap({ xp = 0, isDark = false, compact = false, title,
           transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
           style={{
             transformOrigin: 'left center',
-            backgroundColor: isDark ? '#E6BE73' : '#2557F5'
+            backgroundColor: 'var(--rk-accent)'
           }}
           className="absolute top-[14px] left-[10%] right-[10%] h-[2px]"
         />
@@ -614,16 +614,16 @@ export function MissionRoadmap({ xp = 0, isDark = false, compact = false, title,
                 style={
                   active
                     ? {
-                        backgroundColor: isDark ? '#E6BE73' : '#2557F5',
-                        borderColor: isDark ? '#FFF2C6' : '#2557F5',
-                        color: isDark ? '#06070B' : '#FFFFFF',
-                        boxShadow: isDark ? '0 0 18px rgba(230,190,115,0.65)' : '0 4px 14px rgba(37,87,245,0.45)'
+                        backgroundColor: 'var(--rk-accent)',
+                        borderColor: isDark ? '#FDE68A' : '#2557F5',
+                        color: isDark ? '#090E1A' : '#FFFFFF',
+                        boxShadow: isDark ? '0 0 18px rgba(245,158,11,0.65)' : '0 4px 14px rgba(37,87,245,0.45)'
                       }
                     : done
                     ? {
-                        backgroundColor: isDark ? 'rgba(230,190,115,0.22)' : '#0B1221',
-                        borderColor: isDark ? '#E6BE73' : '#0B1221',
-                        color: isDark ? '#F8E2A8' : '#FFFFFF'
+                        backgroundColor: isDark ? 'rgba(245,158,11,0.22)' : '#0B1221',
+                        borderColor: isDark ? '#F59E0B' : '#0B1221',
+                        color: isDark ? '#FBBF24' : '#FFFFFF'
                       }
                     : {
                         backgroundColor: 'var(--rk-surface-2)',
@@ -638,7 +638,7 @@ export function MissionRoadmap({ xp = 0, isDark = false, compact = false, title,
                     animate={{ scale: [1, 1.55, 1], opacity: [0.55, 0, 0.55] }}
                     transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
                     className="absolute inset-0 rounded-full border"
-                    style={{ borderColor: isDark ? '#E6BE73' : '#2557F5' }}
+                    style={{ borderColor: 'var(--rk-accent)' }}
                   />
                 )}
                 {done ? <Check size={12} strokeWidth={3} /> : tier.step}

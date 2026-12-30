@@ -7,6 +7,7 @@ import {
 import { EXAMS, SYLLABUS_SUMMARY } from '../../core/exams.js';
 import { ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM } from '../../ultra/motion.jsx';
 import { playTick, playChime } from '../../shared/sound.js';
+import { Card, Chip } from '../../design-system/index.jsx';
 
 export function ExamDirectory({
   exams,
@@ -71,9 +72,7 @@ export function ExamDirectory({
             </h1>
           </div>
         </div>
-        <span className="rk-pill-gold px-3 py-1.5 rounded-full text-[var(--rk-type-xs)] font-mono-num font-extrabold">
-          All 5 LIVE
-        </span>
+        <Chip tone="warning" className="font-mono-num">All 5 LIVE</Chip>
       </m.header>
 
       {/* Sculpted Notched Boarding-Pass Exam Cards */}
@@ -88,13 +87,13 @@ export function ExamDirectory({
             : 'Official pattern';
 
           return (
-            <div
+            <Card
               key={exam.id}
-              className="rk-pass-ticket p-5 flex flex-col justify-between gap-4 border transition-all"
+              className="rk-pass-ticket !p-5 flex flex-col justify-between gap-4 transition-all"
               style={{
                 backgroundColor: 'var(--rk-surface-1)',
                 borderColor: isTarget
-                  ? (isDark ? 'rgba(230,190,115,0.52)' : 'rgba(37,87,245,0.42)')
+                  ? (isDark ? 'rgba(245,158,11,0.52)' : 'rgba(37,87,245,0.42)')
                   : 'var(--rk-border-strong)',
                 boxShadow: isTarget ? 'var(--rk-elev-2)' : 'var(--rk-elev-1)',
               }}
@@ -104,14 +103,9 @@ export function ExamDirectory({
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       {isTarget ? (
-                        <span className="rk-pill-gold px-2.5 py-0.5 rounded-full rk-micro uppercase inline-flex items-center gap-1">
-                          <Sparkles size={10} />
-                          <span>Active Target</span>
-                        </span>
+                        <Chip tone="warning" icon={Sparkles} className="uppercase">Active Target</Chip>
                       ) : (
-                        <span className="pill-mint px-2.5 py-0.5 rounded-full rk-micro uppercase">
-                          {exam.category || 'LIVE'}
-                        </span>
+                        <Chip tone="success" className="uppercase">{exam.category || 'LIVE'}</Chip>
                       )}
                       <span className="text-[var(--rk-type-xs)] font-mono-num font-bold text-[var(--rk-muted)]">
                         {marking}
@@ -152,7 +146,7 @@ export function ExamDirectory({
                       style={{
                         width: `${Math.max(st.pct, st.doneCount > 0 ? 6 : 0)}%`,
                         background: isDark
-                          ? 'linear-gradient(90deg, #E6BE73, #FAEAAC)'
+                          ? 'linear-gradient(90deg, #F59E0B, #FBBF24)'
                           : 'linear-gradient(90deg, #2557F5, #3B7BFF)',
                       }}
                     />
@@ -196,7 +190,7 @@ export function ExamDirectory({
                   <ChevronRight size={15} />
                 </m.button>
               </div>
-            </div>
+            </Card>
           );
         })}
       </m.div>

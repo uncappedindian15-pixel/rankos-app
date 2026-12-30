@@ -14,7 +14,7 @@ export function DynamicIslandToast({ toast, isDark }) {
       : toast?.type === 'error'
       ? '#F43F5E'
       : isDark
-      ? '#E6BE73'
+      ? '#F59E0B'
       : '#2557F5';
 
   return (
@@ -33,9 +33,9 @@ export function DynamicIslandToast({ toast, isDark }) {
           <div
             className="relative overflow-hidden px-4 py-2.5 rounded-full border backdrop-blur-2xl flex items-center gap-2.5 shadow-2xl"
             style={{
-              backgroundColor: isDark ? 'rgba(9, 12, 19, 0.94)' : 'rgba(11, 18, 33, 0.94)',
-              borderColor: isDark ? 'rgba(230,190,115,0.34)' : 'rgba(255,255,255,0.16)',
-              color: '#FAF8F4',
+              backgroundColor: isDark ? 'rgba(9, 14, 26, 0.94)' : 'rgba(11, 18, 33, 0.94)',
+              borderColor: isDark ? 'rgba(245,158,11,0.34)' : 'rgba(255,255,255,0.16)',
+              color: '#F8FAFC',
               boxShadow: '0 20px 44px -14px rgba(0, 0, 0, 0.65)'
             }}
           >
@@ -120,15 +120,15 @@ export function UltraAvatarShowcaseModal({
             }}
             className="w-full max-w-lg max-h-[90dvh] sm:max-h-[88dvh] rounded-t-[28px] sm:rounded-[28px] overflow-hidden flex flex-col border"
             style={{
-              backgroundColor: isDark ? '#0B0E15' : '#FFFFFF',
-              borderColor: isDark ? 'rgba(230,190,115,0.32)' : 'rgba(11,18,33,0.14)',
+              backgroundColor: 'var(--rk-surface-1)',
+              borderColor: isDark ? 'rgba(245,158,11,0.32)' : 'rgba(11,18,33,0.14)',
               boxShadow: 'var(--rk-elev-2)',
               paddingBottom: 'env(safe-area-inset-bottom)'
             }}
           >
             {/* Mobile Native Bottom-Sheet Grab Handle */}
             <div
-              className="sm:hidden flex justify-center pt-2.5 pb-1 bg-[#05070D] shrink-0 cursor-grab active:cursor-grabbing touch-none"
+              className="sm:hidden flex justify-center pt-2.5 pb-1 bg-[#090E1A] shrink-0 cursor-grab active:cursor-grabbing touch-none"
               onPointerDown={(event) => {
                 if (event.pointerType !== 'mouse') dragControls.start(event);
               }}
@@ -140,8 +140,8 @@ export function UltraAvatarShowcaseModal({
             <div
               className="rk-foil-slab rounded-none relative p-5 sm:p-6 flex items-center gap-4 sm:gap-5 border-x-0 border-t-0 border-b shrink-0 overflow-hidden"
               style={{
-                background: 'linear-gradient(135deg, #0A1328 0%, #101D3D 52%, #070B16 100%)',
-                borderColor: 'rgba(230,190,115,0.34)',
+                background: 'linear-gradient(135deg, #090E1A 0%, #1B2438 52%, #090E1A 100%)',
+                borderColor: 'rgba(245,158,11,0.34)',
                 boxShadow: 'none'
               }}
             >
@@ -149,7 +149,7 @@ export function UltraAvatarShowcaseModal({
                 aria-hidden="true"
                 className="absolute inset-0 pointer-events-none"
                 style={{
-                  background: 'radial-gradient(280px 220px at 20% 50%, rgba(230,190,115,0.28), rgba(59,123,255,0.18) 58%, transparent 82%)'
+                  background: 'radial-gradient(280px 220px at 20% 50%, rgba(245,158,11,0.28), rgba(245,158,11,0.10) 58%, transparent 82%)'
                 }}
               />
               <div className="relative z-10 shrink-0">
@@ -160,9 +160,9 @@ export function UltraAvatarShowcaseModal({
                   transition={ULTRA_SPRINGS.bounce}
                   className="p-1 rounded-[24px] border"
                   style={{
-                    borderColor: 'rgba(230,190,115,0.55)',
-                    background: 'radial-gradient(circle at 50% 35%, rgba(230,190,115,0.24), rgba(11,18,33,0.92) 72%)',
-                    boxShadow: '0 14px 32px -10px rgba(0,0,0,0.8), 0 0 22px -6px rgba(230,190,115,0.45)',
+                    borderColor: 'rgba(245,158,11,0.55)',
+                    background: 'radial-gradient(circle at 50% 35%, rgba(245,158,11,0.24), rgba(11,18,33,0.92) 72%)',
+                    boxShadow: '0 14px 32px -10px rgba(0,0,0,0.8), 0 0 22px -6px rgba(245,158,11,0.45)',
                   }}
                 >
                   <CharacterAvatarComponent avatarId={activeMeta?.id} size={96} shape="rounded" />
@@ -171,7 +171,7 @@ export function UltraAvatarShowcaseModal({
 
               <div className="relative z-10 min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full rk-micro font-mono-num uppercase bg-[#E6BE73]/20 text-[#FAEAAC] border border-[#E6BE73]/45">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full rk-micro font-mono-num uppercase bg-[#F59E0B]/20 text-[#FBBF24] border border-[#F59E0B]/45">
                     <Sparkles size={10} /> 3D Officer Character
                   </span>
                   <span className="font-mono-num text-[var(--rk-type-xs)] font-bold tracking-[0.16em] text-[#B8C2D8]">
@@ -216,10 +216,10 @@ export function UltraAvatarShowcaseModal({
                       selected
                         ? {
                             background: isDark
-                              ? 'linear-gradient(155deg, rgba(230,190,115,0.18) 0%, rgba(16,24,46,0.96) 100%)'
+                              ? 'linear-gradient(155deg, rgba(245,158,11,0.18) 0%, rgba(16,24,46,0.96) 100%)'
                               : 'linear-gradient(155deg, rgba(37,87,245,0.10) 0%, rgba(255,255,255,0.98) 100%)',
-                            borderColor: isDark ? '#E6BE73' : '#2557F5',
-                            boxShadow: isDark ? '0 0 22px -6px rgba(230,190,115,0.52)' : '0 10px 24px -10px rgba(37,87,245,0.40)'
+                            borderColor: 'var(--rk-accent)',
+                            boxShadow: isDark ? '0 0 22px -6px rgba(245,158,11,0.52)' : '0 10px 24px -10px rgba(37,87,245,0.40)'
                           }
                         : {
                             backgroundColor: 'var(--rk-surface-2)',
@@ -230,7 +230,7 @@ export function UltraAvatarShowcaseModal({
                     {equipped && (
                       <span
                         className="absolute top-2 right-2 w-5 h-5 rounded-full flex items-center justify-center z-10 shadow-sm"
-                        style={{ backgroundColor: isDark ? '#E6BE73' : '#2557F5', color: isDark ? '#06070B' : '#FFF' }}
+                        style={{ backgroundColor: 'var(--rk-accent)', color: isDark ? '#090E1A' : '#FFF' }}
                       >
                         <Check size={11} strokeWidth={3} />
                       </span>
@@ -306,8 +306,8 @@ export function UltraTargetExamModal({ open, exams = [], targetExamId, isDark, o
             }}
             className="w-full max-w-md max-h-[90dvh] sm:max-h-[86dvh] rounded-t-[28px] sm:rounded-[26px] border flex flex-col overflow-hidden"
             style={{
-              backgroundColor: isDark ? '#0B0E15' : '#FFFFFF',
-              borderColor: isDark ? 'rgba(230,190,115,0.30)' : 'rgba(11,18,33,0.14)',
+              backgroundColor: 'var(--rk-surface-1)',
+              borderColor: isDark ? 'rgba(245,158,11,0.30)' : 'rgba(11,18,33,0.14)',
               boxShadow: 'var(--rk-elev-2)',
               paddingBottom: 'env(safe-area-inset-bottom)'
             }}
@@ -353,9 +353,9 @@ export function UltraTargetExamModal({ open, exams = [], targetExamId, isDark, o
                     style={
                       selected
                         ? {
-                            backgroundColor: isDark ? 'rgba(230,190,115,0.14)' : '#0B1221',
-                            borderColor: isDark ? '#E6BE73' : '#0B1221',
-                            color: isDark ? '#FAF8F4' : '#FFFFFF'
+                            backgroundColor: isDark ? 'rgba(245,158,11,0.14)' : '#0B1221',
+                            borderColor: isDark ? '#F59E0B' : '#0B1221',
+                            color: isDark ? '#F8FAFC' : '#FFFFFF'
                           }
                         : {
                             backgroundColor: 'var(--rk-surface-2)',
@@ -369,7 +369,7 @@ export function UltraTargetExamModal({ open, exams = [], targetExamId, isDark, o
                       <p className="text-xs opacity-70 truncate mt-0.5">{exam.fullName}</p>
                     </div>
                     {selected ? (
-                      <CheckCircle2 size={18} className={isDark ? 'text-[#E6BE73] shrink-0' : 'text-[#60A5FA] shrink-0'} />
+                      <CheckCircle2 size={18} className={isDark ? 'text-[#F59E0B] shrink-0' : 'text-[#60A5FA] shrink-0'} />
                     ) : (
                       <span className="pill-mint text-[var(--rk-type-xs)] font-mono-num font-bold px-2 py-0.5 rounded-full shrink-0">{exam.status}</span>
                     )}
@@ -406,11 +406,11 @@ export function UltraConfirmModal({ dialog, isDark, onCancel }) {
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-sm max-h-[90dvh] overflow-y-auto overscroll-contain rounded-[24px] border p-6 space-y-4"
             style={{
-              backgroundColor: isDark ? '#0B0E15' : '#FFFFFF',
+              backgroundColor: 'var(--rk-surface-1)',
               borderColor: dialog.danger
                 ? 'rgba(244,63,94,0.38)'
                 : isDark
-                ? 'rgba(230,190,115,0.30)'
+                ? 'rgba(245,158,11,0.30)'
                 : 'rgba(11,18,33,0.14)',
               boxShadow: 'var(--rk-elev-2)'
             }}

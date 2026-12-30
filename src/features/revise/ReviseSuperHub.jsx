@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { playChime, playSoftTap, playSuccess, playTick } from '../../shared/sound.js';
 import { SculptedEmptyState } from '../../design-system/primitives.jsx';
+import { Card, Chip } from '../../design-system/index.jsx';
 import { QuestionFigure, RichMathText, getBilingualText } from '../../shared/content.jsx';
 import { formatCount, formatDayCount } from '../../shared/testUtils';
 import { CatalogEmptyState } from '../../design-system/primitives.jsx';
@@ -177,7 +178,7 @@ export function ReviseSuperHub({
       {segment === 'mistakes' && (
         <div className="space-y-4">
           {/* Queue Progress Bar Card */}
-          <div className="rv-revise-meter rk-surface p-4 sm:p-5 space-y-3.5">
+          <Card className="rv-revise-meter space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-0.5">
                 <p className="font-display text-[17px] font-bold">
@@ -188,9 +189,7 @@ export function ReviseSuperHub({
                 <p className="rk-caption text-[var(--rk-muted)]">
                   Clear each mistake to lock in <span className="font-mono-num font-bold text-[var(--rk-gold-ink)]">+15 XP</span> and close gaps before exam day.
                 </p>
-                <span className="rk-pill-mint inline-flex px-2.5 py-0.5 rounded-full text-[var(--rk-type-xs)] font-extrabold">
-                  Mistake Vault · Free for all
-                </span>
+                <Chip tone="success" className="font-extrabold">Mistake Vault · Free for all</Chip>
               </div>
               <div className="flex items-center gap-2 flex-wrap justify-end">
                 {filteredMistakes.length > 0 && (
@@ -203,10 +202,7 @@ export function ReviseSuperHub({
                     <span>Drill Queue · {formatCount(filteredMistakes.length, 'mistake')}</span>
                   </button>
                 )}
-                <span className="rk-pill-mint min-h-[36px] px-3 rounded-full rk-caption font-bold inline-flex items-center gap-1.5">
-                  <Cloud size={13} />
-                  <span>Cloud synced</span>
-                </span>
+                <Chip tone="success" icon={Cloud} className="min-h-[36px] px-3">Cloud synced</Chip>
               </div>
             </div>
 
@@ -225,7 +221,7 @@ export function ReviseSuperHub({
                 />
               </div>
             </div>
-          </div>
+          </Card>
 
           {/* Queue Filters */}
           {mistakes.length > 0 && (
@@ -293,12 +289,10 @@ export function ReviseSuperHub({
                           <span className="font-mono-num rk-caption font-bold text-[var(--rk-muted)]">
                             #{idx + 1}
                           </span>
-                          <span className="rk-pill-neutral rk-caption font-bold px-2.5 py-0.5 rounded-rk-sm">
-                            {ex ? ex.name : item.examId}
-                          </span>
-                          <span className={`rk-pill-accent rk-caption font-bold px-2.5 py-0.5 rounded-rk-sm ${vaultLang === 'hi' ? 'font-hi' : ''}`}>
+                          <Chip tone="neutral">{ex ? ex.name : item.examId}</Chip>
+                          <Chip tone="info" className={vaultLang === 'hi' ? 'font-hi' : ''}>
                             {localizeSubject(item.subject, vaultLang)}
-                          </span>
+                          </Chip>
                         </div>
                         <span className="font-mono-num rk-caption text-[var(--rk-muted)]">
                           Next: {formatDayCount(item.intervalDays || 1)}
@@ -394,9 +388,9 @@ export function ReviseSuperHub({
       {segment === 'flashcards' && (
         <div className="rv-vault-flashcards max-w-xl mx-auto space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono-num rk-caption font-bold rk-pill-gold px-3 py-1 rounded-rk-sm">
+            <Chip tone="warning" className="font-mono-num">
               {formatCount(gotItIds.length, 'card')} / {formatCount(allCards.length, 'card')} mastered
-            </span>
+            </Chip>
             {gotItIds.length > 0 && (
               <button
                 type="button"
@@ -507,15 +501,15 @@ export function ReviseSuperHub({
                     {/* BACK FACE (NOVA Obsidian + Champagne Gold) */}
                     <div
                       className="rv-flashcard-back flip-face flip-back rk-foil-slab p-5 sm:p-6 flex flex-col justify-between overflow-y-auto"
-                      style={{ backgroundColor: '#070B14', color: '#FAF8F4' }}
+                      style={{ backgroundColor: '#090E1A', color: '#F8FAFC' }}
                     >
                       <div className="flex items-center justify-between mb-2">
-                        <span className="rk-caption font-bold text-[#FAEAAC]">Formulas &amp; 10s Trick</span>
+                        <span className="rk-caption font-bold text-[#FBBF24]">Formulas &amp; 10s Trick</span>
                         <span className="rk-caption text-white/60">Tap to flip back</span>
                       </div>
                       <div className="space-y-2.5 my-auto">
                         {currentCard.formulas.slice(0, 3).map((f, idx) => (
-                          <div key={idx} className="bg-white/10 border border-[#E6BE73]/30 rounded-rk-sm px-3 py-2 rk-caption font-bold text-white min-w-0 overflow-x-auto">
+                          <div key={idx} className="bg-white/10 border border-[#F59E0B]/30 rounded-rk-sm px-3 py-2 rk-caption font-bold text-white min-w-0 overflow-x-auto">
                             <RichMathText text={getBilingualText(f, vaultLang)} />
                           </div>
                         ))}
@@ -565,7 +559,7 @@ export function ReviseSuperHub({
               />
             )
           ) : (
-            <div className="rk-surface p-8 sm:p-10 text-center space-y-3">
+            <Card className="text-center space-y-3">
               <div className="w-12 h-12 rounded-rk-sm rk-pill-gold mx-auto flex items-center justify-center">
                 <Award size={22} />
               </div>
@@ -584,7 +578,7 @@ export function ReviseSuperHub({
               >
                 Practice Deck Again
               </button>
-            </div>
+            </Card>
           )}
         </div>
       )}
@@ -595,12 +589,12 @@ export function ReviseSuperHub({
           {savedNotesList.map((note) => {
             const ex = exams.find((e) => e.id === note.exam_id);
             return (
-              <div key={note.id} className="rk-surface p-5 flex flex-col justify-between gap-4">
+              <Card key={note.id} className="flex flex-col justify-between gap-4">
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className={`rk-pill-accent rk-caption font-bold px-2.5 py-0.5 rounded-full ${vaultLang === 'hi' ? 'font-hi' : ''}`}>
+                    <Chip tone="info" className={vaultLang === 'hi' ? 'font-hi' : ''}>
                       {ex ? ex.name : note.exam_id} · {localizeSubject(note.subject, vaultLang)}
-                    </span>
+                    </Chip>
                     <span className="font-mono-num rk-caption text-[var(--rk-muted)]">{formatCount(note.estimated_read_mins, 'min')} read</span>
                   </div>
                   <h3 className={`rk-body-lg font-bold ${vaultLang === 'hi' ? 'font-hi' : ''}`}>
@@ -618,7 +612,7 @@ export function ReviseSuperHub({
                   <span>Open Reader</span>
                   <ArrowRight size={14} />
                 </button>
-              </div>
+              </Card>
             );
           })}
           {savedNotesList.length === 0 && (

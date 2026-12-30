@@ -565,7 +565,7 @@ export function MissionCockpit({
         <div
           aria-hidden="true"
           className="absolute top-0 inset-x-0 h-[3px]"
-          style={{ background: 'linear-gradient(90deg, transparent, #2557F5, #E6BE73, transparent)' }}
+          style={{ background: 'linear-gradient(90deg, transparent, #2557F5, #F59E0B, transparent)' }}
         />
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <span className="rk-micro text-[var(--rk-muted)]">
@@ -591,7 +591,7 @@ export function MissionCockpit({
                 <defs>
                   <linearGradient id="rvReadinessGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stopColor="#2557F5" />
-                    <stop offset="100%" stopColor="#E6BE73" />
+                    <stop offset="100%" stopColor="#F59E0B" />
                   </linearGradient>
                 </defs>
                 <circle cx="56" cy="56" r="44" fill="none" stroke="var(--rk-surface-3)" strokeWidth="9" />
@@ -664,8 +664,8 @@ export function MissionCockpit({
 
             <div className="rounded-[12px] px-2.5 py-1.5 min-w-0" style={{ backgroundColor: '#B8862814' }}>
               <div className="flex items-baseline justify-between gap-2 min-w-0">
-                <span className="rk-micro flex items-center gap-1.5 min-w-0" style={{ color: '#B88628' }}>
-                  <span aria-hidden="true" className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: '#B88628' }} />
+                <span className="rk-micro flex items-center gap-1.5 min-w-0" style={{ color: isDark ? '#FBBF24' : '#B88628' }}>
+                  <span aria-hidden="true" className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: isDark ? '#FBBF24' : '#B88628' }} />
                   <span className="truncate">Questions Solved</span>
                 </span>
                 <span className="font-display text-[13px] font-bold text-[var(--rk-ink)] leading-none shrink-0">
@@ -700,14 +700,14 @@ export function MissionCockpit({
                     className="w-full max-w-[12px] rounded-full block"
                     style={{
                       background: day.isToday
-                        ? 'linear-gradient(180deg, #E6BE73 0%, #B88628 100%)'
+                        ? 'linear-gradient(180deg, #F59E0B 0%, #D97706 100%)'
                         : 'linear-gradient(180deg, #3B7BFF 0%, #1E46C8 100%)',
                     }}
                   />
                 ) : (
                   <span
                     className="w-[7px] h-[7px] rounded-full block mb-[3px]"
-                    style={{ backgroundColor: day.isToday ? '#E6BE73' : 'var(--rk-surface-3)' }}
+                    style={{ backgroundColor: day.isToday ? '#F59E0B' : 'var(--rk-surface-3)' }}
                   />
                 )}
               </div>
@@ -743,19 +743,19 @@ export function MissionCockpit({
             background: isDark
               ? 'linear-gradient(135deg, #1D3A75 0%, #101E42 55%, #0A1128 100%)'
               : 'linear-gradient(135deg, #2B5CFF 0%, #1B42C4 55%, #0D1B4C 100%)',
-            borderColor: 'rgba(230, 190, 115, 0.45)',
+            borderColor: 'rgba(245, 158, 11, 0.45)',
             boxShadow: isDark
-              ? '0 12px 26px -14px rgba(0,0,0,0.85), inset 0 1px 0 rgba(250,234,172,0.16)'
+              ? '0 12px 26px -14px rgba(0,0,0,0.85), inset 0 1px 0 rgba(251,191,36,0.16)'
               : '0 12px 26px -14px rgba(27,66,196,0.55), inset 0 1px 0 rgba(255,255,255,0.18)',
-            color: '#FAF8F4',
+            color: '#F8FAFC',
           }}
         >
           <div className="flex items-center gap-3 min-w-0">
             <span
               className="w-7 h-7 rounded-[10px] flex items-center justify-center shrink-0"
               style={{
-                background: 'linear-gradient(135deg, #FAF0C8 0%, #E6BE73 100%)',
-                color: '#07090F',
+                background: 'linear-gradient(135deg, #FAF0C8 0%, #F59E0B 100%)',
+                color: '#090E1A',
               }}
             >
               {starterTest && hasTestsForExam ? <Play size={14} fill="currentColor" /> : <Layers size={15} />}
@@ -773,9 +773,9 @@ export function MissionCockpit({
           <span
             className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 border"
             style={{
-              backgroundColor: 'rgba(230, 190, 115, 0.14)',
-              borderColor: 'rgba(230, 190, 115, 0.38)',
-              color: '#FAEAAC',
+              backgroundColor: 'rgba(245, 158, 11, 0.14)',
+              borderColor: 'rgba(245, 158, 11, 0.38)',
+              color: '#FBBF24',
             }}
           >
             <ArrowRight size={14} />
@@ -852,7 +852,7 @@ export function MissionCockpit({
             },
           ].map((tile) => {
             const Icon = tile.icon;
-            const iconTone = tile.id === 'notes' && isDark ? '#E6BE73' : tile.tone;
+            const iconTone = tile.id === 'notes' && isDark ? '#F59E0B' : tile.tone;
             return (
               <m.button
                 key={tile.id}
@@ -911,7 +911,7 @@ export function MissionCockpit({
                 className="rk-surface relative min-h-[70px] rounded-[14px] px-1.5 py-2 flex flex-col items-center justify-center gap-1 text-center transition-all"
                 style={{ backgroundColor: `${tool.tone}14`, borderColor: `${tool.tone}33` }}
               >
-                <span className="w-7 h-7 rounded-[10px] flex items-center justify-center shrink-0" style={{ backgroundColor: `${tool.tone}2E`, color: tool.id === 'leaderboard' && isDark ? '#E6BE73' : tool.tone }}>
+                <span className="w-7 h-7 rounded-[10px] flex items-center justify-center shrink-0" style={{ backgroundColor: `${tool.tone}2E`, color: tool.id === 'leaderboard' && isDark ? '#F59E0B' : tool.tone }}>
                   <Icon size={13} />
                 </span>
                 <span className="text-[11px] font-bold text-[var(--rk-ink)] leading-tight">{tool.label}</span>
@@ -979,7 +979,7 @@ export function MissionCockpit({
                   style={{
                     background: allTargetsDone
                       ? 'linear-gradient(90deg, #10B981, #34D399)'
-                      : 'linear-gradient(90deg, #2557F5, #E6BE73)',
+                      : 'linear-gradient(90deg, #2557F5, #F59E0B)',
                   }}
                 />
               </div>
@@ -1010,9 +1010,9 @@ export function MissionCockpit({
                 className="h-11 px-3 rounded-[12px] text-[11px] font-bold inline-flex items-center gap-1 shrink-0 transition-opacity disabled:opacity-40"
                 style={{
                   background: isDark
-                    ? 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)'
-                    : 'linear-gradient(135deg, #0D1424 0%, #1B2C52 100%)',
-                  color: isDark ? '#07090F' : '#FFFFFF',
+                    ? 'linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%)'
+                    : 'linear-gradient(135deg, #0D1526 0%, #1B2C52 100%)',
+                  color: isDark ? '#090E1A' : '#FFFFFF',
                 }}
               >
                 <Plus size={14} />
@@ -1162,7 +1162,7 @@ export function MissionCockpit({
                       style={{
                         backgroundColor: `${tone}1A`,
                         borderColor: `${tone}40`,
-                        color: tone === '#9A6B14' && isDark ? '#E6BE73' : tone,
+                        color: tone === '#9A6B14' && isDark ? '#F59E0B' : tone,
                       }}
                     >
                       {acc}% acc

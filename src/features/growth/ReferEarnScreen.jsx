@@ -25,6 +25,7 @@ import { fetchMyReferralDashboard } from '../../data/growthService.js';
 import { ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, UltraRankEmblem } from '../../ultra/motion.jsx';
 import { TiltSpotlightCard } from '../../ultra/WarPrimitives.jsx';
 import { playTick, playChime, playSuccess } from '../../shared/sound.js';
+import { Card, Chip } from '../../design-system/index.jsx';
 
 function fmtShortDate(iso) {
   if (!iso) return '—';
@@ -36,22 +37,13 @@ function fmtShortDate(iso) {
 
 function statusPill(item) {
   if (item.status === 'converted') {
-    return {
-      label: 'Pass Bought (+30d)',
-      cls: 'rk-pill-gold border border-[var(--rk-gold-border)]',
-    };
+    return { label: 'Pass Bought (+30d)', tone: 'warning' };
   }
   if (item.status === 'qualified') {
     const days = Number(item.reward_days_granted) || 5;
-    return {
-      label: `Qualified (+${days}d)`,
-      cls: 'pill-mint',
-    };
+    return { label: `Qualified (+${days}d)`, tone: 'success' };
   }
-  return {
-    label: 'Pending (Needs 1 Test)',
-    cls: 'bg-[var(--rk-surface-2)] text-[var(--rk-muted)] border border-[var(--rk-border)]',
-  };
+  return { label: 'Pending (Needs 1 Test)', tone: 'neutral' };
 }
 
 export function ReferEarnScreen({
@@ -182,9 +174,7 @@ export function ReferEarnScreen({
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           </button>
-          <span className="rk-pill-gold px-3 py-1 rounded-full rk-micro font-mono-num uppercase inline-flex items-center gap-1.5">
-            <Gift size={11} /> Free Pro Rewards
-          </span>
+          <Chip tone="warning" icon={Gift} className="font-mono-num uppercase">Free Pro Rewards</Chip>
         </div>
       </m.div>
 
@@ -192,17 +182,17 @@ export function ReferEarnScreen({
       <m.section variants={BENTO_ITEM}>
         <TiltSpotlightCard
           maxTilt={3}
-          spotlightColor="rgba(230, 190, 115, 0.20)"
+          spotlightColor="rgba(245, 158, 11, 0.20)"
           className="rk-foil-slab p-5 sm:p-6 relative overflow-hidden"
           style={{
             background:
-              'radial-gradient(ellipse 80% 65% at 88% 10%, rgba(230,190,115,0.20) 0%, transparent 58%), radial-gradient(ellipse 60% 55% at 10% 92%, rgba(59,123,255,0.16) 0%, transparent 58%), linear-gradient(150deg, #090E1C 0%, #101D3A 54%, #070A12 100%)',
-            color: '#FAF8F4',
+              'radial-gradient(ellipse 80% 65% at 88% 10%, rgba(245,158,11,0.20) 0%, transparent 58%), radial-gradient(ellipse 60% 55% at 10% 92%, rgba(245,158,11,0.10) 0%, transparent 58%), linear-gradient(150deg, #090E1A 0%, #1B2438 54%, #090E1A 100%)',
+            color: '#F8FAFC',
           }}
         >
           <div className="relative z-10 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rk-kicker text-[#FAEAAC]">
+              <span className="inline-flex items-center gap-1.5 rk-kicker text-[#FBBF24]">
                 <UltraRankEmblem size={14} isDark /> RANKVOLT SQUAD REWARDS
               </span>
               {proDaysRemaining > 0 && (
@@ -215,15 +205,15 @@ export function ReferEarnScreen({
             <div className="space-y-2">
               <h1 className="font-display text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-white">
                 Invite Friends.{' '}
-                <span style={{ color: '#FAEAAC' }}>
+                <span style={{ color: '#FBBF24' }}>
                   Unlock Pro Free.
                 </span>
               </h1>
               <p className="text-xs sm:text-sm text-[#C8D4EA] leading-relaxed">
-                Friend joins &amp; finishes 1 test → <strong className="text-[#FAEAAC]">You get 5 Days Pro</strong> + Friend gets <strong className="text-white">3 Days Free Trial</strong>.
+                Friend joins &amp; finishes 1 test → <strong className="text-[#FBBF24]">You get 5 Days Pro</strong> + Friend gets <strong className="text-white">3 Days Free Trial</strong>.
               </p>
               <p className="text-xs text-[#9FB2D3] leading-relaxed">
-                <strong className="text-[#FAEAAC]">5 Qualified Friends = 1 Full Month Pro!</strong> Friend buys Pass = <strong className="text-emerald-300">+1 Extra Month (+30 Days)</strong> for you (exempt from 60-day cap).
+                <strong className="text-[#FBBF24]">5 Qualified Friends = 1 Full Month Pro!</strong> Friend buys Pass = <strong className="text-emerald-300">+1 Extra Month (+30 Days)</strong> for you (exempt from 60-day cap).
               </p>
             </div>
 
@@ -238,7 +228,7 @@ export function ReferEarnScreen({
                   key={stat.label}
                   className="rounded-2xl p-2.5 sm:p-3 text-center border border-white/12 bg-white/[0.05]"
                 >
-                  <p className="font-mono-num text-base sm:text-lg font-black text-[#FAEAAC] leading-none">{stat.val}</p>
+                  <p className="font-mono-num text-base sm:text-lg font-black text-[#FBBF24] leading-none">{stat.val}</p>
                   <p className="text-xs font-semibold text-[#C8D4EA] mt-1 leading-tight">{stat.label}</p>
                 </div>
               ))}
@@ -248,7 +238,7 @@ export function ReferEarnScreen({
       </m.section>
 
       {/* Share Toolkit */}
-      <m.section variants={BENTO_ITEM} className="rk-surface p-4 sm:p-5 rounded-[22px] space-y-3.5" aria-label="Share toolkit">
+      <Card as={m.section} variants={BENTO_ITEM} className="rounded-[22px] space-y-3.5" aria-label="Share toolkit">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-display text-sm sm:text-base font-extrabold text-[var(--rk-ink)]">Your Referral Toolkit</h2>
@@ -331,12 +321,12 @@ export function ReferEarnScreen({
             </button>
           )}
         </div>
-      </m.section>
+      </Card>
 
       {/* Live Anti-Abuse Progress Trackers */}
       <m.section variants={BENTO_ITEM} className="grid grid-cols-1 sm:grid-cols-2 gap-3" aria-label="Referral progress">
         {/* 5 Qualified Friends -> 1 Month Bonus */}
-        <div className="rk-surface p-4 rounded-[20px] space-y-2.5">
+        <Card className="!p-4 rounded-[20px] space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-extrabold text-[var(--rk-ink)] inline-flex items-center gap-1.5">
               <Sparkles size={14} className="text-[var(--rk-gold-ink)]" /> 1-Month Milestone
@@ -351,7 +341,7 @@ export function ReferEarnScreen({
               animate={{ width: `${milestonePct}%` }}
               transition={ULTRA_SPRINGS.fluid}
               className="h-full rounded-full"
-              style={{ background: 'linear-gradient(90deg, #E6BE73 0%, #3B7BFF 100%)' }}
+              style={{ background: 'linear-gradient(90deg, #F59E0B 0%, #3B7BFF 100%)' }}
             />
           </div>
           <p className="text-xs text-[var(--rk-muted)] leading-snug">
@@ -359,10 +349,10 @@ export function ReferEarnScreen({
               ? '1-Month Milestone unlocked! (+5 bonus days credited automatically)'
               : `${REFERRAL_MILESTONE_TARGET - milestoneProgress} more qualified friend${REFERRAL_MILESTONE_TARGET - milestoneProgress === 1 ? '' : 's'} to trigger the +5d bonus (30d total)!`}
           </p>
-        </div>
+        </Card>
 
         {/* 60-Day Free Signup Cap */}
-        <div className="rk-surface p-4 rounded-[20px] space-y-2.5">
+        <Card className="!p-4 rounded-[20px] space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-extrabold text-[var(--rk-ink)] inline-flex items-center gap-1.5">
               <ShieldCheck size={14} className="text-[var(--rk-success)]" /> Free Days Earned
@@ -384,11 +374,11 @@ export function ReferEarnScreen({
               ? `Plus ${convertedCount * 30} bonus days from friend Pass upgrades (no cap!).`
               : 'Signup rewards cap at 60 days; +30d Pass upgrade bonuses have NO cap.'}
           </p>
-        </div>
+        </Card>
       </m.section>
 
       {/* Referred Friends Tracker */}
-      <m.section variants={BENTO_ITEM} className="rk-surface p-4 sm:p-5 rounded-[22px] space-y-3" aria-label="Referred friends list">
+      <Card as={m.section} variants={BENTO_ITEM} className="rounded-[22px] space-y-3" aria-label="Referred friends list">
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-display text-sm sm:text-base font-extrabold text-[var(--rk-ink)] inline-flex items-center gap-2 min-w-0">
             <Users size={15} className="text-[var(--rk-accent)]" />
@@ -433,16 +423,15 @@ export function ReferEarnScreen({
                       {ref.masked_email || 'st***@rankvolt.in'} · Joined {fmtShortDate(ref.created_at)}
                     </p>
                   </div>
-                  <span className={`px-2.5 py-1 rounded-full text-xs font-extrabold inline-flex items-center gap-1 shrink-0 ${badge.cls}`}>
-                    {ref.status === 'signed_up' ? <Clock size={11} /> : <CheckCircle2 size={11} />}
-                    <span>{badge.label}</span>
-                  </span>
+                  <Chip tone={badge.tone} icon={ref.status === 'signed_up' ? Clock : CheckCircle2} className="shrink-0">
+                    {badge.label}
+                  </Chip>
                 </div>
               );
             })}
           </div>
         )}
-      </m.section>
+      </Card>
     </m.main>
   );
 }

@@ -5,7 +5,7 @@
 /* ================================================================
    RankVolt ULTRA PRO MAX — LUXURY TECH DESIGN SYSTEM
    - LIGHT: "PLATINUM SAPPHIRE" (Cool Pearl + Crystal Acrylic + Obsidian Navy + Royal Sapphire + Gold)
-   - DARK:  "NOVA OBSIDIAN"     (Jet Obsidian + Smoked Carbon Glass + Champagne Gold Eclipse + Ice Sapphire)
+   - DARK:  "DEEP MIDNIGHT NAVY" (Midnight Navy #090E1A + Amber Gold #F59E0B/#FBBF24 + white hairlines)
    Zero muddy orange. Pure Swiss/Apple Titanium engineering.
    ================================================================ */
 
@@ -50,6 +50,7 @@
   --rk-ink: #0B1221;
   --rk-ink-2: #1E2B45;
   --rk-muted: #5A657A;
+  --rk-faint: #64748B;
 
   /* Primary Action: rich gold with deep ink (AA in both rest and hover). */
   --rk-action: #A6792A;
@@ -61,6 +62,7 @@
 
   /* Signature Electric Accent: Royal Cobalt Sapphire (#2557F5) */
   --rk-accent: #2557F5;
+  --rk-accent-ink: #1D4ED8;
   --rk-accent-deep: #1B42C4;
   --rk-accent-soft: rgba(37, 87, 245, 0.10);
   --rk-accent-border: rgba(37, 87, 245, 0.28);
@@ -106,46 +108,48 @@
   --rk-hero-dark-bg: #080E1B;
   --rk-hero-dark-ink: #F7F9FC;
   --rk-hero-dark-muted: #9AA8C2;
-  --rk-hero-dark-border: rgba(230, 190, 115, 0.28);
+  --rk-hero-dark-border: rgba(245, 158, 11, 0.28);
 }
 
 [data-theme="dark"] {
   /* ==============================================================
-     DARK THEME — NOVA OBSIDIAN (Jet Black + Champagne Gold + Ice Sapphire)
+     DARK THEME — DEEP MIDNIGHT NAVY (#090E1A + Amber Gold + white hairlines)
      ============================================================== */
-  --rk-bg-0: #040508;
-  --rk-bg-1: #080A10;
-  --rk-surface-1: #0B0E15;
-  --rk-surface-2: #121722;
-  --rk-surface-3: #1A2130;
+  --rk-bg-0: #090E1A;
+  --rk-bg-1: #0D1526;
+  --rk-surface-1: #111827;
+  --rk-surface-2: #1B2438;
+  --rk-surface-3: #24304A;
 
-  --rk-ink: #F5F3EE;
-  --rk-ink-2: #D8D4CA;
-  --rk-muted: #9198A8;
+  --rk-ink: #F8FAFC;
+  --rk-ink-2: #E2E8F0;
+  --rk-muted: #94A3B8;
+  --rk-faint: #64748B;
 
-  /* Primary Action: Luminous Champagne Gold (#E6BE73) */
-  --rk-action: #E6BE73;
-  --rk-action-hover: #F3D28F;
-  --rk-action-text: #06070B;
-  --rk-action-ink: #F5D99B;
-  --rk-action-soft: rgba(230, 190, 115, 0.14);
-  --rk-action-border: rgba(230, 190, 115, 0.36);
+  /* Primary Action: Amber Gold (#F59E0B) with deep navy ink */
+  --rk-action: #F59E0B;
+  --rk-action-hover: #FBBF24;
+  --rk-action-text: #090E1A;
+  --rk-action-ink: #FBBF24;
+  --rk-action-soft: rgba(245, 158, 11, 0.14);
+  --rk-action-border: rgba(245, 158, 11, 0.36);
 
-  /* Harmonized Champagne Gold / Ice Accent in Dark */
-  --rk-accent: #E6BE73;
-  --rk-accent-deep: #C49742;
-  --rk-accent-soft: rgba(230, 190, 115, 0.13);
-  --rk-accent-border: rgba(230, 190, 115, 0.34);
+  /* Harmonized Amber Gold Accent in Dark */
+  --rk-accent: #F59E0B;
+  --rk-accent-ink: #FBBF24;
+  --rk-accent-deep: #FBBF24;
+  --rk-accent-soft: rgba(245, 158, 11, 0.13);
+  --rk-accent-border: rgba(245, 158, 11, 0.34);
 
   /* Achievement Gold */
-  --rk-gold: #E6BE73;
-  --rk-gold-bright: #FAEAAC;
-  --rk-gold-ink: #F8E2A8;
-  --rk-gold-cta-ink: #06070B;
-  --rk-gold-soft: rgba(230, 190, 115, 0.13);
-  --rk-gold-border: rgba(230, 190, 115, 0.34);
+  --rk-gold: #F59E0B;
+  --rk-gold-bright: #FBBF24;
+  --rk-gold-ink: #FBBF24;
+  --rk-gold-cta-ink: #090E1A;
+  --rk-gold-soft: rgba(245, 158, 11, 0.13);
+  --rk-gold-border: rgba(245, 158, 11, 0.34);
 
-  /* Semantic Status (WCAG AA on Obsidian) */
+  /* Semantic Status (WCAG AA on Midnight Navy) */
   --rk-success: #22C58B;
   --rk-success-ink: #6EE7B7;
   --rk-success-soft: rgba(34, 197, 139, 0.14);
@@ -156,27 +160,28 @@
   --rk-danger-soft: rgba(242, 85, 112, 0.15);
   --rk-danger-border: rgba(251, 113, 133, 0.32);
 
-  --rk-border: rgba(230, 190, 115, 0.13);
-  --rk-border-strong: rgba(230, 190, 115, 0.28);
+  /* White hairlines: resting 8% / emphasized 16% (hover, focus, active) */
+  --rk-border: rgba(255, 255, 255, 0.08);
+  --rk-border-strong: rgba(255, 255, 255, 0.16);
 
   /* Glass */
-  --rk-glass-bg: rgba(9, 12, 18, 0.88);
-  --rk-glass-hero-bg: rgba(9, 12, 18, 0.94);
-  --rk-glass-border: rgba(230, 190, 115, 0.22);
+  --rk-glass-bg: rgba(17, 24, 39, 0.88);
+  --rk-glass-hero-bg: rgba(9, 14, 26, 0.94);
+  --rk-glass-border: rgba(255, 255, 255, 0.14);
 
-  /* Obsidian Hairline Elevation */
+  /* Midnight Hairline Elevation */
   --rk-elev-1:
-    inset 0 1px 0 rgba(250, 234, 172, 0.09),
-    0 14px 32px -16px rgba(0, 0, 0, 0.92);
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 28px -14px rgba(2, 6, 16, 0.72);
   --rk-elev-2:
-    inset 0 1px 0 rgba(250, 234, 172, 0.14),
-    0 26px 56px -14px rgba(0, 0, 0, 0.98);
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    0 22px 48px -16px rgba(2, 6, 16, 0.82);
 
   /* Contrast Stage */
-  --rk-hero-dark-bg: #080B12;
-  --rk-hero-dark-ink: #F5F3EE;
-  --rk-hero-dark-muted: #98A0B0;
-  --rk-hero-dark-border: rgba(230, 190, 115, 0.30);
+  --rk-hero-dark-bg: #0D1526;
+  --rk-hero-dark-ink: #F8FAFC;
+  --rk-hero-dark-muted: #94A3B8;
+  --rk-hero-dark-border: rgba(245, 158, 11, 0.30);
 }
 
 /* ================================================================
@@ -410,9 +415,9 @@ html, body {
 
 .rankvolt-root[data-theme="dark"] {
   background-image:
-    radial-gradient(1100px 500px at 50% -110px, rgba(230, 190, 115, 0.12), transparent 66%),
+    radial-gradient(1100px 500px at 50% -110px, rgba(245, 158, 11, 0.12), transparent 66%),
     radial-gradient(680px 420px at 88% 12%, rgba(59, 123, 255, 0.09), transparent 65%),
-    radial-gradient(rgba(230, 190, 115, 0.045) 1px, transparent 1px);
+    radial-gradient(rgba(245, 158, 11, 0.045) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 26px 26px;
 }
 
@@ -479,7 +484,7 @@ html, body {
 }
 
 [data-theme="dark"] .rk-surface {
-  box-shadow: inset 0 1px 0 rgba(250, 234, 172, 0.14), var(--rk-elev-1);
+  box-shadow: inset 0 1px 0 rgba(251, 191, 36, 0.14), var(--rk-elev-1);
 }
 
 .rk-surface:hover {
@@ -496,7 +501,7 @@ html, body {
 }
 
 [data-theme="dark"] .rk-acrylic-block {
-  box-shadow: inset 0 1px 0 rgba(250, 234, 172, 0.16), var(--rk-elev-1);
+  box-shadow: inset 0 1px 0 rgba(251, 191, 36, 0.16), var(--rk-elev-1);
 }
 
 .rk-acrylic-block:hover {
@@ -528,19 +533,19 @@ html, body {
 
 [data-theme="dark"] .rk-crystal-block {
   background: linear-gradient(150deg, rgba(20, 25, 38, 0.94) 0%, rgba(9, 11, 17, 0.98) 100%);
-  border: 1px solid rgba(230, 190, 115, 0.24);
+  border: 1px solid rgba(245, 158, 11, 0.24);
   box-shadow:
-    inset 0 1px 0 rgba(250, 234, 172, 0.26),
+    inset 0 1px 0 rgba(251, 191, 36, 0.26),
     inset 0 -2px 10px rgba(0, 0, 0, 0.7),
     0 0 0 1px rgba(0, 0, 0, 0.8),
     0 20px 44px -14px rgba(0, 0, 0, 0.94);
 }
 
 [data-theme="dark"] .rk-crystal-block:hover {
-  border-color: rgba(230, 190, 115, 0.62);
+  border-color: rgba(245, 158, 11, 0.62);
   box-shadow:
-    inset 0 1px 0 rgba(250, 234, 172, 0.36),
-    0 0 32px -10px rgba(230, 190, 115, 0.34),
+    inset 0 1px 0 rgba(251, 191, 36, 0.36),
+    0 0 32px -10px rgba(245, 158, 11, 0.34),
     0 24px 48px -14px rgba(0, 0, 0, 0.98);
 }
 
@@ -549,13 +554,13 @@ html, body {
   position: relative;
   border-radius: 24px;
   background:
-    radial-gradient(circle at 84% 16%, rgba(230, 190, 115, 0.24) 0%, transparent 46%),
+    radial-gradient(circle at 84% 16%, rgba(245, 158, 11, 0.24) 0%, transparent 46%),
     radial-gradient(circle at 12% 88%, rgba(59, 123, 255, 0.16) 0%, transparent 48%),
     repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 1px, transparent 1px, transparent 4px),
     linear-gradient(135deg, #131826 0%, #070A12 52%, #0F1422 100%);
-  border: 1px solid rgba(230, 190, 115, 0.42);
+  border: 1px solid rgba(245, 158, 11, 0.42);
   box-shadow:
-    inset 0 1px 0 rgba(250, 234, 172, 0.42),
+    inset 0 1px 0 rgba(251, 191, 36, 0.42),
     inset 0 -1px 0 rgba(0, 0, 0, 0.85),
     0 26px 56px -16px rgba(7, 10, 18, 0.78);
   color: #F6F7FB;
@@ -577,7 +582,7 @@ html, body {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(250, 234, 172, 0.11) 45%,
+    rgba(251, 191, 36, 0.11) 45%,
     rgba(255, 255, 255, 0.16) 52%,
     rgba(59, 123, 255, 0.08) 64%,
     transparent 100%
@@ -604,7 +609,7 @@ html, body {
 .rk-foil-slab {
   position: relative;
   border-radius: 30px;
-  border: 1px solid rgba(230, 190, 115, 0.44);
+  border: 1px solid rgba(245, 158, 11, 0.44);
   box-shadow:
     inset 0 1.5px 0 rgba(255, 246, 212, 0.36),
     inset 0 -1px 0 rgba(0, 0, 0, 0.85),
@@ -632,7 +637,7 @@ html, body {
   background: linear-gradient(
     102deg,
     transparent 0%,
-    rgba(250, 234, 172, 0.08) 42%,
+    rgba(251, 191, 36, 0.08) 42%,
     rgba(255, 255, 255, 0.14) 50%,
     rgba(59, 123, 255, 0.09) 58%,
     transparent 100%
@@ -659,12 +664,11 @@ html, body {
 }
 
 [data-theme="dark"] .rk-os-rail {
-  background: linear-gradient(180deg, rgba(16, 20, 31, 0.90) 0%, rgba(7, 9, 14, 0.94) 100%);
-  border-color: var(--rk-glass-border);
+  background: linear-gradient(180deg, rgba(17, 24, 39, 0.96) 0%, rgba(13, 21, 38, 0.98) 100%);
+  border-color: var(--rk-border);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.75),
-    0 24px 48px -16px rgba(0, 0, 0, 0.95);
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 18px 40px -18px rgba(2, 6, 16, 0.80);
 }
 
 /* Obsidian Sapphire / Smoked Gold Hardware Squircle Icon Tile */
@@ -678,9 +682,9 @@ html, body {
 
 [data-theme="dark"] .rk-hardware-squircle {
   background: linear-gradient(145deg, #1A2133 0%, #0E121C 100%);
-  color: #E6BE73;
-  border-color: rgba(230, 190, 115, 0.34);
-  box-shadow: inset 0 1px 0 rgba(250, 234, 172, 0.16), 0 8px 20px -8px rgba(0, 0, 0, 0.95);
+  color: #F59E0B;
+  border-color: rgba(245, 158, 11, 0.34);
+  box-shadow: inset 0 1px 0 rgba(251, 191, 36, 0.16), 0 8px 20px -8px rgba(0, 0, 0, 0.95);
 }
 
 .rk-surface-sunken {
@@ -781,8 +785,8 @@ html, body {
     radial-gradient(520px 260px at 88% 0%, rgba(37, 99, 235, 0.24), transparent 70%),
     radial-gradient(420px 240px at 0% 100%, rgba(20, 184, 166, 0.13), transparent 72%),
     linear-gradient(135deg, #03060D 0%, #071326 56%, #0C1C34 100%);
-  border-color: rgba(230, 190, 115, 0.36);
-  box-shadow: 0 32px 72px -26px rgba(0, 0, 0, 0.96), inset 0 1px 0 rgba(250, 234, 172, 0.12);
+  border-color: rgba(245, 158, 11, 0.36);
+  box-shadow: 0 32px 72px -26px rgba(0, 0, 0, 0.96), inset 0 1px 0 rgba(251, 191, 36, 0.12);
 }
 
 .rk-cockpit-kpi {
@@ -887,7 +891,7 @@ html, body {
 }
 
 [data-theme="dark"] .rk-dock-scrim {
-  background: linear-gradient(180deg, rgba(4, 5, 8, 0) 0%, rgba(4, 5, 8, 0.76) 58%, var(--rk-bg-0) 100%);
+  background: linear-gradient(180deg, rgba(9, 14, 26, 0) 0%, rgba(9, 14, 26, 0.76) 58%, var(--rk-bg-0) 100%);
 }
 
 .rk-glass-dock,
@@ -905,12 +909,11 @@ html, body {
 
 [data-theme="dark"] .rk-glass-dock,
 [data-theme="dark"] .glass-dock {
-  background: linear-gradient(180deg, rgba(18, 23, 35, 0.94) 0%, rgba(7, 9, 15, 0.98) 100%);
+  background: linear-gradient(180deg, rgba(27, 36, 56, 0.94) 0%, rgba(17, 24, 39, 0.98) 100%);
   border: 1px solid var(--rk-glass-border);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.85),
-    0 26px 52px -14px rgba(0, 0, 0, 0.96);
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    0 22px 44px -16px rgba(2, 6, 16, 0.85);
 }
 
 /* Keep scrolling lists matte and composited; reserve blur for sticky chrome, the dock, and modal layers. */
@@ -986,16 +989,16 @@ html, body {
 /* NOVA Gold-Rimmed Obsidian Pill CTA */
 .rk-btn-eclipse {
   background-color: rgba(8, 10, 16, 0.86);
-  border: 1.5px solid rgba(230, 190, 115, 0.78);
+  border: 1.5px solid rgba(245, 158, 11, 0.78);
   border-radius: 9999px;
-  color: #FAEAAC !important;
+  color: #FBBF24 !important;
   font-weight: 700;
-  box-shadow: 0 0 28px -6px rgba(230, 190, 115, 0.45);
+  box-shadow: 0 0 28px -6px rgba(245, 158, 11, 0.45);
   transition: transform var(--rk-dur-tap) var(--rk-ease), background-color var(--rk-dur-tap) var(--rk-ease);
 }
 
 .rk-btn-eclipse:hover {
-  background-color: rgba(230, 190, 115, 0.16);
+  background-color: rgba(245, 158, 11, 0.16);
 }
 
 .rk-btn-eclipse:active {
@@ -1070,7 +1073,7 @@ html, body {
 }
 [data-theme="dark"] .pill-ice,
 [data-theme="dark"] .pill-violet {
-  color: #F8E2A8;
+  color: #FBBF24;
 }
 
 .pill-butter,
@@ -1086,7 +1089,7 @@ html, body {
   border: 1px solid var(--rk-accent-border);
 }
 [data-theme="dark"] .rk-pill-accent {
-  color: #F8E2A8;
+  color: #FBBF24;
 }
 
 .pill-mint {
@@ -1132,10 +1135,10 @@ html, body {
 }
 
 [data-theme="dark"] .rk-dock-center-orb {
-  background: #0B0E15;
-  color: #E6BE73;
-  border: 1.5px solid #E6BE73;
-  box-shadow: 0 0 24px -2px rgba(230, 190, 115, 0.56), inset 0 0 12px rgba(230, 190, 115, 0.20);
+  background: #111827;
+  color: #F59E0B;
+  border: 1.5px solid #F59E0B;
+  box-shadow: 0 0 24px -2px rgba(245, 158, 11, 0.56), inset 0 0 12px rgba(245, 158, 11, 0.20);
 }
 
 /* ================================================================
@@ -1500,8 +1503,8 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
     --rk-border-strong: rgba(11, 18, 33, 0.55);
   }
   .rankvolt-root[data-theme="dark"] {
-    --rk-border: rgba(230, 190, 115, 0.38);
-    --rk-border-strong: rgba(230, 190, 115, 0.62);
+    --rk-border: rgba(255, 255, 255, 0.38);
+    --rk-border-strong: rgba(255, 255, 255, 0.62);
   }
 }
 
@@ -1518,6 +1521,16 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
       font-size: max(16px, 1em);
     }
   }
+}
+
+/* Phase 1 shell utilities (sidebar surface + iOS safe-area inset for the
+   bottom navigation). Static CSS (not Tailwind) so it survives content purge. */
+.rk-shell-sidebar {
+  background-color: var(--rk-surface-1);
+  border-right: 1px solid var(--rk-border);
+}
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 /* Admin tab pills: keep the 44px touch rule for controls, but the horizontal

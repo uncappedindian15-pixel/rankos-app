@@ -13,6 +13,7 @@ import { mergeEffectiveSubscription, formatInr } from '../../core/growth.js';
 import { isOwnerEmail } from '../../lib/supabase.ts';
 import { fetchTestLeaderboard, fetchTestRankStats } from '../../data/rankService.js';
 import { CharacterAvatar, findCharacterAvatar, resolveCharacterAvatarId } from '../../design-system/avatarBadges.jsx';
+import { Card, Chip } from '../../design-system/index.jsx';
 import { ProgressHub } from '../progress/ProgressHub.jsx';
 import { computeUserLevelStats } from '../../shared/testUtils.js';
 import { isSoundMuted, toggleSoundMuted, playTick, playChime, playSuccess } from '../../shared/sound.js';
@@ -40,6 +41,20 @@ function SettingRow({ icon: Icon, title, sub, children }) {
         {sub ? <span className="block text-[var(--rk-type-xs)] truncate text-[var(--rk-muted)]">{sub}</span> : null}
       </span>
       {children}
+    </div>
+  );
+}
+
+function SectionHead({ icon: Icon, kicker, title }) {
+  return (
+    <div className="flex items-center gap-2.5 min-w-0">
+      <span className="w-9 h-9 rounded-[12px] rk-pill-gold flex items-center justify-center shrink-0">
+        <Icon size={16} />
+      </span>
+      <div className="min-w-0">
+        <p className="rk-kicker">{kicker}</p>
+        <h2 className="font-display text-base font-extrabold text-[var(--rk-ink)] truncate">{title}</h2>
+      </div>
     </div>
   );
 }
@@ -198,8 +213,8 @@ export function ProfileScreen({
           maxTilt={4}
           className="rk-foil-slab p-5 sm:p-7 relative"
           style={{
-            backgroundColor: '#070910',
-            color: '#FAF8F4',
+            backgroundColor: '#090E1A',
+            color: '#F8FAFC',
           }}
         >
           <img
@@ -215,7 +230,7 @@ export function ProfileScreen({
             className="absolute inset-0 pointer-events-none"
             style={{
               background:
-                'linear-gradient(125deg, rgba(6,8,14,0.94) 0%, rgba(11,16,30,0.82) 55%, rgba(6,8,14,0.94) 100%)',
+                'linear-gradient(125deg, rgba(9,14,26,0.94) 0%, rgba(17,24,39,0.82) 55%, rgba(9,14,26,0.94) 100%)',
             }}
           />
 
@@ -231,9 +246,9 @@ export function ProfileScreen({
               <div
                 className="p-1.5 rounded-[26px] border"
                 style={{
-                  borderColor: 'rgba(230,190,115,0.58)',
-                  background: 'radial-gradient(circle at 50% 35%, rgba(230,190,115,0.24), rgba(11,18,33,0.92) 74%)',
-                  boxShadow: '0 16px 36px -12px rgba(0,0,0,0.85), 0 0 24px -6px rgba(230,190,115,0.40)',
+                  borderColor: 'rgba(245,158,11,0.58)',
+                  background: 'radial-gradient(circle at 50% 35%, rgba(245,158,11,0.24), rgba(11,18,33,0.92) 74%)',
+                  boxShadow: '0 16px 36px -12px rgba(0,0,0,0.85), 0 0 24px -6px rgba(245,158,11,0.40)',
                 }}
               >
                 <CharacterAvatar avatarId={avatarId} name={displayName} size={94} shape="rounded" />
@@ -241,8 +256,8 @@ export function ProfileScreen({
               <span
                 className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full rk-micro uppercase whitespace-nowrap shadow-md"
                 style={{
-                  background: 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)',
-                  color: '#07090F',
+                  background: 'linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%)',
+                  color: '#090E1A',
                 }}
               >
                 Change
@@ -251,7 +266,7 @@ export function ProfileScreen({
 
             <div className="flex-1 min-w-0 space-y-2.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full rk-micro font-mono-num uppercase bg-[#E6BE73]/15 border border-[#E6BE73]/40 text-[#FAEAAC]">
+                <span className="px-2.5 py-0.5 rounded-full rk-micro font-mono-num uppercase bg-[#F59E0B]/15 border border-[#F59E0B]/40 text-[#FBBF24]">
                   {collectorSerial}
                 </span>
                 <span className="text-[var(--rk-type-xs)] font-bold text-[#9BA5BA]">
@@ -273,14 +288,14 @@ export function ProfileScreen({
               <div className="space-y-1 max-w-md">
                 <div className="flex items-center justify-between text-[var(--rk-type-xs)] font-mono-num font-bold text-[#C3CBE0]">
                   <span>Level {levelStats.level || 1} · {xp.toLocaleString('en-IN')} XP</span>
-                  <span className="text-[#FAEAAC]">{levelStats.progressPct || 0}% to next tier</span>
+                  <span className="text-[#FBBF24]">{levelStats.progressPct || 0}% to next tier</span>
                 </div>
                 <div className="h-2 rounded-full bg-white/10 overflow-hidden">
                   <div
                     className="h-full rounded-full transition-all duration-700"
                     style={{
                       width: `${Math.max(4, levelStats.progressPct || 0)}%`,
-                      background: 'linear-gradient(90deg, #3B7BFF 0%, #E6BE73 100%)',
+                      background: 'linear-gradient(90deg, #F59E0B 0%, #FBBF24 100%)',
                     }}
                   />
                 </div>
@@ -289,24 +304,16 @@ export function ProfileScreen({
 
             {/* Right 3 Sculpted KPIs */}
             <div className="grid grid-cols-3 sm:grid-cols-1 gap-2 sm:w-36 shrink-0">
-              <div className="rounded-[16px] px-3 py-2 bg-white/[0.06] border border-white/10">
-                <p className="rk-micro uppercase text-[#9BA5BA]">Total XP</p>
-                <p className="font-mono-num text-base font-extrabold text-[#FAEAAC]">
-                  <AnimatedNumber value={xp} />
-                </p>
-              </div>
-              <div className="rounded-[16px] px-3 py-2 bg-white/[0.06] border border-white/10">
-                <p className="rk-micro uppercase text-[#9BA5BA]">Streak</p>
-                <p className="font-mono-num text-base font-extrabold text-[#6EE7B7]">
-                  {streakDays}d
-                </p>
-              </div>
-              <div className="rounded-[16px] px-3 py-2 bg-white/[0.06] border border-white/10">
-                <p className="rk-micro uppercase text-[#9BA5BA]">Papers</p>
-                <p className="font-mono-num text-base font-extrabold text-white">
-                  {attempts.length}
-                </p>
-              </div>
+              {[
+                { label: 'Total XP', color: '#FBBF24', value: <AnimatedNumber value={xp} /> },
+                { label: 'Streak', color: '#6EE7B7', value: `${streakDays}d` },
+                { label: 'Papers', color: '#FFFFFF', value: attempts.length },
+              ].map((kpi) => (
+                <div key={kpi.label} className="rounded-[16px] px-3 py-2 bg-white/[0.06] border border-white/10">
+                  <p className="rk-micro uppercase text-[#9BA5BA]">{kpi.label}</p>
+                  <p className="font-mono-num text-base font-extrabold" style={{ color: kpi.color }}>{kpi.value}</p>
+                </div>
+              ))}
             </div>
           </div>
         </TiltSpotlightCard>
@@ -343,22 +350,22 @@ export function ProfileScreen({
         variants={BENTO_ITEM}
         aria-label="Target Exam Pass"
         className="rk-foil-slab p-5 sm:p-6 space-y-4 relative overflow-hidden"
-        style={{ backgroundColor: '#070B14', color: '#FAF8F4' }}
+        style={{ backgroundColor: '#090E1A', color: '#F8FAFC' }}
       >
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <span
               className="w-10 h-10 rounded-[14px] flex items-center justify-center border"
               style={{
-                background: 'linear-gradient(145deg, rgba(230,190,115,0.22), rgba(37,87,245,0.18))',
-                borderColor: 'rgba(230,190,115,0.48)',
-                color: '#FAEAAC',
+                background: 'linear-gradient(145deg, rgba(245,158,11,0.22), rgba(245,158,11,0.10))',
+                borderColor: 'rgba(245,158,11,0.48)',
+                color: '#FBBF24',
               }}
             >
               <Crown size={18} />
             </span>
             <div>
-              <p className="rk-kicker text-[#FAEAAC]">
+              <p className="rk-kicker text-[#FBBF24]">
                 RankVolt Officer Pass
               </p>
               <h2 className="font-display text-lg font-extrabold text-white">
@@ -380,9 +387,7 @@ export function ProfileScreen({
               ) : null}
             </span>
           ) : passMode === 'free_beta' ? (
-            <span className="rk-pill-gold px-3 py-1 rounded-full text-xs font-extrabold">
-              Free Content Only
-            </span>
+            <Chip tone="warning">Free Content Only</Chip>
           ) : (
             <m.button
               type="button"
@@ -390,8 +395,8 @@ export function ProfileScreen({
               onClick={() => handleCheckout('pass_3m')}
               className="min-h-[44px] px-4 rounded-full text-xs font-extrabold shadow-lg"
               style={{
-                background: 'linear-gradient(135deg, #E6BE73 0%, #FAEAAC 100%)',
-                color: '#07090F',
+                background: 'linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%)',
+                color: '#090E1A',
               }}
             >
               Unlock from ₹{passSettings.price3m}
@@ -407,7 +412,7 @@ export function ProfileScreen({
             : `One Officer Pass unlocks all 5 exams (AAI JE ATC · AFCAT · ICG AC · CDS · NDA) — ₹${passSettings.price3m} for 3 Months or ₹${passSettings.price1y} for 1 Full Year. Zero AutoPay.`}
         </p>
 
-        {passNote && <p className="relative z-10 text-xs font-bold text-[#FAEAAC]">{passNote}</p>}
+        {passNote && <p className="relative z-10 text-xs font-bold text-[#FBBF24]">{passNote}</p>}
 
         <div className="relative z-10 flex flex-wrap items-center gap-2.5">
           {onOpenPass && (
@@ -423,7 +428,7 @@ export function ProfileScreen({
             <button
               type="button"
               onClick={() => { playTick(); onOpenAvatarPicker(); }}
-              className="min-h-[44px] px-4 rounded-full text-xs font-bold bg-white/5 text-[#FAEAAC] border border-[#E6BE73]/30 hover:bg-white/10 transition-colors"
+              className="min-h-[44px] px-4 rounded-full text-xs font-bold bg-white/5 text-[#FBBF24] border border-[#F59E0B]/30 hover:bg-white/10 transition-colors"
             >
               Switch 3D Character Avatar
             </button>
@@ -450,19 +455,9 @@ export function ProfileScreen({
       {/* ============================================================
           7. 1ST-ATTEMPT LEADERBOARD (Privacy-Safe Supabase RPC)
          ============================================================ */}
-      <m.section variants={BENTO_ITEM} aria-label="1st-Attempt Leaderboard" className="rk-surface p-5 space-y-3.5">
+      <Card as={m.section} variants={BENTO_ITEM} aria-label="1st-Attempt Leaderboard" className="space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-[12px] rk-pill-gold flex items-center justify-center">
-              <Trophy size={16} />
-            </span>
-            <div>
-              <p className="rk-kicker">Official Field Standing</p>
-              <h2 className="font-display text-base font-extrabold text-[var(--rk-ink)]">
-                1st-Attempt Leaderboard
-              </h2>
-            </div>
-          </div>
+          <SectionHead icon={Trophy} kicker="Official Field Standing" title="1st-Attempt Leaderboard" />
 
           {onOpenLeaderboard && (
             <button
@@ -514,24 +509,14 @@ export function ProfileScreen({
             ))}
           </div>
         )}
-      </m.section>
+      </Card>
 
       {/* ============================================================
           8. COLLECTIBLE BADGES TROPHY SHELF
          ============================================================ */}
-      <m.section variants={BENTO_ITEM} className="rk-surface p-5 space-y-3.5">
+      <Card as={m.section} variants={BENTO_ITEM} className="space-y-3.5">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-[12px] rk-pill-gold flex items-center justify-center">
-              <Award size={16} />
-            </span>
-            <div>
-              <p className="rk-kicker">Trophy Shelf</p>
-              <h2 className="font-display text-base font-extrabold text-[var(--rk-ink)]">
-                Officer Milestones
-              </h2>
-            </div>
-          </div>
+          <SectionHead icon={Award} kicker="Trophy Shelf" title="Officer Milestones" />
           <span className="text-xs font-mono-num font-extrabold text-[var(--rk-muted)]">
             {badges.filter((b) => b.unlocked).length}/{badges.length} unlocked
           </span>
@@ -564,7 +549,7 @@ export function ProfileScreen({
             );
           })}
         </div>
-      </m.section>
+      </Card>
 
       {/* ============================================================
           8.5 CREATOR PARTNER STUDIO (invite-only)
@@ -573,61 +558,36 @@ export function ProfileScreen({
           no "check access" door.
          ============================================================ */}
       {isPartner ? (
-        <m.section
+        <Card
+          as={m.section}
           variants={BENTO_ITEM}
-          className="rk-surface p-5 space-y-3.5"
           aria-label="Creator Partner Studio"
+          className="space-y-3.5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="w-9 h-9 rounded-[12px] rk-pill-gold flex items-center justify-center shrink-0">
-                <Crown size={16} />
-              </span>
-              <div className="min-w-0">
-                <p className="rk-kicker">Creators &amp; Telegram Admins</p>
-                <h2 className="font-display text-base font-extrabold text-[var(--rk-ink)]">
-                  Partner Studio
-                </h2>
-              </div>
-            </div>
+            <SectionHead icon={Crown} kicker="Creators & Telegram Admins" title="Partner Studio" />
             <span className="px-2.5 py-1 rounded-full rk-micro font-mono-num uppercase pill-mint">
               Access active
             </span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div className="rk-inset rounded-xl px-3 py-2.5">
-              <span className="text-xs font-extrabold text-[var(--rk-muted)] inline-flex items-center gap-1">
-                <MousePointerClick size={11} /> Link Opens
-              </span>
-              <p className="font-mono-num text-base font-black text-[var(--rk-ink)]">
-                {partnerAccess?.stats ? Number(partnerAccess.stats.clicks || 0).toLocaleString('en-IN') : '—'}
-              </p>
-            </div>
-            <div className="rk-inset rounded-xl px-3 py-2.5">
-              <span className="text-xs font-extrabold text-[var(--rk-muted)] inline-flex items-center gap-1">
-                <Users size={11} /> Signups
-              </span>
-              <p className="font-mono-num text-base font-black text-[var(--rk-ink)]">
-                {partnerAccess?.stats ? Number(partnerAccess.stats.signups || 0).toLocaleString('en-IN') : '—'}
-              </p>
-            </div>
-            <div className="rk-inset rounded-xl px-3 py-2.5">
-              <span className="text-xs font-extrabold text-[var(--rk-muted)] inline-flex items-center gap-1">
-                <Trophy size={11} /> Passes Sold
-              </span>
-              <p className="font-mono-num text-base font-black text-[var(--rk-ink)]">
-                {partnerAccess?.stats ? Number(partnerAccess.stats.sales || 0).toLocaleString('en-IN') : '—'}
-              </p>
-            </div>
-            <div className="rk-inset rounded-xl px-3 py-2.5 border border-[var(--rk-gold-border)]">
-              <span className="text-xs font-extrabold text-[var(--rk-gold-ink)] inline-flex items-center gap-1">
-                <Wallet size={11} /> Pending
-              </span>
-              <p className="font-mono-num text-base font-black text-[var(--rk-ink)]">
-                {partnerAccess?.stats ? formatInr(partnerAccess.stats.pending_payout) : '—'}
-              </p>
-            </div>
+            {[
+              { icon: MousePointerClick, label: 'Link Opens', value: partnerAccess?.stats ? Number(partnerAccess.stats.clicks || 0).toLocaleString('en-IN') : '—' },
+              { icon: Users, label: 'Signups', value: partnerAccess?.stats ? Number(partnerAccess.stats.signups || 0).toLocaleString('en-IN') : '—' },
+              { icon: Trophy, label: 'Passes Sold', value: partnerAccess?.stats ? Number(partnerAccess.stats.sales || 0).toLocaleString('en-IN') : '—' },
+              { icon: Wallet, label: 'Pending', value: partnerAccess?.stats ? formatInr(partnerAccess.stats.pending_payout) : '—', gold: true },
+            ].map((tile) => {
+              const Icon = tile.icon;
+              return (
+                <div key={tile.label} className={`rk-inset rounded-xl px-3 py-2.5 ${tile.gold ? 'border border-[var(--rk-gold-border)]' : ''}`}>
+                  <span className={`text-xs font-extrabold inline-flex items-center gap-1 ${tile.gold ? 'text-[var(--rk-gold-ink)]' : 'text-[var(--rk-muted)]'}`}>
+                    <Icon size={11} /> {tile.label}
+                  </span>
+                  <p className="font-mono-num text-base font-black text-[var(--rk-ink)]">{tile.value}</p>
+                </div>
+              );
+            })}
           </div>
           <p className="text-xs text-[var(--rk-muted)] leading-relaxed">
             {partnerAccess?.partner_code
@@ -641,7 +601,7 @@ export function ProfileScreen({
           >
             Open Partner Studio <ArrowRight size={13} />
           </button>
-        </m.section>
+        </Card>
       ) : null}
 
       {/* ============================================================
@@ -654,7 +614,7 @@ export function ProfileScreen({
           </button>
         </SettingRow>
 
-        <SettingRow icon={isDark ? Sun : Moon} title="Appearance" sub={isDark ? 'NOVA Obsidian Dark' : 'Platinum Sapphire Light'}>
+        <SettingRow icon={isDark ? Sun : Moon} title="Appearance" sub={isDark ? 'Deep Midnight Navy Dark' : 'Platinum Sapphire Light'}>
           <button type="button" onClick={() => { playTick(); onToggleTheme?.(); }} className="rk-btn-secondary min-h-[44px] px-3.5 rounded-full text-xs font-bold">
             {isDark ? 'Light' : 'Dark'}
           </button>
@@ -727,19 +687,19 @@ export function ProfileScreen({
 
       {onOpenLegal && (
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-semibold text-[var(--rk-muted)] pt-1">
-          <button type="button" onClick={() => onOpenLegal('privacy')} className="underline underline-offset-4 hover:text-[var(--rk-ink)]">
+          <button type="button" onClick={() => onOpenLegal('privacy')} className="min-h-[44px] inline-flex items-center underline underline-offset-4 hover:text-[var(--rk-ink)]">
             Privacy Policy
           </button>
           <span aria-hidden="true">·</span>
-          <button type="button" onClick={() => onOpenLegal('terms')} className="underline underline-offset-4 hover:text-[var(--rk-ink)]">
+          <button type="button" onClick={() => onOpenLegal('terms')} className="min-h-[44px] inline-flex items-center underline underline-offset-4 hover:text-[var(--rk-ink)]">
             Terms of Service
           </button>
           <span aria-hidden="true">·</span>
-          <button type="button" onClick={() => onOpenLegal('refund')} className="underline underline-offset-4 hover:text-[var(--rk-ink)]">
+          <button type="button" onClick={() => onOpenLegal('refund')} className="min-h-[44px] inline-flex items-center underline underline-offset-4 hover:text-[var(--rk-ink)]">
             Refund Policy
           </button>
           <span aria-hidden="true">·</span>
-          <a href="mailto:supportrankvolt@gmail.com" className="underline underline-offset-4 hover:text-[var(--rk-ink)]">
+          <a href="mailto:supportrankvolt@gmail.com" className="min-h-[44px] inline-flex items-center underline underline-offset-4 hover:text-[var(--rk-ink)]">
             Support Email
           </a>
         </div>

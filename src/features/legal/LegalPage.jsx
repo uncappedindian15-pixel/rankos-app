@@ -5,6 +5,7 @@ import { LEGAL_CONFIG, LEGAL_DOC_IDS, LEGAL_DOCS, LEGAL_PATHS, getLegalDoc } fro
 import { PublicFooterLinks } from './PublicPages.jsx';
 import { RankVoltLogo } from '../../ultra/motion.jsx';
 import { playTick } from '../../shared/sound.js';
+import { Card, Chip } from '../../design-system/index.jsx';
 
 /**
  * Readable legal document body — shared by the public /privacy-policy,
@@ -102,7 +103,7 @@ export function LegalPage({ initialDoc = 'privacy', isDark = false, onBackHome }
           </button>
           <span className="flex items-center gap-2 min-w-0">
             <span className="w-8 h-8 rounded-[9px] flex items-center justify-center border overflow-hidden shrink-0"
-              style={{ background: 'linear-gradient(145deg, #16233F 0%, #07090F 100%)', borderColor: 'rgba(230,190,115,0.42)' }}>
+              style={{ background: 'linear-gradient(145deg, #16233F 0%, #090E1A 100%)', borderColor: 'rgba(245,158,11,0.42)' }}>
               <RankVoltLogo size={30} alt="RankVolt" />
             </span>
             <span className="font-display text-sm font-extrabold tracking-[0.14em] text-[var(--rk-ink)] truncate">RANKVOLT</span>
@@ -112,9 +113,7 @@ export function LegalPage({ initialDoc = 'privacy', isDark = false, onBackHome }
 
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6 pb-16">
         <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="space-y-3">
-          <span className="rk-pill-gold inline-flex items-center gap-1.5 px-3 py-1 rounded-full rk-kicker">
-            <ShieldCheck size={12} /> Legal · RankVolt
-          </span>
+          <Chip tone="warning" icon={ShieldCheck}>Legal · RankVolt</Chip>
           <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--rk-ink)] leading-[1.08]">
             {doc.title}
           </h1>
@@ -141,11 +140,11 @@ export function LegalPage({ initialDoc = 'privacy', isDark = false, onBackHome }
           })}
         </div>
 
-        <article className="rk-surface p-5 sm:p-8" aria-label={doc.title}>
+        <Card as="article" className="!p-5 sm:!p-8" aria-label={doc.title}>
           <LegalDocContent docId={docId} />
-        </article>
+        </Card>
 
-        <div className="rk-surface p-5 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+        <Card className="!p-5 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
           <div className="min-w-0">
             <p className="text-base font-extrabold text-[var(--rk-ink)]">Questions? We are here to help.</p>
             <p className="text-sm text-[var(--rk-muted)] mt-0.5">Write from your registered email — we reply within 15 working days.</p>
@@ -156,7 +155,7 @@ export function LegalPage({ initialDoc = 'privacy', isDark = false, onBackHome }
           >
             <Mail size={15} /> Email RankVolt
           </a>
-        </div>
+        </Card>
 
         <footer className="pt-2">
           <PublicFooterLinks />

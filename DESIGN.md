@@ -37,22 +37,23 @@ screen cannot inherit the wrong palette from `<html>`.
 
 | Token | Role | Light (default) | Dark (opt-in) |
 |---|---|---|---|
-| `--rk-bg-0` | **Canvas** (page base) | `#F4F6FA` | `#040508` |
-| `--rk-bg-1` | Canvas tint / wells | `#EAEEF6` | `#080A10` |
-| `--rk-surface-1` | **Surface** (cards, sheets) | `#FFFFFF` | `#0B0E15` |
-| `--rk-surface-2` | Elevated / inset surface | `#F0F3F9` | `#121722` |
-| `--rk-surface-3` | Strongest surface / hover well | `#E3E8F2` | `#1A2130` |
-| `--rk-border` | Subtle 1px border | `rgba(11,18,33,0.09)` | `rgba(230,190,115,0.13)` |
-| `--rk-border-strong` | 1px emphasis border | `rgba(11,18,33,0.17)` | `rgba(230,190,115,0.28)` |
-| `--rk-ink` | **Primary text** (Deep Navy in light) | `#0B1221` | `#F5F3EE` |
-| `--rk-muted` | Secondary copy | `#5A657A` | `#9198A8` |
-| `--rk-action` | Solid primary / active fill | `#A6792A` (rich gold) | `#E6BE73` (champagne gold) |
-| `--rk-action-hover` | Primary hover fill | `#D6A84E` | `#F3D28F` |
-| `--rk-action-text` | Text on primary/action fill | `#06070B` | `#06070B` |
-| `--rk-gold` | Gold CTA / focal accent | `#A6792A` | `#E6BE73` |
-| `--rk-gold-bright` | Gold hover / bright accent | `#D6A84E` | `#FAEAAC` |
-| `--rk-gold-ink` | Small gold text on a light tint | `#7A5612` | `#F8E2A8` |
-| `--rk-gold-cta-ink` | Text on a gold CTA fill | `#06070B` | `#06070B` |
+| `--rk-bg-0` | **Canvas** (page base) | `#F4F6FA` | `#090E1A` |
+| `--rk-bg-1` | Canvas tint / wells | `#EAEEF6` | `#0D1526` |
+| `--rk-surface-1` | **Surface** (cards, sheets) | `#FFFFFF` | `#111827` |
+| `--rk-surface-2` | Elevated / inset surface | `#F0F3F9` | `#1B2438` |
+| `--rk-surface-3` | Strongest surface / hover well | `#E3E8F2` | `#24304A` |
+| `--rk-border` | Subtle 1px border | `rgba(11,18,33,0.09)` | `rgba(255,255,255,0.08)` |
+| `--rk-border-strong` | 1px emphasis border | `rgba(11,18,33,0.17)` | `rgba(255,255,255,0.16)` |
+| `--rk-ink` | **Primary text** (Deep Navy in light) | `#0B1221` | `#F8FAFC` |
+| `--rk-muted` | Secondary copy | `#5A657A` | `#94A3B8` |
+| `--rk-faint` | Tertiary / meta copy only | `#64748B` | `#64748B` |
+| `--rk-action` | Solid primary / active fill | `#A6792A` (rich gold) | `#F59E0B` (amber gold) |
+| `--rk-action-hover` | Primary hover fill | `#D6A84E` | `#FBBF24` |
+| `--rk-action-text` | Text on primary/action fill | `#06070B` | `#090E1A` |
+| `--rk-gold` | Gold CTA / focal accent | `#A6792A` | `#F59E0B` |
+| `--rk-gold-bright` | Gold hover / bright accent | `#D6A84E` | `#FBBF24` |
+| `--rk-gold-ink` | Small gold text on a light tint | `#7A5612` | `#FBBF24` |
+| `--rk-gold-cta-ink` | Text on a gold CTA fill | `#06070B` | `#090E1A` |
 | `--rk-gold-soft` | Gold tint fill (badges) | `#FBF4E2` | `rgba(230,190,115,0.13)` |
 | `--rk-gold-border` | Gold hairline | `rgba(167,121,42,0.38)` | `rgba(230,190,115,0.34)` |
 | `--rk-success` / `--rk-danger` | Semantic feedback | (per `index.css`) | (per `index.css`) |
@@ -81,11 +82,11 @@ requires 4.5:1; the values below are the measured ratios):
 
 | Pair | Light | Dark |
 |---|---:|---:|
-| Primary ink / canvas | 17.29:1 | 18.38:1 |
-| Muted text / canvas | 5.43:1 | 7.05:1 |
-| Muted text / surface | 5.87:1 | 6.67:1 |
-| Action text / action fill | 5.17:1 | 11.48:1 |
-| Action text / hover fill | 9.18:1 | 13.83:1 |
+| Primary ink / canvas | 17.29:1 | 18.42:1 |
+| Muted text / canvas | 5.43:1 | 7.52:1 |
+| Muted text / surface | 5.87:1 | 6.92:1 |
+| Action text / action fill | 5.17:1 | 8.98:1 |
+| Action text / hover fill | 9.18:1 | 11.55:1 |
 | Gold-ink / gold-soft | 6.04:1 | — |
 
 The official Google button keeps Google's own brand colors. Surrounding auth and
@@ -255,7 +256,7 @@ correct by construction. `Card`, `Button`, `Chip`, and `SegmentedControl` in
   visitor never starts with a dark or white flash.
 - `public/preboot.js` reads the saved `rankvolt_prod_state_v1` state (with legacy
   fallbacks) before React mounts. It applies `data-theme`, `color-scheme`, the
-  legacy preboot class, and `theme-color`: light `#F4F6FA`, dark `#040508`.
+  legacy preboot class, and `theme-color`: light `#F4F6FA`, dark `#090E1A`.
   Missing/corrupt storage safely falls back to Light.
 - `App.jsx` keeps `<html>`, the React root, and the meta theme-color synchronized
   after every theme toggle. Saved Dark remains Dark; only a missing or invalid

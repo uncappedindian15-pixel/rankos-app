@@ -485,7 +485,7 @@ export function LoginScreen({
             {VALUE_ITEMS.map((item) => {
               const FeatureIcon = item.icon;
               return (
-                <li key={item.label} className="flex h-full items-start gap-3 rounded-[var(--rk-r-md)] border border-[var(--rk-border)] bg-[var(--rk-surface-1)] p-4">
+                <Card as="li" className="flex h-full items-start gap-3">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--rk-r-sm)] bg-[var(--rk-surface-2)]">
                     <FeatureIcon size={16} strokeWidth={1.8} className="text-[var(--rk-ink)]" aria-hidden="true" />
                   </span>
@@ -495,7 +495,7 @@ export function LoginScreen({
                     </p>
                     <p className="mt-1 text-[12px] leading-relaxed text-[var(--rk-muted)]">{item.description}</p>
                   </div>
-                </li>
+                </Card>
               );
             })}
           </ul>

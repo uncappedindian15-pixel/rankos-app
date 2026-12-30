@@ -4,6 +4,7 @@ import { CheckCircle2, ArrowRight, Sparkles, Compass, Download } from 'lucide-re
 import { EXAMS, SYLLABUS_SUMMARY } from '../../core/exams.js';
 import { ULTRA_SPRINGS, BENTO_CONTAINER, BENTO_ITEM, UltraRankEmblem } from '../../ultra/motion.jsx';
 import { playTick, playChime } from '../../shared/sound.js';
+import { Chip } from '../../design-system/index.jsx';
 
 export function ExamPicker({
   user,
@@ -86,10 +87,10 @@ export function ExamPicker({
                   active
                     ? {
                         background: isDark
-                          ? 'linear-gradient(145deg, rgba(230,190,115,0.16) 0%, rgba(11,14,22,0.96) 100%)'
+                          ? 'linear-gradient(145deg, rgba(245,158,11,0.16) 0%, rgba(9,14,26,0.96) 100%)'
                           : 'linear-gradient(145deg, #0B1221 0%, #182952 100%)',
-                        borderColor: isDark ? '#E6BE73' : '#2557F5',
-                        color: '#FAF8F4',
+                        borderColor: 'var(--rk-accent)',
+                        color: '#F8FAFC',
                         boxShadow: 'var(--rk-elev-2)',
                       }
                     : {
@@ -103,7 +104,7 @@ export function ExamPicker({
                   <div className="min-w-0">
                     <span
                       className="inline-flex items-center gap-1 rk-micro uppercase"
-                      style={{ color: active ? '#E6BE73' : 'var(--rk-accent)' }}
+                      style={{ color: active ? '#F59E0B' : 'var(--rk-accent)' }}
                     >
                       <Compass size={11} />
                       <span>{exam.category || 'Officer Exam'}</span>
@@ -111,11 +112,9 @@ export function ExamPicker({
                     <h2 className="font-display text-lg font-extrabold mt-0.5 leading-snug">{exam.name}</h2>
                   </div>
                   {active ? (
-                    <CheckCircle2 size={20} className="text-[#E6BE73] shrink-0" />
+                    <CheckCircle2 size={20} className="text-[#F59E0B] shrink-0" />
                   ) : (
-                    <span className="pill-mint rk-micro font-mono-num uppercase px-2 py-0.5 rounded-full shrink-0">
-                      LIVE
-                    </span>
+                    <Chip tone="success" className="shrink-0 font-mono-num">LIVE</Chip>
                   )}
                 </div>
 
@@ -124,7 +123,7 @@ export function ExamPicker({
                 </p>
 
                 {exam.tagline && (
-                  <p className={`text-xs font-bold ${active ? 'text-[#FAEAAC]' : 'text-[var(--rk-accent)]'}`}>
+                  <p className={`text-xs font-bold ${active ? 'text-[#FBBF24]' : 'text-[var(--rk-accent)]'}`}>
                     {exam.tagline}
                   </p>
                 )}
