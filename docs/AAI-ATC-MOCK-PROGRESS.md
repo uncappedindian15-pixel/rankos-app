@@ -36,8 +36,8 @@ carries the label `Mock — <chapter> set N` with no source, and is uploaded unp
 | 18 | AAI ATC Physics — Laws of Motion Mock Set 2 of 4 | aai-je-atc-mock-laws-of-motion-s2 | 20 | Mock Physics Laws of Motion set 2 (not a PYQ) | draft |
 | 19 | AAI ATC Physics — Laws of Motion Mock Set 3 of 4 | aai-je-atc-mock-laws-of-motion-s3 | 20 | Mock Physics Laws of Motion set 3 (not a PYQ) | draft |
 | 20 | AAI ATC Physics — Laws of Motion Mock Set 4 of 4 | aai-je-atc-mock-laws-of-motion-s4 | 20 | Mock Physics Laws of Motion set 4 (not a PYQ) | draft |
-| 21 | AAI ATC Physics — Atoms Mock Set 1 of 4 | aai-je-atc-mock-atoms-s1 | 20 | Mock Physics Atoms set 1 (not a PYQ) | - |
-| 22 | AAI ATC Physics — Atoms Mock Set 2 of 4 | aai-je-atc-mock-atoms-s2 | 20 | Mock Physics Atoms set 2 (not a PYQ) | - |
+| 21 | AAI ATC Physics — Atoms Mock Set 1 of 4 | aai-je-atc-mock-atoms-s1 | 20 | Mock Physics Atoms set 1 (not a PYQ) | draft |
+| 22 | AAI ATC Physics — Atoms Mock Set 2 of 4 | aai-je-atc-mock-atoms-s2 | 20 | Mock Physics Atoms set 2 (not a PYQ) | draft |
 | 23 | AAI ATC Physics — Atoms Mock Set 3 of 4 | aai-je-atc-mock-atoms-s3 | 20 | Mock Physics Atoms set 3 (not a PYQ) | - |
 | 24 | AAI ATC Physics — Atoms Mock Set 4 of 4 | aai-je-atc-mock-atoms-s4 | 20 | Mock Physics Atoms set 4 (not a PYQ) | - |
 | 25 | AAI ATC Physics — Alternating Current Mock Set 1 of 4 | aai-je-atc-mock-alternating-current-s1 | 20 | Mock Physics Alternating Current set 1 (not a PYQ) | - |
