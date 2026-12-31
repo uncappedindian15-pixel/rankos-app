@@ -48,10 +48,10 @@ carries the label `Mock — <chapter> set N` with no source, and is uploaded unp
 | 30 | AAI ATC Physics — Semiconductor Electronics Mock Set 2 of 4 | aai-je-atc-mock-semiconductor-electronics-s2 | 20 | Mock Physics Semiconductor Electronics set 2 (not a PYQ) | draft |
 | 31 | AAI ATC Physics — Semiconductor Electronics Mock Set 3 of 4 | aai-je-atc-mock-semiconductor-electronics-s3 | 20 | Mock Physics Semiconductor Electronics set 3 (not a PYQ) | draft |
 | 32 | AAI ATC Physics — Semiconductor Electronics Mock Set 4 of 4 | aai-je-atc-mock-semiconductor-electronics-s4 | 20 | Mock Physics Semiconductor Electronics set 4 (not a PYQ) | draft |
-| 33 | AAI ATC Physics — Nuclei Mock Set 1 of 4 | aai-je-atc-mock-nuclei-s1 | 20 | Mock Physics Nuclei set 1 (not a PYQ) | - |
-| 34 | AAI ATC Physics — Nuclei Mock Set 2 of 4 | aai-je-atc-mock-nuclei-s2 | 20 | Mock Physics Nuclei set 2 (not a PYQ) | - |
-| 35 | AAI ATC Physics — Nuclei Mock Set 3 of 4 | aai-je-atc-mock-nuclei-s3 | 20 | Mock Physics Nuclei set 3 (not a PYQ) | - |
-| 36 | AAI ATC Physics — Nuclei Mock Set 4 of 4 | aai-je-atc-mock-nuclei-s4 | 20 | Mock Physics Nuclei set 4 (not a PYQ) | - |
+| 33 | AAI ATC Physics — Nuclei Mock Set 1 of 4 | aai-je-atc-mock-nuclei-s1 | 20 | Mock Physics Nuclei set 1 (not a PYQ) | draft |
+| 34 | AAI ATC Physics — Nuclei Mock Set 2 of 4 | aai-je-atc-mock-nuclei-s2 | 20 | Mock Physics Nuclei set 2 (not a PYQ) | draft |
+| 35 | AAI ATC Physics — Nuclei Mock Set 3 of 4 | aai-je-atc-mock-nuclei-s3 | 20 | Mock Physics Nuclei set 3 (not a PYQ) | draft |
+| 36 | AAI ATC Physics — Nuclei Mock Set 4 of 4 | aai-je-atc-mock-nuclei-s4 | 20 | Mock Physics Nuclei set 4 (not a PYQ) | draft |
 | 37 | AAI ATC Physics — Work Energy and Power Mock Set 1 of 4 | aai-je-atc-mock-work-energy-and-power-s1 | 20 | Mock Physics Work Energy and Power set 1 (not a PYQ) | - |
 | 38 | AAI ATC Physics — Work Energy and Power Mock Set 2 of 4 | aai-je-atc-mock-work-energy-and-power-s2 | 20 | Mock Physics Work Energy and Power set 2 (not a PYQ) | - |
 | 39 | AAI ATC Physics — Work Energy and Power Mock Set 3 of 4 | aai-je-atc-mock-work-energy-and-power-s3 | 20 | Mock Physics Work Energy and Power set 3 (not a PYQ) | - |
