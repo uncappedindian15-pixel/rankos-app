@@ -22,8 +22,8 @@ carries the label `Mock — <chapter> set N` with no source, and is uploaded unp
 | 4 | AAI ATC Physics — Current Electricity Mock Set 4 of 4 | aai-je-atc-mock-current-electricity-s4 | 20 | Mock Physics Current Electricity set 4 (not a PYQ) | draft |
 | 5 | AAI ATC Physics — Electromagnetic Waves Mock Set 1 of 4 | aai-je-atc-mock-electromagnetic-waves-s1 | 20 | Mock Physics Electromagnetic Waves set 1 (not a PYQ) | draft |
 | 6 | AAI ATC Physics — Electromagnetic Waves Mock Set 2 of 4 | aai-je-atc-mock-electromagnetic-waves-s2 | 20 | Mock Physics Electromagnetic Waves set 2 (not a PYQ) | draft |
-| 7 | AAI ATC Physics — Electromagnetic Waves Mock Set 3 of 4 | aai-je-atc-mock-electromagnetic-waves-s3 | 20 | Mock Physics Electromagnetic Waves set 3 (not a PYQ) | - |
-| 8 | AAI ATC Physics — Electromagnetic Waves Mock Set 4 of 4 | aai-je-atc-mock-electromagnetic-waves-s4 | 20 | Mock Physics Electromagnetic Waves set 4 (not a PYQ) | - |
+| 7 | AAI ATC Physics — Electromagnetic Waves Mock Set 3 of 4 | aai-je-atc-mock-electromagnetic-waves-s3 | 20 | Mock Physics Electromagnetic Waves set 3 (not a PYQ) | draft |
+| 8 | AAI ATC Physics — Electromagnetic Waves Mock Set 4 of 4 | aai-je-atc-mock-electromagnetic-waves-s4 | 20 | Mock Physics Electromagnetic Waves set 4 (not a PYQ) | draft |
 | 9 | AAI ATC Physics — Ray Optics Optical Instruments Mock Set 1 of 4 | aai-je-atc-mock-ray-optics-optical-instruments-s1 | 20 | Mock Physics Ray Optics Optical Instruments set 1 (not a PYQ) | - |
 | 10 | AAI ATC Physics — Ray Optics Optical Instruments Mock Set 2 of 4 | aai-je-atc-mock-ray-optics-optical-instruments-s2 | 20 | Mock Physics Ray Optics Optical Instruments set 2 (not a PYQ) | - |
 | 11 | AAI ATC Physics — Ray Optics Optical Instruments Mock Set 3 of 4 | aai-je-atc-mock-ray-optics-optical-instruments-s3 | 20 | Mock Physics Ray Optics Optical Instruments set 3 (not a PYQ) | - |
