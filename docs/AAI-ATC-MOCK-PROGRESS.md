@@ -58,8 +58,8 @@ carries the label `Mock — <chapter> set N` with no source, and is uploaded unp
 | 40 | AAI ATC Physics — Work Energy and Power Mock Set 4 of 4 | aai-je-atc-mock-work-energy-and-power-s4 | 20 | Mock Physics Work Energy and Power set 4 (not a PYQ) | draft |
 | 41 | AAI ATC Physics — Moving Charges and Magnetism Mock Set 1 of 4 | aai-je-atc-mock-moving-charges-and-magnetism-s1 | 20 | Mock Physics Moving Charges and Magnetism set 1 (not a PYQ) | draft |
 | 42 | AAI ATC Physics — Moving Charges and Magnetism Mock Set 2 of 4 | aai-je-atc-mock-moving-charges-and-magnetism-s2 | 20 | Mock Physics Moving Charges and Magnetism set 2 (not a PYQ) | draft |
-| 43 | AAI ATC Physics — Moving Charges and Magnetism Mock Set 3 of 4 | aai-je-atc-mock-moving-charges-and-magnetism-s3 | 20 | Mock Physics Moving Charges and Magnetism set 3 (not a PYQ) | - |
-| 44 | AAI ATC Physics — Moving Charges and Magnetism Mock Set 4 of 4 | aai-je-atc-mock-moving-charges-and-magnetism-s4 | 20 | Mock Physics Moving Charges and Magnetism set 4 (not a PYQ) | - |
+| 43 | AAI ATC Physics — Moving Charges and Magnetism Mock Set 3 of 4 | aai-je-atc-mock-moving-charges-and-magnetism-s3 | 20 | Mock Physics Moving Charges and Magnetism set 3 (not a PYQ) | draft |
+| 44 | AAI ATC Physics — Moving Charges and Magnetism Mock Set 4 of 4 | aai-je-atc-mock-moving-charges-and-magnetism-s4 | 20 | Mock Physics Moving Charges and Magnetism set 4 (not a PYQ) | draft |
 | 45 | AAI ATC Physics — Electromagnetic Induction Mock Set 1 of 4 | aai-je-atc-mock-electromagnetic-induction-s1 | 20 | Mock Physics Electromagnetic Induction set 1 (not a PYQ) | - |
 | 46 | AAI ATC Physics — Electromagnetic Induction Mock Set 2 of 4 | aai-je-atc-mock-electromagnetic-induction-s2 | 20 | Mock Physics Electromagnetic Induction set 2 (not a PYQ) | - |
 | 47 | AAI ATC Physics — Electromagnetic Induction Mock Set 3 of 4 | aai-je-atc-mock-electromagnetic-induction-s3 | 20 | Mock Physics Electromagnetic Induction set 3 (not a PYQ) | - |
