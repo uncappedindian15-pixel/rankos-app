@@ -14,7 +14,7 @@ allq AS (
     jsonb_array_elements(p.questions_json) WITH ORDINALITY AS x(q, ord)
   WHERE t.exam_id = 'aai-je-atc'),
 s AS (
-  SELECT m.slug, m.sec, m.name AS section, a.ord::int AS ord, a.q,
+  SELECT m.slug, m.sec, m.name AS section, a.ord::int AS ord, a.q, m.cnt,
     (a.q->>'correct_index')::int AS ci
   FROM allq a JOIN meta m ON m.slug = a.slug AND a.ord > m.before AND a.ord <= m.before + m.cnt),
 bad AS (

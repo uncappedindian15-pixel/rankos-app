@@ -12,7 +12,7 @@ import { mockProducts } from './aatc/mock-lib.mjs';
 const rawArgs = process.argv.slice(2);
 const onlyIdx = rawArgs.indexOf('--section');
 const onlySection = onlyIdx === -1 ? null : rawArgs[onlyIdx + 1];
-const [file, slug] = rawArgs.filter((a, i) => a !== '--section' && i !== onlyIdx + 1);
+const [file, slug] = rawArgs.filter((a, i) => a !== '--section' && (onlyIdx === -1 || i !== onlyIdx + 1));
 if (!file || !slug) {
   process.stderr.write('usage: node content-engine/check-pyq.mjs /tmp/aatc/<slug>.json <product-slug> [--section <id>]\n');
   process.exit(2);
