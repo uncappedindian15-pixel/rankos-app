@@ -16,42 +16,42 @@ carries the label `Mock — <chapter> set N` with no source, and is uploaded unp
 
 | # | Product | slug | Q | label | status |
 |---|---|---|---|---|---|
-| 1 | AAI ATC Physics — Current Electricity Mock Set 1 of 4 | aai-je-atc-mock-current-electricity-s1 | 20 | Mock Physics Current Electricity set 1 (not a PYQ) | draft |
-| 2 | AAI ATC Physics — Current Electricity Mock Set 2 of 4 | aai-je-atc-mock-current-electricity-s2 | 20 | Mock Physics Current Electricity set 2 (not a PYQ) | draft |
-| 3 | AAI ATC Physics — Current Electricity Mock Set 3 of 4 | aai-je-atc-mock-current-electricity-s3 | 20 | Mock Physics Current Electricity set 3 (not a PYQ) | draft |
-| 4 | AAI ATC Physics — Current Electricity Mock Set 4 of 4 | aai-je-atc-mock-current-electricity-s4 | 20 | Mock Physics Current Electricity set 4 (not a PYQ) | draft |
-| 5 | AAI ATC Physics — Electromagnetic Waves Mock Set 1 of 4 | aai-je-atc-mock-electromagnetic-waves-s1 | 20 | Mock Physics Electromagnetic Waves set 1 (not a PYQ) | draft |
-| 6 | AAI ATC Physics — Electromagnetic Waves Mock Set 2 of 4 | aai-je-atc-mock-electromagnetic-waves-s2 | 20 | Mock Physics Electromagnetic Waves set 2 (not a PYQ) | draft |
-| 7 | AAI ATC Physics — Electromagnetic Waves Mock Set 3 of 4 | aai-je-atc-mock-electromagnetic-waves-s3 | 20 | Mock Physics Electromagnetic Waves set 3 (not a PYQ) | draft |
-| 8 | AAI ATC Physics — Electromagnetic Waves Mock Set 4 of 4 | aai-je-atc-mock-electromagnetic-waves-s4 | 20 | Mock Physics Electromagnetic Waves set 4 (not a PYQ) | draft |
-| 9 | AAI ATC Physics — Ray Optics Optical Instruments Mock Set 1 of 4 | aai-je-atc-mock-ray-optics-optical-instruments-s1 | 20 | Mock Physics Ray Optics Optical Instruments set 1 (not a PYQ) | draft |
-| 10 | AAI ATC Physics — Ray Optics Optical Instruments Mock Set 2 of 4 | aai-je-atc-mock-ray-optics-optical-instruments-s2 | 20 | Mock Physics Ray Optics Optical Instruments set 2 (not a PYQ) | draft |
-| 11 | AAI ATC Physics — Ray Optics Optical Instruments Mock Set 3 of 4 | aai-je-atc-mock-ray-optics-optical-instruments-s3 | 20 | Mock Physics Ray Optics Optical Instruments set 3 (not a PYQ) | draft |
-| 12 | AAI ATC Physics — Ray Optics Optical Instruments Mock Set 4 of 4 | aai-je-atc-mock-ray-optics-optical-instruments-s4 | 20 | Mock Physics Ray Optics Optical Instruments set 4 (not a PYQ) | draft |
-| 13 | AAI ATC Physics — Electric Charges and Fields Mock Set 1 of 4 | aai-je-atc-mock-electric-charges-and-fields-s1 | 20 | Mock Physics Electric Charges and Fields set 1 (not a PYQ) | draft |
-| 14 | AAI ATC Physics — Electric Charges and Fields Mock Set 2 of 4 | aai-je-atc-mock-electric-charges-and-fields-s2 | 20 | Mock Physics Electric Charges and Fields set 2 (not a PYQ) | draft |
-| 15 | AAI ATC Physics — Electric Charges and Fields Mock Set 3 of 4 | aai-je-atc-mock-electric-charges-and-fields-s3 | 20 | Mock Physics Electric Charges and Fields set 3 (not a PYQ) | draft |
-| 16 | AAI ATC Physics — Electric Charges and Fields Mock Set 4 of 4 | aai-je-atc-mock-electric-charges-and-fields-s4 | 20 | Mock Physics Electric Charges and Fields set 4 (not a PYQ) | draft |
-| 17 | AAI ATC Physics — Laws of Motion Mock Set 1 of 4 | aai-je-atc-mock-laws-of-motion-s1 | 20 | Mock Physics Laws of Motion set 1 (not a PYQ) | draft |
-| 18 | AAI ATC Physics — Laws of Motion Mock Set 2 of 4 | aai-je-atc-mock-laws-of-motion-s2 | 20 | Mock Physics Laws of Motion set 2 (not a PYQ) | draft |
-| 19 | AAI ATC Physics — Laws of Motion Mock Set 3 of 4 | aai-je-atc-mock-laws-of-motion-s3 | 20 | Mock Physics Laws of Motion set 3 (not a PYQ) | draft |
-| 20 | AAI ATC Physics — Laws of Motion Mock Set 4 of 4 | aai-je-atc-mock-laws-of-motion-s4 | 20 | Mock Physics Laws of Motion set 4 (not a PYQ) | draft |
-| 21 | AAI ATC Physics — Atoms Mock Set 1 of 4 | aai-je-atc-mock-atoms-s1 | 20 | Mock Physics Atoms set 1 (not a PYQ) | draft |
-| 22 | AAI ATC Physics — Atoms Mock Set 2 of 4 | aai-je-atc-mock-atoms-s2 | 20 | Mock Physics Atoms set 2 (not a PYQ) | draft |
-| 23 | AAI ATC Physics — Atoms Mock Set 3 of 4 | aai-je-atc-mock-atoms-s3 | 20 | Mock Physics Atoms set 3 (not a PYQ) | draft |
-| 24 | AAI ATC Physics — Atoms Mock Set 4 of 4 | aai-je-atc-mock-atoms-s4 | 20 | Mock Physics Atoms set 4 (not a PYQ) | draft |
-| 25 | AAI ATC Physics — Alternating Current Mock Set 1 of 4 | aai-je-atc-mock-alternating-current-s1 | 20 | Mock Physics Alternating Current set 1 (not a PYQ) | draft |
-| 26 | AAI ATC Physics — Alternating Current Mock Set 2 of 4 | aai-je-atc-mock-alternating-current-s2 | 20 | Mock Physics Alternating Current set 2 (not a PYQ) | draft |
-| 27 | AAI ATC Physics — Alternating Current Mock Set 3 of 4 | aai-je-atc-mock-alternating-current-s3 | 20 | Mock Physics Alternating Current set 3 (not a PYQ) | draft |
-| 28 | AAI ATC Physics — Alternating Current Mock Set 4 of 4 | aai-je-atc-mock-alternating-current-s4 | 20 | Mock Physics Alternating Current set 4 (not a PYQ) | draft |
-| 29 | AAI ATC Physics — Semiconductor Electronics Mock Set 1 of 4 | aai-je-atc-mock-semiconductor-electronics-s1 | 20 | Mock Physics Semiconductor Electronics set 1 (not a PYQ) | draft |
-| 30 | AAI ATC Physics — Semiconductor Electronics Mock Set 2 of 4 | aai-je-atc-mock-semiconductor-electronics-s2 | 20 | Mock Physics Semiconductor Electronics set 2 (not a PYQ) | draft |
-| 31 | AAI ATC Physics — Semiconductor Electronics Mock Set 3 of 4 | aai-je-atc-mock-semiconductor-electronics-s3 | 20 | Mock Physics Semiconductor Electronics set 3 (not a PYQ) | draft |
-| 32 | AAI ATC Physics — Semiconductor Electronics Mock Set 4 of 4 | aai-je-atc-mock-semiconductor-electronics-s4 | 20 | Mock Physics Semiconductor Electronics set 4 (not a PYQ) | draft |
-| 33 | AAI ATC Physics — Nuclei Mock Set 1 of 4 | aai-je-atc-mock-nuclei-s1 | 20 | Mock Physics Nuclei set 1 (not a PYQ) | draft |
-| 34 | AAI ATC Physics — Nuclei Mock Set 2 of 4 | aai-je-atc-mock-nuclei-s2 | 20 | Mock Physics Nuclei set 2 (not a PYQ) | draft |
-| 35 | AAI ATC Physics — Nuclei Mock Set 3 of 4 | aai-je-atc-mock-nuclei-s3 | 20 | Mock Physics Nuclei set 3 (not a PYQ) | draft |
-| 36 | AAI ATC Physics — Nuclei Mock Set 4 of 4 | aai-je-atc-mock-nuclei-s4 | 20 | Mock Physics Nuclei set 4 (not a PYQ) | draft |
+| 1 | AAI ATC Physics — Current Electricity Mock Set 1 of 4 | aai-je-atc-mock-current-electricity-s1 | 20 | Mock Physics Current Electricity set 1 (not a PYQ) | live |
+| 2 | AAI ATC Physics — Current Electricity Mock Set 2 of 4 | aai-je-atc-mock-current-electricity-s2 | 20 | Mock Physics Current Electricity set 2 (not a PYQ) | live |
+| 3 | AAI ATC Physics — Current Electricity Mock Set 3 of 4 | aai-je-atc-mock-current-electricity-s3 | 20 | Mock Physics Current Electricity set 3 (not a PYQ) | live |
+| 4 | AAI ATC Physics — Current Electricity Mock Set 4 of 4 | aai-je-atc-mock-current-electricity-s4 | 20 | Mock Physics Current Electricity set 4 (not a PYQ) | live |
+| 5 | AAI ATC Physics — Electromagnetic Waves Mock Set 1 of 4 | aai-je-atc-mock-electromagnetic-waves-s1 | 20 | Mock Physics Electromagnetic Waves set 1 (not a PYQ) | live |
+| 6 | AAI ATC Physics — Electromagnetic Waves Mock Set 2 of 4 | aai-je-atc-mock-electromagnetic-waves-s2 | 20 | Mock Physics Electromagnetic Waves set 2 (not a PYQ) | live |
+| 7 | AAI ATC Physics — Electromagnetic Waves Mock Set 3 of 4 | aai-je-atc-mock-electromagnetic-waves-s3 | 20 | Mock Physics Electromagnetic Waves set 3 (not a PYQ) | live |
+| 8 | AAI ATC Physics — Electromagnetic Waves Mock Set 4 of 4 | aai-je-atc-mock-electromagnetic-waves-s4 | 20 | Mock Physics Electromagnetic Waves set 4 (not a PYQ) | live |
+| 9 | AAI ATC Physics — Ray Optics Optical Instruments Mock Set 1 of 4 | aai-je-atc-mock-ray-optics-optical-instruments-s1 | 20 | Mock Physics Ray Optics Optical Instruments set 1 (not a PYQ) | live |
+| 10 | AAI ATC Physics — Ray Optics Optical Instruments Mock Set 2 of 4 | aai-je-atc-mock-ray-optics-optical-instruments-s2 | 20 | Mock Physics Ray Optics Optical Instruments set 2 (not a PYQ) | live |
+| 11 | AAI ATC Physics — Ray Optics Optical Instruments Mock Set 3 of 4 | aai-je-atc-mock-ray-optics-optical-instruments-s3 | 20 | Mock Physics Ray Optics Optical Instruments set 3 (not a PYQ) | live |
+| 12 | AAI ATC Physics — Ray Optics Optical Instruments Mock Set 4 of 4 | aai-je-atc-mock-ray-optics-optical-instruments-s4 | 20 | Mock Physics Ray Optics Optical Instruments set 4 (not a PYQ) | live |
+| 13 | AAI ATC Physics — Electric Charges and Fields Mock Set 1 of 4 | aai-je-atc-mock-electric-charges-and-fields-s1 | 20 | Mock Physics Electric Charges and Fields set 1 (not a PYQ) | live |
+| 14 | AAI ATC Physics — Electric Charges and Fields Mock Set 2 of 4 | aai-je-atc-mock-electric-charges-and-fields-s2 | 20 | Mock Physics Electric Charges and Fields set 2 (not a PYQ) | live |
+| 15 | AAI ATC Physics — Electric Charges and Fields Mock Set 3 of 4 | aai-je-atc-mock-electric-charges-and-fields-s3 | 20 | Mock Physics Electric Charges and Fields set 3 (not a PYQ) | live |
+| 16 | AAI ATC Physics — Electric Charges and Fields Mock Set 4 of 4 | aai-je-atc-mock-electric-charges-and-fields-s4 | 20 | Mock Physics Electric Charges and Fields set 4 (not a PYQ) | live |
+| 17 | AAI ATC Physics — Laws of Motion Mock Set 1 of 4 | aai-je-atc-mock-laws-of-motion-s1 | 20 | Mock Physics Laws of Motion set 1 (not a PYQ) | live |
+| 18 | AAI ATC Physics — Laws of Motion Mock Set 2 of 4 | aai-je-atc-mock-laws-of-motion-s2 | 20 | Mock Physics Laws of Motion set 2 (not a PYQ) | live |
+| 19 | AAI ATC Physics — Laws of Motion Mock Set 3 of 4 | aai-je-atc-mock-laws-of-motion-s3 | 20 | Mock Physics Laws of Motion set 3 (not a PYQ) | live |
+| 20 | AAI ATC Physics — Laws of Motion Mock Set 4 of 4 | aai-je-atc-mock-laws-of-motion-s4 | 20 | Mock Physics Laws of Motion set 4 (not a PYQ) | live |
+| 21 | AAI ATC Physics — Atoms Mock Set 1 of 4 | aai-je-atc-mock-atoms-s1 | 20 | Mock Physics Atoms set 1 (not a PYQ) | live |
+| 22 | AAI ATC Physics — Atoms Mock Set 2 of 4 | aai-je-atc-mock-atoms-s2 | 20 | Mock Physics Atoms set 2 (not a PYQ) | live |
+| 23 | AAI ATC Physics — Atoms Mock Set 3 of 4 | aai-je-atc-mock-atoms-s3 | 20 | Mock Physics Atoms set 3 (not a PYQ) | live |
+| 24 | AAI ATC Physics — Atoms Mock Set 4 of 4 | aai-je-atc-mock-atoms-s4 | 20 | Mock Physics Atoms set 4 (not a PYQ) | live |
+| 25 | AAI ATC Physics — Alternating Current Mock Set 1 of 4 | aai-je-atc-mock-alternating-current-s1 | 20 | Mock Physics Alternating Current set 1 (not a PYQ) | live |
+| 26 | AAI ATC Physics — Alternating Current Mock Set 2 of 4 | aai-je-atc-mock-alternating-current-s2 | 20 | Mock Physics Alternating Current set 2 (not a PYQ) | live |
+| 27 | AAI ATC Physics — Alternating Current Mock Set 3 of 4 | aai-je-atc-mock-alternating-current-s3 | 20 | Mock Physics Alternating Current set 3 (not a PYQ) | live |
+| 28 | AAI ATC Physics — Alternating Current Mock Set 4 of 4 | aai-je-atc-mock-alternating-current-s4 | 20 | Mock Physics Alternating Current set 4 (not a PYQ) | live |
+| 29 | AAI ATC Physics — Semiconductor Electronics Mock Set 1 of 4 | aai-je-atc-mock-semiconductor-electronics-s1 | 20 | Mock Physics Semiconductor Electronics set 1 (not a PYQ) | live |
+| 30 | AAI ATC Physics — Semiconductor Electronics Mock Set 2 of 4 | aai-je-atc-mock-semiconductor-electronics-s2 | 20 | Mock Physics Semiconductor Electronics set 2 (not a PYQ) | live |
+| 31 | AAI ATC Physics — Semiconductor Electronics Mock Set 3 of 4 | aai-je-atc-mock-semiconductor-electronics-s3 | 20 | Mock Physics Semiconductor Electronics set 3 (not a PYQ) | live |
+| 32 | AAI ATC Physics — Semiconductor Electronics Mock Set 4 of 4 | aai-je-atc-mock-semiconductor-electronics-s4 | 20 | Mock Physics Semiconductor Electronics set 4 (not a PYQ) | live |
+| 33 | AAI ATC Physics — Nuclei Mock Set 1 of 4 | aai-je-atc-mock-nuclei-s1 | 20 | Mock Physics Nuclei set 1 (not a PYQ) | live |
+| 34 | AAI ATC Physics — Nuclei Mock Set 2 of 4 | aai-je-atc-mock-nuclei-s2 | 20 | Mock Physics Nuclei set 2 (not a PYQ) | live |
+| 35 | AAI ATC Physics — Nuclei Mock Set 3 of 4 | aai-je-atc-mock-nuclei-s3 | 20 | Mock Physics Nuclei set 3 (not a PYQ) | live |
+| 36 | AAI ATC Physics — Nuclei Mock Set 4 of 4 | aai-je-atc-mock-nuclei-s4 | 20 | Mock Physics Nuclei set 4 (not a PYQ) | live |
 | 37 | AAI ATC Physics — Work Energy and Power Mock Set 1 of 4 | aai-je-atc-mock-work-energy-and-power-s1 | 20 | Mock Physics Work Energy and Power set 1 (not a PYQ) | - |
 | 38 | AAI ATC Physics — Work Energy and Power Mock Set 2 of 4 | aai-je-atc-mock-work-energy-and-power-s2 | 20 | Mock Physics Work Energy and Power set 2 (not a PYQ) | - |
 | 39 | AAI ATC Physics — Work Energy and Power Mock Set 3 of 4 | aai-je-atc-mock-work-energy-and-power-s3 | 20 | Mock Physics Work Energy and Power set 3 (not a PYQ) | - |
