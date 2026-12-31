@@ -52,26 +52,26 @@ carries the label `Mock — <chapter> set N` with no source, and is uploaded unp
 | 34 | AAI ATC Physics — Nuclei Mock Set 2 of 4 | aai-je-atc-mock-nuclei-s2 | 20 | Mock Physics Nuclei set 2 (not a PYQ) | live |
 | 35 | AAI ATC Physics — Nuclei Mock Set 3 of 4 | aai-je-atc-mock-nuclei-s3 | 20 | Mock Physics Nuclei set 3 (not a PYQ) | live |
 | 36 | AAI ATC Physics — Nuclei Mock Set 4 of 4 | aai-je-atc-mock-nuclei-s4 | 20 | Mock Physics Nuclei set 4 (not a PYQ) | live |
-| 37 | AAI ATC Physics — Work Energy and Power Mock Set 1 of 4 | aai-je-atc-mock-work-energy-and-power-s1 | 20 | Mock Physics Work Energy and Power set 1 (not a PYQ) | draft |
-| 38 | AAI ATC Physics — Work Energy and Power Mock Set 2 of 4 | aai-je-atc-mock-work-energy-and-power-s2 | 20 | Mock Physics Work Energy and Power set 2 (not a PYQ) | draft |
-| 39 | AAI ATC Physics — Work Energy and Power Mock Set 3 of 4 | aai-je-atc-mock-work-energy-and-power-s3 | 20 | Mock Physics Work Energy and Power set 3 (not a PYQ) | draft |
-| 40 | AAI ATC Physics — Work Energy and Power Mock Set 4 of 4 | aai-je-atc-mock-work-energy-and-power-s4 | 20 | Mock Physics Work Energy and Power set 4 (not a PYQ) | draft |
-| 41 | AAI ATC Physics — Moving Charges and Magnetism Mock Set 1 of 4 | aai-je-atc-mock-moving-charges-and-magnetism-s1 | 20 | Mock Physics Moving Charges and Magnetism set 1 (not a PYQ) | draft |
-| 42 | AAI ATC Physics — Moving Charges and Magnetism Mock Set 2 of 4 | aai-je-atc-mock-moving-charges-and-magnetism-s2 | 20 | Mock Physics Moving Charges and Magnetism set 2 (not a PYQ) | draft |
-| 43 | AAI ATC Physics — Moving Charges and Magnetism Mock Set 3 of 4 | aai-je-atc-mock-moving-charges-and-magnetism-s3 | 20 | Mock Physics Moving Charges and Magnetism set 3 (not a PYQ) | draft |
-| 44 | AAI ATC Physics — Moving Charges and Magnetism Mock Set 4 of 4 | aai-je-atc-mock-moving-charges-and-magnetism-s4 | 20 | Mock Physics Moving Charges and Magnetism set 4 (not a PYQ) | draft |
-| 45 | AAI ATC Physics — Electromagnetic Induction Mock Set 1 of 4 | aai-je-atc-mock-electromagnetic-induction-s1 | 20 | Mock Physics Electromagnetic Induction set 1 (not a PYQ) | draft |
-| 46 | AAI ATC Physics — Electromagnetic Induction Mock Set 2 of 4 | aai-je-atc-mock-electromagnetic-induction-s2 | 20 | Mock Physics Electromagnetic Induction set 2 (not a PYQ) | draft |
-| 47 | AAI ATC Physics — Electromagnetic Induction Mock Set 3 of 4 | aai-je-atc-mock-electromagnetic-induction-s3 | 20 | Mock Physics Electromagnetic Induction set 3 (not a PYQ) | draft |
-| 48 | AAI ATC Physics — Electromagnetic Induction Mock Set 4 of 4 | aai-je-atc-mock-electromagnetic-induction-s4 | 20 | Mock Physics Electromagnetic Induction set 4 (not a PYQ) | draft |
-| 49 | AAI ATC Physics — Motion in a Plane Mock Set 1 of 4 | aai-je-atc-mock-motion-in-a-plane-s1 | 20 | Mock Physics Motion in a Plane set 1 (not a PYQ) | draft |
-| 50 | AAI ATC Physics — Motion in a Plane Mock Set 2 of 4 | aai-je-atc-mock-motion-in-a-plane-s2 | 20 | Mock Physics Motion in a Plane set 2 (not a PYQ) | draft |
-| 51 | AAI ATC Physics — Motion in a Plane Mock Set 3 of 4 | aai-je-atc-mock-motion-in-a-plane-s3 | 20 | Mock Physics Motion in a Plane set 3 (not a PYQ) | draft |
-| 52 | AAI ATC Physics — Motion in a Plane Mock Set 4 of 4 | aai-je-atc-mock-motion-in-a-plane-s4 | 20 | Mock Physics Motion in a Plane set 4 (not a PYQ) | draft |
-| 53 | AAI ATC Physics — Units and Measurements Mock Set 1 of 4 | aai-je-atc-mock-units-and-measurements-s1 | 20 | Mock Physics Units and Measurements set 1 (not a PYQ) | draft |
-| 54 | AAI ATC Physics — Units and Measurements Mock Set 2 of 4 | aai-je-atc-mock-units-and-measurements-s2 | 20 | Mock Physics Units and Measurements set 2 (not a PYQ) | draft |
-| 55 | AAI ATC Physics — Units and Measurements Mock Set 3 of 4 | aai-je-atc-mock-units-and-measurements-s3 | 20 | Mock Physics Units and Measurements set 3 (not a PYQ) | draft |
-| 56 | AAI ATC Physics — Units and Measurements Mock Set 4 of 4 | aai-je-atc-mock-units-and-measurements-s4 | 20 | Mock Physics Units and Measurements set 4 (not a PYQ) | draft |
+| 37 | AAI ATC Physics — Work Energy and Power Mock Set 1 of 4 | aai-je-atc-mock-work-energy-and-power-s1 | 20 | Mock Physics Work Energy and Power set 1 (not a PYQ) | live |
+| 38 | AAI ATC Physics — Work Energy and Power Mock Set 2 of 4 | aai-je-atc-mock-work-energy-and-power-s2 | 20 | Mock Physics Work Energy and Power set 2 (not a PYQ) | live |
+| 39 | AAI ATC Physics — Work Energy and Power Mock Set 3 of 4 | aai-je-atc-mock-work-energy-and-power-s3 | 20 | Mock Physics Work Energy and Power set 3 (not a PYQ) | live |
+| 40 | AAI ATC Physics — Work Energy and Power Mock Set 4 of 4 | aai-je-atc-mock-work-energy-and-power-s4 | 20 | Mock Physics Work Energy and Power set 4 (not a PYQ) | live |
+| 41 | AAI ATC Physics — Moving Charges and Magnetism Mock Set 1 of 4 | aai-je-atc-mock-moving-charges-and-magnetism-s1 | 20 | Mock Physics Moving Charges and Magnetism set 1 (not a PYQ) | live |
+| 42 | AAI ATC Physics — Moving Charges and Magnetism Mock Set 2 of 4 | aai-je-atc-mock-moving-charges-and-magnetism-s2 | 20 | Mock Physics Moving Charges and Magnetism set 2 (not a PYQ) | live |
+| 43 | AAI ATC Physics — Moving Charges and Magnetism Mock Set 3 of 4 | aai-je-atc-mock-moving-charges-and-magnetism-s3 | 20 | Mock Physics Moving Charges and Magnetism set 3 (not a PYQ) | live |
+| 44 | AAI ATC Physics — Moving Charges and Magnetism Mock Set 4 of 4 | aai-je-atc-mock-moving-charges-and-magnetism-s4 | 20 | Mock Physics Moving Charges and Magnetism set 4 (not a PYQ) | live |
+| 45 | AAI ATC Physics — Electromagnetic Induction Mock Set 1 of 4 | aai-je-atc-mock-electromagnetic-induction-s1 | 20 | Mock Physics Electromagnetic Induction set 1 (not a PYQ) | live |
+| 46 | AAI ATC Physics — Electromagnetic Induction Mock Set 2 of 4 | aai-je-atc-mock-electromagnetic-induction-s2 | 20 | Mock Physics Electromagnetic Induction set 2 (not a PYQ) | live |
+| 47 | AAI ATC Physics — Electromagnetic Induction Mock Set 3 of 4 | aai-je-atc-mock-electromagnetic-induction-s3 | 20 | Mock Physics Electromagnetic Induction set 3 (not a PYQ) | live |
+| 48 | AAI ATC Physics — Electromagnetic Induction Mock Set 4 of 4 | aai-je-atc-mock-electromagnetic-induction-s4 | 20 | Mock Physics Electromagnetic Induction set 4 (not a PYQ) | live |
+| 49 | AAI ATC Physics — Motion in a Plane Mock Set 1 of 4 | aai-je-atc-mock-motion-in-a-plane-s1 | 20 | Mock Physics Motion in a Plane set 1 (not a PYQ) | live |
+| 50 | AAI ATC Physics — Motion in a Plane Mock Set 2 of 4 | aai-je-atc-mock-motion-in-a-plane-s2 | 20 | Mock Physics Motion in a Plane set 2 (not a PYQ) | live |
+| 51 | AAI ATC Physics — Motion in a Plane Mock Set 3 of 4 | aai-je-atc-mock-motion-in-a-plane-s3 | 20 | Mock Physics Motion in a Plane set 3 (not a PYQ) | live |
+| 52 | AAI ATC Physics — Motion in a Plane Mock Set 4 of 4 | aai-je-atc-mock-motion-in-a-plane-s4 | 20 | Mock Physics Motion in a Plane set 4 (not a PYQ) | live |
+| 53 | AAI ATC Physics — Units and Measurements Mock Set 1 of 4 | aai-je-atc-mock-units-and-measurements-s1 | 20 | Mock Physics Units and Measurements set 1 (not a PYQ) | live |
+| 54 | AAI ATC Physics — Units and Measurements Mock Set 2 of 4 | aai-je-atc-mock-units-and-measurements-s2 | 20 | Mock Physics Units and Measurements set 2 (not a PYQ) | live |
+| 55 | AAI ATC Physics — Units and Measurements Mock Set 3 of 4 | aai-je-atc-mock-units-and-measurements-s3 | 20 | Mock Physics Units and Measurements set 3 (not a PYQ) | live |
+| 56 | AAI ATC Physics — Units and Measurements Mock Set 4 of 4 | aai-je-atc-mock-units-and-measurements-s4 | 20 | Mock Physics Units and Measurements set 4 (not a PYQ) | live |
 | 57 | AAI ATC Physics — Electric Potential and Capacitance Mock Set 1 of 4 | aai-je-atc-mock-electric-potential-and-capacitance-s1 | 20 | Mock Physics Electric Potential and Capacitance set 1 (not a PYQ) | - |
 | 58 | AAI ATC Physics — Electric Potential and Capacitance Mock Set 2 of 4 | aai-je-atc-mock-electric-potential-and-capacitance-s2 | 20 | Mock Physics Electric Potential and Capacitance set 2 (not a PYQ) | - |
 | 59 | AAI ATC Physics — Electric Potential and Capacitance Mock Set 3 of 4 | aai-je-atc-mock-electric-potential-and-capacitance-s3 | 20 | Mock Physics Electric Potential and Capacitance set 3 (not a PYQ) | - |
