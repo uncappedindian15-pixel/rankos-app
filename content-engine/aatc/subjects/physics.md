@@ -30,6 +30,132 @@ Must-know sheet a student can revise in 20 minutes (every chapter draws from thi
 `Φ=BA cosθ`, `ε=-dΦ/dt`, `ε=Blv` · `X_L=ωL`, `X_C=1/ωC`, `Z=√(R²+(X_L-X_C)²)`, `I_rms=I₀/√2`, `P=VI cosφ` ·
 diode/rectifier/zener/transistor/gates truth tables · `C=ε₀A/d`, `U=½CV²`, `V=W/q`, `E=F/q`, `τ=pE sinθ`, `∮E·dA=q/ε₀`.
 
+## Mock chapter sets (Phase 2)
+
+Each chapter here gets **80 questions = 4 sets x 20**, new items only (no PYQ repeat), pattern-based at
+10+2 NCERT Class XI-XII level (no B.Sc. depth). Two sets (40 Q) are written per batch.
+Mock items carry the label `Mock — <chapter> set N`, never a PYQ tag, never a source. Coverage rule:
+every concept of the chapter must appear across the 80 questions of its four sets.
+
+Answer letters are printed by `node content-engine/aatc-mock.mjs <slug>` and must be copied exactly.
+The full mock prompt, concept checklists and this subject's must-know sheet live in
+`content-engine/aatc/mock-subjects/physics.md`; type rules in `content-engine/aatc/types/mock.md`.
+
+| Chapter | mock sets | tier |
+|---|---|---|
+| current electricity | 4 | A |
+| current electricity | 4 | A |
+| current electricity | 4 | A |
+| current electricity | 4 | A |
+| electromagnetic waves | 4 | A |
+| electromagnetic waves | 4 | A |
+| electromagnetic waves | 4 | A |
+| electromagnetic waves | 4 | A |
+| ray optics optical instruments | 4 | A |
+| ray optics optical instruments | 4 | A |
+| ray optics optical instruments | 4 | A |
+| ray optics optical instruments | 4 | A |
+| electric charges and fields | 4 | A |
+| electric charges and fields | 4 | A |
+| electric charges and fields | 4 | A |
+| electric charges and fields | 4 | A |
+| laws of motion | 4 | A |
+| laws of motion | 4 | A |
+| laws of motion | 4 | A |
+| laws of motion | 4 | A |
+| atoms | 4 | B |
+| atoms | 4 | B |
+| atoms | 4 | B |
+| atoms | 4 | B |
+| alternating current | 4 | B |
+| alternating current | 4 | B |
+| alternating current | 4 | B |
+| alternating current | 4 | B |
+| semiconductor electronics | 4 | B |
+| semiconductor electronics | 4 | B |
+| semiconductor electronics | 4 | B |
+| semiconductor electronics | 4 | B |
+| nuclei | 4 | B |
+| nuclei | 4 | B |
+| nuclei | 4 | B |
+| nuclei | 4 | B |
+| work energy and power | 4 | B |
+| work energy and power | 4 | B |
+| work energy and power | 4 | B |
+| work energy and power | 4 | B |
+| moving charges and magnetism | 4 | B |
+| moving charges and magnetism | 4 | B |
+| moving charges and magnetism | 4 | B |
+| moving charges and magnetism | 4 | B |
+| electromagnetic induction | 4 | B |
+| electromagnetic induction | 4 | B |
+| electromagnetic induction | 4 | B |
+| electromagnetic induction | 4 | B |
+| motion in a plane | 4 | B |
+| motion in a plane | 4 | B |
+| motion in a plane | 4 | B |
+| motion in a plane | 4 | B |
+| units and measurements | 4 | B |
+| units and measurements | 4 | B |
+| units and measurements | 4 | B |
+| units and measurements | 4 | B |
+| electric potential and capacitance | 4 | B |
+| electric potential and capacitance | 4 | B |
+| electric potential and capacitance | 4 | B |
+| electric potential and capacitance | 4 | B |
+| motion in a straight line | 4 | B |
+| motion in a straight line | 4 | B |
+| motion in a straight line | 4 | B |
+| motion in a straight line | 4 | B |
+| mechanical properties of fluids | 4 | B |
+| mechanical properties of fluids | 4 | B |
+| mechanical properties of fluids | 4 | B |
+| mechanical properties of fluids | 4 | B |
+| wave optics | 4 | C |
+| wave optics | 4 | C |
+| wave optics | 4 | C |
+| wave optics | 4 | C |
+| kinetic theory of gases | 4 | C |
+| kinetic theory of gases | 4 | C |
+| kinetic theory of gases | 4 | C |
+| kinetic theory of gases | 4 | C |
+| oscillations | 4 | C |
+| oscillations | 4 | C |
+| oscillations | 4 | C |
+| oscillations | 4 | C |
+| thermodynamics | 4 | C |
+| thermodynamics | 4 | C |
+| thermodynamics | 4 | C |
+| thermodynamics | 4 | C |
+| dual nature of radiation and matter | 4 | C |
+| dual nature of radiation and matter | 4 | C |
+| dual nature of radiation and matter | 4 | C |
+| dual nature of radiation and matter | 4 | C |
+| mechanical properties of solids | 4 | C |
+| mechanical properties of solids | 4 | C |
+| mechanical properties of solids | 4 | C |
+| mechanical properties of solids | 4 | C |
+| thermal properties of matter | 4 | C |
+| thermal properties of matter | 4 | C |
+| thermal properties of matter | 4 | C |
+| thermal properties of matter | 4 | C |
+| gravitation | 4 | S |
+| gravitation | 4 | S |
+| gravitation | 4 | S |
+| gravitation | 4 | S |
+| waves | 4 | S |
+| waves | 4 | S |
+| waves | 4 | S |
+| waves | 4 | S |
+| magnetism and matter | 4 | S |
+| magnetism and matter | 4 | S |
+| magnetism and matter | 4 | S |
+| magnetism and matter | 4 | S |
+| system of particles and rotational motion | 4 | S |
+| system of particles and rotational motion | 4 | S |
+| system of particles and rotational motion | 4 | S |
+| system of particles and rotational motion | 4 | S |
+
 ## Chapter cards
 
 | slug | tier | what AAI asks | usual trap |
@@ -65,3 +191,4 @@ diode/rectifier/zener/transistor/gates truth tables · `C=ε₀A/d`, `U=½CV²`,
 
 Tiers are computed from `evidence.json` (`node content-engine/aatc-trends.mjs physics`). A tier is priority, not permission:
 Gravitation, Waves and both unlisted chapters still get formula revision and their bank items.
+
