@@ -62,8 +62,8 @@ carries the label `Mock — <chapter> set N` with no source, and is uploaded unp
 | 44 | AAI ATC Physics — Moving Charges and Magnetism Mock Set 4 of 4 | aai-je-atc-mock-moving-charges-and-magnetism-s4 | 20 | Mock Physics Moving Charges and Magnetism set 4 (not a PYQ) | draft |
 | 45 | AAI ATC Physics — Electromagnetic Induction Mock Set 1 of 4 | aai-je-atc-mock-electromagnetic-induction-s1 | 20 | Mock Physics Electromagnetic Induction set 1 (not a PYQ) | draft |
 | 46 | AAI ATC Physics — Electromagnetic Induction Mock Set 2 of 4 | aai-je-atc-mock-electromagnetic-induction-s2 | 20 | Mock Physics Electromagnetic Induction set 2 (not a PYQ) | draft |
-| 47 | AAI ATC Physics — Electromagnetic Induction Mock Set 3 of 4 | aai-je-atc-mock-electromagnetic-induction-s3 | 20 | Mock Physics Electromagnetic Induction set 3 (not a PYQ) | - |
-| 48 | AAI ATC Physics — Electromagnetic Induction Mock Set 4 of 4 | aai-je-atc-mock-electromagnetic-induction-s4 | 20 | Mock Physics Electromagnetic Induction set 4 (not a PYQ) | - |
+| 47 | AAI ATC Physics — Electromagnetic Induction Mock Set 3 of 4 | aai-je-atc-mock-electromagnetic-induction-s3 | 20 | Mock Physics Electromagnetic Induction set 3 (not a PYQ) | draft |
+| 48 | AAI ATC Physics — Electromagnetic Induction Mock Set 4 of 4 | aai-je-atc-mock-electromagnetic-induction-s4 | 20 | Mock Physics Electromagnetic Induction set 4 (not a PYQ) | draft |
 | 49 | AAI ATC Physics — Motion in a Plane Mock Set 1 of 4 | aai-je-atc-mock-motion-in-a-plane-s1 | 20 | Mock Physics Motion in a Plane set 1 (not a PYQ) | - |
 | 50 | AAI ATC Physics — Motion in a Plane Mock Set 2 of 4 | aai-je-atc-mock-motion-in-a-plane-s2 | 20 | Mock Physics Motion in a Plane set 2 (not a PYQ) | - |
 | 51 | AAI ATC Physics — Motion in a Plane Mock Set 3 of 4 | aai-je-atc-mock-motion-in-a-plane-s3 | 20 | Mock Physics Motion in a Plane set 3 (not a PYQ) | - |
