@@ -82,8 +82,8 @@ carries the label `Mock — <chapter> set N` with no source, and is uploaded unp
 | 64 | AAI ATC Physics — Motion in a Straight Line Mock Set 4 of 4 | aai-je-atc-mock-motion-in-a-straight-line-s4 | 20 | Mock Physics Motion in a Straight Line set 4 (not a PYQ) | draft |
 | 65 | AAI ATC Physics — Mechanical Properties of Fluids Mock Set 1 of 4 | aai-je-atc-mock-mechanical-properties-of-fluids-s1 | 20 | Mock Physics Mechanical Properties of Fluids set 1 (not a PYQ) | draft |
 | 66 | AAI ATC Physics — Mechanical Properties of Fluids Mock Set 2 of 4 | aai-je-atc-mock-mechanical-properties-of-fluids-s2 | 20 | Mock Physics Mechanical Properties of Fluids set 2 (not a PYQ) | draft |
-| 67 | AAI ATC Physics — Mechanical Properties of Fluids Mock Set 3 of 4 | aai-je-atc-mock-mechanical-properties-of-fluids-s3 | 20 | Mock Physics Mechanical Properties of Fluids set 3 (not a PYQ) | - |
-| 68 | AAI ATC Physics — Mechanical Properties of Fluids Mock Set 4 of 4 | aai-je-atc-mock-mechanical-properties-of-fluids-s4 | 20 | Mock Physics Mechanical Properties of Fluids set 4 (not a PYQ) | - |
+| 67 | AAI ATC Physics — Mechanical Properties of Fluids Mock Set 3 of 4 | aai-je-atc-mock-mechanical-properties-of-fluids-s3 | 20 | Mock Physics Mechanical Properties of Fluids set 3 (not a PYQ) | draft |
+| 68 | AAI ATC Physics — Mechanical Properties of Fluids Mock Set 4 of 4 | aai-je-atc-mock-mechanical-properties-of-fluids-s4 | 20 | Mock Physics Mechanical Properties of Fluids set 4 (not a PYQ) | draft |
 | 69 | AAI ATC Physics — Wave Optics Mock Set 1 of 4 | aai-je-atc-mock-wave-optics-s1 | 20 | Mock Physics Wave Optics set 1 (not a PYQ) | - |
 | 70 | AAI ATC Physics — Wave Optics Mock Set 2 of 4 | aai-je-atc-mock-wave-optics-s2 | 20 | Mock Physics Wave Optics set 2 (not a PYQ) | - |
 | 71 | AAI ATC Physics — Wave Optics Mock Set 3 of 4 | aai-je-atc-mock-wave-optics-s3 | 20 | Mock Physics Wave Optics set 3 (not a PYQ) | - |
