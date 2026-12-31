@@ -32,8 +32,8 @@ carries the label `Mock — <chapter> set N` with no source, and is uploaded unp
 | 14 | AAI ATC Physics — Electric Charges and Fields Mock Set 2 of 4 | aai-je-atc-mock-electric-charges-and-fields-s2 | 20 | Mock Physics Electric Charges and Fields set 2 (not a PYQ) | draft |
 | 15 | AAI ATC Physics — Electric Charges and Fields Mock Set 3 of 4 | aai-je-atc-mock-electric-charges-and-fields-s3 | 20 | Mock Physics Electric Charges and Fields set 3 (not a PYQ) | draft |
 | 16 | AAI ATC Physics — Electric Charges and Fields Mock Set 4 of 4 | aai-je-atc-mock-electric-charges-and-fields-s4 | 20 | Mock Physics Electric Charges and Fields set 4 (not a PYQ) | draft |
-| 17 | AAI ATC Physics — Laws of Motion Mock Set 1 of 4 | aai-je-atc-mock-laws-of-motion-s1 | 20 | Mock Physics Laws of Motion set 1 (not a PYQ) | - |
-| 18 | AAI ATC Physics — Laws of Motion Mock Set 2 of 4 | aai-je-atc-mock-laws-of-motion-s2 | 20 | Mock Physics Laws of Motion set 2 (not a PYQ) | - |
+| 17 | AAI ATC Physics — Laws of Motion Mock Set 1 of 4 | aai-je-atc-mock-laws-of-motion-s1 | 20 | Mock Physics Laws of Motion set 1 (not a PYQ) | draft |
+| 18 | AAI ATC Physics — Laws of Motion Mock Set 2 of 4 | aai-je-atc-mock-laws-of-motion-s2 | 20 | Mock Physics Laws of Motion set 2 (not a PYQ) | draft |
 | 19 | AAI ATC Physics — Laws of Motion Mock Set 3 of 4 | aai-je-atc-mock-laws-of-motion-s3 | 20 | Mock Physics Laws of Motion set 3 (not a PYQ) | - |
 | 20 | AAI ATC Physics — Laws of Motion Mock Set 4 of 4 | aai-je-atc-mock-laws-of-motion-s4 | 20 | Mock Physics Laws of Motion set 4 (not a PYQ) | - |
 | 21 | AAI ATC Physics — Atoms Mock Set 1 of 4 | aai-je-atc-mock-atoms-s1 | 20 | Mock Physics Atoms set 1 (not a PYQ) | - |
