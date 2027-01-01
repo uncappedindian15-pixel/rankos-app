@@ -90,8 +90,8 @@ carries the label `Mock — <chapter> set N` with no source, and is uploaded unp
 | 72 | AAI ATC Physics — Wave Optics Mock Set 4 of 4 | aai-je-atc-mock-wave-optics-s4 | 20 | Mock Physics Wave Optics set 4 (not a PYQ) | live |
 | 73 | AAI ATC Physics — Kinetic Theory of Gases Mock Set 1 of 4 | aai-je-atc-mock-kinetic-theory-of-gases-s1 | 20 | Mock Physics Kinetic Theory of Gases set 1 (not a PYQ) | draft |
 | 74 | AAI ATC Physics — Kinetic Theory of Gases Mock Set 2 of 4 | aai-je-atc-mock-kinetic-theory-of-gases-s2 | 20 | Mock Physics Kinetic Theory of Gases set 2 (not a PYQ) | draft |
-| 75 | AAI ATC Physics — Kinetic Theory of Gases Mock Set 3 of 4 | aai-je-atc-mock-kinetic-theory-of-gases-s3 | 20 | Mock Physics Kinetic Theory of Gases set 3 (not a PYQ) | - |
-| 76 | AAI ATC Physics — Kinetic Theory of Gases Mock Set 4 of 4 | aai-je-atc-mock-kinetic-theory-of-gases-s4 | 20 | Mock Physics Kinetic Theory of Gases set 4 (not a PYQ) | - |
+| 75 | AAI ATC Physics — Kinetic Theory of Gases Mock Set 3 of 4 | aai-je-atc-mock-kinetic-theory-of-gases-s3 | 20 | Mock Physics Kinetic Theory of Gases set 3 (not a PYQ) | draft |
+| 76 | AAI ATC Physics — Kinetic Theory of Gases Mock Set 4 of 4 | aai-je-atc-mock-kinetic-theory-of-gases-s4 | 20 | Mock Physics Kinetic Theory of Gases set 4 (not a PYQ) | draft |
 | 77 | AAI ATC Physics — Oscillations Mock Set 1 of 4 | aai-je-atc-mock-oscillations-s1 | 20 | Mock Physics Oscillations set 1 (not a PYQ) | live |
 | 78 | AAI ATC Physics — Oscillations Mock Set 2 of 4 | aai-je-atc-mock-oscillations-s2 | 20 | Mock Physics Oscillations set 2 (not a PYQ) | live |
 | 79 | AAI ATC Physics — Oscillations Mock Set 3 of 4 | aai-je-atc-mock-oscillations-s3 | 20 | Mock Physics Oscillations set 3 (not a PYQ) | live |
