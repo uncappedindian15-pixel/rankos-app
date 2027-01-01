@@ -1,0 +1,1086 @@
+{
+  "exam": "aai-je-atc",
+  "generated": "2026-12-30",
+  "window3yr": "2022-2025: 10 stored recreated papers in Supabase (2022 x3, 2023 x5, 2025 x2), 1200 questions",
+  "window5yr": "2021-2025: 13 shifts, 1560 tagged questions (evidence.json)",
+  "note": "3-year counts are what the stored PYQ papers actually carried per chapter; 5-year counts are the evidence.json corpus. Tier from evidence.json (summed per chapter, overrides applied). This file is the durable trend data for notes and flashcards.",
+  "subjects": {
+    "English": {
+      "section": "english",
+      "count": 20,
+      "chapters": {
+        "reading-comprehension-cloze-test": {
+          "count5yr": 28,
+          "tier": "A",
+          "y2022": 0,
+          "y2023": 11,
+          "y2025": 9,
+          "total3yr": 20,
+          "topics": [
+            "Reading Comprehension"
+          ]
+        },
+        "error-detection-sentence-improvement": {
+          "count5yr": 66,
+          "tier": "A",
+          "y2022": 10,
+          "y2023": 7,
+          "y2025": 3,
+          "total3yr": 20,
+          "topics": [
+            "Sentence Correction / Fill in the Blank",
+            "Error Detection"
+          ]
+        },
+        "vocabulary-synonyms-antonyms-idioms": {
+          "count5yr": 70,
+          "tier": "A",
+          "y2022": 16,
+          "y2023": 33,
+          "y2025": 9,
+          "total3yr": 58,
+          "topics": [
+            "Synonyms and Antonyms",
+            "Idioms and Phrases",
+            "Odd One Out (word)"
+          ]
+        },
+        "grammar-tenses-articles-and-prepositions": {
+          "count5yr": 33,
+          "tier": "A",
+          "y2022": 11,
+          "y2023": 25,
+          "y2025": 5,
+          "total3yr": 41,
+          "topics": [
+            "Articles",
+            "Tenses"
+          ]
+        },
+        "para-jumbles-sentence-rearrangement": {
+          "count5yr": 23,
+          "tier": "B",
+          "y2022": 9,
+          "y2023": 7,
+          "y2025": 3,
+          "total3yr": 19,
+          "topics": [
+            "Sentence Rearrangement"
+          ]
+        },
+        "one-word-substitution-and-spellings": {
+          "count5yr": 23,
+          "tier": "B",
+          "y2022": 8,
+          "y2023": 5,
+          "y2025": 8,
+          "total3yr": 21,
+          "topics": [
+            "One Word Substitution",
+            "Spelling Correction"
+          ]
+        },
+        "active-passive-direct-indirect": {
+          "count5yr": 15,
+          "tier": "B",
+          "y2022": 0,
+          "y2023": 1,
+          "y2025": 0,
+          "total3yr": 1,
+          "topics": [
+            "Narration",
+            "Voice"
+          ]
+        },
+        "fill-in-the-blanks": {
+          "count5yr": 0,
+          "tier": "S",
+          "y2022": 6,
+          "y2023": 11,
+          "y2025": 3,
+          "total3yr": 20,
+          "topics": [
+            "Fill in the Blanks (not separated by the source)"
+          ]
+        }
+      }
+    },
+    "Reasoning": {
+      "section": "reasoning",
+      "count": 15,
+      "chapters": {
+        "alphanumeric-and-number-series": {
+          "count5yr": 40,
+          "tier": "A",
+          "y2022": 8,
+          "y2023": 13,
+          "y2025": 11,
+          "total3yr": 32,
+          "topics": [
+            "Alphanumeric / Number Series"
+          ]
+        },
+        "seating-arrangement-and-puzzles": {
+          "count5yr": 29,
+          "tier": "A",
+          "y2022": 9,
+          "y2023": 12,
+          "y2025": 4,
+          "total3yr": 25,
+          "topics": [
+            "Seating / Puzzles"
+          ]
+        },
+        "analogy-and-classification": {
+          "count5yr": 22,
+          "tier": "B",
+          "y2022": 1,
+          "y2023": 6,
+          "y2025": 6,
+          "total3yr": 13,
+          "topics": [
+            "Analogy / Classification"
+          ]
+        },
+        "coding-decoding": {
+          "count5yr": 20,
+          "tier": "B",
+          "y2022": 5,
+          "y2023": 8,
+          "y2025": 5,
+          "total3yr": 18,
+          "topics": [
+            "Coding-Decoding"
+          ]
+        },
+        "mathematical-operations": {
+          "count5yr": 15,
+          "tier": "B",
+          "y2022": 6,
+          "y2023": 12,
+          "y2025": 2,
+          "total3yr": 20,
+          "topics": [
+            "Mathematical Operations"
+          ]
+        },
+        "blood-relations": {
+          "count5yr": 13,
+          "tier": "B",
+          "y2022": 3,
+          "y2023": 7,
+          "y2025": 2,
+          "total3yr": 12,
+          "topics": [
+            "Blood Relations"
+          ]
+        },
+        "syllogism": {
+          "count5yr": 11,
+          "tier": "B",
+          "y2022": 3,
+          "y2023": 5,
+          "y2025": 0,
+          "total3yr": 8,
+          "topics": [
+            "Syllogism"
+          ]
+        },
+        "distance-and-directions": {
+          "count5yr": 7,
+          "tier": "C",
+          "y2022": 3,
+          "y2023": 3,
+          "y2025": 0,
+          "total3yr": 6,
+          "topics": [
+            "Distance and Directions"
+          ]
+        },
+        "order-and-ranking": {
+          "count5yr": 6,
+          "tier": "C",
+          "y2022": 3,
+          "y2023": 5,
+          "y2025": 0,
+          "total3yr": 8,
+          "topics": [
+            "Order and Ranking"
+          ]
+        },
+        "statement-conclusions-non-verbal": {
+          "count5yr": 6,
+          "tier": "C",
+          "y2022": 3,
+          "y2023": 3,
+          "y2025": 0,
+          "total3yr": 6,
+          "topics": [
+            "Statement and Conclusions"
+          ]
+        },
+        "clocks-and-calendars": {
+          "count5yr": 0,
+          "tier": "S",
+          "y2022": 1,
+          "y2023": 1,
+          "y2025": 0,
+          "total3yr": 2,
+          "topics": [
+            "Clocks and Calendars (not separated by the source)"
+          ]
+        },
+        "venn-diagrams": {
+          "count5yr": 0,
+          "tier": "S",
+          "y2022": 0,
+          "y2023": 0,
+          "y2025": 0,
+          "total3yr": 0,
+          "topics": [
+            "Venn Diagrams (inside Misc/Statement for the source)"
+          ]
+        }
+      }
+    },
+    "Quant": {
+      "section": "quant",
+      "count": 15,
+      "chapters": {
+        "number-system-and-simplification": {
+          "count5yr": 36,
+          "tier": "A",
+          "y2022": 6,
+          "y2023": 13,
+          "y2025": 4,
+          "total3yr": 23,
+          "topics": [
+            "Number System"
+          ]
+        },
+        "profit-loss-and-discount": {
+          "count5yr": 26,
+          "tier": "A",
+          "y2022": 6,
+          "y2023": 14,
+          "y2025": 4,
+          "total3yr": 24,
+          "topics": [
+            "Profit and Loss"
+          ]
+        },
+        "ratio-proportion-and-partnership": {
+          "count5yr": 21,
+          "tier": "B",
+          "y2022": 1,
+          "y2023": 8,
+          "y2025": 4,
+          "total3yr": 13,
+          "topics": [
+            "Ratio and Proportion"
+          ]
+        },
+        "area-and-volume-mensuration": {
+          "count5yr": 19,
+          "tier": "B",
+          "y2022": 6,
+          "y2023": 7,
+          "y2025": 4,
+          "total3yr": 17,
+          "topics": [
+            "Area and Volume"
+          ]
+        },
+        "simple-and-compound-interest": {
+          "count5yr": 19,
+          "tier": "B",
+          "y2022": 5,
+          "y2023": 5,
+          "y2025": 4,
+          "total3yr": 14,
+          "topics": [
+            "Simple and Compound Interest"
+          ]
+        },
+        "time-speed-and-distance": {
+          "count5yr": 17,
+          "tier": "B",
+          "y2022": 3,
+          "y2023": 9,
+          "y2025": 4,
+          "total3yr": 16,
+          "topics": [
+            "Time, Speed and Distance"
+          ]
+        },
+        "time-and-work-pipes-cisterns": {
+          "count5yr": 16,
+          "tier": "B",
+          "y2022": 5,
+          "y2023": 5,
+          "y2025": 2,
+          "total3yr": 12,
+          "topics": [
+            "Time and Work"
+          ]
+        },
+        "average": {
+          "count5yr": 14,
+          "tier": "B",
+          "y2022": 3,
+          "y2023": 7,
+          "y2025": 1,
+          "total3yr": 11,
+          "topics": [
+            "Average"
+          ]
+        },
+        "percentage": {
+          "count5yr": 13,
+          "tier": "B",
+          "y2022": 5,
+          "y2023": 5,
+          "y2025": 2,
+          "total3yr": 12,
+          "topics": [
+            "Percentage"
+          ]
+        },
+        "data-interpretation": {
+          "count5yr": 8,
+          "tier": "C",
+          "y2022": 5,
+          "y2023": 1,
+          "y2025": 0,
+          "total3yr": 6,
+          "topics": [
+            "Data Interpretation"
+          ]
+        },
+        "mixture-and-alligation": {
+          "count5yr": 0,
+          "tier": "S",
+          "y2022": 0,
+          "y2023": 1,
+          "y2025": 1,
+          "total3yr": 2,
+          "topics": [
+            "Mixture and Alligation (not separated by the source)"
+          ]
+        },
+        "problems-on-ages": {
+          "count5yr": 0,
+          "tier": "S",
+          "y2022": 0,
+          "y2023": 0,
+          "y2025": 0,
+          "total3yr": 0,
+          "topics": [
+            "Problems on Ages (not separated by the source)"
+          ]
+        }
+      }
+    },
+    "GK": {
+      "section": "gk",
+      "count": 10,
+      "chapters": {
+        "static-gk": {
+          "count5yr": 27,
+          "tier": "A",
+          "y2022": 3,
+          "y2023": 9,
+          "y2025": 5,
+          "total3yr": 17,
+          "topics": [
+            "Static GK"
+          ]
+        },
+        "indian-history": {
+          "count5yr": 26,
+          "tier": "A",
+          "y2022": 6,
+          "y2023": 10,
+          "y2025": 1,
+          "total3yr": 17,
+          "topics": [
+            "History"
+          ]
+        },
+        "geography": {
+          "count5yr": 19,
+          "tier": "B",
+          "y2022": 7,
+          "y2023": 7,
+          "y2025": 4,
+          "total3yr": 18,
+          "topics": [
+            "Geography"
+          ]
+        },
+        "indian-polity": {
+          "count5yr": 17,
+          "tier": "B",
+          "y2022": 4,
+          "y2023": 8,
+          "y2025": 4,
+          "total3yr": 16,
+          "topics": [
+            "Polity"
+          ]
+        },
+        "economy": {
+          "count5yr": 15,
+          "tier": "B",
+          "y2022": 4,
+          "y2023": 3,
+          "y2025": 1,
+          "total3yr": 8,
+          "topics": [
+            "Economy"
+          ]
+        },
+        "general-science": {
+          "count5yr": 14,
+          "tier": "B",
+          "y2022": 4,
+          "y2023": 3,
+          "y2025": 0,
+          "total3yr": 7,
+          "topics": [
+            "Science"
+          ]
+        },
+        "current-affairs": {
+          "count5yr": 12,
+          "tier": "B",
+          "y2022": 0,
+          "y2023": 8,
+          "y2025": 5,
+          "total3yr": 13,
+          "topics": [
+            "Current Affairs"
+          ]
+        },
+        "science-and-technology": {
+          "count5yr": 0,
+          "tier": "S",
+          "y2022": 2,
+          "y2023": 2,
+          "y2025": 0,
+          "total3yr": 4,
+          "topics": [
+            "Science and Technology (inside the Science row)"
+          ]
+        },
+        "environment-and-ecology": {
+          "count5yr": 0,
+          "tier": "S",
+          "y2022": 0,
+          "y2023": 0,
+          "y2025": 0,
+          "total3yr": 0,
+          "topics": [
+            "Environment and Ecology (inside the Science row)"
+          ]
+        }
+      }
+    },
+    "Physics": {
+      "section": "physics",
+      "count": 30,
+      "chapters": {
+        "electromagnetic-waves": {
+          "count5yr": 38,
+          "tier": "A",
+          "y2022": 9,
+          "y2023": 14,
+          "y2025": 1,
+          "total3yr": 24,
+          "topics": [
+            "Electromagnetic Waves"
+          ]
+        },
+        "ray-optics-optical-instruments": {
+          "count5yr": 32,
+          "tier": "A",
+          "y2022": 7,
+          "y2023": 9,
+          "y2025": 6,
+          "total3yr": 22,
+          "topics": [
+            "Ray Optics and Optical Instruments"
+          ]
+        },
+        "current-electricity": {
+          "count5yr": 30,
+          "tier": "A",
+          "y2022": 13,
+          "y2023": 8,
+          "y2025": 8,
+          "total3yr": 29,
+          "topics": [
+            "Current Electricity"
+          ]
+        },
+        "laws-of-motion": {
+          "count5yr": 28,
+          "tier": "A",
+          "y2022": 0,
+          "y2023": 11,
+          "y2025": 4,
+          "total3yr": 15,
+          "topics": [
+            "Laws of Motion"
+          ]
+        },
+        "electric-charges-and-fields": {
+          "count5yr": 26,
+          "tier": "A",
+          "y2022": 10,
+          "y2023": 4,
+          "y2025": 2,
+          "total3yr": 16,
+          "topics": [
+            "Electric Charges and Fields"
+          ]
+        },
+        "atoms": {
+          "count5yr": 24,
+          "tier": "B",
+          "y2022": 13,
+          "y2023": 14,
+          "y2025": 0,
+          "total3yr": 27,
+          "topics": [
+            "Atoms"
+          ]
+        },
+        "semiconductor-electronics": {
+          "count5yr": 24,
+          "tier": "B",
+          "y2022": 6,
+          "y2023": 7,
+          "y2025": 3,
+          "total3yr": 16,
+          "topics": [
+            "Semiconductor Electronics"
+          ]
+        },
+        "moving-charges-and-magnetism": {
+          "count5yr": 22,
+          "tier": "B",
+          "y2022": 7,
+          "y2023": 6,
+          "y2025": 0,
+          "total3yr": 13,
+          "topics": [
+            "Moving Charges and Magnetism"
+          ]
+        },
+        "alternating-current": {
+          "count5yr": 18,
+          "tier": "B",
+          "y2022": 5,
+          "y2023": 12,
+          "y2025": 1,
+          "total3yr": 18,
+          "topics": [
+            "Alternating Current"
+          ]
+        },
+        "motion-in-a-plane": {
+          "count5yr": 16,
+          "tier": "B",
+          "y2022": 0,
+          "y2023": 9,
+          "y2025": 2,
+          "total3yr": 11,
+          "topics": [
+            "Motion in a Plane"
+          ]
+        },
+        "nuclei": {
+          "count5yr": 16,
+          "tier": "B",
+          "y2022": 6,
+          "y2023": 7,
+          "y2025": 1,
+          "total3yr": 14,
+          "topics": [
+            "Nuclei"
+          ]
+        },
+        "motion-in-a-straight-line": {
+          "count5yr": 15,
+          "tier": "B",
+          "y2022": 0,
+          "y2023": 6,
+          "y2025": 2,
+          "total3yr": 8,
+          "topics": [
+            "Motion in a Straight Line"
+          ]
+        },
+        "mechanical-properties-of-fluids": {
+          "count5yr": 14,
+          "tier": "B",
+          "y2022": 0,
+          "y2023": 0,
+          "y2025": 3,
+          "total3yr": 3,
+          "topics": [
+            "Mechanical Properties of Fluids"
+          ]
+        },
+        "electric-potential-and-capacitance": {
+          "count5yr": 14,
+          "tier": "B",
+          "y2022": 2,
+          "y2023": 2,
+          "y2025": 5,
+          "total3yr": 9,
+          "topics": [
+            "Electric Potential and Capacitance"
+          ]
+        },
+        "units-and-measurements": {
+          "count5yr": 14,
+          "tier": "B",
+          "y2022": 0,
+          "y2023": 9,
+          "y2025": 2,
+          "total3yr": 11,
+          "topics": [
+            "Units and Measurements"
+          ]
+        },
+        "electromagnetic-induction": {
+          "count5yr": 11,
+          "tier": "B",
+          "y2022": 7,
+          "y2023": 4,
+          "y2025": 0,
+          "total3yr": 11,
+          "topics": [
+            "Electromagnetic Induction"
+          ]
+        },
+        "work-energy-and-power": {
+          "count5yr": 11,
+          "tier": "B",
+          "y2022": 0,
+          "y2023": 9,
+          "y2025": 5,
+          "total3yr": 14,
+          "topics": [
+            "Work, Energy and Power"
+          ]
+        },
+        "thermal-properties-of-matter": {
+          "count5yr": 9,
+          "tier": "C",
+          "y2022": 0,
+          "y2023": 0,
+          "y2025": 1,
+          "total3yr": 1,
+          "topics": [
+            "Thermal Properties of Matter"
+          ]
+        },
+        "wave-optics": {
+          "count5yr": 9,
+          "tier": "C",
+          "y2022": 5,
+          "y2023": 2,
+          "y2025": 2,
+          "total3yr": 9,
+          "topics": [
+            "Wave Optics"
+          ]
+        },
+        "oscillations": {
+          "count5yr": 7,
+          "tier": "C",
+          "y2022": 0,
+          "y2023": 6,
+          "y2025": 1,
+          "total3yr": 7,
+          "topics": [
+            "Oscillations"
+          ]
+        },
+        "kinetic-theory-of-gases": {
+          "count5yr": 6,
+          "tier": "C",
+          "y2022": 0,
+          "y2023": 5,
+          "y2025": 2,
+          "total3yr": 7,
+          "topics": [
+            "Kinetic Theory"
+          ]
+        },
+        "thermodynamics": {
+          "count5yr": 5,
+          "tier": "C",
+          "y2022": 0,
+          "y2023": 3,
+          "y2025": 3,
+          "total3yr": 6,
+          "topics": [
+            "Thermodynamics"
+          ]
+        },
+        "dual-nature-of-radiation-and-matter": {
+          "count5yr": 3,
+          "tier": "C",
+          "y2022": 0,
+          "y2023": 2,
+          "y2025": 1,
+          "total3yr": 3,
+          "topics": [
+            "Dual Nature of Radiation and Matter"
+          ]
+        },
+        "mechanical-properties-of-solids": {
+          "count5yr": 3,
+          "tier": "C",
+          "y2022": 0,
+          "y2023": 0,
+          "y2025": 3,
+          "total3yr": 3,
+          "topics": [
+            "Mechanical Properties of Solids"
+          ]
+        },
+        "gravitation": {
+          "count5yr": 2,
+          "tier": "S",
+          "y2022": 0,
+          "y2023": 0,
+          "y2025": 2,
+          "total3yr": 2,
+          "topics": [
+            "Gravitation"
+          ]
+        },
+        "waves": {
+          "count5yr": 1,
+          "tier": "S",
+          "y2022": 0,
+          "y2023": 1,
+          "y2025": 0,
+          "total3yr": 1,
+          "topics": [
+            "Waves"
+          ]
+        },
+        "system-of-particles-and-rotational-motion": {
+          "count5yr": 0,
+          "tier": "S",
+          "y2022": 0,
+          "y2023": 0,
+          "y2025": 0,
+          "total3yr": 0,
+          "topics": [
+            "System of Particles and Rotational Motion (not a row in the source)"
+          ]
+        },
+        "magnetism-and-matter": {
+          "count5yr": 0,
+          "tier": "S",
+          "y2022": 0,
+          "y2023": 0,
+          "y2025": 0,
+          "total3yr": 0,
+          "topics": [
+            "Magnetism and Matter (not a row in the source)"
+          ]
+        }
+      }
+    },
+    "Maths": {
+      "section": "maths",
+      "count": 30,
+      "chapters": {
+        "trigonometric-functions": {
+          "count5yr": 40,
+          "tier": "A",
+          "y2022": 12,
+          "y2023": 6,
+          "y2025": 8,
+          "total3yr": 26,
+          "topics": [
+            "Trigonometric Functions"
+          ]
+        },
+        "three-dimensional-geometry": {
+          "count5yr": 39,
+          "tier": "A",
+          "y2022": 10,
+          "y2023": 9,
+          "y2025": 6,
+          "total3yr": 25,
+          "topics": [
+            "Three-Dimensional Geometry"
+          ]
+        },
+        "probability": {
+          "count5yr": 36,
+          "tier": "A",
+          "y2022": 9,
+          "y2023": 8,
+          "y2025": 0,
+          "total3yr": 17,
+          "topics": [
+            "Probability"
+          ]
+        },
+        "relations-and-functions": {
+          "count5yr": 32,
+          "tier": "A",
+          "y2022": 11,
+          "y2023": 16,
+          "y2025": 3,
+          "total3yr": 30,
+          "topics": [
+            "Relations and Functions"
+          ]
+        },
+        "vector-algebra": {
+          "count5yr": 31,
+          "tier": "A",
+          "y2022": 9,
+          "y2023": 5,
+          "y2025": 2,
+          "total3yr": 16,
+          "topics": [
+            "Vector Algebra"
+          ]
+        },
+        "permutations-and-combinations": {
+          "count5yr": 23,
+          "tier": "B",
+          "y2022": 0,
+          "y2023": 3,
+          "y2025": 6,
+          "total3yr": 9,
+          "topics": [
+            "Permutations and Combinations"
+          ]
+        },
+        "limits-and-derivatives": {
+          "count5yr": 23,
+          "tier": "B",
+          "y2022": 5,
+          "y2023": 14,
+          "y2025": 2,
+          "total3yr": 21,
+          "topics": [
+            "Limits and Derivatives"
+          ]
+        },
+        "determinants": {
+          "count5yr": 20,
+          "tier": "B",
+          "y2022": 6,
+          "y2023": 6,
+          "y2025": 4,
+          "total3yr": 16,
+          "topics": [
+            "Determinants"
+          ]
+        },
+        "integrals-indefinite-and-definite": {
+          "count5yr": 19,
+          "tier": "B",
+          "y2022": 8,
+          "y2023": 9,
+          "y2025": 2,
+          "total3yr": 19,
+          "topics": [
+            "Integrals"
+          ]
+        },
+        "sequence-and-series": {
+          "count5yr": 16,
+          "tier": "B",
+          "y2022": 0,
+          "y2023": 7,
+          "y2025": 5,
+          "total3yr": 12,
+          "topics": [
+            "Sequence and Series"
+          ]
+        },
+        "matrices": {
+          "count5yr": 11,
+          "tier": "B",
+          "y2022": 5,
+          "y2023": 6,
+          "y2025": 2,
+          "total3yr": 13,
+          "topics": [
+            "Matrices"
+          ]
+        },
+        "complex-numbers-and-quadratics": {
+          "count5yr": 11,
+          "tier": "B",
+          "y2022": 0,
+          "y2023": 9,
+          "y2025": 2,
+          "total3yr": 11,
+          "topics": [
+            "Complex Numbers and Quadratic Equations"
+          ]
+        },
+        "sets": {
+          "count5yr": 11,
+          "tier": "B",
+          "y2022": 0,
+          "y2023": 5,
+          "y2025": 5,
+          "total3yr": 10,
+          "topics": [
+            "Sets"
+          ]
+        },
+        "straight-lines": {
+          "count5yr": 10,
+          "tier": "B",
+          "y2022": 1,
+          "y2023": 4,
+          "y2025": 6,
+          "total3yr": 11,
+          "topics": [
+            "Straight Lines"
+          ]
+        },
+        "application-of-integrals": {
+          "count5yr": 8,
+          "tier": "C",
+          "y2022": 4,
+          "y2023": 4,
+          "y2025": 0,
+          "total3yr": 8,
+          "topics": [
+            "Application of Integrals"
+          ]
+        },
+        "intro-to-3d-geometry": {
+          "count5yr": 7,
+          "tier": "C",
+          "y2022": 2,
+          "y2023": 0,
+          "y2025": 0,
+          "total3yr": 2,
+          "topics": [
+            "Introduction to Three-Dimensional Geometry"
+          ]
+        },
+        "application-of-derivatives": {
+          "count5yr": 7,
+          "tier": "C",
+          "y2022": 2,
+          "y2023": 4,
+          "y2025": 2,
+          "total3yr": 8,
+          "topics": [
+            "Application of Derivatives"
+          ]
+        },
+        "continuity-and-differentiability": {
+          "count5yr": 7,
+          "tier": "C",
+          "y2022": 5,
+          "y2023": 3,
+          "y2025": 2,
+          "total3yr": 10,
+          "topics": [
+            "Continuity and Differentiability"
+          ]
+        },
+        "linear-inequalities": {
+          "count5yr": 7,
+          "tier": "B",
+          "y2022": 0,
+          "y2023": 6,
+          "y2025": 0,
+          "total3yr": 6,
+          "topics": [
+            "Linear Inequalities"
+          ]
+        },
+        "linear-programming": {
+          "count5yr": 6,
+          "tier": "B",
+          "y2022": 0,
+          "y2023": 7,
+          "y2025": 0,
+          "total3yr": 7,
+          "topics": [
+            "Linear Programming"
+          ]
+        },
+        "differential-equations": {
+          "count5yr": 5,
+          "tier": "C",
+          "y2022": 0,
+          "y2023": 5,
+          "y2025": 0,
+          "total3yr": 5,
+          "topics": [
+            "Differential Equations"
+          ]
+        },
+        "inverse-trigonometric-functions": {
+          "count5yr": 4,
+          "tier": "C",
+          "y2022": 0,
+          "y2023": 2,
+          "y2025": 0,
+          "total3yr": 2,
+          "topics": [
+            "Inverse Trigonometric Functions"
+          ]
+        },
+        "conic-sections": {
+          "count5yr": 3,
+          "tier": "C",
+          "y2022": 0,
+          "y2023": 3,
+          "y2025": 0,
+          "total3yr": 3,
+          "topics": [
+            "Conic Sections"
+          ]
+        },
+        "statistics-and-mathematical-reasoning": {
+          "count5yr": 6,
+          "tier": "C",
+          "y2022": 1,
+          "y2023": 8,
+          "y2025": 3,
+          "total3yr": 12,
+          "topics": [
+            "Statistics",
+            "Mathematical Reasoning"
+          ]
+        },
+        "binomial-theorem": {
+          "count5yr": 0,
+          "tier": "S",
+          "y2022": 0,
+          "y2023": 1,
+          "y2025": 0,
+          "total3yr": 1,
+          "topics": [
+            "Binomial Theorem (not a row in the source)"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -6,18 +6,19 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { EXAM_CHAPTER_REGISTRY } from '../src/core/syllabi.js';
 import { EVIDENCE, SECTIONS, products, sectionById, sectionByApp, productSlots, paperCount } from './aatc/lib.mjs';
+import { mockProducts } from './aatc/mock-lib.mjs';
 
 // A paper is written and gated one section at a time: --section english checks a 20-item slice.
 const rawArgs = process.argv.slice(2);
 const onlyIdx = rawArgs.indexOf('--section');
 const onlySection = onlyIdx === -1 ? null : rawArgs[onlyIdx + 1];
-const [file, slug] = rawArgs.filter((a, i) => a !== '--section' && i !== onlyIdx + 1);
+const [file, slug] = rawArgs.filter((a, i) => a !== '--section' && (onlyIdx === -1 || i !== onlyIdx + 1));
 if (!file || !slug) {
   process.stderr.write('usage: node content-engine/check-pyq.mjs /tmp/aatc/<slug>.json <product-slug> [--section <id>]\n');
   process.exit(2);
 }
 
-const product = products().find((p) => p.slug === slug);
+const product = products().find((p) => p.slug === slug) || mockProducts().find((p) => p.slug === slug);
 if (!product) {
   process.stderr.write(`unknown product ${slug}\n`);
   process.exit(2);
@@ -116,8 +117,8 @@ questions.forEach((q, i) => {
     if (tag !== product.pyq_tag) add(where, `pyq_tag must be exactly "${product.pyq_tag}", got "${tag}"`);
     if (!sourceIds.has(q.source)) add(where, `source "${q.source}" is not a source id in evidence.json`);
     if (product.source_id && q.source !== product.source_id) add(where, `source must be this paper's copy: ${product.source_id}`);
-  } else if (!/^(Pattern |Practice)/.test(tag)) {
-    add(where, `pattern product may only tag "Pattern ..." or "Practice ...", got "${tag}"`);
+  } else if (!/^(Pattern |Practice |Mock )/.test(tag)) {
+    add(where, `pattern/mock product may only tag "Pattern ...", "Practice ..." or "Mock ...", got "${tag}"`);
   }
 
   // question and options
@@ -247,7 +248,8 @@ if (dupes.length) {
 }
 
 // slot map sanity for pattern papers: the product's own chapters must cover every planned slot chapter
-if (!product.sourced) {
+// (a mock set is one chapter, so the interleaved slot map does not apply to it)
+if (!product.sourced && product.kind !== 'mock') {
   try {
     const slots = productSlots(product);
     const wanted = new Map();

@@ -25,6 +25,68 @@ How to write:
 7. Directions/ranking: short, with one turn sequence, and an unambiguous final answer.
 8. Every item is solvable in 45 seconds. If your own solution needs a table of 6 rows, it is off-pattern.
 
+## Mock chapter sets (Phase 2)
+
+Each chapter here gets **80 questions = 4 sets x 20**, new items only (no PYQ repeat), pattern-based at
+10+2 NCERT Class XI-XII level (no B.Sc. depth). Two sets (40 Q) are written per batch.
+Mock items carry the label `Mock — <chapter> set N`, never a PYQ tag, never a source. Coverage rule:
+every concept of the chapter must appear across the 80 questions of its four sets.
+
+Answer letters are printed by `node content-engine/aatc-mock.mjs <slug>` and must be copied exactly.
+The full mock prompt, concept checklists and this subject's must-know sheet live in
+`content-engine/aatc/mock-subjects/reasoning.md`; type rules in `content-engine/aatc/types/mock.md`.
+
+| Chapter | mock sets | tier |
+|---|---|---|
+| alphanumeric and number series | 4 | A |
+| alphanumeric and number series | 4 | A |
+| alphanumeric and number series | 4 | A |
+| alphanumeric and number series | 4 | A |
+| seating arrangement and puzzles | 4 | A |
+| seating arrangement and puzzles | 4 | A |
+| seating arrangement and puzzles | 4 | A |
+| seating arrangement and puzzles | 4 | A |
+| mathematical operations | 4 | B |
+| mathematical operations | 4 | B |
+| mathematical operations | 4 | B |
+| mathematical operations | 4 | B |
+| coding decoding | 4 | B |
+| coding decoding | 4 | B |
+| coding decoding | 4 | B |
+| coding decoding | 4 | B |
+| analogy and classification | 4 | B |
+| analogy and classification | 4 | B |
+| analogy and classification | 4 | B |
+| analogy and classification | 4 | B |
+| blood relations | 4 | B |
+| blood relations | 4 | B |
+| blood relations | 4 | B |
+| blood relations | 4 | B |
+| syllogism | 4 | B |
+| syllogism | 4 | B |
+| syllogism | 4 | B |
+| syllogism | 4 | B |
+| order and ranking | 4 | C |
+| order and ranking | 4 | C |
+| order and ranking | 4 | C |
+| order and ranking | 4 | C |
+| distance and directions | 4 | C |
+| distance and directions | 4 | C |
+| distance and directions | 4 | C |
+| distance and directions | 4 | C |
+| statement conclusions non verbal | 4 | C |
+| statement conclusions non verbal | 4 | C |
+| statement conclusions non verbal | 4 | C |
+| statement conclusions non verbal | 4 | C |
+| clocks and calendars | 4 | S |
+| clocks and calendars | 4 | S |
+| clocks and calendars | 4 | S |
+| clocks and calendars | 4 | S |
+| venn diagrams | 4 | S |
+| venn diagrams | 4 | S |
+| venn diagrams | 4 | S |
+| venn diagrams | 4 | S |
+
 ## Chapter cards
 
 | slug | tier | what AAI asks | usual trap |
@@ -44,3 +106,4 @@ How to write:
 
 Tiers from `evidence.json`. Clocks/calendars and Venn sit in the source's "miscellaneous" bucket with no counted row, so they
 have 0 pattern slots and get bank items only; if a paper later shows them, the count goes into `evidence.json` first.
+
