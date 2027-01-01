@@ -88,46 +88,46 @@ carries the label `Mock — <chapter> set N` with no source, and is uploaded unp
 | 70 | AAI ATC Physics — Wave Optics Mock Set 2 of 4 | aai-je-atc-mock-wave-optics-s2 | 20 | Mock Physics Wave Optics set 2 (not a PYQ) | live |
 | 71 | AAI ATC Physics — Wave Optics Mock Set 3 of 4 | aai-je-atc-mock-wave-optics-s3 | 20 | Mock Physics Wave Optics set 3 (not a PYQ) | live |
 | 72 | AAI ATC Physics — Wave Optics Mock Set 4 of 4 | aai-je-atc-mock-wave-optics-s4 | 20 | Mock Physics Wave Optics set 4 (not a PYQ) | live |
-| 73 | AAI ATC Physics — Kinetic Theory of Gases Mock Set 1 of 4 | aai-je-atc-mock-kinetic-theory-of-gases-s1 | 20 | Mock Physics Kinetic Theory of Gases set 1 (not a PYQ) | draft |
-| 74 | AAI ATC Physics — Kinetic Theory of Gases Mock Set 2 of 4 | aai-je-atc-mock-kinetic-theory-of-gases-s2 | 20 | Mock Physics Kinetic Theory of Gases set 2 (not a PYQ) | draft |
-| 75 | AAI ATC Physics — Kinetic Theory of Gases Mock Set 3 of 4 | aai-je-atc-mock-kinetic-theory-of-gases-s3 | 20 | Mock Physics Kinetic Theory of Gases set 3 (not a PYQ) | draft |
-| 76 | AAI ATC Physics — Kinetic Theory of Gases Mock Set 4 of 4 | aai-je-atc-mock-kinetic-theory-of-gases-s4 | 20 | Mock Physics Kinetic Theory of Gases set 4 (not a PYQ) | draft |
+| 73 | AAI ATC Physics — Kinetic Theory of Gases Mock Set 1 of 4 | aai-je-atc-mock-kinetic-theory-of-gases-s1 | 20 | Mock Physics Kinetic Theory of Gases set 1 (not a PYQ) | live |
+| 74 | AAI ATC Physics — Kinetic Theory of Gases Mock Set 2 of 4 | aai-je-atc-mock-kinetic-theory-of-gases-s2 | 20 | Mock Physics Kinetic Theory of Gases set 2 (not a PYQ) | live |
+| 75 | AAI ATC Physics — Kinetic Theory of Gases Mock Set 3 of 4 | aai-je-atc-mock-kinetic-theory-of-gases-s3 | 20 | Mock Physics Kinetic Theory of Gases set 3 (not a PYQ) | live |
+| 76 | AAI ATC Physics — Kinetic Theory of Gases Mock Set 4 of 4 | aai-je-atc-mock-kinetic-theory-of-gases-s4 | 20 | Mock Physics Kinetic Theory of Gases set 4 (not a PYQ) | live |
 | 77 | AAI ATC Physics — Oscillations Mock Set 1 of 4 | aai-je-atc-mock-oscillations-s1 | 20 | Mock Physics Oscillations set 1 (not a PYQ) | live |
 | 78 | AAI ATC Physics — Oscillations Mock Set 2 of 4 | aai-je-atc-mock-oscillations-s2 | 20 | Mock Physics Oscillations set 2 (not a PYQ) | live |
 | 79 | AAI ATC Physics — Oscillations Mock Set 3 of 4 | aai-je-atc-mock-oscillations-s3 | 20 | Mock Physics Oscillations set 3 (not a PYQ) | live |
 | 80 | AAI ATC Physics — Oscillations Mock Set 4 of 4 | aai-je-atc-mock-oscillations-s4 | 20 | Mock Physics Oscillations set 4 (not a PYQ) | live |
-| 81 | AAI ATC Physics — Thermodynamics Mock Set 1 of 4 | aai-je-atc-mock-thermodynamics-s1 | 20 | Mock Physics Thermodynamics set 1 (not a PYQ) | draft |
-| 82 | AAI ATC Physics — Thermodynamics Mock Set 2 of 4 | aai-je-atc-mock-thermodynamics-s2 | 20 | Mock Physics Thermodynamics set 2 (not a PYQ) | draft |
-| 83 | AAI ATC Physics — Thermodynamics Mock Set 3 of 4 | aai-je-atc-mock-thermodynamics-s3 | 20 | Mock Physics Thermodynamics set 3 (not a PYQ) | draft |
-| 84 | AAI ATC Physics — Thermodynamics Mock Set 4 of 4 | aai-je-atc-mock-thermodynamics-s4 | 20 | Mock Physics Thermodynamics set 4 (not a PYQ) | draft |
-| 85 | AAI ATC Physics — Dual Nature of Radiation and Matter Mock Set 1 of 4 | aai-je-atc-mock-dual-nature-of-radiation-and-matter-s1 | 20 | Mock Physics Dual Nature of Radiation and Matter set 1 (not a PYQ) | draft |
-| 86 | AAI ATC Physics — Dual Nature of Radiation and Matter Mock Set 2 of 4 | aai-je-atc-mock-dual-nature-of-radiation-and-matter-s2 | 20 | Mock Physics Dual Nature of Radiation and Matter set 2 (not a PYQ) | draft |
-| 87 | AAI ATC Physics — Dual Nature of Radiation and Matter Mock Set 3 of 4 | aai-je-atc-mock-dual-nature-of-radiation-and-matter-s3 | 20 | Mock Physics Dual Nature of Radiation and Matter set 3 (not a PYQ) | draft |
-| 88 | AAI ATC Physics — Dual Nature of Radiation and Matter Mock Set 4 of 4 | aai-je-atc-mock-dual-nature-of-radiation-and-matter-s4 | 20 | Mock Physics Dual Nature of Radiation and Matter set 4 (not a PYQ) | draft |
-| 89 | AAI ATC Physics — Mechanical Properties of Solids Mock Set 1 of 4 | aai-je-atc-mock-mechanical-properties-of-solids-s1 | 20 | Mock Physics Mechanical Properties of Solids set 1 (not a PYQ) | draft |
-| 90 | AAI ATC Physics — Mechanical Properties of Solids Mock Set 2 of 4 | aai-je-atc-mock-mechanical-properties-of-solids-s2 | 20 | Mock Physics Mechanical Properties of Solids set 2 (not a PYQ) | draft |
-| 91 | AAI ATC Physics — Mechanical Properties of Solids Mock Set 3 of 4 | aai-je-atc-mock-mechanical-properties-of-solids-s3 | 20 | Mock Physics Mechanical Properties of Solids set 3 (not a PYQ) | draft |
-| 92 | AAI ATC Physics — Mechanical Properties of Solids Mock Set 4 of 4 | aai-je-atc-mock-mechanical-properties-of-solids-s4 | 20 | Mock Physics Mechanical Properties of Solids set 4 (not a PYQ) | draft |
+| 81 | AAI ATC Physics — Thermodynamics Mock Set 1 of 4 | aai-je-atc-mock-thermodynamics-s1 | 20 | Mock Physics Thermodynamics set 1 (not a PYQ) | live |
+| 82 | AAI ATC Physics — Thermodynamics Mock Set 2 of 4 | aai-je-atc-mock-thermodynamics-s2 | 20 | Mock Physics Thermodynamics set 2 (not a PYQ) | live |
+| 83 | AAI ATC Physics — Thermodynamics Mock Set 3 of 4 | aai-je-atc-mock-thermodynamics-s3 | 20 | Mock Physics Thermodynamics set 3 (not a PYQ) | live |
+| 84 | AAI ATC Physics — Thermodynamics Mock Set 4 of 4 | aai-je-atc-mock-thermodynamics-s4 | 20 | Mock Physics Thermodynamics set 4 (not a PYQ) | live |
+| 85 | AAI ATC Physics — Dual Nature of Radiation and Matter Mock Set 1 of 4 | aai-je-atc-mock-dual-nature-of-radiation-and-matter-s1 | 20 | Mock Physics Dual Nature of Radiation and Matter set 1 (not a PYQ) | live |
+| 86 | AAI ATC Physics — Dual Nature of Radiation and Matter Mock Set 2 of 4 | aai-je-atc-mock-dual-nature-of-radiation-and-matter-s2 | 20 | Mock Physics Dual Nature of Radiation and Matter set 2 (not a PYQ) | live |
+| 87 | AAI ATC Physics — Dual Nature of Radiation and Matter Mock Set 3 of 4 | aai-je-atc-mock-dual-nature-of-radiation-and-matter-s3 | 20 | Mock Physics Dual Nature of Radiation and Matter set 3 (not a PYQ) | live |
+| 88 | AAI ATC Physics — Dual Nature of Radiation and Matter Mock Set 4 of 4 | aai-je-atc-mock-dual-nature-of-radiation-and-matter-s4 | 20 | Mock Physics Dual Nature of Radiation and Matter set 4 (not a PYQ) | live |
+| 89 | AAI ATC Physics — Mechanical Properties of Solids Mock Set 1 of 4 | aai-je-atc-mock-mechanical-properties-of-solids-s1 | 20 | Mock Physics Mechanical Properties of Solids set 1 (not a PYQ) | live |
+| 90 | AAI ATC Physics — Mechanical Properties of Solids Mock Set 2 of 4 | aai-je-atc-mock-mechanical-properties-of-solids-s2 | 20 | Mock Physics Mechanical Properties of Solids set 2 (not a PYQ) | live |
+| 91 | AAI ATC Physics — Mechanical Properties of Solids Mock Set 3 of 4 | aai-je-atc-mock-mechanical-properties-of-solids-s3 | 20 | Mock Physics Mechanical Properties of Solids set 3 (not a PYQ) | live |
+| 92 | AAI ATC Physics — Mechanical Properties of Solids Mock Set 4 of 4 | aai-je-atc-mock-mechanical-properties-of-solids-s4 | 20 | Mock Physics Mechanical Properties of Solids set 4 (not a PYQ) | live |
 | 93 | AAI ATC Physics — Thermal Properties of Matter Mock Set 1 of 4 | aai-je-atc-mock-thermal-properties-of-matter-s1 | 20 | Mock Physics Thermal Properties of Matter set 1 (not a PYQ) | live |
 | 94 | AAI ATC Physics — Thermal Properties of Matter Mock Set 2 of 4 | aai-je-atc-mock-thermal-properties-of-matter-s2 | 20 | Mock Physics Thermal Properties of Matter set 2 (not a PYQ) | live |
 | 95 | AAI ATC Physics — Thermal Properties of Matter Mock Set 3 of 4 | aai-je-atc-mock-thermal-properties-of-matter-s3 | 20 | Mock Physics Thermal Properties of Matter set 3 (not a PYQ) | live |
 | 96 | AAI ATC Physics — Thermal Properties of Matter Mock Set 4 of 4 | aai-je-atc-mock-thermal-properties-of-matter-s4 | 20 | Mock Physics Thermal Properties of Matter set 4 (not a PYQ) | live |
-| 97 | AAI ATC Physics — Gravitation Mock Set 1 of 4 | aai-je-atc-mock-gravitation-s1 | 20 | Mock Physics Gravitation set 1 (not a PYQ) | draft |
-| 98 | AAI ATC Physics — Gravitation Mock Set 2 of 4 | aai-je-atc-mock-gravitation-s2 | 20 | Mock Physics Gravitation set 2 (not a PYQ) | draft |
-| 99 | AAI ATC Physics — Gravitation Mock Set 3 of 4 | aai-je-atc-mock-gravitation-s3 | 20 | Mock Physics Gravitation set 3 (not a PYQ) | draft |
-| 100 | AAI ATC Physics — Gravitation Mock Set 4 of 4 | aai-je-atc-mock-gravitation-s4 | 20 | Mock Physics Gravitation set 4 (not a PYQ) | draft |
-| 101 | AAI ATC Physics — Waves Mock Set 1 of 4 | aai-je-atc-mock-waves-s1 | 20 | Mock Physics Waves set 1 (not a PYQ) | draft |
-| 102 | AAI ATC Physics — Waves Mock Set 2 of 4 | aai-je-atc-mock-waves-s2 | 20 | Mock Physics Waves set 2 (not a PYQ) | draft |
-| 103 | AAI ATC Physics — Waves Mock Set 3 of 4 | aai-je-atc-mock-waves-s3 | 20 | Mock Physics Waves set 3 (not a PYQ) | draft |
-| 104 | AAI ATC Physics — Waves Mock Set 4 of 4 | aai-je-atc-mock-waves-s4 | 20 | Mock Physics Waves set 4 (not a PYQ) | draft |
-| 105 | AAI ATC Physics — Magnetism and Matter Mock Set 1 of 4 | aai-je-atc-mock-magnetism-and-matter-s1 | 20 | Mock Physics Magnetism and Matter set 1 (not a PYQ) | draft |
-| 106 | AAI ATC Physics — Magnetism and Matter Mock Set 2 of 4 | aai-je-atc-mock-magnetism-and-matter-s2 | 20 | Mock Physics Magnetism and Matter set 2 (not a PYQ) | draft |
-| 107 | AAI ATC Physics — Magnetism and Matter Mock Set 3 of 4 | aai-je-atc-mock-magnetism-and-matter-s3 | 20 | Mock Physics Magnetism and Matter set 3 (not a PYQ) | draft |
-| 108 | AAI ATC Physics — Magnetism and Matter Mock Set 4 of 4 | aai-je-atc-mock-magnetism-and-matter-s4 | 20 | Mock Physics Magnetism and Matter set 4 (not a PYQ) | draft |
-| 109 | AAI ATC Physics — System of Particles and Rotational Motion Mock Set 1 of 4 | aai-je-atc-mock-system-of-particles-and-rotational-motion-s1 | 20 | Mock Physics System of Particles and Rotational Motion set 1 (not a PYQ) | draft |
-| 110 | AAI ATC Physics — System of Particles and Rotational Motion Mock Set 2 of 4 | aai-je-atc-mock-system-of-particles-and-rotational-motion-s2 | 20 | Mock Physics System of Particles and Rotational Motion set 2 (not a PYQ) | draft |
-| 111 | AAI ATC Physics — System of Particles and Rotational Motion Mock Set 3 of 4 | aai-je-atc-mock-system-of-particles-and-rotational-motion-s3 | 20 | Mock Physics System of Particles and Rotational Motion set 3 (not a PYQ) | draft |
-| 112 | AAI ATC Physics — System of Particles and Rotational Motion Mock Set 4 of 4 | aai-je-atc-mock-system-of-particles-and-rotational-motion-s4 | 20 | Mock Physics System of Particles and Rotational Motion set 4 (not a PYQ) | draft |
+| 97 | AAI ATC Physics — Gravitation Mock Set 1 of 4 | aai-je-atc-mock-gravitation-s1 | 20 | Mock Physics Gravitation set 1 (not a PYQ) | live |
+| 98 | AAI ATC Physics — Gravitation Mock Set 2 of 4 | aai-je-atc-mock-gravitation-s2 | 20 | Mock Physics Gravitation set 2 (not a PYQ) | live |
+| 99 | AAI ATC Physics — Gravitation Mock Set 3 of 4 | aai-je-atc-mock-gravitation-s3 | 20 | Mock Physics Gravitation set 3 (not a PYQ) | live |
+| 100 | AAI ATC Physics — Gravitation Mock Set 4 of 4 | aai-je-atc-mock-gravitation-s4 | 20 | Mock Physics Gravitation set 4 (not a PYQ) | live |
+| 101 | AAI ATC Physics — Waves Mock Set 1 of 4 | aai-je-atc-mock-waves-s1 | 20 | Mock Physics Waves set 1 (not a PYQ) | live |
+| 102 | AAI ATC Physics — Waves Mock Set 2 of 4 | aai-je-atc-mock-waves-s2 | 20 | Mock Physics Waves set 2 (not a PYQ) | live |
+| 103 | AAI ATC Physics — Waves Mock Set 3 of 4 | aai-je-atc-mock-waves-s3 | 20 | Mock Physics Waves set 3 (not a PYQ) | live |
+| 104 | AAI ATC Physics — Waves Mock Set 4 of 4 | aai-je-atc-mock-waves-s4 | 20 | Mock Physics Waves set 4 (not a PYQ) | live |
+| 105 | AAI ATC Physics — Magnetism and Matter Mock Set 1 of 4 | aai-je-atc-mock-magnetism-and-matter-s1 | 20 | Mock Physics Magnetism and Matter set 1 (not a PYQ) | live |
+| 106 | AAI ATC Physics — Magnetism and Matter Mock Set 2 of 4 | aai-je-atc-mock-magnetism-and-matter-s2 | 20 | Mock Physics Magnetism and Matter set 2 (not a PYQ) | live |
+| 107 | AAI ATC Physics — Magnetism and Matter Mock Set 3 of 4 | aai-je-atc-mock-magnetism-and-matter-s3 | 20 | Mock Physics Magnetism and Matter set 3 (not a PYQ) | live |
+| 108 | AAI ATC Physics — Magnetism and Matter Mock Set 4 of 4 | aai-je-atc-mock-magnetism-and-matter-s4 | 20 | Mock Physics Magnetism and Matter set 4 (not a PYQ) | live |
+| 109 | AAI ATC Physics — System of Particles and Rotational Motion Mock Set 1 of 4 | aai-je-atc-mock-system-of-particles-and-rotational-motion-s1 | 20 | Mock Physics System of Particles and Rotational Motion set 1 (not a PYQ) | live |
+| 110 | AAI ATC Physics — System of Particles and Rotational Motion Mock Set 2 of 4 | aai-je-atc-mock-system-of-particles-and-rotational-motion-s2 | 20 | Mock Physics System of Particles and Rotational Motion set 2 (not a PYQ) | live |
+| 111 | AAI ATC Physics — System of Particles and Rotational Motion Mock Set 3 of 4 | aai-je-atc-mock-system-of-particles-and-rotational-motion-s3 | 20 | Mock Physics System of Particles and Rotational Motion set 3 (not a PYQ) | live |
+| 112 | AAI ATC Physics — System of Particles and Rotational Motion Mock Set 4 of 4 | aai-je-atc-mock-system-of-particles-and-rotational-motion-s4 | 20 | Mock Physics System of Particles and Rotational Motion set 4 (not a PYQ) | live |
 | 113 | AAI ATC Maths — Relations and Functions Mock Set 1 of 4 | aai-je-atc-mock-relations-and-functions-s1 | 20 | Mock Maths Relations and Functions set 1 (not a PYQ) | - |
 | 114 | AAI ATC Maths — Relations and Functions Mock Set 2 of 4 | aai-je-atc-mock-relations-and-functions-s2 | 20 | Mock Maths Relations and Functions set 2 (not a PYQ) | - |
 | 115 | AAI ATC Maths — Relations and Functions Mock Set 3 of 4 | aai-je-atc-mock-relations-and-functions-s3 | 20 | Mock Maths Relations and Functions set 3 (not a PYQ) | - |
