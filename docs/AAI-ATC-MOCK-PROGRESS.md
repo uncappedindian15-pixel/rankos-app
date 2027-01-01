@@ -130,8 +130,8 @@ carries the label `Mock — <chapter> set N` with no source, and is uploaded unp
 | 112 | AAI ATC Physics — System of Particles and Rotational Motion Mock Set 4 of 4 | aai-je-atc-mock-system-of-particles-and-rotational-motion-s4 | 20 | Mock Physics System of Particles and Rotational Motion set 4 (not a PYQ) | live |
 | 113 | AAI ATC Maths — Relations and Functions Mock Set 1 of 4 | aai-je-atc-mock-relations-and-functions-s1 | 20 | Mock Maths Relations and Functions set 1 (not a PYQ) | draft |
 | 114 | AAI ATC Maths — Relations and Functions Mock Set 2 of 4 | aai-je-atc-mock-relations-and-functions-s2 | 20 | Mock Maths Relations and Functions set 2 (not a PYQ) | draft |
-| 115 | AAI ATC Maths — Relations and Functions Mock Set 3 of 4 | aai-je-atc-mock-relations-and-functions-s3 | 20 | Mock Maths Relations and Functions set 3 (not a PYQ) | - |
-| 116 | AAI ATC Maths — Relations and Functions Mock Set 4 of 4 | aai-je-atc-mock-relations-and-functions-s4 | 20 | Mock Maths Relations and Functions set 4 (not a PYQ) | - |
+| 115 | AAI ATC Maths — Relations and Functions Mock Set 3 of 4 | aai-je-atc-mock-relations-and-functions-s3 | 20 | Mock Maths Relations and Functions set 3 (not a PYQ) | draft |
+| 116 | AAI ATC Maths — Relations and Functions Mock Set 4 of 4 | aai-je-atc-mock-relations-and-functions-s4 | 20 | Mock Maths Relations and Functions set 4 (not a PYQ) | draft |
 | 117 | AAI ATC Maths — Trigonometric Functions Mock Set 1 of 4 | aai-je-atc-mock-trigonometric-functions-s1 | 20 | Mock Maths Trigonometric Functions set 1 (not a PYQ) | - |
 | 118 | AAI ATC Maths — Trigonometric Functions Mock Set 2 of 4 | aai-je-atc-mock-trigonometric-functions-s2 | 20 | Mock Maths Trigonometric Functions set 2 (not a PYQ) | - |
 | 119 | AAI ATC Maths — Trigonometric Functions Mock Set 3 of 4 | aai-je-atc-mock-trigonometric-functions-s3 | 20 | Mock Maths Trigonometric Functions set 3 (not a PYQ) | - |
