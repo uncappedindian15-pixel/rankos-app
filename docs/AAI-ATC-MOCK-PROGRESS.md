@@ -120,8 +120,8 @@ carries the label `Mock — <chapter> set N` with no source, and is uploaded unp
 | 102 | AAI ATC Physics — Waves Mock Set 2 of 4 | aai-je-atc-mock-waves-s2 | 20 | Mock Physics Waves set 2 (not a PYQ) | draft |
 | 103 | AAI ATC Physics — Waves Mock Set 3 of 4 | aai-je-atc-mock-waves-s3 | 20 | Mock Physics Waves set 3 (not a PYQ) | draft |
 | 104 | AAI ATC Physics — Waves Mock Set 4 of 4 | aai-je-atc-mock-waves-s4 | 20 | Mock Physics Waves set 4 (not a PYQ) | draft |
-| 105 | AAI ATC Physics — Magnetism and Matter Mock Set 1 of 4 | aai-je-atc-mock-magnetism-and-matter-s1 | 20 | Mock Physics Magnetism and Matter set 1 (not a PYQ) | - |
-| 106 | AAI ATC Physics — Magnetism and Matter Mock Set 2 of 4 | aai-je-atc-mock-magnetism-and-matter-s2 | 20 | Mock Physics Magnetism and Matter set 2 (not a PYQ) | - |
+| 105 | AAI ATC Physics — Magnetism and Matter Mock Set 1 of 4 | aai-je-atc-mock-magnetism-and-matter-s1 | 20 | Mock Physics Magnetism and Matter set 1 (not a PYQ) | draft |
+| 106 | AAI ATC Physics — Magnetism and Matter Mock Set 2 of 4 | aai-je-atc-mock-magnetism-and-matter-s2 | 20 | Mock Physics Magnetism and Matter set 2 (not a PYQ) | draft |
 | 107 | AAI ATC Physics — Magnetism and Matter Mock Set 3 of 4 | aai-je-atc-mock-magnetism-and-matter-s3 | 20 | Mock Physics Magnetism and Matter set 3 (not a PYQ) | - |
 | 108 | AAI ATC Physics — Magnetism and Matter Mock Set 4 of 4 | aai-je-atc-mock-magnetism-and-matter-s4 | 20 | Mock Physics Magnetism and Matter set 4 (not a PYQ) | - |
 | 109 | AAI ATC Physics — System of Particles and Rotational Motion Mock Set 1 of 4 | aai-je-atc-mock-system-of-particles-and-rotational-motion-s1 | 20 | Mock Physics System of Particles and Rotational Motion set 1 (not a PYQ) | - |
