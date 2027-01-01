@@ -104,8 +104,8 @@ carries the label `Mock — <chapter> set N` with no source, and is uploaded unp
 | 86 | AAI ATC Physics — Dual Nature of Radiation and Matter Mock Set 2 of 4 | aai-je-atc-mock-dual-nature-of-radiation-and-matter-s2 | 20 | Mock Physics Dual Nature of Radiation and Matter set 2 (not a PYQ) | draft |
 | 87 | AAI ATC Physics — Dual Nature of Radiation and Matter Mock Set 3 of 4 | aai-je-atc-mock-dual-nature-of-radiation-and-matter-s3 | 20 | Mock Physics Dual Nature of Radiation and Matter set 3 (not a PYQ) | draft |
 | 88 | AAI ATC Physics — Dual Nature of Radiation and Matter Mock Set 4 of 4 | aai-je-atc-mock-dual-nature-of-radiation-and-matter-s4 | 20 | Mock Physics Dual Nature of Radiation and Matter set 4 (not a PYQ) | draft |
-| 89 | AAI ATC Physics — Mechanical Properties of Solids Mock Set 1 of 4 | aai-je-atc-mock-mechanical-properties-of-solids-s1 | 20 | Mock Physics Mechanical Properties of Solids set 1 (not a PYQ) | - |
-| 90 | AAI ATC Physics — Mechanical Properties of Solids Mock Set 2 of 4 | aai-je-atc-mock-mechanical-properties-of-solids-s2 | 20 | Mock Physics Mechanical Properties of Solids set 2 (not a PYQ) | - |
+| 89 | AAI ATC Physics — Mechanical Properties of Solids Mock Set 1 of 4 | aai-je-atc-mock-mechanical-properties-of-solids-s1 | 20 | Mock Physics Mechanical Properties of Solids set 1 (not a PYQ) | draft |
+| 90 | AAI ATC Physics — Mechanical Properties of Solids Mock Set 2 of 4 | aai-je-atc-mock-mechanical-properties-of-solids-s2 | 20 | Mock Physics Mechanical Properties of Solids set 2 (not a PYQ) | draft |
 | 91 | AAI ATC Physics — Mechanical Properties of Solids Mock Set 3 of 4 | aai-je-atc-mock-mechanical-properties-of-solids-s3 | 20 | Mock Physics Mechanical Properties of Solids set 3 (not a PYQ) | - |
 | 92 | AAI ATC Physics — Mechanical Properties of Solids Mock Set 4 of 4 | aai-je-atc-mock-mechanical-properties-of-solids-s4 | 20 | Mock Physics Mechanical Properties of Solids set 4 (not a PYQ) | - |
 | 93 | AAI ATC Physics — Thermal Properties of Matter Mock Set 1 of 4 | aai-je-atc-mock-thermal-properties-of-matter-s1 | 20 | Mock Physics Thermal Properties of Matter set 1 (not a PYQ) | live |
