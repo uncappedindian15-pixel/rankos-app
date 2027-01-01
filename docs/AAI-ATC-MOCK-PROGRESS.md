@@ -118,8 +118,8 @@ carries the label `Mock — <chapter> set N` with no source, and is uploaded unp
 | 100 | AAI ATC Physics — Gravitation Mock Set 4 of 4 | aai-je-atc-mock-gravitation-s4 | 20 | Mock Physics Gravitation set 4 (not a PYQ) | draft |
 | 101 | AAI ATC Physics — Waves Mock Set 1 of 4 | aai-je-atc-mock-waves-s1 | 20 | Mock Physics Waves set 1 (not a PYQ) | draft |
 | 102 | AAI ATC Physics — Waves Mock Set 2 of 4 | aai-je-atc-mock-waves-s2 | 20 | Mock Physics Waves set 2 (not a PYQ) | draft |
-| 103 | AAI ATC Physics — Waves Mock Set 3 of 4 | aai-je-atc-mock-waves-s3 | 20 | Mock Physics Waves set 3 (not a PYQ) | - |
-| 104 | AAI ATC Physics — Waves Mock Set 4 of 4 | aai-je-atc-mock-waves-s4 | 20 | Mock Physics Waves set 4 (not a PYQ) | - |
+| 103 | AAI ATC Physics — Waves Mock Set 3 of 4 | aai-je-atc-mock-waves-s3 | 20 | Mock Physics Waves set 3 (not a PYQ) | draft |
+| 104 | AAI ATC Physics — Waves Mock Set 4 of 4 | aai-je-atc-mock-waves-s4 | 20 | Mock Physics Waves set 4 (not a PYQ) | draft |
 | 105 | AAI ATC Physics — Magnetism and Matter Mock Set 1 of 4 | aai-je-atc-mock-magnetism-and-matter-s1 | 20 | Mock Physics Magnetism and Matter set 1 (not a PYQ) | - |
 | 106 | AAI ATC Physics — Magnetism and Matter Mock Set 2 of 4 | aai-je-atc-mock-magnetism-and-matter-s2 | 20 | Mock Physics Magnetism and Matter set 2 (not a PYQ) | - |
 | 107 | AAI ATC Physics — Magnetism and Matter Mock Set 3 of 4 | aai-je-atc-mock-magnetism-and-matter-s3 | 20 | Mock Physics Magnetism and Matter set 3 (not a PYQ) | - |
