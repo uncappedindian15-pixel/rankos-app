@@ -96,8 +96,8 @@ carries the label `Mock — <chapter> set N` with no source, and is uploaded unp
 | 78 | AAI ATC Physics — Oscillations Mock Set 2 of 4 | aai-je-atc-mock-oscillations-s2 | 20 | Mock Physics Oscillations set 2 (not a PYQ) | live |
 | 79 | AAI ATC Physics — Oscillations Mock Set 3 of 4 | aai-je-atc-mock-oscillations-s3 | 20 | Mock Physics Oscillations set 3 (not a PYQ) | live |
 | 80 | AAI ATC Physics — Oscillations Mock Set 4 of 4 | aai-je-atc-mock-oscillations-s4 | 20 | Mock Physics Oscillations set 4 (not a PYQ) | live |
-| 81 | AAI ATC Physics — Thermodynamics Mock Set 1 of 4 | aai-je-atc-mock-thermodynamics-s1 | 20 | Mock Physics Thermodynamics set 1 (not a PYQ) | - |
-| 82 | AAI ATC Physics — Thermodynamics Mock Set 2 of 4 | aai-je-atc-mock-thermodynamics-s2 | 20 | Mock Physics Thermodynamics set 2 (not a PYQ) | - |
+| 81 | AAI ATC Physics — Thermodynamics Mock Set 1 of 4 | aai-je-atc-mock-thermodynamics-s1 | 20 | Mock Physics Thermodynamics set 1 (not a PYQ) | draft |
+| 82 | AAI ATC Physics — Thermodynamics Mock Set 2 of 4 | aai-je-atc-mock-thermodynamics-s2 | 20 | Mock Physics Thermodynamics set 2 (not a PYQ) | draft |
 | 83 | AAI ATC Physics — Thermodynamics Mock Set 3 of 4 | aai-je-atc-mock-thermodynamics-s3 | 20 | Mock Physics Thermodynamics set 3 (not a PYQ) | - |
 | 84 | AAI ATC Physics — Thermodynamics Mock Set 4 of 4 | aai-je-atc-mock-thermodynamics-s4 | 20 | Mock Physics Thermodynamics set 4 (not a PYQ) | - |
 | 85 | AAI ATC Physics — Dual Nature of Radiation and Matter Mock Set 1 of 4 | aai-je-atc-mock-dual-nature-of-radiation-and-matter-s1 | 20 | Mock Physics Dual Nature of Radiation and Matter set 1 (not a PYQ) | - |
