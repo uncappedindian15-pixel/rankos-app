@@ -21,6 +21,68 @@ How to write:
    the product size allows; otherwise one DI item per slot.
 6. No `$` in this section; rupees in the stem as `₹`.
 
+## Mock chapter sets (Phase 2)
+
+Each chapter here gets **80 questions = 4 sets x 20**, new items only (no PYQ repeat), pattern-based at
+10+2 NCERT Class XI-XII level (no B.Sc. depth). Two sets (40 Q) are written per batch.
+Mock items carry the label `Mock — <chapter> set N`, never a PYQ tag, never a source. Coverage rule:
+every concept of the chapter must appear across the 80 questions of its four sets.
+
+Answer letters are printed by `node content-engine/aatc-mock.mjs <slug>` and must be copied exactly.
+The full mock prompt, concept checklists and this subject's must-know sheet live in
+`content-engine/aatc/mock-subjects/quant.md`; type rules in `content-engine/aatc/types/mock.md`.
+
+| Chapter | mock sets | tier |
+|---|---|---|
+| profit loss and discount | 4 | A |
+| profit loss and discount | 4 | A |
+| profit loss and discount | 4 | A |
+| profit loss and discount | 4 | A |
+| number system and simplification | 4 | A |
+| number system and simplification | 4 | A |
+| number system and simplification | 4 | A |
+| number system and simplification | 4 | A |
+| area and volume mensuration | 4 | B |
+| area and volume mensuration | 4 | B |
+| area and volume mensuration | 4 | B |
+| area and volume mensuration | 4 | B |
+| time speed and distance | 4 | B |
+| time speed and distance | 4 | B |
+| time speed and distance | 4 | B |
+| time speed and distance | 4 | B |
+| simple and compound interest | 4 | B |
+| simple and compound interest | 4 | B |
+| simple and compound interest | 4 | B |
+| simple and compound interest | 4 | B |
+| ratio proportion and partnership | 4 | B |
+| ratio proportion and partnership | 4 | B |
+| ratio proportion and partnership | 4 | B |
+| ratio proportion and partnership | 4 | B |
+| percentage | 4 | B |
+| percentage | 4 | B |
+| percentage | 4 | B |
+| percentage | 4 | B |
+| time and work pipes cisterns | 4 | B |
+| time and work pipes cisterns | 4 | B |
+| time and work pipes cisterns | 4 | B |
+| time and work pipes cisterns | 4 | B |
+| average | 4 | B |
+| average | 4 | B |
+| average | 4 | B |
+| average | 4 | B |
+| data interpretation | 4 | C |
+| data interpretation | 4 | C |
+| data interpretation | 4 | C |
+| data interpretation | 4 | C |
+| mixture and alligation | 4 | S |
+| mixture and alligation | 4 | S |
+| mixture and alligation | 4 | S |
+| mixture and alligation | 4 | S |
+| problems on ages | 4 | S |
+| problems on ages | 4 | S |
+| problems on ages | 4 | S |
+| problems on ages | 4 | S |
+
 ## Chapter cards
 
 | slug | tier | what AAI asks | usual trap |
@@ -40,3 +102,4 @@ How to write:
 
 Tiers from `evidence.json`. Mixture/alligation and ages are inside the source's "other aptitude" 6 (not attributable), so they
 have 0 pattern slots and get bank items only. If a paper later shows them, the count goes into `evidence.json` first.
+
