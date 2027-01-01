@@ -100,8 +100,8 @@ carries the label `Mock — <chapter> set N` with no source, and is uploaded unp
 | 82 | AAI ATC Physics — Thermodynamics Mock Set 2 of 4 | aai-je-atc-mock-thermodynamics-s2 | 20 | Mock Physics Thermodynamics set 2 (not a PYQ) | draft |
 | 83 | AAI ATC Physics — Thermodynamics Mock Set 3 of 4 | aai-je-atc-mock-thermodynamics-s3 | 20 | Mock Physics Thermodynamics set 3 (not a PYQ) | draft |
 | 84 | AAI ATC Physics — Thermodynamics Mock Set 4 of 4 | aai-je-atc-mock-thermodynamics-s4 | 20 | Mock Physics Thermodynamics set 4 (not a PYQ) | draft |
-| 85 | AAI ATC Physics — Dual Nature of Radiation and Matter Mock Set 1 of 4 | aai-je-atc-mock-dual-nature-of-radiation-and-matter-s1 | 20 | Mock Physics Dual Nature of Radiation and Matter set 1 (not a PYQ) | - |
-| 86 | AAI ATC Physics — Dual Nature of Radiation and Matter Mock Set 2 of 4 | aai-je-atc-mock-dual-nature-of-radiation-and-matter-s2 | 20 | Mock Physics Dual Nature of Radiation and Matter set 2 (not a PYQ) | - |
+| 85 | AAI ATC Physics — Dual Nature of Radiation and Matter Mock Set 1 of 4 | aai-je-atc-mock-dual-nature-of-radiation-and-matter-s1 | 20 | Mock Physics Dual Nature of Radiation and Matter set 1 (not a PYQ) | draft |
+| 86 | AAI ATC Physics — Dual Nature of Radiation and Matter Mock Set 2 of 4 | aai-je-atc-mock-dual-nature-of-radiation-and-matter-s2 | 20 | Mock Physics Dual Nature of Radiation and Matter set 2 (not a PYQ) | draft |
 | 87 | AAI ATC Physics — Dual Nature of Radiation and Matter Mock Set 3 of 4 | aai-je-atc-mock-dual-nature-of-radiation-and-matter-s3 | 20 | Mock Physics Dual Nature of Radiation and Matter set 3 (not a PYQ) | - |
 | 88 | AAI ATC Physics — Dual Nature of Radiation and Matter Mock Set 4 of 4 | aai-je-atc-mock-dual-nature-of-radiation-and-matter-s4 | 20 | Mock Physics Dual Nature of Radiation and Matter set 4 (not a PYQ) | - |
 | 89 | AAI ATC Physics — Mechanical Properties of Solids Mock Set 1 of 4 | aai-je-atc-mock-mechanical-properties-of-solids-s1 | 20 | Mock Physics Mechanical Properties of Solids set 1 (not a PYQ) | - |
