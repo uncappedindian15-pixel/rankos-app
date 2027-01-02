@@ -140,10 +140,10 @@ carries the label `Mock — <chapter> set N` with no source, and is uploaded unp
 | 122 | AAI ATC Maths — Three Dimensional Geometry Mock Set 2 of 4 | aai-je-atc-mock-three-dimensional-geometry-s2 | 20 | Mock Maths Three Dimensional Geometry set 2 (not a PYQ) | draft |
 | 123 | AAI ATC Maths — Three Dimensional Geometry Mock Set 3 of 4 | aai-je-atc-mock-three-dimensional-geometry-s3 | 20 | Mock Maths Three Dimensional Geometry set 3 (not a PYQ) | draft |
 | 124 | AAI ATC Maths — Three Dimensional Geometry Mock Set 4 of 4 | aai-je-atc-mock-three-dimensional-geometry-s4 | 20 | Mock Maths Three Dimensional Geometry set 4 (not a PYQ) | draft |
-| 125 | AAI ATC Maths — Probability Mock Set 1 of 4 | aai-je-atc-mock-probability-s1 | 20 | Mock Maths Probability set 1 (not a PYQ) | - |
-| 126 | AAI ATC Maths — Probability Mock Set 2 of 4 | aai-je-atc-mock-probability-s2 | 20 | Mock Maths Probability set 2 (not a PYQ) | - |
-| 127 | AAI ATC Maths — Probability Mock Set 3 of 4 | aai-je-atc-mock-probability-s3 | 20 | Mock Maths Probability set 3 (not a PYQ) | - |
-| 128 | AAI ATC Maths — Probability Mock Set 4 of 4 | aai-je-atc-mock-probability-s4 | 20 | Mock Maths Probability set 4 (not a PYQ) | - |
+| 125 | AAI ATC Maths — Probability Mock Set 1 of 4 | aai-je-atc-mock-probability-s1 | 20 | Mock Maths Probability set 1 (not a PYQ) | draft |
+| 126 | AAI ATC Maths — Probability Mock Set 2 of 4 | aai-je-atc-mock-probability-s2 | 20 | Mock Maths Probability set 2 (not a PYQ) | draft |
+| 127 | AAI ATC Maths — Probability Mock Set 3 of 4 | aai-je-atc-mock-probability-s3 | 20 | Mock Maths Probability set 3 (not a PYQ) | draft |
+| 128 | AAI ATC Maths — Probability Mock Set 4 of 4 | aai-je-atc-mock-probability-s4 | 20 | Mock Maths Probability set 4 (not a PYQ) | draft |
 | 129 | AAI ATC Maths — Vector Algebra Mock Set 1 of 4 | aai-je-atc-mock-vector-algebra-s1 | 20 | Mock Maths Vector Algebra set 1 (not a PYQ) | - |
 | 130 | AAI ATC Maths — Vector Algebra Mock Set 2 of 4 | aai-je-atc-mock-vector-algebra-s2 | 20 | Mock Maths Vector Algebra set 2 (not a PYQ) | - |
 | 131 | AAI ATC Maths — Vector Algebra Mock Set 3 of 4 | aai-je-atc-mock-vector-algebra-s3 | 20 | Mock Maths Vector Algebra set 3 (not a PYQ) | - |
