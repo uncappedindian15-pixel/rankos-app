@@ -164,10 +164,10 @@ carries the label `Mock — <chapter> set N` with no source, and is uploaded unp
 | 146 | AAI ATC Maths — Matrices Mock Set 2 of 4 | aai-je-atc-mock-matrices-s2 | 20 | Mock Maths Matrices set 2 (not a PYQ) | draft |
 | 147 | AAI ATC Maths — Matrices Mock Set 3 of 4 | aai-je-atc-mock-matrices-s3 | 20 | Mock Maths Matrices set 3 (not a PYQ) | draft |
 | 148 | AAI ATC Maths — Matrices Mock Set 4 of 4 | aai-je-atc-mock-matrices-s4 | 20 | Mock Maths Matrices set 4 (not a PYQ) | draft |
-| 149 | AAI ATC Maths — Sequence and Series Mock Set 1 of 4 | aai-je-atc-mock-sequence-and-series-s1 | 20 | Mock Maths Sequence and Series set 1 (not a PYQ) | - |
-| 150 | AAI ATC Maths — Sequence and Series Mock Set 2 of 4 | aai-je-atc-mock-sequence-and-series-s2 | 20 | Mock Maths Sequence and Series set 2 (not a PYQ) | - |
-| 151 | AAI ATC Maths — Sequence and Series Mock Set 3 of 4 | aai-je-atc-mock-sequence-and-series-s3 | 20 | Mock Maths Sequence and Series set 3 (not a PYQ) | - |
-| 152 | AAI ATC Maths — Sequence and Series Mock Set 4 of 4 | aai-je-atc-mock-sequence-and-series-s4 | 20 | Mock Maths Sequence and Series set 4 (not a PYQ) | - |
+| 149 | AAI ATC Maths — Sequence and Series Mock Set 1 of 4 | aai-je-atc-mock-sequence-and-series-s1 | 20 | Mock Maths Sequence and Series set 1 (not a PYQ) | draft |
+| 150 | AAI ATC Maths — Sequence and Series Mock Set 2 of 4 | aai-je-atc-mock-sequence-and-series-s2 | 20 | Mock Maths Sequence and Series set 2 (not a PYQ) | draft |
+| 151 | AAI ATC Maths — Sequence and Series Mock Set 3 of 4 | aai-je-atc-mock-sequence-and-series-s3 | 20 | Mock Maths Sequence and Series set 3 (not a PYQ) | draft |
+| 152 | AAI ATC Maths — Sequence and Series Mock Set 4 of 4 | aai-je-atc-mock-sequence-and-series-s4 | 20 | Mock Maths Sequence and Series set 4 (not a PYQ) | draft |
 | 153 | AAI ATC Maths — Complex Numbers and Quadratics Mock Set 1 of 4 | aai-je-atc-mock-complex-numbers-and-quadratics-s1 | 20 | Mock Maths Complex Numbers and Quadratics set 1 (not a PYQ) | - |
 | 154 | AAI ATC Maths — Complex Numbers and Quadratics Mock Set 2 of 4 | aai-je-atc-mock-complex-numbers-and-quadratics-s2 | 20 | Mock Maths Complex Numbers and Quadratics set 2 (not a PYQ) | - |
 | 155 | AAI ATC Maths — Complex Numbers and Quadratics Mock Set 3 of 4 | aai-je-atc-mock-complex-numbers-and-quadratics-s3 | 20 | Mock Maths Complex Numbers and Quadratics set 3 (not a PYQ) | - |
