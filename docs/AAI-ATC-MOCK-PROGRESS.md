@@ -132,10 +132,10 @@ carries the label `Mock — <chapter> set N` with no source, and is uploaded unp
 | 114 | AAI ATC Maths — Relations and Functions Mock Set 2 of 4 | aai-je-atc-mock-relations-and-functions-s2 | 20 | Mock Maths Relations and Functions set 2 (not a PYQ) | draft |
 | 115 | AAI ATC Maths — Relations and Functions Mock Set 3 of 4 | aai-je-atc-mock-relations-and-functions-s3 | 20 | Mock Maths Relations and Functions set 3 (not a PYQ) | draft |
 | 116 | AAI ATC Maths — Relations and Functions Mock Set 4 of 4 | aai-je-atc-mock-relations-and-functions-s4 | 20 | Mock Maths Relations and Functions set 4 (not a PYQ) | draft |
-| 117 | AAI ATC Maths — Trigonometric Functions Mock Set 1 of 4 | aai-je-atc-mock-trigonometric-functions-s1 | 20 | Mock Maths Trigonometric Functions set 1 (not a PYQ) | - |
-| 118 | AAI ATC Maths — Trigonometric Functions Mock Set 2 of 4 | aai-je-atc-mock-trigonometric-functions-s2 | 20 | Mock Maths Trigonometric Functions set 2 (not a PYQ) | - |
-| 119 | AAI ATC Maths — Trigonometric Functions Mock Set 3 of 4 | aai-je-atc-mock-trigonometric-functions-s3 | 20 | Mock Maths Trigonometric Functions set 3 (not a PYQ) | - |
-| 120 | AAI ATC Maths — Trigonometric Functions Mock Set 4 of 4 | aai-je-atc-mock-trigonometric-functions-s4 | 20 | Mock Maths Trigonometric Functions set 4 (not a PYQ) | - |
+| 117 | AAI ATC Maths — Trigonometric Functions Mock Set 1 of 4 | aai-je-atc-mock-trigonometric-functions-s1 | 20 | Mock Maths Trigonometric Functions set 1 (not a PYQ) | draft |
+| 118 | AAI ATC Maths — Trigonometric Functions Mock Set 2 of 4 | aai-je-atc-mock-trigonometric-functions-s2 | 20 | Mock Maths Trigonometric Functions set 2 (not a PYQ) | draft |
+| 119 | AAI ATC Maths — Trigonometric Functions Mock Set 3 of 4 | aai-je-atc-mock-trigonometric-functions-s3 | 20 | Mock Maths Trigonometric Functions set 3 (not a PYQ) | draft |
+| 120 | AAI ATC Maths — Trigonometric Functions Mock Set 4 of 4 | aai-je-atc-mock-trigonometric-functions-s4 | 20 | Mock Maths Trigonometric Functions set 4 (not a PYQ) | draft |
 | 121 | AAI ATC Maths — Three Dimensional Geometry Mock Set 1 of 4 | aai-je-atc-mock-three-dimensional-geometry-s1 | 20 | Mock Maths Three Dimensional Geometry set 1 (not a PYQ) | - |
 | 122 | AAI ATC Maths — Three Dimensional Geometry Mock Set 2 of 4 | aai-je-atc-mock-three-dimensional-geometry-s2 | 20 | Mock Maths Three Dimensional Geometry set 2 (not a PYQ) | - |
 | 123 | AAI ATC Maths — Three Dimensional Geometry Mock Set 3 of 4 | aai-je-atc-mock-three-dimensional-geometry-s3 | 20 | Mock Maths Three Dimensional Geometry set 3 (not a PYQ) | - |
