@@ -184,10 +184,10 @@ carries the label `Mock — <chapter> set N` with no source, and is uploaded unp
 | 166 | AAI ATC Maths — Permutations and Combinations Mock Set 2 of 4 | aai-je-atc-mock-permutations-and-combinations-s2 | 20 | Mock Maths Permutations and Combinations set 2 (not a PYQ) | draft |
 | 167 | AAI ATC Maths — Permutations and Combinations Mock Set 3 of 4 | aai-je-atc-mock-permutations-and-combinations-s3 | 20 | Mock Maths Permutations and Combinations set 3 (not a PYQ) | draft |
 | 168 | AAI ATC Maths — Permutations and Combinations Mock Set 4 of 4 | aai-je-atc-mock-permutations-and-combinations-s4 | 20 | Mock Maths Permutations and Combinations set 4 (not a PYQ) | draft |
-| 169 | AAI ATC Maths — Linear Programming Mock Set 1 of 4 | aai-je-atc-mock-linear-programming-s1 | 20 | Mock Maths Linear Programming set 1 (not a PYQ) | - |
-| 170 | AAI ATC Maths — Linear Programming Mock Set 2 of 4 | aai-je-atc-mock-linear-programming-s2 | 20 | Mock Maths Linear Programming set 2 (not a PYQ) | - |
-| 171 | AAI ATC Maths — Linear Programming Mock Set 3 of 4 | aai-je-atc-mock-linear-programming-s3 | 20 | Mock Maths Linear Programming set 3 (not a PYQ) | - |
-| 172 | AAI ATC Maths — Linear Programming Mock Set 4 of 4 | aai-je-atc-mock-linear-programming-s4 | 20 | Mock Maths Linear Programming set 4 (not a PYQ) | - |
+| 169 | AAI ATC Maths — Linear Programming Mock Set 1 of 4 | aai-je-atc-mock-linear-programming-s1 | 20 | Mock Maths Linear Programming set 1 (not a PYQ) | draft |
+| 170 | AAI ATC Maths — Linear Programming Mock Set 2 of 4 | aai-je-atc-mock-linear-programming-s2 | 20 | Mock Maths Linear Programming set 2 (not a PYQ) | draft |
+| 171 | AAI ATC Maths — Linear Programming Mock Set 3 of 4 | aai-je-atc-mock-linear-programming-s3 | 20 | Mock Maths Linear Programming set 3 (not a PYQ) | draft |
+| 172 | AAI ATC Maths — Linear Programming Mock Set 4 of 4 | aai-je-atc-mock-linear-programming-s4 | 20 | Mock Maths Linear Programming set 4 (not a PYQ) | draft |
 | 173 | AAI ATC Maths — Linear Inequalities Mock Set 1 of 4 | aai-je-atc-mock-linear-inequalities-s1 | 20 | Mock Maths Linear Inequalities set 1 (not a PYQ) | - |
 | 174 | AAI ATC Maths — Linear Inequalities Mock Set 2 of 4 | aai-je-atc-mock-linear-inequalities-s2 | 20 | Mock Maths Linear Inequalities set 2 (not a PYQ) | - |
 | 175 | AAI ATC Maths — Linear Inequalities Mock Set 3 of 4 | aai-je-atc-mock-linear-inequalities-s3 | 20 | Mock Maths Linear Inequalities set 3 (not a PYQ) | - |
