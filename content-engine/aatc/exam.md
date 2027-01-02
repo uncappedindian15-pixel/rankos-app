@@ -76,6 +76,20 @@ This is the heart of "exam oriented". Numbers live in `evidence.json`; recompute
 
 - `exam_id` = `aai-je-atc`; 120 Q, 120 min, `positive_marks` 1, `negative_marks` 0.
 - `sections_meta` for a full paper: English 20, Reasoning 15, Quant 15, GK 10, Physics 30, Maths 30.
-- `category` = `PYQ` for PYQ/pattern papers and banks, `Mock` for mocks (mocks are not part of this phase).
-- `content_type`: `pyq_full` (120 Q paper), `pyq_subject` (one or more sections, fewer than a full paper), `block` (20-Q chapter bank).
+- `category` = `PYQ` for PYQ/pattern papers and banks, `Mock` for mocks.
+- `content_type`: `pyq_full` (120 Q paper), `pyq_subject` (one or more sections, fewer than a full paper), `block` (20-Q chapter bank **or a 20-Q chapter mock set**).
 - Every row this pipeline writes: `is_published = false`. The owner publishes.
+
+## 7. Mock phase (chapter-wise, Phase 2)
+
+- **80 questions per chapter = 4 sets x 20**, two sets (40 Q) written per batch, for all 94 registry chapters
+  (Physics 28, Maths 25, English 8, Reasoning 12, Quant 12, GK 9) = **376 sets, 7,520 questions**.
+- Mocks are **new, pattern-based items**: no PYQ tag, no source, never a copy of a stored PYQ stem. Label exactly
+  `Mock — <chapter> set N`. Level stays **10+2 NCERT Class XI-XII** — no B.Sc. depth, no engineering maths.
+- Mock tests are not part of the PYQ phase and never enter the PYQ tracker: they are tracked in
+  `docs/AAI-ATC-MOCK-PROGRESS.md`, driven by `content-engine/aatc-mock.mjs`.
+- Answer letters come from `node content-engine/aatc-mock.mjs <slug>` (printed for each set) and are copied exactly.
+- Difficulty per set: 40-50% Easy, 35-50% Moderate, at most 20% Hard. Full concept coverage across the chapter's
+  80 questions, spread over the four set roles (foundation, exam level, speed & application, traps & concept check).
+- Trend data (3-year and 5-year counts per chapter) is stored in `aatc/mock-trends.json` and feeds later notes and
+  flashcards; it is a description of what AAI asked, never a promise of what comes.

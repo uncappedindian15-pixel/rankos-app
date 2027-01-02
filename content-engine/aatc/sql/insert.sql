@@ -56,7 +56,7 @@ up AS (
     AND NOT t.is_published
     AND q.rows_n = cfg.n
     AND jsonb_array_length(p.questions_json) = cfg.off
-    AND (SELECT count(*) FROM jsonb_array_elements(q.qs) x WHERE jsonb_array_length(x) = 15) = cfg.n
+    AND (SELECT count(*) FROM jsonb_array_elements(cfg.d) x WHERE jsonb_array_length(x) = 15) = cfg.n
   RETURNING p.test_id, jsonb_array_length(p.questions_json) AS total)
 UPDATE public.tests t SET total_questions = up.total FROM up WHERE t.id = up.test_id
 RETURNING t.slug, t.total_questions, t.is_published;
