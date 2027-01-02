@@ -172,10 +172,10 @@ carries the label `Mock — <chapter> set N` with no source, and is uploaded unp
 | 154 | AAI ATC Maths — Complex Numbers and Quadratics Mock Set 2 of 4 | aai-je-atc-mock-complex-numbers-and-quadratics-s2 | 20 | Mock Maths Complex Numbers and Quadratics set 2 (not a PYQ) | draft |
 | 155 | AAI ATC Maths — Complex Numbers and Quadratics Mock Set 3 of 4 | aai-je-atc-mock-complex-numbers-and-quadratics-s3 | 20 | Mock Maths Complex Numbers and Quadratics set 3 (not a PYQ) | draft |
 | 156 | AAI ATC Maths — Complex Numbers and Quadratics Mock Set 4 of 4 | aai-je-atc-mock-complex-numbers-and-quadratics-s4 | 20 | Mock Maths Complex Numbers and Quadratics set 4 (not a PYQ) | draft |
-| 157 | AAI ATC Maths — Straight Lines Mock Set 1 of 4 | aai-je-atc-mock-straight-lines-s1 | 20 | Mock Maths Straight Lines set 1 (not a PYQ) | - |
-| 158 | AAI ATC Maths — Straight Lines Mock Set 2 of 4 | aai-je-atc-mock-straight-lines-s2 | 20 | Mock Maths Straight Lines set 2 (not a PYQ) | - |
-| 159 | AAI ATC Maths — Straight Lines Mock Set 3 of 4 | aai-je-atc-mock-straight-lines-s3 | 20 | Mock Maths Straight Lines set 3 (not a PYQ) | - |
-| 160 | AAI ATC Maths — Straight Lines Mock Set 4 of 4 | aai-je-atc-mock-straight-lines-s4 | 20 | Mock Maths Straight Lines set 4 (not a PYQ) | - |
+| 157 | AAI ATC Maths — Straight Lines Mock Set 1 of 4 | aai-je-atc-mock-straight-lines-s1 | 20 | Mock Maths Straight Lines set 1 (not a PYQ) | draft |
+| 158 | AAI ATC Maths — Straight Lines Mock Set 2 of 4 | aai-je-atc-mock-straight-lines-s2 | 20 | Mock Maths Straight Lines set 2 (not a PYQ) | draft |
+| 159 | AAI ATC Maths — Straight Lines Mock Set 3 of 4 | aai-je-atc-mock-straight-lines-s3 | 20 | Mock Maths Straight Lines set 3 (not a PYQ) | draft |
+| 160 | AAI ATC Maths — Straight Lines Mock Set 4 of 4 | aai-je-atc-mock-straight-lines-s4 | 20 | Mock Maths Straight Lines set 4 (not a PYQ) | draft |
 | 161 | AAI ATC Maths — Sets Mock Set 1 of 4 | aai-je-atc-mock-sets-s1 | 20 | Mock Maths Sets set 1 (not a PYQ) | - |
 | 162 | AAI ATC Maths — Sets Mock Set 2 of 4 | aai-je-atc-mock-sets-s2 | 20 | Mock Maths Sets set 2 (not a PYQ) | - |
 | 163 | AAI ATC Maths — Sets Mock Set 3 of 4 | aai-je-atc-mock-sets-s3 | 20 | Mock Maths Sets set 3 (not a PYQ) | - |
